@@ -22,7 +22,7 @@ export interface PracticeSession extends PracticeRuntime {
   readonly microphone: Microphone;
   /** `covered`: the card's report and block panel, which the card itself does not know of. */
   readonly answer: AnswerDoor & Pick<AnswerRuntime, "covered">;
-  readonly own: Pick<OwnState, "get" | "requestsOn" | "saving" | "setRequests" | "subscribe">;
+  readonly own: Pick<OwnState, "get" | "requestsOn" | "saving" | "setRequests" | "subscribe" | "refresh">;
 }
 
 export interface Meeting {
@@ -54,7 +54,7 @@ export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own
     ...asker,
     microphone,
     answer: { yes, notNow, cancel, dismiss, covered, snapshot, subscribe, microphone },
-    own: { get: own.get, requestsOn: own.requestsOn, saving: own.saving, setRequests: own.setRequests, subscribe: own.subscribe },
+    own: { get: own.get, requestsOn: own.requestsOn, saving: own.saving, setRequests: own.setRequests, subscribe: own.subscribe, refresh: own.refresh },
     online: () => {
       asker.online();
       answer.online();
@@ -64,6 +64,7 @@ export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own
       microphone.front();
       asker.foreground();
       answer.foreground();
+      own.refresh(); // my switch may have been moved on another device (F-T-041-2659)
     },
     finish: () => {
       // The asker first: it has given up its request before the asked side lets go of the slot.

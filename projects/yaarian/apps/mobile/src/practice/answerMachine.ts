@@ -58,6 +58,8 @@ export interface AnswerState {
   shownId: string | null;
   /** Never a card again: "Not now", a block, or a final word. */
   dismissed: readonly string[];
+  /** The server's last word on these was given: my own ask brings none of them back from an older list (2653). */
+  ended: readonly string[];
   /** Askers I blocked in this run: nothing of theirs becomes a card, however late it arrives. */
   blocked: readonly string[];
   /** When the newest list taken in was asked for: an older one says nothing new. */
@@ -78,7 +80,7 @@ export interface AnswerState {
 }
 
 export const ANSWER_IDLE = (me: AccountId): AnswerState => ({
-  me, known: {}, shownId: null, dismissed: [], blocked: [], listedAt: -Infinity, slot: "free", covered: false, yes: YES_IDLE,
+  me, known: {}, shownId: null, dismissed: [], ended: [], blocked: [],listedAt: -Infinity, slot: "free", covered: false, yes: YES_IDLE,
   seen: {}, stale: {}, asking: {}, reads: 0,
 });
 
@@ -152,12 +154,13 @@ function dismiss(state: AnswerState, id: string): AnswerState {
 function askedAgain(state: AnswerState, request: TalkRequest, now: number): Step {
   const { id, requester } = request;
   const leaving = state.yes.leaving[id];
-  if (!state.dismissed.includes(id) || state.blocked.includes(requester)) return to(state);
+  if (!state.dismissed.includes(id) || state.ended.includes(id) || state.blocked.includes(requester)) return to(state);
   if (leaving !== undefined && leaving.step !== "decline") return to(state);
   const back: AnswerState = {
     ...state,
     dismissed: state.dismissed.filter((other) => other !== id),
-    yes: { ...state.yes, leaving: without(state.yes.leaving, id) },
+    // What an earlier yes met is over: the card does not say it again (F-T-041-2652).
+    yes: { ...state.yes, leaving: without(state.yes.leaving, id), inCall: state.yes.inCall === id ? null : state.yes.inCall },
   };
   return front(to(admit(back, request, now, now)));
 }
@@ -166,7 +169,7 @@ function askedAgain(state: AnswerState, request: TalkRequest, now: number): Step
 function admit(state: AnswerState, request: TalkRequest, heardAt: number, now: number): AnswerState {
   const { id } = request;
   if (request.recipient !== state.me) return state;
-  if (request.status !== "pending") return dismiss(state, id);
+  if (request.status !== "pending") return dismiss({ ...state, ended: [...state.ended, id] }, id);
   if (state.dismissed.includes(id) || state.blocked.includes(request.requester)) return state;
   const known = { request, heardAt: Math.max(heardAt, state.known[id]?.heardAt ?? heardAt) };
   const since = state.stale[id];

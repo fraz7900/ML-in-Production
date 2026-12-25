@@ -1,6 +1,7 @@
 /**
  * Whether practice calls are open to me and my switch "practice requests" (`/v1/me/practice`, T-041 S7 P6b2, P8c). It is
- * read at the start, at each socket open, and when a create or an accept is refused with one of its two words.
+ * read at the start, at each socket open, at the front, when Settings is opened, and when a create or an accept is
+ * refused with one of its two words.
  */
 import type { PracticeOwnState } from "@yaarian/shared";
 
@@ -20,6 +21,8 @@ export interface OwnState {
   setRequests(requestsOn: boolean): Promise<unknown>;
   subscribe(listener: (state: OwnStateWord | null) => void): () => void;
   read(): void;
+  /** For the front and Settings: one read at a time; asked for while one is out, one more follows it. */
+  refresh(): void;
   /** Passes a create or an accept on unchanged, and reads again if its refusal is about my own state. */
   watching<T>(sent: Promise<T>): Promise<T>;
   close(): void;
@@ -47,12 +50,32 @@ export function createOwnState(ownState: () => Promise<OwnReply>, save: (request
     heard = number;
     set(next);
   };
+  /** Reads that are out. `again`: a refresh came meanwhile, and one more read follows the last of them. */
+  let out = 0;
+  let again = false;
   const readNow = (): Promise<void> => {
     const mine = ++asked;
-    return ownState().then((next) => take(mine, next), () => undefined);
+    out += 1;
+    const done = (): void => {
+      out -= 1;
+      if (out > 0 || !again) return;
+      again = false;
+      read();
+    };
+    return ownState().then(
+      (next) => {
+        take(mine, next);
+        done();
+      },
+      done,
+    );
   };
   const read = (): void => {
     if (!closed) void readNow();
+  };
+  const refresh = (): void => {
+    if (out > 0) again = true;
+    else read();
   };
 
   return {
@@ -71,8 +94,8 @@ export function createOwnState(ownState: () => Promise<OwnReply>, save: (request
         return null;
       } catch (error) {
         const { kind } = practiceFailure(error);
-        if (kind !== "no_answer" && kind !== "unreadable") return error;
-        // No usable answer: it may be saved. The server says.
+        if (kind !== "no_answer" && kind !== "unreadable" && kind !== "server") return error;
+        // No usable answer, or a 5xx: it may be saved (F-T-041-2657). The server says.
         if (!closed) await readNow();
         return reply?.requestsOn === requestsOn ? null : error;
       } finally {
@@ -87,6 +110,7 @@ export function createOwnState(ownState: () => Promise<OwnReply>, save: (request
       };
     },
     read,
+    refresh,
     watching: (sent) => {
       void sent.catch((error: unknown) => {
         const failure = practiceFailure(error);

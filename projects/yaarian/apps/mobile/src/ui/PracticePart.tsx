@@ -110,13 +110,19 @@ export function PracticeRequestsSwitch({ own }: { own: PracticeSession["own"] | 
   const subscribe = own?.subscribe ?? nothing;
   const on = useSyncExternalStore(subscribe, own?.requestsOn ?? unknown);
   const saving = useSyncExternalStore(subscribe, own?.saving ?? still);
-  const [notice, setNotice] = useState<string | null>(null);
+  /** Why the change to `wanted` failed. */
+  const [failed, setFailed] = useState<{ text: string; wanted: boolean } | null>(null);
   if (own === null || on === null || (state !== "ready" && state !== "email_not_confirmed")) return null;
 
+  // A later read shows that it was saved after all: the text goes, for good (F-T-041-2658).
+  const saved = failed !== null && !saving && on === failed.wanted;
+  if (saved) setFailed(null);
+  const notice = failed === null || saved ? null : failed.text;
+
   const change = async (value: boolean): Promise<void> => {
-    setNotice(null);
+    setFailed(null);
     const failure = await own.setRequests(value);
-    if (failure !== null) setNotice(messageFor(failure));
+    if (failure !== null) setFailed({ text: messageFor(failure), wanted: value });
   };
   return (
     <View style={styles.part}>

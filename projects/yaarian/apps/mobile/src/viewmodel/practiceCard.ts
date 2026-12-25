@@ -60,6 +60,9 @@ export interface PracticeCardModel {
   cancel(): void;
 }
 
+/** What was said, for each session's door: a card drawn anew, as after the report panel, says nothing twice (2633). */
+const saidAt = new WeakMap<AnswerDoor, Set<string>>();
+
 export function createPracticeCard(
   door: AnswerDoor,
   setTimer: (run: () => void, delayMs: number) => () => void,
@@ -73,8 +76,11 @@ export function createPracticeCard(
   /** The phone's question is up. */
   let asking = false;
   let refused: string | null = null;
-  const said = new Set<string>();
+  const said = saidAt.get(door) ?? new Set<string>();
+  saidAt.set(door, said);
   let spokenNumber = 0;
+  /** Something above "Report or block" has moved on the card that is up. */
+  let moved = false;
 
   /** What of this view was never said: each card, reason, text and "Connecting" once per request. */
   function aloud(drawn: Drawn, name: string): string | null {
@@ -102,8 +108,9 @@ export function createPracticeCard(
   let view: CardView = { ...first, ...spokenFor(first) };
   /** What `view` was drawn from, without its words. */
   let shown: Drawn = first;
-  const guard = (answersAt: string | null): void => {
+  const guard = (answersAt: string | null, onSameCard = false): void => {
     stopGuard();
+    moved = onSameCard;
     ready = false;
     place += 1;
     stopGuard = answersAt === null ? () => undefined : setTimer(() => (ready = true), CARD_GUARD_MS);
@@ -117,7 +124,7 @@ export function createPracticeCard(
     const fresh = spokenFor(drawn);
     shown = drawn;
     view = { ...drawn, ...(same && fresh.spoken === null ? { spoken: view.spoken, spokenNumber } : fresh) };
-    if (above(drawn) !== above(before)) guard(above(drawn));
+    if (above(drawn) !== above(before)) guard(above(drawn), same && drawn.kind === "card");
     for (const listener of listeners) listener();
   };
   const cardId = (of: CardView): string | null => (of.kind === "card" ? of.requestId : null);
@@ -164,9 +171,14 @@ export function createPracticeCard(
     },
     yes: (requestId) => void yes(requestId),
     notNow: (requestId) => {
-      if (answered(requestId)) door.notNow(requestId);
+      if (!answered(requestId)) return;
+      // Put away, it comes back only by my own ask, and then it is news (F-T-041-2651).
+      for (const part of ["card", "inCall", "microphone"]) said.delete(`${part}:${requestId}`);
+      if (refused === requestId) refused = null;
+      door.notNow(requestId);
     },
-    reported: (requestId) => (cardId(view) === requestId ? door.snapshot().card : null),
+    // Held like the answers when it has moved under a finger that meant "Yes" (F-T-041-2706).
+    reported: (requestId) => (cardId(view) === requestId && (ready || !moved) ? door.snapshot().card : null),
     close: (requestId) => {
       if (view.kind === "text" && view.requestId === requestId) door.dismiss(requestId);
     },

@@ -11,6 +11,7 @@ import type { AnswerDoor } from "../practice/meeting";
 import { defaultSchedule } from "../sync/resource";
 import { createPracticeCard } from "../viewmodel/practiceCard";
 import { CANCEL, CLOSE, NOT_NOW_BUTTON, REPORT_OR_BLOCK, YES_BUTTON } from "../viewmodel/practiceTexts";
+import { useShownSentence } from "./useShownSentence";
 
 export interface PracticeCardProps {
   door: AnswerDoor;
@@ -40,6 +41,8 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
   useEffect(() => model.start(), [model]);
   const view = useSyncExternalStore(model.subscribe, model.get);
   useSpoken(view.spoken, view.spokenNumber);
+  const refusedOn = view.kind === "card" && view.noMicrophone !== null ? view.requestId : null;
+  const { scroll, onPartLayout, onSentenceLayout } = useShownSentence(refusedOn);
 
   if (view.kind === "none") return null;
   if (view.kind === "connecting") {
@@ -58,7 +61,7 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
   return (
     // A card and a text of their own for each request: a finger that is down never answers the next one (F-T-041-2481).
     <SafeAreaView key={`${view.kind}:${requestId}`} edges={["top"]} style={styles.card}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
+      <ScrollView ref={scroll} onLayout={onPartLayout} style={styles.scroll} contentContainerStyle={styles.body}>
         {view.kind === "text" ? (
           <Text style={styles.title}>{view.text}</Text>
         ) : (
@@ -69,7 +72,7 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
             <Text>{view.sentence}</Text>
             {view.inCall === null ? null : <Text>{view.inCall}</Text>}
             {/* In the part that scrolls: at the largest type the title stays (F-T-041-2562). */}
-            {view.noMicrophone === null ? null : <Text>{view.noMicrophone}</Text>}
+            {view.noMicrophone === null ? null : <Text onLayout={onSentenceLayout}>{view.noMicrophone}</Text>}
             <CardButton
               label={REPORT_OR_BLOCK}
               quiet

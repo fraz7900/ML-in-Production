@@ -201,6 +201,18 @@ describe("the microphone of a session (T-041 S7 P10a)", () => {
     expect(t.requestMicrophone).toHaveBeenCalledTimes(2);
   });
 
+  it("F-T-041-2659: the app at the front again reads my own state", async () => {
+    const t = world();
+    t.mine.requestsOn = true;
+    const session = t.make()!;
+    await settle();
+    const before = t.sent.filter((line) => line === `GET ${PATHS.myPractice}`).length;
+    t.mine.requestsOn = false;
+    session.foreground();
+    await settle();
+    expect([t.sent.filter((line) => line === `GET ${PATHS.myPractice}`).length - before, session.own.requestsOn()]).toEqual([1, false]);
+  });
+
   it("is not asked while the app is in the background", async () => {
     const t = world();
     // The test setup of React Native has a function there; the app reads a word.
