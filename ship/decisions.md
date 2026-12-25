@@ -6476,3 +6476,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - Of eleven app slices Astra passed seven and failed four, each on one MAJOR that no Opus review had seen: a late answer starts a request after a suspension (F-T-053-351), an old renewal uses up the only check (F-T-048-441), a late report answer speaks through the "please update" cover (F-T-051-236), the invitation code is asked for after other answers than 403 (F-T-051-246). All are repaired in small slices on top of the joined version (A6a1, A6a2, A6b, A7), and each gets its own reviews.
 - For the server's list: the public catalog must not be cached (F-T-051-237).
+
+## D-520 (2026-12-25, 18:20 EST): orchestrator: all three Astra seats are back
+
+- codex-academic and codex-personal have an empty week again (measured after their first requests: 1 % each), earlier than the Dec 29 noted before; codex-work is at 13 % of its week. The rule "nothing before Dec 29" stood only because they were at 82 % and ends with it. The stop at 85 % of a week and "no paid extra usage" stay.
+- Running: A2 (codex-personal), A7b (codex-academic). A4 and A8 follow.
