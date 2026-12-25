@@ -107,6 +107,7 @@ async function reporting(t: World) {
   const controls = mountShimmed(SafetyPanel as (props: object) => unknown, found.props);
   const panel = () => elements(controls.render());
   panel();
+  await jest.advanceTimersByTimeAsync(1_000); // "Block" does nothing in the panel's first second (F-T-041-2599)
   /** "Close", and what React does then. */
   const close = () => {
     press(screen.tree(), texts.CLOSE);

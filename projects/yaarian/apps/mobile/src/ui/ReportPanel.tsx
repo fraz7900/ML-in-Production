@@ -65,6 +65,7 @@ export function SafetyPanel({
   name = null,
   outbox = null,
   blockFailureSeen,
+  blockReady,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -81,6 +82,8 @@ export function SafetyPanel({
   outbox?: SafetyOutbox | null;
   /** Given where the caller itself decides whether a failed Block is seen (a call, whose screen changes as it stops). */
   blockFailureSeen?: () => boolean;
+  /** While this says no, "Block" does nothing: a panel that came under the finger. */
+  blockReady?: () => boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
@@ -203,10 +206,10 @@ export function SafetyPanel({
         <Button
           label="Block"
           kind="danger"
-          onPress={() =>
-            blockPeer !== undefined
-              ? void blockThroughController(blockPeer)
-              : void run(
+          onPress={() => {
+            if (blockReady?.() === false) return;
+            if (blockPeer !== undefined) return void blockThroughController(blockPeer);
+            void run(
               { kind: "block", accountId: target.accountId },
               () => runBlock({ ...(onBlockStart === undefined ? {} : { onBlockStart }), block: () => api.block({ accountId: target.accountId }).catch((failure: unknown) => {
                   onBlockFailed?.();
@@ -214,8 +217,8 @@ export function SafetyPanel({
                 }), onBlocked: () => undefined }),
               onBlockStart === undefined ? BLOCKED_TEXT : "Blocked. The call was ended.",
               onBlocked,
-            )
-          }
+            );
+          }}
         />
       </Row>
       {open ? (

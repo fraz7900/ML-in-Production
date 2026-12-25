@@ -19,7 +19,8 @@ export type AnswerDoor = Pick<AnswerRuntime, "yes" | "notNow" | "cancel" | "dism
 
 export interface PracticeSession extends PracticeRuntime {
   readonly microphone: Microphone;
-  readonly answer: AnswerDoor;
+  /** `covered`: the card's report and block panel, which the card itself does not know of. */
+  readonly answer: AnswerDoor & Pick<AnswerRuntime, "covered">;
   readonly own: Pick<OwnState, "get" | "requestsOn" | "saving" | "setRequests" | "subscribe">;
 }
 
@@ -47,11 +48,11 @@ export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own
   });
   asker.subscribe(tellAnswer);
 
-  const { yes, notNow, cancel, dismiss, snapshot, subscribe } = answer;
+  const { yes, notNow, cancel, dismiss, covered, snapshot, subscribe } = answer;
   const session: PracticeSession = {
     ...asker,
     microphone,
-    answer: { yes, notNow, cancel, dismiss, snapshot, subscribe, microphone },
+    answer: { yes, notNow, cancel, dismiss, covered, snapshot, subscribe, microphone },
     own: { get: own.get, requestsOn: own.requestsOn, saving: own.saving, setRequests: own.setRequests, subscribe: own.subscribe },
     online: () => {
       asker.online();

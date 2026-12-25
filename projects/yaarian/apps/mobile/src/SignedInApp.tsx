@@ -109,7 +109,16 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   const reporting =
     blockPeer === undefined || outbox === null
       ? null
-      : { api, outbox, blockPeer, open: reported, set: (next: Reported | null) => setPanelFor(next === null ? null : { ...next, of: practice }) };
+      : {
+          api,
+          outbox,
+          blockPeer,
+          open: reported,
+          set: (next: Reported | null) => {
+            setPanelFor(next === null ? null : { ...next, of: practice });
+            practice?.answer.covered(next !== null); // first told: after Close the card is read before it is drawn
+          },
+        };
   // Under the call's screen, which is drawn after it. Nothing while switched off.
   const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} />;
 
@@ -196,7 +205,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   return (
     <View style={styles.root}>
       <Underneath calls={calls} practice={practice} panel={reported !== null}>
-        {tab === "friends"? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
+        {tab === "friends" ?<FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />

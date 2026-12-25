@@ -63,6 +63,8 @@ export interface AnswerState {
   /** When the newest list taken in was asked for: an older one says nothing new. */
   listedAt: number;
   slot: CallSlotState;
+  /** The card's report and block panel lies over it. Reads go on; uncovering counts as coming into sight. */
+  covered: boolean;
   /** While a yes is being answered, or its text is up, no card is drawn. */
   yes: YesState;
   /** When each request was first met. Its length is counted from then and never anew. */
@@ -76,7 +78,7 @@ export interface AnswerState {
 }
 
 export const ANSWER_IDLE = (me: AccountId): AnswerState => ({
-  me, known: {}, shownId: null, dismissed: [], blocked: [], listedAt: -Infinity, slot: "free", yes: YES_IDLE,
+  me, known: {}, shownId: null, dismissed: [], blocked: [], listedAt: -Infinity, slot: "free", covered: false, yes: YES_IDLE,
   seen: {}, stale: {}, asking: {}, reads: 0,
 });
 
@@ -87,6 +89,7 @@ export type AnswerInput = YesFollowUp | ({ now: number } & (
   | { type: "event"; request: TalkRequest }
   | { type: "notNow" | "yes"; requestId: string }
   | { type: "callSlot"; slot: CallSlotState }
+  | { type: "covered"; covered: boolean }
   /** By this phone or, as an event, by another one of mine. It counts at once. */
   | { type: "blocked"; accountId: AccountId }
   /** The server refused that block: it is forgotten. */
@@ -229,13 +232,15 @@ function cardAnswered(state: AnswerState, input: Extract<AnswerInput, { type: "c
 const outdate = (state: AnswerState, id: string, now: number): AnswerState =>
   ({ ...state, stale: { ...state.stale, [id]: now } });
 
+const onScreen = (state: AnswerState, id: string): boolean => !state.covered && inSight(state) === id;
+
 /**
  * Whether the card comes into sight on a word that may be old: its length is over, and it waited behind another, behind a
- * text or behind "Connecting". One that a list has just brought back is as new as a read; so is the one that the read
- * after a 409 has just found open.
+ * text, behind "Connecting" or behind its panel. One that a list has just brought back is as new as a read; so is the one
+ * that the read after a 409 has just found open.
  */
 function uncoveredLate(before: AnswerState, state: AnswerState, id: string, now: number): boolean {
-  const comes = inSight(state) === id && inSight(before) !== id;
+  const comes = onScreen(state, id) && !onScreen(before, id);
   const justRead = state.yes.inCall === id && before.yes.inCall !== id;
   return comes && !justRead && before.known[id] !== undefined && left(state, id, now) <= 0;
 }
@@ -322,6 +327,8 @@ function apply(state: AnswerState, input: AnswerInput): Step {
       const stale = back ? Object.fromEntries(Object.keys(state.known).map((id) => [id, now])) : state.stale;
       return answer({ ...state, slot: input.slot, stale, reads: back ? 0 : state.reads }, input);
     }
+    case "covered":
+      return to({ ...state, covered: input.covered });
     case "timer": {
       if (input.timer !== "card") return answer(state, input);
       const { requestId: id } = input;
