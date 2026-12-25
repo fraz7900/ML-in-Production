@@ -6254,3 +6254,9 @@ six are the recommended options"). The operator's message, quoted:
 - Decision: the requests' pool keeps 10 connections, the maintenance pool 3; no connections of their own for the join checks. To be measured again before more than one server or clearly more than 50 people at once.
 - Known: with a slow requests connection one closing answered 503 (the person can try again); a database that is slow from the start keeps the server from starting (it then stops with an error instead of running badly).
 - Evidence: `ship/reports/review-artifacts/T-041/s6d2-author/`, `pr-t041-s6d2-body.md`. The reviewer of S6d2 checks the numbers.
+
+## D-482 (2026-12-24, evening EST): user, relayed by the operator session: questions 16 and 17: a, a (closes D-478's question and D-479)
+
+- Channel: the operator's Claude session on claude2, which had shown both questions with their options and had said that it would pick 16a and 17a. The user's words, typed there: "go with your call". Understood as 16a and 17a, and only these.
+- **16a:** when the asker leaves the app for a moment while waiting, the request stays open; if the asker comes back in time, the call starts. This is what P3 and P4 already do; nothing changes in the code.
+- **17a:** the builder 70eb149a may write its own earlier text (02610869) into the one file `apps/mobile/src/practice/answerMachine.ts` with its normal edit tool. Not covered: the blocked git command (dcg 544063), any bypass of the guard, any other file.
