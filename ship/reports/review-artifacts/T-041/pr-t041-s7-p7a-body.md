@@ -3,7 +3,7 @@
 **What this brings for users** (not behind a switch; it changes today's app)
 - During a call, a screen reader and a finger no longer reach the tabs or the banners behind the call's screen (F-T-033-704).
 - On iOS, a screen reader now says each new status of the call's screen ("… is calling you", "Connecting…", "The call ended."). Before, it heard no change (F-T-041-784).
-- Every button is at least 48 high.
+- The app's common button is at least 48 high. Not changed: the older chips (languages, interests, the sentences of a friend request, the reasons of a report, the choices at profile setup), a friend's row and a found person's row (F-T-041-2526).
 
 **Screens whose look changes** (buttons a few points taller)
 - Registration, profile setup and the waiting screens ("Loading…", "Try again", "Sign out on this phone").
