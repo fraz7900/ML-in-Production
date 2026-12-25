@@ -14,7 +14,7 @@ const KEPT: Record<string, string> = {
   calls: "id kind caller accepted_at created_at",
   friendships: "account_a account_b since removed_at",
   reports: "id reporter target context category text call_id created_at preserved evidence_text evidence_sent_at opened_at "
-    + "closed_at closed_by outcome",
+    + "closed_at closed_by outcome note",
   staff_log: "n at action account_id reason suspended_until",
 };
 
@@ -46,8 +46,11 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
 
   it("gives out no value of any other column, row or account", async () => {
     const [me, reporter, reported, third] = [1, 2, 3, 4].map(() => newOpaqueId("acct"));
-    for (const [id, handle] of [[me, "the_reader"], [reporter, "the_reporter"], [reported, "the_reported"], [third, "third_one"]]) {
-      await sql("INSERT INTO accounts (id, handle, terms_version, declared_adult) VALUES ($1, $2, '2026-12-16', true)", [id, handle]);
+    // Every person has a line id, which is kept for the queries and must never come out.
+    for (const [i, [id, handle]] of [[me, "the_reader"], [reporter, "the_reporter"], [reported, "the_reported"],
+      [third, "third_one"]].entries()) {
+      await sql(`INSERT INTO accounts (id, handle, terms_version, declared_adult, line_id)
+        VALUES ($1, $2, '2026-12-16', true, $3)`, [id, handle, `bbbbbbbb-0000-4000-8000-00000000000${i}`]);
     }
     const pair = async (a: string, b: string) => {
       const id = newOpaqueId("fshp");
@@ -110,6 +113,7 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
     expect(answers.map((a) => a.answer)).toEqual(["shown", "shown", "shown"]);
     const out = JSON.stringify(answers);
     expect(out.match(MARKER)?.[0]).toBeUndefined();
+    expect(out).not.toContain("bbbbbbbb-0000");
     expect(out).toContain("the words");
     expect(out).toContain("the message");
     for (const hidden of ["another message", "third_one", "the_reader", me!, reporter!, third!, friendship, message, call]) {
