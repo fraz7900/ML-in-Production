@@ -44,6 +44,7 @@ export function readFixtures() {
   }
   return {
     get pool() { return db.pool; },
+    get url() { return db.config.DATABASE_URL; },
     sql, account, report, friends,
     lines: () => sql("SELECT action, report_id FROM staff_log ORDER BY n"),
     block: (a: Account, b: Account) => sql("INSERT INTO blocks VALUES ($1, $2)", [a.id, b.id]),

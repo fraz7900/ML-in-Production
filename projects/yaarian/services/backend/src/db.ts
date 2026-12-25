@@ -142,7 +142,7 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
 
 // Every name is checked before the database is touched: a skipped file would be a migration that is silently missing.
 // Sorting puts two files with one number next to each other. Gaps are allowed (011 does not exist).
-async function migrationFiles(directory: URL): Promise<string[]> {
+export async function migrationFiles(directory: URL): Promise<string[]> {
   const files = (await readdir(directory)).sort();
   files.forEach((file, index) => {
     if (!/^\d{3}_[a-z_]+\.sql$/.test(file)) throw new Error(`invalid migration file name: ${file}`);
