@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from "v
 
 import { buildApp } from "../app.js";
 import { transactWithin } from "../budget.js";
-import { lockAccountForStatus, transact } from "../db.js";
+import { lockAccountForStatus } from "../db.js";
 import { change, Delivery, type Deliver } from "../delivery.js";
 import { idleMedia, tableLock, type ParkTable } from "../pair-lock-harness.js";
 import type { Services } from "../services.js";
