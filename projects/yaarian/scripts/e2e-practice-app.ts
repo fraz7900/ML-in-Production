@@ -65,7 +65,7 @@ async function runApps(base: URL, redisPrefix: string): Promise<void> {
     assert.equal(on.rowCount, 1, "the switch for practice calls is missing");
 
     const jest = spawn(process.execPath, [fileURLToPath(new URL("../node_modules/jest/bin/jest.js", import.meta.url)),
-      "--config", "e2e/jest.config.cjs", "--runInBand"], {
+      "--config", "e2e/jest.config.cjs", "--runInBand", "e2e/practice"], {
       cwd: fileURLToPath(new URL("../apps/mobile/", import.meta.url)),
       env: { ...process.env, YAARIAN_APP_E2E: JSON.stringify({ baseUrl: base.origin, limitsUrl: limits.url, requestTtlSeconds, accounts }) },
       stdio: "inherit",
