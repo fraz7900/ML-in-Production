@@ -11,7 +11,6 @@ import type { HTTPMethods } from "fastify";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { startServer } from "../app.js";
 import { PairLockScenario, type Role, type User } from "../pair-lock-harness.js";
 import { RateLimiter } from "../limits.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
@@ -80,15 +79,16 @@ const CASES: Case[] = [
   { site: "talk/routes.ts#2", request: () => ({ method: "PUT", url: "/v1/me/practice", body: { requestsOn: true } }) },
   { site: "talk/accept.ts#1", request: answer("accept") },
   { site: "talk/end.ts#1", request: answer("decline") },
+  // A second yes of one who has already said yes; and the check after the call was written.
+  { site: "talk/accept.ts#2", request: answer("accept") },
+  { site: "calls/practice-start.ts#1", request: answer("accept"), before: /INSERT INTO calls/ },
 ];
-// Reached by a second yes, or only after the call was written: their own tests below.
-const OWN_TEST = ["talk/accept.ts#2", "calls/practice-start.ts#1"];
 // Renewal reads only the session and is allowed while suspended; the sign-in itself and the socket have their own tests.
 const ELSEWHERE = ["auth/routes.ts#1", "auth/routes.ts#2", "auth/routes.ts#3", "auth/routes.ts#4",
   "delivery.ts#1", "delivery.ts#2", "delivery.ts#3"];
 
 it("has a case for every place that can answer 401", () => {
-  expect([...CASES.map(({ site }) => site), ...OWN_TEST, ...ELSEWHERE].sort()).toEqual([...sites.keys()].sort());
+  expect([...CASES.map(({ site }) => site), ...ELSEWHERE].sort()).toEqual([...sites.keys()].sort());
 });
 
 describe.skipIf(skipDbTests)("T-053 S1a a suspended person keeps the sign-in (requires compose)", { timeout: 60_000 }, () => {
@@ -149,8 +149,7 @@ describe.skipIf(skipDbTests)("T-053 S1a a suspended person keeps the sign-in (re
 
   beforeAll(async () => {
     suite = await isolatedDatabase();
-    s = new PairLockScenario(suite, { PRACTICE_CALLS_ENABLED: true },
-      roomStub().media, log.log);
+    s = new PairLockScenario(suite, {}, roomStub().media, log.log);
     api = s.role("api");
     api.app.addHook("onError", async (_request, _reply, error) => { stacks.push(error.stack ?? ""); });
     const [me, friend, other] = await s.users(3);
@@ -169,18 +168,24 @@ describe.skipIf(skipDbTests)("T-053 S1a a suspended person keeps the sign-in (re
     const [third, fourth] = await s.users(2);
     const second = await s.callEnabled(third!, fourth!);
     const ringing = Call.parse((await send(third!, { method: "POST", url: "/v1/calls", body: { friendshipId: second } })).json()).id;
-    // Two who are in no call, for the cases that answer a practice request: `asked` stands in for `me` there.
     await run("UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice'");
-    const [asker, asked] = await s.users(2);
-    await run("UPDATE accounts SET profile_set = true, languages = '{en}', practice_requests = true, email_confirmed_at = now()");
-    const request = await send(asker!, { method: "POST", url: "/v1/talk-requests", body: { kind: "practice",
-      to: asked!.accountId, language: "en", promptId: "practice_together", idempotencyKey: randomUUID() } });
-    expect(request.statusCode).toBe(201);
-    w = { me: me!, friend: friend!, other: other!, friendship, incoming, ended, accepted, ringing,
-      talk: TalkRequest.parse(request.json()).id };
+    // A pair in no call with an open practice request, to answer it; and another whose request has had its yes.
+    async function askedPair() {
+      const [asker, asked] = await s.users(2);
+      await run("UPDATE accounts SET profile_set = true, languages = '{en}', practice_requests = true, email_confirmed_at = now()");
+      const sent = await send(asker!, { method: "POST", url: "/v1/talk-requests", body: { kind: "practice",
+        to: asked!.accountId, language: "en", promptId: "practice_together", idempotencyKey: randomUUID() } });
+      expect(sent.statusCode).toBe(201);
+      return { me: asked!, talk: TalkRequest.parse(sent.json()).id };
+    }
+    const open = await askedPair();
+    const answeredPair = await askedPair();
+    w = { me: me!, friend: friend!, other: other!, friendship, incoming, ended, accepted, ringing, talk: open.talk };
+    expect((await send(answeredPair.me, answer("accept")({ ...w, talk: answeredPair.talk }))).statusCode).toBe(200);
     // The second ringing call's caller stands in for `me` where a live ringing call is needed.
     worlds = { "calls/routes.ts#1": { ...w, me: third! }, "calls/routes.ts#3": { ...w, me: third! },
-      "talk/accept.ts#1": { ...w, me: asked! }, "talk/end.ts#1": { ...w, me: asked! } };
+      "talk/accept.ts#1": { ...w, ...open }, "talk/end.ts#1": { ...w, ...open }, "talk/accept.ts#2": { ...w, ...answeredPair },
+      "calls/practice-start.ts#1": { ...w, ...open } };
   });
   afterEach(() => { vi.restoreAllMocks(); stacks.length = 0; });
   afterAll(async () => { await s.finish(); await suite.close(); });
@@ -218,5 +223,77 @@ describe.skipIf(skipDbTests)("T-053 S1a a suspended person keeps the sign-in (re
         await status(world.me, "active");
       }
     });
+  });
+
+  describe.each(["suspended", "banned"] as const)("a %s person", (value) => {
+    it("may renew and sign out, and is told nothing else than that", async () => {
+      const [who] = await s.users(1);
+      await status(who!, value);
+      log.skip();
+      const lookups = vi.spyOn(sessionLookup, "lookupSession");
+      // Both ways into the sign-in: the viewer of most routes, and the call routes' own.
+      for (const url of ["/v1/me/profile", "/v1/calls/call_AAAAAAAAAAAAAAAAAAAAAA"]) {
+        expect(await answered(send(who!, { method: "GET", url }))).toEqual(SUSPENDED);
+      }
+      expect(lookups).toHaveBeenCalledTimes(2);
+      expect(await log.refusals(2)).toEqual(["suspended", "suspended"]);
+      expect(log.text()).not.toContain(who!.accountId);
+      expect((await send(who!, { method: "POST", url: "/v1/session/renew" })).statusCode).toBe(200);
+      expect((await send(who!, { method: "DELETE", url: "/v1/session" })).statusCode).toBe(204);
+      expect(await answered(send(who!, { method: "POST", url: "/v1/session/renew" }))).toEqual(SIGNED_OUT);
+    });
+  });
+
+  it("answers 401 to a closed account, on renewal and sign-out too", async () => {
+    const [who] = await s.users(1);
+    await close(who!);
+    for (const [method, url] of [["GET", "/v1/me/profile"], ["POST", "/v1/session/renew"], ["DELETE", "/v1/session"]] as const) {
+      expect(await answered(send(who!, { method, url }))).toEqual(SIGNED_OUT);
+    }
+  });
+
+  // Renewal reads only the session: the one way to a 401 there is that it ends, or runs out, under the request.
+  it.each([["ends", "DELETE FROM sessions WHERE account_id = $1"],
+    ["runs out", "UPDATE sessions SET expires_at = now() WHERE account_id = $1"]])(
+    "answers 401 to a renewal of a suspended person when the session %s under it", async (_name, sql) => {
+      const [who] = await s.users(1);
+      await status(who!, "suspended");
+      between(() => run(sql, who!.accountId), /FOR NO KEY UPDATE/);
+      expect(await answered(send(who!, { method: "POST", url: "/v1/session/renew" }))).toEqual(SIGNED_OUT);
+    });
+
+  it("never takes the second look for a request that did not sign in", async () => {
+    const lookups = vi.spyOn(sessionLookup, "lookupSession");
+    const stranger = { ...w.me, sessionToken: w.me.sessionToken.replace(/.{8}$/, "AAAAAAAA") };
+    for (const url of ["/v1/me/profile", "/v1/calls/call_AAAAAAAAAAAAAAAAAAAAAA"]) {
+      expect(await answered(send(stranger, { method: "GET", url }))).toEqual(SIGNED_OUT);
+    }
+    // One look each: the sign-in itself.
+    expect(lookups).toHaveBeenCalledTimes(2);
+    // Only the two HTTP ways into the sign-in set the mark, and only renewal and sign-out let a barred person in.
+    const uses = (pattern: RegExp) => ["auth/routes.ts", "calls/accept-session.ts", "delivery.ts", "app.ts"]
+      .map((file) => readFileSync(join(SOURCES, file), "utf8").match(pattern)?.length ?? 0);
+    expect(uses(/markSignedIn\(/g)).toEqual([1, 1, 0, 0]);
+    expect(uses(/whileSuspended: true/g)).toEqual([2, 0, 0, 0]);
+  });
+
+  it("refuses a new socket with 403 and closes an open one, without ending the sign-in", async () => {
+    const [who] = await s.users(1);
+    const { port } = new URL(await api.app.listen({ port: 0, host: "127.0.0.1" }));
+    const connect = () => new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", who!.sessionToken]);
+    const next = (socket: WebSocket, type: "open" | "close") =>
+      new Promise<Event>((resolve) => socket.addEventListener(type, resolve, { once: true }));
+    const open = connect();
+    await next(open, "open");
+    const closed = next(open, "close");
+    await status(who!, "suspended");
+    expect(((await closed) as CloseEvent).code).toBe(1008);
+    log.skip();
+    await next(connect(), "close");
+    expect(await log.refusals()).toEqual(["suspended"]);
+    await status(who!, "active");
+    const again = connect();
+    await next(again, "open");
+    again.close();
   });
 });

@@ -324,7 +324,7 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     }
   });
 
-  it("6. limits renewal to 10 per minute per account, leaves sign-out unlimited, and refuses suspended/banned accounts", async () => {
+  it("6. limits renewal to 10 per minute per account, leaves sign-out unlimited, and renews for suspended/banned accounts", async () => {
     const a = await registerUser("limit_a");
     const b = await registerUser("limit_b");
 
@@ -341,16 +341,15 @@ describe.skipIf(skipDbTests)("T-033 S2 session renewal and sign-out (requires co
     // Sign-out has no limit even when renewal is exhausted.
     expect((await send("DELETE", "/v1/session", a.sessionToken)).statusCode).toBe(204);
 
-    // Suspended and banned accounts cannot renew and their expiry stays unchanged.
+    // Suspended and banned accounts keep their sign-in alive: renewal moves the expiry (T-053).
     const bHash = sha256(b.sessionToken);
     const beforeSuspend = (await sessionExpiry(bHash))!;
     await db.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [b.accountId]);
-    expect((await send("POST", "/v1/session/renew", b.sessionToken)).statusCode).toBe(401);
-    expect((await sessionExpiry(bHash))?.toISOString()).toBe(beforeSuspend.toISOString());
+    expect((await send("POST", "/v1/session/renew", b.sessionToken)).statusCode).toBe(200);
+    expect((await sessionExpiry(bHash))!.getTime()).toBeGreaterThan(beforeSuspend.getTime());
 
     await db.pool.query("UPDATE accounts SET status = 'banned' WHERE id = $1", [b.accountId]);
-    expect((await send("POST", "/v1/session/renew", b.sessionToken)).statusCode).toBe(401);
-    expect((await sessionExpiry(bHash))?.toISOString()).toBe(beforeSuspend.toISOString());
+    expect((await send("POST", "/v1/session/renew", b.sessionToken)).statusCode).toBe(200);
   });
 
   it("7. never writes a session token or its hash to any log line or non-registration reply", async () => {

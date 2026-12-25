@@ -224,7 +224,7 @@ describe.skipIf(skipDbTests)("T-041 S6d1 the whole way of a practice call (requi
   // bar, switch) does not touch the request: the yes is refused at that moment, and the request runs out by itself. A block
   // and a closing go through the routes, which end the request in their own transaction.
   const OPEN_AFTER: Record<string, [number, string, string]> = {
-    "a suspension": [401, "unauthorized", "pending"], // the person who says yes is suspended
+    "a suspension": [403, "suspended", "pending"], // the person who says yes is suspended
     "a ban": [409, "not_available", "pending"], // the one who asked is banned
     "a restriction": [409, "practice_off", "pending"], // the person who says yes is barred
     "the switch": [409, "practice_off", "pending"],

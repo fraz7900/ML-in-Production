@@ -80,11 +80,11 @@ describe.skipIf(skipDbTests)("my switch for practice requests (requires compose)
     await run("UPDATE accounts SET status = 'suspended' WHERE id = $1", b!.accountId);
     const refused = [await put(undefined, { requestsOn: false }), await put(b, { requestsOn: false })];
     expect(refused.map((reply) => [reply.statusCode, reply.headers["cache-control"]]))
-      .toEqual([[401, "private, no-store"], [401, "private, no-store"]]);
+      .toEqual([[401, "private, no-store"], [403, "private, no-store"]]);
     expect([await stored(a!), await stored(b!)]).toEqual([true, true]);
   });
 
-  it("writes and reads nothing for an account that was closed after the sign-in was checked", async () => {
+  it("writes and reads nothing for an account that was suspended after the sign-in was checked", async () => {
     const [a] = await people(1);
     // Somebody is just taking the account away; the write waits for the row and then reads the status again.
     const other = await suite.pool.connect();
@@ -94,7 +94,7 @@ describe.skipIf(skipDbTests)("my switch for practice requests (requires compose)
     const putting = await s.park(role, () => put(a, { requestsOn: false }, role));
     await other.query("COMMIT");
     other.release();
-    expect((await putting.promise).statusCode).toBe(401);
+    expect((await putting.promise).statusCode).toBe(403);
     expect(await stored(a!)).toBe(true);
     await expect(ownState(suite.pool, a!.accountId)).rejects.toMatchObject({ status: 401 });
   });

@@ -277,6 +277,12 @@ To restore a backup:
 
 Eras are never reused: reusing one makes writes from that era valid again. A restore into the same era is undetectable by the software, because nothing in a backup shows that it is one: the bump in step 3 is a deliberate operator step, and a restore that skips it serves the restored consent state. Keep a written list of the eras used.
 
+## 401 and 403: a suspended person keeps the sign-in
+
+The app erases its key on our 401, so 401 `unauthorized` means only that the sign-in is over: a wrong, ended or run-out key, or a closed account. A valid key of a suspended or banned account gets 403 `suspended` on every route but `POST /v1/session/renew` and `DELETE /v1/session`. A 401 found later in a signed-in request is checked against the session once more; if that does not show the sign-in is over, the reply is 403, or 503 (active again, or not to be read). The WebSocket refuses or closes such an account; the app cannot read why, retries with growing pauses and keeps its key.
+
+**No suspension or ban by SQL** until T-053 S1 to S3 and the app half are on `main` (D-491). And going back to a server older than this rule while somebody is suspended costs that person the account.
+
 ## Safety and privacy
 
 Profile and intro catalog values come from checked-in lists. The small handle moderation list catches selected obvious names and places. It misses variations and other personal information. Reports accept the shared length-bounded text for moderator review, including names and places. Accepted friends can share contact details in chat.

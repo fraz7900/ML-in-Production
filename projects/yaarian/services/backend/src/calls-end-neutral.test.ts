@@ -127,8 +127,8 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than 
         const reply = await moments[moment]!(() => suspend(suspended), () => token(call.callee, call));
         expect([reply.statusCode, reply.json()]).toEqual([403, { error: word }]);
         expect(await logged.refusals()).toEqual(["suspended"]);
-        // The requester's own ended sign-in is 401 from the next request on, as everywhere.
-        expect((await token(call.callee, call)).statusCode).toBe(whose === "own" ? 401 : 403);
+        // A suspended requester's next request is 403 at the sign-in, as everywhere.
+        expect((await token(call.callee, call)).statusCode).toBe(403);
       });
 
     // The event types a person gets from now on.

@@ -18,6 +18,8 @@ export function capturedLog() {
       seen = lines.length;
       return codes;
     },
+    /** Everything logged, to look for what must not be there. */
+    text: () => lines.join("\n"),
     /** Forget what was logged so far. */
     skip() { seen = lines.length; },
   };
