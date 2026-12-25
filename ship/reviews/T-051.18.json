@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "d5fb3285462eb5ad41b217e193c561102bb7cc6e",
+  "base": "0a823f975c7c4c4b560160dfb750c0333a53e6a7",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "8a2dccf3-3572-4636-8ded-c0caa61d1903"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/deletion.ts"
+  ],
+  "written_at": "2026-12-25T22:21:59.937951+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J1a, the join (0a823f97..d5fb3285), round 1, looked at on the joined head f6128ce2. Nothing of the joined lines is lost or doubled: join 1 has the tree that git itself makes, join 2 differs only by the two conflicts with both sides kept (config.ts, http.ts), join 3 is eleven picks with context differences only. No test file of any joined line is gone (449 files at the head). Of the titles that one line had alone I read the few missing ones as reworked by another line, by their names. Typecheck and lint exit 0, test:e2e and test:built (image yaarian-backend:first-test) exit 0, check:image exit 0. Together: all 39 routes tell an app that is too old client_too_old first, before the sign-in, the limits, the database and the code, and the 28 open ones never do; /readyz answered 200 in 1 to 3 ms while all ten foreground connections waited for a lock and beside 400 silent or half-spoken connections; a stop by SIGTERM during a deletion and a registration answered both (200, 201), wrote both and ended with 0 after 2.2 s; with a lock that never goes both answer 503 after 5 s, nothing is half done, exit 0 after 6 s; a SIGKILL during a deletion leaves the account whole; a staff decision beside the stops is written; a stop beside silent connections takes 30 s and ends with 0, as the README says. Migrations 001 to 038 run on an empty database (own server) and on one that main's server filled, while that server went on: all 90 of its requests answered 200 and it could still write afterwards. With staging settings a tester's whole path works; practice is off; a friend call can be started over the wire by a changed app only (the server has no switch for that kind), no screen leads there. Beside this diff, not counted: twelve Ends at once with a silent LiveKit hold all ten foreground connections for 4 s, and somebody else's read then gets 500 after 2.5 s; the same with ordinary Ends, so it is older than this slice (T-041) and matters when calls are switched on.",
+    "findings": [
+      {
+        "id": "F-T-051-181",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/tsconfig.build.json",
+        "line": 7,
+        "title": "The build and the image hold no staff function but the one that tells the events, and no check would notice it",
+        "evidence": "[missing context] The build takes only what src/index.ts reaches. dist/staff holds tell.js alone; staff/decide.js and staff/store.js are missing, in the branch's own build and in the image. Tried in the running image: suspending somebody ends with 'Cannot find module'. Nothing documented is broken, because the README (line 335) says that the staff command does not exist yet and D-491, D-503 and D-504 let nobody be suspended before it does. But the first command that is built would be missing in the image without a word, and check:image and test:built stay green. Making a code works in the image, because the registration reaches auth/invitations.js. Proposal: with the staff command, name it in `files`, and let check:image ask for it by name as it does for index.js.",
+        "test": "data/t051-j1-opus-r1/repro/staging.mjs, logs/staging2.log, line 'staff suspend in the image'",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-182",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 104,
+        "title": "The image yaarian-backend:first-test is older than the head, and nothing in it says which commit it is",
+        "evidence": "[ordinary mistake] Of its 135 own files 130 are those of the branch; app.js, delivery.js, friends.js, logging.js and talk/end.js differ: it was built before J1b (f6128ce2). The only effect today is the log word friend_event_failed and the listener on a command's pool. The image has no label, so one can only find this by comparing sums. test:built and check:image pass on it all the same. Proposal: build it again from the commit that both reviews pass, with that commit as a label (org.opencontainers.image.revision), and write tag, id and commit into the first test's list. The build example in the README also still says t051-h1.",
+        "test": "data/t051-j1-opus-r1/repro/image-compare.mjs, logs/image-sums.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-183",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 351,
+        "title": "The list of start-up words lacks invitation_setting_required, and no place lists what staging must be given",
+        "evidence": "[ordinary mistake] Line 351 names startup_failed, deploy_env_required and the two consent words; line 66 has the new one. Tried on the image: INVITATION_REQUIRED unsaid says so, but a missing LIVEKIT_URL or CONSENT_ERA and a malformed MIN_CLIENT_VERSION all end with startup_failed alone, on purpose, since a value must not be logged. So whoever sets up the first machine gets no help from the program and finds the names spread over the README. What a start cannot see at all: MIN_CLIENT_VERSION unsaid (nobody is ever too old), LIVEKIT_URL of a host that does not exist (the start is good, accept, token and End answer 503), and a wrong DISCOVERY_CURSOR_SECRET (a changed one asks people once more about their old account). Proposal: the word in line 351, and one table of the settings for staging with what each one does if it is wrong.",
+        "test": "data/t051-j1-opus-r1/logs/staging2.log, lines 'start with ...'",
+        "decision": null
+      }
+    ]
+  }
+}

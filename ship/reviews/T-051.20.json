@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "base": "7d1b7def6545eeb74a134ff4b12861aa181730ea",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "8a2dccf3-3572-4636-8ded-c0caa61d1903"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/end.ts"
+  ],
+  "written_at": "2026-12-25T22:22:00.083201+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J1b (7d1b7def..f6128ce2), round 1. The four points F-T-053-288, 289, 301 and 316 are closed as their findings asked. Nine faults of my own, one or more for each point, were loaded (APPLIED lines, fsModuleCache off, own config outside the tree) and each turns exactly the test that was written for it red: a friend request logged under the talk word, one not logged at all, 'decided' acted on at once, the list of the warming pass without its status filter, 'wrote' always true, no COALESCE on the stored reason, no listener on the command's pool, the name rule without prod and staging, and the name not asked. The controls are green (nobody-can-tell 8, tell 5, command 10, test-db-name 2). The only change to what the server does is the log word friend_event_failed and an empty listener on idle connections, beside the one that logs; a command keeps no line about such a loss, but its next query fails or connects anew. The image yaarian-backend:first-test was built before this part (F-T-051-182).",
+    "findings": [
+      {
+        "id": "F-T-051-211",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 13,
+        "title": "The README has the old rule for the test database's name, and the new form still takes names that do not say 'test'",
+        "evidence": "[ordinary mistake] Line 13 still says '`yaarian_` and then small letters, digits or underscores'; since F-T-053-316 a name must also end in _test or name a slice and may hold neither prod nor staging, so somebody who follows the README can get an error it does not explain. The form for a slice is one letter and digits, so yaarian_v2, yaarian_main_b2 and also yaarian_live_test pass. As in the finding, it takes somebody who sets the variable so, and the suites work in schemas of their own. Proposal: the rule in line 13; nothing more is needed in the code while no such database exists.",
+        "test": "Read; the names tried against the two expressions of test-db.ts:16-18",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-053-288",
+        "status": "fixed",
+        "evidence": "friend_event_failed for a friend request, talk_event_failed for a request to talk; both in the README. Faults friend-under-talk-word and friend-refusal-silent turn the test red."
+      },
+      {
+        "id": "F-T-053-289",
+        "status": "fixed",
+        "evidence": "All three faults named there are caught now: friend-refusal-silent, decided-at-once, warm-list-free."
+      },
+      {
+        "id": "F-T-053-301",
+        "status": "fixed",
+        "evidence": "All three faults named there are caught now: wrote-always, empty-reason-is-another, no-pool-listener. The missing space is there."
+      },
+      {
+        "id": "F-T-053-316",
+        "status": "fixed",
+        "evidence": "production, staging and prod are refused, and testDatabaseUrl asks the name first (fault name-not-asked is red). The rest is F-T-051-211."
+      }
+    ]
+  }
+}

@@ -6454,3 +6454,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - The review of K3a pointed out what follows from an answer of mine: the question "You know one of these two people" is also asked when one of the two has blocked the reader, and so tells them. A block is never told to anybody (D-345), also not to staff about themselves. The question is asked only for friends, now or earlier, and for people whom the reader has blocked.
 - K3a passed, K3a2 failed with two MAJOR: after a new registration under the same name an account id stood in place of the handle (F-T-053-336), and a deletion was not named when the newer account was the deleted one (F-T-053-337). Both are repaired before any screen is built on them (K3a3).
+
+## D-516 (2026-12-25, 17:22 EST): orchestrator: friend calls get a switch at the server, and it is off for the first outside test
+
+- The joined version (T-051 J1, J1b, `f6128ce2`) passed its Opus review without a serious finding. The reviewer showed that friend calls are off only because no screen leads there: a changed app could still start one. What is off must be off at the server, so `FRIEND_CALLS_ENABLED` comes before the first outside test; it must be said in staging and production.
+- Known and older, for the time when calls are switched on: twelve people who end calls while LiveKit is silent hold all database connections for about 4 seconds (T-041).

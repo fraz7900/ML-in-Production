@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "7d1b7def6545eeb74a134ff4b12861aa181730ea",
+  "base": "d5fb3285462eb5ad41b217e193c561102bb7cc6e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "8a2dccf3-3572-4636-8ded-c0caa61d1903"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-25T22:22:00.019158+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J1 points (d5fb3285..7d1b7def), round 1. The points are closed as their findings asked, but for a sentence of F-T-051-145 that belongs into a pull request. How long End waits after a deletion (F-T-052-162), measured with a proxy before LiveKit: 16 ms when LiveKit is well (three requests), 3.0 s and 5.4 s when each answer comes 1 s and 1.8 s late (200), 4.0 s when LiveKit is silent (503); asked again 4 to 9 ms; two at once wait for the same one. That is what an ordinary End takes in each case (20 ms, 3.0 s, 5.4 s, 4.0 s). With twelve at once and a silent LiveKit all ten foreground connections are held for 4 s and another person's read got 500 after 2.5 s; twelve ordinary Ends do the same, so the change adds a way there and no new effect. From reading, not measured: if the room's own creation is still in doubt one more request goes ahead, and with slow answers that would add up to 2 s. The clean-ups left were done 1.8 to 2.5 s after LiveKit came back. The end-to-end run of the deletion shows what it says: with the unchanged runner and one half broken at a time it is red in the right place each time: the server never answers again (tests 2 and 3), End does not try (6), the deletion taken off the list for old apps (4), the app asks no second time after a held 401 (2), a later 401 ends the doubt (3); the control is green, 6 of 6. What it does not show: a clean stop (e2e-backend.ts kills its server after 2 s; test:built has that), and its suspended person is made by plain SQL. Ten faults in the server's own tests for these points and one in the app's: all red but one, which changes nothing (a try after a failed one is refused by its pause anyway). Eleven parts of check-image.ts taken out in copies, one at a time: ten turn its made-up list red and one changes nothing (shared is reached through the server's link).",
+    "findings": [
+      {
+        "id": "F-T-051-196",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 56,
+        "title": "Three places of the README do not know what these points changed",
+        "evidence": "[ordinary mistake] (1) Line 56 still says that until the next maintenance pass a late hang-up by the other person answers 503. Since F-T-052-162 the hang-up closes the room itself and answers 200; 503 comes only if that try fails (measured 16 ms and 200). (2) Line 147 lists what an app that is too old may do and does not name deleting one's own account, which is on the list since 692e4ba3. (3) The route table (lines 116 to 137) has no row for DELETE /v1/account. Proposal: one sentence each.",
+        "test": "data/t051-j1-opus-r1/repro/end-timing.mjs, logs/end-timing.log; repro/order.mjs, logs/order.log",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-052-162",
+        "status": "fixed",
+        "evidence": "End after a deletion answers 200 as after a block, for both kinds of call and both sides (17 tests; end-never-tries turns 5 red, end-believes-the-try 1, end-not-read-again 4; end to end test 6)."
+      },
+      {
+        "id": "F-T-052-163",
+        "status": "fixed",
+        "evidence": "The unknown key is looked up on the pre-auth pool; fault unknown-key-foreground is red."
+      },
+      {
+        "id": "F-T-052-164",
+        "status": "fixed",
+        "evidence": "The README has the sentence for a rollback past 038. The lift by SQL that the finding also named is no longer in the README (D-494). The 500 of a second deletion after such a lift stays; it needs what the README now forbids."
+      },
+      {
+        "id": "F-T-052-165",
+        "status": "fixed",
+        "evidence": "DELETE /v1/account is in the list; a suspended person deletes with 200 (staging run, end-to-end test 4)."
+      },
+      {
+        "id": "F-T-052-166",
+        "status": "fixed",
+        "evidence": "Both sentences are in the README. The brief of T-052 E6 needs them too."
+      },
+      {
+        "id": "F-T-052-167",
+        "status": "fixed",
+        "evidence": "Fault limiter-away-deletes is red."
+      },
+      {
+        "id": "F-T-052-96",
+        "status": "fixed",
+        "evidence": "Fault mark-ends-on-success-only turns the two new 'by error' rows red."
+      },
+      {
+        "id": "F-T-052-98",
+        "status": "fixed",
+        "evidence": "The comment names the exception now."
+      },
+      {
+        "id": "F-T-052-99",
+        "status": "fixed",
+        "evidence": "The mark is not listed and is one shared holder; fault mark-copied-as-a-value turns 5 red."
+      },
+      {
+        "id": "F-T-052-191",
+        "status": "fixed",
+        "evidence": "useSpoken(status, 0) turns the new test red (1 of 40), and only that one."
+      },
+      {
+        "id": "F-T-051-143",
+        "status": "fixed",
+        "evidence": "The README says 60 s and gives measured times; with 400 silent or half-spoken connections I measured 30.0 s and exit 0. scripts/phone-test-stop.ts still kills after 10 s, which concerns only the phone test's own server."
+      },
+      {
+        "id": "F-T-051-144",
+        "status": "fixed",
+        "evidence": "Fault cut-timer-stays turns the new test red."
+      },
+      {
+        "id": "F-T-051-145",
+        "status": "open",
+        "evidence": "It asks for a corrected sentence in a pull request; nothing here to look at. Pre-existing, no gate."
+      },
+      {
+        "id": "F-T-051-171",
+        "status": "fixed",
+        "evidence": "Optional packages for another os, cpu or libc are left out; the faults for os and libc and for the whole rule are red."
+      },
+      {
+        "id": "F-T-051-172",
+        "status": "fixed",
+        "evidence": "Versions, empty folders, /app/apps and node_modules/.bin are looked at; the four faults are red. check:image passes on the real image."
+      },
+      {
+        "id": "F-T-051-173",
+        "status": "fixed",
+        "evidence": "Needed peers, optional dependencies and the workspace folders are red now; 'shared not walked' changes nothing, because the server's link leads there."
+      },
+      {
+        "id": "F-T-051-174",
+        "status": "fixed",
+        "evidence": "The README names the comparison with package-lock.json."
+      }
+    ]
+  }
+}
