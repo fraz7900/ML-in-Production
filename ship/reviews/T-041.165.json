@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "ed7813dc2115cea0c3a904048b6d784979cedc9d",
+  "base": "9189450958ad177f9a508f41f0f0f16c1d335f89",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "28ac934c-7e53-42ad-9786-9f6b8555e9f4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T06:31:18.471610+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P13a (91894509..ed7813dc), read in full and run at the joined head 650adb59. F-T-041-2606 (MAJOR) is closed: the 10 s of a busy phone stop once the controller has taken the join; taking the line out turns askP13 and the kept simulation red. The table of limits and timers was held against the code and is true, with one small omission (the `retry` timer also serves a first create that waits for the limit of six a minute). The review's larger simulation, with a friend's rings and new seeds, found no lost accepted request with a good network, no second End, no End for another call and no stuck phase: 1,500 runs calm (seeds from 900001; 2,865 yeses), 1,500 rough (from 910001), 500 with every way over the network taking 1 to 3 s (from 930001). In the slow runs three seeds were reported (930282, 930328, 930474); traced, all three are the person's own Cancel while the create was still out, which the simulation does not count as walking away. Closed: 2606 to 2610, 2619, 2632, 2681 to 2683, 2691. New: 2 MINOR. Of 13 faults of my own 9 are noticed, 4 not (one of them changes next to nothing). The two older tests were changed as the text says and rightly. Practice and call tests, typecheck and lint pass. Not verified: a phone, a real server, test:e2e and the full app run (not asked for), the planted faults the text names for 2681 and 2682.",
+    "findings": [
+      {
+        "id": "F-T-041-2721",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 336,
+        "title": "After the 20 s `not sent` nothing corrects it: a request that did arrive can be accepted and is then not joined",
+        "evidence": "[missing context] The brief decided the text after 20 s; this is its other side. A first create whose reply was lost has reached the server, two more creates and the list for 20 s are answered with 503, and the app says `We couldn't send your request`. The attempt is still in doubt (`unclear`), but from here a word `accepted` about this request is not followed, and the network's return or the app's coming to the front reads nothing. Before P13a the phase stayed `unsure` and the next good list led to the join. The other person then waits alone until the server ends the call after 30 s. `Try again` and `Close` both do the right thing (the same key finds the request; Close looks for it and cancels it). MINOR: it needs a lost reply, repeated 503 and a list that fails for 20 s. Correction (not tried): at `notSent` with an unclear attempt let `online`, `foreground` and one slow timer read the list once more.",
+        "test": "data/t041-s7-p13-opus-r1/probes/p13a.probe.test.ts, the two cases OPEN? (red); the case `the same yes while still unsure` is green",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2722",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/askP13.test.ts",
+        "line": 130,
+        "title": "Three faults in what P13a added leave the practice and call tests green",
+        "evidence": "[ordinary mistake] Tests only; the code is right in all three. (1) a-unsure-any-phase: the 20 s also turn a request that waits, or a call that connects, into `not sent`; no test lets the 20 s run out after the list has found the request. (2) a-unsure-unreadable-too: `not sent` also after an unreadable success, which the text rules out. (3) a-taken-ring-is-ring: a friend's call that I took goes on counting as a ring, so an ending shows after it; the kept tests hold only the ring taken on another phone. Each against 1,204 tests (files ask*, practice*, call*). A fourth, a-refusal-waits-for-others (a 403 waits for the other reads), matters little and needs no test.",
+        "test": "data/t041-s7-p13-opus-r1/faults.cjs, run with many.mjs",
+        "decision": null
+      }
+    ],
+    "verdict": "PASS",
+    "decision": null
+  }
+}

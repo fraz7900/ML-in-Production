@@ -6320,3 +6320,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - The operator's question: "Do you want me to tell the orchestrator to start the four waiting jobs now on [the two seats of D-486]?" The user: "yes". Then, in the user's words: "and shift work to claude4 and claude5 when they're back".
 - So: the last practice review, the server packing (T-051 H1/H2), the app's suspended screen (T-053 S2a) and revision 2 of the deletion design (T-052) run on the two seats of D-486 until the others have room; then the rest and all new work go back there, handed over at a clean point. The stop rules stay (99 % for the two, 85 % for the others).
+
+## D-493 (2026-12-25, 01:45 EST): orchestrator (owner of T-041): practice calls are complete, with a Claude review of every part
+
+- Head `650adb59` (`agent/T-041-practice-trunk-3`): the whole server part (S5, S6), every slice of the app (S7) and their joining. Every slice has an Opus PASS at its head or its fix pass has one; full app run 3148 tests, server 2677 at the later T-053 head, two app runtimes against a real server in `test:e2e`.
+- All four switches are off (`CALL_ACCEPT_ENABLED`, `CALL_START_ENABLED`, `NATIVE_CAPTURE_ENABLED`, `PRACTICE_SCREENS_ENABLED`), and practice calls are off in the database.
+- What is left before they can be switched on: the second reviewer (Astra) for the slices, the merges, and the list in section 11 of the S6 design, which ends with the user's own separate yes (D-276).
+- Open MINOR points, none of which a person would meet in ordinary use: F-T-041-2721, 2722, 2736, 2737, 2516, 2517; they go into the fix pass after the second reviews.

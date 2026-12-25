@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "604addb86d7d33054f7adc3bc01196d524c0ea30",
+  "base": "9189450958ad177f9a508f41f0f0f16c1d335f89",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "28ac934c-7e53-42ad-9786-9f6b8555e9f4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T06:31:18.582663+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P13b (91894509..604addb8), read in full and run at the joined head 650adb59. F-T-041-2706 (MAJOR, round 2) is closed as decided (b): on the card that is up, `Report or block` does nothing for the same second as the two answers whenever the name, a line or the microphone sentence above it comes, goes or changes; the review's old probe that expected the opposite now fails, as it should. Closed too: 2707, 2633, 2651 to 2653, 2657 to 2659. The switch was driven in orders its tests do not name (own probes, 5 of 5 green): a read that left before the change and is answered after it says nothing; 503 and then no read either shows the old position and the next front shows what is stored; a front while the read after a 5xx is out is followed by one more read, the newest counting; after the session nothing is read. The report panel over a card, drawn through the whole app, does not say the card again when it closes, on iOS and Android. Random orders of the asked side (the P10d driver, 2,500 fresh seeds from 1500001): one report, seed 1501616, `End after an answered End`; traced: the phone slept for 45 s with the End out, so the app sent the same End for its own call once more. The code for that is not touched here and the call is ended either way, so it is no finding. The two older tests were changed as the text says; the 500 row has its own, stricter case. New: 2 MINOR. Of 23 faults of my own 20 are noticed, 3 not (one of them, b-failed-while-saving, changes nothing a person sees). Practice, call and screen tests, typecheck and lint pass. Not verified: a phone or emulator (the scrolling rests on the layout measures React Native reports), the full app run.",
+    "findings": [
+      {
+        "id": "F-T-041-2736",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceLastPoints.test.ts",
+        "line": 149,
+        "title": "Two promises of the slice are held by no test",
+        "evidence": "[ordinary mistake] Tests only; the code is right in both. (1) b-refused-kept: a card put away after a refused microphone and brought back by my own ask would come back with the old sentence about the microphone; the kept case looks only at what is said, my probe holds what is drawn. (2) b-scroll-other-card: a measure of an earlier card's sentence would scroll the next card; the comment in useShownSentence promises that it does not.",
+        "test": "data/t041-s7-p13-opus-r1/faults-b.cjs, run with many.mjs; probes/p13b.probe.test.ts, the last case (green, can be taken over)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2737",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 181,
+        "title": "On a card that has just taken another card's place `Report or block` works at once, and can lie where `Yes` was",
+        "evidence": "[missing context] Decided for the card that is up, and the tests say so (`not for a card that has just come`); named because the review was asked whether the first second counts for this button too: it does not when the card is new. If the first request ends and the next one's title or sentence takes one line more, `Report or block` of the new card reaches over the upper edge of the old `Yes`: by the styles (16 between them) about 6 at normal type and about 27 at type 2, calculated, not measured. A tap at that moment opens the report panel for the other person; nothing is sent. If this is not wanted: hold the button for the first second of a card that replaces another one, and change that test.",
+        "test": "none; read in `guard` and in the styles of ui/PracticeCard.tsx",
+        "decision": null
+      }
+    ],
+    "verdict": "PASS",
+    "decision": null
+  }
+}
