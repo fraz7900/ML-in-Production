@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "54abbd56758e77d96ae4673aebb5fae384eb9c5c",
+  "base": "054c3a05efc4e023645dd7f682419c94186f2292",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "7f284e7e-0cc0-4c4d-9d26-2cce737e75b4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T08:07:20.951043+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S2a3 (054c3a05..54abbd56), round 2, delta review. 151, 152, 153, 137 and 138 are fixed. No BLOCKER, no MAJOR, 1 new MINOR (161, tests only). The change to `Notice` makes nothing worse: with React Native 0.88.2's own Text, Android's native view gets accessible=false for a text without a press handler whether the property is left out or false, so the native properties of an empty line and of one with words are the same before and after; the live region stays, and the view is the same one when the words come. On iOS the empty line stops being a stop and becomes one again with the words. Reached: the report panel (chat, profile, practice, call), the time line of the call's screen, the suspended screen. Signing out: 1000 random taps with React's own hooks, 110 sign-outs, none before the warning had been drawn for 500 ms, 121 early taps refused. authController: 150 random orders of 80 steps (question, answer, failure, 403, return to the app, another account) against a model: open exactly when the newest answer heard says so; no question asks another. 'Check again' in the real app root: busy ends with an answer, a failure and a sign-out meanwhile; nothing is said twice or for a screen that is gone. The two changed tests assert what they did before. 31 faults of my own: 26 noticed, 5 not; 4 of these are 161, the fifth (no `finally`) changes nothing today, because the question never throws. 47 test files of the slice and its neighbours pass; typecheck and lint clean. Three round 1 probes are red only because they tap the second button by its old label. Remark outside this delta, no finding: when an open app's own question (after its socket closed) is answered 'suspended', the screen comes with its words already in a new live view, without 'Loading...' before; after a 403 the words come into a view that was there. Whether TalkBack says the first case by itself is not known; to be heard on a phone. Remark: a clock set back within the half second lets a second tap through, as on the call's screen and as the brief asks. Not verified: no phone, emulator or real screen reader; React Native's source was read for Android's default text view, not Android's own TextView or TalkBack; no full app run and no scripts/check.sh (the builder's numbers were not checked).",
+    "findings": [
+      {
+        "id": "F-T-053-151",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx",
+        "line": 59,
+        "title": "On Android the sign-out warning is not said, and a second tap on the same button signs out",
+        "evidence": "[ordinary mistake] The warning comes into a live view that was there before, the same one at each coming, and leaves it at Cancel. No button of one step is a view of the other, and the second reads 'Yes, sign out'. iOS says it once at each coming. The round 1 reproduction is green on both systems. Rests on the properties given to the native view; not heard on a device.",
+        "test": "data/t053-s2a3-opus-r2/screen2.probe.test.ts (first three tests), native.probe.test.ts, screen.probe.test.ts (round 1, 'the sign-out warning is said before a second tap can sign out')",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-152",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx",
+        "line": 47,
+        "title": "A double tap on Sign out goes through both steps",
+        "evidence": "[missing context] 'Yes, sign out' takes no tap for CALL_TAP_GUARD_MS, counted anew at every 'Sign out'; also in the real app root with the phone's own clock. A clock set back or forward leaves nothing dead.",
+        "test": "data/t053-s2a3-opus-r2/screen2.probe.test.ts ('random taps', 'a double tap before React has drawn'), app2.probe.test.ts (second test)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-153",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx",
+        "line": 29,
+        "title": "Check again with the same answer shows and says nothing",
+        "evidence": "[missing context] Busy and disabled until the question has ended, one question only. On iOS the same words are said once more after a tap, changed ones once, also while the warning stands; without a tap nothing. Android has busy alone, which the brief allows.",
+        "test": "data/t053-s2a3-opus-r2/screen2.probe.test.ts (the three tests '153'), app2.probe.test.ts (first test)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-137",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 299,
+        "title": "The answer 'active' is thrown away when a later question gets no answer",
+        "evidence": "[ordinary mistake] Only an answer or a 403 outdates older questions. 150 random orders of 80 steps agree with the model; an older answer came after a newer one 185 times and changed nothing.",
+        "test": "data/t053-s2a3-opus-r2/order.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-138",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/suspended.test.ts",
+        "line": 374,
+        "title": "Nine faults turn no test red, three of them against a promise of the slice",
+        "evidence": "[ordinary mistake] The three named faults and the two cheap ones (noLimit403, questionNoDeadline) each turn a test red. The other four of round 1 were not asked for and were not run again.",
+        "test": "data/t053-s2a3-opus-r2/faults.js with faults.config.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-161",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/suspendedScreen.test.ts",
+        "line": 162,
+        "title": "Four faults in the new code turn no test red",
+        "evidence": "[ordinary mistake] Tests only; the code is right. guardFirstTimeOnly: the half second counts only from the first 'Sign out', so after a Cancel a double tap signs out. appDoesNotWait: App.tsx hands over a question that ends at once, so 'Check again' is never seen busy in the real app. olderFailureSpeaks: an older question that fails after the newer answer puts 'We can't load the details right now' under fresh details. saidAtTheTap: the state is said again at the tap instead of after the answer. Fix: one case for each; the probes named here turn red and can be taken over.",
+        "test": "data/t053-s2a3-opus-r2/unseen.config.js over screen2.probe.test.ts, older.probe.test.ts and app2.probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

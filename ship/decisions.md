@@ -6346,3 +6346,9 @@ six are the recommended options"). The operator's message, quoted:
 - A code is needed by every phone without a living account (F-T-052-51, the safe side). A missing, wrong, used, expired or withdrawn code gets one and the same answer, before anything is said about the handle; a registration that fails does not use the code up.
 - "Too old" never stops what protects or ends something, nor a running call, nor the sign-in.
 - Order: H12a (server) now; H10 after E2, because both change the registration; H11 and H12b (app) after S2a3. The contract is reviewed together with H12a and H10, by both reviewers.
+
+## D-497 (2026-12-25, 03:15 EST): orchestrator (owner of T-048): the app's half of T-048 belongs to the first group
+
+- Found while preparing the invitation code: T-048 S5a and S5b (app) were planned on 2026-12-23 and never built, and the list of D-494 does not have them. Without them one tap in Settings signs a person out for good without a word, and a phone that already has a used account cannot register again: the server asks a question that the app does not know.
+- Both are built now, before the invitation code in the app (T-051 H11) and the "too old" notice (H12b), because all four change the same files. Brief: `T-048/s5-brief.md`. The words are those of the design, section 6.
+- T-053 S2a3 (`54abbd56`) has its Opus PASS in round 2; with it S2a2's FAIL is closed. F-T-053-161 (tests only) goes into S5a.
