@@ -38,8 +38,8 @@ interface Sent {
   reject: (error: unknown) => void;
 }
 
-/** Every request waits for the test, but a POST of a request: it is answered at once with request n. */
-export function askWorld() {
+/** Every request waits for the test, but a POST of a request: answered at once with request n, or with a 409. */
+export function askWorld({ conflict = false } = {}) {
   const clock = new FakeClock();
   const bus = new EventBus();
   const media = new FakeMedia([]);
@@ -50,9 +50,12 @@ export function askWorld() {
       const line = `${request.method} ${request.path}`;
       sent.push({ line, signal: request.signal, resolve, reject });
       request.signal?.addEventListener("abort", () => reject(new ApiError("network", 0)));
-      if (line === `POST ${PATHS.talkRequests}`) resolve(req({ id: treq((made += 1)) }));
+      if (line !== `POST ${PATHS.talkRequests}`) return;
+      if (conflict) reject(new ApiError("conflict", 409));
+      else resolve(req({ id: treq((made += 1)) }));
     });
-  const scope = new SessionScope({ api: { send } as never, bus, schedule: clock.setTimer });
+  const getProfile = () => Promise.resolve({ handle: "kite_runner" });
+  const scope = new SessionScope({ api: { send, getProfile } as never, bus, schedule: clock.setTimer });
   const controller = new CallController({
     api: new FakeApi([], { mode: "manual", now: clock.now }) as CallApi, practiceApi: createPracticeCallApi(scope.api),
     selfId: ME, now: clock.now, setTimer: clock.setTimer, media, acceptEnabled: true, blockPeer: () => Promise.resolve(),
@@ -75,5 +78,5 @@ export function askWorld() {
     for (const item of sent) item.reject(new ApiError("network", 0));
     await flush();
   };
-  return { clock, media, scope, controller, runtime, of, ends, gets, accept, ask, settleAll };
+  return { bus, clock, media, scope, controller, runtime, of, ends, gets, accept, ask, settleAll };
 }
