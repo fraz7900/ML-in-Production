@@ -6432,3 +6432,9 @@ six are the recommended options"). The operator's message, quoted:
 - Full server test runs still time out now and then, although the database has had 2 cores and 1 GB since D-505 and is no longer held back (cpu pressure 0.2 % over 5 minutes). Measured, read only: the test database `yaarian_t009_test` holds 829 schemas named `suite_*`, left by test runs that were interrupted, with about 60,000 tables and other entries; its catalogs alone take 433 MB. `test-db.test.ts`, which looks through them, is among the tests that time out.
 - Question 34. May I remove these leftover schemas, at a moment when no test runs? They hold only invented test data. Only schemas whose name begins with `suite_`, only in this one local test database, listed first, each by its full name; nothing else is touched. (a) (recommended) yes. (b) No.
 - Until the answer nothing is removed. A red run with time-outs is repeated and written down, never taken as green.
+
+## D-512 (PENDING, 2026-12-25, 15:36 EST): the app's name is already in use; nothing that fixes a name goes on
+
+- The operator session looked up the options of questions 31 and 32 at the user's request (not the user's answer): the Android name `com.yaarian.app` is taken by an app with the same name and a similar purpose in Google Play, and the matching .com address belongs to somebody else. The orchestrator had recommended both without knowing this; the recommendation is withdrawn.
+- On hold until the user decides: the package name, the web address, the store name, and every build that would carry them. The code keeps its placeholder. Building, reviewing and testing go on; the name stands in few places and can be changed before the first build that leaves the house.
+- Asked again as question 35, in place of 31 and 32 (text kept locally): is the other app the user's own, and if not, does the app get a new name before the first outside test?
