@@ -12,6 +12,7 @@ import { registerAuth } from "./auth/routes.js";
 import { startMustEnd } from "./calls/must-end.js";
 import { expireRingingCalls, reconcileAcceptedCalls, registerCalls } from "./calls/routes.js";
 import { registerChat } from "./chat.js";
+import { refuseOldApps } from "./client-version.js";
 import { readConfig, type Config } from "./config.js";
 import { registerConsent, warmEligibleFriendships } from "./consent/routes.js";
 import { enforceEraBarrier } from "./consent/era.js";
@@ -154,6 +155,8 @@ export function buildApp(options: Options = {}) {
 
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
   app.addHook("onRequest", async (request) => { markIngress(request); });
+  // Before every route's own work, so that a refused app reads nothing and uses no limit (T-051 H12a).
+  if (config.MIN_CLIENT_VERSION !== undefined) app.addHook("onRequest", refuseOldApps(config.MIN_CLIENT_VERSION));
   app.addHook("onResponse", async (request, reply) => {
     const route = request.is404 ? "unknown" : request.routeOptions.url ?? "unknown";
     if (route === "/health" || route === "/healthz") return;
