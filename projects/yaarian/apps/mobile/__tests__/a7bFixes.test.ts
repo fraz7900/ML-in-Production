@@ -2,7 +2,15 @@
  * T-052 A7b2: the half second and a touch that began inside it, what lies beneath a cover, and the points of a deletion
  * (F-T-052-251, 253, 261, 262, 263, 266, 271 to 273, 281; F-T-053-441).
  */
+import { AccessibilityInfo, Platform } from "react-native";
+
+import { callRuntimeFor } from "../src/calls/callScope";
+import { EventBus } from "../src/events/bus";
 import { ConfirmScreen } from "../src/screens/ConfirmScreen";
+import { SessionScope } from "../src/sync/sessionScope";
+import { CallLayer } from "../src/ui/CallLayer";
+import { FakeClock, incoming, ringing } from "../test-support/callFakes";
+import { ME } from "../test-support/fixtures";
 import { DeleteScreen } from "../src/screens/DeleteScreen";
 import { RegisterScreen } from "../src/screens/RegisterScreen";
 import { SuspendedScreen } from "../src/screens/SuspendedScreen";
@@ -100,6 +108,30 @@ describe("261 and 262: the half second is elapsed time, and a touch begun inside
     button(CallOverlay({ model: model as never, onAction: () => undefined, safety: null, ready }), "Decline").onPressIn!();
     expect(ready.pressIn).toHaveBeenCalledTimes(1);
   });
+});
+
+it("266 and 273: a call beneath a cover says nothing, and is said and guarded from when it is seen", () => {
+  Platform.OS = "ios";
+  const said = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
+  said.mockClear(); // the screens above were announced to the same stand-in
+  const clock = new FakeClock();
+  const scope = new SessionScope({ api: {} as never, bus: new EventBus() });
+  const options = { selfId: ME, environment: "test" as const, now: clock.now, setTimer: clock.setTimer };
+  callRuntimeFor(scope, options); // the session's call runtime, on the fake clock
+  const props = { scope, api: scope.api, friends: [], ...options, unreachable: true };
+  const layer = mountShimmed(CallLayer, props, { followDeps: true });
+  layer.render();
+  scope.bus.publish(ringing(incoming(clock)));
+  const ready = () => (layer.render() as unknown as { props: { ready: () => boolean } }).props.ready();
+  ready();
+  clock.advance(CALL_TAP_GUARD_MS);
+  expect(said).not.toHaveBeenCalled();
+  props.unreachable = false;
+  ready(); // seen now
+  expect(said).toHaveBeenCalledTimes(1);
+  expect(ready()).toBe(false);
+  clock.advance(CALL_TAP_GUARD_MS);
+  expect(ready()).toBe(true);
 });
 
 it("271: a suspended person reads that nobody knows whether the account was deleted", () => {

@@ -8,6 +8,7 @@ import { DeleteScreen, type DeleteScreenProps } from "../src/screens/DeleteScree
 import { CallOverlay } from "../src/ui/CallOverlay";
 import { SaidError } from "../src/ui/SaidError";
 import { SettingsHome } from "../src/screens/NotYet";
+import { RegisterScreen } from "../src/screens/RegisterScreen";
 import { SignOutQuestion } from "../src/screens/SignOutQuestion";
 import { SuspendedScreen } from "../src/screens/SuspendedScreen";
 import { appOwnerFor } from "../src/session/appOwner";
@@ -316,6 +317,32 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
     // React draws again at once when a component sets its state while drawing; the stand-in needs to be asked.
     t.show();
     expect(t.question()?.props.deletion).toBe("sending");
+  });
+
+  it("271: suspended after the call took the screen's place, the person still reads that nobody knows", async () => {
+    const { t, fail } = await out();
+    t.ringing();
+    await fail();
+    await t.suspend();
+    const shown = t.show() as unknown as React.ReactElement<{ unknown?: boolean }>;
+    expect([shown.type, shown.props.unknown]).toEqual([SuspendedScreen, true]);
+  });
+
+  it("272: `Not now` on one screen closes the question on another of the same app", async () => {
+    const { t, fail } = await out();
+    const again = t.rebuilt();
+    const other = () => elements(again().type === React.Fragment ? again().props.children : again()).find(({ type }) => type === DeleteScreen);
+    await fail();
+    expect(other()).toBeDefined();
+    t.question()!.props.onKeep();
+    expect(other()).toBeUndefined();
+  });
+
+  it("253: while the phone is still clearing, the screen says what the server said, and no form is there", async () => {
+    const t = await phone();
+    jest.spyOn(t.auth, "getView").mockReturnValue({ ...t.auth.getView(), state: { kind: "signingOut", failed: false }, error: "erased by then" });
+    expect(elements(t.show()).find(({ type }) => type === SaidError)!.props).toEqual({ text: "erased by then", good: true });
+    expect(elements(t.show()).some(({ type }) => type === RegisterScreen)).toBe(false);
   });
 
   it("133: what is not known does not hide what the phone could not save", async () => {
