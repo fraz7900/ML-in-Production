@@ -168,6 +168,16 @@ describe("F-T-053-152: a double tap does not go through both steps", () => {
     expect(t.props.onSignOut).toHaveBeenCalledTimes(1);
   });
 
+  it("counts the half second anew at every `Sign out`, also after a Cancel (F-T-053-161)", () => {
+    const t = timed(suspended(null, "rules"));
+    t.press("Sign out");
+    t.press("Cancel");
+    t.clock.ms += 60_000;
+    t.press("Sign out");
+    t.press("Yes, sign out");
+    expect(t.props.onSignOut).not.toHaveBeenCalled();
+  });
+
   it("`Cancel` takes one at once, and a clock set back leaves nothing dead", () => {
     const t = timed(suspended(null, "rules"));
     t.press("Sign out");
@@ -197,6 +207,7 @@ describe("F-T-053-153: `Check again` shows and says that it works", () => {
     expect(t.heard()).toHaveLength(1);
     t.press("Check again");
     t.tree();
+    expect(t.heard()).toHaveLength(1); // not at the tap: after the answer (F-T-053-161)
     await t.answer();
     expect(t.heard()).toEqual([t.heard()[0], t.heard()[0]]);
   });

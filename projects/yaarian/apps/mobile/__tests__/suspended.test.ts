@@ -296,6 +296,22 @@ describe("what is shown, and the socket", () => {
     expect([t.view().state.kind, t.storage.data.has(KEY)]).toEqual(["signedOut", false]);
   });
 
+  it("the screen's `Check again` ends when the question has, not at once (F-T-053-161)", async () => {
+    const t = await phone();
+    const root = mountShimmed(AppRoot as unknown as (p: object) => Element, { origins: ORIGINS, store: t.store, fetchImpl: t.fetchImpl });
+    root.render();
+    await t.refused();
+    const answer = deferred<Response>();
+    t.server.status = () => answer.promise;
+    let ended = false;
+    const asked = (root.render().props as unknown as { onCheck: () => Promise<void> }).onCheck().then(() => (ended = true));
+    await flush();
+    expect(ended).toBe(false);
+    answer.resolve(jsonResponse(suspendedUntil(null)));
+    await asked;
+    expect(ended).toBe(true);
+  });
+
   it("one question for each closing of an open socket, none for the failed reconnects", () => {
     const onOffline = jest.fn();
     const api = { forSession: () => api } as never;
@@ -346,6 +362,13 @@ describe("F-T-053-137: only an answer makes an older question's answer count for
       if (!firstComes) await t.settle(0, active());
       expect([firstComes, t.view().barred]).toEqual([firstComes, null]);
     }
+  });
+
+  it("an older question that fails after the newer answer says nothing (F-T-053-161)", async () => {
+    const t = await twoQuestions();
+    await t.settle(1, jsonResponse(suspendedUntil(UNTIL)));
+    await t.settle(0, trouble());
+    expect(t.view().barred).toEqual({ status: suspendedUntil(UNTIL), unanswered: false });
   });
 
   it("a newer answer wins over an older one, whatever comes first", async () => {
