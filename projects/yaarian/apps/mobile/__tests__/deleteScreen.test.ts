@@ -349,6 +349,18 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
     expect(said.mock.calls.map(([text]) => text).filter((text) => text.includes(words.DELETE_SENTENCES[0]!))).toHaveLength(1);
   });
 
+  it("191: on a screen that is already open, iOS says that the request is out and then that nobody knows, once each", () => {
+    const box = { calls: null, deletion: null as string | null, onKeep: jest.fn(), onDelete: jest.fn() };
+    const mount = mountShimmed(DeleteScreen, box as unknown as DeleteScreenProps, { followDeps: true });
+    mount.render();
+    for (const deletion of ["sending", "unknown"]) {
+      box.deletion = deletion;
+      mount.render();
+      mount.render();
+    }
+    expect(said.mock.calls.map(([text]) => text)).toEqual([words.DELETE_SENTENCES.join("\n"), words.DELETING_TEXT, words.DELETE_UNKNOWN_TEXT]);
+  });
+
   it("145: the app beneath the delete screen is under a cover, while the request is out and after it", async () => {
     const { t, fail } = await out();
     expect(t.parts()[0]!.props.cover).not.toBeNull();
