@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "98aa54ed767d9ad70506d1055605f61904eba565",
+  "base": "acd7a48063e426c2f9c05a833958b3e6c8113eab",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "0197fce0-2499-44df-ab45-929079449da9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T11:35:40.556448+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S6b narrow pass (acd7a480..98aa54ed), fresh Opus, these lines only. 191 and 192 are fixed. 400,412 signs and combinations were measured in real 80-column tmux 3.6 panes, each framed line against the exact sum of columnsOf: none is drawn wider than counted. They cover every code point from U+0020 to U+33FF, U+FE00 to U+FFFF and every emoji with 16 endings (U+FE0F, U+FE0E, U+20E3, joiners, marks, skin tone, joined emoji, flag letter), the other signs alone and with U+FE0F (Han, Hangul, Tangut, private and unassigned above U+3400 as a sample of one in 97), and 60,000 random mixtures. A control shows that the script sees wide signs. Nothing is lost at any width from 24 to 80 in Urdu, Hindi, a family emoji, a heart, a flag, a keycap; no letter is cut and the widest one tried counts 13 of 22 columns. Six worst texts of about 100,000 characters take at most 0.11 s at width 24. 20 tests pass, lint of the two files clean. 1 new MINOR (201), spacing only. Not verified: any terminal other than tmux 3.6, one set to draw ambiguous-width signs wide, one that turns right-to-left lines round, typecheck, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-053-191",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 30,
+        "title": "Four hand and person signs are counted as one column but take two in tmux, so a line can still be faked",
+        "evidence": "All four are counted two and drawn two. The reproduction of round 2 now gives two marked lines for each, and 'no open reports' stands behind the mark. The rule is turned round, and 400,412 measured signs and combinations show no other sign drawn wider than counted, the exceptions among them.",
+        "test": "data/t053-s6b-opus-r3/hands.py with hands.mts; measure.py with measure.mts; control.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-192",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.test.ts",
+        "line": 183,
+        "title": "The loosened random test no longer notices spaces lost inside visible lines",
+        "evidence": "Both faults of round 2 (trimLines, collapseSpaces) now fail the random test. Two new faults are caught as well: arrows U+2190 to U+21FF added to the exceptions fails the new rule test, and spaces cut at the end of a wrapped line fails the random test.",
+        "test": "data/t053-s6b-opus-r3/faults.config.mts with FAULT=trimLines, collapseSpaces, arrowsNarrow, wrapEatsSpaces",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 55,
+        "title": "A space is missing in 'export const columnsOf =(sign'",
+        "evidence": "[ordinary mistake] Spacing only, no effect on behaviour; lint does not notice it.",
+        "test": null,
+        "decision": null
+      }
+    ]
+  }
+}
