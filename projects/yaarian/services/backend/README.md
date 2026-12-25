@@ -22,6 +22,14 @@ Startup prints only `startup_failed` (the seed command prints `seed_failed`) and
 
 When you upgrade a database that is below migration 022, stop the old server before you start the new one or run `npm run seed:m1`, which applies the same migrations. If the old process is still serving, the upgrade can deadlock: the server then exits with `startup_failed` (the seed command prints `seed_failed`) and part of the upgrade may already be applied. Once the old process is stopped, it is safe to start again, with one exception: if the old server kept serving after a failed upgrade from below 022, call-consent changes made in that time may be announced to a friend a second time, so stop it at once. Consent itself stays correct.
 
+## Alive and ready
+
+`GET /healthz` answering 200 means that the process lives, nothing more.
+
+`GET /readyz` answering 200 means that the migrations are done and that Postgres and Redis both answered within 1 s. Otherwise it answers 503 `{"error":"not_ready"}`; it does not say which of them failed. It asks over one database connection of its own, never more than one question at a time, and an answer may be 1 s old. The log says `not_ready` when the answer turns bad and `ready_again` when it turns good, as seen by whoever asks. While migrations run at the start, the server does not listen yet, so there is no answer at all.
+
+`/readyz` is for the machine itself: the front door must never pass it on.
+
 ## HTTP and signaling
 
 REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 30-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 30 days from the database clock and keeps the same token. `DELETE /v1/session` ends only the current session and does not end an active call. Neither of these two session routes takes a request body; one that sends a body is refused with 400 before anything is read or written. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
@@ -29,6 +37,7 @@ REST uses the authorization bearer header. Send the complete shared request obje
 | Method | Path | Response |
 | --- | --- | --- |
 | GET | `/health`, `/healthz` | Health status |
+| GET | `/readyz` | Ready or not (see "Alive and ready") |
 | POST | `/v1/accounts` | Registration and session |
 | POST | `/v1/session/renew` | Extended expiry (`{ expiresAt }`), keeping the same token |
 | DELETE | `/v1/session` | Empty 204 response; ends only the current session |
