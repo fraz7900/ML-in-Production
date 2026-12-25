@@ -9,7 +9,7 @@ import type { PoolClient } from "pg";
 
 import { Admission } from "../admission.js";
 import { DAY_MS } from "../config.js";
-import { dbNow, lockAccountForStatus, one } from "../db.js";
+import { dbNow, lockAccountForStatus, one, type AccountKey } from "../db.js";
 import { change, type Deliver } from "../delivery.js";
 import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
@@ -106,13 +106,13 @@ async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
   if (!tx.slotted) throw new NeedsSlot();
   // One replacement at a time.
   await db.query("SELECT pg_advisory_xact_lock(0, 0)");
-  await lockAccountForStatus(db, found.id);
+  const key = await lockAccountForStatus(db, found.id);
   const old = await findByPhone(db, input.installHash);
-  if (old?.id !== found.id) throw new Restart();
-  return replaceAccount(tx, input, old);
+  if (!key || old?.id !== found.id) throw new Restart();
+  return replaceAccount(tx, input, old, key);
 }
 
-async function replaceAccount(tx: Attempt, input: Registration, old: Living): Promise<Outcome> {
+async function replaceAccount(tx: Attempt, input: Registration, old: Living, key: AccountKey): Promise<Outcome> {
   const { db, services: { config } } = tx;
   if (old.status !== "active") throw new HttpError(403, "suspended");
   const { used, recent } = await usage(db, old.id);
@@ -126,7 +126,7 @@ async function replaceAccount(tx: Attempt, input: Registration, old: Living): Pr
   }
   let response: RegisterResponse | undefined;
   // Saving a profile takes no key, so the row must still be what was judged above.
-  const closed = await closeAccount(tx, old.id, {
+  const closed = await closeAccount(tx, key, {
     onlyIf: { activeWithProfileSet: old.profile_set }, heldCall: "skip", mark: "none", erase: "nothing",
     between: async (lineId) => { response = await succeed(db, input, old.id, lineId); },
   });

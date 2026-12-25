@@ -1,5 +1,6 @@
 // T-052 E2: the one way to close an account. It runs in the caller's transaction and takes no advisory key: the caller
-// holds what its row says before the call. Every caller holds the account key exclusive (lockAccountForStatus).
+// holds what its row says before the call. Every caller holds the account key exclusive: it hands over the proof that
+// lockAccountForStatus gave it in this transaction.
 //
 //   Caller                                              also holds (0, 0)   heldCall
 //   Registration that replaces (auth/replace.ts)        yes                 "skip"
@@ -15,7 +16,7 @@ import type { PoolClient } from "pg";
 import { endLiveCall } from "../calls/end.js";
 import type { CallRow } from "../calls/routes.js";
 import { hasLockBudget } from "../budget.js";
-import { dbNow, one } from "../db.js";
+import { dbNow, one, type AccountKey } from "../db.js";
 import type { Deliver } from "../delivery.js";
 import { endRequestsOf } from "../friends.js";
 import { HttpError } from "../http.js";
@@ -50,9 +51,12 @@ export interface Closing {
  * what that means (another closed it first, or it changed meanwhile). The sign-ins are deleted all the same: they go
  * before the account row in the lock order. A caller that must keep them rolls back.
  */
-export async function closeAccount(tx: ClosingTransaction, accountId: string,
+export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
   { onlyIf, between, heldCall }: Closing): Promise<{ lineId: string } | undefined> {
   const { db, deliver, services: { delivery } } = tx;
+  // Each transaction has its own client object (db.ts, budget.ts), which the compiler cannot tell apart.
+  if (key.db !== db) throw new Error("an account key closes only in the transaction that took it");
+  const { accountId } = key;
   if (heldCall === "wait" && hasLockBudget(db)) throw new Error("a closing that waits for a call runs without a lock budget");
   await db.query("DELETE FROM sessions WHERE account_id = $1", [accountId]);
   // A closed account has a line and no detail of a suspension (029, 035). A first account has no line yet.

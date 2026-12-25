@@ -221,10 +221,27 @@ export async function lockTalkKeys(db: PoolClient, a: string, b: string): Promis
   for (const seq of seqs) await db.query("SELECT pg_advisory_xact_lock($1::int, 0)", [seq]);
 }
 
+// The proof that a transaction holds the account key A(x) exclusive: only lockAccountForStatus makes one, and lock-sites.ts
+// refuses a cast to it anywhere else. A rollback to a savepoint that was set BEFORE the lock lets the key go although the
+// proof is still in the hand, so nobody takes the key inside a savepoint of their own.
+class AccountKey {
+  // Private members: no object written by hand, and no copy of a key, has this type.
+  readonly #accountId: string;
+  readonly #db: PoolClient;
+  constructor(accountId: string, db: PoolClient) {
+    this.#accountId = accountId;
+    this.#db = db;
+  }
+  get accountId(): string { return this.#accountId; }
+  get db(): PoolClient { return this.#db; }
+}
+export type { AccountKey };
+
 // The account key A(x), exclusive, for a change of the account's status: every pair action of the account holds it shared,
-// so each one has ended or has not begun. lock-sites.ts allows the exclusive mode nowhere else.
-export async function lockAccountForStatus(db: PoolClient, id: string): Promise<void> {
-  await db.query("SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHERE id = $1", [id]);
+// so each one has ended or has not begun. lock-sites.ts allows the exclusive mode nowhere else. Undefined: no such account.
+export async function lockAccountForStatus(db: PoolClient, id: string): Promise<AccountKey | undefined> {
+  const { rows } = await db.query("SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHERE id = $1", [id]);
+  return rows.length > 0 ? new AccountKey(id, db) : undefined;
 }
 
 // Membership transitions (block, request create, request respond): A shared and P exclusive, with no account row lock (S5d-2).

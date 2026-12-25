@@ -307,6 +307,15 @@ function locksAccountRows(code: string): boolean {
     ACCOUNT_WRITE.test(text) || rowLocks(text, start, end).some((lock) => lock.tables.includes("accounts")));
 }
 
+// T-052 E2b (F-T-052-61): the proof of an account key comes from db.ts alone. A cast is the way round the compiler, so it is
+// refused in any file given here, tests included. A comment line may name it.
+const KEY_CAST = /\bas\s+(?:import\([^)]*\)\s*\.\s*)?AccountKey\b/;
+export function keyCastViolations(sources: ReadonlyMap<string, string>): RuleViolation[] {
+  return [...sources].flatMap(([file, source]) => file === "db.ts" ? [] : source.split("\n")
+    .flatMap((text, index) => KEY_CAST.test(text) && !/^\s*(?:\/\/|\*)/.test(text)
+      ? [{ rule: "T-052 a cast to AccountKey outside db.ts", file, line: index + 1, text: text.trim().slice(0, 100) }] : []));
+}
+
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {
   const all = [...sources].flatMap(([file, source]) => segments(file, source));
   const byName = new Map(all.map((segment) => [segment.name, segment]));
@@ -623,6 +632,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "T-048 replacement key (0, 0) outside auth/replace.ts", file, line: 0, text: file });
     }
   }
+  out.push(...keyCastViolations(sources));
   // T-051 H10: a code's row is taken only by claimInvitation, in a registration and before the insert of its account.
   for (const [file, source] of sources) {
     const code = stripComments(source);
