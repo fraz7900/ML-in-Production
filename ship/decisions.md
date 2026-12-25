@@ -6426,3 +6426,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - The fresh review failed E9a (F-T-052-111, MAJOR): when the account was deleted and only the answer was lost, the app threw its key away, so the second try that the contract promises could not be made, and the person never learned that it had worked. The cause was the orchestrator's answer to a question of the builder.
 - Repair: the app asks once more with the same key before it forgets it; the contract says so now (`6bf614ae`, `agent/T-052-e0a2-contract`). Nothing about a deletion is remembered on the phone (F-T-052-112): an app that was closed before it had the answer learns only that its sign-in is over.
+
+## D-511 (PENDING, 2026-12-25, 15:21 EST): question 34 to the user: may the leftovers in the local test database go?
+
+- Full server test runs still time out now and then, although the database has had 2 cores and 1 GB since D-505 and is no longer held back (cpu pressure 0.2 % over 5 minutes). Measured, read only: the test database `yaarian_t009_test` holds 829 schemas named `suite_*`, left by test runs that were interrupted, with about 60,000 tables and other entries; its catalogs alone take 433 MB. `test-db.test.ts`, which looks through them, is among the tests that time out.
+- Question 34. May I remove these leftover schemas, at a moment when no test runs? They hold only invented test data. Only schemas whose name begins with `suite_`, only in this one local test database, listed first, each by its full name; nothing else is touched. (a) (recommended) yes. (b) No.
+- Until the answer nothing is removed. A red run with time-outs is repeated and written down, never taken as green.
