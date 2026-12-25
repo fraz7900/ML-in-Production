@@ -18,9 +18,11 @@ import { talkUpdated, type TalkRow } from "./view.js";
 
 const notPending = () => new HttpError(409, "conflict");
 
-// The longest a yes may take, the first one and a repeat, all its waits together. Past it: 503, and the app may ask
-// again. Nothing is stored then, unless the time ran out in the COMMIT: rarely a 503 hides a stored yes, and the repeat
-// gives the same call. A block or a closing that stands behind a waiting yes is stored in time (F-T-041-2071, 2044).
+// The longest each of a yes's two transactions may take, all its waits together: the yes itself, and the repeat that
+// reads a stored one. A yes that arrives while the first is being stored runs both, so it can take about twice as long.
+// Past the limit: 503, and the app may ask again. Nothing is stored then, unless the time ran out in the COMMIT:
+// rarely a 503 hides a stored yes, and the repeat gives the same call. A block or a closing that stands behind a
+// waiting yes is stored in time (F-T-041-2071, 2044).
 const ACCEPT_BUDGET_MS = 3_000;
 
 // Steps 1 to 3, then 4 to 6 in calls/practice-start.ts. Undefined: the request is accepted already, so this is a repeat.

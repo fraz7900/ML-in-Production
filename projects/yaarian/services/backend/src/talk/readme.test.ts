@@ -23,7 +23,7 @@ describe.skipIf(skipDbTests)("the SQL of the README (requires compose)", () => {
 
   it("switches the kind on and off, bars a person also over an old bar, lifts it, and counts running calls", async () => {
     const account = newOpaqueId("acct");
-    await suite.pool.query(`INSERT INTO accounts (id, handle, declared_adult, accepted_terms_version)
+    await suite.pool.query(`INSERT INTO accounts (id, handle, declared_adult, terms_version)
       VALUES ($1, 'readme_one', true, '2026-12-16')`, [account]);
     const blocks = [...section.matchAll(/```sql\n([\s\S]*?)```/g)].map((found) => found[1]!);
     const [on, off, bar, lift, running] = blocks.join("\n").split(";").map((text) => text.replace(/--.*$/gm, "").trim())

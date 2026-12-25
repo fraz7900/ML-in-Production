@@ -220,12 +220,28 @@ describe.skipIf(skipDbTests)("T-041 S6d1 the whole way of a practice call (requi
   });
 
   // The same causes against a request that is still open: the yes makes no call.
+  // What the yes answers after each cause, and how the request is left. A cause that SQL alone writes (suspension, ban,
+  // bar, switch) does not touch the request: the yes is refused at that moment, and the request runs out by itself. A block
+  // and a closing go through the routes, which end the request in their own transaction.
+  const OPEN_AFTER: Record<string, [number, string, string]> = {
+    "a suspension": [401, "unauthorized", "pending"], // the person who says yes is suspended
+    "a ban": [409, "not_available", "pending"], // the one who asked is banned
+    "a restriction": [409, "practice_off", "pending"], // the person who says yes is barred
+    "the switch": [409, "practice_off", "pending"],
+    "a block by the caller": [409, "conflict", "withdrawn_block"],
+    "a block by the person asked": [409, "conflict", "withdrawn_block"],
+    "a closing of the caller": [409, "conflict", "withdrawn_closed"],
+    "a closing of the person asked": [401, "unauthorized", "withdrawn_closed"], // their sign-in is gone with the account
+  };
+
   it.each(ENDINGS.filter((ending) => ending.name !== "the time"))("makes no call of an open request after $name",
-    async ({ cause }) => {
+    async ({ name, cause }) => {
       const [caller, callee] = [await person(), await person()];
       const requestId = await ask(caller, callee);
       await cause({ caller, callee });
-      expect([401, 409]).toContain((await yes(callee, requestId)).statusCode);
+      const reply = await yes(callee, requestId);
+      const [left] = (await suite.pool.query<{ status: string }>("SELECT status FROM talk_requests WHERE id = $1", [requestId])).rows;
+      expect([reply.statusCode, reply.json<{ error: string }>().error, left?.status]).toEqual(OPEN_AFTER[name]);
       expect(await count("SELECT 1 FROM calls WHERE talk_request_id = $1", requestId)).toBe(0);
     });
 });

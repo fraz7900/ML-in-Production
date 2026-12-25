@@ -59,7 +59,7 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 **For a rollback past migration 030**, stop the newer server, then run `UPDATE friend_requests SET status = 'expired' WHERE held AND status = 'pending';`, then start the older one. The older server does not know `held` and would show those requests to the people who must not get them, who could accept them; a request that the newer server stores after the statement would be one of those. After the statement the app shows none of them, because it lists pending requests only, but the older server still returns them, as `expired`, in their recipient's list. It also has no line rule: the living account finds the person again.
 
-**For a rollback past migration 032**, first switch practice calls off (`UPDATE call_kind_switches SET enabled = false WHERE kind = 'practice';`) and wait as long as a request lives (`TALK_REQUEST_TTL_SECONDS`), then stop the newer server and start the older one. The older server does not know `practice_requests` and would show requests to people who switched them off, so the switch stays off while it runs.
+**For a rollback past migration 032**, follow "Before a rollback" under "Practice calls: switching them on and off" below, with all its steps. The older server does not know `practice_requests` and would show requests to people who switched them off, so the switch stays off while it runs.
 
 ## Who is shown without a sign-in
 
@@ -204,15 +204,49 @@ UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice';   -- on
 UPDATE call_kind_switches SET enabled = false WHERE kind = 'practice';  -- off: also ends the running practice calls
 ```
 
-One person is barred with `INSERT INTO call_kind_restrictions (account_id, kind) VALUES ('acct_…', 'practice');` (add `restricted_until` for a time limit; delete the row to lift it). That ends their running practice call too.
+One person is barred, and the bar is lifted again, like this. A bar ends their running practice call too. It has no end unless you add `restricted_until`, and it replaces a bar that is already stored, also one that has run out:
 
-**Before they are switched on**, all of this must hold (design t041-s6, section 11, by title): asking, yes and not now work, also two at once; a personal switch for practice requests and a daily limit of shown ones; old requests are deleted; a decision on how long calls and their records are kept; calls end after a block, closing, suspension, bar or switch-off; the end of a call with one person in it, measured on real phones; two real phones hear each other; both people have confirmed an email address; the app screens, and the app knows the new refusal words; the screen reader and block notices in a call; a phone with a slightly wrong clock can join; one stuck call record holds up no other; the database connections measured; a new account on the same phone keeps blocks and bars; both strict reviews for this code; `PROJECT.md` says there is no push; and somebody reads reports and can bar or suspend quickly.
+```sql
+INSERT INTO call_kind_restrictions (account_id, kind) VALUES ('acct_…', 'practice')
+ON CONFLICT (account_id, kind) DO UPDATE SET restricted_until = EXCLUDED.restricted_until;  -- bar
+DELETE FROM call_kind_restrictions WHERE account_id = 'acct_…' AND kind = 'practice';  -- lift
+```
+
+**Before they are switched on**, all of this must hold (design t041-s6, section 11, row by row). Also measure the database connections again before a second server, or before clearly more than 50 people use it at once (D-481).
+
+1. One person can ask another, who can say yes or not now, and a yes starts the call. Two requests at the same moment never block each other for good and never pass a limit.
+2. Everybody can switch practice requests off without losing calls from friends, and gets only so many a day.
+3. Old requests are deleted, because they say who asked whom, but not before 24 hours.
+4. It is decided how long the record of who was in a call, and the calls themselves, are kept.
+5. A call ends within seconds after a block, a closed account, a suspension, a bar or the switch going off, and looks like an ordinary hang-up.
+6. A call with only one person in it ends after 30 seconds. Its own switch goes on only after a logged try with a real LiveKit and both reviews of the last repair (D-431).
+7. It is measured on real phones that 30 seconds do not end healthy calls, and the user has seen the numbers (D-302, D-305).
+8. Two real phones hear each other.
+9. Both people have confirmed an email address (D-276).
+10. The app screens: asking, waiting, the card, the call, the barred and "Confirm your email" notices, the right name. The app knows the five new words of the server.
+11. In a call the screen reader cannot reach what lies under the call screen, and says when a block failed.
+12. After a block that worked, the app no longer says "Couldn't block this person" (D-363).
+13. A phone whose clock is a few seconds wrong can still join, and the phone's log no longer names the other person's sound track.
+14. One stuck record of a call no longer holds up the others.
+15. The database connections are measured with everything running, with several people asking the same person at once.
+16. A new account on the same phone keeps blocks and bars, and signed-out people are hidden from strangers.
+17. Every change to the code of the requests gets both strict reviews.
+18. `PROJECT.md` says that the first version sends no push.
+19. Somebody reads the reports and can bar or suspend a person quickly (at least a written, tried procedure with a named person), and that person's phone does not lose its key by it.
+20. The legal and age work is done (D-276).
+21. Last of all, the user's own separate yes (D-276): the owner of the product, not a person who uses the app.
 
 **Settings** are listed under "Settings for practice calls" above, and `TALK_REQUEST_RETENTION_HOURS` under "Safety and privacy".
 
 **Log words.** `join_refused` and `attendance_unwritten`: below. `call_must_end_failed`: a pass that ends what may not go on failed; it comes again in 3 seconds. `ring_sweep_failed` and `talk_sweep_failed`: the once-a-second sweep of rings or of requests failed (requests then run out late). `talk_delete_failed`: old requests were not deleted this time. `talk_event_failed`: an event about a request could not be sent; the app reads the state again when it comes back. `talk_insert_met_row`: a request could not be stored because a row was in the way, which is a fault of the server: report it. `block_room_close_failed`: a block is stored but the first close of the room failed.
 
-**Before a rollback** to a server without these requests: switch off; wait for the configured life of a request (`TALK_REQUEST_TTL_SECONDS`, up to 300 s); check that `SELECT count(*) FROM calls WHERE kind = 'practice' AND state = 'accepted';` gives 0 (the switch ends them within seconds); only then stop the newer server and start the older one. A request that is still `pending` stays so until the newer server is back, which is harmless.
+**Before a rollback** to a server without these requests: switch off; wait for the configured life of a request (`TALK_REQUEST_TTL_SECONDS`, up to 300 s); check that this gives 0 (the switch ends running calls within seconds):
+
+```sql
+SELECT count(*) FROM calls WHERE kind = 'practice' AND state = 'accepted';
+```
+
+Only then stop the newer server and start the older one. A request that is still `pending` stays so until the newer server is back, which is harmless.
 
 ### Practice calls: `attendance_unwritten` and `join_refused`
 

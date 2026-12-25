@@ -3,6 +3,7 @@
 // yes (test 10) are in accept.test.ts; test 7 of the create, test 12 and the ends beside each other are in end.test.ts
 // and block-closing.test.ts.
 import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -137,12 +138,27 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     await key.release();
     return { waits, replies: [await answered(one.promise), two ? await answered(two.promise) : "not run"] };
   }
-  // Another suite may hold the key of all closings, (0, 0), which is the whole database's, for longer than a waiting yes
-  // lasts. A half whose yes answered 503 for that is run again with new people (F-T-041-2188).
+  // Whether somebody who is not a role of this test holds the key of all closings, (0, 0).
+  const heldElsewhere = async () => (await run(`SELECT 1 FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+    WHERE l.locktype = 'advisory' AND l.classid = 0 AND l.objid = 0 AND l.granted
+      AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+      AND a.application_name <> ALL($1)`, [...watched].map((name) => role(name).appName))).rowCount! > 0;
+  // Another suite may hold that key, which is the whole database's, for longer than a waiting yes lasts. A half whose yes
+  // answered 503 is run again with new people (F-T-041-2188), but only if `pg_locks` showed such a holder while it ran:
+  // any other 503 is a fault (F-T-041-2453).
   async function unlessGivenUp<T extends { replies: unknown[] }>(half: () => Promise<T>): Promise<T> {
     for (let tries = 1; ; tries++) {
-      const got = await half();
-      if (tries === 3 || !got.replies.some((reply) => String(reply).startsWith("503"))) return got;
+      let held = false;
+      let over = false;
+      const watching = (async () => {
+        while (!over) {
+          held = await heldElsewhere() || held;
+          await delay(50);
+        }
+      })();
+      const got = await half().finally(() => { over = true; });
+      await watching;
+      if (tries === 3 || !held || !got.replies.some((reply) => String(reply).startsWith("503"))) return got;
     }
   }
 
