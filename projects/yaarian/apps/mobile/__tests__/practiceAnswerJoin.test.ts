@@ -297,6 +297,52 @@ describe("sign-out", () => {
     expect([t.runtime.snapshot().card, t.counts()]).toEqual([null, [0, 0]]);
   });
 
+  it("F-T-041-2394: an End that had no answer just before goes out once more, and sign-out waits for it", async () => {
+    const t = world();
+    await t.tapped();
+    t.runtime.cancel();
+    await t.answer("accept", MINE);
+    t.of("end")[0]!.answer.reject(new ApiError("network", 0));
+    await settle();
+    let settled = false;
+    void t.runtime.finish().then(() => (settled = true));
+    await settle();
+    expect([t.of("end").length, settled]).toEqual([2, false]);
+  });
+
+  it("F-T-041-2394: also one that was still on its way, and once only", async () => {
+    const t = world();
+    await t.tapped();
+    t.runtime.cancel();
+    await t.answer("accept", MINE);
+    let settled = false;
+    void t.runtime.finish().then(() => (settled = true));
+    for (const nth of [0, 1]) {
+      t.of("end")[nth]!.answer.reject(new ApiError("internal", 503));
+      await settle();
+    }
+    expect([t.of("end").length, settled]).toEqual([2, true]);
+  });
+
+  it("F-T-041-2403: a screen that throws stops neither the Block nor the End", async () => {
+    const t = world();
+    await t.tapped();
+    await t.answer("accept", MINE);
+    const thrown = (): never => {
+      throw new Error("screen");
+    };
+    t.runtime.subscribe(thrown);
+    t.controller.subscribe(thrown);
+    t.controller.subscribeBlocks(thrown);
+    const heard: unknown[] = [];
+    t.controller.subscribeBlocks((peerId) => heard.push(peerId));
+    void t.controller.blockPeer(FRIEND).catch(() => undefined);
+    await settle();
+    t.of("block")[0]?.answer.reject(new ApiError("invalid_request", 400));
+    await settle();
+    expect([t.of("block").length, t.counts(), heard]).toEqual([1, [1, 0], [FRIEND]]);
+  });
+
   it("leaves a join that the controller has to the calls' own sign-out", async () => {
     const t = world();
     await t.tapped();

@@ -128,6 +128,16 @@ describe("my own practice state", () => {
     expect([t.state.get(), t.told]).toEqual(["practice_off", ["practice_off"]]);
   });
 
+  it("F-T-041-2408: the start's read answers and the socket's read fails: the state is known", async () => {
+    const t = own();
+    t.state.read();
+    t.state.read();
+    t.reads[0]!.resolve("ready");
+    t.reads[1]!.reject(new ApiError("network", 0));
+    await settle();
+    expect(t.state.get()).toBe("ready");
+  });
+
   it.each([
     ["practice_off", 1],
     ["email_not_confirmed", 1],

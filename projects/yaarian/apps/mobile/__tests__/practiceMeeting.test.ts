@@ -198,6 +198,16 @@ describe("Meeting", () => {
     expect(t.mine()).toBe(1);
   });
 
+  it.each(["fails", "is cancelled"])("F-T-041-2415: when my yes %s while my accepted request waits, no other card comes", async (how) => {
+    const t = await both();
+    await t.publish({ type: "talk.request.received", request: { ...CARD, id: `treq_${"V".repeat(22)}` } });
+    if (how === "fails") await t.refuse(t.accept, new ApiError("not_available", 409));
+    else t.practice.answer.cancel();
+    t.practice.answer.dismiss(CARD.id);
+    await settle();
+    expect([t.mine(), t.practice.snapshot().phase, t.card()]).toEqual([1, "joining", null]);
+  });
+
   it("tells the asked side that the phone is busy while my own call connects", async () => {
     const t = world();
     await t.waiting();
