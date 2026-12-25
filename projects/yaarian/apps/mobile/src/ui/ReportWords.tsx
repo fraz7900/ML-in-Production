@@ -1,6 +1,9 @@
 /** "What happened?" of the report form (T-053 S9). What is typed goes nowhere but into the report: no log, no storage. */
 import { REPORT_TEXT_MAX_LENGTH } from "@yaarian/shared";
+import { useContext } from "react";
 import { AccessibilityInfo, StyleSheet, Text, TextInput, View } from "react-native";
+
+import { CoveredContext } from "./Underneath";
 
 export const REPORT_WORDS_LABEL = "What happened? (optional)";
 export const REPORT_WORDS_HINT = "Please do not write names, addresses or phone numbers.";
@@ -12,9 +15,10 @@ export const leftText = (left: number): string => `${left} ${left === 1 ? "chara
 
 export function ReportWords({ value, onChange }: { value: string; onChange: (words: string) => void }) {
   const left = REPORT_TEXT_MAX_LENGTH - value.length;
+  const covered = useContext(CoveredContext);
   const change = (words: string): void => {
     // Said once, when the field fills up; the count itself is never read out as it changes.
-    if (left > 0 && words.length >= REPORT_TEXT_MAX_LENGTH) AccessibilityInfo.announceForAccessibility(REPORT_WORDS_FULL_TEXT);
+    if (left > 0 && words.length >= REPORT_TEXT_MAX_LENGTH && !covered()) AccessibilityInfo.announceForAccessibility(REPORT_WORDS_FULL_TEXT);
     onChange(words);
   };
   return (

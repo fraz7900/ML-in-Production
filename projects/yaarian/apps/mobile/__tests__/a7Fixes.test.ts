@@ -5,7 +5,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { AccessibilityInfo, AppState } from "react-native";
+import { REPORT_TEXT_MAX_LENGTH } from "@yaarian/shared";
+import { AccessibilityInfo, AppState, Platform } from "react-native";
 
 import { ApiClient } from "../src/api/client";
 import { ApiError, wordOf, type ApiErrorCode } from "../src/api/errors";
@@ -13,8 +14,11 @@ import { RegisterScreen } from "../src/screens/RegisterScreen";
 import { UpdateNotice } from "../src/session/updateNotice";
 import { SignedInApp } from "../src/SignedInApp";
 import { Field, Notice } from "../src/ui/kit";
-import { Underneath } from "../src/ui/Underneath";
+import { ReportWords } from "../src/ui/ReportWords";
+import { CoveredContext, Underneath } from "../src/ui/Underneath";
 import { UpdateContext } from "../src/ui/updateContext";
+import { usePracticeSpoken } from "../src/ui/usePracticeSpoken";
+import { useSpoken } from "../src/ui/useSpoken";
 import { UPDATE_LINE } from "../src/viewmodel/updateTexts";
 import { jsonResponse, TOKEN } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
@@ -38,6 +42,7 @@ const elements = (node: unknown): Element[] => {
 
 let front: (state: string) => void = () => undefined;
 beforeEach(() => {
+  Platform.OS = "ios";
   jest.spyOn(AppState, "addEventListener").mockImplementation(((_: string, heard: (state: string) => void) => {
     front = heard;
     return { remove: () => undefined };
@@ -71,10 +76,31 @@ describe("236: nothing speaks from beneath a cover", () => {
     expect(announcing).toEqual([
       "ui/PracticePart.tsx", // asks the context's question when the answer comes
       "ui/ReportPanel.tsx", // the same; also the box's and the practice card's panel
-      "ui/ReportWords.tsx", // only while the person types, so only in front
-      "ui/usePracticeSpoken.ts", // told `covered`, which the layer works out at each drawing
-      "ui/useSpoken.ts", // words of screens that lie on top, or that are not drawn beneath a cover
+      "ui/ReportWords.tsx", // the same, while the person types
+      "ui/usePracticeSpoken.ts", // the same, when the words are there
+      "ui/useSpoken.ts", // the same: confirm screens and error lines of panels beneath go through it
     ]);
+  });
+
+  // PracticePart and ReportPanel: their own tests of F-T-033-721 answer the question with "covered".
+  it("the two hooks and the report's words say nothing with a cover on top, and speak without one", () => {
+    const context = CoveredContext as unknown as { _currentValue: () => boolean };
+    const bare = context._currentValue;
+    const said = AccessibilityInfo.announceForAccessibilityWithOptions as jest.Mock;
+    const plain = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+    const speakAll = (): void => {
+      mountShimmed(() => useSpoken("A late answer."), {}).render();
+      mountShimmed(() => usePracticeSpoken("A late card."), {}).render();
+      const words = mountShimmed(ReportWords as unknown as (p: object) => unknown, { value: "", onChange: () => undefined }).render();
+      const input = elements(words).find((element) => typeof element.props["onChangeText"] === "function")!;
+      (input.props["onChangeText"] as (typed: string) => void)("x".repeat(REPORT_TEXT_MAX_LENGTH));
+    };
+    context._currentValue = () => true;
+    speakAll();
+    expect([...said.mock.calls, ...plain.mock.calls]).toEqual([]);
+    context._currentValue = bare;
+    speakAll();
+    expect(said.mock.calls.length + plain.mock.calls.length).toBe(3);
   });
 });
 

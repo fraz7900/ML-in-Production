@@ -199,6 +199,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       }
       environment={environment}
       update={updateState}
+      follows={update}
       onUpdateNotNow={() => update.notNow()}
       {...(scope === null ? {} : { scope })}
     />,

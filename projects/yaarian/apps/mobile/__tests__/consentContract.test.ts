@@ -186,10 +186,12 @@ describe("wrong friendship never confirms", () => {
 
 describe("errors parse strictly", () => {
   it.each(CallConsentConfirmErrorCode.options.map((code) => [code]))("the fixed confirm error code %s reaches the caller with its status", async (code) => {
-    const { client } = clientWith(() => jsonResponse({ error: code }, 409));
+    // Each word with the status the server sends it with: a word that asks for something counts with no other one.
+    const status = { unauthorized: 401, rate_limited: 429 }[code as string] ?? 409;
+    const { client } = clientWith(() => jsonResponse({ error: code }, status));
     const error = await client.confirmCallConsent(FRIENDSHIP_ID as never, fixtures.consentGet.receipt as never).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ code, status: 409, message: code });
+    expect(error).toMatchObject({ code, status, message: code });
   });
 
   it.each([

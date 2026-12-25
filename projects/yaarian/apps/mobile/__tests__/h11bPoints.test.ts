@@ -23,7 +23,7 @@ import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { HANDLE_TAKEN_TEXT } from "../src/viewmodel/accountTexts";
 import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../src/viewmodel/invitationTexts";
 import { useLoader } from "../src/hooks/useLoader";
-import { onNoticeGone, UpdateNotice } from "../src/session/updateNotice";
+import { UpdateNotice } from "../src/session/updateNotice";
 import { CallLayer } from "../src/ui/CallLayer";
 import { UPDATE_LINE, UPDATE_TEXT, UPDATE_TITLE } from "../src/viewmodel/updateTexts";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeRequest } from "../test-support/fixtures";
@@ -497,8 +497,7 @@ describe("S2b: the open points of the last review", () => {
   });
 
   /** The app's notice, from refused to gone. */
-  async function noticeGoes() {
-    const notice = new UpdateNotice(async () => undefined);
+  async function noticeGoes(notice: UpdateNotice) {
     notice.refused();
     notice.front();
     await flush();
@@ -506,23 +505,24 @@ describe("S2b: the open points of the last review", () => {
 
   it("105: a screen that was left loads nothing when the notice goes", async () => {
     const load = jest.fn(async () => Promise.reject(new ApiError("client_too_old", 403)));
-    const screen = mountShimmed(() => useLoader(load), {});
+    const followed = new UpdateNotice(async () => undefined);
+    const screen = mountShimmed(() => useLoader(load, { follows: followed }), {});
     screen.render();
     await flush();
     screen.unmount();
-    await noticeGoes();
+    await noticeGoes(followed);
     expect(load).toHaveBeenCalledTimes(1);
   });
 
   it("105: a listener that stopped is not told, and 'Not now' tells nobody", async () => {
     const [stays, left] = [jest.fn(), jest.fn()];
-    const stop = onNoticeGone(stays);
-    onNoticeGone(left)();
     const notice = new UpdateNotice(async () => undefined);
+    const stop = notice.onGone(stays);
+    notice.onGone(left)();
     notice.refused();
     notice.notNow();
     expect(stays).not.toHaveBeenCalled();
-    await noticeGoes();
+    await noticeGoes(notice);
     expect([stays.mock.calls.length, left.mock.calls.length]).toEqual([1, 0]);
     stop();
   });

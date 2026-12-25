@@ -50,7 +50,17 @@ export class RetryAfterApiError extends ApiError {
 }
 
 /** The status our server sends with each word that leads to a specific act or advice. */
-const STATUS_OF: Partial<Record<ApiErrorCode, number>> = { conflict: 409, suspended: 403, rate_limited: 429 };
+const STATUS_OF: Partial<Record<ApiErrorCode, number>> = {
+  unauthorized: 401,
+  suspended: 403,
+  client_too_old: 403,
+  invitation_required: 403,
+  conflict: 409,
+  email_not_confirmed: 409,
+  rate_limited: 429,
+  day_limit: 429,
+  person_limit: 429,
+};
 
 /**
  * The word of a failure, as far as it may be acted on: one of the words above counts only with its own status

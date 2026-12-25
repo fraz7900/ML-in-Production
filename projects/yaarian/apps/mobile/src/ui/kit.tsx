@@ -1,5 +1,10 @@
-import type { ReactNode } from "react";
+import { useContext, useSyncExternalStore, type ReactNode } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+
+import { UPDATE_LINE } from "../viewmodel/updateTexts";
+import { UpdateContext } from "./updateContext";
+
+const never = () => () => undefined;
 
 export function Screen({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
   return (
@@ -56,11 +61,16 @@ export function Field(props: TextInputProps & { label: string; capitals?: boolea
 
 /** `live`: always there, so that Android reads a new text out; iOS has no live region and needs an announcement. */
 export function Notice({ text, tone = "info", live = false, selectable = false }: { text: string | null; tone?: "info" | "error"; live?: boolean; selectable?: boolean }) {
-  if (text === null && !live) return null;
+  const updates = useContext(UpdateContext);
+  // Outside a Provider there is no notice to follow, and the line is drawn as it is given.
+  const refusing = useSyncExternalStore(updates?.subscribe ?? never, () => updates === null || updates.getState() !== "none");
+  // What a refused form or message kept is not true any more once the server has stopped refusing (F-T-051-238).
+  const shown = text === UPDATE_LINE && !refusing ? null : text;
+  if (shown === null && !live) return null;
   return (
     // Empty, it is no stop for a screen reader.
-    <Text selectable={selectable} {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} {...(text === null ? { accessible: false } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
-      {text ?? ""}
+    <Text selectable={selectable} {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} {...(shown === null ? { accessible: false } : {})} style={[styles.notice, tone === "error" && styles.error, shown === null && styles.silent]}>
+      {shown ?? ""}
     </Text>
   );
 }

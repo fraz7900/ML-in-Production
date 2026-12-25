@@ -523,7 +523,7 @@ export class AuthController {
       this.update({ state: { kind: "signedIn", session }, invited: false, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
     } catch (failure) {
       if (failure instanceof ExistingAccountError) return failure.existingAccount;
-      if (failure instanceof ApiError && failure.code === "invitation_required") {
+      if (wordOf(failure) === "invitation_required") {
         // Without a code: the first time the field appears; after that the empty field is the reason (F-T-051-101).
         const without = this.view.invited ? CODE_MISSING_TEXT : null;
         this.update({ invited: true, error: invitation === undefined ? without : CODE_REFUSED_TEXT });

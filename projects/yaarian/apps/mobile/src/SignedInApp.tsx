@@ -21,7 +21,7 @@ import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsHome } from "./screens/NotYet";
 import { UpdateCover, useFullScreenUp } from "./screens/UpdateCover";
 import type { StoredSession } from "./session/sessionStore";
-import type { UpdateState } from "./session/updateNotice";
+import type { UpdateNotice, UpdateState } from "./session/updateNotice";
 import type { SessionScope } from "./sync/sessionScope";
 import { CallLayer } from "./ui/CallLayer";
 import { PracticeLayer } from "./ui/PracticeLayer";
@@ -29,7 +29,7 @@ import type { Reported } from "./ui/PracticeReport";
 import { Button, Notice, Row, Screen } from "./ui/kit";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
-import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
+import { UpdateContext } from "./ui/updateContext";import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -70,11 +70,22 @@ export interface SignedInAppProps {
   /** Whether our server has said that this app is too old (T-051 H12b). */
   update?: UpdateState;
   onUpdateNotNow?: () => void;
+  /** The notice that these screens belong to: what it refused is read again when it goes (F-T-051-239, 256). */
+  follows?: UpdateNotice | null;
   /** A call's screen beneath is out of a screen reader's reach. */
   callsOut?: boolean;
 }
 
 const REFUSALS_BEFORE_ASKING = 3;
+
+/** The whole of the signed-in app: every screen within follows this notice (F-T-051-238). */
+function Root({ follows, children }: { follows: UpdateNotice | null; children: ReactNode }) {
+  return (
+    <UpdateContext.Provider value={follows}>
+      <View style={styles.root}>{children}</View>
+    </UpdateContext.Provider>
+  );
+}
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
   return (
@@ -87,7 +98,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined, callsOut = false }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined, follows = null, callsOut = false }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -95,9 +106,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
   const bus = useMemo(() => scope?.bus ?? new EventBus(), [scope]);
-  const friends = useLoader(() => api.listFriends());
-  const catalog = useLoader(() => api.getCatalog());
-  const profile = useLoader(() => api.getMyProfile());
+  const friends = useLoader(() => api.listFriends(), { follows });
+  // An app of a version that is refused gets no catalog, so one that a new start reads answers the notice (239).
+  const catalog = useLoader(() => (follows === null ? api.getCatalog() : follows.counting(() => api.getCatalog())), { follows });
+  const profile = useLoader(() => api.getMyProfile(), { follows });
   const { reload: reloadFriends } = friends;
   // Calls exist only inside a scope (its 401 and sign-out fences own the call); without one there are none.
   const callOptions = { selfId: session.accountId, environment };
@@ -213,7 +225,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
   if (profile.errorCode === "not_found") {
     return (
-      <View style={styles.root}>
+      <Root follows={follows}>
         <Underneath calls={calls} panel={covered}>
           {catalog.data === null ? (
             <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
@@ -225,12 +237,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         </Underneath>
         {callLayer}
         {question}
-      </View>
+      </Root>
     );
   }
   if (profile.data === null) {
     return (
-      <View style={styles.root}>
+      <Root follows={follows}>
         <Underneath calls={calls} panel={covered}>
           <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
           {banner}
@@ -238,7 +250,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         </Underneath>
         {callLayer}
         {question}
-      </View>
+      </Root>
     );
   }
 
@@ -246,7 +258,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const onCall = chatWith === null ? undefined : startCallHandler(runtime, chatWith, CALL_START_ENABLED, null);
   if (chatWith !== null) {
     return (
-      <View style={styles.root}>
+      <Root follows={follows}>
         <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
           <ChatScreen
             api={api}
@@ -265,12 +277,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         {practiceLayer}
         {callLayer}
         {question}
-      </View>
+      </Root>
     );
   }
 
   return (
-    <View style={styles.root}>
+    <Root follows={follows}>
       <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
@@ -295,7 +307,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
       {practiceLayer}
       {callLayer}
       {question}
-    </View>
+    </Root>
   );
 }
 

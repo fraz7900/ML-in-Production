@@ -36,7 +36,7 @@ import {
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
+import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, wordOf, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
 import { AccountStatusReply, FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
 import { APP_VERSION } from "../config";
@@ -88,6 +88,8 @@ export interface RequestSpec<T> {
   headers?: Readonly<Record<string, string>>;
   /** Cancels the request in `fetch`; an abort surfaces as the `network` error. */
   signal?: AbortSignal;
+  /** Asked past every cache. The app's own `fetch` ignores this field, so the caller sends the header too. */
+  cache?: "no-store";
   /** Copy the raw `Retry-After` header onto the error of a failed reply (the room-token adapter validates it). */
   exposeRetryAfter?: boolean;
   /** A 409 that names the phone's account in `Existing-Account` fails as `ExistingAccountError`. */
@@ -240,6 +242,7 @@ export class ApiClient {
         headers,
         ...(spec.body === undefined ? {} : { body: JSON.stringify(spec.body) }),
         ...(spec.signal === undefined ? {} : { signal: spec.signal }),
+        ...(spec.cache === undefined ? {} : { cache: spec.cache }),
       });
     } catch {
       throw new ApiError("network", 0);
@@ -271,7 +274,10 @@ export class ApiClient {
           ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS)
           : await readJson(response);
       if (body === NO_BODY_IN_TIME) throw new ApiError("network", 0);
-      const code = errorCodeFromBody(body, spec.errorBody);
+      const word = errorCodeFromBody(body, spec.errorBody);
+      // A word that asks for something counts with its own status only (F-T-051-246). `suspended` stays as it is:
+      // at another status it is a call's plain refusal, and what signs out or bars was settled above.
+      const code = word === "suspended" ? word : wordOf(new ApiError(word, response.status));
       // Malformed or absent: an ordinary 409.
       if (spec.exposeExistingAccount === true && response.status === HTTP_CONFLICT && code === "conflict") {
         const existing = ExistingAccountValue.safeParse(response.headers.get(EXISTING_ACCOUNT_HEADER));
@@ -374,7 +380,9 @@ export class ApiClient {
   }
 
   async getCatalog(): Promise<Catalog> {
-    return await this.request({ method: "GET", path: PATHS.catalog, response: Catalog, authenticated: false });
+    // Its answer says whether this app is still too old: a kept one would say what held before (F-T-051-237).
+    const past = { cache: "no-store", headers: { "Cache-Control": "no-cache, no-store" } } as const;
+    return await this.request({ method: "GET", path: PATHS.catalog, response: Catalog, authenticated: false, ...past });
   }
 
   /** 404 `not_found` until the profile is set up. */

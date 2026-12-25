@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 
 import type { CallController } from "../calls/CallController";
@@ -25,7 +25,14 @@ export interface UnderneathProps {
  * (F-T-033-721). Under a practice screen it is not drawn either, but stays mounted, and an open keyboard closes.
  */
 export function Underneath({ calls, practice = null, panel = false, children }: UnderneathProps) {
-  const covered = () => (calls !== null && overlayShown(calls.snapshot())) || panel || practiceFull(practice);
+  // One function for as long as this is there, reading what holds now: a late answer asks the one that it was given
+  // when it was drawn, and a cover may have come since (F-T-051-236).
+  const now = useRef({ calls, practice, panel });
+  now.current = { calls, practice, panel };
+  const covered = useCallback(() => {
+    const at = now.current;
+    return (at.calls !== null && overlayShown(at.calls.snapshot())) || at.panel || practiceFull(at.practice);
+  }, []);
   const subscribe = useCallback((listener: () => void) => calls?.subscribe(listener) ?? noop, [calls]);
   const under = useSyncExternalStore(subscribe, covered);
   const full = () => practiceFull(practice);

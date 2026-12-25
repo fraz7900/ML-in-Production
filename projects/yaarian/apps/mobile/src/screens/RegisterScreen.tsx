@@ -1,6 +1,6 @@
 import { readInvitationCode } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { Switch, Text, View } from "react-native";
+import { AppState, Switch, Text, View } from "react-native";
 
 import { Button, Field, Notice, Screen } from "../ui/kit";
 import { useSpoken } from "../ui/useSpoken";
@@ -48,8 +48,15 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
   // An unreadable code takes the old answer away until something is sent again (F-T-051-102).
   const [dropped, setDropped] = useState(false);
   const aboutCode = error === CODE_REFUSED_TEXT || error === CODE_MISSING_TEXT;
-  const saidByNotice = tooOld && error === UPDATE_LINE; // "Please update" once (F-T-051-103)
-  const answered = dropped || saidByNotice || (aboutCode && !asSent) ? null : error;
+  // "Please update" once, with the notice (F-T-051-103); without the notice it is not true any more (238).
+  const lineOfNotice = error === UPDATE_LINE;
+  const answered = dropped || lineOfNotice || (aboutCode && !asSent) ? null : error;
+  // Out of front, the field is empty: the picture that the task switcher keeps shows no code (F-T-051-247).
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const heard = AppState.addEventListener("change", (state) => setAway(state !== "active"));
+    return () => heard.remove();
+  }, []);
   const shownError = unreadable ? CODE_UNREADABLE_TEXT : answered;
   useSpoken(invited ? INVITATION_TEXT : null);
   useSpoken(shownError);
@@ -136,7 +143,7 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
       {invited ? (
         <Field
           label={INVITATION_LABEL}
-          value={code}
+          value={away ? "" : code}
           onChangeText={(typed) => {
             setCode(typed);
             setUnreadable(false);
