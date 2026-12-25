@@ -36,8 +36,12 @@ describe("T-053: the staff store's locks", () => {
     'await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]);',
     'await db.query("SELECT pg_advisory_xact_lock($1)", [1]);',
     'await lockPairKeys(db, ["a"], "shared");',
-  ])("refuses another lock in the decisions (T-053 K2): %s", (body) => {
+  ])("refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): %s", (body) => {
     expect(staffRules("staff/decide.ts", inFunction(body))).not.toEqual([]);
+    const sources = production();
+    const file = "auth/delete-account.ts";
+    expect(s0Violations(sources.set(file, `${sources.get(file)!}\n${inFunction(body)}`))
+      .map(({ rule }) => rule)).toContain(`T-052 ${file} takes a lock besides the account key`);
   });
 
   it.each([

@@ -5,9 +5,15 @@
 //   Caller                                              also holds (0, 0)   heldCall
 //   Registration that replaces (auth/replace.ts)        yes                 "skip"
 //   Recovery, for the account on this phone (later)     yes                 "skip"
-//   Deletion by the person (later)                      no                  "wait"
+//   Deletion by the person (auth/delete-account.ts)     no                  "within-budget"
 //   Staff command (later)                               no                  "wait"
 //   End of a suspension of a deleted person (later)     no                  "skip", onlyIf "suspension-over"
+//   Lift of a deleted account (staff/decide.ts)         no                  none: closeRow alone
+//
+// A suspended or banned account that its person deletes is not closed: endForBarred ends what it has and keeps the row.
+//
+// The end of a suspension MUST roll back when nothing was closed: the sign-ins are deleted before the row is judged, and
+// somebody whose suspension was just lifted or prolonged would be signed out everywhere (F-T-052-83).
 //
 // Lock order: (0, 0) if at all, account keys ascending by lock_seq, sign-ins, account rows, friend requests, talk
 // requests, call. lock-sites.ts refuses (0, 0) in this file.
@@ -16,7 +22,7 @@ import type { PoolClient } from "pg";
 import { endLiveCall } from "../calls/end.js";
 import type { CallRow } from "../calls/routes.js";
 import { hasLockBudget } from "../budget.js";
-import { dbNow, one, type AccountKey } from "../db.js";
+import { dbNow, keyHolds, one, type AccountKey } from "../db.js";
 import type { Deliver } from "../delivery.js";
 import { endRequestsOf } from "../friends.js";
 import { HttpError } from "../http.js";
@@ -38,7 +44,8 @@ export interface Closing {
   between: ((lineId: string) => Promise<void>) | "nothing";
   // A live call whose row another holds: left to the must-end loop and the ring sweep, or waited for. "wait" gives 503
   // after CALL_WAIT_MS. Under a lock budget it is refused on entry: budget.ts sets its own limits before every statement.
-  heldCall: "skip" | "wait";
+  // "within-budget" is for a caller with a lock budget, which alone bounds the wait; without one it is refused.
+  heldCall: "skip" | "wait" | "within-budget";
   // There is no table for marks and nothing erases contents yet: the slices that add them widen these two types.
   mark: "none";
   erase: "nothing";
@@ -53,12 +60,49 @@ export interface Closing {
  */
 export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
   { onlyIf, between, heldCall }: Closing): Promise<{ lineId: string } | undefined> {
-  const { db, deliver, services: { delivery } } = tx;
-  // Each transaction has its own client object (db.ts, budget.ts), which the compiler cannot tell apart.
-  if (key.db !== db) throw new Error("an account key closes only in the transaction that took it");
-  const { accountId } = key;
+  const { accountId } = await signOut(tx.db, key, heldCall);
+  const closed = await closeRow(tx.db, key, onlyIf);
+  if (!closed) return undefined;
+  if (between !== "nothing") await between(closed.lineId);
+  await endOpen(tx, accountId, heldCall);
+  return closed;
+}
+
+/** For a suspended or banned account: its sign-ins, open requests and live call end, and the row stays as it is. */
+export async function endForBarred(tx: ClosingTransaction, key: AccountKey,
+  { between, heldCall }: { between: () => Promise<void>; heldCall: Closing["heldCall"] }): Promise<void> {
+  const { accountId } = await signOut(tx.db, key, heldCall);
+  await between();
+  await endOpen(tx, accountId, heldCall);
+}
+
+// What the compiler cannot say: a real key, this transaction's, and the transaction not yet ended.
+function checkKey(db: PoolClient, key: AccountKey): void {
+  if (!keyHolds(key, db)) throw new Error("an account key closes only in the transaction that took it");
+}
+
+async function signOut(db: PoolClient, key: AccountKey, heldCall: Closing["heldCall"]): Promise<AccountKey> {
+  checkKey(db, key);
   if (heldCall === "wait" && hasLockBudget(db)) throw new Error("a closing that waits for a call runs without a lock budget");
-  await db.query("DELETE FROM sessions WHERE account_id = $1", [accountId]);
+  if (heldCall === "within-budget" && !hasLockBudget(db)) throw new Error("a closing within a budget needs a lock budget");
+  await db.query("DELETE FROM sessions WHERE account_id = $1", [key.accountId]);
+  return key;
+}
+
+async function endOpen(tx: ClosingTransaction, accountId: string, heldCall: Closing["heldCall"]): Promise<void> {
+  const { db, deliver, services: { delivery } } = tx;
+  await endRequestsOf(db, deliver, delivery, accountId);
+  await endTalkRequestsOf(db, deliver, delivery, accountId);
+  await endCallOf(tx, accountId, heldCall); // the last step that can wait (design of S6)
+}
+
+/**
+ * The row alone, closed. Only for an account whose sign-ins, requests and call have ended before (a deletion of a suspended
+ * account); everything else closes through closeAccount.
+ */
+export async function closeRow(db: PoolClient, key: AccountKey,
+  onlyIf: Closing["onlyIf"]): Promise<{ lineId: string } | undefined> {
+  checkKey(db, key);
   // A closed account has a line and no detail of a suspension (029, 035). A first account has no line yet.
   const closed = await one<{ line_id: string }>(db, `
     UPDATE accounts SET status = 'closed', closed_at = clock_timestamp(), install_hash = NULL,
@@ -66,13 +110,8 @@ export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
     WHERE id = $1 AND CASE $2::text WHEN 'not-closed' THEN status <> 'closed'
       WHEN 'suspension-over' THEN status = 'suspended' AND suspended_until <= clock_timestamp()
       ELSE status = 'active' AND profile_set::text = $2 END RETURNING line_id
-  `, [accountId, typeof onlyIf === "string" ? onlyIf : String(onlyIf.activeWithProfileSet)]);
-  if (!closed) return undefined;
-  if (between !== "nothing") await between(closed.line_id);
-  await endRequestsOf(db, deliver, delivery, accountId);
-  await endTalkRequestsOf(db, deliver, delivery, accountId);
-  await endCallOf(tx, accountId, heldCall); // the last step that can wait (design of S6)
-  return { lineId: closed.line_id };
+  `, [key.accountId, typeof onlyIf === "string" ? onlyIf : String(onlyIf.activeWithProfileSet)]);
+  return closed && { lineId: closed.line_id };
 }
 
 // The closed account's one live call ends as by its own hang-up, cancel or decline (D-364 (a)). No pair key: its account
@@ -83,7 +122,8 @@ async function endCallOf({ db, deliver, services }: ClosingTransaction, accountI
   heldCall: Closing["heldCall"]): Promise<void> {
   const select = `SELECT * FROM calls WHERE state IN ('ringing', 'accepted') AND (caller = $1 OR callee = $1) FOR UPDATE`;
   const call = heldCall === "skip" ? await one<CallRow>(db, `${select} SKIP LOCKED`, [accountId])
-    : await withinCallWait(db, () => one<CallRow>(db, select, [accountId]));
+    : heldCall === "wait" ? await withinCallWait(db, () => one<CallRow>(db, select, [accountId]))
+    : await one<CallRow>(db, select, [accountId]);
   // The time after the row is locked: a ring that ran out meanwhile is `expired`, not cancelled or declined.
   if (call) await endLiveCall(db, deliver, services, call, await dbNow(db), { cause: "hangup", by: accountId, closeRoom: "later" });
 }

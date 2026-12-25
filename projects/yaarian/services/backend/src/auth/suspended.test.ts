@@ -88,8 +88,10 @@ const CASES: Case[] = [
   { site: "calls/practice-start.ts#1", request: answer("accept"), before: /INSERT INTO calls/ },
 ];
 // Renewal reads only the session and is allowed while suspended; the sign-in itself, the socket and the own status
-// (only a closing reaches its place: account-status.test.ts) have their own tests.
-const ELSEWHERE = ["auth/account-status.ts#1", "auth/routes.ts#1", "auth/routes.ts#2", "auth/routes.ts#3", "auth/routes.ts#4",
+// (only a closing reaches its place: account-status.test.ts) have their own tests, as the deletion of one's own account has
+// (delete-account.test.ts): a suspended person may delete.
+const ELSEWHERE = ["auth/account-status.ts#1", "auth/delete-account.ts#1", "auth/delete-account.ts#2",
+  "auth/delete-account.ts#3", "auth/routes.ts#1", "auth/routes.ts#2", "auth/routes.ts#3", "auth/routes.ts#4",
   "delivery.ts#1", "delivery.ts#2", "delivery.ts#3"];
 
 it.each([

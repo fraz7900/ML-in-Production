@@ -7,7 +7,7 @@
 // at any point becomes the class's reply: 503 "internal", the reply every other bounded wait in the backend gives.
 import type { Pool, PoolClient, QueryResult, QueryResultRow } from "pg";
 
-import { isConnectionLost } from "./db.js";
+import { isConnectionLost, whileRunning } from "./db.js";
 import { HttpError } from "./http.js";
 
 // D-141: no statement runs longer than 12 s, whatever the budget.
@@ -49,8 +49,9 @@ function isTimeout(error: unknown): boolean {
 }
 
 // The clients made below: whoever must not run under a lock budget asks, instead of comparing times (F-T-052-64).
-const budgeted = new WeakSet<PoolClient>();
-export const hasLockBudget = (client: PoolClient): boolean => budgeted.has(client);
+// A property, so that a wrapper round a budgeted client has it too (F-T-052-84).
+const BUDGETED = Symbol("lock budget");
+export const hasLockBudget = (client: PoolClient): boolean => Reflect.get(client, BUDGETED) === true;
 
 // `client` with a query() that spends the budget. Everything else (release, escapeIdentifier, ...) is the client's own.
 function budgetedClient(client: PoolClient, deadline: number, destroy: (error?: unknown) => void, caps: BudgetCaps): PoolClient {
@@ -71,9 +72,7 @@ function budgetedClient(client: PoolClient, deadline: number, destroy: (error?: 
       throw isTimeout(error) ? budgetExpired() : error;
     }
   };
-  const bounded = Object.create(client, { query: { value: query } }) as PoolClient;
-  budgeted.add(bounded);
-  return bounded;
+  return Object.create(client, { query: { value: query }, [BUDGETED]: { value: true } }) as PoolClient;
 }
 
 export async function transactWithin<T>(pool: Pool, budgetMs: number, operation: (client: PoolClient) => Promise<T>,
@@ -114,7 +113,7 @@ export async function transactWithin<T>(pool: Pool, budgetMs: number, operation:
     }
     let result: T;
     try {
-      result = await operation(budgetedClient(client, deadline, destroy, caps));
+      result = await whileRunning(budgetedClient(client, deadline, destroy, caps), operation);
     } catch (error) {
       // An error marked to commit still commits (its events are emitted), unless the budget has expired: then only the
       // ROLLBACK is issued and the caller gets the 503, not an error whose events would describe a rolled-back change.

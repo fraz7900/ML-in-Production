@@ -37,9 +37,14 @@ describe("T-052 E2b: no account key but from db.ts", () => {
       ["auth/x.ts", `const key = {} ${cast};`], ["x.test.ts", `take(made as unknown ${cast});`],
       ["auth/z.ts", `const key = made as import("../db.js").${"AccountKey"};`],
       ["db.ts", `made ${cast}`], ["auth/y.ts", `// never ${cast}`],
+      // F-T-052-82: the other ordinary ways to write it.
+      ["auth/angle.ts", `const key = <${"AccountKey"}>made;`], ["auth/broken.ts", `const key = made as\n  ${"AccountKey"};`],
+      ["auth/renamed.ts", `import type { ${"AccountKey"} as Proof } from "../db.js";`],
+      ["auth/named.ts", `type Proof = ${"AccountKey"};`], ["auth/generic.ts", "let kept: Promise<AccountKey>;"],
     ]);
-    expect(keyCastViolations(sources).map((found) => found.file)).toEqual(["auth/x.ts", "x.test.ts", "auth/z.ts"]);
-    expect(s0Violations(sources).filter((found) => found.rule.startsWith("T-052"))).toHaveLength(3);
+    expect(keyCastViolations(sources).map((found) => found.file))
+      .toEqual(["auth/x.ts", "x.test.ts", "auth/z.ts", "auth/angle.ts", "auth/broken.ts", "auth/renamed.ts", "auth/named.ts"]);
+    expect(s0Violations(sources).filter((found) => found.rule.startsWith("T-052"))).toHaveLength(7);
   });
 });
 
@@ -100,6 +105,31 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
     onTestFinished(release);
     return release;
   };
+  // The account and its sign-ins, held by another: a check that comes after a statement on them would wait (F-T-052-85).
+  const holdRows = async (id: string) => {
+    const client = await suite.pool.connect();
+    await client.query("BEGIN");
+    await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [id]);
+    await client.query("SELECT 1 FROM sessions WHERE account_id = $1 FOR UPDATE", [id]);
+    onTestFinished(async () => { await client.query("ROLLBACK"); client.release(); });
+  };
+  // A closing that has done all and not committed, while `request` runs into it.
+  const whileClosing = async <T>(id: string, request: () => PromiseLike<T>, check: () => Promise<unknown>) => {
+    let commit!: () => void;
+    let reached!: () => void;
+    const gate = new Promise<void>((resolve) => { commit = resolve; });
+    const done = new Promise<void>((resolve) => { reached = resolve; });
+    const first = change(suite.pool, async (db) => {
+      await close(db, unsent, await keyOf(db, id), today);
+      reached();
+      await gate;
+    });
+    await Promise.race([done, first]);
+    const running = Promise.resolve(request());
+    try { await check(); } finally { commit(); }
+    await first;
+    return running;
+  };
   // Somebody waits for the key A(x) of `id` in this mode, as pg_locks shows it.
   const keyWaited = (id: string, mode: "ShareLock" | "ExclusiveLock") => vi.waitFor(async () => expect(
     (await suite.pool.query(`SELECT 1 FROM pg_locks l JOIN accounts a ON a.lock_seq = l.objid::bigint WHERE a.id = $1
@@ -110,7 +140,7 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
   it.each([
     ["registration that replaces", { heldCall: "skip", onlyIf: { activeWithProfileSet: false } }],
     ["recovery by email", { heldCall: "skip", onlyIf: { activeWithProfileSet: false } }],
-    ["deletion by the person", { heldCall: "wait", onlyIf: "not-closed" }],
+    // The deletion by the person waits within a budget: delete-account.test.ts.
     ["staff command", { heldCall: "wait", onlyIf: "not-closed" }],
     ["end of a suspension", { heldCall: "skip", onlyIf: "not-closed" }],
   ] as const)("%s: one act, the account and everything open ends", async (_, row) => {
@@ -132,9 +162,7 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
       suspended_until = now() + interval '1 day' WHERE id = $1`, [accountId]);
     expect(await closed(accountId, { ...today, onlyIf: { activeWithProfileSet: false } })).toBeUndefined();
     expect(await account(accountId)).toMatchObject({ status: "suspended", status_reason: "spam" });
-    const second = await people.whileHeld(async (db) => {
-      await close(db as PoolClient, unsent, await keyOf(db as PoolClient, accountId), today);
-    }, () => closed(accountId), async () => {
+    const second = await whileClosing(accountId, () => closed(accountId), async () => {
       await keyWaited(accountId, "ExclusiveLock");
       expect((await account(accountId)).status).toBe("suspended");
     });
@@ -222,8 +250,16 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
   // F-T-052-64: whatever is left of the budget, and whether or not there is a call to wait for.
   it.each([20_000, 5_400, 4_000, 600])("refuses at once to wait under a lock budget of %s ms", async (budget) => {
     const { accountId } = await people.person();
+    await holdRows(accountId);
     await expect(transactWithin(suite.pool, budget, async (db) => close(db, unsent, await keyOf(db, accountId), waiting)))
       .rejects.toThrow("without a lock budget");
+    expect(await account(accountId)).toMatchObject({ status: "active", sessions: 1 });
+  });
+
+  // T-052 E4: "within-budget" is the other way round.
+  it("refuses at once to close within a budget that is not there", async () => {
+    const { accountId } = await people.person();
+    await expect(closed(accountId, { ...today, heldCall: "within-budget" })).rejects.toThrow("needs a lock budget");
     expect(await account(accountId)).toMatchObject({ status: "active", sessions: 1 });
   });
 
@@ -318,6 +354,7 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
   it("refuses a key that another transaction took, before anything is done", async () => {
     const { accountId } = await people.person();
     const kept = await change(suite.pool, (db) => keyOf(db, accountId));
+    await holdRows(accountId);
     await expect(change(suite.pool, (db, deliver) => close(db, deliver, kept, today)))
       .rejects.toThrow("the transaction that took it");
     await expect(change(suite.pool, async (db, deliver) => {
@@ -325,6 +362,46 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
       return close(db, deliver, kept, today);
     })).rejects.toThrow("the transaction that took it");
     expect(await account(accountId)).toMatchObject({ status: "active", sessions: 1 });
+  });
+
+  // F-T-052-81: the client object lives on after its transaction, and the account key does not.
+  it.each([
+    ["transact", (run: (db: PoolClient) => Promise<void>) => change(suite.pool, run)],
+    ["transactWithin", (run: (db: PoolClient) => Promise<void>) => transactWithin(suite.pool, 5_000, run)],
+  ])("refuses a key and client kept past the end of %s, also in a new transaction", async (_, under) => {
+    const { accountId } = await people.person();
+    let kept!: { db: PoolClient; key: AccountKey };
+    await under(async (db) => { kept = { db, key: await keyOf(db, accountId) }; });
+    for (const begin of ["SELECT 1", "BEGIN"]) {
+      await kept.db.query(begin);
+      await expect(close(kept.db, unsent, kept.key, today)).rejects.toThrow("the transaction that took it");
+      await kept.db.query("ROLLBACK");
+    }
+  });
+
+  it("refuses a key of a client that no transaction of the server runs on", async () => {
+    const { accountId } = await people.person();
+    const client = await suite.pool.connect();
+    onTestFinished(() => client.release());
+    await expect(close(client, unsent, await keyOf(client, accountId), today)).rejects.toThrow("the transaction that took it");
+    expect(await account(accountId)).toMatchObject({ status: "active", sessions: 1 });
+  });
+
+  // F-T-052-82: a cast gets past the compiler, however it is written, and not past the running server.
+  it("refuses an object made by hand", async () => {
+    const { accountId } = await people.person();
+    await expect(change(suite.pool, (db, deliver) => close(db, deliver, { accountId, db } as never, today)))
+      .rejects.toThrow("the transaction that took it");
+    expect(await account(accountId)).toMatchObject({ status: "active", sessions: 1 });
+  });
+
+  // F-T-052-84.
+  it("refuses to wait on a wrapper round a budgeted client", async () => {
+    const { accountId } = await people.person();
+    await expect(transactWithin(suite.pool, 5_000, async (db) => {
+      const wrapped = Object.create(db) as PoolClient;
+      return close(wrapped, unsent, await keyOf(wrapped, accountId), waiting);
+    })).rejects.toThrow("without a lock budget");
   });
 
   it("closes the account of the key and no other", async () => {
@@ -380,9 +457,7 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
 
   it.each(["a friend request", "a block", "a ring"] as const)("the closing first: %s waits and finds it closed", async (name) => {
     const { target, act, late } = await acts[name]();
-    const reply = await people.whileHeld(async (db) => {
-      await close(db as PoolClient, unsent, await keyOf(db as PoolClient, target.accountId), today);
-    }, act, () => keyWaited(target.accountId, "ShareLock"));
+    const reply = await whileClosing(target.accountId, act, () => keyWaited(target.accountId, "ShareLock"));
     expect(reply.statusCode, reply.body).toBe(late);
     expect(await open(target.accountId)).toEqual({ calls: 0, requests: 0 });
   });

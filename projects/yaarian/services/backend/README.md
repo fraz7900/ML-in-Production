@@ -69,6 +69,14 @@ The table `invitations` (migration 036) holds the SHA-256 of each code, when it 
 
 A server from before migration 036 ignores the setting and asks for no code: do not roll back past it while registration has to stay closed.
 
+## Deleting one's own account
+
+`DELETE /v1/account` (`src/auth/delete-account.ts`; the promise is in `packages/shared/src/deletion.ts`) closes an active account at once, as a replacement does. A suspended or banned account keeps its row, so that its phone stays refused; its sign-ins, requests and call end. A lift closes such an account and does not make it active: **never lift one by SQL** (below) while `account_erasures` has a row for it. Ten tries an hour for one account.
+
+**Nothing is erased yet.** `account_erasures` (migration 038) says by when the contents must be gone (30 days); until the erasing job (T-052 E6) runs, somebody must keep that promise by hand. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
+
+A new account on the same phone afterwards is a first registration: the deleted account's blocks, call restrictions and count of used accounts do not go on to it. What makes this safe for now is that a new account needs a code from somebody who knows the person. **The invitation gate (below) must not be opened before the marks of T-052 E5 exist.**
+
 ## Who is shown without a sign-in
 
 An account whose owner signed out, or whose sign-in ran out, cannot answer anybody, so strangers no longer see it (T-048 S6): it is missing from their discovery, and its profile and a new request to it are 404, the answer for an unknown, blocked or closed account. Those who are connected with it, friends and the two people of a pending request (a held one too), see it as before and can write. A sign-out must not look like a block to them, so nobody is told of it.

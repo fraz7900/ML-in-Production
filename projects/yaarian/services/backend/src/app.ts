@@ -7,6 +7,7 @@ import { Pool, type PoolClient } from "pg";
 import { registerAdmission } from "./admission.js";
 import { registerAccountStatus } from "./auth/account-status.js";
 import { secondLook } from "./auth/barred.js";
+import { registerAccountDeletion } from "./auth/delete-account.js";
 import { markIngress } from "./auth/deadline.js";
 import { registerAuth } from "./auth/routes.js";
 import { startMustEnd } from "./calls/must-end.js";
@@ -232,6 +233,7 @@ export function buildApp(options: Options = {}) {
     { channel: ENDED_CHANNEL, heard: endedListener(pools.maintenance, services.delivery, () => mustEnd?.now()) });
   registerAuth(app, services);
   registerAccountStatus(app, services);
+  registerAccountDeletion(app, services);
   registerProfiles(app, services);
   registerFriends(app, services);
   registerChat(app, services);
