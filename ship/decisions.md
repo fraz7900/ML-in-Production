@@ -6399,3 +6399,9 @@ six are the recommended options"). The operator's message, quoted:
 - 19a (closes D-490): agents may download the official base image `node:24.23.0-trixie-slim` with the pinned digest and build the server's image with it. 29a (closes D-499): the local test database gets 2 cores and 1 GB.
 - 24b, against the recommendation: deleting the account is possible in the app from the first day of the outside test. So the first part of T-052 (deletion in the app) comes before the first tester. The operator reads 28a as now concerning the email recovery (T-050) only, and tells the user so; the orchestrator reads it the same way. Closes D-495.
 - Unchanged: nothing is bought, no account opened, nothing deployed and no email sent without the user's own separate yes.
+
+## D-506 (2026-12-25, 14:23 EST): orchestrator (owner of T-052): the first version of deleting an account
+
+- Contract `7e1bdb97` (`agent/T-052-e0a-deletion-contract`): `DELETE /v1/account` answers until when the contents are erased, and nothing else. Suspended people and an app that is too old may delete too.
+- Smaller than the design, because the invitation gate (T-051 H10) stands before a new account: no mark of the phone yet, so nothing about it is said or asked. The account closes at once with the shared closing function; the contents are erased within 30 days, for which the erasing job (E6) must run before the first 30 days are over. No taking back in this version (the design's own order).
+- App (E9) and server (E4) are built side by side against the contract. The user asked, through the operator session: "can we start work on the frontend in parallel now?" Yes: E9 and the small points of S2b start now.
