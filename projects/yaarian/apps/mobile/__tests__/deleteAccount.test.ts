@@ -28,7 +28,10 @@ const registered = () => {
 };
 const ours401 = () => jsonResponse({ error: "unauthorized" }, 401);
 
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 /** The running app's owner with a stored sign-in. `remove` answers the deletion, `other` every other question. */
 async function phone() {
@@ -38,6 +41,7 @@ async function phone() {
     remove: deleted as () => Response | Promise<Response>,
     other: null as null | (() => Response),
     barred: false,
+    status: null as null | (() => Promise<Response>),
   };
   const sent: { line: string; init: RequestInit }[] = [];
   const fetchImpl = (async (url: string, init: RequestInit) => {
@@ -45,7 +49,8 @@ async function phone() {
     sent.push({ line: `${init.method} ${path}`, init });
     if (path === "/v1/account") return server.remove();
     if (path === "/v1/session/renew") return jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() });
-    if (path === "/v1/account/status") return jsonResponse(server.barred ? { status: "suspended", until: null, reason: "spam" } : { status: "active" });
+    if (path === "/v1/account/status" && server.status !== null) return server.status();
+    if (path === "/v1/account/status") returnjsonResponse(server.barred ? { status: "suspended", until: null, reason: "spam" } : { status: "active" });
     return server.other === null ? jsonResponse({ items: [] }) : server.other();
   }) as unknown as typeof fetch;
   const owner = appOwnerFor(store, { origins: ORIGINS, fetchImpl });
@@ -65,7 +70,7 @@ async function phone() {
     await owner.auth.settled();
     await flush();
   };
-  return { ...owner, storage, server, sent, lines, count, state, elsewhere, remove };
+  return { ...owner, store, storage, server, sent, lines, count, state, elsewhere, remove };
 }
 
 describe("the words", () => {
@@ -86,6 +91,7 @@ describe("the words", () => {
       DELETING_TEXT: "Deleting your account…",
       DELETE_UNKNOWN_TEXT: "We don't know if your account was deleted. Please try again.",
       DELETED_UNERASED_TEXT: "Your account is deleted, but this phone couldn't forget it. It can no longer be opened.",
+      NOT_NOW_INSTEAD: "Not now",
     });
     const date = new Date(ERASE_BY).toLocaleDateString(undefined, { dateStyle: "long" });
     expect(deletedText(ERASE_BY)).toBe(`Your account is deleted. What was in it is erased by ${date}.`);
@@ -229,7 +235,8 @@ describe("without the 200", () => {
 });
 
 describe("our 401 to another request while the deletion is out", () => {
-  async function held(answer: () => Response) {
+  /** `answer` answers the request that is out when the 401 comes; `later` every one (by default the same). */
+  async function held(answer: () => Response, later: () => Response = answer) {
     const t = await phone();
     const reply = deferred<Response>();
     t.server.remove = () => reply.promise;
@@ -237,6 +244,7 @@ describe("our 401 to another request while the deletion is out", () => {
     await flush();
     await t.elsewhere(ours401);
     expect([t.state(), t.auth.getView().deletion, t.storage.data.has(KEY)]).toEqual(["signedIn", "sending", true]);
+    t.server.remove = later;
     reply.resolve(answer());
     await asked;
     await t.auth.settled();
@@ -251,14 +259,27 @@ describe("our 401 to another request while the deletion is out", () => {
 
   it.each<[string, () => Response]>([
     ["a 503", () => new Response(null, { status: 503 })],
-    ["our own 401", ours401],
     ["something unreadable", () => new Response("<html/>", { status: 200 })],
-  ])("counts after %s: the sign-in is over, with today's words", async (_name, answer) => {
+  ])("after %s the deletion is asked once more: still unknown, and the key stays", async (_name, answer) => {
     const t = await held(answer);
-    expect([t.state(), t.auth.getView().error, t.auth.getView().deletion, t.storage.data.has(KEY)]).toEqual(["signedOut", SESSION_ENDED_TEXT, null, false]);
+    expect([t.state(), t.auth.getView().deletion, t.storage.data.has(KEY), t.count(DELETE)]).toEqual(["signedIn", "unknown", true, 2]);
   });
 
-  it("counts after no answer within the 10 seconds", async () => {
+  it("our own 401 to the deletion ends the sign-in at once", async () => {
+    const t = await held(ours401);
+    expect([t.state(), t.auth.getView().error, t.count(DELETE)]).toEqual(["signedOut", SESSION_ENDED_TEXT, 1]);
+  });
+
+  it.each<[string, () => Response, string]>([
+    ["200: the good news", deleted, words.deletedText(ERASE_BY)],
+    ["our 401: the sign-in is over", ours401, SESSION_ENDED_TEXT],
+  ])("the second question may answer %s", async (_name, second, said) => {
+    let first = true;
+    const t = await held(() => new Response(null, { status: 503 }), () => (first ? ((first = false), new Response(null, { status: 503 })) : second()));
+    expect([t.state(), t.auth.getView().error, t.count(DELETE), t.storage.data.has(KEY)]).toEqual(["signedOut", said, 2, false]);
+  });
+
+  it("no answer twice: nobody knows, after 10 seconds each", async () => {
     jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] });
     const t = await phone();
     t.server.remove = () => new Promise<Response>(() => undefined);
@@ -266,8 +287,9 @@ describe("our 401 to another request while the deletion is out", () => {
     await flush();
     await t.elsewhere(ours401);
     await jest.advanceTimersByTimeAsync(10_000);
+    await jest.advanceTimersByTimeAsync(10_000);
     await asked;
-    expect([t.state(), t.auth.getView().error]).toEqual(["signedOut", SESSION_ENDED_TEXT]);
+    expect([t.auth.getView().deletion, t.count(DELETE), t.storage.data.has(KEY)]).toEqual(["unknown", 2, true]);
   });
 
   it("a proxy's 401 counts for nothing", async () => {
@@ -280,6 +302,88 @@ describe("our 401 to another request while the deletion is out", () => {
     reply.resolve(new Response(null, { status: 503 }));
     await asked;
     expect([t.state(), t.auth.getView().deletion]).toEqual(["signedIn", "unknown"]);
+  });
+
+  it("after `We don't know` our 401 asks once more, and only one question is out", async () => {
+    const t = await phone();
+    t.server.remove = () => new Response(null, { status: 503 });
+    await t.remove();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    const token = sessionOf("A").sessionToken;
+    void t.auth.sessionRejected(token);
+    void t.auth.sessionRejected(token);
+    await flush();
+    expect([t.count(DELETE), t.auth.getView().deletion]).toEqual([2, "sending"]);
+    t.server.remove = () => new Response(null, { status: 503 });
+    reply.resolve(deleted());
+    await flush();
+    await t.auth.settled();
+    expect([t.state(), t.auth.getView().error, t.count(DELETE)]).toEqual(["signedOut", words.deletedText(ERASE_BY), 2]);
+  });
+
+  it.each<[string, (t: Awaited<ReturnType<typeof phone>>) => unknown]>([
+    ["nothing was asked", () => undefined],
+    ["`Keep my account` took the wish back", async (t) => (await unanswered(t), t.auth.forgetDeletion())],
+    ["the account answered `active` since", async (t) => (await unanswered(t), t.auth.checkAccount())],
+    ["the sign-in was renewed since", async (t) => (await unanswered(t), t.auth.renewNow(sessionOf("A").sessionToken))],
+  ])("without a wish to delete a 401 never asks for a deletion: %s", async (_name, before) => {
+    const t = await phone();
+    await before(t);
+    await flush();
+    const asked = t.count(DELETE);
+    expect(t.auth.getView().deletion).toBeNull();
+    await t.elsewhere(ours401);
+    await t.auth.settled();
+    expect([t.state(), t.auth.getView().error, t.count(DELETE)]).toEqual(["signedOut", SESSION_ENDED_TEXT, asked]);
+  });
+
+  async function unanswered(t: Awaited<ReturnType<typeof phone>>) {
+    t.server.remove = () => new Response(null, { status: 503 });
+    await t.remove();
+  }
+
+  it("an `active` asked before the failure ends nothing", async () => {
+    const t = await phone();
+    const status = deferred<Response>();
+    const reply = deferred<Response>();
+    t.server.status = () => status.promise;
+    t.server.remove = () => reply.promise;
+    const asked = t.auth.deleteAccount();
+    const checked = t.auth.checkAccount();
+    await flush();
+    reply.resolve(new Response(null, { status: 503 }));
+    await asked;
+    status.resolve(jsonResponse({ status: "active" }));
+    await checked;
+    expect(t.auth.getView().deletion).toBe("unknown");
+  });
+
+  it("a date that cannot be written stops nothing: the plain date stands there", async () => {
+    const t = await phone();
+    jest.spyOn(Date.prototype, "toLocaleDateString").mockImplementation(() => {
+      throw new RangeError("dateStyle");
+    });
+    await t.remove();
+    expect([t.state(), t.storage.data.has(KEY)]).toEqual(["signedOut", false]);
+    expect(t.auth.getView().error).toContain("2027-01-24");
+  });
+
+  it("an account whose key could not be saved leaves no quiet hours behind (F-T-052-114)", async () => {
+    const t = await phone();
+    await t.auth.signOut();
+    const write = t.storage.setItem;
+    t.storage.setItem = async (key, value) => {
+      if (key === KEY) throw new Error("full");
+      await write(key, value);
+    };
+    t.server.other = registered;
+    await t.auth.register({ handle: "other_one", declaredAdult: true, acceptedTerms: true });
+    await t.auth.settled();
+    await t.store.saveQuietWindow(sessionOf("B"), { accountId: sessionOf("B").accountId, startLocalMinute: 1320, endLocalMinute: 420, confirmedUtc: { startUtcMinute: 180, endUtcMinute: 720 } } as never);
+    t.server.other = null;
+    await t.remove();
+    expect([...t.storage.data.keys()]).toEqual(["yaarian.installId"]);
   });
 
   it("a held 401 is forgotten with its request: the next try starts clean", async () => {

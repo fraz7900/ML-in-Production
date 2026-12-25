@@ -51,7 +51,7 @@ describe.each(Object.entries(screens))("the %s screen", (_, shown) => {
   it("with an address: one line, which can be selected", () => {
     mockContact.address = "help@example.test";
     const contact = shown().filter(({ props }) => props.text?.includes("help@example.test"));
-    expect(contact.map(({ props }) => [props.text, props.selectable])).toEqual([["Questions? Write to help@example.test.", true]]);
+    expect(contact.map(({ props }) => [props.text, props.selectable])).toEqual([["Questions? Write to help@example.test", true]]);
   });
 
   it("without one: nothing of it", () => {
@@ -67,7 +67,7 @@ it("a line that may be selected is selectable text on the phone", () => {
 describe("a refused registration", () => {
   it("names the address when there is one, and ends its sentence without one", () => {
     mockContact.address = "help@example.test";
-    expect(registerErrorText("suspended")).toContain("write to help@example.test.");
+    expect(registerErrorText("suspended")).toMatch(/write to help@example\.test$/);
     mockContact.address = null;
     expect(registerErrorText("suspended")).toBe("You can't make a new account on this phone.");
   });

@@ -77,7 +77,7 @@ describe("what the app does with the server's answer", () => {
   it("names an address for a refused phone only when there is one", () => {
     expect(registerErrorText("suspended", null)).toBe("You can't make a new account on this phone.");
     expect(registerErrorText("suspended", "help@example.test")).toBe(
-      "You can't make a new account on this phone. If you think this is a mistake, write to help@example.test.",
+      "You can't make a new account on this phone. If you think this is a mistake, write to help@example.test",
     );
   });
 });

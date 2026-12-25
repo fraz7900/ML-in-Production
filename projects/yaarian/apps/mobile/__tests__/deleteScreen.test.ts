@@ -5,6 +5,8 @@ import { AccessibilityInfo, AppState, BackHandler, Platform } from "react-native
 import { AppRoot } from "../App";
 import { callRuntimeFor } from "../src/calls/callScope";
 import { DeleteScreen, type DeleteScreenProps } from "../src/screens/DeleteScreen";
+import { EraseFailedScreen } from "../src/screens/EraseFailedScreen";
+import { CallOverlay } from "../src/ui/CallOverlay";
 import { SettingsHome } from "../src/screens/NotYet";
 import { SignOutQuestion } from "../src/screens/SignOutQuestion";
 import { SuspendedScreen } from "../src/screens/SuspendedScreen";
@@ -220,9 +222,19 @@ async function phone() {
   };
   /** The delete screen as the app shows it now, over the signed-in app or in place of the suspended screen. */
   const question = (): React.ReactElement<DeleteScreenProps> | null => {
+    const found = elements(parts()).find(({ type }) => type === DeleteScreen);
+    return (found as unknown as React.ReactElement<DeleteScreenProps> | undefined) ?? null;
+  };
+  /** What the app draws, side by side: what is beneath, and over it the delete screen when that is shown. */
+  const parts = (): Root[] => {
     const tree = show();
-    const element = (tree.type === SignedInApp ? tree.props.cover : tree) as React.ReactElement<DeleteScreenProps> | null | undefined;
-    return element?.type === DeleteScreen ? element : null;
+    return tree.type === React.Fragment ? (tree.props.children as Root[]) : [tree];
+  };
+  /** A new screen of the same running app, as after the system took the old one down. */
+  const rebuilt = () => {
+    const again = mountShimmed(AppRoot as unknown as (p: object) => Root, { origins: ORIGINS, store, fetchImpl });
+    again.render();
+    return () => again.render();
   };
   const suspend = async () => {
     server.barred = true;
@@ -233,8 +245,79 @@ async function phone() {
     const runtime = callRuntimeFor(owner.scopes.current()!, { selfId: sessionOf("A").accountId, environment: null })!;
     jest.spyOn(runtime.controller, "snapshot").mockReturnValue({ phase: "ringing", overlay: true, gen: 1 } as never);
   };
-  return { ...owner, storage, server, sent, count, show, settle, question, suspend, ringing };
+  return { ...owner, storage, server, sent, count, show, settle, question, parts, rebuilt, suspend, ringing };
 }
+
+describe("E9c: a deletion that is out, or whose end is unknown", () => {
+  async function out(barred = false) {
+    const t = await phone();
+    if (barred) await t.suspend();
+    const reply = deferred<Response>();
+    t.server.remove = () => reply.promise;
+    (t.parts()[0]!.props.onDelete as () => void)();
+    const shown = t.question()!.props;
+    shown.onDelete();
+    const fail = async () => {
+      reply.resolve(new Response(null, { status: 503 }));
+      await t.settle();
+    };
+    return { t, shown, fail };
+  }
+
+  it("131: `Keep my account` and back, tapped before React has drawn again, do nothing", async () => {
+    const { t, shown } = await out();
+    shown.onKeep();
+    shown.onCall!();
+    expect([t.question()?.props.deletion, t.auth.getView().deletion]).toEqual(["sending", "sending"]);
+  });
+
+  it.each([false, true])("132: a screen built anew shows it, while it runs and after it (suspended: %s)", async (barred) => {
+    const { t, fail } = await out(barred);
+    const again = t.rebuilt();
+    const found = () => elements(again().type === React.Fragment ? again().props.children : again()).find(({ type }) => type === DeleteScreen);
+    expect((found()!.props as { deletion?: unknown }).deletion).toBe("sending");
+    await fail();
+    expect((found()!.props as { deletion?: unknown }).deletion).toBe("unknown");
+  });
+
+  it("134: a suspension that comes or goes leaves the screen at its place", async () => {
+    const { t } = await out();
+    const place = () => (t.show().props.children as unknown as React.ReactElement[])[1]!;
+    const before = place().key;
+    await t.suspend();
+    expect([place().key, t.parts()[0], before]).toEqual([before, null, "delete"]);
+    expect(t.question()).not.toBeNull();
+  });
+
+  it("135: the hidden call is out of reach while the request is out, and only then", async () => {
+    const { t, fail } = await out();
+    expect(t.parts()[0]!.props.callsOut).toBe(true);
+    await fail();
+    expect(t.parts()[0]!.props.callsOut).toBe(false);
+    const model = { title: "sam", status: "Ringing", note: null, actions: [], showSafety: false } as never;
+    const overlay = (unreachable: boolean) => mountShimmed(CallOverlay, { model, onAction: () => undefined, safety: null, unreachable }).render().props as Record<string, unknown>;
+    expect(overlay(true)).toMatchObject({ accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", accessibilityViewIsModal: false });
+    expect(overlay(false)).toMatchObject({ accessibilityElementsHidden: false, accessibilityViewIsModal: true });
+  });
+
+  it("121: a suspended person reads nothing of an invitation code, and after a failure the first button says `Not now`", () => {
+    const own = screen({ barred: true, deletion: "unknown" });
+    expect(texts(own.tree()).filter((text) => words.DELETE_SENTENCES.includes(text!))).toEqual(words.DELETE_SENTENCES.slice(0, 3));
+    expect(buttons(own.tree())[0]!.label).toBe(words.NOT_NOW_INSTEAD);
+    expect(texts(screen().tree())).toContain(words.DELETE_SENTENCES[3]);
+  });
+
+  it("115: the sentence about a phone that could not forget comes into a live line and is said, on iOS", () => {
+    const onRetry = jest.fn();
+    const mount = mountShimmed(EraseFailedScreen, { text: words.DELETED_UNERASED_TEXT, onRetry });
+    const line = () => elements(mount.render()).find(({ type }) => type === Notice)!.props;
+    expect(line()).toMatchObject({ live: true, text: null });
+    expect(line().text).toBe(words.DELETED_UNERASED_TEXT);
+    expect(said.mock.calls.map(([text]) => text)).toEqual([words.DELETED_UNERASED_TEXT]);
+    buttons(mount.render())[0]!.onPress!();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("the three ways to the screen", () => {
   it("`Delete my account` is the last thing in Settings", () => {
