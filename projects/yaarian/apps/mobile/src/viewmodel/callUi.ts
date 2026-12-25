@@ -1,7 +1,7 @@
 import type { CallController } from "../calls/CallController";
-import type { CallSnapshot, EndedReason } from "../calls/callTypes";
+import type { CallSnapshot, EndedReason, PracticeFacts } from "../calls/callTypes";
 import { BLOCK_FAILED_TEXT } from "./block";
-import { CALL_ENDED_TEXT, CONNECTING_TEXT, END_CALL } from "./practiceTexts";
+import { CALL_ENDED_TEXT, CONNECTING_TEXT, END_CALL, lengthText, TIME_OVER_TEXT, TWO_MINUTES_TEXT } from "./practiceTexts";
 
 export type CallActionKey = "accept" | "decline" | "cancel" | "hangup" | "dismiss";
 
@@ -21,6 +21,8 @@ export interface CallOverlayModel {
   note: string | null;
   actions: readonly CallAction[];
   showSafety: boolean;
+  /** Only a practice call has it: what is said of its time, null for nothing. */
+  time?: string | null;
 }
 
 const NEUTRAL_END = CALL_ENDED_TEXT;
@@ -104,9 +106,17 @@ export function callOverlayModel(snapshot: CallSnapshot, options: { peerLabel: s
     peerId: snapshot.peerId,
     title: options.peerLabel,
     ...shown,
+    ...(snapshot.practice?.time === "timeOver" ? { status: TIME_OVER_TEXT } : {}),
     note: blockFailed ? BLOCK_FAILED_TEXT : shown.note,
     showSafety: snapshot.peerId !== null && (snapshot.endedReason !== "blocked" || blockFailed),
+    ...(snapshot.practice === undefined ? {} : { time: timeText(snapshot.phase, snapshot.practice) }),
   };
+}
+
+/** From the moment we are in the room: how long the call lasts, later that two minutes are left. */
+function timeText(phase: CallSnapshot["phase"], { createdAt, endsAt, time }: PracticeFacts): string | null {
+  if (phase !== "active") return null;
+  return time === "twoMinutesLeft" ? TWO_MINUTES_TEXT : lengthText(Math.round((Date.parse(endsAt) - Date.parse(createdAt)) / 60_000));
 }
 
 /** A press goes to the controller with the gen and call id the user SAW, so a stale press is refused there. */

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import type { CallActionKey, CallOverlayModel } from "../viewmodel/callUi";
 import { Button, Notice, Row } from "./kit";
@@ -15,6 +15,33 @@ export interface CallOverlayProps {
 
 /** The full-screen call surface. Display only: every press is an intent the controller checks against the shown gen. */
 export function CallOverlay({ model, onAction, safety, notices = null }: CallOverlayProps) {
+  const actions = (
+    <Row>
+      {model.actions.map((action) => (
+        <Button key={action.key} label={action.label} kind={action.kind} onPress={() => onAction(action.key)} />
+      ))}
+    </Row>
+  );
+  // A practice call's screen scrolls, and its button stays in sight at the largest type (T-041 S7 P11).
+  if (model.time !== undefined) {
+    return (
+      <View accessibilityViewIsModal style={styles.overlay}>
+        <ScrollView contentContainerStyle={styles.scrolled} keyboardShouldPersistTaps="handled">
+          <Text accessibilityRole="header" style={styles.title}>
+            {model.title}
+          </Text>
+          <Text accessibilityLiveRegion="polite" style={styles.status}>
+            {model.status}
+          </Text>
+          <Notice text={model.time} live />
+          <Notice text={model.note} />
+          {safety}
+          {notices}
+        </ScrollView>
+        {actions}
+      </View>
+    );
+  }
   return (
     <View accessibilityViewIsModal style={styles.overlay}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -25,11 +52,7 @@ export function CallOverlay({ model, onAction, safety, notices = null }: CallOve
         {model.status}
       </Text>
       <Notice text={model.note} />
-      <Row>
-        {model.actions.map((action) => (
-          <Button key={action.key} label={action.label} kind={action.kind} onPress={() => onAction(action.key)} />
-        ))}
-      </Row>
+      {actions}
       {safety}
       {notices}
     </View>
@@ -40,4 +63,5 @@ const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, backgroundColor: "#fff", padding: 24, paddingTop: 72, gap: 16 },
   title: { fontSize: 24, fontWeight: "700" },
   status: { fontSize: 16 },
+  scrolled: { gap: 16 },
 });
