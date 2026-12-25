@@ -33,8 +33,14 @@ await admin.connect();
 try {
   await admin.query(`CREATE DATABASE "${database}"`);
   try {
-    const server = spawn(process.execPath, [fileURLToPath(new URL("../services/backend/dist/index.js", import.meta.url))], {
-      env: settings, stdio: ["ignore", "ignore", "inherit"],
+    // With an image tag as argument the same run goes against that image; `--rm` removes the container it started.
+    const image = process.argv[2];
+    const [command, args] = image === undefined
+      ? [process.execPath, [fileURLToPath(new URL("../services/backend/dist/index.js", import.meta.url))]]
+      : ["docker", ["run", "--rm", "--name", database, "--network", "host", "--read-only",
+        ...Object.keys(settings).flatMap((key) => ["--env", key]), image]];
+    const server = spawn(command, args, {
+      env: image === undefined ? settings : { ...process.env, ...settings }, stdio: ["ignore", "ignore", "inherit"],
     });
     const exited = once(server, "exit");
     try {

@@ -93,6 +93,14 @@ The sample profiles of `src/seed.ts` get a sign-in whose token nobody has, or no
 
 `/readyz` is for the machine itself: the front door must never pass it on.
 
+## Build and image
+
+`npm run build -w @yaarian/backend` compiles to plain JavaScript and `npm start -w @yaarian/backend` runs it with `node` alone. `npm run test:built` runs friends, chat, calls and blocks against that build on a database it creates and drops.
+
+The image is built from `projects/yaarian` with `docker build -f services/backend/Dockerfile -t yaarian-backend:t051-h1 .`. `npm run check:image -- <tag>` fails if it holds a `.env`, `.git`, `tsx`, or a test file or helper of our own. `npx tsc -p scripts/tsconfig.json && npx tsx scripts/e2e-built.ts <tag>` runs the same end-to-end run against the image. The base is `node:24.23.0-trixie-slim`, pinned by digest (pushed 2026-12-01; 83 MB compressed for amd64).
+
+Limit: the server and the LiveKit webhook listener both listen on `127.0.0.1` only, and there is no `HOST` setting. The container therefore works only with `--network host`; published ports (`-p`) reach nothing.
+
 ## HTTP and signaling
 
 REST uses the authorization bearer header. Send the complete shared request object, including any ID also present in the URL. Registration issues one 365-day session per successful install registration. The database stores the session digest. `POST /v1/session/renew` extends the current session's expiry to 365 days from the database clock and keeps the same token, so a sign-in lasts a year after its last renewal. A year is also worse in two ways than the 30 days before: a copied session token keeps working for up to a year without being used, and a phone given away without a reset opens the account for the next person, where each renewal (once the app renews at every start) gives it another year. `DELETE /v1/session` ends only the current session and does not end an active call. Neither of these two session routes takes a request body; one that sends a body is refused with 400 before anything is read or written. Accounts appear in profile reads and discovery after setting their interests and languages. Discovery accepts repeated `interests` and `languages` query keys and a server-issued cursor. The cursor authenticates the position, viewer, and sorted, deduplicated filters. Production requires a dedicated `DISCOVERY_CURSOR_SECRET`.
