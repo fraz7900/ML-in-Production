@@ -16,7 +16,7 @@ import { drainDetached, JoinCheckError, processInboxEvent, type JoinOutcome } fr
 import type { Media, RoomInfo } from "./rooms/media.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
-import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { isolatedDatabase, skipDbTests, testDatabaseUrl } from "./test-db.js";
 
 // T-019.1d-i (design 2): the join decision with a generation snapshot, the lock budget, and the inbox processing.
 // Media is faked here (no LiveKit needed); the removal itself is T-019.1d-ii.
@@ -450,24 +450,12 @@ describe.skipIf(skipDbTests)("webhook intake runs the join check when given one"
 });
 
 describe.skipIf(skipDbTests)("F-T-019-1209 migration 015 on a database that already has inbox rows", () => {
-  const url = new URL(readConfig().DATABASE_URL);
   const schema = `inbox_mig_${randomUUID().slice(0, 10).replaceAll("-", "_")}`;
   let owner: Pool;
   let pool: Pool;
 
   beforeAll(async () => {
-    // The database the other suites use; they create it on first use, so do the same here.
-    url.searchParams.delete("options");
-    url.pathname = "/postgres";
-    const admin = new Pool({ connectionString: url.href });
-    try {
-      if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = 'yaarian_t009_test'")).rowCount) {
-        await admin.query("CREATE DATABASE yaarian_t009_test").catch(() => undefined);
-      }
-    } finally {
-      await admin.end();
-    }
-    url.pathname = "/yaarian_t009_test";
+    const url = await testDatabaseUrl();
     owner = new Pool({ connectionString: url.href });
     await owner.query(`CREATE SCHEMA ${schema}`);
     url.searchParams.set("options", `-c search_path=${schema}`);

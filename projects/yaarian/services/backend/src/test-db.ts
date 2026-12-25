@@ -6,19 +6,28 @@ import { readConfig } from "./config.js";
 import { migrate } from "./db.js";
 
 export const skipDbTests = process.env.YAARIAN_DB_TESTS === "0";
-const TEST_DATABASE = "yaarian_t009_test";
 const SUITE_LOCK_BLOCKS = 2146;
 const ACCOUNTS_PER_BLOCK = 1_000_000;
 
-export async function isolatedDatabase() {
+// The one place that names the test database. A run of its own (an agent, a worktree) sets the variable.
+export function testDatabaseName(env: NodeJS.ProcessEnv = process.env): string {
+  const name = env.YAARIAN_TEST_DATABASE ?? "yaarian_t009_test";
+  // At most 63 characters: PostgreSQL cuts a longer name, and two runs would then meet.
+  if (!/^yaarian_[a-z0-9_]{1,55}$/.test(name)) throw new Error("YAARIAN_TEST_DATABASE must be yaarian_ and a to z, 0 to 9 or _");
+  return name;
+}
+
+// Makes the test database if it is missing, and returns the server's URL pointed at it.
+export async function testDatabaseUrl(): Promise<URL> {
+  const database = testDatabaseName();
   const url = new URL(readConfig().DATABASE_URL);
   url.searchParams.delete("options");
   url.pathname = "/postgres";
   const admin = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
   try {
-    if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [TEST_DATABASE])).rowCount) {
+    if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [database])).rowCount) {
       try {
-        await admin.query(`CREATE DATABASE ${TEST_DATABASE}`);
+        await admin.query(`CREATE DATABASE ${database}`);
       } catch (error) {
         if (typeof error !== "object" || !error || !("code" in error) || !["42P04", "23505"].includes(String(error.code))) {
           throw error;
@@ -29,7 +38,12 @@ export async function isolatedDatabase() {
     await admin.end();
   }
 
-  url.pathname = `/${TEST_DATABASE}`;
+  url.pathname = `/${database}`;
+  return url;
+}
+
+export async function isolatedDatabase() {
+  const url = await testDatabaseUrl();
   const schema = newOpaqueId("suite").toLowerCase().replaceAll("-", "_");
   const owner = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
   await owner.query(`CREATE SCHEMA ${schema}`);

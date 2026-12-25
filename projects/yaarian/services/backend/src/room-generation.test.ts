@@ -5,10 +5,9 @@ import { newOpaqueId } from "@yaarian/shared";
 import { Pool, type PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { readConfig } from "./config.js";
 import { migrate, transact } from "./db.js";
 import { liveKitMedia, reserveProvisioning, sendFenced, type Media } from "./rooms/media.js";
-import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { isolatedDatabase, skipDbTests, testDatabaseUrl } from "./test-db.js";
 
 // T-019.1a (design 3 and 4.1): the room generation columns, and the transport against the real LiveKit.
 
@@ -108,24 +107,12 @@ describe.skipIf(skipDbTests)("room generation (requires compose; YAARIAN_DB_TEST
 });
 
 describe.skipIf(skipDbTests)("F-T-019-452 migration 010 on a database that already has calls and cleanup rows", () => {
-  const url = new URL(readConfig().DATABASE_URL);
   const schema = `gen_mig_${newOpaqueId("s").slice(-10).toLowerCase().replaceAll("-", "_")}`;
   let owner: Pool;
   let pool: Pool;
 
   beforeAll(async () => {
-    // The database the other suites use; they create it on first use, so do the same here.
-    url.searchParams.delete("options");
-    url.pathname = "/postgres";
-    const admin = new Pool({ connectionString: url.href });
-    try {
-      if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = 'yaarian_t009_test'")).rowCount) {
-        await admin.query("CREATE DATABASE yaarian_t009_test").catch(() => undefined);
-      }
-    } finally {
-      await admin.end();
-    }
-    url.pathname = "/yaarian_t009_test";
+    const url = await testDatabaseUrl();
     owner = new Pool({ connectionString: url.href });
     await owner.query(`CREATE SCHEMA ${schema}`);
     url.searchParams.set("options", `-c search_path=${schema}`);

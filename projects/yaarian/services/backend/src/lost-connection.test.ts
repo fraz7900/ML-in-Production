@@ -13,7 +13,7 @@ import { transactWithin } from "./budget.js";
 import { readConfig } from "./config.js";
 import { isConnectionLost, transact } from "./db.js";
 import { HttpError } from "./http.js";
-import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { isolatedDatabase, skipDbTests, testDatabaseName } from "./test-db.js";
 
 const backendDir = fileURLToPath(new URL("..", import.meta.url));
 const entryArgs = ["--import", "tsx", "src/index.ts"];
@@ -169,7 +169,7 @@ describe.skipIf(skipDbTests)("lost in-use database connection (T-048 S7)", () =>
 
       // No database details leaked into output.
       expect(stderr).toBe("");
-      expect(stdout).not.toMatch(/yaarian_t009_test|UPDATE accounts|127\.0\.0\.1|postgres/i);
+      expect(stdout).not.toMatch(new RegExp(`${testDatabaseName()}|UPDATE accounts|127\\.0\\.0\\.1|postgres`, "i"));
     } finally {
       await locker.query("ROLLBACK").catch(() => undefined);
       locker.release();
