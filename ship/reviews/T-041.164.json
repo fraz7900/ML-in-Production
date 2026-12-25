@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "ec8b19dc9a239a32d020e46e1c66d1dc23948420",
+  "base": "05c115219ec6034d893046a5491165847533ce96",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "16077047-1164-4812-802f-5ccb08e3c705"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:42:48.870589+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P12 (05c11521..ec8b19dc), round 1, read and run at ec8b19dc. No BLOCKER, no MAJOR, 3 new MINOR (F-T-041-2681 to 2683). `npm run test:e2e` ran once, whole: every part passed, the app part with 7 tests in 33.6 s. The app part alone ran once more from an unchanged copy (7 of 7, 34.1 s) and five times with a fault. The practice objects, the API client, the event socket and the call controller are the app's own; the call runtime around the controller and the session's wiring are a copy in the test (2681). Faults: the app's sign-out without the cancel: red, one test. The server's accept answered as \"not this session\": red, all 7. The server ends a held request at once instead of at its time: GREEN (2682). The app's own callRuntime.ts throws when loaded: GREEN (2681). Practice is switched on only in the run's own database: the script checks the name (yaarian_e2e_ and 24 hex characters) before it writes, and refuses a foreign backend. After all runs, the red ones too, no yaarian_e2e database is left; Redis holds only keys under run-owned prefixes, and those of the earlier runs were gone by themselves. The deletes in Redis name the run's own prefix. The race of cancel against yes gave both endings in every run whose output I saw (14 and 6, 16 and 4, 14 and 6, 14 and 6), and no live call was left. Typecheck, the scripts' typecheck and lint of the tracked folders are clean. Not verified: a phone, real media, the screens, coming back to the front, a slow or loaded machine, CI. The exit code of the whole `test:e2e` was not captured on its own; its output shows every part passed. Note on size: 433 added lines, over the 350 at which the brief asked to be told.",
+    "findings": [
+      {
+        "id": "F-T-041-2681",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/e2e/practice.e2e.ts",
+        "line": 94,
+        "title": "The call runtime and the session's wiring are a copy, and the text does not say so",
+        "evidence": "[ordinary mistake] The head says \"Each is what one signed-in phone holds\" and that only the media port is a stand-in. But the test builds the CallController by hand, casts `{ controller, requestMicrophone }` to CallRuntime and writes the event and status wiring of SignedInApp.tsx again. createCallRuntime / callRuntimeFor (its bus subscription, tracked acts, hang-up and drain at sign-out, close) and the app's return to the front are never run. With a callRuntime.ts that throws when it is loaded, all 7 tests pass. A later fault or change there leaves this suite green. Either use callRuntimeFor with a stand-in for the native part, or name the copy and what is left out in the head and in the README. The app's own unit tests cover these parts, so no promise to a person is broken.",
+        "test": "node data/t041-s7-p12-opus-r1/e2e-faults.mjs ownCallRuntimeBroken (GREEN)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2682",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/e2e/practice.e2e.ts",
+        "line": 222,
+        "title": "\"'Requests off' ends in what the asker may know\" compares the words, not the time",
+        "evidence": "[ordinary mistake] The test compares only the text of a held request with that of an unanswered one. If a held request ends at once, the asker can tell from the time that it was not simply left unanswered. I ended it on the server directly after it was made: all 7 tests pass and the run is about 14 s shorter. Also, the text after \"Not now\" is printed but never compared. Asking that the held one ends no earlier than the request's time, and `expect(notNow).toBe(unanswered)`, would hold it. The server itself is right today (its own tests: talk/routes.test.ts:97, talk/end.test.ts:273). Limit of my fault: it uses the asker's own cancel, the only way to end the request from the client's side.",
+        "test": "node data/t041-s7-p12-opus-r1/e2e-faults.mjs heldClosedAtOnce (GREEN; fault in server-faults.cjs)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2683",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/e2e/practice.e2e.ts",
+        "line": 7,
+        "title": "The mobile workspace uses ioredis without declaring it",
+        "evidence": "[ordinary mistake] apps/mobile/e2e imports `ioredis`, which only services/backend declares; it is found because npm puts it in the shared node_modules. e2e/jest.config.cjs names `babel-preset-expo` in the same way. It breaks if the backend's version is ever installed under its own folder. No package was added, so no dependency report is due. Clearing the limits could move to scripts/, or the README could say it.",
+        "test": "By reading: apps/mobile/package.json, services/backend/package.json",
+        "decision": null
+      }
+    ]
+  }
+}

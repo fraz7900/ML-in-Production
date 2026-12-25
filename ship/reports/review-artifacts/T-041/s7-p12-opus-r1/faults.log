@@ -1,0 +1,34 @@
+red   p10c neverUncovered | Tests:       1 failed, 70 passed, 71 total | a card whose length ran out under the panel is not drawn after Close (F-T-041-2598)
+red   p10c toldNothing | Tests:       1 failed, 70 passed, 71 total | a card whose length ran out under the panel is not drawn after Close (F-T-041-2598)
+red   p10c coveredStopsReads | Tests:       1 failed, 70 passed, 71 total | goes on reading the request while the panel is open, also when no event comes
+red   p10c alwaysOutdated | Tests:       1 failed, 70 passed, 71 total | Report: sent as from a profile, and the card is there again after Close
+red   p10c guardShared | Tests:       3 failed, 68 passed, 71 total | Block does nothing in the first second of the panel (F-T-041-2599) ; Block: the card is gone before the server answers, and the panel closes on its yes
+GREEN p10c guardOnReport | Tests:       71 passed, 71 total
+GREEN p10c guardNeedsYes | Tests:       71 passed, 71 total
+red   p10c hangUpIsTime | Tests:       1 failed, 70 passed, 71 total | what is said of the time › our own hang-up at the very end is not the time
+red   p10c nearlyWider | Tests:       3 failed, 68 passed, 71 total | what is said of the time › ended by the server with the length nearly used up ; what is said of the time › ended by the server a moment before that
+red   p10c lateAtLimit | Tests:       1 failed, 70 passed, 71 total | a warning that runs 30000 ms late is said only with more than 90 s left (F-T-041-2591)
+red   p10c allEdges | Tests:       1 failed, 70 passed, 71 total | a practice call's screen keeps its button clear of the lower system bar (F-T-041-2592)
+red   wide guardNeedsYes | Tests:       65 failed, 878 passed, 943 total | 541 the result belongs to the session, not to the screen › a block that fails while its screen is shown is said there, once, as before ; 541 the result belongs to the session, not to the screen › a block that fails after the person has left is kept, with the name
+red   six chatReachable | Tests:       1 failed, 70 passed, 71 total | what lies under the panel is out of reach and silent (in a chat: true)
+red   six underSpeaks | Tests:       2 failed, 69 passed, 71 total | what lies under the panel is out of reach and silent (in a chat: false) ; what lies under the panel is out of reach and silent (in a chat: true)
+red   six nameDropped | Tests:       1 failed, 70 passed, 71 total | the panel names the person, is silent under a call, and keeps Close outside the scrolling part
+red   six speaksUnderCall | Tests:       1 failed, 70 passed, 71 total | the panel names the person, is silent under a call, and keeps Close outside the scrolling part
+red   six closeScrolls | Tests:       1 failed, 70 passed, 71 total | the panel names the person, is silent under a call, and keeps Close outside the scrolling part
+red   six titleGone | Tests:       1 failed, 70 passed, 71 total | the panel names the person, is silent under a call, and keeps Close outside the scrolling part
+red   trunk backCancelsLateYes | Tests:       2 failed, 104 passed, 106 total | the layer › Android's back button is Cancel or Close at the ending, never Cancel it ; the layer › Android's back button is Cancel or Close at an open request, never Cancel it
+red   trunk backUnderPanel | Tests:       2 failed, 104 passed, 106 total | Android's back button closes the panel ; Back with the report panel over an asker's ending closes the panel only
+red   trunk panelAfterWait | Tests:       1 failed, 105 passed, 106 total | Back with the report panel over an asker's ending closes the panel only
+red   trunk failedTapSilent | Tests:       2 failed, 104 passed, 106 total | asks again after a first try, and nothing once the profile was left (F-T-041-2549) ; a tap on Ask that cannot be carried out says so on the profile (F-T-041-2548)
+GREEN trunk askSaysTaken | Tests:       106 passed, 106 total
+red   trunk askedAgainCut | Tests:       2 failed, 104 passed, 106 total | asking a person whose request I put away (F-T-041-2417) › draws their card again from the list of my 409, and its first second counts anew ; the two sides, put together › 2417: asking a person whose request I put away draws their card again
+GREEN trunk meetingDeaf | Tests:       106 passed, 106 total
+red   trunk settingsOwn | Tests:       2 failed, 104 passed, 106 total | SignedInApp gives Settings the session's own practice state ; gives Settings my own state
+red   wide askSaysTaken | Tests:       2 failed, 925 passed, 927 total | requests, reads and the yes › sends nothing without a key ; sign-out and the end of the session › takes no tap once signing out
+red   wide meetingDeaf | Tests:       4 failed, 923 passed, 927 total | Meeting › my yes goes first when my own request is accepted too: theirs is joined, mine ends without a text ; Meeting › and if that yes fails, my accepted request is joined
+GREEN p12 none | Tests:       7 passed, 7 total | 
+red   p12 signOutForgets | Tests:       1 failed, 6 passed, 7 total | sign-out while waiting takes the request with it
+red   p12 acceptNotMine | Tests:       7 failed, 7 total | ask, yes, both join, hang up ; 'not now', no answer and 'requests off' end in what the asker may know ; a block while the request is open ; a block during the call ends it for both ; cancel against yes at the same moment, 20 times: never a call that nobody ends ; both sockets cut while asking and saying yes: the yes is found by reading ; sign-out while waiting takes the request with it
+red   p12 heldClosedAtOnce | Tests:       1 failed, 6 passed, 7 total | 'not now', no answer and 'requests off' end in what the asker may know
+GREEN p12 heldClosedAtOnce | Tests:       7 passed, 7 total | 
+GREEN p12 ownCallRuntimeBroken | Tests:       7 passed, 7 total | 

@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "0cee0ccfa108ca97ddf9bfe1a73c44ca59d187c7",
+  "base": "05c115219ec6034d893046a5491165847533ce96",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "16077047-1164-4812-802f-5ccb08e3c705"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T03:42:48.665218+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-041 S7 P10c (05c11521..0cee0ccf), delta review, round 2, read and run at 0cee0ccf. The MAJOR F-T-041-2598 is fixed, and so are 2590, 2591, 2592, 2599 and 2600. No BLOCKER, no MAJOR, 1 new MINOR (F-T-041-2691, formatting). 2598: the asked person's machine is told of the panel in the same step in which it opens or closes; the round-1 cases pass in the whole drawn app, and in 300 random runs of the real runtime (panel, ring, call, app to the front, network lost, a cancelled yes, two requests, one after the other and at once) no card came into sight dead after its length. The same runs without the new word show 7 dead cards, so the probe does notice. In 300 more runs, where the server never ends the requests, no living request stayed hidden: it is back within 12 s of the last cover going away. 2599: \"Block\" in the card's panel does nothing in the first second, also when the panel is opened again; the profile's \"Block\" acts at the first tap as before. 12 faults of my own and the 6 of round 1: 17 noticed by the tests of the slice or its neighbours, 1 without harm (the same pause on \"Report\"). 76 test files of the slices and their neighbours pass (1208 tests), typecheck is clean, lint is clean in the tracked folders. Not verified: a real phone (the system bar, timers in the back, a real room at the end of the time), the full app run and the builder's own 18 faults. Known and stated in the text: a real loss of the connection in the last minute also reads \"The time for this call is over.\", and \"About two minutes left.\", once shown, stays until the end.",
+    "findings": [
+      {
+        "id": "F-T-041-2598",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 119,
+        "title": "After the panel is closed a card whose time has run out is drawn without a read, dead",
+        "evidence": "Fixed. `covered` in answerMachine.ts makes uncovering the same as coming into sight (`uncoveredLate`); reads go on under the panel. Checked in the drawn app: Close at the end of the length, Android's back button after the app was in the back, a friend's ring over the panel, a second request behind the first, and a request that is past its length but still open (hidden for the read only, then drawn, and a yes goes out).",
+        "test": "data/t041-s7-p12-opus-r1/whole.test.ts; data/t041-s7-p12-opus-r1/fuzz.test.ts (UNTOLD=1 shows the old fault)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2599",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/PracticeReport.tsx",
+        "line": 43,
+        "title": "The second tap of a quick double tap on \"Report or block\" can block the person at once",
+        "evidence": "Fixed. No block at 0 and at 500 ms, also in a panel opened a second time; it goes out at 1000 ms. Profile unchanged; the tests of the other panels turn red (65) if they are made to need the pause.",
+        "test": "data/t041-s7-p12-opus-r1/whole.test.ts, \"the second tap of a quick double tap…\" and \"the profile's own Block…\"",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2600",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/t041-s7-p10c.test.ts",
+        "line": 102,
+        "title": "Six promises of the panel are not held by a test",
+        "evidence": "Fixed. Each of the six faults of round 1 now turns a test red.",
+        "test": "data/t041-s7-p12-opus-r1/faults.mjs, set \"six\"; results in faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2590",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 106,
+        "title": "If the closing of the room is heard before the event, the end by time reads \"The call lost its connection.\"",
+        "evidence": "Fixed. A lost room within the last minute counts as the end by time; earlier it reads as before; the own hang-up never does.",
+        "test": "data/t041-s7-p12-opus-r1/time.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2591",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/calls/CallController.ts",
+        "line": 85,
+        "title": "\"About two minutes left.\" can come far too late on Android",
+        "evidence": "Fixed. The timer looks at the time when it runs: with timers held back, a return 10 s before the end says nothing new.",
+        "test": "data/t041-s7-p12-opus-r1/time.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2592",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 30,
+        "title": "\"End call\" now lies at the lower edge of the screen without regard to the system's bar",
+        "evidence": "Fixed by reading: SafeAreaView with the lower edge, which adds the inset to the padding of 24. The other full practice screens had it. A friend's call is unchanged. Not seen on a phone.",
+        "test": "data/t041-s7-p12-opus-r1/time.test.ts, last case (prints the host and its style)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2691",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 208,
+        "title": "The lost space was moved, not put back",
+        "evidence": "[ordinary mistake] Point 6 of the brief and the text say that the lost space in SignedInApp.tsx is repaired. Before: `tab === \"friends\"? <FriendsScreen`. Now: `tab === \"friends\" ?<FriendsScreen`. It was `\" ? <` before P10b. No effect for a person.",
+        "test": "By reading",
+        "decision": null
+      }
+    ]
+  }
+}

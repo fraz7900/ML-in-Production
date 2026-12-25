@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "05c115219ec6034d893046a5491165847533ce96",
+  "base": "ba3b82bb008803c7336317a61c8aa38e58757fa0",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "16077047-1164-4812-802f-5ccb08e3c705"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/talk.test.ts",
+    "projects/yaarian/packages/shared/src/talk.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/calls/practice-start.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/sweep.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts",
+    "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.test.ts",
+    "projects/yaarian/services/backend/src/talk/accept.ts",
+    "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts",
+    "projects/yaarian/services/backend/src/talk/facts.test.ts",
+    "projects/yaarian/services/backend/src/talk/facts.ts",
+    "projects/yaarian/services/backend/src/talk/readme.test.ts",
+    "projects/yaarian/services/backend/src/talk/reads.test.ts",
+    "projects/yaarian/services/backend/src/talk/reads.ts",
+    "projects/yaarian/services/backend/src/talk/retention.test.ts",
+    "projects/yaarian/services/backend/src/talk/retention.ts",
+    "projects/yaarian/services/backend/src/talk/routes.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.ts",
+    "projects/yaarian/services/backend/src/talk/settings.test.ts",
+    "projects/yaarian/services/backend/src/talk/shown-a-day.test.ts",
+    "projects/yaarian/services/backend/src/talk/view.ts",
+    "projects/yaarian/services/backend/src/talk/whole-way.test.ts"
+  ],
+  "written_at": "2026-12-25T03:42:48.785288+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. The joining of the practice feature (merges 2082c103, cf09508e, 05c11521 of ba3b82bb, 6edba0a5, 45b495f5, 494108ec, and the test commit 240b4ddc), read and run at 05c11521. No finding. Nothing is lost: each merge done again in memory is the same as the committed one but for the places of the conflicts (PracticeLayer.tsx, PracticePart.tsx, practiceScope.test.ts twice), and there both sides stand; no file of any parent is missing; services, packages, scripts and infra are the same as in 45b495f5; every source line or test case of a parent that is no longer there was replaced by a commit of another slice, not by a merge. The conflicts hold both promises, in the whole drawn app on Android: Back while waiting cancels, Back at an ending closes and cancels nothing, Back with the report panel over my own ending closes the panel first and then the ending. A tap on \"Ask\" that is not taken is said once, keeps the choice, sends nothing, and the next tap works. The switch in Settings shows the server's position, saves a change and keeps the old position when saving fails. A card put away comes back when I ask that person. 8 faults of my own at the joints, all noticed by the slices' tests or their neighbours. 85 test files pass (1358 tests), the app's typecheck and lint of the tracked folders are clean. Not verified: the slices themselves (reviewed before), the backend's test suite, the full app run and a phone.",
+    "findings": []
+  }
+}
