@@ -33,6 +33,10 @@ COPY --from=runtime-packages /app ./
 COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/services/backend/dist services/backend/dist
 COPY services/backend/migrations services/backend/migrations
+# Which commit this is (F-T-051-182): --build-arg GIT_COMMIT=$(git rev-parse HEAD). The server's first log line says it.
+ARG GIT_COMMIT=unknown
+LABEL org.opencontainers.image.revision="${GIT_COMMIT}"
+ENV YAARIAN_COMMIT="${GIT_COMMIT}"
 WORKDIR /app/services/backend
 USER node
 # No shell in between: node is process 1 and gets SIGTERM itself. DEPLOY_ENV has no default on purpose.

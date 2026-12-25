@@ -10,7 +10,7 @@ DEPLOY_ENV=development npm run dev -w @yaarian/backend
 npm run typecheck && npm run lint && npm run test:m1
 ```
 
-The server applies the SQL migrations on startup. The seed command adds 32 pseudonymous, discovery-only accounts and can be run again. Set `DEPLOY_ENV` to `development`, `test`, `staging`, or `production`. The executable never infers a deployment: omitting `DEPLOY_ENV` stops startup with `deploy_env_required`, whatever `NODE_ENV` says. Staging and production require explicit service configuration and a `wss://` LiveKit origin with a DNS hostname. Development and test also allow loopback `ws://`, including the Compose default `ws://localhost:7880`. Tests use their own schemas inside `yaarian_t009_test` and separate Redis key prefixes. `YAARIAN_TEST_DATABASE` (`yaarian_` and then small letters, digits or underscores) names another database, made if it is missing: every agent and every worktree may use its own name, and drops only its own. Set `YAARIAN_DB_TESTS=0` to skip suites that require the Compose services.
+The server applies the SQL migrations on startup. The seed command adds 32 pseudonymous, discovery-only accounts and can be run again. Set `DEPLOY_ENV` to `development`, `test`, `staging`, or `production`. The executable never infers a deployment: omitting `DEPLOY_ENV` stops startup with `deploy_env_required`, whatever `NODE_ENV` says. Staging and production require explicit service configuration and a `wss://` LiveKit origin with a DNS hostname. Development and test also allow loopback `ws://`, including the Compose default `ws://localhost:7880`. Tests use their own schemas inside `yaarian_t009_test` and separate Redis key prefixes. `YAARIAN_TEST_DATABASE` (`yaarian_`, then small letters, digits or underscores, ending in `_test`, and holding none of `live`, `prod` and `staging`) names another database, made if it is missing: every agent and every worktree may use its own name, and drops only its own. Set `YAARIAN_DB_TESTS=0` to skip suites that require the Compose services.
 
 The app's database connections start with `-c jit=off`: every query here is short, and PostgreSQL spent longer compiling the discovery list than running it (D-400). A `DATABASE_URL` with its own `options` replaces this one, so it must carry `-c jit=off` itself; `PGOPTIONS` does not reach these connections. A connection pooler in front of the database may refuse the start option: then put an empty `options=` in the URL, which sends none, and set `jit = off` on the role or the database.
 
@@ -53,7 +53,7 @@ The second worst mistake is a blocked person who comes back, so the new account 
 
 *Used* means a saved profile, a friend request that the account sent (always, whatever became of it), one that it received and accepted or declined (never a held one, below), or a report filed. Reports are deleted after `REPORT_RETENTION_DAYS`, so an account that only ever filed one counts as unused from then on. For the limit a closed account does not count if all it did was to decline or block: closing itself declines what it had received, and such an account reached nobody. Accounts older than migration 023 have no creation time and do not count towards the limit. The value is an HMAC of the account id under `DISCOVERY_CURSOR_SECRET`; it is stored nowhere and never logged, and after a change of that secret the person is asked once more. A malformed one is 400. A handle that belongs to somebody else, including a closed account of another phone, is 409 without the header, and nothing is closed. One replacement runs at a time for the whole database and waits for whatever the old account is doing. At most two of one server hold a database connection at a time; the others wait without one. A registration gives up with 503 after 5 seconds, or at once when the account changes under it three times.
 
-A closed account keeps its rows and its handle. To its friends it is gone from the friend list, profile, discovery and chat, and its pending friend requests end as after a block by it: sent ones read `cancelled`, received ones `declined`, run-out ones `expired`, with the same events. Its ringing or running call ends with the closing, as by its own cancel, decline or hang-up, told to the other person only; no missed call is pushed to the closed account. If a room repair holds the call's row just then, the loop that ends what may not go on ends it a few seconds later, and until then an accept and a token are refused; if another request for that call already waits for the row, the closing waits behind it, as a block does, and can then answer 503 with nothing changed; a row that the ring sweep holds is ended by the sweep itself, as expired. The closing only records the room: until the next maintenance pass has closed it, a late hang-up by the other person answers 503.
+A closed account keeps its rows and its handle. To its friends it is gone from the friend list, profile, discovery and chat, and its pending friend requests end as after a block by it: sent ones read `cancelled`, received ones `declined`, run-out ones `expired`, with the same events. Its ringing or running call ends with the closing, as by its own cancel, decline or hang-up, told to the other person only; no missed call is pushed to the closed account. If a room repair holds the call's row just then, the loop that ends what may not go on ends it a few seconds later, and until then an accept and a token are refused; if another request for that call already waits for the row, the closing waits behind it, as a block does, and can then answer 503 with nothing changed; a row that the ring sweep holds is ended by the sweep itself, as expired. The closing only records the room: a late hang-up by the other person tries to close it itself and answers 200, or 503 if that try fails.
 
 **A block placed after closing** (T-048 S4). Somebody may still have the closed account on an open chat and block it then. The living account of that phone is then *line-blocked* towards them, unless the two are connected (friends, or a pending request that both see): it does not find them in discovery, and their profile and a new request to them are 404. They see and do everything as before. A request they send to it answers 201 and reads `pending`, but is **held** (`friend_requests.held`): its recipient never gets an event, a push or a list entry for it, and an action on its id is 404. Nobody is told why. A request that was already on its way when the block was stored arrives as an ordinary one, like one made just before a block; it can be answered with a block.
 
@@ -103,11 +103,82 @@ The sample profiles of `src/seed.ts` get a sign-in whose token nobody has, or no
 
 `/readyz` is for the machine itself: the front door must never pass it on.
 
+## Settings
+
+Every setting the server reads, all from the environment. "Staging" means staging and production. A setting without a default there must be said. The start never prints a value: a wrong or missing one ends it with one word on stderr, mostly `startup_failed`. `settings-list.test.ts` holds this table to the code.
+
+| Setting | Needed in | Default | If it is wrong or missing | Start says |
+| --- | --- | --- | --- | --- |
+| `DEPLOY_ENV` | everywhere | none | must be `development`, `test`, `staging` or `production` | `deploy_env_required`, `startup_failed` |
+| `DATABASE_URL` | staging | local Compose | unreachable or not Postgres: no start | `startup_failed` |
+| `REDIS_URL` | staging | local Compose | not a `redis:` or `rediss:` address: no start; unreachable: not ready | `startup_failed` |
+| `DISCOVERY_CURSOR_SECRET` | staging | local only | under 32 characters: no start; changed: cursors in use stop working | `startup_failed` |
+| `CONSENT_ERA` | staging | `1` in development | lower than the database's: no start (see "Restoring from a backup") | `consent_era_behind`, `consent_era_blocked`, `startup_failed` |
+| `INVITATION_REQUIRED` | staging | `false` in development | `true` or `false` | `invitation_setting_required`, `startup_failed` |
+| `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false` | `friend_calls_setting_required`, `startup_failed` |
+| `MIN_CLIENT_VERSION` | optional | none | not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | `startup_failed`, `min_client_version_unset` |
+| `LIVEKIT_URL` | staging | `ws://localhost:7880` | must be `wss://` with a DNS name; a host that does not exist: the start is good, calls answer 503 | `startup_failed` |
+| `LIVEKIT_API_KEY` | staging | `devkey` | wrong: calls fail at LiveKit | `startup_failed` |
+| `LIVEKIT_API_SECRET` | staging | local only | under 32 characters: no start; wrong: calls fail at LiveKit | `startup_failed` |
+| `LIVEKIT_WEBHOOK_ENABLED` | staging, `true` | `false` | off: no join is checked | `startup_failed`, `friend_calls_without_webhook` |
+| `LIVEKIT_ROOM_SCOPE` | staging, `exclusive` | `own_calls` | anything else in staging: no start | `startup_failed` |
+| `LIVEKIT_WEBHOOK_PORT` | optional | `3001` | the same as `PORT`, or `0` in staging: no start | `startup_failed` |
+| `LIVEKIT_SWEEP_ENABLED` | optional | `false` | `true` in staging: no start | `startup_failed` |
+| `LIVEKIT_INVENTORY_INTERVAL_SECONDS` | optional | `15` | 1 to 3600 | `startup_failed` |
+| `LIVEKIT_INVENTORY_ROOMS_PER_PASS` | optional | `50` | 1 to 1000 | `startup_failed` |
+| `LIVEKIT_TOKEN_TTL_SECONDS` | optional | `60` | 1 to 60 | `startup_failed` |
+| `CALL_OCCUPANCY_ENABLED` | leave unset | `false` | `true` in staging: no start until the test with a real LiveKit has passed | `startup_failed` |
+| `CALL_RING_TIMEOUT_SECONDS` | optional | `60` | 1 to 120 | `startup_failed` |
+| `CALL_MAX_DURATION_MINUTES` | optional | `120` | 1 to 525600 | `startup_failed` |
+| `JOIN_CHECK_LOCK_WAIT_MS` | optional | `5000` | 1 to 60000 | `startup_failed` |
+| `ROOM_CLEANUP_ALERT_ATTEMPTS` | optional | `5` | at least 1 | `startup_failed` |
+| `ROOM_CLEANUP_ALERT_AGE_SECONDS` | optional | `60` | at least 1 | `startup_failed` |
+| `PORT` | optional | `3000` | taken or out of range: no start | `startup_failed` |
+| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools must leave 10 of it free | `startup_failed` |
+| `DB_FOREGROUND_POOL_SIZE` | optional | `10` | must hold the viewer slots, the pre-auth pool and 3 more | `startup_failed` |
+| `DB_MAINTENANCE_POOL_SIZE` | optional | `3` | at least 1 | `startup_failed` |
+| `DB_DELIVERY_POOL_SIZE` | optional | `6` | at least 1 | `startup_failed` |
+| `DB_PRE_AUTH_POOL_SIZE` | optional | `3` | at least 2 | `startup_failed` |
+| `DB_VIEWER_SLOTS` | optional | `2` | see `DB_FOREGROUND_POOL_SIZE` | `startup_failed` |
+| `CONSENT_V3_ENABLED` | leave unset | `false` | `true` in staging: no start | `startup_failed` |
+| `WARMUP_MIN_MESSAGES_EACH` | optional | `5` | 0 or more | `startup_failed` |
+| `WARMUP_MIN_AGE_HOURS` | optional | `24` | 0 or more | `startup_failed` |
+| `REPORT_RETENTION_DAYS` | optional | `30` | 1 to 365000 | `startup_failed` |
+| `TALK_REQUESTS_PER_DAY` | optional | `20` | 1 to 1000 | `startup_failed` |
+| `TALK_REQUESTS_PER_PERSON_PER_DAY` | optional | `2` | 1 to 100 | `startup_failed` |
+| `TALK_OPEN_FOR_RECIPIENT` | optional | `5` | 1 to 100 | `startup_failed` |
+| `TALK_SHOWN_PER_RECIPIENT_PER_DAY` | optional | `30` | 1 to 1000 | `startup_failed` |
+| `TALK_REQUEST_TTL_SECONDS` | optional | `60` | 1 to 300 | `startup_failed` |
+| `TALK_REQUEST_RETENTION_HOURS` | optional | `24` | 24 to 48 | `startup_failed` |
+| `PRACTICE_CALL_MINUTES` | optional | `30` | 1 to 60 | `startup_failed` |
+
+The log's first line is `{"commit":"..."}`, the commit the image was built from (`unknown` outside an image). A doubtful setting then adds one line each, `min_client_version_unset` or `friend_calls_without_webhook`.
+
+### For the first outside test
+
+Fill in what is in `<...>`; nothing here is a secret. There are no calls, and no LiveKit is needed yet: the server starts without one, but wants the five LiveKit settings. Leave the address as it stands (`.invalid` never resolves) and make up a key and a secret. Practice calls stay off by their switch in the database, which is off unless an operator turns it on.
+
+```env
+DEPLOY_ENV=staging
+DATABASE_URL=postgresql://<user>:<password>@127.0.0.1:5432/<database>
+REDIS_URL=redis://127.0.0.1:6379
+DISCOVERY_CURSOR_SECRET=<random, 32 characters or more>
+CONSENT_ERA=1
+INVITATION_REQUIRED=true
+FRIEND_CALLS_ENABLED=false
+MIN_CLIENT_VERSION=0.1.0
+LIVEKIT_URL=wss://livekit.example.invalid
+LIVEKIT_API_KEY=<any word>
+LIVEKIT_API_SECRET=<random, 32 characters or more>
+LIVEKIT_WEBHOOK_ENABLED=true
+LIVEKIT_ROOM_SCOPE=exclusive
+```
+
 ## Build and image
 
 `npm run build -w @yaarian/backend` compiles to plain JavaScript and `npm start -w @yaarian/backend` runs it with `node` alone. `npm run test:built` runs friends, chat, calls and blocks against that build on a database it creates and drops.
 
-The image is built from `projects/yaarian` with `docker build -f services/backend/Dockerfile -t yaarian-backend:t051-h1 .`. `npm run check:image -- <tag>` fails if it holds a `.env`, `.git`, `apps/`, `node_modules/.bin`, a test file or helper of our own, a package too many or one missing against `package-lock.json`, or a package in another version than the lockfile's. `npm run test:built -- <tag>` runs the same end-to-end run against the image. The base is `node:24.23.0-trixie-slim`, pinned by digest (pushed 2026-12-01; 83 MB compressed for amd64).
+The image is built from `projects/yaarian` with `docker build -f services/backend/Dockerfile --build-arg GIT_COMMIT=$(git rev-parse HEAD) -t yaarian-backend:<tag> .`, on a clean tree so that the commit is what is built. `npm run check:image -- <tag>` fails if an entry it names (`ENTRIES` in `scripts/check-image.ts`) is missing, if the image does not say its commit (`--allow-unknown-commit` lets that pass), or if it holds a `.env`, `.git`, `apps/`, `node_modules/.bin`, a test file or helper of our own, a package too many or one missing against `package-lock.json`, or a package in another version than the lockfile's. `npm run test:built -- <tag>` runs the same end-to-end run against the image. The base is `node:24.23.0-trixie-slim`, pinned by digest (pushed 2026-12-01; 83 MB compressed for amd64).
 
 Limit: the server and the LiveKit webhook listener both listen on `127.0.0.1` only, and there is no `HOST` setting. The container therefore works only with `--network host`; published ports (`-p`) reach nothing.
 
@@ -126,6 +197,7 @@ REST uses the authorization bearer header. Send the complete shared request obje
 | POST | `/v1/accounts` | Registration and session |
 | POST | `/v1/session/renew` | Extended expiry (`{ expiresAt }`), keeping the same token |
 | DELETE | `/v1/session` | Empty 204 response; ends only the current session |
+| DELETE | `/v1/account` | Deletes one's own account (see "Deleting one's own account") |
 | GET | `/v1/catalog` | Public interest and language lists |
 | GET, PUT | `/v1/me/profile` | Own profile, with only interests and languages accepted on PUT |
 | GET | `/v1/profiles/:accountId` | Visible profile |
@@ -150,7 +222,7 @@ Postgres serializes pair state transitions and token issuance with advisory lock
 
 `MIN_CLIENT_VERSION` (`MAJOR.MINOR.PATCH`, unset by default) is the oldest app that the server lets in. Unset, nobody is refused and the `Client-Version` header is not looked at. A malformed value stops the start (`startup_failed`). **Raise it only when the newer app is with the testers**: every older app is refused from the restart on.
 
-With it set, a request whose `Client-Version` is older, missing, malformed or sent twice gets 403 `client_too_old`, before the sign-in, the database and the rate limits. The log line has the word and the route, never the version. This holds for every route under `/v1`, `/v2`, `/v3` and later, except the list in `src/client-version.ts`: block and report; everything under a running call (not starting one); answering a friend request or a request to talk; writing a call consent; call settings and practice; renewing and ending the sign-in; the own account status; and the WebSocket, which carries no version. The reads that lead there are on the list too, so that an app started anew gets there: the own profile, call settings and practice state; the friendships, their messages and their consents; the friend requests; the requests to talk; and the profile of one person. Some listed routes can also start something (accepting, switching on): the body is not looked at. The health routes and the LiveKit webhook listener are not concerned.
+With it set, a request whose `Client-Version` is older, missing, malformed or sent twice gets 403 `client_too_old`, before the sign-in, the database and the rate limits. The log line has the word and the route, never the version. This holds for every route under `/v1`, `/v2`, `/v3` and later, except the list in `src/client-version.ts`: block and report; everything under a running call (not starting one); answering a friend request or a request to talk; writing a call consent; call settings and practice; renewing and ending the sign-in; deleting one's own account; the own account status; and the WebSocket, which carries no version. The reads that lead there are on the list too, so that an app started anew gets there: the own profile, call settings and practice state; the friendships, their messages and their consents; the friend requests; the requests to talk; and the profile of one person. Some listed routes can also start something (accepting, switching on): the body is not looked at. The health routes and the LiveKit webhook listener are not concerned.
 
 Refused is what begins something new: a registration, a change of the profile, discovery, a friend request, a message, a call, a request to talk. `GET /v1/catalog` is refused too and needs no sign-in: it is how an app asks whether it is still too old.
 
@@ -354,7 +426,7 @@ A practice request that led to no call is deleted 24 hours after it ended (`TALK
 
 A report about a chat message keeps a copy of that message's text and sent time (`reports.evidence_text`, `reports.evidence_sent_at`), taken when the report is filed, and of no other message. The copy lives and is deleted with its report. No endpoint, event, push or application log line carries it. A PostgreSQL server log can print a row that fails a constraint, message text included, so treat that log as sensitive. Statement and duration logging also print bound values, which include message text and report notes: with the PostgreSQL 16 default `log_parameter_max_length = -1`, `log_statement`, `log_min_duration_statement`, `log_min_duration_sample` and `log_transaction_sample_rate` each do so when turned on. In production set `log_parameter_max_length = 0`, so that none of them prints parameters, and keep `log_parameter_max_length_on_error` at its default `0`. These settings were checked on PostgreSQL 16.16. They do not remove the failing row from the constraint error.
 
-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes. Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
 
 ### Consent v3 reply timing (W5)
 

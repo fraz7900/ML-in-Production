@@ -20,7 +20,8 @@ import {
   type ExecAdb,
 } from "./phone-test-phones.js";
 
-export const STOP_SIGTERM_WAIT_MS = 10_000;
+// The server's stop can take up to 30 s and a little more (the README's "Stopping").
+export const STOP_SIGTERM_WAIT_MS = 60_000;
 export const STOP_SIGKILL_WAIT_MS = 5_000;
 export const STOP_POLL_INTERVAL_MS = 100;
 export const STOP_CMD = "npx tsx scripts/phone-call-test.ts --stop";

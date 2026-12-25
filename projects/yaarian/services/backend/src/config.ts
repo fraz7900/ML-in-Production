@@ -139,3 +139,13 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
 }
 
 export type Config = ReturnType<typeof readConfig>;
+
+// Settings the server starts with but that are probably a mistake; the start logs one fixed word for each (index.ts).
+export function startWarnings(config: Config): string[] {
+  const warnings: string[] = [];
+  // Nobody is ever too old: a tester's app cannot be told to update.
+  if (!config.allowLocalDev && config.MIN_CLIENT_VERSION === undefined) warnings.push("min_client_version_unset");
+  // No join is checked, so nobody is removed who may not be in a room.
+  if (config.FRIEND_CALLS_ENABLED && !config.LIVEKIT_WEBHOOK_ENABLED) warnings.push("friend_calls_without_webhook");
+  return warnings;
+}

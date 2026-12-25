@@ -79,6 +79,36 @@ export function inspect(paths: readonly string[]) {
   return { refused, theirTestFiles: paths.filter((path) => theirs(path) && testFile.test(path)) };
 }
 
+// What the image is started as, each as its source file (F-T-051-181). A new command goes here and into the "files" of
+// services/backend/tsconfig.build.json; named in one place only, this check is red.
+export const ENTRIES = ["src/index.ts"];
+export const missingEntries = (entries: readonly string[], paths: readonly string[]): string[] => entries
+  .map((entry) => `/app/services/backend/${entry.replace(/^src\//, "dist/").replace(/\.ts$/, ".js")}`)
+  .filter((file) => !paths.includes(file));
+
+// The commit the image says it is built from (F-T-051-182): in its label and in what the server is told.
+export function commitProblem(label: string, told: string, allowUnknown: boolean): string | undefined {
+  if (label !== told) return `the label says ${label || "nothing"}, the server is told ${told || "nothing"}`;
+  if (/^[0-9a-f]{40}$/.test(label) || (allowUnknown && label === "unknown")) return undefined;
+  return "the image does not say its commit: build it with --build-arg GIT_COMMIT";
+}
+
+const built = JSON.parse(readFileSync(new URL("../services/backend/tsconfig.build.json", import.meta.url), "utf8"));
+assert.deepEqual(built.files, ENTRIES, "the build's entries and the entries named here differ");
+// A stand-in for a command still to come.
+assert.deepEqual(missingEntries(["src/index.ts", "src/staff/stand-in.ts"], ["/app/services/backend/dist/index.js"]),
+  ["/app/services/backend/dist/staff/stand-in.js"]);
+assert.deepEqual(missingEntries(["src/index.ts"], ["/app/services/backend/dist/index.js"]), []);
+console.log("PASS a missing entry is named");
+
+const commit = "0123456789".repeat(4);
+assert.equal(commitProblem(commit, commit, false), undefined);
+assert.equal(commitProblem("unknown", "unknown", true), undefined);
+for (const [label, told] of [["unknown", "unknown"], ["", ""], ["abc", "abc"], [commit, "unknown"]] as const) {
+  assert.notEqual(commitProblem(label, told, false), undefined, `not refused: ${label}, ${told}`);
+}
+console.log("PASS an image without its commit is refused unless asked for");
+
 // One deliberate fault for each rule, and what has to pass.
 for (const bad of [
   "/app/.env", "/app/services/backend/.env.local", "/app/.env-production", "/app/production.env", "/app/server.pem",
@@ -142,7 +172,13 @@ if (image !== undefined) {
   for (const path of theirTestFiles) console.log(`  ${path}`);
   console.log(`image size in bytes: ${docker("image", "inspect", "--format", "{{.Size}}", image).trim()}`);
   assert.deepEqual(refused, [], "files that may not be in the image");
-  assert(paths.includes("/app/services/backend/dist/index.js"), "the server is not in the image");
+  assert.deepEqual(missingEntries(ENTRIES, paths), [], "an entry is not in the image");
+  const inspected = JSON.parse(docker("image", "inspect", "--format", "{{json .Config}}", image)) as
+    { Labels?: Record<string, string>; Env?: string[] };
+  const label = inspected.Labels?.["org.opencontainers.image.revision"] ?? "";
+  const told = inspected.Env?.find((entry) => entry.startsWith("YAARIAN_COMMIT="))?.slice("YAARIAN_COMMIT=".length) ?? "";
+  console.log(`built from commit: ${label || "not said"}`);
+  assert.equal(commitProblem(label, told, process.argv.includes("--allow-unknown-commit")), undefined);
   const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8")).packages;
   const needed = runtimePackages(lock);
   assert.deepEqual(compare(needed, paths), { extra: [], missing: [] },
