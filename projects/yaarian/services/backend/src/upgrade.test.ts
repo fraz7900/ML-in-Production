@@ -155,6 +155,24 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect([one.answer().includes("HTTP/1.1 200 OK"), await held(app)]).toEqual([true, 1]);
   });
 
+  // F-T-051-121: the plugin fails before `app.routing` where an earlier answer still holds the connection. Node's own limit
+  // for a kept-alive connection is left as it is in production.
+  const plain = "GET /v1/catalog HTTP/1.1\r\nHost: x\r\n\r\n";
+  const wants = upgradeRequest("/v1/discovery");
+  it.each([
+    ["a plain request, then an upgrade", plain + wants],
+    ["an upgrade, then a plain request", wants + plain],
+    ["several plain requests, then an upgrade", plain + plain + plain + wants],
+    ["a plain request, then two upgrades", plain + wants + wants],
+  ])("lets go of one packet with %s, and the server stops", async (_name, packet) => {
+    const app = build();
+    client(await startServer(app, 0), packet);
+    await pause(500);
+    expect(await letGo(app, UPGRADE_LIMIT_MS + 5_000)).not.toBeNull();
+    const closed = app.close().then(() => "stopped");
+    expect(await Promise.race([closed, pause(3_000).then(() => "still open")])).toBe("stopped");
+  });
+
   // The guard for the plugin: app.ts closes these connections by wrapping `app.routing`.
   it("still gets every upgrade through app.routing", async () => {
     const app = build();
