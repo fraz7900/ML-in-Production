@@ -53,7 +53,7 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
   const saidBefore = snapshot?.practice !== undefined && model?.status === CONNECTING_TEXT;
   useSpoken(saidBefore ? null : (model?.status ?? null)); // before every return: a hook
   useSpoken(model?.time ?? null); // a practice call's length, then its last two minutes
-  const ready = useCallArrival(runtime?.controller ?? null, options.now ?? Date.now);
+  const ready = useCallArrival(runtime?.controller ?? null, options.now ?? Date.now, runtime?.acceptEnabled);
   if (runtime === null || snapshot === null) return null;
   if (model === null) return notices;
 

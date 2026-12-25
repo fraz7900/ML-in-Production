@@ -245,6 +245,7 @@ describe("thanks and marks, the ways nobody tried (61, 65)", () => {
       t.outbox.started(request);
       t.outbox.failed(request, error);
       t.outbox.show(request, "sam", 1, "call");
+      t.outbox.settled(1); // the panel has had its answer
       t.outbox.read("call");
       const kept = Object.values(t.outbox).filter((value) => value instanceof Map || value instanceof Set);
       expect(JSON.stringify(kept.map((value) => [...(value as Set<unknown>)]))).not.toContain(WORDS);

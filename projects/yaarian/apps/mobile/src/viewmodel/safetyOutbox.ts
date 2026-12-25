@@ -261,7 +261,13 @@ export class SafetyOutbox implements ScopeOwned {
 
   /** The person closed `screen`: they have had what it said. */
   read(screen: ReportContext): void {
+    const dropped = this.said.filter((item) => item.screen === screen);
     this.said = this.said.filter((item) => item.screen !== screen);
+    // Also the marks of what the box does not hold go: they are kept by the words (F-T-053-107).
+    for (const { request } of dropped) {
+      const key = keyOf(request);
+      if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === key)) this.unmark(key);
+    }
     this.publish(this.people);
   }
 
@@ -365,6 +371,8 @@ export class SafetyOutbox implements ScopeOwned {
 
   private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
     const since = this.attempt(request);
+    const key = keyOf(request);
+    const marks = { at: this.written.get(key), open: this.refused.get(key) === false };
     let accepted = true;
     try {
       if (request.kind === "report") await this.api.report(request.report);
@@ -376,7 +384,10 @@ export class SafetyOutbox implements ScopeOwned {
     }
     this.settled(since);
     // `block.applied`, or a late success of an equal report, can arrive although this answer says otherwise.
-    if (accepted || this.deliveredAfter(keyOf(request), since)) return this.sent(request, true);
+    if (accepted || this.deliveredAfter(key, since)) return this.sent(request, true);
+    // A "Close" meanwhile took the marks; what comes back keeps its order, and a fate left open stays so (F-T-053-108).
+    if (marks.at !== undefined) this.written.set(key, marks.at);
+    if (marks.open) this.refused.set(key, false);
     // "Close" while this was under way meant "tell me if it fails again" (F-T-033-584).
     if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === keyOf(request))) this.keep(request, name, since);
     if (request.kind === "report") this.putBehind(request);

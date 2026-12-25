@@ -85,6 +85,10 @@ function statusAndActions(snapshot: CallSnapshot, peer: string, acceptEnabled: b
   }
 }
 
+/** Which buttons the call's screen has now, to notice when another one comes under a finger. */
+export const callButtons = (snapshot: CallSnapshot, acceptEnabled: boolean): string =>
+  statusAndActions(snapshot, "", acceptEnabled).actions.map((action) => action.key).join();
+
 /** Our room is connected. The other person's absence comes first: without them there is no call, whatever our audio does. */
 function activeStatus(snapshot: CallSnapshot, peer: string): string {
   if (snapshot.peerAbsence === "notYet") return `Waiting for ${peer}…`;
