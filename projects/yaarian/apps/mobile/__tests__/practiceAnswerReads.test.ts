@@ -174,3 +174,43 @@ describe("not now: three tries", () => {
     expect(run(tapped(), lost(11, "conflict")).effects).toEqual([{ type: "readAfter", requestId: A }]);
   });
 });
+
+describe("F-T-041-2502: what else is held", () => {
+  const other = () => event(1, request(B, 2));
+
+  it("after a call every card is read before it is drawn, also the one behind", () => {
+    const step = run(start(event(0), other(), slot("talking", 5), slot("free", 20)), read(21, request(A, 1, { status: "closed" })));
+    expect([shown(step.state), step.effects]).toEqual([null, [readCard(B)]]);
+  });
+
+  it("a card that the read after a 409 finds open is shown past its length, and read again 2 s later", () => {
+    const out = start(event(0), { type: "yes", requestId: A, now: 5 });
+    const lost = run(out, { type: "failed", of: "accept", requestId: A, failure: { kind: "conflict" }, now: 70_000 });
+    const open = run(lost, { type: "read", request: request(A, 1), now: 70_001 });
+    expect([shown(open.state), card(open.state)!.inCall]).toEqual([A, true]);
+    expect(open.effects).toContainEqual(timer(2_000));
+  });
+
+  it("a failed read of a hidden card that still has time is repeated after 10 s", () => {
+    const step = run(start(event(0), slot("talking", 5), slot("free", 20)), failed(21));
+    expect([shown(step.state), step.effects]).toEqual([null, [timer(10_000)]]);
+  });
+
+  it("counts the six reads anew after a call", () => {
+    const back = run(answered(start(event(0)), 5), slot("talking", 120_000), slot("free", 120_001), read(120_002));
+    // The read after the call is the first of the six.
+    expect([shown(back.state), shown(answered2(back, 4).state), shown(answered2(back, 5).state)]).toEqual([A, A, null]);
+  });
+});
+
+describe("F-T-041-2503: the count after the app was away", () => {
+  it("starts anew, as after a call", () => {
+    const back = run(answered(start(event(0)), 5), { type: "foreground", now: 120_000 }, read(120_001));
+    expect(shown(back.state)).toBe(A);
+  });
+});
+
+/** Further reads that find the card open, after the call. */
+function answered2(step: Step, times: number): Step {
+  return Array.from({ length: times }, (_, i) => 200_000 + i * 10_000).reduce((at, now) => run(at, tick(now), read(now + 1)), step);
+}

@@ -206,6 +206,21 @@ function cardAnswered(state: AnswerState, input: Extract<AnswerInput, { type: "c
   return front(afterRead(told, id, askedAt, input.now));
 }
 
+/** Not to be drawn before a word asked for from now on. */
+const outdate = (state: AnswerState, id: string, now: number): AnswerState =>
+  ({ ...state, stale: { ...state.stale, [id]: now } });
+
+/**
+ * Whether the card comes into sight on a word that may be old: its length is over, and it waited behind another, behind a
+ * text or behind "Connecting". One that a list has just brought back is as new as a read; so is the one that the read
+ * after a 409 has just found open.
+ */
+function uncoveredLate(before: AnswerState, state: AnswerState, id: string, now: number): boolean {
+  const comes = inSight(state) === id && inSight(before) !== id;
+  const justRead = state.yes.inCall === id && before.yes.inCall !== id;
+  return comes && !justRead && before.known[id] !== undefined && left(state, id, now) <= 0;
+}
+
 /**
  * What the front card needs after any input: when it comes into sight, or a word makes it drawable, its timer starts; one
  * that must not be drawn yet is read at once. Only this card is ever read (rule 10).
@@ -214,12 +229,8 @@ function tend(before: AnswerState, step: Step, now: number): Step {
   let { state } = step;
   const id = state.shownId;
   if (id === null) return step;
-  if (id !== before.shownId) {
-    // One that waited behind until its length was over is read first. One that a list has just brought back is as new
-    // as a read: it is shown, and read again 2 s later.
-    const waited = before.known[id] !== undefined && left(state, id, now) <= 0;
-    state = { ...state, reads: 0, stale: waited ? { ...state.stale, [id]: now } : state.stale };
-  }
+  if (id !== before.shownId) state = { ...state, reads: 0 };
+  if (uncoveredLate(before, state, id, now)) state = outdate(state, id, now);
   const stale = state.stale[id] !== undefined;
   const changed = inSight(state) !== inSight(before) || stale !== (before.stale[id] !== undefined);
   const same = { state, effects: step.effects };
@@ -253,8 +264,13 @@ function apply(state: AnswerState, input: AnswerInput): Step {
   const { now } = input;
   switch (input.type) {
     case "start":
-    case "foreground":
       return to(state, { type: "readList" });
+    case "foreground": {
+      // The app may have been stopped for long: a card whose length is over waits for the read or the list (F-T-041-2503).
+      const id = state.shownId;
+      const over = id !== null && left(state, id, now) <= 0;
+      return to(over ? { ...outdate(state, id, now), reads: 0 } : state, { type: "readList" });
+    }
     case "online": {
       const cleaned = answer(state, { type: "online", now });
       return to(cleaned.state, { type: "readList" }, ...cleaned.effects);
