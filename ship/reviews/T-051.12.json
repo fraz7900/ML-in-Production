@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "7d86b1195e1f66c147383dde2f307813f076f63f",
+  "base": "811a30152b0a018414f43895e52e008f4d4bc03f",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "4e3389cb-97cd-4873-a80b-dcee1b287c08"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T15:19:51.347409+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H12a round 2 at 7d86b119 (delta 811a3015..7d86b119): no open BLOCKER or MAJOR of class new or regression. F-T-051-71 is fixed, and F-T-051-111 is fixed for every form it names. One further way to the same leak is older than the slice and is not reached by the fix: F-T-051-121 (MAJOR, pre-existing), a plain request and an upgrade in one packet. Real WebSockets are not cut or changed. A slow reader of a long answer gets all of it. The guard for a plugin update turns red with its message. Four of four planted faults turn a test red. 98 of 98 tests in 11 files (upgrade, client version, app, delivery, closing, webhook closing, sessions, admission); backend typecheck and lint of the two files green.",
+    "findings": [
+      {
+        "id": "F-T-051-71",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 88,
+        "title": "A refused upgrade request leaves its socket on the server for good, and the server no longer stops",
+        "evidence": "[missing context] The round-1 reproduction is 4 of 4 green at 7d86b119 (second.log).",
+        "test": "data/t051-h12a-opus-r2/f71.probe.test.ts (project f71)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-111",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 88,
+        "title": "A bad URL, an over-long parameter and a request during the close leave the socket of an upgrade request",
+        "evidence": "[missing context] Fixed for the three named forms (upgrade.test.ts). Also let go over raw sockets: h2c, HTTP/1.0, a bad WebSocket key, CONNECT, half a body, two upgrades in one packet, an upgrade on a connection used before, 900 to 1010 headers before the Upgrade (Node answers 431 above its count, so the header cannot be dropped unseen). Connection: upgrade without an Upgrade value is an ordinary kept-alive request, and does not hold the close. The remaining form is F-T-051-121.",
+        "test": "data/t051-h12a-opus-r2/raw.probe.test.ts, headers.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-121",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 88,
+        "title": "A plain request and an upgrade in one packet still leave the socket for good, and the server no longer stops",
+        "evidence": "[missing context] onUpgrade of @fastify/websocket calls rawResponse.assignSocket(socket) while the answer to the first request still owns the socket. That throws, the plugin catches it and never calls app.routing, so endRefusedUpgrades never sees the request and sets no time limit. Seen with GET /v1/catalog followed by an upgrade GET /v1/discovery, without a sign-in: 20 of 20 sockets still held 14 s after every client had left (UPGRADE_LIMIT_MS is 10 s; Node's keep-alive limit was set to 1 s for the test), and app.close() still open after 4 s. The same with and without MIN_CLIENT_VERSION, and the same with the fix taken out (project deep-before), so it is not from this slice. The comment at app.ts:85-87 ('every upgrade that gets an HTTP answer, or none, is closed here') is not true for it. Possible repair, tried as a planted change (project deep-repaired, 6 of 6 green, real WebSockets included): set the time limit in a listener of our own on app.server 'upgrade', and remove that listener in preClose. The full suite was not run with it.",
+        "test": "data/t051-h12a-opus-r2/deep.probe.test.ts (vitest.config.mjs, projects deep: 2 red; deep-before: 4 red; deep-repaired: green)",
+        "decision": null
+      }
+    ]
+  }
+}
