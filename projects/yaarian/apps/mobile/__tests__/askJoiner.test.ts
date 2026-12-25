@@ -25,6 +25,7 @@ function world(silent?: Partial<Calls>) {
   const bus = new EventBus();
   const media = new FakeMedia([]);
   const reads: ReturnType<typeof deferred<PracticeCallView>>[] = [];
+  const signals: AbortSignal[] = [];
   const ends: string[] = [];
   const takenBack: string[] = [];
   const acts: string[] = [];
@@ -43,7 +44,8 @@ function world(silent?: Partial<Calls>) {
   const slots: string[] = [];
   const joiner: Joiner = createAskJoiner({
     calls: silent === undefined ? controller : { joinPractice: () => true, refresh: () => undefined, snapshot: () => controller.snapshot(), ...silent },
-    read: () => {
+    read: (_callId, signal) => {
+      signals.push(signal);
       const wait = deferred<PracticeCallView>();
       reads.push(wait);
       return wait.promise;
@@ -70,7 +72,7 @@ function world(silent?: Partial<Calls>) {
   };
   const friendRings = () => controller.handleEvent(ringing(incoming(clock)) as never);
   const phase = () => runtime.snapshot().phase;
-  return { slots, clock, bus, media, reads, ends, takenBack, acts, controller, runtime, accepted, answer, connect, friendRings, phase };
+  return { signals, joiner, slots, clock, bus, media, reads, ends, takenBack, acts, controller, runtime, accepted, answer, connect, friendRings, phase };
 }
 
 describe("from the yes to the room", () => {
@@ -236,5 +238,54 @@ describe("a controller that holds the join and says nothing", () => {
     const t = await held({ joinPractice: () => false, refresh });
     await elapse(t.clock, 5_000);
     expect(refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("F-T-041-2368: only for its own call, and for as long as it says", () => {
+  const joining = async () => {
+    const t = world();
+    await t.accepted();
+    return t;
+  };
+
+  it("the end of another call does not give this one up", async () => {
+    const t = await joining();
+    t.bus.publish(endedEvent(`call_${"Z".repeat(22)}`) as never);
+    expect(t.phase()).toBe("joining");
+  });
+
+  it("`stop` for another call stops nothing", async () => {
+    const t = await joining();
+    expect(t.joiner.stop(`call_${"Z".repeat(22)}`)).toBeNull();
+    await t.answer(VIEW);
+    expect(t.media.joins).toHaveLength(1);
+  });
+
+  it("Cancel breaks off the read that is out", async () => {
+    const t = await joining();
+    t.runtime.cancel();
+    expect(t.signals[0]!.aborted).toBe(true);
+  });
+
+  it("an ended screen holds the phone, a ring waits 10 s, and `call.ended` counts while it waits", async () => {
+    const t = world();
+    await t.accepted();
+    t.friendRings();
+    const { gen, callId } = t.controller.snapshot();
+    t.controller.hangUp(gen, callId);
+    await t.answer(VIEW);
+    await elapse(t.clock, 9_000);
+    expect([t.media.joins.length, t.ends, t.phase()]).toEqual([0, [], "joining"]);
+    t.bus.publish(endedEvent(CALL) as never);
+    expect([t.ends, t.phase()]).toEqual([[], "none"]); // no text under another call's screen
+  });
+
+  it("a silent end of the join shows no ending", async () => {
+    let over: (silent: boolean) => void = () => undefined;
+    const t = world({ joinPractice: (join) => ((over = join.onOver), true) });
+    await t.accepted();
+    await t.answer(VIEW);
+    over(true);
+    expect(t.phase()).toBe("none");
   });
 });

@@ -89,3 +89,28 @@ describe("F-T-041-2255: the six faults", () => {
     expect(done.state.offline).toBe(false);
   });
 });
+
+describe("F-T-041-2327: what P3f added is held", () => {
+  const joined: Given = { type: "joined", callId: CALL } as Given;
+
+  it("a new key starts without the old key's doubt", () => {
+    const done = run([ask, failedCreate("server"), timer("retry", 2), failedCreate("server"), listed(), retry(61), listed()]);
+    expect(done.state.attempt).toMatchObject({ key: KEY2, unclear: false });
+  });
+  it("an id named by an answer that comes too late is remembered", () => {
+    const done = run([ask, { ...listed(yes), asked: 99 } as Given]);
+    expect(Object.keys(done.state.seenAt)).toContain(yes.id);
+  });
+  it("a final word says nothing about 'not sent' when every POST was refused", () => {
+    const done = run([...joining, over(), again(), failed("create", "conflict"), timer("keyOld", 61), listed(req({ id: `treq_${"Q".repeat(22)}`, status: "closed" }))]);
+    expect(done.state.phase).toBe("notSent");
+  });
+  it("a 409 after a lost reply leaves the doubt: that POST may still be on its way", () => {
+    const done = run([ask, failedCreate("no_answer"), timer("retry", 2), failed("create", "conflict")]);
+    expect(done.state.attempt!.unclear).toBe(true);
+  });
+  it("a silent `joinOver` starts the 10 s of the repeated 409, `joined` does not", () => {
+    const conflict = (word: Given) => run([...joining, word, again(), failed("create", "conflict")]).state.phase;
+    expect([conflict(over(true)), conflict(joined)]).toEqual(["sending", "unsure"]);
+  });
+});

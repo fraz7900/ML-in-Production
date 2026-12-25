@@ -171,3 +171,25 @@ describe("the machine after a refusal or a 503", () => {
     expect([done.state.phase, done.state.refusal]).toEqual(["none", null]);
   });
 });
+
+describe("F-T-041-2356, 2363: what is left hanging", () => {
+  it("an End without an answer is broken off after 10 s", async () => {
+    await t.ask();
+    await t.accept(1);
+    t.runtime.cancel();
+    await pass(t.clock, 9_900);
+    expect(t.ends(1)[0]!.signal!.aborted).toBe(false);
+    await pass(t.clock, 200);
+    expect(t.ends(1)[0]!.signal!.aborted).toBe(true);
+  });
+
+  it("`online` ends the pause before the next read too", async () => {
+    await t.ask();
+    await t.accept(1);
+    t.gets(1)[0]!.reject(new ApiError("network", 0));
+    await flush();
+    t.runtime.online();
+    await flush();
+    expect(t.gets(1)).toHaveLength(2);
+  });
+});

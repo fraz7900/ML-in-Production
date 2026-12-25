@@ -39,14 +39,14 @@ function world() {
   const bus = new EventBus();
   const media = new FakeMedia([]);
   const sent: string[] = [];
-  const posts = { conflict: false };
+  const posts = { conflict: false, hangRead: false };
   const send = jest.fn((request: { method: string; path: string }): Promise<unknown> => {
     const line = `${request.method} ${request.path}`;
     sent.push(line);
     if (line === `POST ${PATHS.talkRequests}`) {
       return posts.conflict ? Promise.reject(new ApiError("conflict", 409)) : Promise.resolve(req());
     }
-    if (line === `GET /v1/calls/${CALL}`) return Promise.resolve(VIEW);
+    if (line === `GET /v1/calls/${CALL}` && !posts.hangRead) return Promise.resolve(VIEW);
     // "End" and every read of a request hang, until the test is over.
     return new Promise((_, reject) => hanging.push(() => reject(new ApiError("network", 0))));
   });
@@ -134,5 +134,26 @@ describe("put together", () => {
     expect([t.ends().length, t.made().length, runtime.snapshot().phase]).toEqual([1, 2, "sending"]);
     await elapse(t.clock, 2_000);
     expect(t.made()).toHaveLength(3);
+  });
+});
+
+describe("F-T-041-2372: the two wires of End are real", () => {
+  it("a yes that crosses my Cancel is ended", async () => {
+    const t = world();
+    const runtime = t.make()!;
+    runtime.ask(CHOICE);
+    await settle();
+    runtime.cancel();
+    t.bus.publish({ v: 1, eventId: "evt", type: "talk.request.updated", request: yes } as never);
+    await settle();
+    expect(t.ends()).toHaveLength(1);
+  });
+
+  it("a read that never answers ends in the joiner's End", async () => {
+    const t = world();
+    t.posts.hangRead = true;
+    await accepted(t);
+    await elapse(t.clock, 8_000);
+    expect(t.ends()).toHaveLength(1);
   });
 });

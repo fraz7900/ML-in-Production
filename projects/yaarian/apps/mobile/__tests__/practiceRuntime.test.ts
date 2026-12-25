@@ -328,3 +328,73 @@ describe("sign-out and the end of the session", () => {
     for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 });
+
+describe("F-T-041-2347, 2356: every failure is told, every door does its part", () => {
+  const refusedAsOpen = async () => {
+    const t = world();
+    t.runtime.ask(CHOICE);
+    await t.fail("create", new ApiError("conflict", 409));
+    await t.answer("list", [req({ id: `treq_${"O".repeat(22)}`, recipient: "acct_EEEEEEEEEEEEEEEEEEEEEE" as never })]);
+    return t;
+  };
+
+  it("a failed read", async () => {
+    const t = world();
+    await t.waiting();
+    await elapse(t.clock, 5_000);
+    await t.fail("one");
+    expect(t.runtime.snapshot().offline).toBe(true);
+  });
+
+  it("a failed list", async () => {
+    const t = world();
+    t.runtime.ask(CHOICE);
+    await t.fail("create", new ApiError("conflict", 409));
+    await t.fail("list");
+    expect(t.runtime.snapshot()).toMatchObject({ phase: "unsure", offline: true });
+  });
+
+  it("a failed cancel is tried again", async () => {
+    const t = world();
+    await t.waiting();
+    t.runtime.cancel();
+    await t.fail("act");
+    await elapse(t.clock, 1_000);
+    expect(t.of("act")).toHaveLength(2);
+  });
+
+  it("a `received` event is heard too", async () => {
+    const t = world();
+    await t.waiting();
+    t.bus.publish({ v: 1, eventId: "evt", type: "talk.request.received", request: yes } as unknown as BusEvent);
+    await settle();
+    expect(t.joins).toHaveLength(1);
+  });
+
+  it("`foreground` is not `online`: it does not send a create again before its pause", async () => {
+    const t = world();
+    t.runtime.ask(CHOICE);
+    await t.fail("create");
+    t.runtime.foreground();
+    expect(t.of("create")).toHaveLength(1);
+  });
+
+  it("`dismiss` closes an ending, and `cancelOpen` cancels the open request", async () => {
+    const t = await refusedAsOpen();
+    t.runtime.cancelOpen();
+    expect(t.of("act")[0]!.args).toEqual([`treq_${"O".repeat(22)}`, "cancel"]);
+    const closed = await refusedAsOpen();
+    closed.runtime.dismiss();
+    expect(closed.phase()).toBe("none");
+  });
+
+  it("an End without an answer leaves no timer behind at close", async () => {
+    const t = world();
+    await t.waiting();
+    await t.publish(yes);
+    t.runtime.cancel();
+    expect(t.of("end")).toHaveLength(1);
+    t.runtime.close();
+    expect(t.clock.pendingTimers()).toBe(0);
+  });
+});
