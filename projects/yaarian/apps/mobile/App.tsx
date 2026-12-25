@@ -100,6 +100,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       <RegisterScreen
         busy={view.busy}
         error={view.error}
+        goodNews={view.goodNews}
         tooOld={updateState !== "none"}
         invited={view.invited}
         onSubmit={(form, closeAccount, invitation) => auth.register(form, closeAccount, invitation)}

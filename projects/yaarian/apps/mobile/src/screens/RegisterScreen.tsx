@@ -1,5 +1,5 @@
 import { readInvitationCode } from "@yaarian/shared";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Switch, Text, View } from "react-native";
 
 import { Button, Field, Notice, Screen } from "../ui/kit";
@@ -21,6 +21,8 @@ import { ConfirmScreen } from "./ConfirmScreen";
 export interface RegisterScreenProps {
   busy: boolean;
   error: string | null;
+  /** `error` is good news: it says that the account is deleted (T-052). */
+  goodNews?: boolean;
   /** Our server has said that this version is too old (T-051 H12b). */
   tooOld?: boolean;
   /** Our server has asked for an invitation code (T-051 H11). */
@@ -36,7 +38,7 @@ interface Asked {
   invitation: string | undefined;
 }
 
-export function RegisterScreen({ busy, error, tooOld = false, invited = false, onSubmit }: RegisterScreenProps) {
+export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, invited = false, onSubmit }: RegisterScreenProps) {
   useSpoken(tooOld ? `${UPDATE_TITLE}. ${UPDATE_TEXT}` : null);
   // The code lives here and nowhere else: it is gone with the screen.
   const [code, setCode] = useState("");
@@ -47,6 +49,9 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
   const shownError = unreadable ? CODE_UNREADABLE_TEXT : answered;
   useSpoken(invited ? INVITATION_TEXT : null);
   useSpoken(shownError);
+  // Good news is there from the start, and Android reads only words that come into a live line (F-T-053-151).
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => setDrawn(true), []);
   const [form, setForm] = useState<RegisterForm>(EMPTY_REGISTER_FORM);
   // In memory only, and gone with the screen: the account the server named, with the registration that was asked about,
   // and the account that the person said yes to.
@@ -137,7 +142,7 @@ export function RegisterScreen({ busy, error, tooOld = false, invited = false, o
           importantForAutofill="no"
         />
       ) : null}
-      <Notice text={shownError} tone="error" live />
+      <Notice text={goodNews && !drawn ? null : shownError} tone={goodNews ? "info" : "error"} live />
       <Button label="Continue" disabled={blocked || busy} onPress={submit} />
     </Screen>
   );

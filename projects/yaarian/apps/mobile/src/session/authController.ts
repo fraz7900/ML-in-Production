@@ -41,6 +41,8 @@ export interface AuthView {
   busy: boolean;
   /** An error for the registration screen. */
   error: string | null;
+  /** `error` is no error: it says that the account is deleted (T-052). */
+  goodNews: boolean;
   /** A storage or session notice shown after sign-in or sign-out (while the save is pending or failed). */
   notice: string | null;
   /** The registration save, tracked per session (a stale completion never changes it). */
@@ -138,7 +140,7 @@ type Listener = () => void;
  * secure store does, so the user is never trapped on a session that no longer works.
  */
 export class AuthController {
-  private view: AuthView = { state: { kind: "loading" }, barred: null, invited: false, busy: false, error: null, notice: null, saveStatus: "none", deletion: null };
+  private view: AuthView = { state: { kind: "loading" }, barred: null, invited: false, busy: false, error: null, notice: null, saveStatus: "none", deletion: null, goodNews: false };
   /** While a deletion is out: our server has said meanwhile, to another request, that the sign-in is over. */
   private rejectionHeld = false;
   /** What the first screen says once an account that the server deleted is off this phone, or could not be erased. */
@@ -462,7 +464,7 @@ export class AuthController {
   async register(form: RegisterForm, closeAccount?: string, invitation?: string): Promise<string | null> {
     if (this.view.state.kind !== "signedOut" || this.view.busy) return null;
     try {
-      this.update({ busy: true, error: null });
+      this.update({ busy: true, error: null, goodNews: false });
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
       if (request === null) return null;
       const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request, closeAccount, invitation);
@@ -579,9 +581,10 @@ export class AuthController {
       this.ending = null; // nothing left to retry
       const showUnconfirmed = this.signOutUnconfirmed;
       this.signOutUnconfirmed = false;
+      const goodNews = this.farewell !== null;
       const said = this.farewell?.done ?? (showUnconfirmed ? SIGN_OUT_UNCONFIRMED_TEXT : null);
       this.farewell = null;
-      this.update({ state: { kind: "signedOut" }, ...(said === null ? {} : { error: said }) });
+      this.update({ state: { kind: "signedOut" }, goodNews, ...(said === null ? {} : { error: said }) });
     } else {
       this.update({ state: { kind: "signingOut", failed: true }, error: this.farewell?.failed ?? STORAGE_CLEAR_TEXT });
     }

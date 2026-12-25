@@ -22,7 +22,7 @@ jest.mock("react", () =>
 );
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
-const socket = { open: 0, onEvent: (_event: unknown): void => undefined };
+const socket = { open: 0, onEvent: (() => undefined) as (event: unknown) => void };
 jest.mock("../src/events/eventSocket", () => ({
   connectEvents: (options: { onEvent: (event: unknown) => void }) => {
     socket.open += 1;
@@ -91,22 +91,19 @@ const friendCall = () =>
 const callsOf = (t: Awaited<ReturnType<typeof phone>>) =>
   callRuntimeFor(t.scopes.current()!, { selfId: sessionOf("A").accountId, environment: null })!.controller;
 
+/** The live lines of a drawn screen; the last one of the registration says what went wrong, or went well. */
+function liveLines(node: unknown): { text?: string | null; tone?: string }[] {
+  if (Array.isArray(node)) return node.flatMap(liveLines);
+  if (!React.isValidElement(node)) return [];
+  const props = node.props as { children?: unknown; text?: string | null; tone?: string; live?: boolean };
+  return [...(node.type === Notice && props.live === true ? [props] : []), ...liveLines(props.children)];
+}
+
 describe("the sentence after a deletion", () => {
   const drawn = (props: RegisterScreenProps) => {
     const mount = mountShimmed(RegisterScreen, props);
-    const line = (tree: React.ReactNode) => {
-      const all: { text?: string | null; tone?: string }[] = [];
-      const walk = (node: unknown): void => {
-        if (Array.isArray(node)) return node.forEach(walk);
-        if (!React.isValidElement(node)) return;
-        const found = node.props as { children?: unknown; text?: string | null; tone?: string; live?: boolean };
-        if (node.type === Notice && found.live === true) all.push(found);
-        walk(found.children);
-      };
-      walk(tree);
-      return all.at(-1)!; // the form's line for what went wrong, or went well
-    };
-    return { first: line(mount.render()), then: line(mount.render()), again: line(mount.render()) };
+    const next = () => liveLines(mount.render()).at(-1)!;
+    return { first: next(), then: next(), again: next() };
   };
 
   it("is good news: the ordinary style, after the screen for Android, and said once", async () => {
@@ -127,13 +124,6 @@ describe("the sentence after a deletion", () => {
     const props = t.first();
     expect(props.error).not.toBe(gone);
     expect(drawn(props).then.tone).toBe("error");
-  });
-
-  it("a sign-out after a deletion was not good news", async () => {
-    const t = await phone();
-    await t.auth.signOut();
-    await flush();
-    expect(t.first().goodNews).toBe(false);
   });
 });
 

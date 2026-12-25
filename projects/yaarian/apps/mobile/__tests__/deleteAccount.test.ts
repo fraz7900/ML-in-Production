@@ -179,6 +179,7 @@ describe("after the 200", () => {
     expect([t.state(), t.auth.getView().error]).toEqual(["signedIn", null]);
     await t.auth.signOut();
     expect(t.auth.getView().error).not.toBe(words.deletedText(ERASE_BY));
+    expect(t.auth.getView().goodNews).toBe(false);
   });
 });
 
