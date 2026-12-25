@@ -1,0 +1,36 @@
+// T-053 S1a (F-T-033-207): the app erases its key on our own 401. A suspended or banned person is told so with 403, and
+// 401 only says that the sign-in is over: the session is gone or has run out, or the account is closed.
+import type { FastifyRequest } from "fastify";
+import type { Pool } from "pg";
+
+import { HttpError } from "../http.js";
+import { requestDeadline } from "./deadline.js";
+import { lookupSession, type Session } from "./session-lookup.js";
+
+export const isBarred = ({ status }: Session) => status === "suspended" || status === "banned";
+
+// Only a request that passed the sign-in is here: nobody learns a status by guessing keys.
+const signedIn = new WeakMap<FastifyRequest, string>();
+
+export function markSignedIn(request: FastifyRequest, session: Session): Session {
+  signedIn.set(request, session.tokenHash);
+  return session;
+}
+
+/**
+ * The reply for an error. A 401 found after the sign-in may mean no more than "not active at this moment", so the
+ * session is read once more. Where that does not show that the sign-in is over, the app must keep its key: 403, or 503
+ * to try again (active again, or not to be read).
+ */
+export async function secondLook(pool: Pool, request: FastifyRequest, error: unknown): Promise<unknown> {
+  const tokenHash = signedIn.get(request);
+  if (!(error instanceof HttpError) || error.status !== 401 || tokenHash === undefined) return error;
+  try {
+    const session = await lookupSession(pool, tokenHash, requestDeadline(request));
+    if (!session || session.status === "closed") return error;
+    return isBarred(session) ? new HttpError(403, "suspended") : new HttpError(503, "internal");
+  } catch {
+    // Not knowing is not "signed out". The 503 is the request's logged error.
+    return new HttpError(503, "internal");
+  }
+}

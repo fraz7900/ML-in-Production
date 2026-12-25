@@ -10,25 +10,30 @@ import { containsObviousNameOrPlace } from "../catalog.js";
 import { one, transact, type Db } from "../db.js";
 import { HttpError, parse } from "../http.js";
 import type { Services } from "../services.js";
+import { isBarred, markSignedIn } from "./barred.js";
 import { requestDeadline, type Deadline } from "./deadline.js";
 import { SESSION_TTL_SECONDS, digest, registrar } from "./replace.js";
 import { lookupSession, type Session } from "./session-lookup.js";
 
 export type { Session };
 
-export async function authenticate(db: Db, token: unknown, deadline?: Deadline): Promise<Session> {
+interface SignIn { whileSuspended?: boolean }
+
+/** The session behind a key. 401: no such sign-in, or a closed account. 403 `suspended`: suspended or banned. */
+export async function authenticate(db: Db, token: unknown, deadline?: Deadline, { whileSuspended }: SignIn = {}): Promise<Session> {
   const parsed = SessionToken.safeParse(token);
   if (!parsed.success) throw new HttpError(401, "unauthorized");
   return admitAuthenticated(db, deadline, async (lookupDb) => {
     const session = await lookupSession(lookupDb, digest(parsed.data), deadline);
-    if (!session || session.expiresAt <= session.checkedAt) throw new HttpError(401, "unauthorized");
+    if (!session || session.expiresAt <= session.checkedAt || session.status === "closed") throw new HttpError(401, "unauthorized");
+    if (isBarred(session) && !whileSuspended) throw new HttpError(403, "suspended");
     return session;
   });
 }
 
-export function requestSession(pool: Pool, request: FastifyRequest): Promise<Session> {
+export function requestSession(pool: Pool, request: FastifyRequest, options?: SignIn): Promise<Session> {
   const token = /^Bearer ([^ ]+)$/i.exec(request.headers.authorization ?? "")?.[1];
-  return authenticate(pool, token, requestDeadline(request));
+  return authenticate(pool, token, requestDeadline(request), options).then((session) => markSignedIn(request, session));
 }
 
 export function viewer(pool: Pool, request: FastifyRequest): Promise<string> {
@@ -60,7 +65,8 @@ export function registerAuth(app: FastifyInstance, services: Services): void {
 
   app.post("/v1/session/renew", async (request, reply) => {
     if (request.body !== undefined) throw new HttpError(400, "invalid_request");
-    const session = await requestSession(pool, request);
+    // Renewal and sign-out are all that a suspended person may do: neither may cost them the sign-in (T-053).
+    const session = await requestSession(pool, request, { whileSuspended: true });
     await rate.check("sessionRenew", session.accountId);
     const updated = await transact(pool, async (db) => {
       // Lock the session row before reading clock_timestamp() in the UPDATE: PostgreSQL evaluates the WHERE clause
@@ -83,7 +89,7 @@ export function registerAuth(app: FastifyInstance, services: Services): void {
 
   app.delete("/v1/session", async (request, reply) => {
     if (request.body !== undefined) throw new HttpError(400, "invalid_request");
-    const session = await requestSession(pool, request);
+    const session = await requestSession(pool, request, { whileSuspended: true });
     await pool.query("DELETE FROM sessions WHERE token_hash = $1", [session.tokenHash]);
     return reply.header("cache-control", "no-store").code(204).send();
   });
