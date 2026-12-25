@@ -73,6 +73,11 @@ export class LoaderStore<T> {
     );
   };
 
+  /** Asks again for what the server refused because the app was too old (F-T-051-41). */
+  reloadRefused = (): void => {
+    if (this.snapshot.errorCode === "client_too_old") this.reload();
+  };
+
   set = (next: T | ((current: T | null) => T)): void => {
     const value = typeof next === "function" ? (next as (current: T | null) => T)(this.snapshot.data) : next;
     this.update({ data: value, error: null, errorCode: null });

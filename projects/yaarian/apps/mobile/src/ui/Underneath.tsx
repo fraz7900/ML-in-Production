@@ -34,7 +34,7 @@ export function Underneath({ calls, practice = null, panel = false, children }: 
   const gone = panel || asked || answering;
   useEffect(() => {
     if (gone) Keyboard.dismiss();
-  }, [gone]);
+  }, [gone]); // for a call's screen the call layer closes it, over whatever it comes (F-T-053-96)
   const hidden = under || gone;
   return (
     <CoveredContext.Provider value={covered}>

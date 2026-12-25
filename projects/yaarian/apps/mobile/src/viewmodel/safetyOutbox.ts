@@ -9,10 +9,14 @@
  * The one rule for a failure that a screen says (F-T-033-621, 641): it is held until the same request has arrived or the
  * person closes it (the box, or the ended call). Going back is not reading (D-360): a screen that goes away, whoever
  * took it away, hands it to the box. Only one report of the session is on its way at a time (D-466).
+ *
+ * One more way out (F-T-053-43): when a newer report about the same person from the same place was sent, an older one
+ * that was clearly refused goes, and an older one of unknown fate stays and is said to be an earlier version.
  */
-import type { AccountId, ReportContext } from "@yaarian/shared";
+import { REPORT_TEXT_MAX_LENGTH, type AccountId, type ReportContext } from "@yaarian/shared";
 
 import type { ApiClient, SafetyRequest } from "../api/client";
+import { ApiError } from "../api/errors";
 import type { CallController } from "../calls/CallController";
 import type { EventBus } from "../events/bus";
 import type { ScopeOwned, SessionScope } from "../sync/sessionScope";
@@ -26,6 +30,8 @@ export interface UnsentPerson {
   requests: readonly SafetyRequest[];
   /** "Try again" is under way. */
   sending: boolean;
+  /** The report shown is an older version of one that was sent (F-T-053-43). */
+  earlier?: boolean | undefined;
 }
 
 /** A failure that a screen is saying and that the person has not yet done anything with. */
@@ -54,13 +60,34 @@ export const keyOf = (request: SafetyRequest): string =>
 export const reportsOf = ({ requests }: UnsentPerson) => requests.filter((request) => request.kind === "report");
 
 /** One line for each kind of request that is still unsent. */
-export function unsentText({ name, requests }: UnsentPerson): string {
+export function unsentText({ name, requests, earlier }: UnsentPerson): string {
+  const who = name ?? "this person";
+  const report =
+    earlier === true
+      ? `Your report about ${who} was sent. An earlier version may not have been sent. Try again.`
+      : `Your report about ${who} may not have been sent. Try again.`;
   const lines = [
-    requests.some((request) => request.kind === "block") ? `We don't know if ${name ?? "this person"} is blocked. Try again.` : null,
-    requests.some((request) => request.kind === "report") ? `Your report about ${name ?? "this person"} may not have been sent. Try again.` : null,
+    requests.some((request) => request.kind === "block") ? `We don't know if ${who} is blocked. Try again.` : null,
+    requests.some((request) => request.kind === "report") ? report : null,
   ];
   return lines.filter((line) => line !== null).join("\n");
 }
+
+/** The app's own check refuses these words before anything is sent. */
+export const wordsTooLong = (request: SafetyRequest): boolean =>
+  request.kind === "report" && (request.report.text?.length ?? 0) > REPORT_TEXT_MAX_LENGTH;
+
+/** A clear "no" to the request as it is: the server does not have it, and would not take it again. */
+export const refusedAsItIs = (request: SafetyRequest, error: unknown): boolean =>
+  error instanceof ApiError ? error.code === "invalid_request" || error.code === "bad_request" : wordsTooLong(request);
+
+/** The place of a report: from where, and about what there. */
+const placeOfReport = (request: SafetyRequest): string =>
+  request.kind === "block" ? "" : `${personOf(request)} ${request.report.context} ${request.report.messageId} ${request.report.callId}`;
+
+/** The places whose own "Close" may give up words that were typed or shown there (F-T-053-41). */
+export const callPlace = (call: string | number): string => `call ${call}`; // the call's id, once it has one
+export const cardPlace = (requestId: string): string => `card ${requestId}`;
 
 export class SafetyOutbox implements ScopeOwned {
   /** The newest failure is last. */
@@ -77,6 +104,18 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly stopLate: () => void;
   private closed = false;
   private reportOnWay = false;
+  /** Words for a report that the server does not have yet, by person (T-053 S9). In memory only, like all here. */
+  private readonly drafts = new Map<AccountId, string>();
+  /** Where the words of a person were typed or shown. */
+  private readonly places = new Map<AccountId, ReadonlySet<string>>();
+  /** For each report: when it was last sent from a form, and whether every answer to it was a clear refusal. */
+  private readonly written = new Map<string, number>();
+  private readonly refused = new Map<string, boolean>();
+  /** Unsent reports of which a newer version was sent: they are said as such. */
+  private readonly older = new Set<string>();
+  /** Reports with words that are on their way, and those attempts whose equal has arrived meanwhile (F-T-053-62). */
+  private readonly flying = new Map<number, string>();
+  private readonly arrived = new Set<number>();
 
   constructor(
     private readonly api: Pick<ApiClient, "block" | "report"> & Partial<Pick<ApiClient, "lateSuccess">>,
@@ -108,6 +147,62 @@ export class SafetyOutbox implements ScopeOwned {
 
   getReportOnWay = (): boolean => this.reportOnWay;
 
+  draft = (accountId: AccountId): string => this.drafts.get(accountId) ?? "";
+
+  /** Empty words are no draft. */
+  setDraft(accountId: AccountId, words: string): void {
+    if (this.closed) return;
+    if (words === "") this.forgetDraft(accountId);
+    else this.drafts.set(accountId, words);
+    this.publish(this.people);
+  }
+
+  /** A form at `place` shows the words about this person, or they were typed there. */
+  draftShownAt(accountId: AccountId, place: string): void {
+    if (this.drafts.has(accountId)) this.places.set(accountId, new Set([...(this.places.get(accountId) ?? []), place]));
+  }
+
+  /** "Close" at `place`: it gives up only words that were typed or shown there. */
+  giveUpDraft(accountId: AccountId, place: string): void {
+    if (this.places.get(accountId)?.has(place) === true) this.setDraft(accountId, "");
+  }
+
+  private forgetDraft(accountId: AccountId): void {
+    this.drafts.delete(accountId);
+    this.places.delete(accountId);
+  }
+
+  /** The words that were sent are done with; others that were typed since stay. */
+  private forgetDraftOf(request: SafetyRequest): void {
+    if (request.kind !== "report" || request.report.text === undefined) return;
+    const person = request.report.targetAccountId;
+    if (this.draft(person).trim() === request.report.text) this.forgetDraft(person);
+  }
+
+  /** An attempt failed. Once an answer left the fate of a request open, it stays open. */
+  failed(request: SafetyRequest, error: unknown): void {
+    const key = keyOf(request);
+    this.refused.set(key, this.refused.get(key) !== false && refusedAsItIs(request, error));
+  }
+
+  /**
+   * A report was sent (F-T-053-43). Of the older unsent ones about the same person from the same place, those that were
+   * clearly refused are gone with it; the others stay and are said to be earlier versions.
+   */
+  private supersede(request: SafetyRequest): void {
+    const at = this.written.get(keyOf(request));
+    if (request.kind !== "report" || at === undefined) return;
+    const older = (item: SafetyRequest) =>
+      placeOfReport(item) === placeOfReport(request) && (this.written.get(keyOf(item)) ?? at) < at;
+    for (const item of this.people.flatMap(reportsOf).filter(older)) this.older.add(keyOf(item));
+    const dropped = (item: SafetyRequest) => older(item) && this.refused.get(keyOf(item)) === true;
+    const gone: readonly SafetyRequest[] = this.people.flatMap(reportsOf).filter(dropped);
+    this.people = this.people
+      .map((person) => ({ ...person, requests: person.requests.filter((item) => !gone.includes(item)) }))
+      .filter((person) => person.requests.length > 0);
+    for (const item of gone) this.unmark(keyOf(item));
+  }
+
   /** Takes (true) or gives back the session's one place for a report (D-466). False: it is taken, send nothing. */
   reportUnderWay(onWay: boolean): boolean {
     if (onWay && this.reportOnWay) return false;
@@ -123,7 +218,27 @@ export class SafetyOutbox implements ScopeOwned {
     if (request.kind === "report") this.toBox((item) => item.request.kind === "report" && keyOf(item.request) !== key);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
     else this.said = this.said.filter((item) => item.gen !== undefined || keyOf(item.request) !== key);
-    return ++this.clock;
+    this.older.delete(key);
+    this.written.set(key, this.clock + 1);
+    return this.attempt(request);
+  }
+
+  /** A screen's attempt has had its answer, or no more is waited for. */
+  settled(since: number): void {
+    this.flying.delete(since);
+  }
+
+  private attempt(request: SafetyRequest): number {
+    const since = ++this.clock;
+    if (request.kind === "report" && request.report.text !== undefined) this.flying.set(since, keyOf(request));
+    return since;
+  }
+
+  /** Nothing is kept by the text of a report that was sent, dropped or closed: it holds the words (F-T-053-61). */
+  private unmark(key: string): void {
+    this.written.delete(key);
+    this.refused.delete(key);
+    this.older.delete(key);
   }
 
   /** A request that started at `since` failed and its screen could not say so. */
@@ -146,7 +261,13 @@ export class SafetyOutbox implements ScopeOwned {
 
   /** The person closed `screen`: they have had what it said. */
   read(screen: ReportContext): void {
+    const dropped = this.said.filter((item) => item.screen === screen);
     this.said = this.said.filter((item) => item.screen !== screen);
+    // Also the marks of what the box does not hold go: they are kept by the words (F-T-053-107).
+    for (const { request } of dropped) {
+      const key = keyOf(request);
+      if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === key)) this.unmark(key);
+    }
     this.publish(this.people);
   }
 
@@ -186,6 +307,15 @@ export class SafetyOutbox implements ScopeOwned {
     const key = keyOf(request);
     if (request.kind === "block" || request.report.text === undefined) this.delivered.set(key, ++this.clock);
     this.said = this.said.filter((item) => keyOf(item.request) !== key);
+    this.forgetDraftOf(request);
+    this.supersede(request);
+    this.unmark(key);
+    // Attempts of the same that are still out have arrived with it: their failure says nothing any more.
+    for (const [since, flying] of this.flying) {
+      if (flying !== key) continue;
+      this.arrived.add(since);
+      this.flying.delete(since);
+    }
     this.publish(
       this.people
         .map((person) => ({ ...person, requests: person.requests.filter((item) => keyOf(item) !== key) }))
@@ -216,8 +346,16 @@ export class SafetyOutbox implements ScopeOwned {
     const report = shown === undefined ? undefined : reportsOf(shown).at(-1);
     // A screen that says the same report must not hand it back when it goes away (F-T-033-864).
     if (report !== undefined) this.said = this.said.filter((item) => keyOf(item.request) !== keyOf(report));
+    if (report !== undefined) this.forgetDraftOf(report);
+    if (report !== undefined) this.unmark(keyOf(report));
     const people = this.people.map((person) => (person.accountId === accountId ? { ...person, requests: reportsOf(person).slice(0, -1) } : person));
     this.publish(people.filter((person) => person.requests.length > 0));
+  }
+
+  /** A suspension takes every screen away: what one was saying, an ended call's too, waits in the box. */
+  hold(): void {
+    this.stopWatchingCall();
+    this.toBox(() => true);
   }
 
   finish(): Promise<void> {
@@ -231,24 +369,31 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    this.delivered.clear();
+    for (const held of [this.drafts, this.places, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();
   }
 
   private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
-    const since = ++this.clock;
+    const since = this.attempt(request);
+    const key = keyOf(request);
+    const marks = { at: this.written.get(key), open: this.refused.get(key) === false };
     let accepted = true;
     try {
       if (request.kind === "report") await this.api.report(request.report);
       else if (blockPeer === undefined) await this.api.block({ accountId: request.accountId });
       else accepted = (await blockPeer(request.accountId)) === "ok";
-    } catch {
+    } catch (error) {
       accepted = false;
+      this.failed(request, error);
     }
+    this.settled(since);
     // `block.applied`, or a late success of an equal report, can arrive although this answer says otherwise.
-    if (accepted || this.deliveredAfter(keyOf(request), since)) return this.sent(request, true);
+    if (accepted || this.deliveredAfter(key, since)) return this.sent(request, true);
+    // A "Close" meanwhile took the marks; what comes back keeps its order, and a fate left open stays so (F-T-053-108).
+    if (marks.at !== undefined) this.written.set(key, marks.at);
+    if (marks.open) this.refused.set(key, false);
     // "Close" while this was under way meant "tell me if it fails again" (F-T-033-584).
     if (!this.find(personOf(request))?.requests.some((item) => keyOf(item) === keyOf(request))) this.keep(request, name, since);
     if (request.kind === "report") this.putBehind(request);
@@ -261,7 +406,7 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   deliveredAfter(key: string, since: number): boolean {
-    return (this.delivered.get(key) ?? 0) > since;
+    return this.arrived.has(since) || (this.delivered.get(key) ?? 0) > since;
   }
 
   private toBox(which: (item: Said) => boolean): void {
@@ -280,7 +425,10 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   private publish(people: readonly UnsentPerson[]): void {
-    this.people = people;
+    this.people = people.map((person) => {
+      const shown = reportsOf(person).at(-1);
+      return { ...person, earlier: (shown !== undefined && this.older.has(keyOf(shown))) || undefined };
+    });
     for (const listener of [...this.listeners]) listener();
   }
 }

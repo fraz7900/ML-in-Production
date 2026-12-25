@@ -1,5 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
+import { onNoticeGone } from "../session/updateNotice";
+
 import { LoaderStore, messageFor, type LoaderSnapshot, type Merge } from "./loaderStore";
 
 export { messageFor };
@@ -27,7 +29,11 @@ export function useLoader<T>(load: () => Promise<T>, options: LoaderOptions<T> =
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
   useEffect(() => {
     store.reload();
-    return store.dispose;
+    const stop = onNoticeGone(store.reloadRefused);
+    return () => {
+      stop();
+      store.dispose();
+    };
   }, [store]);
   return { ...snapshot, reload: store.reload, set: store.set };
 }

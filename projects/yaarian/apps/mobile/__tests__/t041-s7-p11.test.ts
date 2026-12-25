@@ -129,8 +129,14 @@ describe("the call's screen", () => {
     expect(scroll.props.children).toEqual(expect.arrayContaining(["safety", "the box"]));
   });
 
-  it("is as before for a friend's call", () => {
-    expect(tree(model).filter((element) => element.type === ScrollView)).toHaveLength(0);
+  // Until T-053 S9c a friend's call did not scroll. It does now, as a practice call does: the report form with its field
+  // did not fit at large type or above a keyboard (F-T-053-45).
+  it("scrolls the same way for a friend's call, with End call outside the scrolling part", () => {
+    const friend = tree(model);
+    const scroll = friend.find((element) => element.type === ScrollView)!;
+    expect(elements(scroll.props.children).filter((element) => element.type === Button)).toHaveLength(0);
+    expect(friend.filter((element) => element.type === Button)).toHaveLength(1);
+    expect(scroll.props.children).toEqual(expect.arrayContaining(["safety", "the box"]));
   });
 });
 

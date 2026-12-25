@@ -10,9 +10,10 @@ import type { SessionScope } from "../sync/sessionScope";
 import { callOverlayModel, runCallAction } from "../viewmodel/callUi";
 import { UNKNOWN_FRIEND, UNKNOWN_PERSON } from "../viewmodel/peerLabel";
 import { CONNECTING_TEXT } from "../viewmodel/practiceTexts";
-import { safetyOutboxFor } from "../viewmodel/safetyOutbox";
+import { callPlace, safetyOutboxFor } from "../viewmodel/safetyOutbox";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
+import { useCallArrival } from "./useCallArrival";
 import { useSpoken } from "./useSpoken";
 
 const noop = (): void => undefined;
@@ -27,10 +28,12 @@ export interface CallLayerProps extends CallScopeOptions {
   appState?: AppStateLike;
   /** The box for failed blocks and reports: shown on the call's screen while there is one, else by itself. */
   notices?: ReactNode;
+  /** The call's screen is out of a screen reader's reach. */
+  unreachable?: boolean;
 }
 
 /** Sits above every screen: shows the call overlay for the session's one call runtime, or nothing. */
-export function CallLayer({ scope, api, friends, appState = AppState, notices = null, ...options }: CallLayerProps) {
+export function CallLayer({ scope, api, friends, appState = AppState, notices = null, unreachable = false, ...options }: CallLayerProps) {
   const runtime = callRuntimeFor(scope, options);
   const store = useMemo(() => (runtime === null ? null : createSnapshotStore(runtime.controller)), [runtime]);
   useEffect(() => (runtime === null ? undefined : watchForeground(appState, () => runtime.controller.refresh())), [runtime, appState]);
@@ -52,6 +55,7 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
   const saidBefore = snapshot?.practice !== undefined && model?.status === CONNECTING_TEXT;
   useSpoken(saidBefore ? null : (model?.status ?? null)); // before every return: a hook
   useSpoken(model?.time ?? null); // a practice call's length, then its last two minutes
+  const ready = useCallArrival(runtime?.controller ?? null, options.now ?? Date.now, runtime?.acceptEnabled);
   if (runtime === null || snapshot === null) return null;
   if (model === null) return notices;
 
@@ -82,11 +86,15 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
         name={peerHandle}
         outbox={outbox}
         blockFailureSeen={alwaysSeen}
+        place={callPlace(model.callId ?? model.gen)}
       />
     ) : null;
   const onAction = (key: Parameters<typeof runCallAction>[2]) => {
-    if (key === "dismiss" && runtime.controller.snapshot().gen === snapshot.gen) outbox?.read("call"); // the person closes it
+    if (key === "dismiss" && runtime.controller.snapshot().gen === snapshot.gen) {
+      outbox?.read("call"); // the person closes it
+      if (snapshot.peerId !== null) outbox?.giveUpDraft(snapshot.peerId as AccountId, callPlace(snapshot.callId ?? snapshot.gen));
+    }
     runCallAction(runtime.controller, snapshot, key);
   };
-  return <CallOverlay model={model} onAction={onAction} safety={safety} notices={notices} />;
+  return <CallOverlay model={model} onAction={onAction} ready={ready} safety={safety} notices={notices} unreachable={unreachable} />;
 }

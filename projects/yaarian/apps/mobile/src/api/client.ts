@@ -1,6 +1,7 @@
 import {
   AccountId as AccountIdSchema,
   type AccountId,
+  AccountDeleted,
   Block,
   CallConsentConfirm,
   CallConsentConfirmed,
@@ -9,11 +10,17 @@ import {
   CallSettingsState,
   CallSettingsUpdate,
   CallConsentUpdate,
+  CLIENT_VERSION_HEADER,
+  CLOSE_ACCOUNT_HEADER,
+  EXISTING_ACCOUNT_HEADER,
+  ExistingAccountValue,
   DiscoveryPage,
   DiscoveryQuery,
   FriendRequest,
   FriendRequestAction,
   FriendRequestCreate,
+  INVITATION_HEADER,
+  InvitationCode,
   RegisterRequest,
   RegisterResponse,
   RenewSessionResponse,
@@ -22,15 +29,17 @@ import {
   ChatMessage,
   ProfileCard,
   CallConsentState,
+  type AccountStatusView,
   type ConsentReceipt,
   type DiscoveryQueryInput,
   type FriendshipId,
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
+import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
-import { FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
+import { AccountStatusReply, FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
+import { APP_VERSION } from "../config";
 import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
 
 export interface ApiClientOptions {
@@ -45,6 +54,13 @@ export interface ApiClientOptions {
   onUnauthorized?: (rejectedToken: string) => void;
   /** Called for any other 401 to a signed-in request: it proves nothing, so the owner can ask our server itself. */
   onForeignUnauthorized?: (rejectedToken: string) => void;
+  /**
+   * Called when our server answers 403 `suspended`: the sign-in holds and its account is suspended or banned (T-053).
+   * As above, with the token of that request and before the caller hears anything.
+   */
+  onSuspended?: (token: string) => void;
+  /** Called when our server answers 403 `client_too_old` to any request, signed in or not (T-051 H12b). */
+  onTooOld?: () => void;
 }
 
 type UnauthorizedHandlers = Pick<ApiClientOptions, "onUnauthorized" | "onForeignUnauthorized">;
@@ -70,13 +86,19 @@ export interface RequestSpec<T> {
   signal?: AbortSignal;
   /** Copy the raw `Retry-After` header onto the error of a failed reply (the room-token adapter validates it). */
   exposeRetryAfter?: boolean;
+  /** A 409 that names the phone's account in `Existing-Account` fails as `ExistingAccountError`. */
+  exposeExistingAccount?: boolean;
   /** Strict schema for this endpoint's error body when it is narrower than the generic one. */
   errorBody?: ErrorBodySchema;
 }
 
 const NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
-/** How long a 401 may keep its request open while the body is read. */
+const HTTP_FORBIDDEN = 403;
+const HTTP_CONFLICT = 409;
+/** Exactly our own word; a proxy's 403 is something else. */
+const isOurWord = (body: unknown, word: "suspended" | "client_too_old"): boolean => ErrorBody.safeParse(body).data?.error === word;
+/** How long a 401 or a 403 may keep its request open while the body is read. */
 const UNAUTHORIZED_BODY_LIMIT_MS = 10_000;
 /** How long a block or a report is waited for; then it fails as if the connection were lost (F-T-033-623). */
 export const SAFETY_ANSWER_LIMIT_MS = 30_000;
@@ -107,7 +129,7 @@ function answeredInTime(sending: Promise<void>, onLate: () => void): Promise<voi
 }
 
 /** Headers the client itself pins; a caller's header of the same name, in any letter case, is dropped. */
-const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization"]);
+const PINNED_HEADERS: ReadonlySet<string> = new Set(["accept", "content-type", "authorization", CLIENT_VERSION_HEADER.toLowerCase()]);
 
 /** The caller's extra headers without pinned names, one value per case-insensitive name (the last wins). */
 function extraHeaders(headers: Readonly<Record<string, string>> | undefined): Record<string, string> {
@@ -198,7 +220,7 @@ export class ApiClient {
 
   private async request<T>(spec: RequestSpec<T>): Promise<T> {
     const fetchImpl = this.options.fetchImpl ?? fetch;
-    const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json" };
+    const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json", [CLIENT_VERSION_HEADER]: APP_VERSION };
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";
     const token = this.options.getToken();
     if (spec.authenticated !== false) {
@@ -219,6 +241,17 @@ export class ApiClient {
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) {
       return await rejectedRequest(response, token, this.options);
     }
+    // One place for every method, before any reading of its own (statuses, narrower error lists). Read once.
+    const forbidden = response.status === HTTP_FORBIDDEN;
+    const refusal = forbidden ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : undefined;
+    if (forbidden && spec.authenticated !== false && token !== null && isOurWord(refusal, "suspended")) {
+      this.options.onSuspended?.(token);
+      throw new ApiError("suspended", HTTP_FORBIDDEN);
+    }
+    if (forbidden && isOurWord(refusal, "client_too_old")) {
+      this.options.onTooOld?.();
+      throw new ApiError("client_too_old", HTTP_FORBIDDEN);
+    }
     if (spec.statusOnly === true) {
       if (response.status === NO_CONTENT) return undefined as T;
       throw new ApiError("invalid_response", response.status);
@@ -226,9 +259,18 @@ export class ApiClient {
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
       // A 401 to a request nobody is signed in for gets the same limit, and fails like a lost connection (F-T-033-562).
-      const body = response.status === HTTP_UNAUTHORIZED ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : await readJson(response);
+      const body = forbidden
+        ? refusal
+        : response.status === HTTP_UNAUTHORIZED
+          ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS)
+          : await readJson(response);
       if (body === NO_BODY_IN_TIME) throw new ApiError("network", 0);
       const code = errorCodeFromBody(body, spec.errorBody);
+      // Malformed or absent: an ordinary 409.
+      if (spec.exposeExistingAccount === true && response.status === HTTP_CONFLICT && code === "conflict") {
+        const existing = ExistingAccountValue.safeParse(response.headers.get(EXISTING_ACCOUNT_HEADER));
+        if (existing.success) throw new ExistingAccountError(existing.data);
+      }
       throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
     }
     if (spec.expectedStatus !== undefined && response.status !== spec.expectedStatus) {
@@ -248,13 +290,23 @@ export class ApiClient {
     return await this.request(spec);
   }
 
-  async register(input: unknown): Promise<RegisterResponse> {
+  /**
+   * `closeAccount`: the value of an earlier `Existing-Account`, only after the person said yes to closing it.
+   * `invitation`: the code of an invitation, in its one form (T-051 H11).
+   */
+  async register(input: unknown, closeAccount?: ExistingAccountValue, invitation?: InvitationCode): Promise<RegisterResponse> {
+    const headers = {
+      ...(closeAccount === undefined ? {} : { [CLOSE_ACCOUNT_HEADER]: ExistingAccountValue.parse(closeAccount) }),
+      ...(invitation === undefined ? {} : { [INVITATION_HEADER]: InvitationCode.parse(invitation) }),
+    };
     return await this.request({
       method: "POST",
       path: PATHS.accounts,
       body: RegisterRequest.parse(input),
       response: RegisterResponse,
       authenticated: false,
+      exposeExistingAccount: true,
+      headers,
     });
   }
 
@@ -276,6 +328,26 @@ export class ApiClient {
       path: PATHS.session,
       response: null,
       statusOnly: true,
+      ...(signal === undefined ? {} : { signal }),
+    });
+  }
+
+  /** Bodyless `DELETE /v1/account` (T-052): the account is closed for good only with the 200 and its answer. */
+  async deleteAccount(signal?: AbortSignal): Promise<AccountDeleted> {
+    return await this.request({
+      method: "DELETE",
+      path: PATHS.account,
+      response: AccountDeleted,
+      expectedStatus: 200,
+      ...(signal === undefined ? {} : { signal }),
+    });
+  }
+
+  async getAccountStatus(signal?: AbortSignal): Promise<AccountStatusView> {
+    return await this.request({
+      method: "GET",
+      path: PATHS.accountStatus,
+      response: AccountStatusReply,
       ...(signal === undefined ? {} : { signal }),
     });
   }

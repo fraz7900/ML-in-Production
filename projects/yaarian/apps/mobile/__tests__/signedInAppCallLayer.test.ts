@@ -76,7 +76,7 @@ function findByType<P>(node: unknown, target: unknown): React.ReactElement<P> | 
 const sam = { id: FRIENDSHIP, friend: FRIEND, friendHandle: "sam", createdAt: "2026-12-01T00:00:00.000Z" };
 const ali = { id: OTHER_FRIENDSHIP, friend: OTHER, friendHandle: "ali", createdAt: "2026-12-01T00:00:00.000Z" };
 
-function mountApp(initialFriends: (typeof sam)[]) {
+function mountApp(initialFriends: (typeof sam)[], extra: { callsOut?: boolean } = {}) {
   const clock = new FakeClock();
   const server = { friends: initialFriends };
   const friendsLoader: LoaderBox = {
@@ -107,7 +107,7 @@ function mountApp(initialFriends: (typeof sam)[]) {
   const scope = new SessionScope({ api: api as never, bus: new EventBus() });
   const options = { selfId: ME, environment: "test" as const, now: clock.now, setTimer: clock.setTimer };
   const controller = callRuntimeFor(scope, options)!.controller;
-  const app = mountShimmed(SignedInApp, { api, session: { ...sessionOf("A"), accountId: ME }, wsOrigin: "wss://x.example.test", onSignOut: jest.fn(), scope, environment: "test" } as never);
+  const app = mountShimmed(SignedInApp, { api, session: { ...sessionOf("A"), accountId: ME }, wsOrigin: "wss://x.example.test", onSignOut: jest.fn(), scope, environment: "test", ...extra } as never);
 
   let layerPath: Segment[] | null = null;
   let layerProps: CallLayerProps | null = null;
@@ -246,5 +246,21 @@ describe("SignedInApp onEvent reloads neither friends nor profile on call end (F
     expect(t.friendsLoader.reload.mock.calls.length).toBe(before + 1);
     t.event({ type: "block.applied", accountId: FRIEND });
     expect(t.friendsLoader.reload.mock.calls.length).toBe(before + 2);
+  });
+});
+
+test.each([true, false])("the call's screen is told whether it is out of reach (F-T-052-135): %s", (callsOut) => {
+  const t = mountApp([sam], { callsOut });
+  const overlay = t.event(ring()).overlay!.props as unknown as { unreachable?: boolean };
+  expect(overlay.unreachable).toBe(callsOut);
+});
+
+describe("SignedInApp draws the call before the profile is there (F-T-048-411)", () => {
+  test.each(["internal", "not_found"])("a given-up ring is shown and can be closed, profile: %s", (errorCode) => {
+    const t = mountApp([sam]);
+    Object.assign(mockLoaders.items[2]!, { data: null, errorCode });
+    t.event(ring());
+    t.event(callEvent("call.cancelled"));
+    expect(t.title()).toBe("sam");
   });
 });

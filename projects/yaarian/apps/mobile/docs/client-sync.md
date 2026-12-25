@@ -22,7 +22,9 @@ no pending entry and nothing in flight starts no new request until it is attache
 
 The scope also owns the box for a block or a report that failed (`viewmodel/safetyOutbox.ts`, F-T-033-541, D-351). The
 one rule (F-T-033-621, 641): a failure that a screen says is held until the same request has arrived or the person
-closes it (the box, or the ended call). Going back is not reading (D-360): a screen that goes away, by Back, another tab
+closes it (the box, or the ended call); and when a newer report about the same person from the same place was sent, an
+older one that was clearly refused goes, while one of unknown fate stays and is said to be an earlier version
+(F-T-053-43). Going back is not reading (D-360): a screen that goes away, by Back, another tab
 or being built again, hands it to the box; so does a screen that is already gone when the request fails, and a panel
 whose line a different report takes (F-T-033-821, 841). One report of the session is on its way at a time (D-466): until
 it is answered, or for 30 s, every "Send report" reads "Sending…" and a report in the box cannot be tried again; a Block
@@ -50,6 +52,13 @@ they fail like a lost connection, the request runs on, and a later success is to
 memory only, is emptied when a sign-out drain starts or the scope closes, and sends nothing by itself. "Calls off"
 (`SettingsScreen`) and the consent toggle are not mounted today; their failed writes need the same before they are
 switched on.
+
+**A suspension (T-053).** Our server's 403 `{"error":"suspended"}` to any signed-in request is recognised in one place in
+`ApiClient`, before the caller hears anything; the key stays. `AuthController` then suspends the scope: every owned object
+is closed but those with `hold` (the box of reports), nothing new is made, and `App` shows one screen instead of
+`SignedInApp`, which closes the socket. `GET /v1/account/status` alone says how the account stands: asked after the 403,
+on "Check again", at a return to the app, after a renewal, and once when an open socket closes. Only `active` opens the
+app again, with new objects and fresh reads; no answer and a server without the route change nothing.
 
 ## 2. Resource state and ordering
 

@@ -2,6 +2,7 @@ import { ApiClient } from "../api/client";
 import { ScopeOwner } from "../sync/sessionScope";
 import { AuthController, type SessionApi } from "./authController";
 import { SessionStore } from "./sessionStore";
+import { UpdateNotice } from "./updateNotice";
 
 /** The store of the running app: one for the whole process, so there is one owner. */
 export const deviceSessionStore = new SessionStore();
@@ -19,6 +20,8 @@ export interface AppOwner {
   auth: AuthController;
   api: ApiClient;
   scopes: ScopeOwner;
+  /** "Please update Yaarian" (T-051 H12b). */
+  update: UpdateNotice;
   /** "Try again": reads the saved sign-in where that failed. A rejected read has already put up the error screen. */
   retryLoad: () => void;
   /**
@@ -31,24 +34,31 @@ export interface AppOwner {
 function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection): AppOwner {
   let controller: AuthController | null = null;
   const rejected = (rejectedToken: string) => void controller?.sessionRejected(rejectedToken);
-  const api = new ApiClient({
+  // The catalog needs no sign-in, so the one question works for everybody.
+  const update = new UpdateNotice(() => api.getCatalog());
+  const api: ApiClient = new ApiClient({
     baseUrl: origins.http,
+    onTooOld: () => update.refused(),
     getToken: () => controller?.token() ?? null,
     // Our server's 401 to any signed-in call ends the session at once and returns to registration.
     onUnauthorized: rejected,
     // Any other 401 signs nobody out: our server is asked itself, through the renewal.
     onForeignUnauthorized: (token) => controller?.checkSignIn(token),
+    // Our server's 403 `suspended` keeps the key: the app closes what runs and says it (T-053).
+    onSuspended: (token) => controller?.suspended(token),
     ...(fetchImpl === undefined ? {} : { fetchImpl }),
   });
   // The session scope lives here, next to the controller, not in a screen (client-sync.md section 1).
   const scopes = new ScopeOwner(api, rejected);
-  // The controller reads the answers to its own two calls itself.
+  // The controller reads the answers to its own calls itself.
   const ownCalls = { onUnauthorized: () => undefined, onForeignUnauthorized: () => undefined };
   const sessionApi: SessionApi = {
     renewSession: (token, signal) => api.forSession(token, ownCalls).renewSession(signal),
     deleteSession: (token, signal) => api.forSession(token, ownCalls).deleteSession(signal),
+    deleteAccount: (token, signal) => api.forSession(token, ownCalls).deleteAccount(signal),
+    accountStatus: (token, signal) => api.forSession(token, ownCalls).getAccountStatus(signal),
   };
-  const auth = new AuthController(store, (request) => api.register(request), undefined, scopes, { api: sessionApi });
+  const auth = new AuthController(store, (request, closeAccount, invitation) => api.register(request, closeAccount, invitation), undefined, scopes, { api: sessionApi });
   controller = auth;
   // The error's text is not logged (F-T-033-365).
   const quietly = (read: Promise<void>): void => void read.catch(() => undefined);
@@ -61,7 +71,7 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
     }
     auth.onForeground(); // reads again or renews, whichever the present state calls for
   };
-  return { auth, api, scopes, retryLoad, screenShown };
+  return { auth, api, scopes, update, retryLoad, screenShown };
 }
 
 const owners = new WeakMap<SessionStore, { connection: AppConnection; owner: AppOwner }>();

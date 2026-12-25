@@ -1,5 +1,5 @@
 import type { AccountId, Friendship } from "@yaarian/shared";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
@@ -19,7 +19,9 @@ import { FriendsScreen } from "./screens/FriendsScreen";
 import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
 import { RequestsScreen } from "./screens/RequestsScreen";
 import { SettingsHome } from "./screens/NotYet";
+import { UpdateCover, useFullScreenUp } from "./screens/UpdateCover";
 import type { StoredSession } from "./session/sessionStore";
+import type { UpdateState } from "./session/updateNotice";
 import type { SessionScope } from "./sync/sessionScope";
 import { CallLayer } from "./ui/CallLayer";
 import { PracticeLayer } from "./ui/PracticeLayer";
@@ -28,6 +30,7 @@ import { Button, Notice, Row, Screen } from "./ui/kit";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
+import { UPDATE_LINE } from "./viewmodel/updateTexts";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -43,6 +46,8 @@ export interface SignedInAppProps {
   /** The validated `ws(s)://` backend origin (derived from the validated https origin in production). */
   wsOrigin: string;
   onSignOut: () => void;
+  /** "Delete my account", at the bottom of Settings (T-052). */
+  onDelete?: () => void;
   /** A storage problem to show (e.g. the session could not be saved on this phone). */
   notice?: string | null;
   /** `info` while the save is still pending; `error` (the default) when it failed. */
@@ -53,7 +58,23 @@ export interface SignedInAppProps {
   environment?: AppEnvironment | null;
   /** Called each time the event socket opens: the moment the phone is really online. */
   onOnline?: () => void;
+  /** Called once when an open event socket closes: the server also closes it for a suspended account (T-053). */
+  onOffline?: () => void;
+  /**
+   * Called when the event socket has failed to connect three times in a row (D-351). False, or a promise of it: the
+   * question got no answer, so three further failures ask again.
+   */
+  onRefused?: () => Promise<boolean> | void;
+  /** A question that lies over the whole app, which stays running under it (T-048). */
+  cover?: ReactNode;
+  /** Whether our server has said that this app is too old (T-051 H12b). */
+  update?: UpdateState;
+  onUpdateNotNow?: () => void;
+  /** A call's screen beneath is out of a screen reader's reach. */
+  callsOut?: boolean;
 }
+
+const REFUSALS_BEFORE_ASKING = 3;
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
   return (
@@ -66,7 +87,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined, callsOut = false }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -90,19 +111,29 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   useEffect(() => (practice === null ? undefined : watchForeground(AppState, () => practice.foreground())), [practice]);
   const onOnlineRef = useRef(onOnline);
   onOnlineRef.current = onOnline;
+  const onOfflineRef = useRef(onOffline);
+  onOfflineRef.current = onOffline;
+  const onRefusedRef = useRef(onRefused);
+  onRefusedRef.current = onRefused;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
+  const calls = runtime?.controller ?? null;
+  // "Please update": after a question of the person's own, and only when no call or practice screen is up.
+  const due = update === "shown" && cover === null;
+  const busy = useFullScreenUp(due ? calls : null, due ? practice : null); // nothing is watched without a notice to show
+  const updating = due && !busy;
+  const over = updating ? <UpdateCover onNotNow={onUpdateNotNow} /> : cover;
+  const covered = over !== null; // what lies beneath is out of reach (F-T-048-371)
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
-  const notices = outbox === null ? null : <SafetyNotices outbox={outbox} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+  const notices = outbox === null ? null : <SafetyNotices outbox={outbox} covered={covered} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   useEffect(
     () => outbox?.onSent((request, unseen) => (unseen && request.kind === "block" ? reloadFriends() : undefined)),
     [outbox, reloadFriends],
   );
   // Fixed key keeps CallLayer mounted across chat/tabs, so its open form and lines survive (F-T-041-1001, 1944).
   const callLayer =
-    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} {...callOptions} />;
+    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} notices={notices} unreachable={callsOut} {...callOptions} />;
 
-  const calls = runtime?.controller ?? null;
   // The card's "Report or block". `of`: a panel never outlives the session it was opened in.
   const [panelFor, setPanelFor] = useState<(Reported & { of: unknown }) | null>(null);
   const reported = panelFor !== null && panelFor.of === practice ? panelFor : null;
@@ -120,11 +151,13 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           },
         };
   // Under the call's screen, which is drawn after it. Nothing while switched off.
-  const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} />;
+  const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} silenced={covered} />;
 
   useEffect(
-    () =>
-      connectEvents({
+    () => {
+      let open = false; // so that the failed reconnects after a closing ask nothing more
+      let refusals = 0; // failed connections since the last one that opened
+      return connectEvents({
         url: eventsUrl(wsOrigin, PATHS.events),
         token: session.sessionToken,
         onEvent: (event) => {
@@ -136,12 +169,21 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         onStatus: (status) => {
           setSocketStatus(status);
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
+          if (status === "closed" && !open && ++refusals === REFUSALS_BEFORE_ASKING) {
+            void onRefusedRef.current?.()?.then((answered) => {
+              if (!answered) refusals = 0;
+            });
+          }
           if (status === "open") {
+            refusals = 0;
             practiceRef.current?.online();
             onOnlineRef.current?.();
           }
+          if (status === "closed" && open) onOfflineRef.current?.();
+          open = status === "open";
         },
-      }),
+      });
+    },
     [bus, session.sessionToken, wsOrigin, reloadFriends],
   );
 
@@ -153,26 +195,49 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
   const banner = <Notice text={notice} tone={noticeTone} />;
 
+  // Drawn last, over everything; what is underneath stays mounted and takes `covered` from its `Underneath`.
+  // One key in every branch: the question is not built anew when the screen beneath changes (F-T-048-372).
+  const question = covered ? (
+    <View key="question" style={StyleSheet.absoluteFill}>
+      {over}
+    </View>
+  ) : null;
+  // While the person has lifted the notice: in the room above each screen's title.
+  const updateLine =
+    update === "lifted" ? (
+      <View style={styles.updateLine} pointerEvents="none">
+        <Notice text={UPDATE_LINE} tone="error" />
+      </View>
+    ) : null;
+
   // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
   if (profile.errorCode === "not_found") {
     return (
       <View style={styles.root}>
-        {catalog.data === null ? (
-          <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
-        ) : (
-          <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
-        )}
-        {banner}
-        {notices}
+        <Underneath calls={calls} panel={covered}>
+          {catalog.data === null ? (
+            <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
+          ) : (
+            <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
+          )}
+          {banner}
+          {updateLine}
+        </Underneath>
+        {callLayer}
+        {question}
       </View>
     );
   }
   if (profile.data === null) {
     return (
       <View style={styles.root}>
-        <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
-        {banner}
-        {notices}
+        <Underneath calls={calls} panel={covered}>
+          <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
+          {banner}
+          {updateLine}
+        </Underneath>
+        {callLayer}
+        {question}
       </View>
     );
   }
@@ -182,7 +247,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   if (chatWith !== null) {
     return (
       <View style={styles.root}>
-        <Underneath calls={calls} practice={practice} panel={reported !== null}>
+        <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
           <ChatScreen
             api={api}
             me={session.accountId}
@@ -195,16 +260,18 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             {...(onCall === undefined ? {} : { onCall })}
           />
           {banner}
+          {updateLine}
         </Underneath>
         {practiceLayer}
         {callLayer}
+        {question}
       </View>
     );
   }
 
   return (
     <View style={styles.root}>
-      <Underneath calls={calls} practice={practice} panel={reported !== null}>
+      <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
@@ -214,7 +281,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
-        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} practiceOwn={practice?.own ?? null} /> : null}
+        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} onDelete={onDelete} practiceOwn={practice?.own ?? null} /> : null}
         {banner}
         {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
         {/* Under a full screen nothing is reached, the tabs neither (F-T-033-704). */}
@@ -223,13 +290,16 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
             <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => setTab(item.key)} />
           ))}
         </Row>
+        {updateLine}
       </Underneath>
       {practiceLayer}
       {callLayer}
+      {question}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#fff" },
+  updateLine: { position: "absolute", top: 36, left: 16, right: 16, alignItems: "center" },
 });

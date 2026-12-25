@@ -88,7 +88,7 @@ function makeHarness(options: {
     };
     requests.push(recorded);
     if (options.fetchImpl !== undefined) return options.fetchImpl(url, init, recorded);
-    return jsonResponse({ expiresAt: isoAt(30 * DAY_MS) }, 200);
+    return jsonResponse({ expiresAt: isoAt(365 * DAY_MS) }, 200);
   }) as unknown as typeof fetch;
 
   let controller: AuthController | null = null;
@@ -116,7 +116,7 @@ function makeHarness(options: {
 describe("T-033 S3: stored expiry is only a hint", () => {
   it("keeps an expired stored session, renews it at start, and updates stored expiry", async () => {
     const expired: StoredSession = { ...sessionOf("A"), expiresAt: isoAt(-2 * DAY_MS) };
-    const renewedAt = isoAt(30 * DAY_MS);
+    const renewedAt = isoAt(365 * DAY_MS);
     const h = makeHarness({
       seed: expired,
       fetchImpl: async () => jsonResponse({ expiresAt: renewedAt }, 200),
@@ -161,9 +161,9 @@ describe("T-033 S3: stored expiry is only a hint", () => {
 });
 
 describe("T-033 S3: renewal schedule and guards", () => {
-  it("renews once at start whatever expiry says (F-T-033-204), and on foreground under 29d or over 31d (not at 29d)", async () => {
+  it("renews once at start whatever expiry says (F-T-033-204), and on foreground under 364d or over 366d (not at 364d)", async () => {
     const fail503 = async () => new Response(null, { status: 503 });
-    const under = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(28 * DAY_MS) }, fetchImpl: fail503 });
+    const under = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(363 * DAY_MS) }, fetchImpl: fail503 });
     await under.controller.load();
     await flush();
     expect(under.requests).toHaveLength(1);
@@ -172,16 +172,16 @@ describe("T-033 S3: renewal schedule and guards", () => {
     await flush();
     expect(under.requests).toHaveLength(2);
 
-    const ok = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(29 * DAY_MS + HOUR_MS) }, fetchImpl: fail503 });
+    const ok = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(364 * DAY_MS + HOUR_MS) }, fetchImpl: fail503 });
     await ok.controller.load();
     await flush();
     expect(ok.requests).toHaveLength(1); // start always tries once (F-T-033-204)
     ok.clock.advance(HOUR_MS);
     ok.controller.onForeground();
     await flush();
-    expect(ok.requests).toHaveLength(1); // 29d left on foreground: no renewal
+    expect(ok.requests).toHaveLength(1); // 364d left on foreground: no renewal
 
-    const ahead = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(32 * DAY_MS) }, fetchImpl: fail503 });
+    const ahead = makeHarness({ seed: { ...sessionOf("A"), expiresAt: isoAt(367 * DAY_MS) }, fetchImpl: fail503 });
     await ahead.controller.load();
     await flush();
     expect(ahead.requests).toHaveLength(1);
@@ -232,7 +232,7 @@ describe("T-033 S3: renewal schedule and guards", () => {
     await h.controller.signOut();
     await h.controller.register(FORM);
     await h.controller.settled();
-    renewGate.resolve(jsonResponse({ expiresAt: isoAt(30 * DAY_MS) }, 200));
+    renewGate.resolve(jsonResponse({ expiresAt: isoAt(365 * DAY_MS) }, 200));
     await flush();
     await h.controller.settled();
     const stored = JSON.parse(h.storage.data.get(SESSION_KEY)!) as StoredSession;
@@ -249,7 +249,7 @@ describe("T-033 S3: renewal schedule and guards", () => {
     expect(JSON.parse(bad.storage.data.get(SESSION_KEY)!)).toEqual(seed);
     expect(bad.controller.getView().error).toBeNull();
 
-    const renewedAt = isoAt(30 * DAY_MS);
+    const renewedAt = isoAt(365 * DAY_MS);
     const extra = makeHarness({
       seed,
       fetchImpl: async () => jsonResponse({ expiresAt: renewedAt, extraField: "ignored" }, 200),
@@ -267,7 +267,7 @@ describe("T-033 S3: request shape and privacy", () => {
   it("sends POST /v1/session/renew and DELETE /v1/session with Authorization only, no body, no content-type", async () => {
     const h = makeHarness({
       seed: { ...sessionOf("A"), expiresAt: isoAt(10 * DAY_MS) },
-      fetchImpl: async (url) => (url.endsWith("/v1/session") ? new Response(null, { status: 204 }) : jsonResponse({ expiresAt: isoAt(30 * DAY_MS) }, 200)),
+      fetchImpl: async (url) => (url.endsWith("/v1/session") ? new Response(null, { status: 204 }) : jsonResponse({ expiresAt: isoAt(365 * DAY_MS) }, 200)),
     });
     await h.controller.load();
     await flush();
@@ -376,7 +376,7 @@ describe("T-033 S3: sign-out ordering, timeout, and offline notice", () => {
       },
       {
         api: {
-          renewSession: async () => ({ expiresAt: isoAt(30 * DAY_MS) }),
+          renewSession: async () => ({ expiresAt: isoAt(365 * DAY_MS) }),
           deleteSession: async () => {
             deleteEvents.push(hangUpSettled ? "delete:after-hangup" : "delete:before-hangup");
             log.push("delete:sent");

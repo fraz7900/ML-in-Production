@@ -9,7 +9,7 @@ import { Button, Row } from "./kit";
  * nothing, at most a third of the height and scrolling inside (F-T-033-590). Only the newest person is shown, with
  * their newest report, and the number of what else is held.
  */
-export function SafetyNotices({ outbox, blockPeer }: { outbox: SafetyOutbox; blockPeer?: BlockPeer }) {
+export function SafetyNotices({ outbox, blockPeer, covered = false }: { outbox: SafetyOutbox; blockPeer?: BlockPeer; covered?: boolean }) {
   const people = useSyncExternalStore(outbox.subscribe, outbox.getSnapshot);
   const reportOnWay = useSyncExternalStore(outbox.subscribe, outbox.getReportOnWay);
   const newest = people[people.length - 1];
@@ -23,6 +23,10 @@ export function SafetyNotices({ outbox, blockPeer }: { outbox: SafetyOutbox; blo
       style={[styles.room, newest === undefined ? null : styles.box]}
       contentContainerStyle={newest === undefined ? undefined : styles.content}
       keyboardShouldPersistTaps="handled"
+      // Under a question or a cover of the whole app: out of reach, and as before when that goes (F-T-048-371).
+      accessibilityElementsHidden={covered}
+      importantForAccessibility={covered ? "no-hide-descendants" : "auto"}
+      pointerEvents={covered ? "none" : "auto"}
     >
       {/* Always there, so that Android reads a new text out once; iOS has no live region and needs its own announcement. */}
       <Text accessibilityLiveRegion="polite" style={styles.text}>

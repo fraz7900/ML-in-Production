@@ -138,7 +138,8 @@ describe("T-041 S5e: what a late proof says (F-T-041-1942, 1943)", () => {
     screen.report();
     await w.answer(new ApiError("network", 0));
     w.outbox.sent({ kind: "report", report });
-    expect(screen.lines()).toEqual([null, null]);
+    // A late success says its thanks (F-T-053-44).
+    expect(screen.lines()).toEqual([null, "Thanks, we received your report."]);
   });
 });
 

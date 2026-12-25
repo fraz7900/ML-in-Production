@@ -1,10 +1,13 @@
-import type { RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
+import type { AccountDeleted, AccountStatusView, RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
 
-import { ApiError } from "../api/errors";
+import { ApiError, ExistingAccountError } from "../api/errors";
 import { messageFor } from "../hooks/useLoader";
 import { defaultSchedule } from "../sync/resource";
+import { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT } from "../viewmodel/accountTexts";
+import { DELETED_UNERASED_TEXT, deletedText } from "../viewmodel/deletionTexts";
+import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT } from "../viewmodel/invitationTexts";
 import type { RegisterForm } from "../viewmodel/register";
-import { buildRegisterRequest } from "../viewmodel/register";
+import { buildRegisterRequest, registerErrorText } from "../viewmodel/register";
 import { InstallIdUnavailableError } from "./installId";
 import type { SessionStore, StoredSession } from "./sessionStore";
 
@@ -20,15 +23,32 @@ export type AuthState =
 /** Whether the signed-in session is on this phone's disk: `none` when signed out, `saved` for a restored session. */
 export type SaveStatus = "none" | "pending" | "saved" | "failed";
 
+export type BarredStatus = Exclude<AccountStatusView, { status: "active" }>;
+
+/** The signed-in account is suspended or banned (T-053): the app shows that and nothing else. */
+export interface Barred {
+  /** What the server last said; null while it has said nothing yet. */
+  status: BarredStatus | null;
+  /** The last question got no answer. */
+  unanswered: boolean;
+}
+
 export interface AuthView {
   state: AuthState;
+  barred: Barred | null;
+  /** The registration was refused for want of an invitation code, so the screen asks for one (T-051 H11). */
+  invited: boolean;
   busy: boolean;
   /** An error for the registration screen. */
   error: string | null;
+  /** `error` is no error: it says that the account is deleted (T-052). */
+  goodNews: boolean;
   /** A storage or session notice shown after sign-in or sign-out (while the save is pending or failed). */
   notice: string | null;
   /** The registration save, tracked per session (a stale completion never changes it). */
   saveStatus: SaveStatus;
+  /** The account's deletion (T-052): its request is out, or it ended and nobody knows what the server did. */
+  deletion: "sending" | "unknown" | null;
 }
 
 /** What owns the session's synced objects (`ScopeOwner`): told when a session opens and when it ends. */
@@ -37,12 +57,16 @@ export interface SessionHooks {
   opened(session: StoredSession): void;
   /** `rejected` must close the scope synchronously inside the call; `signOut` drains it. */
   ending(session: StoredSession, reason: "signOut" | "rejected"): Promise<void>;
+  /** A suspension begins (`on`: close what runs, synchronously) or is over. */
+  suspend?(on: boolean): void;
 }
 
 /** Server-side session calls pinned to the given token. */
 export interface SessionApi {
   renewSession(token: string, signal?: AbortSignal): Promise<RenewSessionResponse>;
   deleteSession(token: string, signal: AbortSignal): Promise<void>;
+  accountStatus?(token: string, signal: AbortSignal): Promise<AccountStatusView>;
+  deleteAccount?(token: string, signal: AbortSignal): Promise<AccountDeleted>;
 }
 
 export interface AuthControllerOptions {
@@ -56,8 +80,8 @@ const NO_HOOKS: SessionHooks = { opened: () => undefined, ending: () => Promise.
 const TIMEOUT = Symbol("timeout");
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Fewer days left than this: renew, so about once a day of use (D-339). */
-const RENEW_BELOW_MS = 29 * DAY_MS;
-const RENEW_ABOVE_MS = 31 * DAY_MS;
+const RENEW_BELOW_MS = 364 * DAY_MS;
+const RENEW_ABOVE_MS = 366 * DAY_MS;
 /** How long an attempt blocks the next one after a success. */
 const RENEW_COOLDOWN_MS = 60 * 60 * 1000;
 /** The same after anything else: no answer, a time-out, a 4xx or 5xx, an unreadable reply (D-339). */
@@ -66,6 +90,9 @@ const RENEW_RETRY_MS = 15 * 1000;
 const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
+const DELETE_ACCOUNT_TIMEOUT_MS = 10_000;
+/** A sign of life asked sooner than this after a deletion was given up may have overtaken it (F-T-052-143). */
+const DELETION_DOUBT_MS = 30_000;
 
 /** A 401 with our server's own body. The client reports any other 401 as an unreachable server (F-T-033-384). */
 const isServerUnauthorized = (failure: unknown): boolean =>
@@ -104,14 +131,8 @@ async function withDeadline<T>(
   }
 }
 
-export const STORAGE_SAVING_TEXT = "Saving your sign-in on this phone…";
-export const STORAGE_READ_TEXT = "Yaarian couldn't read your saved sign-in from this phone's secure storage.";
-export const STORAGE_SAVE_TEXT = "You're signed in, but this phone couldn't save it, so you may need to sign in again next time.";
-export const STORAGE_CLEAR_TEXT = "You're signed out here, but this phone couldn't delete the saved sign-in. It may come back next time.";
+export { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT };
 export const INSTALL_ID_TEXT = "This device can't create a secure install id, so Yaarian can't register here.";
-export const SESSION_ENDED_TEXT = "Your sign-in is no longer valid. Please register again.";
-export const SIGN_OUT_UNCONFIRMED_TEXT =
-  "You are signed out on this phone. The server did not confirm it, so this sign-in may stay valid there until it expires.";
 
 type Listener = () => void;
 
@@ -121,7 +142,21 @@ type Listener = () => void;
  * secure store does, so the user is never trapped on a session that no longer works.
  */
 export class AuthController {
-  private view: AuthView = { state: { kind: "loading" }, busy: false, error: null, notice: null, saveStatus: "none" };
+  private view: AuthView = { state: { kind: "loading" }, barred: null, invited: false, busy: false, error: null, notice: null, saveStatus: "none", deletion: null, goodNews: false };
+  /** While a deletion is out: our server has said meanwhile, to another request, that the sign-in is over. */
+  private rejectionHeld = false;
+  /** Grows with each deletion request and each end without an answer: an older good answer ends no newer doubt. */
+  private deletionEra = 0;
+  /** When the last deletion request was given up, on the elapsed clock. */
+  private givenUpAt = 0;
+  /** The sign-in that our server refused while the person wished to delete: `Not now` gives it up (F-T-052-144). */
+  private refused: string | null = null;
+  /** `eraseBy` of an account that the server deleted: the first screen says it once the phone is clear of it. */
+  private farewell: string | null = null;
+  /** The questions about the account, numbered as asked. */
+  private asked = 0;
+  /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
+  private countsFrom = 0;
   /** Identifies the latest registration save: a completion of an earlier one changes nothing. */
   private saveGeneration = 0;
   private readonly listeners = new Set<Listener>();
@@ -135,6 +170,8 @@ export class AuthController {
   private lastRenewAttempt: { elapsedMs: number; dateMs: number; waitMs: number } | null = null;
   /** A trigger arrived while an attempt was running: check once more when it ends (F-T-033-364). */
   private returnedDuringAttempt = false;
+  /** Whether the latest renewal gets an answer from our server: a new expiry or our 401. */
+  private renewalAnswered: Promise<boolean> = Promise.resolve(true);
   /** Cancels the check the controller set for itself after an unanswered attempt (harmless when none is pending). */
   private cancelCheck: () => void = () => undefined;
   /** Coalesces overlapping `load()` calls (F-T-033-244). */
@@ -149,7 +186,7 @@ export class AuthController {
 
   constructor(
     private readonly store: SessionStore,
-    private readonly registerApi: (request: RegisterRequest) => Promise<RegisterResponse>,
+    private readonly registerApi: (request: RegisterRequest, closeAccount?: string, invitation?: string) => Promise<RegisterResponse>,
     private readonly now: () => Date = () => new Date(),
     private readonly hooks: SessionHooks = NO_HOOKS,
     options: AuthControllerOptions = {},
@@ -197,7 +234,7 @@ export class AuthController {
   private async performLoad(run: Promise<void>): Promise<void> {
     const epoch = (this.sessionEpoch += 1);
     try {
-      this.update({ state: { kind: "loading" } });
+      this.update({ state: { kind: "loading" }, barred: null });
     } catch (error) {
       // A throwing subscriber fails this load only: the next one reads again (F-T-033-304), and the screen offers
       // "Try again" instead of a spinner without end (F-T-033-365).
@@ -245,7 +282,57 @@ export class AuthController {
    */
   onForeground(): void {
     if (this.view.state.kind === "storageError") return void this.load().catch(() => undefined);
+    if (this.view.barred !== null) void this.checkAccount();
     void this.maybeRenew(false);
+  }
+
+  /**
+   * Our server answered 403 `suspended` to a request that carried `token` (T-053). The key stays. Everything that runs is
+   * closed before this returns, and the server is asked for more.
+   */
+  suspended(token: string): void {
+    if (this.token() !== token || this.view.barred !== null) return;
+    this.countsFrom = this.asked + 1; // what was asked before this refusal opens nothing
+    this.bar(null);
+    void this.checkAccount();
+  }
+
+  /**
+   * Asks the server how the account stands: after its 403, on "Check again", at a return to the app, after a renewal, and
+   * once when an open event socket closes. Only the server's word bars or opens, never the phone's clock. No answer, or a
+   * server without this route, changes nothing about that.
+   */
+  async checkAccount(): Promise<void> {
+    const token = this.token();
+    const read = this.sessionApi?.accountStatus?.bind(this.sessionApi);
+    if (token === null || read === undefined) return;
+    const asked = (this.asked += 1);
+    const era = this.eraOfLife();
+    let answer: AccountStatusView | typeof TIMEOUT;
+    try {
+      answer = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => read(token, signal));
+    } catch (failure) {
+      if (isServerUnauthorized(failure)) return this.sessionRejected(token);
+      answer = TIMEOUT; // no answer, whatever the reason
+    }
+    // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
+    if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return;
+    if (answer !== TIMEOUT) this.countsFrom = asked;
+    if (answer !== TIMEOUT && answer.status === "active") this.accountAlive(era);
+    const { barred } = this.view;
+    if (answer === TIMEOUT) {
+      if (barred !== null) this.update({ barred: { ...barred, unanswered: true } });
+    } else if (answer.status !== "active") {
+      this.bar(answer);
+    } else if (barred !== null) {
+      this.hooks.suspend?.(false);
+      this.update({ barred: null });
+    }
+  }
+
+  private bar(status: BarredStatus | null): void {
+    if (this.view.barred === null) this.hooks.suspend?.(true);
+    this.update({ barred: { status, unanswered: false } });
   }
 
   /**
@@ -255,6 +342,19 @@ export class AuthController {
    */
   checkSignIn(token: string): void {
     if (this.token() === token) void this.maybeRenew(true);
+  }
+
+  /**
+   * The event socket that carried `token` could not connect several times in a row, as after a sign-in that was ended
+   * on the server (D-351). Asks our server now, also within the hour of the last success; a renewal that is out
+   * already is the question. False: our server gave no answer, so it is worth asking again.
+   */
+  renewNow(token: string): Promise<boolean> {
+    if (this.token() !== token) return Promise.resolve(true);
+    // Not while one is out: its success must still find its own attempt to hold for the hour.
+    if (this.renewAttempt === null) this.lastRenewAttempt = null;
+    void this.maybeRenew(true);
+    return this.renewalAnswered;
   }
 
   private needsRenewal(expiresAt: string, nowMs: number): boolean {
@@ -319,15 +419,22 @@ export class AuthController {
     this.lastRenewAttempt = { elapsedMs, dateMs: nowMs, waitMs: RENEW_RETRY_MS };
     const generation = this.saveGeneration;
     const token = session.sessionToken;
+    const era = this.eraOfLife();
+    let answered = false;
+    let tell!: (value: boolean) => void;
+    this.renewalAnswered = new Promise((resolve) => (tell = resolve));
     try {
       const result = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => this.sessionApi!.renewSession(token, signal));
       if (result === TIMEOUT) return;
+      answered = true;
       this.holdForTheHour(attempt);
       if (this.saveGeneration !== generation || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== token) {
         return;
       }
       const { expiresAt } = result;
+      this.accountAlive(era);
       this.update({ state: { kind: "signedIn", session: { ...this.view.state.session, expiresAt } } });
+      if (this.view.barred !== null) void this.checkAccount();
       this.track(
         this.store
           .updateExpiry(token, expiresAt)
@@ -347,9 +454,11 @@ export class AuthController {
       // captive portal, or one whose body never ends, is no useful answer. A dead session that lives on a little does
       // no harm; a live one that is erased is lost.
       if (isServerUnauthorized(failure)) {
+        answered = true;
         await this.sessionRejected(token);
       }
     } finally {
+      tell(answered);
       if (this.renewAttempt === attempt) {
         this.renewAttempt = null;
         this.checkAgainLater();
@@ -359,14 +468,18 @@ export class AuthController {
     }
   }
 
-  /** One registration at a time, and only when signed out: never over a session, a read or an erase (481). */
-  async register(form: RegisterForm): Promise<void> {
-    if (this.view.state.kind !== "signedOut" || this.view.busy) return;
+  /**
+   * One registration at a time, and only when signed out: never over a session, a read or an erase (481).
+   * Resolves to the value of `Existing-Account` when the server asks about the phone's account, else null. The
+   * value is the caller's to keep, and `closeAccount` sends it back after the person's yes.
+   */
+  async register(form: RegisterForm, closeAccount?: string, invitation?: string): Promise<string | null> {
+    if (this.view.state.kind !== "signedOut" || this.view.busy) return null;
     try {
-      this.update({ busy: true, error: null });
+      this.update({ busy: true, error: null, goodNews: false });
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
-      if (request === null) return;
-      const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request);
+      if (request === null) return null;
+      const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request, closeAccount, invitation);
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
@@ -381,12 +494,21 @@ export class AuthController {
           () => this.saveSettled(generation, sessionToken, "failed"),
         ),
       );
-      this.update({ state: { kind: "signedIn", session }, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
+      this.update({ state: { kind: "signedIn", session }, invited: false, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
     } catch (failure) {
-      this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : messageFor(failure) });
+      if (failure instanceof ExistingAccountError) return failure.existingAccount;
+      if (failure instanceof ApiError && failure.code === "invitation_required") {
+        // Without a code: the first time the field appears; after that the empty field is the reason (F-T-051-101).
+        const without = this.view.invited ? CODE_MISSING_TEXT : null;
+        this.update({ invited: true, error: invitation === undefined ? without : CODE_REFUSED_TEXT });
+        return null;
+      }
+      const refused = failure instanceof ApiError ? registerErrorText(failure.code) : null;
+      this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : (refused ?? messageFor(failure)) });
     } finally {
       this.update({ busy: false });
     }
+    return null;
   }
 
   /** Only a save of the current registration may change the status or the notice. */
@@ -403,10 +525,76 @@ export class AuthController {
   async signOut(): Promise<void> {
     const { kind } = this.view.state;
     if (kind === "signedOut" || kind === "signingOut") return;
+    if (this.view.deletion === "sending") return; // the deletion's answer decides what becomes of this sign-in
     this.cancelCheck();
     this.sessionEpoch += 1;
     this.ending = this.currentSession();
     await this.eraseStoredSession(this.ending);
+  }
+
+  /**
+   * Deletes the account (T-052). The phone keeps everything until the server's 200; then it clears as at a sign-out, but
+   * sends nothing: the sign-in is gone already. Our 401 to this request ends the sign-in without claiming a deletion. After
+   * anything else the sign-in stays and the person is told that nobody knows. Asks also for a suspended account.
+   */
+  async deleteAccount(): Promise<void> {
+    const session = this.currentSession();
+    if (session === null || this.view.deletion === "sending") return;
+    await this.askDeletion(session, true);
+  }
+
+  /** One request. Without an answer that says anything the sign-in stays, and nobody knows. */
+  private async askDeletion(session: StoredSession, mayAskAgain: boolean): Promise<void> {
+    const remove = this.sessionApi?.deleteAccount?.bind(this.sessionApi);
+    if (remove === undefined) return;
+    const { sessionToken } = session;
+    this.rejectionHeld = false;
+    this.deletionEra += 1;
+    this.update({ deletion: "sending" });
+    let answer: AccountDeleted | typeof TIMEOUT;
+    try {
+      answer = await withDeadline(this.schedule, DELETE_ACCOUNT_TIMEOUT_MS, (signal) => remove(sessionToken, signal));
+    } catch (failure) {
+      if (isServerUnauthorized(failure)) {
+        this.update({ deletion: null });
+        return await this.sessionRejected(sessionToken);
+      }
+      answer = TIMEOUT; // no answer, whatever the reason
+    }
+    if (answer === TIMEOUT) {
+      // A 401 that came meanwhile may be the request's own effect: one more question, with the same key (F-T-052-111),
+      // and nothing says in between that nobody knows (F-T-052-142).
+      if (mayAskAgain && this.rejectionHeld) return await this.askDeletion(session, false);
+      this.givenUpAt = this.monotonicNow();
+      this.deletionEra += 1;
+      return this.update({ deletion: "unknown" });
+    }
+    this.cancelCheck();
+    this.sessionEpoch += 1;
+    this.farewell = answer.eraseBy;
+    this.ending = session;
+    void this.hooks.ending(session, "rejected").catch(() => undefined); // closes the scope at once: nothing is sent
+    await this.eraseStoredSession(null);
+  }
+
+  /** Read at the asking: which doubt a sign of life may end; none, this soon after a request was given up. */
+  private eraOfLife(): number | null {
+    return this.view.deletion === "unknown" && this.monotonicNow() - this.givenUpAt >= DELETION_DOUBT_MS ? this.deletionEra : null;
+  }
+
+  /** The server has spoken of a living account since the deletion went unanswered (F-T-052-133). */
+  private accountAlive(era: number | null): void {
+    if (era !== this.deletionEra || this.view.deletion !== "unknown") return;
+    this.refused = null;
+    this.update({ deletion: null });
+  }
+
+  /** "Keep my account" after no answer: the sentence that nobody knows is done with. */
+  forgetDeletion(): void {
+    if (this.view.deletion !== "unknown") return;
+    this.update({ deletion: null });
+    // Our 401 was heard: the key is dead, and no app is shown with it (F-T-052-144).
+    if (this.refused !== null) void this.sessionRejected(this.refused);
   }
 
   /**
@@ -425,7 +613,7 @@ export class AuthController {
 
   /** `draining`: the session whose scope drains now (null: none, or already drained). Not ordered against the erase. */
   private async eraseStoredSession(draining: StoredSession | null): Promise<void> {
-    this.update({ state: { kind: "signingOut", failed: false }, error: null, notice: null, saveStatus: "none" });
+    this.update({ state: { kind: "signingOut", failed: false }, barred: null, error: null, notice: null, saveStatus: "none", deletion: null });
     const serverSignOut = draining === null ? Promise.resolve(false) : this.drainAndDeleteOnServer(draining);
     const [erased, unconfirmed] = await Promise.allSettled([this.track(this.store.clear(this.ending)), serverSignOut]);
     if (draining !== null && unconfirmed.status === "fulfilled" && unconfirmed.value) {
@@ -435,9 +623,13 @@ export class AuthController {
       this.ending = null; // nothing left to retry
       const showUnconfirmed = this.signOutUnconfirmed;
       this.signOutUnconfirmed = false;
-      this.update({ state: { kind: "signedOut" }, ...(showUnconfirmed ? { error: SIGN_OUT_UNCONFIRMED_TEXT } : {}) });
+      const goodNews = this.farewell !== null;
+      // The sentence is made only now, with the phone clear (F-T-052-113).
+      const said = this.farewell === null ? (showUnconfirmed ? SIGN_OUT_UNCONFIRMED_TEXT : null) : deletedText(this.farewell);
+      this.farewell = null;
+      this.update({ state: { kind: "signedOut" }, goodNews, ...(said === null ? {} : { error: said }) });
     } else {
-      this.update({ state: { kind: "signingOut", failed: true }, error: STORAGE_CLEAR_TEXT });
+      this.update({ state: { kind: "signingOut", failed: true }, error: this.farewell === null ? STORAGE_CLEAR_TEXT : DELETED_UNERASED_TEXT });
     }
   }
 
@@ -472,15 +664,23 @@ export class AuthController {
   /**
    * The server answered 401 to a request that carried `rejectedToken`. Only a rejection of the CURRENT session
    * ends it (revoked, expired on the server): a late 401 for an earlier account's token, or a repeated 401
-   * after the session already ended, is a no-op and never clears a newer session.
+   * after the session already ended, is a no-op and never clears a newer session. While a deletion is out it is held:
+   * the deletion itself ends every sign-in, and its 200 can arrive after such a 401.
    */
   async sessionRejected(rejectedToken: string): Promise<void> {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
+    if (this.view.deletion !== null) this.refused = rejectedToken;
+    if (this.view.deletion === "sending") {
+      this.rejectionHeld = true;
+      return;
+    }
+    // Only while the person has a wish to delete that had no answer: the deletion is asked before the key is given up.
+    if (this.view.deletion === "unknown") return this.deleteAccount();
     this.cancelCheck();
     this.sessionEpoch += 1;
     const ending = this.view.state.session;
     void this.hooks.ending(ending, "rejected").catch(() => undefined); // closes the scope synchronously: the token is dead, nothing drains
-    this.update({ state: { kind: "signedOut" }, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none" });
+    this.update({ state: { kind: "signedOut" }, barred: null, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none", deletion: null });
     try {
       await this.track(this.store.clear(ending));
     } catch {

@@ -14,6 +14,7 @@ import { app, BASE, DAY, iso, KEY, hangs } from "../test-support/pr200";
 import { sessionOf, memoryStorage } from "../test-support/storageFakes";
 
 import { REGISTER_FORM } from "../test-support/scopeHarness";
+import { askSignOut } from "../test-support/signOut";
 const mockCleanup: Array<() => void> = [];
 type Element = { props: { onSignOut: () => void; onSubmit: (form: typeof REGISTER_FORM) => void } };
 jest.mock("react", () => {
@@ -27,7 +28,7 @@ jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 const seed = (left: number) => ({ ...sessionOf("A"), expiresAt: iso(BASE+left) });
 const status = (code: number) => new Response(null,{status:code});
-const ok = () => jsonResponse({expiresAt: iso(BASE+30*DAY)},200);
+const ok = () => jsonResponse({expiresAt: iso(BASE+365*DAY)},200);
 async function start(h:ReturnType<typeof app>) { await h.auth.load(); await flush(); }
 afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); mockCleanup.length=0; });
 
@@ -47,7 +48,7 @@ test.each([[false,false],[false,true],[true,true]])("401 remount, DELETE confirm
           if(!online) throw new Error("offline");
           return confirmed ? status(401) : ok();
         }
-        return jsonResponse({...sessionOf("B"),handle:"chai_liker",expiresAt:iso(BASE+30*DAY),ageAssurance:"declared"},201);
+        return jsonResponse({...sessionOf("B"),handle:"chai_liker",expiresAt:iso(BASE+365*DAY),ageAssurance:"declared"},201);
   };
   async function mount() {
     const root = mountShimmed(AppRoot as unknown as (props: object) => Element, {origins:{http:"https://api.example.test",ws:"wss://api.example.test"},store,fetchImpl});
@@ -58,7 +59,7 @@ test.each([[false,false],[false,true],[true,true]])("401 remount, DELETE confirm
   mockCleanup.splice(0).reverse().forEach(cleanup=>cleanup());
   jest.advanceTimersByTime(5000);
   const current=await mount();
-  current.element.props.onSignOut(); await flush();
+  askSignOut(() => current.root.render().props)(); await flush();
   expect(storage.data.has(KEY)).toBe(false);
   expect(deleted).toBe(true);
   online=true;

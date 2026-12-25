@@ -8,10 +8,13 @@
  * - The event socket's wiring is written again from `SignedInApp.tsx`: it is an effect of a screen, which plain Node cannot
  *   draw. So are not run: the screens, the reload of friends, and the return to the front (`AppState`).
  */
-import type { AccountId } from "@yaarian/shared";
+import { randomUUID } from "node:crypto";
+
+import type { AccountId, InstallId } from "@yaarian/shared";
 
 import { ApiClient } from "../src/api/client";
 import { PATHS } from "../src/api/endpoints";
+import { ExistingAccountError } from "../src/api/errors";
 import type { CallController } from "../src/calls/CallController";
 import { callRuntimeFor } from "../src/calls/callScope";
 import { refreshOnSocketStatus } from "../src/calls/refreshTriggers";
@@ -23,6 +26,7 @@ import { practiceRuntimeFor } from "../src/practice/practiceScope";
 import type { StoredSession } from "../src/session/sessionStore";
 import { ScopeOwner, type SessionScope } from "../src/sync/sessionScope";
 import { waitModel } from "../src/viewmodel/practiceWait";
+import { buildRegisterRequest } from "../src/viewmodel/register";
 
 jest.mock("../src/calls/rollout", () => ({ ...jest.requireActual("../src/calls/rollout"), PRACTICE_SCREENS_ENABLED: true }));
 /** By account: the calls whose room the stand-in "joined", each with a token the server gave for it. */
@@ -309,4 +313,19 @@ test("sign-out while waiting takes the request with it", async () => {
   await a.signOut();
   await until("the card is gone", () => card(b) === null);
   expect((await createPracticeApi(a.client).one(requestId)).status).toBe("cancelled");
+});
+
+test("a phone with an account is asked, and only the value closes it", async () => {
+  await clearLimits();
+  const api = new ApiClient({ baseUrl: run.baseUrl, getToken: () => null });
+  const installId = randomUUID() as InstallId;
+  const request = (handle: string) => buildRegisterRequest({ handle, declaredAdult: true, acceptedTerms: true }, installId);
+  const first = await api.register(request("one_phone_a"));
+  // A profile makes it a used account; one that nobody could have seen is replaced without a question.
+  const mine = new ApiClient({ baseUrl: run.baseUrl, getToken: () => first.sessionToken });
+  await mine.saveMyProfile({ interests: [], languages: ["en"] });
+  const asked: unknown = await api.register(request("one_phone_b")).catch((failure: unknown) => failure);
+  expect(asked).toBeInstanceOf(ExistingAccountError);
+  const second = await api.register(request("one_phone_b"), (asked as ExistingAccountError).existingAccount);
+  expect(second.accountId).not.toBe(first.accountId);
 });

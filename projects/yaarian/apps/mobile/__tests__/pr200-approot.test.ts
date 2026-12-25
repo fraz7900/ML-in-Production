@@ -6,6 +6,7 @@ import { SessionStore } from "../src/session/sessionStore";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
+import { askSignOut } from "../test-support/signOut";
 import { memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
@@ -46,7 +47,7 @@ it("AppRoot renews at start, again on foreground after an hour, and signs out wi
     for (const run of active) run("active");
     await flush();
     expect(sent).toHaveLength(2);
-    root.render().props.onSignOut!();
+    askSignOut(() => root.render().props)();
     await flush();
     expect(sent.slice(2)).toEqual(["DELETE https://api.example.test/v1/session"]);
     expect(storage.data.has(KEY)).toBe(false);

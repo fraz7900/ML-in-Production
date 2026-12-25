@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 
 export function Screen({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
   return (
@@ -10,9 +10,12 @@ export function Screen({ title, children, onBack }: { title: string; children: R
           {title}
         </Text>
       </View>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
+      {/* The keyboard takes room from the screen instead of lying over what is below a field (T-053 S9). */}
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -40,21 +43,23 @@ export function Button({ label, onPress, disabled = false, busy = false, kind = 
   );
 }
 
-export function Field(props: TextInputProps & { label: string }) {
-  const { label, ...input } = props;
+/** `capitals`: every letter comes as a capital; without it, nothing is capitalised. */
+export function Field(props: TextInputProps & { label: string; capitals?: boolean }) {
+  const { label, capitals = false, ...input } = props;
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput {...input} accessibilityLabel={label} style={styles.input} autoCapitalize="none" autoCorrect={false} />
+      <TextInput {...input} accessibilityLabel={label} style={styles.input} autoCapitalize={capitals ? "characters" : "none"} autoCorrect={false} />
     </View>
   );
 }
 
 /** `live`: always there, so that Android reads a new text out; iOS has no live region and needs an announcement. */
-export function Notice({ text, tone = "info", live = false }: { text: string | null; tone?: "info" | "error"; live?: boolean }) {
+export function Notice({ text, tone = "info", live = false, selectable = false }: { text: string | null; tone?: "info" | "error"; live?: boolean; selectable?: boolean }) {
   if (text === null && !live) return null;
   return (
-    <Text {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
+    // Empty, it is no stop for a screen reader.
+    <Text selectable={selectable} {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} {...(text === null ? { accessible: false } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
       {text ?? ""}
     </Text>
   );
@@ -76,6 +81,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#fff" },
   header: { paddingTop: 56, paddingHorizontal: 16, paddingBottom: 8, flexDirection: "row", alignItems: "center", gap: 12 },
   title: { fontSize: 22, fontWeight: "700" },
+  fill: { flex: 1 },
   body: { padding: 16, gap: 12 },
   button: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   primary: { backgroundColor: "#0b6e4f" },
