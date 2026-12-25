@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import type { ApiClient } from "../api/client";
 import type { Catalog } from "../catalog";
 import { messageFor } from "../hooks/useLoader";
+import { useResync } from "../hooks/useResync";
 import { createLatestOnly } from "../viewmodel/latestOnly";
 import type { PracticeDoor } from "../viewmodel/practiceAsk";
 import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
@@ -21,21 +22,28 @@ import {
 } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { ProfileScreen } from "./ProfileScreen";
+import { SaidError } from "../ui/SaidError";
+import { PROFILE_GONE_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
-export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, practice = null }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null }) {
+export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, practice = null, resyncs = 0 }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null; resyncs?: number }) {
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
   const [list, setList] = useState<DiscoveryListState>(EMPTY_DISCOVERY);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ProfileCard | null>(null);
+  const [gone, setGone] = useState(false);
+  /** How many pages the list on screen was made of. */
+  const pages = useRef(0);
 
   // Each browse gets a number; changing the filters bumps it so a response for OLD filters is ignored.
   const latest = useRef(createLatestOnly());
 
   const changeFilters = (next: DiscoveryFilters) => {
     latest.current.invalidate();
+    pages.current = 0;
+    setGone(false);
     setFilters(next);
     setList(EMPTY_DISCOVERY);
     setSearched(false);
@@ -49,6 +57,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     try {
       const page = await api.discover(query);
       if (!latest.current.isCurrent(mine)) return;
+      pages.current = cursor === undefined ? 1 : pages.current + 1;
       setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, page));
       setSearched(true);
       setError(null);
@@ -57,12 +66,33 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     }
   };
 
+  // Read again: the same number of pages, from the start. A read that fails changes nothing.
+  const reread = async () => {
+    const at = latest.current.peek();
+    let next = EMPTY_DISCOVERY;
+    for (let page = 0; page < pages.current; page += 1) {
+      const query = discoveryQuery(filters, next.nextCursor ?? undefined);
+      if (query === null) return;
+      next = appendPage(next, await api.discover(query));
+      if (next.nextCursor === null) break;
+    }
+    if (pages.current > 0 && latest.current.isCurrent(at)) setList(next);
+  };
+  useResync(resyncs, () => void reread().catch(() => undefined));
+
+  const profileGone = (accountId: AccountId) => {
+    setList((current) => ({ ...current, items: current.items.filter((card) => card.accountId !== accountId) }));
+    setSelected((current) => (current?.accountId === accountId ? null : current));
+    setGone(true);
+  };
+
   if (selected !== null) {
-    return <ProfileScreen api={api} profile={selected} own={own} onBack={() => setSelected(null)} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+    return <ProfileScreen api={api} resyncs={resyncs} onGone={profileGone} profile={selected} own={own} onBack={() => setSelected(null)} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   }
 
   return (
     <Screen title={DISCOVERY_LABELS.title}>
+      {gone ? <SaidError text={PROFILE_GONE_TEXT} /> : null}
       <Notice text={DISCOVERY_LABELS.filterHint} />
       <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.interestsHeading}</Text>
       <Row>
@@ -79,7 +109,10 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
       <Button label={DISCOVERY_LABELS.search} disabled={!canBrowse(filters)} onPress={() => void browse()} />
       <Notice text={error} tone="error" />
       {list.items.map((card) => (
-        <Pressable key={card.accountId} accessibilityRole="button" onPress={() => setSelected(card)} style={{ paddingVertical: 8 }}>
+        <Pressable key={card.accountId} accessibilityRole="button" onPress={() => {
+          setGone(false);
+          setSelected(card);
+        }} style={{ paddingVertical: 8 }}>
           <View>
             <Text style={{ fontWeight: "600" }}>{card.handle}</Text>
             <Text>{[...card.languages, ...card.interests].join(" · ")}</Text>

@@ -45,7 +45,7 @@ export const PATHS = {
   myPractice: "/v1/me/practice",
 } as const;
 
-const MAX_LIST_ITEMS = 200;
+export const MAX_LIST_ITEMS = 200;
 
 /** `GET /v1/friend-requests`: both directions, newest first; the client splits them by `to`. */
 export const FriendRequestList = z.strictObject({ items: z.array(FriendRequest).max(MAX_LIST_ITEMS) });

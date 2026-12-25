@@ -83,6 +83,7 @@ export function SafetyPanel({
   blockFailureSeen,
   blockReady,
   place,
+  onOpenChange,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -103,10 +104,13 @@ export function SafetyPanel({
   blockReady?: () => boolean;
   /** Given where a "Close" around the panel gives words up: only those typed or shown here (F-T-053-41). */
   place?: string;
+  /** Told whether the report form is open. */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [lines, setLines] = useState<Lines>(NO_LINES);
+  useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
 
   const shownFor = useShownFor(target.accountId);
   const onBlockedRef = useRef(onBlocked);
