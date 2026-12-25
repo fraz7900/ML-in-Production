@@ -17,6 +17,8 @@ import { seedPracticeCall } from "../test-practice-call.js";
 import { bareReply as bare, bareText } from "../test-talk-bare.js";
 import { sweepTalkRequests } from "./end.js";
 
+vi.mock("../auth/deadline.js", async (original) => (await import("../test-create-budget.js")).longerCreate(original));
+
 describe.skipIf(skipDbTests)("how a practice request ends without a call (requires compose)", { timeout: 60_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let s: PairLockScenario;

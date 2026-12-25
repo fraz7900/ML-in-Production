@@ -16,6 +16,8 @@ import { seedPracticeCall } from "../test-practice-call.js";
 import { bareReply as bare, bareText } from "../test-talk-bare.js";
 import { sweepTalkRequests } from "./end.js";
 
+vi.mock("../auth/deadline.js", async (original) => (await import("../test-create-budget.js")).longerCreate(original));
+
 type Ender = "block" | "closing";
 const ENDERS: Ender[] = ["block", "closing"];
 

@@ -9,9 +9,12 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { Delivery } from "../delivery.js";
 import { PairLockScenario, type Role, type User } from "../pair-lock-harness.js";
+import { createBudget, LONG_CREATE_BUDGET_MS, useProductCreateBudget } from "../test-create-budget.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { capturedLog } from "../test-log-lines.js";
 import { seedPracticeCall } from "../test-practice-call.js";
+
+vi.mock("../auth/deadline.js", async (original) => (await import("../test-create-budget.js")).longerCreate(original));
 
 describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { timeout: 60_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -41,6 +44,7 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
   const scenario = (overrides: { TALK_REQUEST_TTL_SECONDS?: number } = {}) =>
     new PairLockScenario({ ...suite, redisPrefix: `${suite.redisPrefix}${++scenarios}` }, overrides, undefined, logged.log);
   beforeEach(() => {
+    createBudget.ms = LONG_CREATE_BUDGET_MS;
     s = scenario();
     events = [];
     const send = Delivery.prototype.event;
@@ -358,6 +362,7 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
 
   // Test 7b. The 2 s are read off the reply; the waits that are passed meanwhile are read from pg_locks.
   it("gives up after 2 s, writes nothing, and lets a later ask of the same person through", async () => {
+    useProductCreateBudget();
     const [a, b, c, d] = await people(4);
     const old = await stored(a!, c!, { age: "2 minutes" });
     await holder([rowLock(old)]);
@@ -379,6 +384,7 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
   });
 
   it("has 2 s for all its waits together", async () => {
+    useProductCreateBudget();
     const [a, b, c] = await people(3);
     const old = await stored(a!, c!, { age: "2 minutes" });
     const [key, row] = [await s.hold(s.role("holder"), [talkKey(b!)]), await s.hold(s.role("sweeper"), [rowLock(old)])];
@@ -394,6 +400,7 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
 
   // Test 7c.
   it("keeps only three creates of a server on a connection, and leaves the rest of the server free", async () => {
+    useProductCreateBudget();
     const [a, b, c, friend, ...others] = await people(14);
     const old = await stored(a!, c!, { age: "2 minutes" });
     const key = randomUUID();
@@ -416,6 +423,7 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
 
   // F-T-041-1981.
   it("has three places for the whole server, also when the creates ask different people", async () => {
+    useProductCreateBudget();
     const all = await people(10);
     const [asked, askers] = [all.slice(0, 5), all.slice(5)];
     await holder(asked.map(talkKey));
@@ -429,6 +437,7 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
   });
 
   it("counts the 2 s from before the wait for a place", async () => {
+    useProductCreateBudget();
     const [b, c, ...askers] = await people(8);
     const first = await holder([talkKey(b!)]);
     await s.hold(s.role("second"), [talkKey(c!)]);
@@ -448,6 +457,7 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
   });
 
   it("lets a server shut down while creates wait, for a place or a lock", async () => {
+    useProductCreateBudget();
     const [b, ...askers] = await people(6);
     await holder([talkKey(b!)]);
     const role = s.role("ask");

@@ -16,6 +16,8 @@ import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { seedPracticeCall } from "../test-practice-call.js";
 import { sweepTalkRequests } from "./end.js";
 
+vi.mock("../auth/deadline.js", async (original) => (await import("../test-create-budget.js")).longerCreate(original));
+
 type Reply = { statusCode: number; json(): { error?: string; id?: string } };
 type Act = (as: Role) => PromiseLike<Reply>;
 
