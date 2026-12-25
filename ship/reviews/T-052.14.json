@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "fa3b50b80dce98d15165a8c04d7cf475cd958852",
+  "base": "4ff6e61cc418c8654d29d05b194f11d5486d7b64",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "35c7cc44-fce6-4280-9762-9ddc9945b5c8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-25T23:06:25.421155+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E2, 4ff6e61c..fa3b50b8. One MINOR for a future caller. Reviewed the extraction against the original registration, including sign-in deletion, handle reuse, block and restriction carryover, pending requests, call skip and after-commit delivery. Existing callers propagate rollback errors. The nullable predicate and proof issues raised earlier were addressed by a405dccc and e79eaed1. A first account may lack a line and receives one on closure. Migration 029 precludes a valid closed account with no line. Scripted transaction traces on f6128ce2, no live database or event transport.",
+    "findings": [
+      {
+        "id": "F-T-052-211",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 64,
+        "title": "A commit-marked error from between can commit only the first half of a closing",
+        "evidence": "[missing context] The extension point propagates all errors unchanged. change interprets HttpError with commit=true as an instruction to commit, including under a budget. In both traces a callback throwing such a conflict yields DELETE sessions, UPDATE accounts, COMMIT before any friend, talk or call end. An ordinary conflict rolls back. Current callbacks never request commit. Document that restriction for future callers or force rollback for this exception inside the callback boundary.",
+        "test": "data/astra-a1/closing.mts (first four traces, scripted client)",
+        "decision": null
+      }
+    ]
+  }
+}

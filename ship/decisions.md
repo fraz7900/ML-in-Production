@@ -6464,3 +6464,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - The seat codex-work is back today with an empty week. The Astra reviews begin in the order of `ship/reports/review-artifacts/astra-queue-2026-12-26.md`: first A1 (who comes in, closing an account) and A6 (the app: suspended, signing out, one phone). They try things at the joined version `f6128ce2` and give one verdict for each slice at its own head.
 - No paid extra usage; stop at 85 % of the week.
+
+## D-518 (2026-12-25, 18:06 EST): orchestrator: how Astra's group A1 was finished
+
+- Astra passed all five slices of A1 (invitation codes, one closing function) with nine MINOR findings. Its first pass had no database, because the common rules forbade it to ask; in the second pass 146 tests with PostgreSQL and Redis passed. Then its provider's safety filter ended the session: a script of its own that cuts the test server's database connections looked like an attack.
+- The orchestrator did not try to get round the filter. The script was finished, had been read before it was allowed, and touches only its own test database and its own labelled connections; the orchestrator ran it once, at `f6128ce2`: a registration was cut at each of its 11 statements, inside the COMMIT and after it, with seven other phones waiting for the same code. In every case exactly one phone got in, or the original one was stored whole; no code was used twice and none was lost; a proof of the lock was worthless after the connection had gone (exit 0; script `T-051/astra-a1/crash.mts`).
+- Not done by Astra: closings in every order beside a registration, migrations on aged data. The Opus reviews of E2, E4 and J1 tried both. The five verdicts are recorded as Astra gave them.
+- From now on tests that kill connections or processes on purpose are given to Opus reviewers; Astra gets the thinking, the reading and ordinary tests. No request to widen the provider's safeguards is made; that would be the user's decision.

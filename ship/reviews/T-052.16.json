@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "e79eaed1879249bad57ab44093d3c08b31ad12b3",
+  "base": "7c7fb6df4a4b54d3bc5dd03b2a5cbe85fe5b627a",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "35c7cc44-fce6-4280-9762-9ddc9945b5c8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts"
+  ],
+  "written_at": "2026-12-25T23:06:25.626309+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E2c, 7c7fb6df..e79eaed1. One new MINOR and one pre-existing MINOR. On f6128ce2, 200 simulated leases of the same client with alternating transaction helpers and aborts retained no usable key after normal exits and no inherited budget on the raw client. No new SQL on the ordinary path. The two actual savepoint users do not roll back across a status lock. A rollback to before acquisition remains outside the documented proof. Reviewed c2f02716 for later mark and test fixes. Typecheck clean, standalone lock scans 464 passed, 3 skipped after a combined run timed out. Config, version, invitation and key checks 52 passed with database and spawn cases excluded. Direct staging and production starts without the setting printed the required refusal. PostgreSQL unavailable in this sandbox, no real transaction or throughput measurement.",
+    "findings": [
+      {
+        "id": "F-T-052-226",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 254,
+        "title": "Marking a retained wrapper as running again revives its old proof",
+        "evidence": "[missing context] A completed key fails keyHolds as expected. Calling the exported whileRunning on that same wrapper makes it pass again before any SQL, including BEGIN or a lock. No cast or fake key is required. Only the two transaction owners currently call this helper and they both allocate fresh wrappers. Bind the proof to the specific running marker at acquisition and limit direct use of whileRunning to those owners.",
+        "test": "data/astra-a1/closing.mts (last assertion)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-227",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/budget.ts",
+        "line": 83,
+        "title": "Pool exhaustion can surface as 500 before the registration budget ends",
+        "evidence": "[missing context] With a full pg pool and the configured 2500 ms checkout timeout, a 30 ms budget produced 503 but the normal five-second registrar got an untyped pg-pool error after 2501 ms. app.ts safeStatusCode maps it to 500. No transaction began and no code was used. This predates the mark changes. Consider mapping a known checkout timeout to the same overload response.",
+        "test": "data/astra-a1/pool.mts (real pg-pool queue, simulated connection)",
+        "decision": null
+      }
+    ]
+  }
+}

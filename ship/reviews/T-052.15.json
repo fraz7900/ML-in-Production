@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "a405dcccf2031bc4dcda90e925adc4823da7eece",
+  "base": "ee828a18607b073c6a92107d3b7e36373d11e8ec",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "35c7cc44-fce6-4280-9762-9ddc9945b5c8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-25T23:06:25.495990+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E2b, ee828a18..a405dccc. One MINOR in test coverage. The guard checks relative to the old row and the three explicit predicates match the brief. The wrapper and key lifetime repairs followed in e79eaed1 and c2f02716. At f6128ce2 registration uses skip, self-deletion waits within budget, and a lift closes a deleted barred row without reactivating it. Six deletion and four lift paths passed with scripted rows, including 503 rollback at a call lock. No actual DB scheduling or sockets. A future suspension loop must verify a deletion record independently, then roll back a miss.",
+    "findings": [
+      {
+        "id": "F-T-052-221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+        "line": 115,
+        "title": "The full end-of-suspension example still closes an active account",
+        "evidence": "[ordinary mistake] The table-driven test uses the busy active fixture and not-closed even after E2b introduced suspension-over. Separate predicate tests cover the time and status, but the example that checks the requests, call and events would teach a new caller the wrong condition. Set the busy account to an elapsed suspension first and run that row under suspension-over. No production suspension loop yet.",
+        "test": "At a405dccc compare src/auth/close-account.test.ts:115 with :231-249. On the joined head see :145 and :267. Switching only the example's predicate makes the active fixture fail to match.",
+        "decision": null
+      }
+    ]
+  }
+}

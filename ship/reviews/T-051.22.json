@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "ee828a18607b073c6a92107d3b7e36373d11e8ec",
+  "base": "fa3b50b80dce98d15165a8c04d7cf475cd958852",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "35c7cc44-fce6-4280-9762-9ddc9945b5c8"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-25T23:06:25.252922+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H10, fa3b50b8..ee828a18. Three MINOR. On f6128ce2 the real Fastify registration handler, version hook and transaction helpers with scripted query replies passed 384 combinations plus lock timeout and lost COMMIT acknowledgement checks. No admission of a fresh install without a good code, live code loss on rollback or second spend found by inspection. A COMMIT with no acknowledgement is ambiguous and may consume the code with the account. Same-install retry takes the replacement path. Existing shared throttle F-T-051-85 remains. Migration 036 adds an independent table. PostgreSQL access denied before creation, so no real lock, crash, upgrade or log replay. Child-process capture EPERM reproduced even on a trivial control. Startup stderr tests inconclusive.",
+    "findings": [
+      {
+        "id": "F-T-051-226",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 93,
+        "title": "A failed claim can commit deletion of an expired or withdrawn invitation",
+        "evidence": "[missing context] An attempt already has a replacement slot when the old account closes and it restarts. The retry sees no account, DELETE RETURNING finds an expired row and returns false, then the second phone lookup finds a concurrent registration on this install. It takes the replacement path in this same transaction. Scripted replies produced 409 Existing-Account with COMMIT after DELETE, contrary to the claim helper's rollback assumption. No usable code is spent. Restart the transaction if a false claim found a phone while already slotted, or exclude already expired rows and still recheck after waiting.",
+        "test": "data/astra-a1/registration.mts (slotted restart, scripted query results)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-227",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 630,
+        "title": "The invitation table scan misses a newline escape before the table name",
+        "evidence": "[ordinary mistake] A literal with DELETE FROM followed by a source-level backslash-n and invitations is valid when evaluated. The scan sees ninvitations and reports zero violations against one with a space. The fix brief asked for every SQL occurrence. No misplaced statement found in production. Normalize escapes before checking the word boundary.",
+        "test": "data/astra-a1/registration.mts (last two rows)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-228",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/invitations.ts",
+        "line": 19,
+        "title": "A staff transaction can return an already expired new code",
+        "evidence": "[missing context] createInvitation accepts a transaction client and now() anchors the lifetime to BEGIN. A transaction that spent 1.25 s before issuing a one-second code inserts an expiry already in the past. The claim uses clock_timestamp(). No current staff issuer. Use a single wall-clock sample for creation and expiry or require issuance as a standalone statement.",
+        "test": "data/astra-a1/aging.mts (PostgreSQL replay prepared, not run)",
+        "decision": null
+      }
+    ]
+  }
+}

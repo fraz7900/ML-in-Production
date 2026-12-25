@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "67f350293f597ef7172be279a0cf4587c8fcc221",
+  "base": "4ff6e61cc418c8654d29d05b194f11d5486d7b64",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "35c7cc44-fce6-4280-9762-9ddc9945b5c8"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T23:06:25.172127+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H10-0, 4ff6e61c..67f35029, Astra round 1. Two MINOR. Checked against the joined app and server at f6128ce2 including the later deletion exception. Shared build and all 394 shared tests passed. Checked version routing directly, without a phone or live server. The version header is compared and discarded. The separate registration body clientVersion still goes into accounts.",
+    "findings": [
+      {
+        "id": "F-T-051-221",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 40,
+        "title": "An Arabic Letter Mark makes a pasted invitation unreadable",
+        "evidence": "[ordinary mistake] U+061C is a bidirectional mark like U+200F. Prepending it to the same 16 characters returns null where U+200F succeeds. RegisterScreen then refuses to submit. Include this mark in the normalizer and test it for Urdu text. The wire format can stay strict.",
+        "test": "data/astra-a1/access.mts (last assertion)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-222",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 55,
+        "title": "The promise that an old app starts nothing new omits the accepted action exceptions",
+        "evidence": "[missing context] H12a brief point 3 expressly allows mixed action routes. The version hook allows accept on both types of request, and talk/accept.ts can create a call through that action. After Not now, RequestsScreen still offers Accept. Say which creates are refused and that actions on existing requests, including acceptance, remain available. This is a documentation gap under the explicit exception.",
+        "test": "data/astra-a1/access.mts (hook output), H12a brief point 3",
+        "decision": null
+      }
+    ]
+  }
+}
