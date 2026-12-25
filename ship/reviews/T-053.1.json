@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "d9eec3462e15526ce6c55638c0cb5eb43772ffd2",
+  "base": "3db8cf39a39e97da97d8068c06982af9f3a92181",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "290cc1a1-2404-4079-bb83-77c37a584e7d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T04:32:36.302540+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 S9 (3db8cf39..d9eec346), read and run at d9eec346. No BLOCKER, 1 MAJOR (F-T-053-41), 6 MINOR (42 to 47). The MAJOR: words typed in a chat or a profile are lost when that same person rings, because Close on the ended call empties them although the call's own form was never opened. No leak of the words into a log, storage or another person's form was found in the code. 22 faults of my own: 4 noticed, 18 not (46). The chosen tests of the form, safety, SignedInApp, call layer, chat and registration (352) pass, typecheck and lint are clean. Size: 502 lines added, 175 of them source, over the 400 of the protocol. Not verified: no phone or emulator, so the keyboard is judged from React Native 0.88.2's source and by calculation; no real screen reader; no real server; no full app run.",
+    "findings": [
+      {
+        "id": "F-T-053-41",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 92,
+        "title": "Words typed in a chat or a profile are lost when that person rings",
+        "evidence": "[missing context] Breaks point 1 of the slice's brief (typed words are never lost by a ring) and the PR text (what was typed stays through a ring). Words are kept by person, and Close on an ended call empties them for that person. Reproduced: I type in the form of the chat with a friend, the friend rings, I decline or they give up; the ended call has one button, Close; after it the chat's field is empty. The call's own form was never opened. Only a ring that nobody answers closes by itself and keeps the words. The person being reported is a likely one to ring. The card's panel does the same to a profile's words when it is closed with its form shut (PracticeReport.tsx:44, and the back button in PracticeLayer.tsx:46). Reach today: the app's Call and Accept switches are off, but an incoming ring is shown and can be declined. Fix: let Close give the words up only if they were typed, or their form was open, in that place; for example keep with the words the place that last changed them.",
+        "test": "data/t053-s9-opus-r1/probes.test.ts, first describe (3 cases, red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-42",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 51,
+        "title": "The friend's call screen loses its room of 24 at the lower edge",
+        "evidence": "[ordinary mistake] KeyboardAvoidingView with behavior padding always sets paddingBottom, 0 without a keyboard, over the style it is given (KeyboardAvoidingView.js:288). The overlay's padding of 24 stood on that same view, so its lower edge is now 0 and the last content can lie under the system's bar. The other three places have the padding on a view outside or inside it and are not affected. Fix: put the KeyboardAvoidingView inside a view that has the padding, as the practice branch does.",
+        "test": "data/t053-s9-opus-r1/probes.test.ts, 'keeps its room of 24' (red, received 0)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-43",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 142,
+        "title": "Changing the words and sending again leaves 'may not have been sent' for the old version",
+        "evidence": "[ordinary mistake] After a refusal the form asks the person to change the words and send again. They do, the report is taken, and the box still says that the report may not have been sent; its Try again sends the refused version once more. The same after a network failure. The PR names this as a limit, and a change of category does it today, but words are changed far more often and here the app itself asks for it. Fix: a new report about the same person from the same form replaces the failed one, at least after a refusal.",
+        "test": "data/t053-s9-opus-r1/probes.test.ts, 'changed after a refusal and then taken' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-44",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 133,
+        "title": "A late success empties the field without a word",
+        "evidence": "[ordinary mistake] The sending fails for the form (no answer in time), the form says so and keeps the words. When the server's yes comes later, the failure line and the words disappear, the form stays open and nothing is said. It looks as if the words were lost, and the person may write and send them again. Before this slice only the line disappeared. Fix: say the thanks there and close the form, as after an ordinary success.",
+        "test": "data/t053-s9-opus-r1/probes.test.ts, 'an answer that comes late' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-45",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 51,
+        "title": "On a friend's call the form can have almost no room, or none made for the keyboard",
+        "evidence": "[missing context] By reading and calculation only. (a) Title, status and buttons do not scroll there. On a screen 640 high with a keyboard of 280, about 128 are left for the panel at normal type, about 66 at twice the type, and about 28 if the status takes two lines; the field alone is at least 96. (b) KeyboardAvoidingView starts at 0 and hears only later keyboard events. If a friend rings while the chat's keyboard is up, nothing closes it (Underneath closes it for practice screens only), and Android sends keyboardDidShow again only when the height changes (ReactRootView.java:950), so the field and Send report can stay covered. Fix: let the whole screen scroll as the practice branch does, and close the keyboard when a call's screen comes.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-46",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/reportWords.test.ts",
+        "line": 171,
+        "title": "No test holds that the words stay with their own person, and other gaps",
+        "evidence": "[ordinary mistake] Tests only; the code is right in these points. 18 of 22 faults were not noticed. The ones that matter: another person's words appear in this form (sharedByAll); typing about a second person deletes the first one's words (onePlace); a change of the words is not told to the form (noPublish, the test's React does not listen); Close on the box's line also deletes words that were changed since (dismissAll); any button of the call, Decline too, empties the words (closeAnyCall); every refusal, such as too many reports, is blamed on the words (allRefusedAreWords); the panel on a friend's call does not give way (panelNoShrink); the practice call scrolls twice; the room for the keyboard loses its height on every screen (screenFill, callFill). Less important or without effect: noBadRequest, ownNotEmptied, closeOnOwnTyped, tapsNotKept, autofill, small, endless, screenTaps. Fix: at least the first six, with two people in one test.",
+        "test": "data/t053-s9-opus-r1/faults.js, run with run-faults.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-47",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 49,
+        "title": "Words refused by the app's own check get the general text",
+        "evidence": "[ordinary mistake] ApiClient.report checks the contract first and throws a ZodError, not an ApiError, so words over 1000 give 'Something went wrong. Please try again.' and nothing says why. Point 3 of the brief asks for simple words about it. The field's own limit stops this on both systems as far as I read, so it is hardly reachable; the words are kept. Fix: treat a refusal by the own check like invalid_request.",
+        "test": "data/t053-s9-opus-r1/probes.test.ts, 'over 1000' (red)",
+        "decision": null
+      }
+    ]
+  }
+}
