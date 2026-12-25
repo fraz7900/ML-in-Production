@@ -5,6 +5,7 @@
  * waiting, and one accepted meanwhile is joined then.
  */
 import type { AnswerRuntime } from "./AnswerRuntime";
+import type { AskMicrophone } from "./microphone";
 import type { CallSlotState } from "./askMachine";
 import type { OwnState } from "./ownState";
 import type { PracticeRuntime } from "./PracticeRuntime";
@@ -30,7 +31,7 @@ export interface Meeting {
   answerSlot(slot: CallSlotState): void;
 }
 
-export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own: OwnState, microphone: Microphone): Meeting {
+export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own: OwnState, microphone: AskMicrophone): Meeting {
   let forAsker: CallSlotState = "free";
   let forAnswer: CallSlotState = "free";
   const tellAsker = (): void =>
@@ -59,6 +60,7 @@ export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own
       own.read();
     },
     foreground: () => {
+      microphone.front();
       asker.foreground();
       answer.foreground();
     },

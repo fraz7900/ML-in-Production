@@ -208,6 +208,11 @@ describe("F-T-041-2503: the count after the app was away", () => {
     const back = run(answered(start(event(0)), 5), { type: "foreground", now: 120_000 }, read(120_001));
     expect(shown(back.state)).toBe(A);
   });
+
+  it("F-T-041-2576: the list is read too when the card up has passed its length", () => {
+    const back = run(start(event(0)), { type: "foreground", now: 120_000 });
+    expect(back.effects).toContainEqual({ type: "readList" });
+  });
 });
 
 /** Further reads that find the card open, after the call. */
