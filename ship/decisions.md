@@ -6299,3 +6299,8 @@ six are the recommended options"). The operator's message, quoted:
 - What it changes here: after the running reviews the order is: the remaining groups to main (with their second reviews), the first phone test, email (T-050), then three new tasks, design first: **T-051** where the server runs, so that somebody outside can reach it; **T-052** deleting one's account, in the app and on a web page; **T-053** a way for staff to read reports and to bar or suspend a person quickly, with a written procedure (T-025 and F-T-033-207).
 - Friends and chat come before practice calls; every call switch stays off until its own conditions and the user's separate yes (D-276 is unchanged).
 - Nothing is bought, no account is opened, nothing is deployed and no email is sent without the user's own yes. Review, merge, billing and deletion rules are unchanged.
+
+## D-489 (2026-12-24, late evening EST): orchestrator (owner of T-051): first slices that every way of running the server needs
+
+- The design of T-051 is read and accepted as the ground (kept locally; the choice of the place is the user's and still open). Two slices do not depend on that choice and begin now, from main: H1, a real build and an image of the backend; H2, `/readyz`, which says yes only when the database and Redis answer.
+- Nothing is deployed, published or bought. Taken up for later slices: an invitation gate for registration (critical, contract by the orchestrator), an answer "too old" for old apps, a server switch for friend calls, a list of deletions outside the database (T-052).
