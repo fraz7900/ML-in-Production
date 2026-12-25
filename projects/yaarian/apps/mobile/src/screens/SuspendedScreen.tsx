@@ -4,6 +4,7 @@ import type { Barred } from "../session/authController";
 import { Button, Notice, Screen } from "../ui/kit";
 import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { useSpoken } from "../ui/useSpoken";
+import { DELETE_ENTRY } from "../viewmodel/deletionTexts";
 import { CONTACT_ADDRESS, SIGN_OUT_WARNING, suspendedText } from "../viewmodel/suspendedTexts";
 
 export interface SuspendedScreenProps {
@@ -11,11 +12,13 @@ export interface SuspendedScreenProps {
   /** Ends when the question has: "Check again" is busy until then. */
   onCheck: () => Promise<void>;
   onSignOut: () => void;
+  /** A suspended or banned person may delete the account (T-052). */
+  onDelete?: () => void;
   now?: () => number;
 }
 
 /** The whole app of a suspended or banned person (T-053). Sign-out takes two taps: the account may be lost with it. */
-export function SuspendedScreen({ barred, onCheck, onSignOut, now = Date.now }: SuspendedScreenProps) {
+export function SuspendedScreen({ barred, onCheck, onSignOut, onDelete, now = Date.now }: SuspendedScreenProps) {
   const [leaving, setLeaving] = useState(false);
   const leftAt = useRef(0);
   const asking = useRef(false);
@@ -69,6 +72,8 @@ export function SuspendedScreen({ barred, onCheck, onSignOut, now = Date.now }: 
           <Button key="first" label="Sign out" kind="secondary" onPress={leave} />
         </>
       )}
+      {/* Below everything else. */}
+      {onDelete === undefined ? null : <Button key="delete" label={DELETE_ENTRY} kind="link" onPress={onDelete} />}
     </Screen>
   );
 }

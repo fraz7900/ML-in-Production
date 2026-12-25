@@ -2,13 +2,14 @@ import { useEffect } from "react";
 import { Button, Notice, Screen } from "../ui/kit";
 import { PracticeRequestsSwitch, PracticeStateLine } from "../ui/PracticePart";
 import type { PracticeSession } from "../practice/meeting";
+import { DELETE_ENTRY } from "../viewmodel/deletionTexts";
 
 /** Consent, call settings and quiet hours return with the client state-sync work (T-018); calling with T-015. */
 export const FRIEND_CALLS_NOT_YET_TEXT = "Call settings for this friend aren't available yet. Voice calls are coming soon.";
 export const CALL_SETTINGS_NOT_YET_TEXT = "Call settings and quiet hours aren't available yet. Voice calls are coming soon.";
 
 /** The Settings tab for now: nothing to change, but signing out stays reachable. */
-export function SettingsHome({ onSignOut, practiceOwn = null }: { onSignOut: () => void; practiceOwn?: PracticeSession["own"] | null }) {
+export function SettingsHome({ onSignOut, onDelete, practiceOwn = null }: { onSignOut: () => void; onDelete?: (() => void) | undefined; practiceOwn?: PracticeSession["own"] | null }) {
   // Opened: what another device changed is seen (F-T-041-2659).
   useEffect(() => practiceOwn?.refresh(), [practiceOwn]);
   return (
@@ -17,6 +18,8 @@ export function SettingsHome({ onSignOut, practiceOwn = null }: { onSignOut: () 
       <PracticeStateLine own={practiceOwn} />
       <PracticeRequestsSwitch own={practiceOwn} />
       <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
+      {/* The very bottom (T-052). */}
+      {onDelete === undefined ? null : <Button label={DELETE_ENTRY} kind="link" onPress={onDelete} />}
     </Screen>
   );
 }

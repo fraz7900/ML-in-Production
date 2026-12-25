@@ -14,11 +14,13 @@ export interface ConfirmScreenProps {
   /** The button that cannot be undone. */
   goLabel: string;
   onGo: () => void;
+  /** Another way on, below both: it leads to a question of its own. */
+  other?: { label: string; onPress: () => void } | undefined;
   now?: () => number;
 }
 
 /** The second step before something that cannot be undone (T-048). */
-export function ConfirmScreen({ title, text, keepLabel, onKeep, goLabel, onGo, now = Date.now }: ConfirmScreenProps) {
+export function ConfirmScreen({ title, text, keepLabel, onKeep, goLabel, onGo, other, now = Date.now }: ConfirmScreenProps) {
   const came = useRef(now());
   // Android reads words that come into a live line that was there before (F-T-053-151), so they come after the screen.
   const [shown, setShown] = useState(false);
@@ -36,6 +38,7 @@ export function ConfirmScreen({ title, text, keepLabel, onKeep, goLabel, onGo, n
       <Notice text={shown ? text : null} live />
       <Button label={keepLabel} onPress={onKeep} />
       <Button label={goLabel} kind="danger" onPress={go} />
+      {other === undefined ? null : <Button label={other.label} kind="link" onPress={other.onPress} />}
     </Screen>
   );
 }
