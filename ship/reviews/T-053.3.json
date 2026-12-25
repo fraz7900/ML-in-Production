@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "b210ad8ff2d44c2329d8058d96acbefe73d04590",
+  "base": "d9eec3462e15526ce6c55638c0cb5eb43772ffd2",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "046d2d82-bd28-4fac-8514-e52658076b0f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T05:00:22.686670+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S9b (d9eec346..b210ad8f), round 2, delta only, run at 7f0efd17. 41, 43, 44, 46 and 47 are fixed. No BLOCKER, no MAJOR, 5 new MINOR (61 to 65). Tests of the form, safety, SignedInApp, call screens and chat pass (437 in one run, 575 in a second that overlaps it), typecheck and lint of the app are clean. Faults for both slices, on top of round 1's 15: 20 of my own, 12 noticed, 8 not (65 here, 98 in S9c). Size: 506 lines added, 369 of them one new test file. Not verified: no phone, no emulator, no real server, no full app run.",
+    "findings": [
+      {
+        "id": "F-T-053-41",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 91,
+        "title": "Words typed in a chat or a profile are lost when that person rings",
+        "evidence": "Close gives words up only if they were typed or shown in a form of that place. Seen by test: declined, given up by the caller, and timed out leave the chat's words; words typed on the ring's own open form go at Close.",
+        "test": "reportWordsFixes.test.ts; data/t053-s9-opus-r2/probes.test.ts, first describe",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-43",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 186,
+        "title": "Changing the words and sending again leaves 'may not have been sent' for the old version",
+        "evidence": "A refused older version goes when a newer one from the same place was sent; one whose fate is unknown stays and is said to be an earlier version before Try again can send it.",
+        "test": "reportWordsFixes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-44",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 225,
+        "title": "A late success empties the field without a word",
+        "evidence": "The thanks are said, for the form that saw the failure and for one that came after it. Also seen with React's own store hook and effects, not only the test's stand-in. One rare order is left, see F-T-053-62.",
+        "test": "reportWordsFixes.test.ts; data/t053-s9-opus-r2/real.test.ts, 'late thanks'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-46",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/reportWordsFixes.test.ts",
+        "line": 173,
+        "title": "No test holds that the words stay with their own person, and other gaps",
+        "evidence": "The 15 faults of round 1 that stayed green and still have their place in the code are now each caught by a test. The other three (tapsNotKept, panelNoShrink, practiceScrollsTwice) were in code that S9c took out. New gaps: F-T-053-65.",
+        "test": "data/t053-s9-opus-r2/faults.js, run with run-faults.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-47",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 54,
+        "title": "Words refused by the app's own check get the general text",
+        "evidence": "Over 1000 characters now says that the words are too long, and nothing is sent.",
+        "test": "reportWordsFixes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-61",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 213,
+        "title": "The box now remembers the words of every sent report until sign-out",
+        "evidence": "[ordinary mistake] The new map 'written' has the whole report, words included, as its key, and nothing takes it out after the sending or a Close; 'refused' and 'older' do the same after a failure. Line 96 of the same file says that a report with words of the person's own is not remembered, and S9's brief says that they are gone after the report was sent. MINOR because it is in memory only: nothing is shown, stored, logged or sent. If 'gone' in the brief is meant for memory too, this breaks point 1 and weighs more: the orchestrator's call. Fix: take the key out of the three maps when the report was sent, dropped or closed, or use a number for each report.",
+        "test": "data/t053-s9-opus-r2/probes.test.ts, 'nothing of its words' (red: held in 'written')",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 184,
+        "title": "After the thanks the form can say again that the report failed",
+        "evidence": "[missing context] No answer for 30 s, the person sends the same words again, the first one arrives late: thanks, and the words go. Then the second gets no answer: the thanks are replaced by 'Can't reach Yaarian', and the box later says 'may not have been sent' for a report that the server has; Try again stores it twice. A report without words is protected (deliveredAfter), one with words is not. The false failure is older than this slice; that it follows a thanks and an emptied field is new. Rare. Fix: remember for the attempt on its way that its equal has arrived.",
+        "test": "data/t053-s9-opus-r2/probes.test.ts, 'the first arrives late while the second is on its way' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 86,
+        "title": "The first row of the Close table is not true when the form was shut before the call ended",
+        "evidence": "[ordinary mistake] The place is the call's generation, and that number changes at accept, at joining and at the end. Words typed on the ring's form, form shut, call declined, Close: the words stay and are later in the chat's form. The table says that they go. It errs to the safe side: nothing is lost. Fix: use the call's id as the place, or correct the table.",
+        "test": "data/t053-s9-opus-r2/probes.test.ts, 'table, row 1' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-64",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 9,
+        "title": "The written rule of the box no longer matches what it does",
+        "evidence": "[ordinary mistake] The head of the file and apps/mobile/docs/client-sync.md say that a failure is held until the same request has arrived or the person closes it. Since this slice a refused report also goes when a newer one from the same place was sent, and an older one is said in other words. Add both to the two texts.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-65",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/reportWordsFixes.test.ts",
+        "line": 92,
+        "title": "Two faults that bring finding 41 back turn no test red, and four others",
+        "evidence": "[ordinary mistake] Tests only; the code is right in these points, except that placeNotGen touches 63. shownWhenShut: a shut form on the call's screen counts as having shown the words, so Close loses the chat's words again. backGivesAll: Android's back button on the card's panel empties the profile's words again. Also unnoticed: placeNotGen (every call is the same place), olderNotForgotten (a report sent again from the form keeps the mark 'earlier'), lateAnyPerson and lateShut (thanks for another person, or in a shut form). The tests for 41 never draw the call's own panel. Fix: at least the first two.",
+        "test": "data/t053-s9-opus-r2/faults.js, run with run-faults.js",
+        "decision": null
+      }
+    ]
+  }
+}

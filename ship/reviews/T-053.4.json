@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "7f0efd174019c8dd0bea1f30e035c1b7b4f099f1",
+  "base": "b210ad8ff2d44c2329d8058d96acbefe73d04590",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "046d2d82-bd28-4fac-8514-e52658076b0f"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T05:00:22.743272+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 S9c (b210ad8f..7f0efd17), round 1. No BLOCKER, 1 MAJOR (F-T-053-96), 2 MINOR (97, 98). Tests of the form, safety, SignedInApp, call screens and chat pass, typecheck and lint of the app are clean. 42 is fixed, 45 is fixed except for the case in 96. The MAJOR is a one-line change, and it cannot be reached while practice calls are switched off. Not verified: no phone, no emulator, no real screen reader; room and keyboard are judged from React Native 0.88.2's source; no full app run.",
+    "findings": [
+      {
+        "id": "F-T-053-42",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 31,
+        "title": "The friend's call screen loses its room of 24 at the lower edge",
+        "evidence": "The room of 24 is on the view outside the one that makes way for the keyboard, and the system's bar is added to it.",
+        "test": "reportWords.test.ts, 'a call's screen keeps its room around it'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-45",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 33,
+        "title": "On a friend's call the form can have almost no room, or none made for the keyboard",
+        "evidence": "Everything above the buttons scrolls, the buttons keep their height below it, and a keyboard that was up in a chat, a profile or a tab closes when the call's screen comes (seen with React's own effects). The one place left out is F-T-053-96.",
+        "test": "data/t053-s9-opus-r2/real.test.ts, 'a chat with its keyboard up, then a ring'",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-96",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/Underneath.tsx",
+        "line": 39,
+        "title": "A friend rings while somebody types in a request's report panel: the keyboard stays over the call's buttons",
+        "evidence": "[missing context] Breaks two statements of the slice's text: an open keyboard closes when a call's screen comes, and the call's buttons stay in sight, one tap away. The keyboard is closed only when 'hidden' turns true. While the panel of a practice request's card is open, 'hidden' is already true, so a ring changes nothing and nobody closes the keyboard. The panel stays mounted under the call, so its field keeps the keyboard. The call's KeyboardAvoidingView is new, starts at 0 and hears only later events (KeyboardAvoidingView.js:85, 163, 201), so Accept, Decline and End call, now at the lower edge, lie under the keyboard. Before this slice they stood below the status line, in sight. The person can get out by tapping an empty part of the screen or, on Android, with the back button, if they think of it before the ring ends. Reach: not today, PRACTICE_SCREENS_ENABLED is false; it must be right before that is switched on. Fix: close the keyboard each time the call's screen comes, whatever lay there before, for example a second effect on the call's part of 'covered'.",
+        "test": "data/t053-s9-opus-r2/real.test.ts, 'the card's report panel, somebody types in it (keyboard up), then a friend rings' (red: 0 calls of Keyboard.dismiss)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-97",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallOverlay.tsx",
+        "line": 46,
+        "title": "The call's buttons now come where people type and where the tabs are, with no guard",
+        "evidence": "[missing context] By reading: when a friend rings while somebody types, the keyboard closes and Decline (later also Accept, which opens the microphone) comes in its place; the next tap can hit it. The card of a practice request has a guard of a moment for this (CARD_GUARD_MS), the call's screen has none. Older and the same in kind: End call or Decline tapped twice also hits Close, which stands in the same place, and the words typed on that call are gone (red probe; not new in this slice). Fix: the card's guard for the buttons of a screen that has just come. Before Accept is switched on.",
+        "test": "data/t053-s9-opus-r2/probes.test.ts, 'End call or Decline, tapped twice' (red, for the older half)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-98",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/reportWords.test.ts",
+        "line": 302,
+        "title": "Two parts of the one call layout can go without a test noticing",
+        "evidence": "[ordinary mistake] Tests only; the code is right. noNote: the line below the status, which says that a Block failed or that answering is not available yet, is taken out of the screen. noModal: the screen no longer tells iOS that only it may be read. Both now concern every call. Fix: one test that draws the screen with a note and looks for both.",
+        "test": "data/t053-s9-opus-r2/faults.js, run with run-faults.js",
+        "decision": null
+      }
+    ]
+  }
+}
