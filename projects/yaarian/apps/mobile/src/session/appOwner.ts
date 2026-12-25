@@ -55,6 +55,7 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
   const sessionApi: SessionApi = {
     renewSession: (token, signal) => api.forSession(token, ownCalls).renewSession(signal),
     deleteSession: (token, signal) => api.forSession(token, ownCalls).deleteSession(signal),
+    deleteAccount: (token, signal) => api.forSession(token, ownCalls).deleteAccount(signal),
     accountStatus: (token, signal) => api.forSession(token, ownCalls).getAccountStatus(signal),
   };
   const auth = new AuthController(store, (request, closeAccount, invitation) => api.register(request, closeAccount, invitation), undefined, scopes, { api: sessionApi });

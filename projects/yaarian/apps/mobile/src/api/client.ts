@@ -1,6 +1,7 @@
 import {
   AccountId as AccountIdSchema,
   type AccountId,
+  AccountDeleted,
   Block,
   CallConsentConfirm,
   CallConsentConfirmed,
@@ -327,6 +328,17 @@ export class ApiClient {
       path: PATHS.session,
       response: null,
       statusOnly: true,
+      ...(signal === undefined ? {} : { signal }),
+    });
+  }
+
+  /** Bodyless `DELETE /v1/account` (T-052): the account is closed for good only with the 200 and its answer. */
+  async deleteAccount(signal?: AbortSignal): Promise<AccountDeleted> {
+    return await this.request({
+      method: "DELETE",
+      path: PATHS.account,
+      response: AccountDeleted,
+      expectedStatus: 200,
       ...(signal === undefined ? {} : { signal }),
     });
   }

@@ -1,0 +1,20 @@
+/** What a person reads about deleting their account (T-052 E9), word for word. */
+
+export const DELETE_TITLE = "Delete your account?";
+/** Each one is an element of its own on the screen. */
+export const DELETE_SENTENCES: readonly string[] = [
+  "Your profile disappears at once, and you are signed out. Your friends are not told, and your chats disappear for them too. After that we erase your profile, chats, calls and requests, and tell you by when.",
+  "This can't be undone. We can't bring the account back.",
+  "If somebody reported you, we keep that report and the message it is about for a limited time. Reports you sent stay too, for a limited time. A suspension or ban stays.",
+  "To come back later you may need a new invitation code.",
+];
+export const KEEP_ACCOUNT = "Keep my account";
+export const DELETE_FOR_GOOD = "Delete for good";
+export const DELETING_TEXT = "Deleting your account…";
+
+export const DELETE_UNKNOWN_TEXT = "We don't know if your account was deleted. Please try again.";
+export const DELETED_UNERASED_TEXT = "Your account is deleted, but this phone couldn't forget it. It can no longer be opened.";
+
+/** The date is the server's, in the phone's own language. */
+export const deletedText = (eraseBy: string): string =>
+  `Your account is deleted. What was in it is erased by ${new Date(eraseBy).toLocaleDateString(undefined, { dateStyle: "long" })}.`;

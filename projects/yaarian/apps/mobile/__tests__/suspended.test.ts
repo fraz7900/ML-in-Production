@@ -91,6 +91,8 @@ describe("the client knows our 403 before any other reading", () => {
     send: (c) => c.send({ method: "GET", path: "/v1/anything", response: null }),
     renewSession: (c) => c.renewSession(),
     deleteSession: (c) => c.deleteSession(),
+    // The server never answers a deletion with this (T-052); the client reads the word as for every request.
+    deleteAccount: (c) => c.deleteAccount(),
     getAccountStatus: (c) => c.getAccountStatus(),
     discover: (c) => c.discover({ languages: ["ur"] }),
     getMyProfile: (c) => c.getMyProfile(),

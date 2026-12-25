@@ -21,6 +21,11 @@ const ERASE_BY = "2027-01-24T12:00:00.000Z";
 const DAY = 24 * 60 * 60 * 1000;
 
 const deleted = () => jsonResponse({ eraseBy: ERASE_BY });
+/** A registration's answer for the next account. */
+const registered = () => {
+  const { accountId, sessionToken, expiresAt } = sessionOf("B");
+  return jsonResponse({ accountId, sessionToken, expiresAt, handle: "other_one", ageAssurance: "declared" }, 201);
+};
 const ours401 = () => jsonResponse({ error: "unauthorized" }, 401);
 
 afterEach(() => jest.useRealTimers());
@@ -168,7 +173,7 @@ describe("after the 200", () => {
   it("a later sign-out says nothing of a deletion", async () => {
     const t = await phone();
     await t.remove();
-    t.server.other = () => jsonResponse({ accountId: sessionOf("B").accountId, handle: "other_one", sessionToken: sessionOf("B").sessionToken, expiresAt: sessionOf("B").expiresAt });
+    t.server.other = registered;
     await t.auth.register({ handle: "other_one", declaredAdult: true, acceptedTerms: true });
     await t.auth.settled();
     expect([t.state(), t.auth.getView().error]).toEqual(["signedIn", null]);
@@ -221,7 +226,7 @@ describe("without the 200", () => {
 });
 
 describe("our 401 to another request while the deletion is out", () => {
-  async function held(answer: () => Response | Promise<Response>) {
+  async function held(answer: () => Response) {
     const t = await phone();
     const reply = deferred<Response>();
     t.server.remove = () => reply.promise;
@@ -284,7 +289,7 @@ describe("our 401 to another request while the deletion is out", () => {
     reply.resolve(deleted());
     await asked;
     await t.auth.settled();
-    t.server.other = () => jsonResponse({ accountId: sessionOf("B").accountId, handle: "other_one", sessionToken: sessionOf("B").sessionToken, expiresAt: sessionOf("B").expiresAt });
+    t.server.other = registered;
     await t.auth.register({ handle: "other_one", declaredAdult: true, acceptedTerms: true });
     await t.auth.settled();
     t.server.other = null;

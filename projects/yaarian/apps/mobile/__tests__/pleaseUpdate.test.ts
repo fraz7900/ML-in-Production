@@ -99,6 +99,7 @@ const METHODS: Record<string, (c: ApiClient) => Promise<unknown>> = {
   register: (c) => c.register(registration),
   renewSession: (c) => c.renewSession(),
   deleteSession: (c) => c.deleteSession(),
+  deleteAccount: (c) => c.deleteAccount(),
   getAccountStatus: (c) => c.getAccountStatus(),
   discover: (c) => c.discover({ languages: ["ur"] }),
   getCatalog: (c) => c.getCatalog(),

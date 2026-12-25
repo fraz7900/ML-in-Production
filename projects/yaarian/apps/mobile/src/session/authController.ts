@@ -1,9 +1,10 @@
-import type { AccountStatusView, RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
+import type { AccountDeleted, AccountStatusView, RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
 
 import { ApiError, ExistingAccountError } from "../api/errors";
 import { messageFor } from "../hooks/useLoader";
 import { defaultSchedule } from "../sync/resource";
 import { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT } from "../viewmodel/accountTexts";
+import { DELETED_UNERASED_TEXT, deletedText } from "../viewmodel/deletionTexts";
 import { CODE_REFUSED_TEXT } from "../viewmodel/invitationTexts";
 import type { RegisterForm } from "../viewmodel/register";
 import { buildRegisterRequest, registerErrorText } from "../viewmodel/register";
@@ -44,6 +45,8 @@ export interface AuthView {
   notice: string | null;
   /** The registration save, tracked per session (a stale completion never changes it). */
   saveStatus: SaveStatus;
+  /** The account's deletion (T-052): its request is out, or it ended and nobody knows what the server did. */
+  deletion: "sending" | "unknown" | null;
 }
 
 /** What owns the session's synced objects (`ScopeOwner`): told when a session opens and when it ends. */
@@ -61,6 +64,7 @@ export interface SessionApi {
   renewSession(token: string, signal?: AbortSignal): Promise<RenewSessionResponse>;
   deleteSession(token: string, signal: AbortSignal): Promise<void>;
   accountStatus?(token: string, signal: AbortSignal): Promise<AccountStatusView>;
+  deleteAccount?(token: string, signal: AbortSignal): Promise<AccountDeleted>;
 }
 
 export interface AuthControllerOptions {
@@ -84,6 +88,7 @@ const RENEW_RETRY_MS = 15 * 1000;
 const RENEW_CHECK_MS = RENEW_RETRY_MS + 1000;
 const RENEW_TIMEOUT_MS = 10_000;
 const SIGN_OUT_DELETE_TIMEOUT_MS = 5_000;
+const DELETE_ACCOUNT_TIMEOUT_MS = 10_000;
 
 /** A 401 with our server's own body. The client reports any other 401 as an unreachable server (F-T-033-384). */
 const isServerUnauthorized = (failure: unknown): boolean =>
@@ -133,7 +138,11 @@ type Listener = () => void;
  * secure store does, so the user is never trapped on a session that no longer works.
  */
 export class AuthController {
-  private view: AuthView = { state: { kind: "loading" }, barred: null, invited: false, busy: false, error: null, notice: null, saveStatus: "none" };
+  private view: AuthView = { state: { kind: "loading" }, barred: null, invited: false, busy: false, error: null, notice: null, saveStatus: "none", deletion: null };
+  /** While a deletion is out: our server has said meanwhile, to another request, that the sign-in is over. */
+  private rejectionHeld = false;
+  /** What the first screen says once an account that the server deleted is off this phone, or could not be erased. */
+  private farewell: { done: string; failed: string } | null = null;
   /** The questions about the account, numbered as asked. */
   private asked = 0;
   /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
@@ -500,10 +509,48 @@ export class AuthController {
   async signOut(): Promise<void> {
     const { kind } = this.view.state;
     if (kind === "signedOut" || kind === "signingOut") return;
+    if (this.view.deletion === "sending") return; // the deletion's answer decides what becomes of this sign-in
     this.cancelCheck();
     this.sessionEpoch += 1;
     this.ending = this.currentSession();
     await this.eraseStoredSession(this.ending);
+  }
+
+  /**
+   * Deletes the account (T-052). The phone keeps everything until the server's 200; then it clears as at a sign-out, but
+   * sends nothing: the sign-in is gone already. Our 401 to this request ends the sign-in without claiming a deletion. After
+   * anything else the sign-in stays and the person is told that nobody knows. Asks also for a suspended account.
+   */
+  async deleteAccount(): Promise<void> {
+    const remove = this.sessionApi?.deleteAccount?.bind(this.sessionApi);
+    const session = this.currentSession();
+    if (session === null || remove === undefined || this.view.deletion === "sending") return;
+    const { sessionToken } = session;
+    this.rejectionHeld = false;
+    this.update({ deletion: "sending" });
+    let answer: AccountDeleted;
+    try {
+      const reply = await withDeadline(this.schedule, DELETE_ACCOUNT_TIMEOUT_MS, (signal) => remove(sessionToken, signal));
+      if (reply === TIMEOUT) return await this.deletionUnanswered(sessionToken);
+      answer = reply;
+    } catch (failure) {
+      if (!isServerUnauthorized(failure)) return await this.deletionUnanswered(sessionToken);
+      this.update({ deletion: null });
+      return await this.sessionRejected(sessionToken);
+    }
+    this.cancelCheck();
+    this.sessionEpoch += 1;
+    this.farewell = { done: deletedText(answer.eraseBy), failed: DELETED_UNERASED_TEXT };
+    this.ending = session;
+    void this.hooks.ending(session, "rejected").catch(() => undefined); // closes the scope at once: nothing is sent
+    await this.eraseStoredSession(null);
+  }
+
+  /** No answer that says anything. A 401 that was held meanwhile is our server's word, and counts now. */
+  private async deletionUnanswered(sessionToken: string): Promise<void> {
+    const held = this.rejectionHeld;
+    this.update({ deletion: held ? null : "unknown" });
+    if (held) await this.sessionRejected(sessionToken);
   }
 
   /**
@@ -522,7 +569,7 @@ export class AuthController {
 
   /** `draining`: the session whose scope drains now (null: none, or already drained). Not ordered against the erase. */
   private async eraseStoredSession(draining: StoredSession | null): Promise<void> {
-    this.update({ state: { kind: "signingOut", failed: false }, barred: null, error: null, notice: null, saveStatus: "none" });
+    this.update({ state: { kind: "signingOut", failed: false }, barred: null, error: null, notice: null, saveStatus: "none", deletion: null });
     const serverSignOut = draining === null ? Promise.resolve(false) : this.drainAndDeleteOnServer(draining);
     const [erased, unconfirmed] = await Promise.allSettled([this.track(this.store.clear(this.ending)), serverSignOut]);
     if (draining !== null && unconfirmed.status === "fulfilled" && unconfirmed.value) {
@@ -532,9 +579,11 @@ export class AuthController {
       this.ending = null; // nothing left to retry
       const showUnconfirmed = this.signOutUnconfirmed;
       this.signOutUnconfirmed = false;
-      this.update({ state: { kind: "signedOut" }, ...(showUnconfirmed ? { error: SIGN_OUT_UNCONFIRMED_TEXT } : {}) });
+      const said = this.farewell?.done ?? (showUnconfirmed ? SIGN_OUT_UNCONFIRMED_TEXT : null);
+      this.farewell = null;
+      this.update({ state: { kind: "signedOut" }, ...(said === null ? {} : { error: said }) });
     } else {
-      this.update({ state: { kind: "signingOut", failed: true }, error: STORAGE_CLEAR_TEXT });
+      this.update({ state: { kind: "signingOut", failed: true }, error: this.farewell?.failed ?? STORAGE_CLEAR_TEXT });
     }
   }
 
@@ -569,15 +618,20 @@ export class AuthController {
   /**
    * The server answered 401 to a request that carried `rejectedToken`. Only a rejection of the CURRENT session
    * ends it (revoked, expired on the server): a late 401 for an earlier account's token, or a repeated 401
-   * after the session already ended, is a no-op and never clears a newer session.
+   * after the session already ended, is a no-op and never clears a newer session. While a deletion is out it is held:
+   * the deletion itself ends every sign-in, and its 200 can arrive after such a 401.
    */
   async sessionRejected(rejectedToken: string): Promise<void> {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
+    if (this.view.deletion === "sending") {
+      this.rejectionHeld = true;
+      return;
+    }
     this.cancelCheck();
     this.sessionEpoch += 1;
     const ending = this.view.state.session;
     void this.hooks.ending(ending, "rejected").catch(() => undefined); // closes the scope synchronously: the token is dead, nothing drains
-    this.update({ state: { kind: "signedOut" }, barred: null, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none" });
+    this.update({ state: { kind: "signedOut" }, barred: null, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none", deletion: null });
     try {
       await this.track(this.store.clear(ending));
     } catch {
