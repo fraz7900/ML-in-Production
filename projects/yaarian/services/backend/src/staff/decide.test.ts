@@ -62,10 +62,18 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
 
   // What `viewer` reads and is answered, without what differs from one pair to the next.
   async function seen(viewer: Person, gone: Person) {
-    const replies = [await people.send("GET", "/v1/friend-requests", viewer), await people.send("GET", "/v1/talk-requests", viewer),
+    // The ended requests are in no list: each is read by its id, and acted on.
+    const both = [viewer.accountId, gone.accountId];
+    const [talk] = await sql("SELECT id, requester FROM talk_requests WHERE requester = ANY($1) AND recipient = ANY($1)", [both]);
+    const [friend] = await sql("SELECT id, sender, status FROM friend_requests WHERE sender = ANY($1) AND recipient = ANY($1)", [both]);
+    const act = (path: string, requestId: string, by: string) => people.send("POST", `/v1/${path}/${requestId}/actions`, viewer,
+      { requestId, action: by === viewer.accountId ? "cancel" : "decline" });
+    const replies = [await people.send("GET", `/v1/talk-requests/${talk.id}`, viewer),
+      await act("talk-requests", talk.id, talk.requester), await act("friend-requests", friend.id, friend.sender),
+      await people.send("GET", "/v1/friend-requests", viewer), await people.send("GET", "/v1/talk-requests", viewer),
       await askPractice(viewer, gone),
       await people.send("POST", "/v1/friend-requests", viewer, { to: gone.accountId, introPromptId: "new_here" })];
-    return replies.map((reply) => [reply.statusCode, bareText(reply.body.replace(/freq_[\w-]+/g, "freq"))]);
+    return [friend.status, ...replies.map((reply) => [reply.statusCode, bareText(reply.body.replace(/freq_[\w-]+/g, "freq"))])];
   }
 
   it.each(["the viewer asked", "the viewer was asked"])("looks to the other person as a block does: %s", async (direction) => {
@@ -119,6 +127,13 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     }
     expect(await ban(services, "s1", newOpaqueId("acct"), { reason: "rules" })).toEqual({ answer: "not_found" });
     await expect(ban(services, "SECRET", gone.accountId, { reason: "rules" })).rejects.toThrow("staff_store_failed");
+    // An error of the decision's own statement, whose text would carry the account's row.
+    await sql("ALTER TABLE accounts ADD CONSTRAINT k2_no_ban CHECK (status <> 'banned') NOT VALID");
+    try {
+      await expect(ban(services, "s1", gone.accountId, { reason: "rules" })).rejects.toThrow("staff_store_failed");
+    } finally {
+      await sql("ALTER TABLE accounts DROP CONSTRAINT k2_no_ban");
+    }
     expect(await stored(gone.accountId)).toMatchObject({ status: "active" });
     expect(await lines(gone.accountId)).toEqual([]);
   });

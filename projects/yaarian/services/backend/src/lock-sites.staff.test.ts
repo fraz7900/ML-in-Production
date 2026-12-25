@@ -34,6 +34,14 @@ describe("T-053: the staff store's locks", () => {
 
   it.each([
     'await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]);',
+    'await db.query("SELECT pg_advisory_xact_lock($1)", [1]);',
+    'await lockPairKeys(db, ["a"], "shared");',
+  ])("refuses another lock in the decisions (T-053 K2): %s", (body) => {
+    expect(staffRules("staff/decide.ts", inFunction(body))).not.toEqual([]);
+  });
+
+  it.each([
+    'await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]);',
     'await db.query("UPDATE accounts SET status = status");',
     'await db.query("SELECT pg_advisory_xact_lock($1)", [1]);',
     'await lockPairKeys(db, ["a"], "shared");',
