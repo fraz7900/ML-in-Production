@@ -6363,3 +6363,8 @@ six are the recommended options"). The operator's message, quoted:
 - Three server test runs since midnight were red with time-outs and green when repeated. Measured now, read only: the local test database (`yaarian-postgres-1`) may use 1 processor core and 512 MB. Its core was held back in 93,301 of 368,897 periods (25 %) since it was started; it reached its memory limit again and again without being stopped (263,009 times, 0 kills). That is a likely cause, not a proven one.
 - Question 29. May I give the local test database 2 cores and 1 GB instead of 1 core and 512 MB? (a) (recommended) yes: the limits of the running container are changed with one command, without a restart and without touching its data, and the compose file follows in a pull request. (b) No.
 - Until the answer: at most two agents run server tests side by side, and a full suite runs alone as far as possible. A run that is red with time-outs is repeated and written down, never taken as green.
+
+## D-500 (2026-12-25, 05:58 EST): orchestrator (owner of T-053): S6b gets the one narrow pass after round 2
+
+- Round 2 closed F-T-053-176 to 179 and found one new MAJOR of the same kind (191: four signs drawn wide, counted narrow). By D-269 one narrow pass follows, then a fresh look at those lines; if a MAJOR is still open after that, it goes to the user as a question. Nothing uses the function yet.
+- The rule is turned round instead of adding four signs: everything from U+2000 up counts two columns except a short list of surely narrow signs. A test holds the rule itself.

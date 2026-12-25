@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "acd7a48063e426c2f9c05a833958b3e6c8113eab",
+  "base": "4da742cdacb2ca497bcfdf7cd4a07d3e4c57c86d",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "53b37f6e-3db6-4246-9280-88cf889e4f25"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T10:54:06.492900+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 S6b fix pass (4da742cd..acd7a480), delta review, round 2. The round 1 reproduction no longer works (small, hexagram and tangut are broken by the function and marked), and 176 to 179 are fixed as the fix brief asked. 1 new MAJOR (191): four hand and person signs (U+261D, U+26F9, U+270C, U+270D) take two columns in tmux 3.6 and are counted as one, so 39 of them still put 'no open reports' at the start of a screen line without the mark. 1 MINOR (192): the loosened random test no longer notices lost spaces inside visible lines. Checked: columns of 1,107,732 kept code points against Python's Unicode 16 table and the C library's wcwidth, none is wider there than counted; 88,188 signs and combinations (U+FE0F, U+FE0E, keycap, skin tone, joined emoji, flag letter behind a sign) measured in real 80-column tmux panes, 20 too wide, all with these four signs. The 185 signs counted as none are none in both sources. What vanishes alone is only white space, U+2800 and the four kept invisible signs. Urdu, Arabic with vowel signs, Devanagari, joined Hangul and emoji come out unchanged. Six worst kinds of 100,000 characters take at most 0.2 s. 19 tests pass, lint of the two files clean, backend typecheck clean after build:shared. Not verified: any terminal other than tmux 3.6, one that turns right-to-left lines round, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-053-176",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 29,
+        "title": "Wide signs missing from TWO_COLUMNS let a person write a screen line without the mark",
+        "evidence": "Every range named in round 1 is counted as two; the reproduction gives two marked lines for all three kinds. No kept code point is wider by Unicode 16 or wcwidth than counted. The same effect with four signs that Unicode itself calls narrow is F-T-053-191.",
+        "test": "data/t053-s6b-opus-r2/terminal.py with fake-line.mts; sweep.mts (parts 0 to 7), then widths.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-177",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 4,
+        "title": "In a terminal that orders right-to-left text itself, plain Urdu letters can move the mark and turn the order of words",
+        "evidence": "The header now limits the promise and says to try the staff terminal first, as the fix brief asked (no code). The terminal itself has not been tried.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-178",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 25,
+        "title": "Lines that only look empty are not counted together, and a text of joiners only gives a bare mark",
+        "evidence": "Such lines count as empty and a text of them gives '(no text)'. Swept over all code points: apart from controls, only white space, U+2800, U+200C, U+200D, U+FE0E and U+FE0F vanish alone, none of which shows anything.",
+        "test": "data/t053-s6b-opus-r2/sweep.mts and probe.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-179",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 23,
+        "title": "The limit of 8 marks starts again behind a sign without a column of its own, and joiners behind the 9th mark go without a word",
+        "evidence": "The two Hangul ranges pile and count one column each; joiners left out are in the number. No sign to which wcwidth gives no column is left outside the pile, apart from marks new in Unicode 17, which Node knows as marks.",
+        "test": "data/t053-s6b-opus-r2/widths.py and probe.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-191",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.ts",
+        "line": 30,
+        "title": "Four hand and person signs are counted as one column but take two in tmux, so a line can still be faked",
+        "evidence": "[missing context] Breaks points 1 and 6 of the brief, in the terminal of round 1. U+261D, U+26F9, U+270C and U+270D are narrow by Unicode and wcwidth and lack Emoji_Presentation, but tmux 3.6 gives them two columns even without U+FE0F. 39 of one of them and then 'no open reports' at width 80 is given as ONE line; tmux breaks it, and 'no open reports' stands alone at the left edge without the mark. The control U+270A is broken by the function and marked. The new test table cannot notice, because it lists only what Unicode calls wide. Fix, one line: add Emoji_Modifier_Base to TWO_COLUMNS (it holds these four), and put the four signs in the table. The sentence in the PR text that counts err on the wide side is not true for them today.",
+        "test": "data/t053-s6b-opus-r2/hands.py with hands.mts (all four UNMARKED); found by measure.py with measure.mts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-192",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.test.ts",
+        "line": 165,
+        "title": "The loosened random test no longer notices spaces lost inside visible lines",
+        "evidence": "[ordinary mistake] Spaces are left out of the comparison everywhere, although only lines without a visible sign may lose them. Two faults pass all 19 tests: trimming every visible line, and turning several spaces into one. The code itself keeps the spaces. The PR text does not mention the change to the test. Fix: keep the space among the kept signs, and take only the lines without a visible sign out of the expected text.",
+        "test": "data/t053-s6b-opus-r2/faults.config.mts with FAULT=trimLines and FAULT=collapseSpaces",
+        "decision": null
+      }
+    ]
+  }
+}
