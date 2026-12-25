@@ -22,7 +22,7 @@ vi.mock("fastify", async (original) => {
   } };
 });
 
-const NO_SIGN_IN = ["GET /health", "GET /healthz", "GET /v1/catalog", "POST /v1/accounts"];
+const NO_SIGN_IN = ["GET /health", "GET /healthz", "GET /readyz", "GET /v1/catalog", "POST /v1/accounts"];
 const OPEN_TO_THE_BARRED = ["DELETE /v1/account", "DELETE /v1/session","GET /v1/account/status", "POST /v1/session/renew"];
 const IDS: Record<string, string> = { callId: "call", accountId: "acct" };
 const path = (url: string) => url.replace(/:(\w+)/g, (_, name: string) => `${IDS[name] ?? (url.includes("talk") ? "treq"
