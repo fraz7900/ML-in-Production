@@ -6438,3 +6438,8 @@ six are the recommended options"). The operator's message, quoted:
 - The operator session looked up the options of questions 31 and 32 at the user's request (not the user's answer): the Android name `com.yaarian.app` is taken by an app with the same name and a similar purpose in Google Play, and the matching .com address belongs to somebody else. The orchestrator had recommended both without knowing this; the recommendation is withdrawn.
 - On hold until the user decides: the package name, the web address, the store name, and every build that would carry them. The code keeps its placeholder. Building, reviewing and testing go on; the name stands in few places and can be changed before the first build that leaves the house.
 - Asked again as question 35, in place of 31 and 32 (text kept locally): is the other app the user's own, and if not, does the app get a new name before the first outside test?
+
+## D-513 (2026-12-25, 15:44 EST): orchestrator: correction to D-511, and every agent gets a test database of its own
+
+- The full run of K2c, K2d and K2e in a clean database is green (2,864 passed, 686 s; the red runs in the shared one took 763 and 852 s). But the five files that had failed take the same time alone in both databases (157 s and 152 s). So the leftovers of D-511 are a possible part of the cause, not a proven one; the load of several runs at once is another.
+- From now on every builder and reviewer whose branch has `e0d998a5` uses its own database (`YAARIAN_TEST_DATABASE`) and drops it by its full name. Question 34 stays as it is, without haste.
