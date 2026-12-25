@@ -6392,3 +6392,10 @@ six are the recommended options"). The operator's message, quoted:
 - The review of K2 (PASS by the computed gate) found a MAJOR in older code that K2 does not touch: when the first 24 hours of a friendship end, a friend still gets `consent.updated` about a suspended or banned person; after a block nothing comes. The reviewer classed it out-of-diff and left the reading to the orchestrator.
 - It is not left in the backlog: K2's promise is that nobody else can tell. Slice K2c repairs it, together with the time at which a call ends (237), a request that cannot be ended (239) and events that are lost while the server is busy (257). K2d follows with what the command needs (238, 240 to 242, 256, 258, 259, and 226 to 229 of K1). Only then K3, the command. D-491 stays in force until then.
 - Seats: new work of this line runs on claude2 (16 % of its week), because claude4 is near its weekly stop.
+
+## D-505 (2026-12-25, 14:21 EST): user, relayed by the operator session: answers to questions 19 to 29
+
+- Asked by: orchestrator (D-490, D-495, D-499). The operator session showed the user the questions as a table with options and recommendations. The user's words: "24 is b, rest are a". The full text of questions 20 to 28 stays local (`data/mvp/questions-19-28.md`), because it has costs and details of the test.
+- 19a (closes D-490): agents may download the official base image `node:24.23.0-trixie-slim` with the pinned digest and build the server's image with it. 29a (closes D-499): the local test database gets 2 cores and 1 GB.
+- 24b, against the recommendation: deleting the account is possible in the app from the first day of the outside test. So the first part of T-052 (deletion in the app) comes before the first tester. The operator reads 28a as now concerning the email recovery (T-050) only, and tells the user so; the orchestrator reads it the same way. Closes D-495.
+- Unchanged: nothing is bought, no account opened, nothing deployed and no email sent without the user's own separate yes.
