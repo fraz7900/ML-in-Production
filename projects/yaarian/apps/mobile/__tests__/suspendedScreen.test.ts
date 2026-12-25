@@ -47,7 +47,8 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 function screen(barred: Barred) {
-  const props: SuspendedScreenProps = { barred, onCheck: jest.fn(), onSignOut: jest.fn() };
+  let ms = 0; // a second goes by between any two readings: no tap here is a double tap
+  const props: SuspendedScreenProps = { barred, onCheck: jest.fn(async () => undefined), onSignOut: jest.fn(), now: () => (ms += 1_000) };
   const mount = mountShimmed(SuspendedScreen, props);
   const tree = () => elements(mount.render());
   const texts = () => tree().filter(({ type }) => type === Notice).map(({ props: found }) => found.text).filter((text) => text !== null);
@@ -106,11 +107,11 @@ it("signs out in two steps, with the warning between them", () => {
   t.press("Sign out");
   expect(t.props.onSignOut).not.toHaveBeenCalled();
   expect(t.texts()).toContain(WARNING);
-  expect(t.labels()).toEqual(["Sign out", "Cancel"]);
+  expect(t.labels()).toEqual(["Yes, sign out", "Cancel"]);
   t.press("Cancel");
   expect(t.texts()).not.toContain(WARNING);
   t.press("Sign out");
-  t.press("Sign out");
+  t.press("Yes, sign out");
   expect(t.props.onSignOut).toHaveBeenCalledTimes(1);
 });
 
@@ -209,6 +210,13 @@ describe("F-T-053-153: `Check again` shows and says that it works", () => {
     expect(t.heard()).toHaveLength(2);
     expect(t.heard()[1]).toContain(WHEN);
   });
+});
+
+it("an empty live line is no stop for a screen reader and takes no room; with words it is one (F-T-053-151)", () => {
+  const drawn = (text: string | null) => (Notice({ text, live: true }) as React.ReactElement<{ accessible?: boolean; style: unknown[] }>).props;
+  expect(drawn(null).accessible).toBe(false);
+  expect(drawn(null).style).toContainEqual({ position: "absolute", width: 1, height: 1 });
+  expect(drawn(WARNING).accessible).toBeUndefined();
 });
 
 it("a ban for age says that the app is for adults, and nothing of broken rules", () => {

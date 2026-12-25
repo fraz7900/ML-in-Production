@@ -136,8 +136,10 @@ type Listener = () => void;
  */
 export class AuthController {
   private view: AuthView = { state: { kind: "loading" }, barred: null, busy: false, error: null, notice: null, saveStatus: "none" };
-  /** Only the answer to the latest question about the account counts. */
+  /** The questions about the account, numbered as asked. */
   private asked = 0;
+  /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
+  private countsFrom = 0;
   /** Identifies the latest registration save: a completion of an earlier one changes nothing. */
   private saveGeneration = 0;
   private readonly listeners = new Set<Listener>();
@@ -271,6 +273,7 @@ export class AuthController {
    */
   suspended(token: string): void {
     if (this.token() !== token || this.view.barred !== null) return;
+    this.countsFrom = this.asked + 1; // what was asked before this refusal opens nothing
     this.bar(null);
     void this.checkAccount();
   }
@@ -292,7 +295,9 @@ export class AuthController {
       if (isServerUnauthorized(failure)) return this.sessionRejected(token);
       answer = TIMEOUT; // no answer, whatever the reason
     }
-    if (asked !== this.asked || this.token() !== token) return;
+    // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
+    if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return;
+    if (answer !== TIMEOUT) this.countsFrom = asked;
     const { barred } = this.view;
     if (answer === TIMEOUT) {
       if (barred !== null) this.update({ barred: { ...barred, unanswered: true } });

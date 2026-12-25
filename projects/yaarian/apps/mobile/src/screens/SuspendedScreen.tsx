@@ -1,37 +1,72 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { Barred } from "../session/authController";
 import { Button, Notice, Screen } from "../ui/kit";
+import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { useSpoken } from "../ui/useSpoken";
 import { CONTACT_ADDRESS, SIGN_OUT_WARNING, suspendedText } from "../viewmodel/suspendedTexts";
 
 export interface SuspendedScreenProps {
   barred: Barred;
-  onCheck: () => void;
+  /** Ends when the question has: "Check again" is busy until then. */
+  onCheck: () => Promise<void>;
   onSignOut: () => void;
+  now?: () => number;
 }
 
 /** The whole app of a suspended or banned person (T-053). Sign-out takes two taps: the account may be lost with it. */
-export function SuspendedScreen({ barred, onCheck, onSignOut }: SuspendedScreenProps) {
+export function SuspendedScreen({ barred, onCheck, onSignOut, now = Date.now }: SuspendedScreenProps) {
   const [leaving, setLeaving] = useState(false);
+  const leftAt = useRef(0);
+  const asking = useRef(false);
+  const [busy, setBusy] = useState(false);
+  // The last tapped question that has ended: its number, and the words at the tap.
+  const [checked, setChecked] = useState<{ count: number; before: string | null }>({ count: 0, before: null });
   const text = suspendedText(barred);
   // Said when it comes and when it changes, not at each drawing.
   useSpoken(text);
   useSpoken(leaving ? SIGN_OUT_WARNING : null);
+  // The same words after a tap are said once more; changed words were said as they came. Android has busy alone.
+  useSpoken(checked.before === text ? text : null, checked.count);
+
+  const check = async () => {
+    if (asking.current) return;
+    asking.current = true;
+    setBusy(true);
+    try {
+      await onCheck();
+    } finally {
+      asking.current = false;
+      setBusy(false);
+      setChecked({ count: checked.count + 1, before: text });
+    }
+  };
+  const leave = () => {
+    leftAt.current = now();
+    setLeaving(true);
+  };
+  // No second tap of a double tap signs out (F-T-053-152); a clock that was set back leaves nothing dead.
+  const signOut = () => {
+    const at = now();
+    if (at - leftAt.current >= CALL_TAP_GUARD_MS || at < leftAt.current) onSignOut();
+  };
+
   return (
     <Screen title="Yaarian">
       <Notice text={text ?? "Loading…"} live />
       <Notice text={CONTACT_ADDRESS} />
+      {/* Always there, so that Android hears the words come into it (F-T-053-151). */}
+      <Notice text={leaving ? SIGN_OUT_WARNING : null} tone="error" live />
       {leaving ? (
         <>
-          <Notice text={SIGN_OUT_WARNING} tone="error" />
-          <Button label="Sign out" kind="danger" onPress={onSignOut} />
+          {/* Its own key and words: the focus does not stay on a button that signs out. */}
+          <Button key="yes" label="Yes, sign out" kind="danger" onPress={signOut} />
           <Button label="Cancel" kind="secondary" onPress={() => setLeaving(false)} />
         </>
       ) : (
         <>
-          <Button label="Check again" onPress={onCheck} />
-          <Button label="Sign out" kind="secondary" onPress={() => setLeaving(true)} />
+          <Button label="Check again" onPress={() => void check()} busy={busy} disabled={busy} />
+          <Button key="first" label="Sign out" kind="secondary" onPress={leave} />
         </>
       )}
     </Screen>

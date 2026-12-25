@@ -68,7 +68,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   }
   // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
   if (view.barred !== null) {
-    return <SuspendedScreen barred={view.barred} onCheck={() => void auth.checkAccount()} onSignOut={() => void auth.signOut()} />;
+    return <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} />;
   }
   const scope = scopes.current();
   return (

@@ -9,6 +9,8 @@ export const CONTACT_ADDRESS: string | null = null;
 export const SIGN_OUT_WARNING = "If you sign out, you may not get back into this account.";
 const NOT_LOADED = "We can't load the details right now.";
 const BANNED = "Your account can no longer be used, because it broke our rules.";
+/** To be young breaks no rule: the sentence does not say that one was broken. */
+const BANNED_FOR_AGE = "Your account can no longer be used. Yaarian is for adults only.";
 
 /** A review has no sentence of its own: any other would claim that rules were broken. */
 const REASON: Record<AccountStatusReason, string | null> = {
@@ -23,7 +25,7 @@ const REASON: Record<AccountStatusReason, string | null> = {
 const when = (until: string): string => new Date(until).toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" });
 
 function statusLines(status: BarredStatus): (string | null)[] {
-  if (status.status === "banned") return [BANNED];
+  if (status.status === "banned") return [status.reason === "adults_only" ? BANNED_FOR_AGE : BANNED];
   const reason = REASON[status.reason];
   if (status.until !== null) return [`Your account is suspended until ${when(status.until)}.`, reason];
   return status.reason === "review" ? ["Your account is suspended while we look into something."] : ["Your account is suspended.", reason];

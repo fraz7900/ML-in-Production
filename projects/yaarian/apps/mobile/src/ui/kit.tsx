@@ -57,7 +57,8 @@ export function Field(props: TextInputProps & { label: string }) {
 export function Notice({ text, tone = "info", live = false }: { text: string | null; tone?: "info" | "error"; live?: boolean }) {
   if (text === null && !live) return null;
   return (
-    <Text {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
+    // Empty, it is no stop for a screen reader.
+    <Text {...(live ? { accessibilityLiveRegion: "polite" as const } : {})} {...(text === null ? { accessible: false } : {})} style={[styles.notice, tone === "error" && styles.error, text === null && styles.silent]}>
       {text ?? ""}
     </Text>
   );

@@ -397,4 +397,28 @@ describe("F-T-053-138: faults that no test saw", () => {
     t.auth.suspended("s".repeat(43));
     expect([t.view().barred, t.scopes.current()!.state, t.asked()]).toEqual([null, "open", 0]);
   });
+
+  it("a question that is never answered ends by itself", async () => {
+    const t = await phone();
+    await t.refused();
+    jest.useFakeTimers();
+    t.server.status = () => new Promise<Response>(() => undefined);
+    let ended = false;
+    void t.auth.checkAccount().then(() => (ended = true));
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect([ended, t.view().barred!.unanswered]).toEqual([true, true]);
+    jest.useRealTimers();
+  });
+
+  it("a 403 whose body never ends fails the request after the limit", async () => {
+    jest.useFakeTimers();
+    const told = jest.fn();
+    const endless = { status: 403, ok: false, json: () => new Promise(() => undefined) };
+    const api = new ApiClient({ baseUrl: ORIGINS.http, getToken: () => TOKEN, onSuspended: told, fetchImpl: (async () => endless) as unknown as typeof fetch });
+    let failed: unknown = null;
+    void api.listFriends().catch((error: unknown) => (failed = error));
+    await jest.advanceTimersByTimeAsync(10_000);
+    expect([failed instanceof ApiError, told.mock.calls.length]).toEqual([true, 0]);
+    jest.useRealTimers();
+  });
 });
