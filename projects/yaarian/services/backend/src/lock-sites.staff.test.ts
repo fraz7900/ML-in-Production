@@ -50,6 +50,13 @@ describe("T-053: the staff store's locks", () => {
     'await db.query("ALTER TABLE staff_log DISABLE TRIGGER ALL");',
     'await db.query("UPDATE reports SET preserved = false");',
     'await preserveReport(db, "x");',
+    // F-T-053-226: what round 1's scan refused.
+    'await db.query("UPDATE reports SET note = pg_advisory_xact_lock(1)::text WHERE id = $1");',
+    'await db.query("/* k */ SELECT pg_advisory_xact_lock($1)", [1]);',
+    'await db.query("/* x */ UPDATE accounts SET status = status");',
+    'await db.query("UPDATE reports SET note = a.handle FROM accounts a WHERE id = $1");',
+    // F-T-053-229: nothing may follow a permitted statement.
+    'await db.query("INSERT INTO staff_log (staff) VALUES ($1) ON CONFLICT DO NOTHING");',
   ])("refuses another lock in the store: %s", (body) => {
     expect(staffRules("staff/store.ts", inFunction(body))).not.toEqual([]);
   });

@@ -189,6 +189,7 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
     ["ban", { accountId: `acct_${"b".repeat(25)}` }], ["open_report", { ...REPORT, reason: "spam" }],
     ["lift", { ...ACCOUNT, reason: "spam" }], ["list", { reason: "spam" }], ["list", { staff: "s1000" }],
     ["suspend", { ...ACCOUNT, suspendedUntil: new Date("+010000-01-01T00:00:00Z") }],
+    ["refused", { ...ACCOUNT, reason: "spam" }], // F-T-053-229
   ])("refuses a line %s with %o", async (action, more) => {
     await expect(insert(action, more as Record<string, unknown>)).rejects.toMatchObject({ code: "23514" });
   });
@@ -202,6 +203,9 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
     });
     expect([first, second]).toMatchObject([{ numbered: true, timed: true }, { numbered: true, timed: true }]);
     expect(second.at).not.toEqual(first.at);
+    // A number taken in advance (F-T-053-229).
+    const ahead = await sql(forced.replace("(-5,", "(1000000,").replace("n > 0 AS numbered", "n < 1000000 AS numbered"));
+    expect(ahead).toMatchObject([{ numbered: true }]);
   });
 
   it("closes a report also when the clock stands before its opening (F-T-053-209)", async () => {
@@ -215,13 +219,20 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
     const id = await report();
     await sql("UPDATE reports SET text = 'SECRET words' WHERE id = $1", [id]);
     await open(id);
-    for (const attempt of [() => close(id, "s1", "SECRET".repeat(100)), () => close(id, "SECRET"),
-      () => run((c) => closeReport(c, "s1", id, "SECRET" as "no_breach")),
+    for (const attempt of [() => close(id, "s1", "SECRET\0"), () => close(id, "SECRET"),
       () => run((c) => writeStaffLog(c, { staff: "s1", action: "preserve", reportId: "rpt_SECRET" }))]) {
       const seen = inspect(await attempt().catch((error: unknown) => error), { showHidden: true, depth: 9 });
       expect(seen).toContain("staff_store_failed");
       expect(seen).not.toMatch(/SECRET|rpt_|acct_|Failing row/);
     }
+  });
+
+  it("has a word of its own for a note or an outcome that the database would refuse (F-T-053-228)", async () => {
+    const id = await report();
+    await open(id);
+    expect([await close(id, "s1", "n".repeat(501)), await close(id, "s1", ""),
+      await run((c) => closeReport(c, "s1", id, "fine" as "no_breach")), await close(id, "s1", "😀".repeat(500))])
+      .toEqual(["bad_note", "bad_note", "bad_outcome", "closed"]);
   });
 
   it("works only inside the caller's transaction (F-T-053-212)", async () => {

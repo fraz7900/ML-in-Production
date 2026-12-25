@@ -107,7 +107,7 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
   // As the command will: a process of its own, with nothing shared but the database. `at` is when it had committed.
   async function byCommand(accountId: string) {
     const { stdout } = await promisify(execFile)(process.execPath,
-      ["--import", "tsx", "src/staff/decide-command.ts", accountId],
+      ["--import", "tsx", "src/staff/test-decide-command.ts", accountId],
       { cwd: fileURLToPath(new URL("../..", import.meta.url)), env: { ...process.env, DECIDE_DATABASE_URL: suite.config.DATABASE_URL } });
     return JSON.parse(stdout) as { answer: string; at: number };
   }
@@ -135,9 +135,9 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
   });
 
   // The server's own pool: a decision inside its process takes the same way, so each event goes out once.
-  it("tells each end once, to the other only, and only what is stored", async () => {
+  it.each(["asked", "was asked"])("tells each end once, to the other only, and only what is stored: the barred person %s", async (side) => {
     const [gone, other] = await two();
-    await askBoth(gone, other);
+    await (side === "asked" ? askBoth(gone, other) : askBoth(other, gone)); // F-T-053-259
     const [still, asked] = await two();
     await askBoth(still, asked);
     const { socket } = await listen(other, gone); // the server listens from the first socket on
@@ -149,7 +149,7 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
     const once = [`friend.request.updated ${other.accountId}`, `talk.request.updated ${other.accountId}`];
     const inside = { pool: suite.pool, delivery: new Delivery(undefined) };
     // Its line fails after the ends were said: all of it is rolled back, and nothing is said.
-    await expect(ban(inside, "SECRET", gone.accountId, { reason: "rules" })).rejects.toThrow("staff_store_failed");
+    expect(await ban(inside, "SECRET", gone.accountId, { reason: "rules" })).toEqual({ answer: "not_stored" });
     await ban(inside, "s1", gone.accountId, { reason: "rules" });
     await expect.poll(ends).toEqual(once);
     const [open] = await sql("SELECT id FROM friend_requests WHERE sender = $1", [still.accountId]);
@@ -217,11 +217,11 @@ describe.skipIf(skipDbTests)("staff decisions (requires compose)", { timeout: 60
       expect(await suspend(services, "s1", gone.accountId, { reason: "rules", until })).toEqual({ answer: "bad_end" });
     }
     expect(await ban(services, "s1", newOpaqueId("acct"), { reason: "rules" })).toEqual({ answer: "not_found" });
-    await expect(ban(services, "SECRET", gone.accountId, { reason: "rules" })).rejects.toThrow("staff_store_failed");
+    expect(await ban(services, "SECRET", gone.accountId, { reason: "rules" })).toEqual({ answer: "not_stored" });
     // An error of the decision's own statement, whose text would carry the account's row.
     await sql("ALTER TABLE accounts ADD CONSTRAINT k2_no_ban CHECK (status <> 'banned') NOT VALID");
     try {
-      await expect(ban(services, "s1", gone.accountId, { reason: "rules" })).rejects.toThrow("staff_store_failed");
+      expect(await ban(services, "s1", gone.accountId, { reason: "rules" })).toEqual({ answer: "not_stored" });
     } finally {
       await sql("ALTER TABLE accounts DROP CONSTRAINT k2_no_ban");
     }
