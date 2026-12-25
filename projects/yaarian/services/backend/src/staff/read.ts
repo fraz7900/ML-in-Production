@@ -27,7 +27,7 @@ const ReportList = z.strictObject({
 });
 const InForce = z.strictObject({
   page: count, total: count,
-  list: z.array(z.strictObject({ accountId: z.string(), handle: z.string(), status: z.string(), until, reason: z.string(),
+  list: z.array(z.strictObject({ accountId: z.string(), handle: z.string().nullable(), status: z.string(), until, reason,
     own: z.boolean(), deletedByPerson: z.boolean(), reports: count.nullable(), reporterBlocked: z.boolean().nullable() })),
 });
 export type ReportList = z.infer<typeof ReportList>;
@@ -48,9 +48,25 @@ export async function logged<T>(pool: Pool, work: (db: PoolClient) => Promise<T>
 // One person is all accounts of one phone.
 export const PERSON = (a: string) => `COALESCE(${a}.line_id::text, ${a}.id)`;
 export async function lineOf(db: PoolClient, id: string): Promise<string[]> {
-  return (await db.query<{ id: string }>(
-    "SELECT b.id FROM accounts a JOIN accounts b ON b.id = a.id OR b.line_id = a.line_id WHERE a.id = $1", [id])).rows
+  // Two halves, so that each uses an index.
+  return (await db.query<{ id: string }>(`SELECT id FROM accounts WHERE id = $1
+    UNION SELECT b.id FROM accounts a JOIN accounts b ON b.line_id = a.line_id WHERE a.id = $1`, [id])).rows
     .map((row) => row.id);
+}
+
+// A person as staff are told of them, from any account of the phone: by the living account, and without one by the newest.
+// A closed account's name may hold its id (auth/replace.ts), so only a living account has a handle: null says that the
+// person no longer has an account. Every screen asks here, so that no two say different things about one person.
+export interface Standing {
+  id: string; handle: string | null; status: string; until: Date | null; reason: string | null; deletedByPerson: boolean;
+}
+export async function standing(db: PoolClient, id: string): Promise<Standing> {
+  return (await one<Standing>(db, `SELECT a.id, CASE WHEN a.status <> 'closed' THEN a.handle END AS handle, a.status,
+      a.suspended_until AS until,
+      CASE WHEN a.status IN ('suspended', 'banned') THEN COALESCE(a.status_reason, 'rules') END AS reason,
+      EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson"
+    FROM accounts a WHERE a.id = ANY($1) ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`,
+  [await lineOf(db, id)]))!;
 }
 
 // Either way round, between an account of $1 and one of $2.
@@ -94,22 +110,34 @@ export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown
   });
 }
 
+// The kept reports about a person, and whether one of those who sent them has blocked the person. With no report left that
+// is not known, and it is not said to be no.
+async function reportsAbout(db: PoolClient, about: string[]) {
+  return one(db, `WITH sent AS (SELECT reporter FROM reports WHERE target = ANY($1)),
+    senders AS (SELECT reporter AS id FROM sent
+      UNION SELECT p.id FROM sent JOIN accounts a ON a.id = sent.reporter JOIN accounts p ON p.line_id = a.line_id)
+    SELECT (SELECT count(*)::int FROM sent) AS reports,
+      CASE WHEN EXISTS (SELECT 1 FROM sent) THEN EXISTS (SELECT 1 FROM blocks
+        WHERE blocker IN (SELECT id FROM senders) AND target = ANY($1)) END AS "reporterBlocked"`, [about]);
+}
+
 // Every suspension and ban, so that a lift is possible when the report is gone.
 export function inForce(pool: Pool, reader: Reader, page = 0): Promise<Shown<InForce>> {
   return logged(pool, async (db) => {
     const mine = await ownIds(db, reader);
     await writeStaffLog(db, { staff: reader.staff, action: "list" });
     const barred = "FROM accounts x WHERE x.status IN ('suspended', 'banned')";
-    const about = `FROM reports r JOIN accounts b ON b.id = r.target WHERE ${PERSON("b")} = ${PERSON("x")}`;
-    const list = (await db.query(`SELECT x.id AS "accountId", x.handle, x.status, x.suspended_until AS until,
-        COALESCE(x.status_reason, 'rules') AS reason, x.id = ANY($1) AS own,
-        EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = x.id) AS "deletedByPerson",
-        CASE WHEN x.id <> ALL($1) THEN (SELECT count(*)::int ${about}) END AS reports,
-        CASE WHEN x.id <> ALL($1) THEN EXISTS (SELECT 1 ${about} AND EXISTS (SELECT 1 FROM blocks k
-          JOIN accounts p ON p.id = k.blocker JOIN accounts q ON q.id = k.target
-          WHERE ${PERSON("p")} = (SELECT ${PERSON("a")} FROM accounts a WHERE a.id = r.reporter)
-          AND ${PERSON("q")} = ${PERSON("x")})) END AS "reporterBlocked"
-      ${barred} ORDER BY lower(x.handle) LIMIT $2 OFFSET $3`, [mine, PAGE_SIZE, page * PAGE_SIZE])).rows;
+    // The ten first, then what is said about them: the counts are not worked out for the people on the pages before.
+    const chosen = (await db.query<{ id: string }>(`SELECT x.id ${barred} ORDER BY lower(x.handle), x.id LIMIT $1 OFFSET $2`,
+      [PAGE_SIZE, page * PAGE_SIZE])).rows;
+    const list = [];
+    for (const { id } of chosen) {
+      const person = await standing(db, id);
+      const own = mine.includes(id);
+      list.push({ accountId: id, handle: person.handle, status: person.status, until: person.until, reason: person.reason,
+        own, deletedByPerson: person.deletedByPerson,
+        ...own ? { reports: null, reporterBlocked: null } : await reportsAbout(db, await lineOf(db, id)) });
+    }
     const total = await one(db, `SELECT count(*)::int AS total ${barred}`);
     return { answer: "shown" as const, view: InForce.parse({ page, ...total, list }) };
   });

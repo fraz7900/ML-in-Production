@@ -45,6 +45,7 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
     const existing = first.headers[EXISTING_ACCOUNT_HEADER.toLowerCase()];
     const reply = existing === undefined ? first : await app.inject({ method: "POST", url: "/v1/accounts", payload,
       headers: { [CLOSE_ACCOUNT_HEADER]: String(existing) } });
+    if (reply.statusCode >= 300) throw new Error(`register again as ${handle}: ${reply.statusCode} ${reply.body}`);
     return RegisterResponse.parse(reply.json());
   }
   async function report(by: Person, about: Person, body: object = {}): Promise<string> {
@@ -97,6 +98,7 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
   const pick = <T>(list: T[]): T => list[(seed = (seed * 48_271) % 2_147_483_647) % list.length]!;
 
   it("says the same of one person in a report and in what is in force, over random histories", async () => {
+    let replaced = 0;
     for (let history = 0; history < 12; history++) {
       const [a, b] = [await people.person(), await people.person()];
       const id = await report(a, b);
@@ -108,7 +110,14 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
         const act: string = pick(state === "active" ? ["again", "again", "delete", "suspend"]
           : deleted ? ["lift"] : ["delete", "lift"]);
         steps.push(act);
-        if (act === "again") living = await reinstall(living, pick([living.handle, `r${history}${step}_${living.handle}`.slice(0, 20)]));
+        // The route limits how many accounts one phone makes; a refused registration changes nothing.
+        if (act === "again") {
+          living = await reinstall(living, pick([living.handle, `r${history}${step}_${living.handle}`.slice(0, 20)]))
+            .then((next) => { replaced += 1; return next; }, (error: Error) => {
+              if (!error.message.endsWith('400 {"error":"invalid_request"}')) throw error;
+              return living;
+            });
+        }
         if (act === "suspend") expect((await bar(living.accountId)).answer).toBe("done");
         if (act === "delete") await remove(living);
         if (act === "lift") expect((await lift(decisions(), "s1", living.accountId)).answer).toBe("done");
@@ -127,6 +136,7 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
         }
       }
     }
+    expect(replaced).toBeGreaterThan(8);
   });
 
   it("counts the other reports apart: by other people, by this reporter, and those closed against the reporter", async () => {

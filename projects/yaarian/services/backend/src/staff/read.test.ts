@@ -62,7 +62,8 @@ describe.skipIf(skipDbTests)("the lists staff see", () => {
     expect(view.total).toBe(3);
     expect(view.list.find((line) => line.accountId === a.id)).toMatchObject({ handle: a.handle, status: "suspended",
       until: expect.any(Date), reason: "spam", own: false, deletedByPerson: false, reports: 1, reporterBlocked: true });
-    expect(view.list.find((line) => line.accountId === b.id)).toMatchObject({ status: "banned", reason: "rules", reports: 0 });
+    expect(view.list.find((line) => line.accountId === b.id)).toMatchObject({ status: "banned", reason: "rules", reports: 0,
+      reporterBlocked: null });
     expect(view.list.find((line) => line.accountId === me.id)).toMatchObject({ own: true, reports: null, reporterBlocked: null });
     expect(await t.lines()).toEqual([{ action: "list", report_id: null }]);
   });

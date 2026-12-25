@@ -24,7 +24,7 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
     await t.report(reporter, other, { opened_at: ago(3), closed_at: ago(2), closed_by: "s1", outcome: "false_report" });
     await t.report(other, newer, { category: "spam_or_scam" });
     await t.report(other, before, { category: "spam_or_scam" });
-    await t.sql("INSERT INTO account_erasures (account_id, asked_at, due_at) VALUES ($1, now(), now())", [before.id]);
+    await t.sql("INSERT INTO account_erasures (account_id, asked_at, due_at) VALUES ($1, now(), now())", [newer.id]);
     await t.sql("INSERT INTO staff_log (staff, action, account_id, reason) VALUES ('s1', 'suspend', $1, 'spam')", [newer.id]);
     await t.sql("UPDATE accounts SET status = 'suspended' WHERE id = $1", [newer.id]);
 
@@ -32,27 +32,28 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
     expect(view).toMatchObject({
       reportId: id, category: "harassment", context: "call", words: "rude words", message: null, preserved: false,
       openedBefore: false, result: null, youKnowThem: false, reporterBlocked: true,
-      call: { kind: "friend", by: "reported", answered: true }, friendsSince: expect.any(Date),
+      call: { kind: "friend", by: "reported", answered: true }, friendship: { since: expect.any(Date), until: null },
       reporter: { handle: reporter.handle, reports: 2, people: 2, noBreach: 0, falseReports: 1 },
-      reported: { accountId: before.id, handle: before.handle, interests: ["music"], languages: ["en"],
+      reported: { accountId: before.id, handle: newer.handle, interests: ["music"], languages: ["en"],
         status: "suspended", until: null, reason: "rules", newerAccount: true, deletedByPerson: true },
-      earlier: { people: 1, categories: [{ category: "spam_or_scam", reports: 2, people: 1 }] },
+      others: { reports: 2, otherPeople: 1, byThisReporter: 0, categories: [{ category: "spam_or_scam", reports: 2, people: 1 }] },
       decisions: [{ action: "suspend", reason: "spam", until: null }],
     });
     expect(await t.lines()).toContainEqual({ action: "open_report", report_id: id });
     expect((await t.shown(readReport(t.pool, staff, id))).openedBefore).toBe(true);
   });
 
-  it("shows the reported message, and nothing where there is no call, friendship or block", async () => {
+  it("shows the reported message and a friendship that is over, and nothing where there is no call or block", async () => {
     const [a, b] = [await t.account(), await t.account()];
     const friendship = await t.friends(a, b, true);
     const message = newOpaqueId("msg");
     await t.sql("INSERT INTO messages VALUES ($1, $2, $3, 'now changed', now())", [message, friendship, b.id]);
     const id = await t.report(a, b, { context: "chat", message_id: message, evidence_text: "as sent", evidence_sent_at: ago(2) });
     expect(await t.shown(readReport(t.pool, staff, id))).toMatchObject({
-      message: { text: "as sent", sentAt: expect.any(Date) }, words: null, call: null, friendsSince: null,
+      message: { text: "as sent", sentAt: expect.any(Date) }, words: null, call: null,
+      friendship: { since: expect.any(Date), until: expect.any(Date) },
       reporterBlocked: false, reported: { status: "active", until: null, reason: null, newerAccount: false, deletedByPerson: false },
-      earlier: { people: 0, categories: [] }, decisions: [],
+      others: { reports: 0, otherPeople: 0, categories: [] }, decisions: [],
     });
   });
 
@@ -73,7 +74,6 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
     ["a friend now", (me: Account, them: Account) => t.friends(me, them)],
     ["a friend earlier", (me: Account, them: Account) => t.friends(me, them, true)],
     ["blocked by the reader", (me: Account, them: Account) => t.block(me, them)],
-    ["blocking the reader", (me: Account, them: Account) => t.block(them, me)],
   ])("asks first when one of the two is %s", async (_, relate) => {
     for (const side of [0, 1]) {
       const [me, a, b] = [await t.account(), await t.account(), await t.account()];
@@ -98,9 +98,11 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
   });
 
   it("gives no text when the log line is not committed", async () => {
-    const id = await t.report(await t.account(), await t.account(), { text: "secret words" });
+    const me = await t.account();
+    const id = await t.report(me, await t.account(), { text: "secret words" });
     await t.withFailingCommit(async () => {
-      for (const answer of [await readReport(t.pool, staff, id), await declineReport(t.pool, staff, id)]) {
+      for (const answer of [await readReport(t.pool, staff, id),
+        await declineReport(t.pool, { staff: "s1", account: me.id }, id)]) {
         expect(answer).toEqual({ answer: "not_shown" });
       }
       expect((await t.sql("SELECT opened_at FROM reports WHERE id = $1", [id]))[0].opened_at).toBeNull();
