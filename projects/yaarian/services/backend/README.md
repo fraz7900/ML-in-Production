@@ -192,6 +192,25 @@ Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE
 
 Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
 
+### Practice calls: switching them on and off
+
+Practice calls are off in a new database. They are switched by SQL, and only the switch changes:
+
+```sql
+UPDATE call_kind_switches SET enabled = true WHERE kind = 'practice';   -- on
+UPDATE call_kind_switches SET enabled = false WHERE kind = 'practice';  -- off: also ends the running practice calls
+```
+
+One person is barred with `INSERT INTO call_kind_restrictions (account_id, kind) VALUES ('acct_…', 'practice');` (add `restricted_until` for a time limit; delete the row to lift it). That ends their running practice call too.
+
+**Before they are switched on**, all of this must hold (design t041-s6, section 11, by title): asking, yes and not now work, also two at once; a personal switch for practice requests and a daily limit of shown ones; old requests are deleted; a decision on how long calls and their records are kept; calls end after a block, closing, suspension, bar or switch-off; the end of a call with one person in it, measured on real phones; two real phones hear each other; both people have confirmed an email address; the app screens, and the app knows the new refusal words; the screen reader and block notices in a call; a phone with a slightly wrong clock can join; one stuck call record holds up no other; the database connections measured; a new account on the same phone keeps blocks and bars; both strict reviews for this code; `PROJECT.md` says there is no push; and somebody reads reports and can bar or suspend quickly.
+
+**Settings** are listed under "Settings for practice calls" above, and `TALK_REQUEST_RETENTION_HOURS` under "Safety and privacy".
+
+**Log words.** `join_refused` and `attendance_unwritten`: below. `call_must_end_failed`: a pass that ends what may not go on failed; it comes again in 3 seconds. `ring_sweep_failed` and `talk_sweep_failed`: the once-a-second sweep of rings or of requests failed (requests then run out late). `talk_delete_failed`: old requests were not deleted this time. `talk_event_failed`: an event about a request could not be sent; the app reads the state again when it comes back. `talk_insert_met_row`: a request could not be stored because a row was in the way, which is a fault of the server: report it. `block_room_close_failed`: a block is stored but the first close of the room failed.
+
+**Before a rollback** to a server without these requests: switch off; wait for the configured life of a request (`TALK_REQUEST_TTL_SECONDS`, up to 300 s); check that `SELECT count(*) FROM calls WHERE kind = 'practice' AND state = 'accepted';` gives 0 (the switch ends them within seconds); only then stop the newer server and start the older one. A request that is still `pending` stays so until the newer server is back, which is harmless.
+
 ### Practice calls: `attendance_unwritten` and `join_refused`
 
 `attendance_unwritten` means that the record of who was in a practice call could not be opened or closed (the database is slow, locked or down or refuses the row, or the join had under a second of its time left): the line removes nobody and that connection does not count, so check the database if it keeps appearing. It can also follow the leave of a friend call, which has no record, because a leave event does not say what kind of call it is.
