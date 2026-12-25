@@ -413,11 +413,13 @@ describe("F-T-053-138: faults that no test saw", () => {
   it("a 403 whose body never ends fails the request after the limit", async () => {
     jest.useFakeTimers();
     const told = jest.fn();
-    const endless = { status: 403, ok: false, json: () => new Promise(() => undefined) };
+    const endless = { status: 403, ok: false, text: () => new Promise(() => undefined) };
     const api = new ApiClient({ baseUrl: ORIGINS.http, getToken: () => TOKEN, onSuspended: told, fetchImpl: (async () => endless) as unknown as typeof fetch });
     let failed: unknown = null;
     void api.listFriends().catch((error: unknown) => (failed = error));
-    await jest.advanceTimersByTimeAsync(10_000);
+    await jest.advanceTimersByTimeAsync(9_999);
+    expect(failed).toBeNull();
+    await jest.advanceTimersByTimeAsync(1);
     expect([failed instanceof ApiError, told.mock.calls.length]).toEqual([true, 0]);
     jest.useRealTimers();
   });
