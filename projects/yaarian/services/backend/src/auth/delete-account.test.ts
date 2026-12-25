@@ -11,6 +11,15 @@ import { ban, lift, suspend } from "../staff/decide.js";
 import { againOn503, callPeople, type Person } from "../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 
+it("allows ten tries an hour, counted for one account", async () => {
+  let count = 10;
+  const redis = { eval: vi.fn(async () => count++) };
+  const limiter = new RateLimiter(redis as never, "t");
+  await limiter.check("accountDeletion", "acct_a");
+  await expect(limiter.check("accountDeletion", "acct_a")).rejects.toMatchObject({ status: 429 });
+  expect(redis.eval).toHaveBeenLastCalledWith(expect.any(String), 1, expect.stringContaining("t:limit:accountDeletion:"), 3_600);
+});
+
 describe.skipIf(skipDbTests)("deleting one's own account (requires compose)", { timeout: 60_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
@@ -92,6 +101,11 @@ describe.skipIf(skipDbTests)("deleting one's own account (requires compose)", { 
     expect((await register()).statusCode).toBe(403);
     // A mistaken suspension is undone for the phone; the deletion is not.
     const before = (await people.send("GET", "/v1/friendships", friend)).body;
+    // The lift closes the row and ends nothing: at this moment there is nothing left to end.
+    expect([await signIns(gone), await sql(`SELECT 1 FROM friend_requests WHERE status = 'pending' AND $1 IN (sender, recipient)
+      UNION ALL SELECT 1 FROM talk_requests WHERE status = 'pending' AND $1 IN (requester, recipient)
+      UNION ALL SELECT 1 FROM calls WHERE state IN ('ringing', 'accepted') AND $1 IN (caller, callee)`, [gone.accountId])])
+      .toEqual([0, []]);
     expect(await lift(staff(), "s1", gone.accountId)).toEqual({ answer: "done" });
     expect(await status(gone)).toBe("closed");
     expect((await people.send("GET", "/v1/friendships", friend)).body).toBe(before);
@@ -133,6 +147,7 @@ describe.skipIf(skipDbTests)("deleting one's own account (requires compose)", { 
     expect((await remove(who)).statusCode).toBe(200);
     limited();
     expect((await remove(who)).statusCode).toBe(200);
+    expect(RateLimiter.prototype.check).toHaveBeenLastCalledWith("accountDeletion", who.accountId);
   });
 
   // Both wait for the account's key, the first one first: PostgreSQL then grants it in that order.
