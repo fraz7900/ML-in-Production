@@ -2,13 +2,22 @@ import { useRef, useState } from "react";
 
 import type { AuthView } from "../session/authController";
 
-/** A question that stands before an account is left: of this sign-in, or of a saved one that cannot be read. */
-export type LeaveQuestion = { kind: "signOut"; token: string } | { kind: "giveUp" };
+/**
+ * A question that stands before an account is left: of this sign-in, or of a saved one that cannot be read. An account may
+ * be deleted while suspended too, so that question remembers from where it was asked.
+ */
+export type LeaveQuestion =
+  | { kind: "signOut"; token: string }
+  | { kind: "delete"; token: string; barred: boolean }
+  | { kind: "giveUp" };
 
 /** Whether what the question was asked about is still there: no 401, suspension or new read has come in between. */
-function stillAsked(question: LeaveQuestion, { state, barred }: AuthView): boolean {
+function stillAsked(question: LeaveQuestion, { state, barred, deletion }: AuthView): boolean {
   if (question.kind === "giveUp") return state.kind === "storageError";
-  return state.kind === "signedIn" && state.session.sessionToken === question.token && barred === null;
+  if (state.kind !== "signedIn" || state.session.sessionToken !== question.token) return false;
+  if (question.kind === "signOut") return barred === null;
+  // Once the request is out, or its failure is to be told, a suspension does not take the screen away.
+  return deletion !== null || (barred !== null) === question.barred;
 }
 
 export function useLeaveQuestion(view: AuthView, latestView: () => AuthView) {
@@ -22,15 +31,21 @@ export function useLeaveQuestion(view: AuthView, latestView: () => AuthView) {
   // Closed by itself, and for good: it does not come back when a suspension is lifted.
   if (asked !== null && question === null) show(null);
 
+  /** Runs `run` for the question that is open now: a tap on one that is gone does nothing. */
+  const act = (expected: LeaveQuestion, run: () => void) => () => {
+    if (open.current === expected && stillAsked(expected, latestView())) run();
+  };
+
   return {
     question,
     ask: show,
     close: () => show(null),
-    /** Runs `leave` for the question that is open now, once: a tap on one that is gone does nothing. */
-    confirm: (expected: LeaveQuestion, leave: () => void) => () => {
-      if (open.current !== expected || !stillAsked(expected, latestView())) return;
-      show(null);
-      leave();
-    },
+    act,
+    /** The same, once: the question closes first. */
+    confirm: (expected: LeaveQuestion, leave: () => void) =>
+      act(expected, () => {
+        show(null);
+        leave();
+      }),
   };
 }

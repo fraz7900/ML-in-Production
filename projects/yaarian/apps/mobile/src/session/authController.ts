@@ -548,6 +548,11 @@ export class AuthController {
     await this.eraseStoredSession(null);
   }
 
+  /** "Keep my account" after no answer: the sentence that nobody knows is done with. */
+  forgetDeletion(): void {
+    if (this.view.deletion === "unknown") this.update({ deletion: null });
+  }
+
   /** No answer that says anything. A 401 that was held meanwhile is our server's word, and counts now. */
   private async deletionUnanswered(sessionToken: string): Promise<void> {
     const held = this.rejectionHeld;

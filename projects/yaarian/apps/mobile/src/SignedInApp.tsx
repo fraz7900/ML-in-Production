@@ -46,6 +46,8 @@ export interface SignedInAppProps {
   /** The validated `ws(s)://` backend origin (derived from the validated https origin in production). */
   wsOrigin: string;
   onSignOut: () => void;
+  /** "Delete my account", at the bottom of Settings (T-052). */
+  onDelete?: () => void;
   /** A storage problem to show (e.g. the session could not be saved on this phone). */
   notice?: string | null;
   /** `info` while the save is still pending; `error` (the default) when it failed. */
@@ -83,7 +85,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -277,7 +279,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
-        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} practiceOwn={practice?.own ?? null} /> : null}
+        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} onDelete={onDelete} practiceOwn={practice?.own ?? null} /> : null}
         {banner}
         {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
         {/* Under a full screen nothing is reached, the tabs neither (F-T-033-704). */}

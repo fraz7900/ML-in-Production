@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import type { CallController } from "../calls/CallController";
 import { SIGN_OUT_FOR_GOOD, SIGN_OUT_TEXT, SIGN_OUT_TITLE, STAY_SIGNED_IN } from "../viewmodel/accountTexts";
 import { overlayShown } from "../viewmodel/callUi";
+import { DELETE_INSTEAD } from "../viewmodel/deletionTexts";
 import { ConfirmScreen } from "./ConfirmScreen";
 
 export interface SignOutQuestionProps {
@@ -10,6 +11,8 @@ export interface SignOutQuestionProps {
   calls: Pick<CallController, "snapshot" | "subscribe"> | null;
   onStay: () => void;
   onSignOut: () => void;
+  /** "Delete it instead" (T-052). */
+  onDelete?: () => void;
   now?: () => number;
 }
 
@@ -17,7 +20,7 @@ export interface SignOutQuestionProps {
  * "Sign out for good?" over the signed-in app. A call that comes in closes it, so that it is seen and can be taken; so
  * does one that rang between the tap and this screen (F-T-048-381).
  */
-export function SignOutQuestion({ calls, onStay, onSignOut, now }: SignOutQuestionProps) {
+export function SignOutQuestion({ calls, onStay, onSignOut, onDelete, now }: SignOutQuestionProps) {
   const stay = useRef(onStay);
   stay.current = onStay;
   useEffect(() => {
@@ -39,6 +42,7 @@ export function SignOutQuestion({ calls, onStay, onSignOut, now }: SignOutQuesti
       onKeep={onStay}
       goLabel={SIGN_OUT_FOR_GOOD}
       onGo={onSignOut}
+      {...(onDelete === undefined ? {} : { other: { label: DELETE_INSTEAD, onPress: onDelete } })}
       {...(now === undefined ? {} : { now })}
     />
   );

@@ -1,5 +1,8 @@
 /** What a person reads about deleting their account (T-052 E9), word for word. */
 
+/** In Settings and on the suspended screen; on the sign-out question. */
+export const DELETE_ENTRY = "Delete my account";
+export const DELETE_INSTEAD = "Delete it instead";
 export const DELETE_TITLE = "Delete your account?";
 /** Each one is an element of its own on the screen. */
 export const DELETE_SENTENCES: readonly string[] = [

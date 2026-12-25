@@ -6,6 +6,7 @@ import { callRuntimeFor } from "./src/calls/callScope";
 import { watchForeground } from "./src/calls/refreshTriggers";
 import { loadBackendOrigins, resolveAppEnvironment, type AppEnvironment } from "./src/config";
 import { ConfirmScreen } from "./src/screens/ConfirmScreen";
+import { DeleteScreen } from "./src/screens/DeleteScreen";
 import { RegisterScreen } from "./src/screens/RegisterScreen";
 import { SignOutQuestion } from "./src/screens/SignOutQuestion";
 import { appOwnerFor, deviceSessionStore } from "./src/session/appOwner";
@@ -16,6 +17,7 @@ import { Button, Notice, Screen } from "./src/ui/kit";
 import { useLeaveQuestion } from "./src/ui/useLeaveQuestion";
 import { GIVE_UP, MAKE_NEW_ACCOUNT, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT, TRY_AGAIN } from "./src/viewmodel/accountTexts";
 import { overlayShown } from "./src/viewmodel/callUi";
+import { DELETE_UNKNOWN_TEXT } from "./src/viewmodel/deletionTexts";
 
 export interface AppRootProps {
   origins: { http: string; ws: string };
@@ -107,31 +109,61 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       />
     );
   }
-  // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
-  if (view.barred !== null) {
-    return <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} />;
-  }
   const scope = scopes.current();
   const { accountId, sessionToken } = state.session;
   const calls = () => (scope === null ? null : (callRuntimeFor(scope, { selfId: accountId, environment })?.controller ?? null));
+  // Read at the tap or at the answer: a call that rings in that moment wins (F-T-048-381).
+  const callUp = () => {
+    const shown = calls()?.snapshot();
+    return shown !== undefined && overlayShown(shown);
+  };
+  const askDelete = () => leaving.ask({ kind: "delete", token: sessionToken, barred: view.barred !== null });
+  const deleteScreen =
+    question?.kind !== "delete" ? null : (
+      <DeleteScreen
+        calls={view.barred === null ? calls() : null}
+        deletion={view.deletion}
+        onKeep={leaving.act(question, () => {
+          auth.forgetDeletion();
+          leaving.close();
+        })}
+        onCall={leaving.act(question, leaving.close)}
+        // After a failure the call that came meanwhile is on top at once; the app's own line says what is known.
+        onDelete={leaving.act(question, () => void auth.deleteAccount().then(() => callUp() && leaving.act(question, leaving.close)()))}
+      />
+    );
+  // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
+  if (view.barred !== null) {
+    return deleteScreen ?? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} onDelete={askDelete} />;
+  }
+  const unknown = view.deletion === "unknown";
   return (
     <SignedInApp
       api={api}
       session={state.session}
       wsOrigin={origins.ws}
-      notice={view.notice}
-      noticeTone={view.saveStatus === "pending" ? "info" : "error"}
-      // Not over a call's screen (F-T-048-381): the call is read at the tap, so one that rings in that moment wins.
+      notice={unknown ? DELETE_UNKNOWN_TEXT : view.notice}
+      noticeTone={!unknown && view.saveStatus === "pending" ? "info" : "error"}
+      // Not over a call's screen.
       onSignOut={() => {
-        const shown = calls()?.snapshot();
-        if (shown === undefined || !overlayShown(shown)) leaving.ask({ kind: "signOut", token: sessionToken });
+        if (!callUp()) leaving.ask({ kind: "signOut", token: sessionToken });
+      }}
+      onDelete={() => {
+        if (!callUp()) askDelete();
       }}
       onOnline={() => auth.onForeground()}
       onOffline={() => void auth.checkAccount()}
       onRefused={() => auth.renewNow(sessionToken)}
       cover={
         question === null ? null : (
-          <SignOutQuestion calls={calls()} onStay={leaving.close} onSignOut={leaving.confirm(question, () => void auth.signOut())} />
+          deleteScreen ?? (
+            <SignOutQuestion
+              calls={calls()}
+              onStay={leaving.close}
+              onSignOut={leaving.confirm(question, () => void auth.signOut())}
+              onDelete={leaving.confirm(question, askDelete)}
+            />
+          )
         )
       }
       environment={environment}
