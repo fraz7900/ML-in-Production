@@ -15,8 +15,8 @@
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "check:image": "tsc -p scripts/tsconfig.json && tsx scripts/check-image.ts",
-    "test:built": "npm run build -w @yaarian/backend && tsc -p scripts/tsconfig.json && tsx scripts/e2e-built.ts",
-    "test:e2e":"npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts && tsx scripts/e2e-consent-call.ts",
+    "test:built": "npm run build -w @yaarian/backend && tsc -p scripts/tsconfig.json && tsx scripts/e2e-stop.test.ts && tsx scripts/e2e-built.ts",
+    "test:e2e": "npm run build:shared && tsc -p scripts/tsconfig.json && tsx scripts/e2e-smoke.ts && tsx scripts/e2e-consent-call.ts",
     "test:m1": "npm run build:shared && npm run test --workspaces --if-present",
     "seed:m1": "npm run seed -w @yaarian/backend"
   },
