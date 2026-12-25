@@ -2,6 +2,8 @@
 // (F-T-041-2575).
 import { ANSWER_IDLE, card, next, type AnswerInput, type AnswerState } from "../src/practice/answerMachine";
 import { createMicrophone, MICROPHONE_BACK_MS, MICROPHONE_WAIT_MS } from "../src/practice/microphone";
+import { createAnswerRuntime } from "../src/practice/AnswerRuntime";
+import { EventBus } from "../src/events/bus";
 import { req } from "../test-support/askHarness";
 import { elapse, FakeClock, settle } from "../test-support/callFakes";
 import { FRIEND, ME } from "../test-support/fixtures";
@@ -104,4 +106,38 @@ describe("F-T-041-2561: the app at the front again", () => {
     await elapse(clock, MICROPHONE_BACK_MS);
     expect([answers, clock.pendingTimers()]).toEqual([[false, false], 0]);
   });
+});
+
+// Where P10d meets P10c: the yes is taken and no call follows while the panel lies over the next card.
+it("a card under the panel that a taken yes may have closed is read before it is drawn after Close", async () => {
+  const clock = new FakeClock();
+  let take: (reply: unknown) => void = () => undefined;
+  let found: (request: typeof A) => void = () => undefined;
+  const one = jest.fn((id: string) => new Promise<typeof A>((resolve) => void (id === B.id && (found = resolve))));
+  const runtime = createAnswerRuntime({
+    api: { list: () => Promise.resolve([A, B]), one, act: () => new Promise(() => undefined) } as never,
+    calls: {
+      accept: () => new Promise((resolve) => void (take = resolve)),
+      get: () => new Promise(() => undefined),
+      end: () => Promise.resolve(),
+    } as never,
+    bus: new EventBus(), selfId: ME, now: clock.now, setTimer: clock.setTimer,
+    joiner: { join: () => undefined, busy: () => undefined, stop: () => null, close: () => undefined },
+    readProfile: () => Promise.resolve({ handle: "x" }) as never,
+    subscribeBlocks: () => () => undefined,
+  });
+  await settle();
+  await elapse(clock, 1_500);
+  runtime.yes(A.id);
+  runtime.cancel();
+  expect(runtime.snapshot().card?.id).toBe(B.id);
+  runtime.covered(true); // the panel
+  take({ call: { ...(view as { call: object }).call, requestId: A.id, caller: A.requester, callee: ME }, acceptedByThisSession: true });
+  await settle();
+  runtime.covered(false); // Close
+  expect([runtime.snapshot().card, one.mock.calls.filter(([id]) => id === B.id).length]).toEqual([null, 1]);
+  found(B);
+  await settle();
+  expect(runtime.snapshot().card?.id).toBe(B.id);
+  runtime.close();
 });
