@@ -6274,3 +6274,9 @@ six are the recommended options"). The operator's message, quoted:
 - #208 (P1, head `8f278eb6`) was merged by the standing merge service (reported by the operator, confirmed on GitHub: `3ec193a5`). The tree of main is exactly that of `8f278eb6`.
 - P2 was reviewed at `5406ee07` (joining: Opus and Astra PASS). Its new head `acbbdab6` is a merge commit of `5406ee07` and main with the tree of `5406ee07`; checked: no line differs. Nobody has reviewed `acbbdab6` as a head of its own, and no review record is made for it: the PASS records stay at `5406ee07`.
 - So the merge service, which asks for records at the exact head, will not take #209 by itself. The user decides: merge it by hand on the ground of the equal content, or wait for two short looks at the new head (Opus at any time, Astra from Dec 26).
+
+## D-485 (2026-12-24, late evening EST): user, relayed by the operator session: question 18: a, merged by the operator session
+
+- The question as the operator's session asked it: "Do you want 18a with me merging #209 into main once all three checks pass?" The user's word, typed there: "yes".
+- So the operator's session merges #209 at exactly the head `acbbdab6` when all three checks are green; not the orchestrator. If a check fails, it is not merged. Nothing more is pushed to that branch.
+- It applies to #209 only. A later group with unchanged content is a new question.
