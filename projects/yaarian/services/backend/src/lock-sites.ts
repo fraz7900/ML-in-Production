@@ -73,6 +73,11 @@ const EARLIER_KEYS = ["lockAccountForStatus", NOTICE_KEY];
 // A statement that locks a row or a table, or writes one.
 const ROW_TOUCH =
   /\b(?:FOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)|LOCK TABLE|MERGE INTO|INSERT INTO|DELETE FROM|UPDATE (?:ONLY )?[\w.]+(?: (?:AS )?\w+)? SET)\b/i;
+// T-053 K1: a string that reads as a statement, and all the statements staff/store.ts may run (F-T-053-214).
+const SQL_STATEMENT = /^(?:SELECT|INSERT|UPDATE|DELETE|MERGE|TRUNCATE|ALTER|DROP|CREATE|LOCK|WITH|COPY|SET|DO|CALL|GRANT|REVOKE)\b/i;
+const STAFF_STORE_SQL = /^(?:SELECT [^()]* FROM reports WHERE id = \$1 FOR NO KEY UPDATE|UPDATE reports SET (?:(?!\bSELECT\b).)* WHERE id = \$1|INSERT INTO staff_log \([\w, ]+\) VALUES \([$\d, ]+\))$/i;
+// LOCK with `reports` anywhere in its list of tables.
+const LOCKS_REPORTS = /\bLOCK\s+(?:TABLE\s+)?(?:ONLY\s+)?(?:[\w.]+\s*\*?\s*,\s*(?:ONLY\s+)?)*(?:\w+\.)?reports\b/i;
 // F-T-041-1882: a string constant of a file, and a name handed to query() or one() as the statement.
 const SQL_CONSTANT = /\bconst (\w+) = (["'`])((?:\\[\s\S]|(?!\2)[\s\S])*)\2/g;
 const MODULE_CONSTANT = /^(?:export )?const \w+ = (["'`])(?:\\[\s\S]|(?!\1)[\s\S])*\1;?/gm;
@@ -648,6 +653,20 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const [claim, insert] = [text.search(/\bclaimInvitation\s*\(/), text.search(/\binsertAccount\s*\(/)];
     if (claim >= 0 && insert >= 0 && claim > insert) {
       out.push(violation("T-051 the code's row is taken before the account's insert", registration, registration.name));
+    }
+  }
+  // T-053 K1: a report's row is locked in staff/store.ts only, and that file takes nothing else: it runs the statements of
+  // STAFF_STORE_SQL and its savepoint, and calls no other lock helper and not preserveReport.
+  for (const [file, source] of sources) {
+    const code = stripComments(source);
+    const statements = sqlStatements(code);
+    const onReports = statements.some(({ text, start, end }) => LOCKS_REPORTS.test(text)
+      || rowLocks(text, start, end).some((lock) => lock.tables.includes("reports")));
+    if (file !== "staff/store.ts") {
+      if (onReports) out.push({ rule: "T-053 a report's row locked outside staff/store.ts", file, line: 0, text: file });
+    } else if (statements.some(({ text }) => SQL_STATEMENT.test(text) && !STAFF_STORE_SQL.test(text))
+      || /\bpreserveReport\b|\block(?!Report\b)[A-Z]\w*\s*\(/.test(code)) {
+      out.push({ rule: "T-053 staff/store.ts takes something besides a report's row and its log line", file, line: 0, text: file });
     }
   }
   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;

@@ -51,7 +51,9 @@ describe.skipIf(skipDbTests)("report evidence migration", () => {
       await migrate(pool);
       await migrate(pool);
 
-      expect(await rows()).toEqual(before);
+      // Migration 037 adds five columns (T-053 K1): on a row from before, each is empty.
+      const added = { opened_at: null, closed_at: null, closed_by: null, outcome: null, note: null };
+      expect(await rows()).toEqual(before.map(({ row }) => ({ row: { ...row, ...added } })));
       const filled = await pool.query(`
         SELECT r.id, r.evidence_text AS text, r.evidence_sent_at = m.sent_at AS same_time, r.evidence_sent_at IS NULL AS no_time
         FROM reports r LEFT JOIN messages m ON m.id = r.message_id ORDER BY r.id`);

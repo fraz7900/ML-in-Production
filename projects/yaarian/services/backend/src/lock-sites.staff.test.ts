@@ -1,0 +1,48 @@
+// T-053 K1: a report's row is locked in staff/store.ts only, and that file takes nothing besides it and its log line.
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { describe, expect, it } from "vitest";
+
+import { s0Violations } from "./lock-sites.js";
+
+const SRC = fileURLToPath(new URL(".", import.meta.url));
+const production = () => new Map(readdirSync(SRC, { recursive: true, encoding: "utf8" })
+  .filter((entry) => entry.endsWith(".ts") && !/\.test\.ts$|test-|pair-lock-harness|lock-sites\.ts$/.test(entry))
+  .map((entry) => [entry, readFileSync(`${SRC}${entry}`, "utf8")] as const));
+const staffRules = (file: string, added: string) => {
+  const sources = production();
+  return s0Violations(sources.set(file, `${sources.get(file)!}\n${added}`)).filter(({ rule }) => rule.startsWith("T-053"));
+};
+const inFunction = (body: string) => `export async function extra(db: PoolClient) { ${body} }`;
+
+describe("T-053: the staff store's locks", () => {
+  it("passes the real sources, and the file it judges locks a report", () => {
+    const sources = production();
+    expect(sources.get("staff/store.ts")).toContain("FROM reports WHERE id = $1 FOR NO KEY UPDATE");
+    expect(s0Violations(sources)).toEqual([]);
+  });
+
+  it.each([
+    'await db.query("SELECT 1 FROM reports WHERE id = $1 FOR UPDATE", [1]);',
+    'await db.query("SELECT 1 FROM reports r JOIN accounts a ON a.id = r.target FOR SHARE OF r");',
+    'await db.query("LOCK TABLE reports");',
+    'await db.query("LOCK TABLE calls, reports");',
+  ])("refuses a report lock elsewhere: %s", (body) => {
+    expect(staffRules("safety/routes.ts", inFunction(body))).not.toEqual([]);
+  });
+
+  it.each([
+    'await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]);',
+    'await db.query("UPDATE accounts SET status = status");',
+    'await db.query("SELECT pg_advisory_xact_lock($1)", [1]);',
+    'await lockPairKeys(db, ["a"], "shared");',
+    // F-T-053-214.
+    'await db.query("TRUNCATE reports CASCADE");',
+    'await db.query("ALTER TABLE staff_log DISABLE TRIGGER ALL");',
+    'await db.query("UPDATE reports SET preserved = false");',
+    'await preserveReport(db, "x");',
+  ])("refuses another lock in the store: %s", (body) => {
+    expect(staffRules("staff/store.ts", inFunction(body))).not.toEqual([]);
+  });
+});
