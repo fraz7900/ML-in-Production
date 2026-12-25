@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Switch, Text, View } from "react-native";
 
 import { Button, Field, Notice, Screen } from "../ui/kit";
-import { REGISTER_ADVICE } from "../viewmodel/accountTexts";
+import { CLOSE_AND_MAKE, EXISTING_ACCOUNT_TEXT, EXISTING_ACCOUNT_TITLE, GO_BACK, REGISTER_ADVICE } from "../viewmodel/accountTexts";
 import {
   ADULT_DECLARATION,
   EMPTY_REGISTER_FORM,
@@ -12,16 +12,43 @@ import {
   toggleAdult,
   type RegisterForm,
 } from "../viewmodel/register";
+import { ConfirmScreen } from "./ConfirmScreen";
 
 export interface RegisterScreenProps {
   busy: boolean;
   error: string | null;
-  onSubmit: (form: RegisterForm) => void;
+  /** Resolves to the value of `Existing-Account` when the server asks about the phone's account, else null. */
+  onSubmit: (form: RegisterForm, closeAccount?: string) => Promise<string | null>;
 }
 
 export function RegisterScreen({ busy, error, onSubmit }: RegisterScreenProps) {
   const [form, setForm] = useState<RegisterForm>(EMPTY_REGISTER_FORM);
+  // In memory only, and gone with the screen: the account the server named, and the one the person said yes to.
+  const [asked, setAsked] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<string | undefined>(undefined);
   const blocked = registerBlockers(form).length > 0;
+
+  const send = async (closeAccount: string | undefined) => {
+    const existing = await onSubmit(form, closeAccount);
+    if (existing !== null) setAsked(existing);
+  };
+
+  if (asked !== null) {
+    return (
+      <ConfirmScreen
+        title={EXISTING_ACCOUNT_TITLE}
+        text={EXISTING_ACCOUNT_TEXT}
+        keepLabel={GO_BACK}
+        onKeep={() => setAsked(null)}
+        goLabel={CLOSE_AND_MAKE}
+        onGo={() => {
+          setAsked(null);
+          setConfirmed(asked);
+          void send(asked);
+        }}
+      />
+    );
+  }
 
   return (
     <Screen title="Welcome to Yaarian">
@@ -46,7 +73,7 @@ export function RegisterScreen({ busy, error, onSubmit }: RegisterScreenProps) {
         <Text style={{ flex: 1 }}>{TERMS_ACCEPTANCE}</Text>
       </View>
       <Notice text={error} tone="error" />
-      <Button label="Continue" disabled={blocked || busy} onPress={() => onSubmit(form)} />
+      <Button label="Continue" disabled={blocked || busy} onPress={() => void send(confirmed)} />
     </Screen>
   );
 }

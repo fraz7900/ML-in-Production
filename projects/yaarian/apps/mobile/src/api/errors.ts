@@ -1,4 +1,4 @@
-import { CallIneligibleReason, TalkRefusalCode } from "@yaarian/shared";
+import { CallIneligibleReason, TalkRefusalCode, type ExistingAccountValue } from "@yaarian/shared";
 import { z } from "zod";
 
 /** Fixed error codes the backend may return in `{ "error": <code> }` (T-009), plus two client-side ones. */
@@ -45,6 +45,16 @@ export class RetryAfterApiError extends ApiError {
   constructor(code: ApiErrorCode, status: number, retryAfter: string) {
     super(code, status);
     this.retryAfter = retryAfter;
+  }
+}
+
+/** A registration's 409 that names the phone's account. The value is never logged, stored or shown. */
+export class ExistingAccountError extends ApiError {
+  readonly existingAccount: ExistingAccountValue;
+
+  constructor(existingAccount: ExistingAccountValue) {
+    super("conflict", 409);
+    this.existingAccount = existingAccount;
   }
 }
 

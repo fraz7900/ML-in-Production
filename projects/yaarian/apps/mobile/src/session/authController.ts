@@ -1,11 +1,11 @@
 import type { AccountStatusView, RegisterRequest, RegisterResponse, RenewSessionResponse } from "@yaarian/shared";
 
-import { ApiError } from "../api/errors";
+import { ApiError, ExistingAccountError } from "../api/errors";
 import { messageFor } from "../hooks/useLoader";
 import { defaultSchedule } from "../sync/resource";
 import { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT } from "../viewmodel/accountTexts";
 import type { RegisterForm } from "../viewmodel/register";
-import { buildRegisterRequest } from "../viewmodel/register";
+import { buildRegisterRequest, registerErrorText } from "../viewmodel/register";
 import { InstallIdUnavailableError } from "./installId";
 import type { SessionStore, StoredSession } from "./sessionStore";
 
@@ -164,7 +164,7 @@ export class AuthController {
 
   constructor(
     private readonly store: SessionStore,
-    private readonly registerApi: (request: RegisterRequest) => Promise<RegisterResponse>,
+    private readonly registerApi: (request: RegisterRequest, closeAccount?: string) => Promise<RegisterResponse>,
     private readonly now: () => Date = () => new Date(),
     private readonly hooks: SessionHooks = NO_HOOKS,
     options: AuthControllerOptions = {},
@@ -443,13 +443,17 @@ export class AuthController {
   }
 
   /** One registration at a time, and only when signed out: never over a session, a read or an erase (481). */
-  async register(form: RegisterForm): Promise<void> {
-    if (this.view.state.kind !== "signedOut" || this.view.busy) return;
+  /**
+   * Resolves to the value of `Existing-Account` when the server asks about the phone's account, else null. The
+   * value is the caller's to keep, and `closeAccount` sends it back after the person's yes.
+   */
+  async register(form: RegisterForm, closeAccount?: string): Promise<string | null> {
+    if (this.view.state.kind !== "signedOut" || this.view.busy) return null;
     try {
       this.update({ busy: true, error: null });
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
-      if (request === null) return;
-      const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request);
+      if (request === null) return null;
+      const { accountId, handle, sessionToken, expiresAt } = await this.registerApi(request, closeAccount);
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any
       // cleanup of an earlier session, so it must not hold the UI; the user is told it is pending, and if it fails.
@@ -466,10 +470,13 @@ export class AuthController {
       );
       this.update({ state: { kind: "signedIn", session }, notice: STORAGE_SAVING_TEXT, saveStatus: "pending" });
     } catch (failure) {
-      this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : messageFor(failure) });
+      if (failure instanceof ExistingAccountError) return failure.existingAccount;
+      const refused = failure instanceof ApiError ? registerErrorText(failure.code) : null;
+      this.update({ error: failure instanceof InstallIdUnavailableError ? INSTALL_ID_TEXT : (refused ?? messageFor(failure)) });
     } finally {
       this.update({ busy: false });
     }
+    return null;
   }
 
   /** Only a save of the current registration may change the status or the notice. */

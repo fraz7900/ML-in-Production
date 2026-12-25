@@ -88,7 +88,11 @@ function elements(node: unknown): { type: unknown; props: Props }[] {
 
 /** A filled registration screen whose server answers are `answers`, one for each registration. */
 function filled(...answers: (string | null)[]) {
-  const onSubmit = jest.fn(async (_form: RegisterForm, _close?: string) => answers.shift() ?? null);
+  const closes: (string | undefined)[] = [];
+  const onSubmit = async (_form: RegisterForm, ...close: [string?]) => {
+    closes.push(close[0]);
+    return answers.shift() ?? null;
+  };
   const mount = mountShimmed(RegisterScreen, { busy: false, error: null, onSubmit });
   const tree = () => elements(mount.render());
   tree().find(({ type }) => type === Field)!.props.onChangeText!("chai_lover");
@@ -102,7 +106,7 @@ function filled(...answers: (string | null)[]) {
     return shown.type === ConfirmScreen ? shown.props : null;
   };
   const handle = () => tree().find(({ type }) => type === Field)!.props.value;
-  const sent = () => onSubmit.mock.calls.map(([, close]) => close);
+  const sent = () => closes;
   return { proceed, question, handle, sent };
 }
 

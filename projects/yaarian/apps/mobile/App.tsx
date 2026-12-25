@@ -87,7 +87,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     );
   }
   if (state.kind === "signedOut") {
-    return <RegisterScreen busy={view.busy} error={view.error} onSubmit={(form) => void auth.register(form)} />;
+    return <RegisterScreen busy={view.busy} error={view.error} onSubmit={(form, closeAccount) => auth.register(form, closeAccount)} />;
   }
   // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
   if (view.barred !== null) {

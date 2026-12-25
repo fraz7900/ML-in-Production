@@ -9,6 +9,9 @@ import {
   CallSettingsState,
   CallSettingsUpdate,
   CallConsentUpdate,
+  CLOSE_ACCOUNT_HEADER,
+  EXISTING_ACCOUNT_HEADER,
+  ExistingAccountValue,
   DiscoveryPage,
   DiscoveryQuery,
   FriendRequest,
@@ -29,7 +32,7 @@ import {
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, ErrorBody, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
+import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
 import { AccountStatusReply, FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
 import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
@@ -76,6 +79,8 @@ export interface RequestSpec<T> {
   signal?: AbortSignal;
   /** Copy the raw `Retry-After` header onto the error of a failed reply (the room-token adapter validates it). */
   exposeRetryAfter?: boolean;
+  /** A 409 that names the phone's account in `Existing-Account` fails as `ExistingAccountError`. */
+  exposeExistingAccount?: boolean;
   /** Strict schema for this endpoint's error body when it is narrower than the generic one. */
   errorBody?: ErrorBodySchema;
 }
@@ -83,6 +88,7 @@ export interface RequestSpec<T> {
 const NO_CONTENT = 204;
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
+const HTTP_CONFLICT = 409;
 /** Exactly our own word; a proxy's 403 is something else. */
 const isSuspended = (body: unknown): boolean => ErrorBody.safeParse(body).data?.error === "suspended";
 /** How long a 401 or a 403 may keep its request open while the body is read. */
@@ -249,6 +255,11 @@ export class ApiClient {
           : await readJson(response);
       if (body === NO_BODY_IN_TIME) throw new ApiError("network", 0);
       const code = errorCodeFromBody(body, spec.errorBody);
+      // Malformed or absent: an ordinary 409.
+      if (spec.exposeExistingAccount === true && response.status === HTTP_CONFLICT && code === "conflict") {
+        const existing = ExistingAccountValue.safeParse(response.headers.get(EXISTING_ACCOUNT_HEADER));
+        if (existing.success) throw new ExistingAccountError(existing.data);
+      }
       throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
     }
     if (spec.expectedStatus !== undefined && response.status !== spec.expectedStatus) {
@@ -268,13 +279,16 @@ export class ApiClient {
     return await this.request(spec);
   }
 
-  async register(input: unknown): Promise<RegisterResponse> {
+  /** `closeAccount`: the value of an earlier `Existing-Account`, only after the person said yes to closing it. */
+  async register(input: unknown, closeAccount?: ExistingAccountValue): Promise<RegisterResponse> {
     return await this.request({
       method: "POST",
       path: PATHS.accounts,
       body: RegisterRequest.parse(input),
       response: RegisterResponse,
       authenticated: false,
+      exposeExistingAccount: true,
+      ...(closeAccount === undefined ? {} : { headers: { [CLOSE_ACCOUNT_HEADER]: ExistingAccountValue.parse(closeAccount) } }),
     });
   }
 

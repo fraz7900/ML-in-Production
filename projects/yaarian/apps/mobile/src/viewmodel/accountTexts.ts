@@ -16,6 +16,16 @@ export const TRY_AGAIN = "Try again";
 export const MAKE_NEW_ACCOUNT = "Make a new account";
 export const GIVE_UP = "Give up this account";
 
+/** The registration: the phone has an account, and the answers that are not a form's own mistake. */
+export const EXISTING_ACCOUNT_TITLE = "Close your old account?";
+export const EXISTING_ACCOUNT_TEXT =
+  "This phone already has an account. If you make a new one, the old account is closed for good, with its friends and chats. This can't be undone.";
+export const GO_BACK = "Go back";
+export const CLOSE_AND_MAKE = "Close it and make a new one";
+export const HANDLE_TAKEN_TEXT = "That handle is taken. Please choose another one.";
+export const TOO_MANY_TEXT = "Too many new accounts or tries on this phone. Wait a few minutes. If that doesn't help, it can take up to 30 days.";
+export const BARRED_PHONE_TEXT = "You can't make a new account on this phone.";
+
 export const SESSION_ENDED_TEXT = "This phone can no longer open your account, and there is no way back into it yet. You may be able to make a new account.";
 export const STORAGE_SAVING_TEXT = "Saving your account on this phone…";
 export const STORAGE_SAVE_TEXT = "You're in, but this phone couldn't save your account. If you close the app, you may lose it for good.";
