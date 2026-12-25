@@ -39,6 +39,8 @@ export interface CallRuntime extends ScopeOwned {
    * a removed friendship nor a call screen built anew loses it (F-T-041-1041). Memory only, gone with the call.
    */
   peerName(snapshot: CallSnapshot, found: string | undefined): string | null;
+  /** The phone's microphone question of the native side the calls use, for asking before a practice call. */
+  requestMicrophone(): Promise<"granted" | "denied">;
 }
 
 /**
@@ -104,6 +106,7 @@ export function createCallRuntime(deps: CallRuntimeDeps): CallRuntime {
   return {
     controller,
     acceptEnabled,
+    requestMicrophone: () => native.capture.requestPermission(),
     peerName: (snapshot, found) => {
       keepPeer(snapshot, found);
       return keptPeer?.name ?? null;

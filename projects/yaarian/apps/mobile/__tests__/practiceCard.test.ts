@@ -6,7 +6,7 @@ import type { AnswerDoor } from "../src/practice/meeting";
 import { PracticeCard } from "../src/ui/PracticeCard";
 import { createPracticeCard } from "../src/viewmodel/practiceCard";
 import { req } from "../test-support/askHarness";
-import { FakeClock } from "../test-support/callFakes";
+import { FakeClock, settle } from "../test-support/callFakes";
 import { FRIEND, ME } from "../test-support/fixtures";
 import { mountShimmed } from "../test-support/reactShim";
 
@@ -32,12 +32,12 @@ function elements(node: unknown): Element[] {
   return [{ type, props }, ...elements(props.children)];
 }
 
-function world(first: AnswerSnapshot = CARD) {
+function world(first: AnswerSnapshot = CARD, microphone: () => Promise<boolean> = () => Promise.resolve(true)) {
   const clock = new FakeClock();
   let snapshot = first;
   let listener: (() => void) | null = null;
   const door: AnswerDoor = {
-    yes: jest.fn(), notNow: jest.fn(), cancel: jest.fn(), dismiss: jest.fn(),
+    yes: jest.fn(), notNow: jest.fn(), cancel: jest.fn(), dismiss: jest.fn(), microphone,
     snapshot: () => snapshot,
     subscribe: (next) => {
       listener = next as () => void;
@@ -115,7 +115,7 @@ describe("the card", () => {
     const clock = new FakeClock();
     let snapshot = IDLE;
     const door = {
-      yes: jest.fn(), notNow: jest.fn(), cancel: jest.fn(), dismiss: jest.fn(), snapshot: () => snapshot,
+      yes: jest.fn(), notNow: jest.fn(), cancel: jest.fn(), dismiss: jest.fn(), snapshot: () => snapshot, microphone: () => Promise.resolve(true),
       subscribe: () => () => undefined,
     };
     const model = createPracticeCard(door, clock.setTimer);
@@ -127,7 +127,7 @@ describe("the card", () => {
   it("F-T-041-2482: asks the reader's hook also while there is nothing", () => {
     const useSpoken = jest.fn();
     const door: AnswerDoor = {
-      yes: jest.fn(), notNow: jest.fn(), cancel: jest.fn(), dismiss: jest.fn(), snapshot: () => IDLE,
+      yes: jest.fn(), notNow: jest.fn(), cancel: jest.fn(), dismiss: jest.fn(), snapshot: () => IDLE, microphone: () => Promise.resolve(true),
       subscribe: () => () => undefined,
     };
     mountShimmed(PracticeCard, { door, onReport: jest.fn(), setTimer: new FakeClock().setTimer, useSpoken }).render();
@@ -143,13 +143,15 @@ describe("the card", () => {
 });
 
 describe("taps", () => {
-  it.each([["Yes, start the call", "yes"], ["Not now", "notNow"]] as const)("%s does nothing in the first second", (label, call) => {
+  it.each([["Yes, start the call", "yes"], ["Not now", "notNow"]] as const)("%s does nothing in the first second", async (label, call) => {
     const t = world();
     t.clock.advance(999);
     t.tap(label);
+    await settle();
     expect(t.door[call]).not.toHaveBeenCalled();
     t.clock.advance(1);
     t.tap(label);
+    await settle();
     expect(t.door[call]).toHaveBeenCalledWith(A.id);
   });
 
@@ -168,20 +170,22 @@ describe("taps", () => {
     expect(t.door.notNow).not.toHaveBeenCalled();
   });
 
-  it("keeps the second that has passed when only the count of others changes", () => {
+  it("keeps the second that has passed when only the count of others changes", async () => {
     const t = world();
     t.clock.advance(1_000);
     t.show({ ...CARD, more: 2 });
     t.tap("Yes, start the call");
+    await settle();
     expect(t.door.yes).toHaveBeenCalledWith(A.id);
   });
 
-  it("a tap drawn for a card that has changed does nothing, also a second later", () => {
+  it("a tap drawn for a card that has changed does nothing, also a second later", async () => {
     const t = world();
     const drawn = ["Yes, start the call", "Not now", "Report or block"].map((label) => t.button(label).props.onPress as () => void);
     t.show({ ...CARD, card: B });
     t.clock.advance(1_000);
     for (const press of drawn) press();
+    await settle();
     expect([t.door.yes, t.door.notNow, t.onReport].map((call) => (call as jest.Mock).mock.calls.length)).toEqual([0, 0, 0]);
   });
 
@@ -294,5 +298,92 @@ describe("a text and Connecting", () => {
       "chai_lover asks for a practice call.", "Connecting to chai_lover…", "The call could not be set up.",
       "chai_lover asks for a practice call.",
     ]);
+  });
+});
+
+describe("the microphone before the yes (T-041 S7 P10a)", () => {
+  const NO_MICROPHONE = "To talk, Yaarian needs your microphone. You can allow it in your phone's settings.";
+  const YES = "Yes, start the call";
+  /** A card whose second has passed, with a question that is answered by hand. */
+  function asked() {
+    const answers: ((allowed: boolean) => void)[] = [];
+    const microphone = jest.fn(() => new Promise<boolean>((done) => answers.push(done)));
+    const t = world(CARD, microphone);
+    t.clock.advance(1_000);
+    const answer = async (allowed: boolean) => {
+      answers.at(-1)!(allowed);
+      await settle();
+    };
+    return { ...t, microphone, answer };
+  }
+
+  it("denied: no yes, the card stays and says why, again at every tap", async () => {
+    const t = asked();
+    t.tap(YES);
+    await t.answer(false);
+    expect(t.texts()).toEqual(expect.arrayContaining([NO_MICROPHONE, YES, "Not now"]));
+    t.clock.advance(1_000);
+    t.tap(YES);
+    await t.answer(false);
+    t.mount.render();
+    expect(t.door.yes).not.toHaveBeenCalled();
+    expect(t.spoken.filter((text) => text === NO_MICROPHONE)).toHaveLength(2);
+    t.clock.advance(1_000);
+    t.tap(YES);
+    await t.answer(true);
+    expect(t.door.yes).toHaveBeenCalledWith(A.id);
+  });
+
+  it("the sentence moves the answers, so their second counts anew; the next card has none", async () => {
+    const t = asked();
+    t.tap(YES);
+    await t.answer(false);
+    t.tap("Not now");
+    expect(t.door.notNow).not.toHaveBeenCalled();
+    t.show({ ...CARD, card: B });
+    expect(t.texts()).not.toContain(NO_MICROPHONE);
+  });
+
+  it("one question for one tap: a second tap while it is up does nothing", async () => {
+    const t = asked();
+    t.tap(YES);
+    t.tap(YES);
+    await t.answer(true);
+    expect([t.microphone.mock.calls.length, (t.door.yes as jest.Mock).mock.calls.length]).toEqual([1, 1]);
+  });
+
+  it.each([
+    ["the request ended", [IDLE]],
+    ["another request came", [{ ...CARD, card: B }]],
+    ["the card went and came back", [IDLE, CARD]],
+    ["a call began", [{ ...CARD, inCall: true }]],
+  ] as const)("a permission given late sends no yes when %s", async (_, after) => {
+    const t = asked();
+    t.tap(YES);
+    for (const next of after) t.show(next);
+    await t.answer(true);
+    expect(t.door.yes).not.toHaveBeenCalled();
+  });
+
+  it("a permission given late sends no yes after the screens have gone, and a late no says nothing", async () => {
+    const t = asked();
+    t.tap(YES);
+    t.mount.unmount();
+    await t.answer(true);
+    expect(t.door.yes).not.toHaveBeenCalled();
+    const u = asked();
+    u.tap(YES);
+    u.show({ ...CARD, card: B });
+    await u.answer(false);
+    expect(u.texts()).not.toContain(NO_MICROPHONE);
+  });
+
+  it("a question that fails is a no", async () => {
+    const t = world(CARD, () => Promise.reject(new Error("x")));
+    t.clock.advance(1_000);
+    t.tap(YES);
+    await settle();
+    expect(t.texts()).toContain(NO_MICROPHONE);
+    expect(t.door.yes).not.toHaveBeenCalled();
   });
 });

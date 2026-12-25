@@ -9,10 +9,16 @@ import type { CallSlotState } from "./askMachine";
 import type { OwnState } from "./ownState";
 import type { PracticeRuntime } from "./PracticeRuntime";
 
+/** May the microphone be used? Asked before a request or a yes goes out (P10a). */
+export type Microphone = () => Promise<boolean>;
+
 /** What the card of P9 can do. */
-export type AnswerDoor = Pick<AnswerRuntime, "yes" | "notNow" | "cancel" | "dismiss" | "snapshot" | "subscribe">;
+export type AnswerDoor = Pick<AnswerRuntime, "yes" | "notNow" | "cancel" | "dismiss" | "snapshot" | "subscribe"> & {
+  microphone: Microphone;
+};
 
 export interface PracticeSession extends PracticeRuntime {
+  readonly microphone: Microphone;
   readonly answer: AnswerDoor;
   readonly own: Pick<OwnState, "get" | "subscribe">;
 }
@@ -24,7 +30,7 @@ export interface Meeting {
   answerSlot(slot: CallSlotState): void;
 }
 
-export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own: OwnState): Meeting {
+export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own: OwnState, microphone: Microphone): Meeting {
   let forAsker: CallSlotState = "free";
   let forAnswer: CallSlotState = "free";
   const tellAsker = (): void =>
@@ -44,7 +50,8 @@ export function createMeeting(asker: PracticeRuntime, answer: AnswerRuntime, own
   const { yes, notNow, cancel, dismiss, snapshot, subscribe } = answer;
   const session: PracticeSession = {
     ...asker,
-    answer: { yes, notNow, cancel, dismiss, snapshot, subscribe },
+    microphone,
+    answer: { yes, notNow, cancel, dismiss, snapshot, subscribe, microphone },
     own: { get: own.get, subscribe: own.subscribe },
     online: () => {
       asker.online();
