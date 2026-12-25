@@ -1,0 +1,37 @@
+FAULT APPLIED r-sign-out-does-not-wait
+FAULT APPLIED r-sign-out-does-not-wait
+FAIL __tests__/practiceRuntime.test.ts
+  ● sign-out and the end of the session › waits for the open POST and cancels what it tells
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+          "treq_TTTTTTTTTTTTTTTTTTTTTT",
+          "cancel",
+        ],
+    -   false,
+    +   true,
+      ]
+
+      256 |     const out = done(t.runtime.finish());
+      257 |     await t.answer("create", req());
+    > 258 |     expect([t.of("act")[0]!.args, out.done]).toEqual([[ID, "cancel"], false]);
+          |                                              ^
+      259 |     await t.answer("act", req({ status: "cancelled" }));
+      260 |     expect(out.done).toBe(true);
+      261 |   });
+
+      at Object.toEqual (__tests__/practiceRuntime.test.ts:258:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        3.362 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

@@ -1,0 +1,65 @@
+FAULT APPLIED j-403-ends
+FAULT APPLIED j-403-ends
+FAIL __tests__/askJoiner.test.ts
+  ● from the yes to the room › after a 403 there is no join and no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +   ],
+        0,
+        "noCall",
+      ]
+
+      113 |     await t.accepted();
+      114 |     await happens(t);
+    > 115 |     expect([t.ends, t.media.joins.length, t.phase()]).toEqual([[], 0, "noCall"]);
+          |                                                       ^
+      116 |   });
+      117 |
+      118 |   it("sends no second End when the controller's join fails", async () => {
+
+      at toEqual (__tests__/askJoiner.test.ts:115:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● from the yes to the room › after a 404 there is no join and no End
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +   ],
+        0,
+        "noCall",
+      ]
+
+      113 |     await t.accepted();
+      114 |     await happens(t);
+    > 115 |     expect([t.ends, t.media.joins.length, t.phase()]).toEqual([[], 0, "noCall"]);
+          |                                                       ^
+      116 |   });
+      117 |
+      118 |   it("sends no second End when the controller's join fails", async () => {
+
+      at toEqual (__tests__/askJoiner.test.ts:115:55)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       2 failed, 49 passed, 51 total
+Snapshots:   0 total
+Time:        4.866 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

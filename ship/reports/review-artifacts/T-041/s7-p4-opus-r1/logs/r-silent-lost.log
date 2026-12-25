@@ -1,0 +1,34 @@
+FAULT APPLIED r-silent-lost
+FAULT APPLIED r-silent-lost
+FAIL __tests__/practiceRuntime.test.ts
+  ● End and the join (P4b joins) › passes on `joined` and `over`, silent or not
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "none",
+    +   "noCall",
+        0,
+      ]
+
+      193 |       if (say === "joined") t.joins[0]!.port.joined();
+      194 |       else t.joins[0]!.port.over(say);
+    > 195 |       expect([t.phase(), t.of("end").length]).toEqual([phase, 0]);
+          |                                               ^
+      196 |     }
+      197 |   });
+      198 |
+
+      at Object.toEqual (__tests__/practiceRuntime.test.ts:195:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        4.661 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

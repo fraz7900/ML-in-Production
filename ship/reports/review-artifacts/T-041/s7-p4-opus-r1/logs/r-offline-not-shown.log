@@ -1,0 +1,34 @@
+FAULT APPLIED r-offline-not-shown
+FAULT APPLIED r-offline-not-shown
+FAIL __tests__/practiceRuntime.test.ts
+  ● requests, reads and the yes › repeats without network and at once at `online`
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "offline": true,
+    +   "offline": false,
+        "phase": "sending",
+      }
+
+      101 |     t.runtime.ask(CHOICE);
+      102 |     await t.fail("create");
+    > 103 |     expect(t.runtime.snapshot()).toMatchObject({ phase: "sending", offline: true });
+          |                                  ^
+      104 |     t.runtime.online();
+      105 |     expect(t.of("create")).toHaveLength(2);
+      106 |   });
+
+      at Object.toMatchObject (__tests__/practiceRuntime.test.ts:103:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        5.285 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

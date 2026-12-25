@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "FAIL",
+  "reviewed_head": "13da03190787d441b4a7593e60890a252a479a96",
+  "base": "e53e4516d9a2c872fe9ce9e9580802015070d1f3",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "319d7548-0c40-4894-a303-10c5711c7e82"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T02:39:07.513391+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "T-041 S7 P4a2 (e53e4516..13da0319), Opus round 1: FAIL because of one MAJOR. The 25 s net of an earlier join is not stopped when the next join starts, and it ends the next accepted call, also with a good network. A two-line correction cures it: 11 of 2,889 accepted requests lost in 1,500 random orders with a good network, 0 with the correction. `End` by one side, the 10 s limit and the 5 s of sign-out hold.",
+    "findings": [
+      {
+        "id": "F-T-041-2355",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/PracticeRuntime.ts",
+        "line": 200,
+        "title": "The 25 s net of an earlier join ends the next accepted call",
+        "evidence": "[ordinary mistake] Point 2 of the list says a new timer replaces the old one of that name; decision 10.1 says the net starts when the controller holds the join, and before that the runtime's own limits hold. Since P4a2 the effect `setTimer join` only notes the delay (line 200); the old timer is replaced only in `held()` (line 156). Neither `joined` nor `over` stops it. So if a second request is accepted within 25 s after the first join was held, the old net fires while the second call is still being read (up to 8 s) or waits for a busy phone (up to 10 s): the machine is in `joining` with `joinSent`, sends End for the SECOND call and shows `noCall`. Both people wanted that call. Shown for a first join that failed, for a short first call that went well (12 s, then a new request), and under a friend's ring. Random orders with a good network: 11 of 2,889 accepted requests lost in 1,500 runs (seeds 217, 329, 414, 466, 627 are the first), 0 with the correction, same seeds. Fix: at the effect `join`, stop and forget the old `join` timer (`timers.get(\"join\")?.(); timers.delete(\"join\")`); the 51 tests of the slices stay green with it. It needs a second yes within 25 s, so it is not frequent; it is rated as a defect against a documented behaviour with a reproduction.",
+        "test": "data/t041-s7-p4-opus-r1/probes/findings.probe.test.ts: `the 25 s net of an earlier join` (3 tests, red; all three green with FAULT=fix-2355); sim.probe.test.ts with SIM_MODE=calm SIM_RUNS=1500 (red; green with FAULT=fix-2355)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2356",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceRuntime.test.ts",
+        "line": 1,
+        "title": "No test runs two joins one after the other, or sees that an unanswered End is broken off",
+        "evidence": "[ordinary mistake] The tests that hold the net use one join only, which is why F-T-041-2355 was not seen. Two of my faults stay green: r-end-not-broken-off (the request of an End without an answer goes on after 10 s) and r-end-limits-stay-after-close (its timer stays after the session). Neither has a visible effect. Two further green faults change nothing at all (r-held-not-forgotten: call ids never repeat; r-retry-while-signing-out: the Cancel before it leaves nothing to retry).",
+        "test": "data/t041-s7-p4-opus-r1/run-faults.cjs with the names above; logs/<fault>.log",
+        "decision": null
+      }
+    ]
+  }
+}

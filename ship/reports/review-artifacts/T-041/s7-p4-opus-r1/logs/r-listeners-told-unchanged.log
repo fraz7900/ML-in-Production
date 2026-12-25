@@ -1,0 +1,34 @@
+FAULT APPLIED r-listeners-told-unchanged
+FAULT APPLIED r-listeners-told-unchanged
+FAIL __tests__/practiceRuntime.test.ts
+  ● requests, reads and the yes › gives every subscriber each change once
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "sending",
+        "waiting",
+    +   "waiting",
+      ]
+
+      165 |     stop();
+      166 |     t.runtime.cancel();
+    > 167 |     expect(seen).toEqual(["sending", "waiting"]);
+          |                  ^
+      168 |   });
+      169 | });
+      170 |
+
+      at Object.toEqual (__tests__/practiceRuntime.test.ts:167:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        5.016 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

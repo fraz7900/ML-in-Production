@@ -1,0 +1,28 @@
+FAULT APPLIED r-timer-not-replaced
+FAULT APPLIED r-timer-not-replaced
+FAIL __tests__/practiceRuntime.test.ts
+  ● requests, reads and the yes › keeps one timer of each name
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 4
+
+      147 |     t.runtime.foreground();
+      148 |     await t.answer("one", req());
+    > 149 |     expect(t.clock.pendingTimers()).toBe(armed);
+          |                                     ^
+      150 |   });
+      151 |
+      152 |   it("forgets the name and the person when the session ends", async () => {
+
+      at Object.toBe (__tests__/practiceRuntime.test.ts:149:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        4.462 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

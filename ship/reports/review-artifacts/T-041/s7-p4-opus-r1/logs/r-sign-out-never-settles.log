@@ -1,0 +1,56 @@
+FAULT APPLIED r-sign-out-never-settles
+FAULT APPLIED r-sign-out-never-settles
+FAIL __tests__/practiceRuntime.test.ts
+  ● sign-out and the end of the session › waits for the open POST and cancels what it tells
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      258 |     expect([t.of("act")[0]!.args, out.done]).toEqual([[ID, "cancel"], false]);
+      259 |     await t.answer("act", req({ status: "cancelled" }));
+    > 260 |     expect(out.done).toBe(true);
+          |                      ^
+      261 |   });
+      262 |
+      263 |   it("cancels a waiting request, reads the list when unsure, and ends an accepted one nobody is joining yet", async () => {
+
+      at Object.toBe (__tests__/practiceRuntime.test.ts:260:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out and the end of the session › cancels a waiting request, reads the list when unsure, and ends an accepted one nobody is joining yet
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        Array [
+          "call_CCCCCCCCCCCCCCCCCCCCCC",
+        ],
+        1,
+    -   true,
+    +   false,
+      ]
+
+      279 |     const out = done(accepted.runtime.finish());
+      280 |     await accepted.answer("end", {});
+    > 281 |     expect([accepted.stops, accepted.of("end").length, out.done]).toEqual([[CALL], 1, true]);
+          |                                                                   ^
+      282 |   });
+      283 |
+      284 |   it("sends nothing for a join the controller holds: the calls end it", async () => {
+
+      at Object.toEqual (__tests__/practiceRuntime.test.ts:281:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       2 failed, 49 passed, 51 total
+Snapshots:   0 total
+Time:        3.442 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

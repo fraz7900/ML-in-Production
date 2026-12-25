@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "b5d4c115b4e0a48e2c71e9af7eb54f5b25185d8e",
+  "base": "13da03190787d441b4a7593e60890a252a479a96",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "319d7548-0c40-4894-a303-10c5711c7e82"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T02:39:07.593703+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-041 S7 P4b (13da0319..b5d4c115), Opus round 1: PASS. The joiner gives one word per join, never sends End for another call and never twice (4,000 random orders). Six MINOR: a first read that hangs is not repeated when the network is back; a yes under a ring that was there already ends without an End (machine, out of this diff); sign-out does not wait for the joiner's own End; a Cancel from inside a drawing while the controller takes the join leaves it joining; the name stays in memory; seven green faults. The first two are worth settling before the switch goes on.",
+    "findings": [
+      {
+        "id": "F-T-041-2363",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askJoiner.ts",
+        "line": 113,
+        "title": "A first read of the call that hangs is never repeated, and the network's return does not help",
+        "evidence": "[missing context] The next read is sent only after the last one has failed (line 124), and ApiClient has no time limit of its own. If the first GET hangs (typical when the network changes), there is one GET in 8 s; `online` and `foreground` reach the machine, not the joiner. Then End goes out about 22 s before the server's 30 s limit, although the network may have been back for seconds. It follows the letter of decision 10.2, hence MINOR. Fix: a limit for each try (about 2 s), or a new read at `online` and `foreground`.",
+        "test": "data/t041-s7-p4-opus-r1/probes/findings.probe.test.ts: `the read of the call › is repeated when the first one hangs and the network is back` (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2364",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askMachine.ts",
+        "line": 311,
+        "title": "A yes under a ring that was there already ends after 10 s without an End",
+        "evidence": "[missing context] If a friend's ring began before the yes, the machine waits itself (timer `slot`, 10 s) and then shows `noCall` and sends nothing. If the ring began a moment after the yes, the joiner waits the same 10 s and sends one End (askJoiner.ts:107), as point 5 of the list asks. In the first case the other person waits alone until the server's 30 s are over. The code is the machine's (P3), so it is outside this diff. Fix: End at the timer `slot` too.",
+        "test": "data/t041-s7-p4-opus-r1/probes/findings.probe.test.ts: `a yes while a ring that began before it goes on` (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2365",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askJoiner.ts",
+        "line": 84,
+        "title": "Sign-out does not wait for the joiner's own End",
+        "evidence": "[missing context] `giveUp` sends End and forgets it. The machine then has nothing left behind, so `finish()` resolves at once while that End is still out. The session is then ended, and an End still on its way may be refused; the other person waits until the server's 30 s. The machine's own End is waited for (point 1). Small window: sign-out within the time of one request after a failed read or a busy phone. Fix: let the joiner give its open End to the runtime's `finish`.",
+        "test": "data/t041-s7-p4-opus-r1/probes/findings.probe.test.ts: `sign-out › waits for the joiner's own End that is still out` (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2366",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askJoiner.ts",
+        "line": 98,
+        "title": "A Cancel from inside a drawing, while the controller takes the join, leaves the controller joining",
+        "evidence": "[missing context] The controller tells its listeners `joining` before `joinPractice` has returned. `attempt.held` is set only after the return, so a `cancel()` or a block taken in that moment makes `stop` return null: the runtime sends the End, but the controller is not told and goes on joining. A tap cannot come in there; a listener that calls `cancel()` itself can. No such listener exists today. Fix: after the return, if the attempt is done and the join was taken, take it back.",
+        "test": "data/t041-s7-p4-opus-r1/probes/findings.probe.test.ts: `a Cancel from inside a drawing` (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2367",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/askJoiner.ts",
+        "line": 151,
+        "title": "The joiner keeps the last call's effect, with the name, after the end and after close",
+        "evidence": "[ordinary mistake] `current` is never set back to null. The name and the ids stay in memory until the next join, and after sign-out for as long as something holds the old runtime. Nothing shows, stores or logs them. Read only, no test. Fix: set `current` to null in `settle` or in `close`.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2368",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/askJoiner.test.ts",
+        "line": 1,
+        "title": "Seven faults in the joiner stay green, among them `call.ended` and `stop` for another call",
+        "evidence": "[ordinary mistake] Green in the 51 tests of the slices: j-ended-event-of-any-call (the end of any call gives this one up), j-stop-any-call (End for an old call stops a new join), j-busy-limit-5s (5 s and not 10 s of waiting), j-ended-event-while-busy-ignored, j-silent-lost (an ending is shown after a block or the person's own End), j-ended-screen-is-free, j-stop-does-not-abort. My simulation does not notice the first two either. The code is right in all seven. The first two guard `never for another call` and most need a test. An eighth green fault (j-close-keeps-listening) changes nothing visible.",
+        "test": "data/t041-s7-p4-opus-r1/run-faults.cjs with the names above; logs/<fault>.log",
+        "decision": null
+      }
+    ]
+  }
+}

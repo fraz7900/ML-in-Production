@@ -1,0 +1,35 @@
+FAULT APPLIED r-clock-goes-back
+FAULT APPLIED r-clock-goes-back
+FAIL __tests__/practiceRuntime.test.ts
+  ● requests, reads and the yes › keeps its clock from going back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   2,
+    -   0,
+    +   1,
+    +   1,
+      ]
+
+      131 |     await t.fail("create");
+      132 |     await elapse(t.clock, 2_000);
+    > 133 |     expect([t.of("create").length, t.of("list").length]).toEqual([2, 0]);
+          |                                                          ^
+      134 |   });
+      135 |
+      136 |   it("takes the server's events: a request it says is closed gets the usual ending", async () => {
+
+      at Object.toEqual (__tests__/practiceRuntime.test.ts:133:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        4.017 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

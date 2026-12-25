@@ -1,0 +1,128 @@
+FAULT APPLIED r-create-failure-not-told
+FAULT APPLIED r-create-failure-not-told
+FAIL __tests__/practiceRuntime.test.ts
+  ● requests, reads and the yes › repeats without network and at once at `online`
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "offline": true,
+    +   "offline": false,
+        "phase": "sending",
+      }
+
+      101 |     t.runtime.ask(CHOICE);
+      102 |     await t.fail("create");
+    > 103 |     expect(t.runtime.snapshot()).toMatchObject({ phase: "sending", offline: true });
+          |                                  ^
+      104 |     t.runtime.online();
+      105 |     expect(t.of("create")).toHaveLength(2);
+      106 |   });
+
+      at Object.toMatchObject (__tests__/practiceRuntime.test.ts:103:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● requests, reads and the yes › offers 'Try again' after two 503 and sends it with the same key while that is young
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "canRetry": true,
+    -   "phase": "notSent",
+    +   "canRetry": false,
+    +   "phase": "sending",
+      }
+
+      119 |     await elapse(t.clock, 2_000);
+      120 |     await t.fail("create", new ApiError("internal", 503));
+    > 121 |     expect(t.runtime.snapshot()).toMatchObject({ phase: "notSent", canRetry: true });
+          |                                  ^
+      122 |     t.runtime.retry();
+      123 |     expect(t.of("create")[2]!.args).toMatchObject({ idempotencyKey: INSTALL_ID });
+      124 |   });
+
+      at Object.toMatchObject (__tests__/practiceRuntime.test.ts:121:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● requests, reads and the yes › keeps its clock from going back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   2,
+    +   1,
+        0,
+      ]
+
+      131 |     await t.fail("create");
+      132 |     await elapse(t.clock, 2_000);
+    > 133 |     expect([t.of("create").length, t.of("list").length]).toEqual([2, 0]);
+          |                                                          ^
+      134 |   });
+      135 |
+      136 |   it("takes the server's events: a request it says is closed gets the usual ending", async () => {
+
+      at Object.toEqual (__tests__/practiceRuntime.test.ts:133:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out and the end of the session › cancels a waiting request, reads the list when unsure, and ends an accepted one nobody is joining yet
+
+    TypeError: Cannot read properties of undefined (reading 'answer')
+
+      48 |   const of = (op: Op) => sent.filter((call) => call.op === op);
+      49 |   const answer = async (op: Op, value: unknown, which = -1) => {
+    > 50 |     of(op).at(which)!.answer.resolve(value);
+         |                     ^
+      51 |     await settle();
+      52 |   };
+      53 |   const fail = async (op: Op, error: unknown = offline()) => {
+
+      at __tests__/practiceRuntime.test.ts:50:21
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as answer] (__tests__/practiceRuntime.test.ts:49:15)
+      at Object.answer (__tests__/practiceRuntime.test.ts:273:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/practiceScope.test.ts
+  ● put together › F-T-041-2252: a 409 while the failed join's End is still out is asked once more after 2 s
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 2
+    Received array:  ["POST /v1/talk-requests", "POST /v1/talk-requests"]
+
+      134 |     expect([t.ends().length, t.made().length, runtime.snapshot().phase]).toEqual([1, 2, "sending"]);
+      135 |     await elapse(t.clock, 2_000);
+    > 136 |     expect(t.made()).toHaveLength(3);
+          |                      ^
+      137 |   });
+      138 | });
+      139 |
+
+      at Object.toHaveLength (__tests__/practiceScope.test.ts:136:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       5 failed, 46 passed, 51 total
+Snapshots:   0 total
+Time:        4.449 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

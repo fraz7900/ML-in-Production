@@ -1,0 +1,28 @@
+FAULT APPLIED j-slot-told-late
+FAULT APPLIED j-slot-told-late
+FAIL __tests__/askJoiner.test.ts
+  ● what the machine is told of the call slot › counts its own call only once the word is said, and a ring as a ring
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "talking"
+    Received: "free"
+
+      198 |     expect(new Set(t.slots)).toEqual(new Set(["free"]));
+      199 |     await t.connect();
+    > 200 |     expect(t.slots.at(-1)).toBe("talking");
+          |                            ^
+      201 |
+      202 |     const rung = world();
+      203 |     rung.friendRings();
+
+      at Object.toBe (__tests__/askJoiner.test.ts:200:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        3.21 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

@@ -1,0 +1,66 @@
+FAULT APPLIED j-read-limit-stays-while-busy
+FAULT APPLIED j-read-limit-stays-while-busy
+FAIL __tests__/askJoiner.test.ts
+  ● a controller that holds the join and says nothing › is left alone by the read's limit and by `call.ended`: that is the controller's to hear
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Array [
+    -   Array [],
+    +   Array [
+    +     "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +   ],
+        Array [],
+    -   "joining",
+    +   "noCall",
+      ]
+
+      218 |     t.bus.publish(endedEvent(CALL) as never);
+      219 |     await elapse(t.clock, 9_000);
+    > 220 |     expect([t.ends, t.takenBack, t.phase()]).toEqual([[], [], "joining"]);
+          |                                              ^
+      221 |   });
+      222 |
+      223 |   it("is taken back by the net 25 s after it took the join, not before", async () => {
+
+      at Object.toEqual (__tests__/askJoiner.test.ts:220:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a controller that holds the join and says nothing › is taken back by the net 25 s after it took the join, not before
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    +   Array [],
+        Array [
+          "call_CCCCCCCCCCCCCCCCCCCCCC",
+        ],
+    -   Array [],
+        "noCall",
+      ]
+
+      229 |     expect(t.takenBack).toEqual([]);
+      230 |     await elapse(t.clock, 1_000);
+    > 231 |     expect([t.takenBack, t.ends, t.phase()]).toEqual([[CALL], [], "noCall"]);
+          |                                              ^
+      232 |   });
+      233 |
+      234 |   it("is asked to read its calls again once when the phone is busy", async () => {
+
+      at Object.toEqual (__tests__/askJoiner.test.ts:231:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       2 failed, 49 passed, 51 total
+Snapshots:   0 total
+Time:        5.081 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

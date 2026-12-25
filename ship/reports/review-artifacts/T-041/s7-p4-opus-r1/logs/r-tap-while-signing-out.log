@@ -1,0 +1,49 @@
+FAULT APPLIED r-tap-while-signing-out
+FAULT APPLIED r-tap-while-signing-out
+FAIL __tests__/practiceRuntime.test.ts
+  ● sign-out and the end of the session › sends nothing for a join the controller holds: the calls end it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 15
+
+      Array [
+    -   Array [],
+    -   Array [],
+    +   Array [
+    +     "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +   ],
+    +   Array [
+    +     Object {
+    +       "answer": Object {
+    +         "promise": Promise {},
+    +         "reject": [Function anonymous],
+    +         "resolve": [Function anonymous],
+    +       },
+    +       "args": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    +       "at": 0,
+    +       "op": "end",
+    +     },
+    +   ],
+        Array [],
+      ]
+
+      289 |     await t.runtime.finish();
+      290 |     t.runtime.cancel();
+    > 291 |     expect([t.stops, t.of("end"), t.of("act")]).toEqual([[], [], []]);
+          |                                                 ^
+      292 |   });
+      293 |
+      294 |   it("takes no tap once signing out", async () => {
+
+      at Object.toEqual (__tests__/practiceRuntime.test.ts:291:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        3.383 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

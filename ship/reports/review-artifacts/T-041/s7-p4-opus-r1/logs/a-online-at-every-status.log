@@ -1,0 +1,27 @@
+FAULT APPLIED a-online-at-every-status
+FAULT APPLIED a-online-at-every-status
+FAIL __tests__/signedInAppPractice.test.ts
+  ● tells the runtime when the socket opens and when the app returns to the front
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: called with 0 arguments
+
+      59 |
+      60 |   socket.onStatus!("connecting");
+    > 61 |   expect(runtime.online).not.toHaveBeenCalled();
+         |                              ^
+      62 |   socket.onStatus!("open");
+      63 |   expect(runtime.online).toHaveBeenCalledTimes(1);
+      64 |
+
+      at Object.toHaveBeenCalled (__tests__/signedInAppPractice.test.ts:61:30)
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        3.125 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

@@ -1,0 +1,45 @@
+FAULT APPLIED r-sign-out-never-cancels
+FAULT APPLIED r-sign-out-never-cancels
+FAIL __tests__/practiceRuntime.test.ts
+  ● sign-out and the end of the session › waits for the open POST and cancels what it tells
+
+    TypeError: Cannot read properties of undefined (reading 'args')
+
+      256 |     const out = done(t.runtime.finish());
+      257 |     await t.answer("create", req());
+    > 258 |     expect([t.of("act")[0]!.args, out.done]).toEqual([[ID, "cancel"], false]);
+          |                           ^
+      259 |     await t.answer("act", req({ status: "cancelled" }));
+      260 |     expect(out.done).toBe(true);
+      261 |   });
+
+      at Object.<anonymous> (__tests__/practiceRuntime.test.ts:258:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out and the end of the session › cancels a waiting request, reads the list when unsure, and ends an accepted one nobody is joining yet
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      265 |     await waiting.waiting();
+      266 |     void waiting.runtime.finish();
+    > 267 |     expect(waiting.of("act")).toHaveLength(1);
+          |                               ^
+      268 |
+      269 |     const unsure = world();
+      270 |     unsure.runtime.ask(CHOICE);
+
+      at Object.toHaveLength (__tests__/practiceRuntime.test.ts:267:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       2 failed, 49 passed, 51 total
+Snapshots:   0 total
+Time:        3.372 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "84e4263d3b349051b2b3a3c3a07f007e4d9e1a23",
+  "base": "b5d4c115b4e0a48e2c71e9af7eb54f5b25185d8e",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "319d7548-0c40-4894-a303-10c5711c7e82"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T02:39:07.697612+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-041 S7 P4c (b5d4c115..84e4263d without its merge of c5b50ff5), Opus round 1: PASS. With the switch off the factory returns before anything is made: no runtime, request, timer or listener. The runtime is made after the calls, so the calls hear each event and sign out first. One MINOR: the two `End` wires of the factory are not held by a test.",
+    "findings": [
+      {
+        "id": "F-T-041-2372",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceScope.test.ts",
+        "line": 1,
+        "title": "No test sees that the put-together runtime really sends End",
+        "evidence": "[ordinary mistake] Two faults in practiceScope.ts stay green in the 51 tests of the slices: s-end-of-friend (line 44: `endCall` reads the call and does not end it) and s-joiner-end-not-sent (line 35: the joiner's End does nothing). practiceRuntime.test.ts and askJoiner.test.ts use stand-ins there, so only practiceScope.test.ts could notice. With either fault the other person waits alone until the server's 30 s are over. The wires are right today. Fix: one put-together test in which a yes comes after Cancel, one in which the read never answers; each expects one End request.",
+        "test": "data/t041-s7-p4-opus-r1/run-faults.cjs s-end-of-friend s-joiner-end-not-sent; logs/<fault>.log",
+        "decision": null
+      }
+    ]
+  }
+}

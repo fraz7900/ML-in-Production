@@ -1,0 +1,28 @@
+FAULT APPLIED j-refresh-each-second
+FAULT APPLIED j-refresh-each-second
+FAIL __tests__/askJoiner.test.ts
+  ● a controller that holds the join and says nothing › is asked to read its calls again once when the phone is busy
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 0
+
+      236 |     const t = await held({ joinPractice: () => false, refresh });
+      237 |     await elapse(t.clock, 5_000);
+    > 238 |     expect(refresh).toHaveBeenCalledTimes(1);
+          |                     ^
+      239 |   });
+      240 | });
+      241 |
+
+      at Object.toHaveBeenCalledTimes (__tests__/askJoiner.test.ts:238:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        4.728 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

@@ -1,0 +1,35 @@
+FAULT APPLIED r-end-limit-60s
+FAULT APPLIED r-end-limit-60s
+FAIL __tests__/practiceRuntime.test.ts
+  ● End and the join (P4b joins) › after a yes that comes too late sends one End, and goes on when it has no answer for 10 s
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+    -   2,
+    +   1,
+        "sending",
+      ]
+
+      221 |       expect([t.of("end").length, t.of("create").length]).toEqual([1, 1]);
+      222 |       await end(t);
+    > 223 |       expect([t.of("end").length, t.of("create").length, t.phase()]).toEqual([1, 2, "sending"]);
+          |                                                                      ^
+      224 |     },
+      225 |   );
+      226 |
+
+      at toEqual (__tests__/practiceRuntime.test.ts:223:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        4.851 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

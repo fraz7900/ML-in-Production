@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-041",
+  "verdict": "PASS",
+  "reviewed_head": "e53e4516d9a2c872fe9ce9e9580802015070d1f3",
+  "base": "8e2bec685c312b5c0e2d5b0eec9e8c394c1b4d4f",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "319d7548-0c40-4894-a303-10c5711c7e82"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T02:38:45.146025+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-041 S7 P4a (8e2bec68..e53e4516), Opus round 1: PASS. Requests, reads, timers, clock and the door do what the list in the head of askMachine.ts asks; 4,000 random orders with the real machine, runtime, joiner, controller and scope left no phase stuck. Two MINOR: `ask()` says true for a tap that is not taken, and seven of my faults stay green in the slices' own tests, three of which leave the app stuck.",
+    "findings": [
+      {
+        "id": "F-T-041-2346",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/practice/PracticeRuntime.ts",
+        "line": 229,
+        "title": "`ask()` returns true although the machine ignores the tap",
+        "evidence": "[ordinary mistake] The door says `False when nothing can be sent`. In the phases sending, unsure, waiting, joining and notSent the machine ignores `ask` (askMachine.ts:378), yet the runtime returns true. A profile screen (P8) that opens the waiting screen on true would show the earlier person's request after a tap on another person. Fix: say false unless the phase is none, noCall or refused, or say in the comment that the snapshot decides.",
+        "test": "data/t041-s7-p4-opus-r1/probes/findings.probe.test.ts: `the door › ask says false when the tap is not taken` (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-041-2347",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/practiceRuntime.test.ts",
+        "line": 1,
+        "title": "No test sees a failed read, list or cancel that is never told to the machine, nor `dismiss`, `cancelOpen`, `foreground` and the `received` event",
+        "evidence": "[ordinary mistake] Seven faults stay green in practiceRuntime, askJoiner, practiceScope and signedInAppPractice (51 tests): r-read-failure-not-told, r-list-failure-not-told, r-cancel-failure-not-told, r-received-event-ignored, r-foreground-as-online, r-dismiss-does-nothing, r-cancel-open-does-nothing. The first three break point 1 of the list; in my simulation (200 rough runs each) they leave the app stuck in waiting, unsure or sending. The code itself is right. An eighth green fault (r-events-heard-after-close) only leaves a listener that does nothing. Fix: one test for each failure, and one for each of the four doors.",
+        "test": "data/t041-s7-p4-opus-r1/run-faults.cjs with the names above; logs/<fault>.log",
+        "decision": null
+      }
+    ]
+  }
+}

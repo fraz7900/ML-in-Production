@@ -1,0 +1,35 @@
+FAULT APPLIED r-net-at-join
+FAULT APPLIED r-net-at-join
+FAIL __tests__/practiceRuntime.test.ts
+  ● End and the join (P4b joins) › starts the 25 s net only when the controller holds the join
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "joining",
+    -   0,
+    +   "noCall",
+    +   1,
+      ]
+
+      179 |     await joining(t);
+      180 |     await elapse(t.clock, 60_000);
+    > 181 |     expect([t.phase(), t.of("end").length]).toEqual(["joining", 0]);
+          |                                             ^
+      182 |     t.joins[0]!.port.held();
+      183 |     await elapse(t.clock, 24_000);
+      184 |     expect(t.phase()).toBe("joining");
+
+      at Object.toEqual (__tests__/practiceRuntime.test.ts:181:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        4.184 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

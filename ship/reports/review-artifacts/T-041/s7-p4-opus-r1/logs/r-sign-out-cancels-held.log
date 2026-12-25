@@ -1,0 +1,32 @@
+FAULT APPLIED r-sign-out-cancels-held
+FAULT APPLIED r-sign-out-cancels-held
+FAIL __tests__/practiceRuntime.test.ts (6.611 s)
+  ● sign-out and the end of the session › sends nothing for a join the controller holds: the calls end it
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          282 |   });
+          283 |
+        > 284 |   it("sends nothing for a join the controller holds: the calls end it", async () => {
+              |   ^
+          285 |     const t = world();
+          286 |     await t.waiting();
+          287 |     await t.publish(yes);
+
+          at it (__tests__/practiceRuntime.test.ts:284:3)
+          at Object.describe (__tests__/practiceRuntime.test.ts:246:1)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        8.381 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

@@ -1,0 +1,67 @@
+FAULT APPLIED j-name-dropped
+FAULT APPLIED j-name-dropped
+FAIL __tests__/askJoiner.test.ts
+  ● from the yes to the room › reads the call, joins it under the asked person's name, and is done once connected
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+        "phase": "joining",
+        "practice": Object {
+    -     "peerName": "chai_lover",
+    +     "peerName": null,
+        },
+        "role": "caller",
+      }
+
+      80 |     expect([t.reads.length, t.media.joins.length]).toEqual([1, 0]);
+      81 |     await t.answer(VIEW);
+    > 82 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL, role: "caller", practice: { peerName: "chai_lover" } });
+         |                                     ^
+      83 |     await t.connect();
+      84 |     expect([t.phase(), t.ends]).toEqual(["none", []]);
+      85 |   });
+
+      at Object.toMatchObject (__tests__/askJoiner.test.ts:82:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/practiceScope.test.ts
+  ● put together › asks, reads the call and joins it, with no End
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+        "phase": "joining",
+        "practice": Object {
+    -     "peerName": "chai_lover",
+    +     "peerName": null,
+        },
+      }
+
+      100 |     const t = world();
+      101 |     const runtime = await accepted(t);
+    > 102 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL, practice: { peerName: "chai_lover" } });
+          |                                     ^
+      103 |     t.media.joins[0]!.resolve(t.media.handle(CONNECTED_STATE));
+      104 |     await settle();
+      105 |     expect([runtime.snapshot().phase, t.ends()]).toEqual(["none", []]);
+
+      at Object.toMatchObject (__tests__/practiceScope.test.ts:102:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       2 failed, 49 passed, 51 total
+Snapshots:   0 total
+Time:        3.97 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

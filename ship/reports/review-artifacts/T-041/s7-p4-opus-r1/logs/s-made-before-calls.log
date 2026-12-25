@@ -1,0 +1,36 @@
+FAULT APPLIED s-made-before-calls
+FAULT APPLIED s-made-before-calls
+FAIL __tests__/practiceScope.test.ts
+  ● put together › hears a friend's ring that came before it was made, and reads no call under it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+      Array [
+        "joining",
+    -   Array [],
+    +   Array [
+    +     "GET /v1/calls/call_CCCCCCCCCCCCCCCCCCCCCC",
+    +   ],
+      ]
+
+      113 |     if (when === "after") ring();
+      114 |     const runtime = await accepted(t);
+    > 115 |     expect([runtime.snapshot().phase, t.sent.filter((line) => line.startsWith("GET /v1/calls/"))]).toEqual(["joining", []]);
+          |                                                                                                    ^
+      116 |   });
+      117 |
+      118 |   it("Cancel while connecting takes the join back: the controller's one End, and no ended screen", async () => {
+
+      at toEqual (__tests__/practiceScope.test.ts:115:100)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        3.405 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

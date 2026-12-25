@@ -1,0 +1,42 @@
+FAULT APPLIED s-switch-ignored
+FAULT APPLIED s-switch-ignored
+FAIL __tests__/practiceScope.test.ts
+  ● the switch › off: nothing is created, asked, timed or listened to
+
+    expect(received).toBeNull()
+
+    Received: {"ask": [Function ask], "callSlot": [Function callSlot], "cancel": [Function cancel], "cancelOpen": [Function cancelOpen], "close": [Function close], "dismiss": [Function dismiss], "finish": [Function finish], "foreground": [Function foreground], "online": [Function online], "retry": [Function retry], "snapshot": [Function snapshot], "subscribe": [Function subscribe]}
+
+      83 |     const spies = [jest.spyOn(t.scope, "owned"), jest.spyOn(t.bus, "subscribe"), jest.spyOn(t.controller, "subscribe")];
+      84 |     const setTimer = jest.fn(() => () => undefined);
+    > 85 |     expect(practiceRuntimeFor(t.scope, { selfId: ME, calls: t.calls, setTimer })).toBeNull();
+         |                                                                                   ^
+      86 |     expect([...spies, setTimer, t.send].map((spy) => spy.mock.calls.length)).toEqual([0, 0, 0, 0, 0]);
+      87 |   });
+      88 |
+
+      at Object.toBeNull (__tests__/practiceScope.test.ts:85:83)
+
+FAIL __tests__/signedInAppPractice.test.ts
+  ● with the switch off makes no practice runtime and watches nothing for it
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "practice"
+    Received array:     ["calls", "practice", "safety"]
+
+      48 |   const t = mountApp();
+      49 |   socket.onStatus!("open");
+    > 50 |   expect(t.owned.mock.calls.map(([key]) => key)).not.toContain("practice");
+         |                                                      ^
+      51 |   expect(t.listeners).toHaveLength(0);
+      52 | });
+      53 |
+
+      at Object.toContain (__tests__/signedInAppPractice.test.ts:50:54)
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       2 failed, 49 passed, 51 total
+Snapshots:   0 total
+Time:        3.314 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).

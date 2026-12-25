@@ -1,0 +1,35 @@
+FAULT APPLIED j-busy-asks-again-5s
+FAULT APPLIED j-busy-asks-again-5s
+FAIL __tests__/askJoiner.test.ts
+  ● a busy phone › waits, and joins once the other call is gone
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "callId": "call_CCCCCCCCCCCCCCCCCCCCCC",
+    -   "phase": "joining",
+    +   "callId": null,
+    +   "phase": "idle",
+      }
+
+      144 |     t.controller.dismiss(t.controller.snapshot().gen); // an ended screen holds the slot until it is closed
+      145 |     await elapse(t.clock, 2_000);
+    > 146 |     expect(t.controller.snapshot()).toMatchObject({ phase: "joining", callId: CALL });
+          |                                     ^
+      147 |   });
+      148 |
+      149 |   it("does not even read before the ring is gone: the machine holds the yes", async () => {
+
+      at Object.toMatchObject (__tests__/askJoiner.test.ts:146:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 50 passed, 51 total
+Snapshots:   0 total
+Time:        4.412 s
+Ran all test suites matching __tests__/(practiceRuntime|askJoiner|practiceScope|signedInAppPractice).
