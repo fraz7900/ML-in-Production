@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 import { inForce, listReports } from "./read.js";
+import { readReport } from "./report.js";
 
 const KEPT: Record<string, string> = {
   accounts: "id line_id handle status interests languages created_at suspended_until status_reason",
@@ -104,13 +105,14 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
     // The reading writes its own lines, which need the database's number and time.
     await sql("ALTER TABLE staff_log ENABLE ALWAYS TRIGGER staff_log_stamp");
     const reader = { staff: "s1", account: me! };
-    const answers = [await listReports(db.pool, reader), await inForce(db.pool, reader)];
-    expect(answers.map((a) => a.answer)).toEqual(["shown", "shown"]);
+    const answers = [await listReports(db.pool, reader), await readReport(db.pool, reader, report),
+      await inForce(db.pool, reader)];
+    expect(answers.map((a) => a.answer)).toEqual(["shown", "shown", "shown"]);
     const out = JSON.stringify(answers);
     expect(out.match(MARKER)?.[0]).toBeUndefined();
-    expect(out).toContain(report);
-    for (const hidden of ["the words", "the message", "another message", "third_one", "the_reader", me!, reporter!, third!,
-      friendship, message, call]) {
+    expect(out).toContain("the words");
+    expect(out).toContain("the message");
+    for (const hidden of ["another message", "third_one", "the_reader", me!, reporter!, third!, friendship, message, call]) {
       expect(out).not.toContain(hidden);
     }
     expect(new Set(out.match(/acct_[A-Za-z0-9_-]+/g))).toEqual(new Set([reported]));
