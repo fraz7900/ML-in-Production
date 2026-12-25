@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "4ed532f9a87e447ff91e3e28299a4ad3113860d8",
+  "base": "e4cf629868e41fcfb4dbba6f125bea44e8ad6f41",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "531ef969-69b6-41a3-8c86-afa6740c450b"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts"
+  ],
+  "written_at": "2026-12-25T21:13:48.021212+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K2d (e4cf6298..4ed532f9), round 1, fresh Opus. No BLOCKER, no MAJOR, one new MINOR (301). 238, 240, 241, 242, 256, 258, 259, 226 to 229 and F-T-051-112 are fixed. Every answer was true in 16 connection faults for a suspension (the 13 of the last review and three more), in two faults at the COMMIT for ban, lift, preserve and a repeated ban, and with six things held: not_stored and busy were never said of something stored, done never of something not stored. unsure came only at the COMMIT, stored or not. Said again after any fault, each decision ended with exactly one line. A process of its own ended with a fixed answer, exit 0 and an empty stderr in eight cases, among them no database at all. Checks as for K2c: 101 files, 1,792 tests passed, 3 skipped; typecheck and lint green. 23 faults of my own in K2d and the seven older ones, each shown to have loaded: 19 of 23 and all seven turn a test red; one of the other four is outside the reach of my planting and was shown to matter with my own probe, three are 301. Not verified: no full server run, the command itself (K3) does not exist, a real restart of PostgreSQL during a decision. [Ledger copy: F-T-051-112, fixed, is left out because it belongs to T-051. Nothing else differs.]",
+    "findings": [
+      {
+        "id": "F-T-053-238",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 118,
+        "title": "The same suspension twice answered done twice and wrote two lines",
+        "evidence": "Answers already and writes nothing; five at once give one done and one line. Another reason or end is a new suspension.",
+        "test": "data/t053-k2c-opus-r1/commit.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-240",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 41,
+        "title": "One word meant both surely not stored and perhaps stored",
+        "evidence": "16 faults: at the COMMIT unsure (or done, when the answer comes late but in time), before it not_stored for a broken connection and busy for no answer. Compared with the stored status, line and open request each time.",
+        "test": "data/t053-k2c-opus-r1/commit.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-241",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 294,
+        "title": "The README told staff to suspend with plain SQL",
+        "evidence": "The statements are gone, a test refuses an UPDATE accounts there, and the text says that it cannot yet be done. That no suspension ends by itself yet is still said, and true (seen).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-242",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/command.test.ts",
+        "line": 47,
+        "title": "Six faults of K2 that no test noticed",
+        "evidence": "The six planted again on the new code: each turns a test red.",
+        "test": "data/t053-k2c-opus-r1/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-256",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 98,
+        "title": "A command died with a raw error when its connection broke at the COMMIT",
+        "evidence": "A process of its own, connection broken before or after BEGIN, the status, the line, the COMMIT and the goodbye, plus no server and no such database: a fixed answer, exit 0, empty stderr each time. Without the new listener on the clients my probe has 11 uncaught errors.",
+        "test": "data/t053-k2c-opus-r1/crash.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-258",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/test-decide-command.ts",
+        "line": 1,
+        "title": "The helper that suspends had a product file's name",
+        "evidence": "Renamed to test-*; no file outside the tests names it.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-259",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decide.test.ts",
+        "line": 138,
+        "title": "Three faults of K2b that no test noticed",
+        "evidence": "The three planted again: each turns a test red.",
+        "test": "data/t053-k2c-opus-r1/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-226",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 676,
+        "title": "The rewritten scan let locks in the store through",
+        "evidence": "An advisory lock anywhere, a comment in front and FROM in the UPDATE are refused; each part taken away turns a test red.",
+        "test": "data/t053-k2c-opus-r1/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-227",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 42,
+        "title": "Nothing can be committed after a failure: not true on the driver's side",
+        "evidence": "The comment now says that callers use a transaction helper, which never commits after a throw. That was the second of the two proposals.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-228",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/store.ts",
+        "line": 88,
+        "title": "One fixed word for every failure",
+        "evidence": "bad_outcome and bad_note come before the database is asked and count as it counts (500 characters outside the basic plane closed, 501 refused). A held log is a 503 of its own. A zero character in a note is still staff_store_failed; K3 should refuse it by itself.",
+        "test": "data/t053-k2c-opus-r1/commit.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-229",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/store.test.ts",
+        "line": 206,
+        "title": "Three faults that K1's tests did not notice",
+        "evidence": "The open end of the scan planted again turns a test red. The other two are in the migration and were only read: a number of 1,000,000 and a refused line with a reason are now tested.",
+        "test": "data/t053-k2c-opus-r1/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/command.test.ts",
+        "line": 46,
+        "title": "Three planted faults of K2d leave the tests green",
+        "evidence": "[ordinary mistake] Each was loaded: (1) wrote = true for every answer, so that a COMMIT that fails after already or banned would say unsure where nothing was written (cautious, but not true); (2) without COALESCE on the stored reason, so an old suspension with an empty reason would be done again instead of already; (3) without the listener on the pool itself, which matters for a command that keeps an idle connection while it waits for its user. The code is right in all three. Beside it, one missing space at store.ts:16 ('StaffAction =(typeof').",
+        "test": "data/t053-k2c-opus-r1/faults.mjs (wrote-always, same-empty-reason, no-pool-listener)",
+        "decision": null
+      }
+    ]
+  }
+}
