@@ -6286,3 +6286,9 @@ six are the recommended options"). The operator's message, quoted:
 - The user allows two named Claude seats (their names stand in the local progress log, not here) to be used, if they are needed, until 99 % of their weekly limit. This changes the 85 % stop of D-456 for these two only.
 - Unchanged: 85 % for every other seat, the 5-hour limits, no request to a seat at its limit, no paid extra usage without asking.
 - How it is used: work that is ready and needed, in pieces that can be taken over if the limit strikes midway (result files are written as soon as a slice is done).
+
+## D-487 (2026-12-24, 22:40 EST): orchestrator: T-050 begins, email confirmation and recovery (design first)
+
+- Practice calls need a confirmed email on both sides (D-252, D-276; row 9 of the launch list); nothing writes it yet. The task takes over what T-048 left for it (D-341, D-349, D-352). T-049 is not used.
+- First a design only (brief `T-050/design-brief.md`): storage, confirming, recovery, abuse, the app, slices; questions for the user, among them the kind and cost of a mail service. No account is opened, nothing is bought or sent.
+- Critical area (`auth/**`): the design gets a fresh check before any slice; the contract is written by the orchestrator.
