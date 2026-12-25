@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "ff24893343415885bff50d5169f787eb96c1b8d2",
+  "base": "e79eaed1879249bad57ab44093d3c08b31ad12b3",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0eeb5ded-ac73-4663-ae23-47389be3e6fb"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.test.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-25T23:31:52.638756+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E4 e79eaed1..ff248933. The owner clarified point 6. Only an account deleted while active immediately gives no_living_account. Under the account key, a staff decision after deletion while suspended correctly changes the bar, retains the original end in staff_log, and keeps the phone refused. A lift in either order closes permanently and frees the phone. F-T-052-161 fixed by e4cf6298, 162 status difference by 16950537, 163–167 addressed in 2a3b2ad9. Saved discovery cursors yielded matching pages. 195 selected server tests passed at f6128ce2. See A2 notes for the actual sign-out race, preservation and timing. No real media or erasure job.",
+    "findings": [
+      {
+        "id": "F-T-052-236",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 59,
+        "title": "A successful change to a phone restriction looks like a decision about a live account",
+        "evidence": "[missing context] Per owner clarification, staff may change a suspension after deletion and lift must close the account. Both hold. The decision result says only done, and the accounts row alone says suspended. Neither identifies the deletion. The staff reader needs account_erasures for the resolved account, including when the report names a predecessor. The original suspension end remains in staff_log. No staff reader ships at this joined head. See also D-515.",
+        "test": "data/astra-a2/joined.mts, last case. Staff suspend after deletion returned done. Original and new end values confirmed in the log. Subsequent lift released the phone and further suspension gave no_living_account.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-237",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/delete-account.test.ts",
+        "line": 135,
+        "title": "The invitation check registers an unrelated installation",
+        "evidence": "[ordinary mistake] Point 5 asks for a code on the same phone after deletion. The test constructs a random new installId for the only INVITATION_REQUIRED request. The preceding same-phone registration runs with the gate off. Repeat the original installation through a gated app before that registration.",
+        "test": "Read the test titled lets the phone register as for the first time. The earlier Opus phone probe also covers the actual behaviour.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-238",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 128,
+        "title": "The other participant’s End can still take one media close longer after deletion",
+        "evidence": "[missing context] E4 point 4 includes timing. 16950537 fixes the prior 503 versus 200 distinction. A block starts cleanup on commit. A deletion records it for the next pass or End. In six pairs with maintenance running, a real socket and a 250 ms simulated media close, End after the same hangup event took 5–10 ms after a block and 5–279 ms after deletion, with five of six deletions taking at least 145 ms. All returned 200. This is a statistical difference in cleanup work and also occurs with other delayed closures. It does not identify a deletion reliably. D-514 treats the stronger prior distinction as MINOR. Consider starting the first attempt immediately after commit.",
+        "test": "data/astra-a2/end.mts and order.mts. Run as joined.mts with the corresponding filename.",
+        "decision": null
+      }
+    ]
+  }
+}

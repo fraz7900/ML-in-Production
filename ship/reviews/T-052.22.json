@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "0351ca8bd043b01a3b79aef9ba7f393886dd781d",
+  "base": "67f350293f597ef7172be279a0cf4587c8fcc221",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0eeb5ded-ac73-4663-ae23-47389be3e6fb"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.test.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T23:31:52.568372+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 deletion contract 67f35029..0351ca8b. Two wording issues. The one-field answer, no-store replies and old-app deletion agree. Shared 394 tests passed at f6128ce2. The delay of 30 seconds is a client assumption, with no server guarantee about arrival of requests that have not reached it.",
+    "findings": [
+      {
+        "id": "F-T-052-231",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 8,
+        "title": "The universal 401 promise omits minimum-version refusals",
+        "evidence": "[missing context] On an old client a suspended account received 403 client_too_old on discovery before deletion and the same afterwards. Status changed from 200 to 401, friendships from 403 suspended to 401. DELETE succeeded twice. access.ts and the version hook intentionally check the version first. Qualify both contracts to cover only otherwise admitted requests requiring a sign-in.",
+        "test": "data/astra-a2/joined.mts first two loops and deletion between them",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-232",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/deletion.ts",
+        "line": 5,
+        "title": "The end of visibility does not cover shared history",
+        "evidence": "[missing context] A profile and chat disappear, but other parties still get old request and call projections with opaque party IDs. A former friend can file a report on a previously seen message after deletion and a new retention interval starts then. Specify that the profile and chat stop being available and that earlier interactions may still be visible and reportable.",
+        "test": "data/astra-a2/joined.mts got 204 on a new report after deletion. See friends.ts:185, talk/reads.ts:35, calls/routes.ts:122, safety/routes.ts:100.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "4ff6e61cc418c8654d29d05b194f11d5486d7b64",
+  "base": "1f5cc9e93f62237edcc11c227761d2d33230b4f0",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0eeb5ded-ac73-4663-ae23-47389be3e6fb"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts",
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts",
+    "projects/yaarian/services/backend/src/auth/suspended.test.ts"
+  ],
+  "written_at": "2026-12-25T23:31:52.503720+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S1c 1f5cc9e9..4ff6e61c. One upgrade caveat. Tested fresh and previously applied migration 035 on f6128ce2. The current staff writer rejects impossible years and D-491 precludes real suspensions on the early schema. The old manual instructions were removed by 4ed532f9.",
+    "findings": [
+      {
+        "id": "F-T-053-386",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/035_account_status_detail.sql",
+        "line": 9,
+        "title": "A database that ran the original 035 retains the old timestamp range",
+        "evidence": "[missing context] migrate checks only filename in schema_migrations. Fresh database rejects year 12026 with 23514. Applying 001–035 with the 30dc09c6 predicate and then running the joined loader kept isfinite, accepted a synthetic out-of-range year and returned 500 internal on account status. If such databases survive, use a follow-up constraint migration. No evidence of a deployed affected database.",
+        "test": "data/astra-a2/upgrade.mts on a fresh yaarian_astra_a2_test, run from services/backend with NODE_ENV=test YAARIAN_TEST_DATABASE=yaarian_astra_a2_test timeout 45s ../../node_modules/.bin/tsx ../../../../data/astra-a2/upgrade.mts. Expected failure 500 versus 200.",
+        "decision": null
+      }
+    ]
+  }
+}
