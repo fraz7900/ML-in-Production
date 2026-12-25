@@ -17,11 +17,12 @@ function runtimeFailed(): never {
 process.on("uncaughtException", runtimeFailed);
 process.on("unhandledRejection", runtimeFailed);
 
-// The consent era barrier (consent/era.ts) fails startup with one of these fixed codes; the README restore runbook names them.
-const BARRIER_STARTUP_CODES = ["consent_era_behind", "consent_era_blocked"];
+// The consent era barrier (consent/era.ts) and the invitation setting fail startup with one of these fixed codes; the README
+// names them.
+const STARTUP_CODES = ["consent_era_behind", "consent_era_blocked", "invitation_setting_required"];
 function startupCode(error: unknown): string {
   const code = typeof error === "object" && error !== null && "startupCode" in error ? error.startupCode : undefined;
-  return BARRIER_STARTUP_CODES.find((known) => known === code) ?? "startup_failed";
+  return STARTUP_CODES.find((known) => known === code) ?? "startup_failed";
 }
 
 let configMissing = false;
@@ -33,6 +34,8 @@ try {
     // The executable never infers a deployment: NODE_ENV=test must not select the test configuration.
     if (process.env.DEPLOY_ENV === undefined) throw new DeployEnvRequired();
     config = readConfig();
+    // A forgotten gate must not be an open one: staging and production say whether they ask for codes.
+    if (config.invitationSettingMissing) throw Object.assign(new Error(), { startupCode: "invitation_setting_required" });
   } catch (error) {
     configMissing = error instanceof DeployEnvRequired;
     throw error;

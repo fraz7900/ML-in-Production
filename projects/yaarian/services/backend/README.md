@@ -61,6 +61,14 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 **For a rollback past migration 032**, follow "Before a rollback" under "Practice calls: switching them on and off" below, with all its steps. The older server does not know `practice_requests` and would show requests to people who switched them off, so the switch stays off while it runs.
 
+## Invitation codes
+
+With `INVITATION_REQUIRED=true`, a phone without a living account registers only with an unused code in the `Invitation-Code` header (403 `invitation_required` otherwise; the promise is in `packages/shared/src/access.ts`). A phone with a living account needs none. Development and test read an absent setting as `false`. Staging and production must say `true` or `false`: without it the server does not start and prints `invitation_setting_required`.
+
+The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made, until when it is good and when it was used, and nothing about who got it. To withdraw a code, set its `expires_at` to `now()`. Codes are made by `createInvitation` (`src/auth/invitations.ts`), which returns the code once. **There is no command for it yet; it comes with the staff command.** A server with the setting on has no way to hand out codes until then.
+
+A server from before migration 036 ignores the setting and asks for no code: do not roll back past it while registration has to stay closed.
+
 ## Who is shown without a sign-in
 
 An account whose owner signed out, or whose sign-in ran out, cannot answer anybody, so strangers no longer see it (T-048 S6): it is missing from their discovery, and its profile and a new request to it are 404, the answer for an unknown, blocked or closed account. Those who are connected with it, friends and the two people of a pending request (a held one too), see it as before and can write. A sign-out must not look like a block to them, so nobody is told of it.

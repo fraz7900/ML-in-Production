@@ -15,6 +15,7 @@ import { HttpError } from "../http.js";
 import type { Services } from "../services.js";
 import { closeAccount } from "./close-account.js";
 import { deadlineAfter, remainingMs } from "./deadline.js";
+import { claimInvitation } from "./invitations.js";
 
 export const SESSION_TTL_SECONDS = (365 * DAY_MS) / 1000;
 export const digest = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -34,6 +35,8 @@ export interface Registration {
   termsVersion: string;
   // The value of the account the person agreed to give up, already checked for its form.
   closeAccount: string | undefined;
+  // The header as it came: only a phone without a living account has it looked at.
+  invitation?: unknown;
 }
 export type Outcome = { kind: "created"; response: RegisterResponse } | { kind: "confirm"; value: string };
 interface Living { id: string; status: string; profile_set: boolean }
@@ -77,16 +80,28 @@ interface Attempt { db: PoolClient; deliver: Deliver; services: Services; slotte
 const findByPhone = (db: PoolClient, installHash: string) =>
   one<Living>(db, "SELECT id, status, profile_set FROM accounts WHERE install_hash = $1", [installHash]);
 
-// Key order: (0, 0), then the old account's key, then its sign-ins, then account rows.
+// Key order: (0, 0), then the old account's key, then its sign-ins, then account rows. A code's row comes before the insert
+// of its account, and nothing else takes it.
 async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
-  const { db } = tx;
+  const { db, services: { config } } = tx;
   let found = await findByPhone(db, input.installHash);
+  let claimed = false;
+  if (!found && config.INVITATION_REQUIRED) {
+    claimed = await claimInvitation(db, input.invitation);
+    if (!claimed) {
+      // The same registration, sent twice at once: the other one has used the code, and the phone has its account now.
+      found = await findByPhone(db, input.installHash);
+      if (!found) throw new HttpError(403, "invitation_required");
+    }
+  }
   if (!found) {
     const response = await insertAccount(db, input, null);
     if (response) return { kind: "created", response };
     // Two first registrations at once: the account that appeared meanwhile is the old one. Otherwise the handle is taken.
     found = await findByPhone(db, input.installHash);
     if (!found) throw new HttpError(409, "conflict");
+    // A phone with an account needs no code: begin again, so that the one claimed here is not used up.
+    if (claimed) throw new Restart();
   }
   if (!tx.slotted) throw new NeedsSlot();
   // One replacement at a time.

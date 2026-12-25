@@ -86,6 +86,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     // Ended requests without a call are deleted after this. Never under 24: the daily limits and the repeat of a create
     // count on that long. The user chose 24 (D-470); a ceiling above 48 would be a new decision of theirs.
     TALK_REQUEST_RETENTION_HOURS: integer(24, 48).default(24),
+    // Whether a new phone needs an invitation code (T-051 H10). Staging and production must say it (see below).
+    INVITATION_REQUIRED: z.enum(["true", "false"]).optional(),
     PORT: integer(0, 65535).default(3000),
   }).superRefine((config, context) => {
     // The listener reserves its port only when it is enabled (F-T-019-2302).
@@ -118,7 +120,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     { path: ["DB_VIEWER_SLOTS"], message: `Viewer slots, the socket-authorization slot and pre-auth capacity must leave a margin of ${FOREGROUND_ADMISSION_MARGIN} in the foreground pool` }).parse(env);
   if (values.CONSENT_V3_ENABLED && !allowLocalDev) throw new Error("consent_v3_not_allowed");
 
-  return { ...values, DEPLOY_ENV, allowLocalDev, warmup: {
+  // Unsaid, the gate is shut outside development and test, and the executable refuses to start (index.ts).
+  const said = values.INVITATION_REQUIRED;
+  return { ...values, INVITATION_REQUIRED: said === undefined ? !allowLocalDev : said === "true",
+    invitationSettingMissing: said === undefined && !allowLocalDev, DEPLOY_ENV, allowLocalDev, warmup: {
     minMessagesEach: values.WARMUP_MIN_MESSAGES_EACH,
     minAgeHours: values.WARMUP_MIN_AGE_HOURS,
   } };

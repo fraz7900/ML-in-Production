@@ -623,6 +623,22 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "T-048 replacement key (0, 0) outside auth/replace.ts", file, line: 0, text: file });
     }
   }
+  // T-051 H10: a code's row is taken only by claimInvitation, in a registration and before the insert of its account.
+  for (const [file, source] of sources) {
+    const code = stripComments(source);
+    const touched = sqlStatements(code).some(({ text }) => /\b(?:FROM|INTO|UPDATE|JOIN|TABLE)\s+(?:ONLY\s+)?invitations\b/i.test(text));
+    if (file !== "auth/invitations.ts" && (touched || (file !== "auth/replace.ts" && /\bclaimInvitation\b/.test(code)))) {
+      out.push({ rule: "T-051 the invitations table outside auth/invitations.ts and the registration", file, line: 0, text: file });
+    }
+  }
+  const registration = all.find((segment) => segment.file === "auth/replace.ts" && segment.name === "attempt");
+  if (registration) {
+    const text = stripComments(registration.text);
+    const [claim, insert] = [text.search(/\bclaimInvitation\s*\(/), text.search(/\binsertAccount\s*\(/)];
+    if (claim >= 0 && insert >= 0 && claim > insert) {
+      out.push(violation("T-051 the code's row is taken before the account's insert", registration, registration.name));
+    }
+  }
   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
   // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
   const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY, TALK_KEY];

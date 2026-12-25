@@ -1,6 +1,6 @@
 import {
-  CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, ExistingAccountValue, RegisterRequest, RenewSessionResponse,
-  SessionToken,
+  CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, ExistingAccountValue, INVITATION_HEADER, RegisterRequest,
+  RenewSessionResponse, SessionToken,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
@@ -53,7 +53,8 @@ export function registerAuth(app: FastifyInstance, services: Services): void {
     await rate.check("register", installId);
     // Only the hash goes to the database, so no statement, error or log of it can show the id.
     const outcome = await register({ installHash: digest(installId), handle: body.handle,
-      clientVersion: body.clientVersion, termsVersion: body.acceptedTermsVersion, closeAccount }, requestSignal());
+      clientVersion: body.clientVersion, termsVersion: body.acceptedTermsVersion, closeAccount,
+      invitation: request.headers[INVITATION_HEADER.toLowerCase()] }, requestSignal());
     reply.header("cache-control", "no-store");
     if (outcome.kind === "confirm") {
       // The one reply that carries the value. Nothing was written.
