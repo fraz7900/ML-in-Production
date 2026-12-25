@@ -6280,3 +6280,9 @@ six are the recommended options"). The operator's message, quoted:
 - The question as the operator's session asked it: "Do you want 18a with me merging #209 into main once all three checks pass?" The user's word, typed there: "yes".
 - So the operator's session merges #209 at exactly the head `acbbdab6` when all three checks are green; not the orchestrator. If a check fails, it is not merged. Nothing more is pushed to that branch.
 - It applies to #209 only. A later group with unchanged content is a new question.
+
+## D-486 (2026-12-24, late evening EST): user, relayed by the operator session: two Claude seats may be used up to 99 % of the week
+
+- The user allows two named Claude seats (their names stand in the local progress log, not here) to be used, if they are needed, until 99 % of their weekly limit. This changes the 85 % stop of D-456 for these two only.
+- Unchanged: 85 % for every other seat, the 5-hour limits, no request to a seat at its limit, no paid extra usage without asking.
+- How it is used: work that is ready and needed, in pieces that can be taken over if the limit strikes midway (result files are written as soon as a slice is done).
