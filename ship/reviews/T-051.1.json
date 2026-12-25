@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "7ba06cf0f858bb2feb92929b265da883239174e9",
+  "base": "fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "30c7b597-f7c1-4c05-8bb0-ce6c9d37ea5c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T07:56:21.839129+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H1, fdbfc5f8..7ba06cf0: no BLOCKER, no MAJOR, 3 MINOR findings (F-T-051-1 to 3, all new). The built server is the same server: src/index.ts is compiled unchanged, so the refused settings, the order at start and stop and the output guard are the same code; the migrations are the only files read at run time and they are found from the module's own address, from any folder. Friends, chat, calls and blocks pass against the build (test:built, exit 0). With only the 92 runtime packages of the lockfile and no tsx it starts and registers an account. A start that fails prints startup_failed and nothing else. No package, no lockfile change, nothing in a critical path. The 60 s for the clean-up: every other step of that hook is short, and a connection left open makes DROP DATABASE fail by itself after about 5 s, so the longer limit does not hide one. The cause (the checkpoint that a drop forces, while other suites write) is likely but not proven: here a drop took 67 to 90 ms, also with 40 MB freshly written beside it. Of 3 faults of my own in the build all turn build.test.ts red. Green: build, ready, config, app and start tests (9 files, 170 tests), typecheck, lint. OPEN: one run of four start and stop files at the head 0e56bef7 ended with 3 files failed (2 tests failed, 9 skipped) while the computer was busy; its log was not kept. The three webhook files passed directly after (8 tests), occupancy-start had passed before, and all but the close-barrier file passed on the trial merge. A repeat with logs was stopped by the command guard, so the reason is not known. No full backend suite run.",
+    "findings": [
+      {
+        "id": "F-T-051-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/package.json",
+        "line": 6,
+        "title": "A build keeps the files of an earlier build",
+        "evidence": "[ordinary mistake] tsc writes over dist and removes nothing. A file put into dist before `npm run build:server` is still there after it, exit code 0. A module that was renamed or deleted in src stays in dist as well. Nothing imports it, build.test.ts empties dist first, and the image builds in a clean folder, so no person meets it today.",
+        "test": "data/t051-h1-opus-r1/h1-faults.mjs, last step: 'build 0 leftover still there: true'. Fix: empty dist at the beginning of build:server, or one sentence in the README that only a clean folder gives a build to ship.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-built.ts",
+        "line": 50,
+        "title": "When the built server dies or a step fails with it, the first error is lost",
+        "evidence": "[ordinary mistake] By reading, not run. The check of the exit code stands in `finally`. If the server has already ended with code 1, the import of the end-to-end steps throws the real reason, then the assertion in `finally` throws 'the server did not close cleanly on SIGTERM' in its place, and node prints only that. The run is red in both cases, only the reason is misleading.",
+        "test": "None saved (by reading). Fix: check the exit code after the steps have passed, and in `finally` only stop the server.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/package.json",
+        "line": 18,
+        "title": "The test:e2e line is changed without need and will conflict with the practice trunk",
+        "evidence": "[ordinary mistake] The line only lost a space after the colon. The practice heads 650adb59 and 054c3a05 change the same line: they add e2e-practice-call.ts and e2e-practice-app.ts. Whoever takes this side of the conflict drops both practice runs without any test turning red. The new lines beside it would conflict anyway.",
+        "test": "git merge-tree --write-tree --merge-base=fdbfc5f8 650adb59 0e56bef7 (tree 7d0e07ec). Fix: put the space back; in the merge keep the practice version of test:e2e and both new lines.",
+        "decision": null
+      }
+    ]
+  }
+}

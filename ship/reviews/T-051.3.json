@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "0e56bef741dfa472716ecf6e7d9119aa1d7b8e50",
+  "base": "fa27d004e62d1b1a622486416191242a8ca9f345",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "30c7b597-f7c1-4c05-8bb0-ce6c9d37ea5c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T07:56:22.024547+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS, by reading and by a stand-in, NOT by an image. T-051 H1b, fa27d004..0e56bef7: no BLOCKER, no MAJOR, 3 MINOR findings (F-T-051-21 to 23, all new). No docker command was run, nothing was pulled. Stand-in for the last stage: the 92 runtime packages that the lockfile gives without dev packages, dist and migrations copied into a folder of their own. It starts with node alone as process 1 of its own process space, /readyz 200, an account can be registered, and SIGTERM ends it with code 0 in 21 ms. The content check refuses nothing in that folder (6,068 entries, no tsx, typescript or vitest) and nothing in the build of the trial merge with the practice head 054c3a05. By reading: not root, files owned by root, no secret, no .git, .npmrc and lockfile removed, the ignore file names every file that the build needs, DEPLOY_ENV has no default and the server then refuses to start. The digest 83079001... is the one that the public registry page gives for node:24.23.0-trixie-slim, pushed 2026-12-01, 82,875,896 bytes for amd64: all as in the text. Not shown until the image is built: npm ci inside the base image, the copy steps, the read-only file system, the size, the end-to-end run against it.",
+    "findings": [
+      {
+        "id": "F-T-051-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/Dockerfile",
+        "line": 36,
+        "title": "As process 1 the server ignores SIGTERM until it has started",
+        "evidence": "[missing context] index.ts sets its handler only after the server listens. Before that an ordinary process ends on SIGTERM by default, but Linux ignores the signal for process 1 without a handler. Measured with a migration that waits: ordinary process gone after 10 ms; as process 1 it went on for 7.8 s, until the start gave up with startup_failed. The start seems bounded at about 10 s, close to the time Docker waits before it kills, and each migration is one transaction, so nothing breaks; a stop during the start is only slow.",
+        "test": "data/t051-h1-opus-r1/boot2.mjs early, boot-early.log. Fix: a handler at the top of index.ts that ends the process while it starts, or `--init`; else one sentence in the limits.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/e2e-built.ts",
+        "line": 51,
+        "title": "With an image, the kill after 8 s hits the docker client and not the container",
+        "evidence": "[missing context] By reading, not run. SIGKILL cannot be passed on by the client. If the container does not close in 8 s it goes on running, --rm has nothing to remove yet, its open connections make DROP DATABASE fail, and container and database stay behind. The brief asks that the container a run started is stopped and removed. Only a run that already failed gets there.",
+        "test": "None saved (no docker command allowed). Fix: with an image, end it by its name (`docker kill <name>`, the name is this run's own) instead of killing the client.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 19,
+        "title": "Not every content rule has its fault, and some files that do not belong in an image pass",
+        "evidence": "[ordinary mistake] The text says that each rule is proven with one deliberate fault. Taking out lock-sites, fixtures or .spec from the rules leaves the check green. Beyond what the brief asks: /app/.env-production, /app/production.env, /app/server.pem, /app/.npmrc and the packages typescript, vitest and esbuild pass. The ignore file and the stages keep all of these out today, and an install with dev packages would still be caught by tsx.",
+        "test": "data/t051-h1-opus-r1/rules.mjs. Fix: three more bad paths in the list; widen the .env rule to names that begin with .env or end in .env, and add .pem and .npmrc.",
+        "decision": null
+      }
+    ]
+  }
+}

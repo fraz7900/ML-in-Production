@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "fa27d004e62d1b1a622486416191242a8ca9f345",
+  "base": "7ba06cf0f858bb2feb92929b265da883239174e9",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "30c7b597-f7c1-4c05-8bb0-ce6c9d37ea5c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T07:56:21.919916+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H2, 7ba06cf0..fa27d004: no BLOCKER, no MAJOR, 2 MINOR findings (F-T-051-11 and 12, both new). Measured on the built server through a forwarder. While migrations run: no answer, the connection is refused. Postgres silent: 503 after 1.0 s; cut: 503 at once; back: 200. Redis silent or cut: 503 after 1.0 s, back: 200. A connection that is lost for good while new ones work: one 503, then 200. A flood of 50 callers at once: 55,591 answers in 3 s with Postgres well, 53,492 in 6 s with it silent, at most 2 new connections of all pools together in that time, /healthz answers in under 1 ms beside it, and one log line for each change. So looks do not pile up, hold nothing for ever and take no connection from the pools that serve people. Postgres full, by reading only: the one extra connection comes out of the reserve of 10 that config.ts keeps free; pg closes it after 10 s without a look, so somebody who asks less often connects anew each time and gets 503 when no place is left, although open connections still serve. All connections of the foreground pool busy: still 200, as the README says it (Postgres answers). An outsider learns only yes or no; that the front door never passes it on stands in the backend README, the one place there is today, and has to go into the front door's own settings when they are written. Stopping while Postgres is silent takes 13.5 s, before this slice 14.4 s: not made worse, but longer than the 10 s that Docker waits. Of 13 faults of my own 8 turn ready.test.ts red; 2 of the 5 others matter (F-T-051-12), the other 3 change nothing one can see. No full backend suite run; the open point about the start and stop tests stands in the H1 file.",
+    "findings": [
+      {
+        "id": "F-T-051-11",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 168,
+        "title": "A database that only reads counts as ready",
+        "evidence": "[missing context] SELECT 1 also passes on a database that refuses every write, as after a switch to a standby. Measured: database set to read-only and its connections closed, then /readyz 200 and a registration 500 {\"error\":\"internal\"}. The README promises only that Postgres answered, so nothing documented is broken; ready.ts line 1 and the text say 'can serve'.",
+        "test": "data/t051-h1-opus-r1/boot2.mjs readonly, boot-readonly.log. Fix: ask SHOW transaction_read_only in the same look and count 'on' as not ready, or one sentence in the README.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-12",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/ready.test.ts",
+        "line": 108,
+        "title": "The tests do not notice when the limits of the ready connection or its closing are missing",
+        "evidence": "[ordinary mistake] The code is right. Without connectionTimeoutMillis, statement_timeout and query_timeout in createReadyPool all tests stay green, because the forwarder of the test loses no bytes. When a connection is lost for good, a server without the two query limits says 503 for ever (12 looks of 12 over 13 s), the real one says 200 again at the second look. Without readyPool.end() all tests stay green too, and a stop shortly after a look takes 10.0 s instead of 14 ms.",
+        "test": "Faults noTimeouts and poolNeverClosed in data/t051-h1-opus-r1/faults.config.mjs (faults.json); the harm: more.mjs hole and end, more-hole.log, more-end.log. Fix: a second case of the forwarder that swallows the open connections and lets new ones through; and one look before the SIGTERM in build.test.ts, with a limit under 8 s, which is there already.",
+        "decision": null
+      }
+    ]
+  }
+}
