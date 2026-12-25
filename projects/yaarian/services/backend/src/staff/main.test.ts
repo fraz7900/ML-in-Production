@@ -112,6 +112,25 @@ describe.skipIf(skipDbTests)("T-053 K3b1: the command", { timeout: 60_000 }, () 
     expect(command.text()).not.toMatch(/SECRET|postgres|Error/);
   });
 
+  it("refuses a reader whose phone has no living account any more", async () => {
+    const gone = await t.account("66666666-6666-4666-8666-666666666666", "closed");
+    const command = start({ STAFF_ACCOUNT: gone.id });
+    await command.until(/EXIT=1[\s\S]*echo/);
+    expect(command.text()).toContain("no living account on its phone");
+  });
+
+  it("says who no longer has an account, and of a call that is not stored", async () => {
+    const [a, b] = [await t.account(), await t.account("77777777-7777-4777-8777-777777777777", "closed")];
+    // The call's reference is kept when the call itself is removed.
+    const call = newOpaqueId("call");
+    await t.sql("INSERT INTO call_refs (id) VALUES ($1)", [call]);
+    await t.report(a, b, { context: "call", call_id: call });
+    const printed = await stand(["1", "1", "b", "b", "q"]);
+    expect(printed).toContain("The person no longer has an account.");
+    expect(printed).toContain("Call: nothing about the call is stored any more.");
+    expect(printed.join("\n")).not.toContain(b.handle);
+  });
+
   it("refuses a database of another version, and runs no migration", async () => {
     await t.sql("INSERT INTO schema_migrations VALUES ('999_later.sql')");
     try {

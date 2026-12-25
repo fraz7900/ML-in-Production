@@ -2,76 +2,112 @@
 // contract's lists. Everything that a person wrote or chose freely stands on lines of its own, through `framed`.
 import { ReportCategory, ReportContext } from "@yaarian/shared";
 
-import { framed, MIN_WIDTH } from "./clean-text.js";
+import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
 import type { InForce, ReportList } from "./read.js";
 import type { ReportView } from "./report.js";
 
+const GONE = "The person no longer has an account.";
 const known = (list: { options: string[] }, word: string): string =>
   list.options.includes(word) ? word.replaceAll("_", " ") : "unknown";
 const category = (word: string) => known(ReportCategory, word);
 const context = (word: string) => known(ReportContext, word);
 const time = (date: Date) => `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 const yes = (value: boolean) => value ? "yes" : "no";
+// No report left means that it is not known, which is not the same as no.
+const blocked = (value: boolean | null) => value === null ? "not known" : yes(value);
+const framer = (width: number) => (text: Theirs | null) => framed(text, Math.max(width, MIN_WIDTH));
 export function age(date: Date, now = Date.now()): string {
   const hours = Math.max(0, Math.floor((now - date.getTime()) / 3_600_000));
   return hours < 48 ? `${hours} h` : `${Math.floor(hours / 24)} days`;
 }
 
+function opened({ count, unopened }: { count: number; unopened: number }): string {
+  if (unopened === 0) return "opened";
+  return unopened === count ? "not opened" : `${unopened} not opened`;
+}
+
 export function listScreen(view: ReportList, retentionDays: number): string[] {
+  const { reports, keptUntil } = view.aboutYou;
   return [
     `Open reports: ${view.reports} in ${view.lines} lines. Page ${view.page + 1}.`,
     ...view.list.map((line, i) => [`${i + 1}. ${category(line.category)}`, context(line.context), `${age(line.at)} old`,
-      line.opened ? "opened" : "not opened", ...line.preserved ? ["preserved"] : [],
+      opened(line), ...line.preserved ? ["preserved"] : [],
       ...line.count > 1 ? [`${line.count} reports by one person about one other`] : []].join(", ")),
-    ...view.aboutYou ? [`Reports about you: ${view.aboutYou}. They cannot be read here. A report is deleted after `
-      + `${retentionDays} days unless it is preserved.`] : [],
+    ...reports ? [`Reports about you: ${reports}. They cannot be read here. `
+      + `${keptUntil ? `The longest of them is kept until ${time(keptUntil)}. ` : ""}`
+      + `A report is deleted after ${retentionDays} days unless it is preserved.`] : [],
   ];
 }
 
 export function inForceScreen(view: InForce, width: number): string[] {
-  const theirs = (text: string) => framed(text, Math.max(width, MIN_WIDTH));
+  const theirs = framer(width);
   return [
     `In force now: ${view.total}. Page ${view.page + 1}.`,
     ...view.list.flatMap((line, i) => [
       `${i + 1}. ${line.status === "banned" ? "banned"
-        : `suspended until ${line.until ? time(line.until) : "lifted"}`}, reason: ${line.reason.replaceAll("_", " ")}`,
-      ...theirs(line.handle),
+        : `suspended until ${line.until ? time(line.until) : "lifted"}`}, reason: ${(line.reason ?? "rules").replaceAll("_", " ")}`,
+      ...line.handle ? theirs(line.handle) : [GONE],
       ...line.deletedByPerson ? ["The person has deleted this account."] : [],
       line.own ? "Your own account. No decision about it is made here."
-        : line.reports ? `Reports kept: ${line.reports}. A reporter has blocked this person: ${yes(line.reporterBlocked!)}.`
+        : line.reports ? `Reports kept: ${line.reports}. A reporter has blocked this person: ${blocked(line.reporterBlocked)}.`
           : "No report about this person is kept any more.",
     ]),
   ];
 }
 
-export function reportScreen(view: ReportView, width: number): string[] {
-  const theirs = (text: string) => framed(text, Math.max(width, MIN_WIDTH));
-  const { reported, reporter, call, message, result } = view;
+function callLines(call: ReportView["call"]): string[] {
+  if (call === null) return [];
+  if (call === "not_stored") return ["Call: nothing about the call is stored any more."];
+  return [`Call: ${call.kind} call, ${time(call.at)}, ${call.answered ? "answered" : "not answered"}, the `
+    + `${call.by === "reporter" ? "reporter" : "reported person"} called`];
+}
+
+function friendshipLine(friendship: ReportView["friendship"]): string {
+  if (!friendship) return "No friendship between the two is stored.";
+  return friendship.until ? `The two were friends from ${time(friendship.since)} to ${time(friendship.until)}.`
+    : `The two are friends since ${time(friendship.since)}.`;
+}
+
+function reportedLines(view: ReportView, width: number): string[] {
+  const theirs = framer(width);
+  const { reported, others } = view;
+  // Both lists are the person's words, so they stand in one frame.
+  const chosen = [reported.interests, reported.languages].map((list) => list.map((item) => item.unframed).join(", "));
   return [
-    `Report: ${category(view.category)}, from a ${context(view.context)}, ${time(view.at)}`
-      + `${view.preserved ? ", preserved" : ""}`,
-    ...result ? [`Closed by ${result.by} on ${time(result.at)}: ${result.outcome.replaceAll("_", " ")}`] : [],
-    "Words of the reporter:", ...theirs(view.words ?? ""),
-    ...message ? [`Reported message, sent ${time(message.sentAt)}:`, ...theirs(message.text)] : [],
-    ...call ? [`Call: ${call.kind} call, ${time(call.at)}, ${call.answered ? "answered" : "not answered"}, the `
-      + `${call.by === "reporter" ? "reporter" : "reported person"} called`] : [],
-    view.friendsSince ? `The two are friends since ${time(view.friendsSince)}.` : "The two are not friends now.",
-    `The reporter has blocked the reported person: ${yes(view.reporterBlocked)}.`,
-    "",
-    "Reported person:", ...theirs(reported.handle),
-    "Interests and languages:", ...theirs(`${reported.interests.join(", ")}\n${reported.languages.join(", ")}`),
+    "Reported person:", ...reported.handle ? theirs(reported.handle) : [GONE],
+    "Interests and languages:", ...theirs({ unframed: chosen.join("\n") }),
     `Account made: ${reported.createdAt ? `${age(reported.createdAt)} ago` : "not known"}`,
     `Now: ${reported.status}${reported.status === "suspended"
       ? ` until ${reported.until ? time(reported.until) : "lifted"}` : ""}${reported.reason ? `, reason: ${reported.reason}` : ""}`,
     ...reported.newerAccount ? ["This person has a newer account."] : [],
     ...reported.deletedByPerson ? ["The person has deleted this account."] : [],
-    `Other reports about this person: by ${view.earlier.people} different people`,
-    ...view.earlier.categories.map((row) => `  ${category(row.category)}: ${row.reports} by ${row.people} people`),
+    `Other reports about this person: ${others.reports}, by ${others.otherPeople} other people; `
+      + `${others.byThisReporter} by this reporter.`,
+    `Of the other reports, closed as no breach: ${others.noBreach}, as false: ${others.falseReports}.`,
+    ...others.categories.map((row) => `  ${category(row.category)}: ${row.reports} by ${row.people} people`),
     `Earlier decisions: ${view.decisions.length || "none"}`,
     ...view.decisions.map((row) => `  ${time(row.at)}: ${row.action}${row.reason ? `, reason: ${row.reason}` : ""}`
       + `${row.until ? `, until ${time(row.until)}` : ""}`),
+  ];
+}
+
+export function reportScreen(view: ReportView, width: number): string[] {
+  const theirs = framer(width);
+  const { reporter, message, result } = view;
+  return [
+    `Report: ${category(view.category)}, from a ${context(view.context)}, ${time(view.at)}`
+      + `${view.preserved ? ", preserved" : ""}`,
+    ...result ? [`Closed by ${result.by} on ${time(result.at)}: ${result.outcome.replaceAll("_", " ")}`] : [],
+    ...result?.note ? ["Note on the result:", ...theirs(result.note)] : [],
+    "Words of the reporter:", ...theirs(view.words),
+    ...message ? [`Reported message, sent ${time(message.sentAt)}:`, ...theirs(message.text)] : [],
+    ...callLines(view.call),
+    friendshipLine(view.friendship),
+    `The reporter has blocked the reported person: ${yes(view.reporterBlocked)}.`,
     "",
-    "Reporter:", ...theirs(reporter.handle),
+    ...reportedLines(view, width),
+    "",
+    "Reporter:", ...reporter.handle ? theirs(reporter.handle) : [GONE],
     `Reports by this person: ${reporter.reports} about ${reporter.people} people; closed as no breach: `
       + `${reporter.noBreach}, as false: ${reporter.falseReports}.`,
   ];

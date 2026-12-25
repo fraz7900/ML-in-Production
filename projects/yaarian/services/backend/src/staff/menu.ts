@@ -11,6 +11,7 @@ const WORDS = {
   not_shown: "The database did not answer. Nothing is shown.",
   not_found: "That report is not there any more.",
   about_you: "That report is about you. It cannot be read here.",
+  not_asked: "Not read.",
 };
 
 export interface Session { terminal: Terminal; pool: Pool; reader: Reader; retentionDays: number }

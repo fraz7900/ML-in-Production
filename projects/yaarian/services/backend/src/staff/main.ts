@@ -8,6 +8,7 @@ const PROBLEMS = {
   database_older: "The database is older than this command. Start it from the same version as the server.",
   database_newer: "The database is newer than this command. Start it from the same version as the server.",
   unknown_account: "STAFF_ACCOUNT names no account, so reports about you could not be hidden.",
+  account_gone: "STAFF_ACCOUNT has no living account on its phone. Set it to the account you use now.",
   failed: "The command failed.",
 };
 class Refused extends Error {
@@ -18,7 +19,8 @@ const failed = () => { say("failed"); process.exit(1); };
 process.on("uncaughtException", failed);
 process.on("unhandledRejection", failed);
 
-async function run(): Promise<number> {
+// Not called `run`: the lock scan follows calls by name, and the talk routes call a `run` of their own.
+async function staffCommand(): Promise<number> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Refused("needs_terminal");
   const [{ AccountId }, { createAppPool }, { readConfig }, { migrationFiles }, { runMenu }, { checkReader }, terminals] =
     await Promise.all([import("@yaarian/shared"), import("../app.js"), import("../config.js"), import("../db.js"),
@@ -36,17 +38,17 @@ async function run(): Promise<number> {
   const pool = createAppPool(config.DATABASE_URL, 2, "yaarian_staff");
   try {
     let applied: string[];
-    let known = false;
+    let known: Awaited<ReturnType<typeof checkReader>> = "ok";
     try {
       applied = (await pool.query<{ filename: string }>("SELECT filename FROM schema_migrations")).rows.map((r) => r.filename);
-      known = account === undefined || await checkReader(pool, account);
+      if (account !== undefined) known = await checkReader(pool, account);
     } catch {
       throw new Refused("database_unreachable");
     }
     const files = await migrationFiles(new URL("../../migrations/", import.meta.url));
     if (applied.some((file) => !files.includes(file))) throw new Refused("database_newer");
     if (files.some((file) => !applied.includes(file))) throw new Refused("database_older");
-    if (!known) throw new Refused("unknown_account");
+    if (known !== "ok") throw new Refused(known === "no_account" ? "unknown_account" : "account_gone");
 
     const terminal = terminals.openTerminal(process.stdin, process.stdout);
     try {
@@ -66,7 +68,7 @@ async function run(): Promise<number> {
 }
 
 try {
-  process.exit(await run());
+  process.exit(await staffCommand());
 } catch (error) {
   say(error instanceof Refused ? error.problem : "failed");
   process.exit(1);
