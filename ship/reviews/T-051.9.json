@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "67f350293f597ef7172be279a0cf4587c8fcc221",
+  "base": "a1255c39f349bfbeb970b4219ddf1236ad3eed2e",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "e07f31fc-f701-4f94-a33f-a811bd56f9c2"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts"
+  ],
+  "written_at": "2026-12-25T14:33:19.032963+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 contract repair, round 2, at 67f35029 (diff a1255c39..67f35029): F-T-051-61 to 65 are fixed, no new finding. Every sentence was compared with the routes of the H12a server (811a3015), the registration of the H10 server (5e8378fe) and the app at ac9dcc2f; none is false. Shared tests 392 of 392, typecheck and lint green at 811a3015, which contains this commit.",
+    "findings": [
+      {
+        "id": "F-T-051-61",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 59,
+        "title": "An app that is too old, started anew, could not reach what protects a person",
+        "evidence": "[missing context] The contract now names the reads: own profile, call settings, practice state, friends with chats and consents, requests of both kinds, one person's profile. The server's list (client-version.ts:13-48) has each of them with the right method, in every consent version, and the slice's test 'started anew, read its way to a block, a report, a decline and every switch' walks it. Taking the own profile or the v1 consent read off the list turns that test red (faults h12a-no-own-profile, h12a-no-v1-consent-read). Compared both ways: nothing listed that the contract refuses, nothing refused that the contract promises.",
+        "test": "projects/yaarian/services/backend/src/client-version.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-62",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 65,
+        "title": "That GET /v1/catalog is the app's question 'am I still too old' was not in the contract",
+        "evidence": "[missing context] The sentence stands there, 'for good', with 'needs no sign-in'. True on the server: over a raw socket the catalog gives 200 without a token at the lowest version and 403 client_too_old below it. True for the app at ac9dcc2f: UpdateNotice asks getCatalog().",
+        "test": "data/t051-h10-opus-r1/h12a.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 40,
+        "title": "Invisible marks and the minus sign made a good code unreadable",
+        "evidence": "[ordinary mistake] NOT_OF_THE_CODE takes out U+2212, U+00AD, U+200B to 200F, U+202A to 202E, U+2060 to 2069 and U+FEFF beside blanks and dashes; the test puts 13 of them before, inside and after the code. No character of the code's alphabet is in the set, so no wrong text becomes a code through it.",
+        "test": "projects/yaarian/packages/shared/src/access.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-64",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 23,
+        "title": "Two sentences about the order and about two registrations at once said too much",
+        "evidence": "[ordinary mistake] Now 'before the server says whether the handle is taken' and 'of two phones that register with one code'. Both are true for the server: a malformed handle still gets its 400 first, and one phone that sends twice gets in both times.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-051-65",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/access.ts",
+        "line": 9,
+        "title": "Nothing said that the body of the two refusals may never get a further key",
+        "evidence": "[missing context] 'The body is exactly this, for good', with the reason. The server's test holds it: a further key in the refusal turns five tests red (fault h12a-further-key).",
+        "test": "projects/yaarian/services/backend/src/client-version.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

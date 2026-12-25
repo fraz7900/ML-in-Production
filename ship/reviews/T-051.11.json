@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "5e8378fec4f720ae399f2435a5c902db0f31caff",
+  "base": "fa3b50b80dce98d15165a8c04d7cf475cd958852",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "e07f31fc-f701-4f94-a33f-a811bd56f9c2"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/auth.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/routes.ts"
+  ],
+  "written_at": "2026-12-25T14:33:19.273155+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H10 at 5e8378fe (diff fa3b50b8..5e8378fe with the plain merge of a1255c39): no BLOCKER, no MAJOR, four MINOR of this slice and one that was there before. No way past the gate without a code was found; a code lets one phone in, once, also after a crash, a lost reply, a double send and 24 at once. The answer is the same byte for byte for every bad code and for a free or a taken handle, and unknown, used and expired codes take the same time (medians 1.71, 1.71 and 1.69 ms, 1,450 rounds). Slice tests with auth, config, logging, migrations and lock scan 865 of 865, typecheck and lint green. Of 16 faults 11 turn a test red; of the five green ones three are gaps (F-T-051-84) and two do no harm. Joined with H12a in a copy: two conflicts, both 'keep both'; 117 of 117 tests of both slices, 'too old' comes before 'code needed'.",
+    "findings": [
+      {
+        "id": "F-T-051-81",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/invitations.ts",
+        "line": 33,
+        "title": "A code that runs out while its row is waited for still lets a phone in",
+        "evidence": "[missing context] The builder's doubt is right. PostgreSQL judges the WHERE of the UPDATE before it waits, and judges it again only if the row was changed by a commit. If the one ahead rolls back, the old judgement stands. Seen with two ordinary registrations: the first claims the code and fails with 409 for its handle about half a second after the code's end, the second then gets 201 instead of 403; used_at is the time before the wait, so the row does not show it. A withdrawal that commits during the wait is judged again and gives 403 (probe B). MINOR, because the request was sent while the code was good, the wait ends with the 5 s of the registration, and still only one phone gets in. Possible repair, tried as a planted change (project h10-fixed): RETURNING expires_at > clock_timestamp() AS good, and false when it is not; RETURNING is worked out after the wait, and the 403 rolls the claim back. Both probes are then green, and so are invitations.test.ts and replace.test.ts.",
+        "test": "data/t051-h10-opus-r1/h10.probe.test.ts (A, A2, B)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/036_invitations.sql",
+        "line": 7,
+        "title": "The exact time of use leads from a code to its account, although 'nothing says who got one'",
+        "evidence": "[missing context] used_at is written in the same transaction as accounts.created_at, to the microsecond. Probe K: the account nearest in time is the right one, 0.7 ms away, the next 4.1 ms away in a test that registers as fast as it can; between real registrations it is seconds or days. Whoever gave a person a code and can read the database learns that person's pseudonymous account. Nothing goes to a client or a log. Nothing reads the time itself, only whether it is null. Proposal, while no code has been given out: keep the day only (date_trunc('day', ...)) or a boolean, or say in the README and the migration that the link can be made.",
+        "test": "data/t051-h10-opus-r1/h10.probe.test.ts (K)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-83",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 629,
+        "title": "The scan does not see every way to take a code's row in another file",
+        "evidence": "[ordinary mistake] The rule wants the table's name right after FROM, INTO, UPDATE, JOIN or TABLE. Not seen: UPDATE public.invitations, FROM accounts, invitations FOR UPDATE, LOCK invitations, TRUNCATE invitations, and a namespace import that puts the function's name together. Seen: the plain and the quoted name, a line break, a renamed import. No such code exists today; the staff command is the next file that will want this table. Proposal: any \\binvitations\\b in an SQL text outside auth/invitations.ts.",
+        "test": "data/t051-h10-opus-r1/h10.probe.test.ts (L)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-84",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+        "line": 143,
+        "title": "Three promises that no test of the slice holds",
+        "evidence": "[ordinary mistake] Each fault was loaded (APPLIED in h10-faults.log) and all tests of invitations.test.ts stayed green. (1) expires_at > now() in place of clock_timestamp(): the time of the transaction's start counts, not that of the claim (h10-claim-time-of-the-start). (2) A header of more than 40 characters gets 400 instead of the same 403 (h10-bad-form-said-otherwise); the longest bad code in the test has 34. (3) A suspended phone is asked for a code first (h10-suspended-needs-a-code): the test sends no code for the suspended and the banned account, and by reading only a good one would show it. The server itself is right in all three: probe M gives 403 suspended with no, a bad and a good code, the good one stays unused, and 5,000 characters give invitation_required.",
+        "test": "data/t051-h10-opus-r1/vitest.config.mjs (the three projects named), h10.probe.test.ts (M)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-85",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/routes.ts",
+        "line": 51,
+        "title": "Strangers without a code can keep testers with a code out",
+        "evidence": "[missing context] 120 registrations a minute without a code, each from an invented phone, use up the shared limit; a tester with a good code then gets 429 (probe J). It is the same without the gate, and the README says that the shared limit also holds up real registrations. What is new is only the setting: with a gate the server could tell the two apart. For the first testers this is a nuisance, not a way in. Proposal for the backlog: a separate, larger budget for requests whose code is good, or a limit in front of the server.",
+        "test": "data/t051-h10-opus-r1/h10.probe.test.ts (J)",
+        "decision": null
+      }
+    ]
+  }
+}

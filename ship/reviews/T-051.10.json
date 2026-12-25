@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "811a30152b0a018414f43895e52e008f4d4bc03f",
+  "base": "a1255c39f349bfbeb970b4219ddf1236ad3eed2e",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "e07f31fc-f701-4f94-a33f-a811bd56f9c2"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts"
+  ],
+  "written_at": "2026-12-25T14:33:19.152737+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-051 H12a at 811a3015 (diff a1255c39..811a3015 with the plain merge of 67f35029): no BLOCKER, one MAJOR (F-T-051-71), no MINOR. With MIN_CLIENT_VERSION set, anyone can leave sockets on the server for good with an upgrade request to a refused route, and the server then no longer stops by itself. One line repairs it. Everything else holds: the list matches the routes and the contract both ways; headers, methods and paths over a raw socket behave as said; slice tests with auth, config, logging, migrations and lock scan 851 of 851; typecheck and lint green; 11 of my 12 faults turn a test red, and the twelfth (the hook as preValidation) is equivalent for sign-in, database and limits, because those run inside the handler.",
+    "findings": [
+      {
+        "id": "F-T-051-71",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 159,
+        "title": "A refused upgrade request leaves its socket on the server for good, and the server no longer stops",
+        "evidence": "[missing context] The hook throws before the onRequest hook of @fastify/websocket has set request.ws (index.js:145-152 of the plugin), because the plugin is registered later. Its onResponse hook (154-159) then does not destroy the socket. Node has already taken an upgraded socket away from its own HTTP time limits. Seen with GET /v1/discovery, 'Upgrade: websocket' and no version, no sign-in and no code: 200 of 200 sockets still held 5 s after every client had left, 50 of 50 still held after 330 s; app.close(), which SIGTERM calls (index.ts:43-49), was still open after 60 s following ONE such request. Without the setting the same request gets 401, 0 sockets stay and the close takes under 10 ms; an unknown path and a listed route with the setting also leave none. So a stranger can use up the server's file descriptors at one small request each, past every rate limit, and a planned restart hangs until it is killed. Broken: the build brief's point 3 and 6 and the comment at app.ts:158 (a refusal comes before the limits because it uses nothing up), and the graceful stop. It starts only when MIN_CLIENT_VERSION is set. Possible repair, tried as a planted change (project f71-fixed): in the hook, if request.headers.upgrade is there, reply.raw.once('finish', () => request.raw.socket.destroy()) before the throw. The reproduction is then green, and so are all 15 tests of client-version.test.ts. Any later hook that throws at this place has the same trap, so the test belongs in the suite.",
+        "test": "data/t051-h10-opus-r1/f71.probe.test.ts (vitest.config.mjs, project f71: 2 red, 2 green; project f71-fixed: 4 green; f71-hold.log)",
+        "decision": null
+      }
+    ]
+  }
+}

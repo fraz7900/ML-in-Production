@@ -6374,3 +6374,9 @@ six are the recommended options"). The operator's message, quoted:
 - The fresh review failed my contract of D-496 (F-T-051-61, MAJOR): it promised that an app that is too old can still block, report and decline, but not the reads by which a person gets there. After a new start of the app only "Try again" and "Sign out" were in reach.
 - Repaired in `67f35029` (`agent/T-051-h10-0b-contract`): never refused are also the own profile, call settings and practice state, the friends with their chats and consents, the requests of both kinds, and one person's profile. Refused is what begins something new, and `GET /v1/catalog`, which is how an app asks. The body of the two refusals stays exactly as it is, for good. A pasted code may hold invisible marks.
 - H12b and H11 passed; their points and those of S5a/S5b are closed in S5c (`ec8b5a58`) and H11b. H12a gets the longer list.
+
+## D-502 (2026-12-25, 09:40 EST): orchestrator (owner of T-051): a used invitation code is deleted
+
+- The review of H10 (PASS) showed that the exact time of use leads from a code to its account (F-T-051-82). Whoever gives out the codes knows the person, so the database would name them. A used code is therefore deleted in the registration's own transaction. A failed registration gives it back.
+- H12a failed on one point (F-T-051-71, MAJOR): with the setting on, a refused WebSocket request keeps its connection for good. The setting is on nowhere. The contract's repair `67f35029` passed.
+- Known and older (F-T-051-85): strangers can use up the shared 120 registrations a minute. For the front door's settings: a limit for each address, before the server (T-051 H7, firewall).
