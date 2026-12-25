@@ -6327,3 +6327,10 @@ six are the recommended options"). The operator's message, quoted:
 - All four switches are off (`CALL_ACCEPT_ENABLED`, `CALL_START_ENABLED`, `NATIVE_CAPTURE_ENABLED`, `PRACTICE_SCREENS_ENABLED`), and practice calls are off in the database.
 - What is left before they can be switched on: the second reviewer (Astra) for the slices, the merges, and the list in section 11 of the S6 design, which ends with the user's own separate yes (D-276).
 - Open MINOR points, none of which a person would meet in ordinary use: F-T-041-2721, 2722, 2736, 2737, 2516, 2517; they go into the fix pass after the second reviews.
+
+## D-494 (2026-12-25, 02:50 EST): orchestrator (owner of T-050, T-052, T-053): the smallest safe set comes first
+
+- A fresh check looked at the three revised designs together. T-053 can be built on as it is; T-050 and T-052 need a few sentences more in the briefs of single slices (F-T-052-41 to 55, five MAJOR, none in the first group except for E2, whose brief has it).
+- Of 62 planned slices 14 are needed before friends and chat are tested outside, seven of them only in part; the others come before practice calls or later. The list, its reasons and eight rules for the test are kept locally. What makes the small set safe is a gate for registration: a phone without a living account gets in only with a code.
+- Taken over whole. Order: the reviews of what is built (T-053 S0 to S2a2, S9), E2 (one function closes an account), the gate (T-051 H10, H11, contract by the orchestrator), a small staff command with a log that nobody can change, the cleaned text of a report, the procedure.
+- In force at once: an account is suspended or closed only by that command when it exists, never by plain SQL, because plain SQL leaves open requests behind that tell the other person something (tried).
