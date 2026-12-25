@@ -6405,3 +6405,9 @@ six are the recommended options"). The operator's message, quoted:
 - Contract `7e1bdb97` (`agent/T-052-e0a-deletion-contract`): `DELETE /v1/account` answers until when the contents are erased, and nothing else. Suspended people and an app that is too old may delete too.
 - Smaller than the design, because the invitation gate (T-051 H10) stands before a new account: no mark of the phone yet, so nothing about it is said or asked. The account closes at once with the shared closing function; the contents are erased within 30 days, for which the erasing job (E6) must run before the first 30 days are over. No taking back in this version (the design's own order).
 - App (E9) and server (E4) are built side by side against the contract. The user asked, through the operator session: "can we start work on the frontend in parallel now?" Yes: E9 and the small points of S2b start now.
+
+## D-507 (PENDING, 2026-12-25, 14:34 EST): questions 30 to 32 to the user
+
+- 30. May agents download the official image of the front-door program (Caddy, fixed version and digest), only to try the whole server set on this computer (T-051 H3)? (a) (recommended) yes. (b) No.
+- 31 and 32 are about the server's web address and the app's permanent technical name; the text with costs stays local (`data/mvp/questions-19-28.md`). Both are needed before the first app build that leaves the house, not today.
+- Nothing is bought or downloaded before the answers. Everything else goes on.
