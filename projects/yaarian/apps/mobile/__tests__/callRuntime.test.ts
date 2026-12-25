@@ -60,6 +60,15 @@ describe("call runtime: composition owned by the session scope", () => {
     expect(t.api.of("accept")).toHaveLength(0);
   });
 
+  test("the microphone question of the practice screens is the capture's (T-041 S7 P10a)", async () => {
+    const t = setup();
+    await expect(t.runtime.requestMicrophone()).resolves.toBe("granted");
+    t.capture.permission = "denied";
+    await expect(t.runtime.requestMicrophone()).resolves.toBe("denied");
+    expect(t.capture.permissionRequests).toBe(2);
+    await expect(setup({ native: "unavailable" }).runtime.requestMicrophone()).resolves.toBe("denied");
+  });
+
   test("routes every bus event to the controller", async () => {
     const t = setup();
     t.bus.publish(ringing(incoming(t.clock)));

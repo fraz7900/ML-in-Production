@@ -8,7 +8,9 @@ import type { TalkRequest } from "@yaarian/shared";
 
 import type { AnswerDoor } from "../practice/meeting";
 import type { AnswerSnapshot } from "../practice/AnswerRuntime";
-import { cardSpoken, cardTitle, connectingToText, moreText, promptSentence, saidText, IN_A_CALL_TEXT, SOMEONE } from "./practiceTexts";
+import {
+  cardSpoken, cardTitle, connectingToText, moreText, promptSentence, saidText, IN_A_CALL_TEXT, MICROPHONE_TEXT, SOMEONE,
+} from "./practiceTexts";
 
 export const CARD_GUARD_MS = 1_000;
 
@@ -19,14 +21,16 @@ export const CARD_GUARD_MS = 1_000;
  */
 export type CardView = { spoken: string | null; spokenNumber: number } & (
   | { kind: "none" }
-  | { kind: "card"; requestId: string; title: string; sentence: string; inCall: string | null; more: string | null }
+  | { kind: "card"; requestId: string; title: string; sentence: string; inCall: string | null; more: string | null;
+      noMicrophone: string | null }
   | { kind: "text"; requestId: string; text: string }
   | { kind: "connecting"; requestId: string; title: string }
 );
 
 type Drawn = CardView extends infer V ? (V extends CardView ? Omit<V, "spoken" | "spokenNumber"> : never) : never;
 
-function draw(snapshot: AnswerSnapshot): Drawn {
+/** `refused`: the request whose yes found no microphone. */
+function draw(snapshot: AnswerSnapshot, refused: string | null): Drawn {
   const name = snapshot.name ?? SOMEONE;
   if (snapshot.connecting) return { kind: "connecting", requestId: snapshot.answering!, title: connectingToText(name) };
   if (snapshot.text !== null) return { kind: "text", requestId: snapshot.answering!, text: saidText(snapshot.text) };
@@ -35,12 +39,13 @@ function draw(snapshot: AnswerSnapshot): Drawn {
   return {
     kind: "card", requestId: card.id, title: cardTitle(name), sentence: promptSentence(card.promptId, card.language),
     inCall: inCall ? IN_A_CALL_TEXT : null, more: more > 0 ? moreText(more) : null,
+    noMicrophone: refused === card.id ? MICROPHONE_TEXT : null,
   };
 }
 
 /** What the answers' place depends on: null if there are none. */
 const above = (of: Drawn): string | null =>
-  of.kind === "card" ? JSON.stringify([of.requestId, of.title, of.sentence, of.inCall]) : null;
+  of.kind === "card" ? JSON.stringify([of.requestId, of.title, of.sentence, of.inCall, of.noMicrophone]) : null;
 
 export interface PracticeCardModel {
   get(): CardView;
@@ -63,6 +68,11 @@ export function createPracticeCard(
   /** The answers have lain where they are for a second. */
   let ready = false;
   let stopGuard: () => void = () => undefined;
+  /** Counts the cards: a new number whenever the answers' place changes, the card goes or the component does. */
+  let place = 0;
+  /** The phone's question is up. */
+  let asking = false;
+  let refused: string | null = null;
   const said = new Set<string>();
   let spokenNumber = 0;
 
@@ -71,7 +81,11 @@ export function createPracticeCard(
     if (drawn.kind === "none") return null;
     const parts: [string, string][] =
       drawn.kind === "card"
-        ? [["card", cardSpoken(name)], ...(drawn.inCall === null ? [] : [["inCall", drawn.inCall] as [string, string]])]
+        ? [
+            ["card", cardSpoken(name)],
+            ...(drawn.inCall === null ? [] : [["inCall", drawn.inCall] as [string, string]]),
+            ...(drawn.noMicrophone === null ? [] : [["microphone", drawn.noMicrophone] as [string, string]]),
+          ]
         : [[drawn.kind, drawn.kind === "text" ? drawn.text : drawn.title]];
     const fresh = parts.filter(([part]) => !said.has(`${part}:${drawn.requestId}`));
     for (const [part] of fresh) said.add(`${part}:${drawn.requestId}`);
@@ -84,18 +98,19 @@ export function createPracticeCard(
     return { spoken, spokenNumber };
   };
 
-  const first = draw(door.snapshot());
+  const first = draw(door.snapshot(), refused);
   let view: CardView = { ...first, ...spokenFor(first) };
   /** What `view` was drawn from, without its words. */
   let shown: Drawn = first;
-  const guard = (place: string | null): void => {
+  const guard = (answersAt: string | null): void => {
     stopGuard();
     ready = false;
-    stopGuard = place === null ? () => undefined : setTimer(() => (ready = true), CARD_GUARD_MS);
+    place += 1;
+    stopGuard = answersAt === null ? () => undefined : setTimer(() => (ready = true), CARD_GUARD_MS);
   };
   /** Words stay until there are new ones, the same request and kind stay on screen. */
   const update = (): void => {
-    const drawn = draw(door.snapshot());
+    const drawn = draw(door.snapshot(), refused);
     const before = shown;
     if (JSON.stringify(drawn) === JSON.stringify(before)) return;
     const same = drawn.kind === before.kind && "requestId" in drawn && "requestId" in before && drawn.requestId === before.requestId;
@@ -107,6 +122,28 @@ export function createPracticeCard(
   };
   const cardId = (of: CardView): string | null => (of.kind === "card" ? of.requestId : null);
   const answered = (requestId: string): boolean => ready && cardId(view) === requestId;
+  /** No microphone: the card stays and says why, again at every further tap. */
+  const refuse = (requestId: string): void => {
+    said.delete(`microphone:${requestId}`);
+    if (refused !== requestId) {
+      refused = requestId;
+      update();
+      return;
+    }
+    view = { ...view, spoken: MICROPHONE_TEXT, spokenNumber: (spokenNumber += 1) };
+    for (const listener of listeners) listener();
+  };
+  /** The yes goes out only with the microphone, and only if the card has stood there all along since the tap. */
+  const yes = async (requestId: string): Promise<void> => {
+    if (asking || !answered(requestId)) return;
+    const tappedAt = place;
+    asking = true;
+    const allowed = await door.microphone().catch(() => false);
+    asking = false;
+    if (place !== tappedAt) return;
+    if (allowed) door.yes(requestId);
+    else refuse(requestId);
+  };
 
   return {
     get: () => view,
@@ -125,9 +162,7 @@ export function createPracticeCard(
         guard(null);
       };
     },
-    yes: (requestId) => {
-      if (answered(requestId)) door.yes(requestId);
-    },
+    yes: (requestId) => void yes(requestId),
     notNow: (requestId) => {
       if (answered(requestId)) door.notNow(requestId);
     },

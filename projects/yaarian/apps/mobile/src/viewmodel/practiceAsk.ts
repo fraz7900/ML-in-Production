@@ -10,7 +10,7 @@ import type { Choice } from "../practice/askMachine";
 import { EMAIL_NOT_CONFIRMED_TEXT, languageName, PRACTICE_OFF_TEXT, promptSentence } from "./practiceTexts";
 
 /** What a screen may do with the session's practice object. Null while the screens are switched off. */
-export type PracticeDoor = Pick<PracticeSession, "ask" | "own">;
+export type PracticeDoor = Pick<PracticeSession, "ask" | "own" | "microphone">;
 
 /** The sentence about my own state, null if there is nothing to say. */
 export const ownStateText = (state: OwnStateWord | null): string | null =>
@@ -61,17 +61,18 @@ export function askPart(state: OwnStateWord | null, shared: readonly string[], p
   };
 }
 
-/** The one place for the phone's microphone question before anything is sent: P10 puts it here. */
-export const microphoneFirst = (): Promise<boolean> => Promise.resolve(true);
+/** What became of a tap: `denied` is the phone's word about the microphone. */
+export type Tapped = "sent" | "denied" | "nothing";
 
 export interface Asking {
   /** Until the returned function is called, the profile is open. */
   start(): () => void;
-  /** True if the request was taken. A tap while one is under way, or after the profile was left, sends nothing. */
-  tap(choice: Choice): Promise<boolean>;
+  /** A tap while one is under way, or after the profile was left, sends nothing. */
+  tap(choice: Choice): Promise<Tapped>;
 }
 
-export function createAsking(door: Pick<PracticeDoor, "ask">, beforeAsk: () => Promise<boolean>): Asking {
+/** The microphone is asked for first: refused, nothing is sent. */
+export function createAsking(door: Pick<PracticeDoor, "ask" | "microphone">): Asking {
   let busy = false;
   let left = false;
   return {
@@ -82,11 +83,13 @@ export function createAsking(door: Pick<PracticeDoor, "ask">, beforeAsk: () => P
       };
     },
     tap: async (choice) => {
-      if (busy) return false;
+      if (busy) return "nothing";
       busy = true;
       try {
-        const allowed = await beforeAsk().catch(() => false);
-        return allowed && !left && door.ask(choice);
+        const allowed = await door.microphone().catch(() => false);
+        if (left) return "nothing";
+        if (!allowed) return "denied";
+        return door.ask(choice) ? "sent" : "nothing";
       } finally {
         busy = false;
       }

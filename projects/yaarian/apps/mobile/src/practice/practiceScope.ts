@@ -3,6 +3,7 @@
  * together. With the switch off nothing is created: no runtime, request, timer or listener.
  */
 import type { AccountId } from "@yaarian/shared";
+import { AppState } from "react-native";
 
 import { createPracticeCallApi } from "../calls/callApi";
 import type { CallRuntime } from "../calls/callRuntime";
@@ -14,6 +15,7 @@ import { createAnswerJoiner } from "./answerJoiner";
 import { createAnswerRuntime, type AnswerRuntime } from "./AnswerRuntime";
 import { createAskJoiner } from "./askJoiner";
 import { createMeeting, type Meeting, type PracticeSession } from "./meeting";
+import { createMicrophone } from "./microphone";
 import { createOwnState } from "./ownState";
 import { createPracticeApi } from "./practiceApi";
 import { createPracticeRuntime } from "./PracticeRuntime";
@@ -83,7 +85,12 @@ export function practiceRuntimeFor(scope: SessionScope, options: PracticeScopeOp
       newKey: newRequestKey,
       joiner: askJoiner,
     });
-    const meeting: Meeting = createMeeting(asker, answer, own);
+    const microphone = createMicrophone({
+      request: () => calls.requestMicrophone(),
+      inBackground: () => AppState.currentState === "background",
+      setTimer,
+    });
+    const meeting: Meeting = createMeeting(asker, answer, own, microphone);
     for (const joiner of [askJoiner, answerJoiner]) {
       controller.subscribe(joiner.observe);
       joiner.observe(controller.snapshot());
