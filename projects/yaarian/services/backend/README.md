@@ -38,9 +38,9 @@ The image is built from `projects/yaarian` with `docker build -f services/backen
 
 Limit: the server and the LiveKit webhook listener both listen on `127.0.0.1` only, and there is no `HOST` setting. The container therefore works only with `--network host`; published ports (`-p`) reach nothing.
 
-Run it with `--network host --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --stop-timeout 40` (`stop_grace_period: 40s` in Compose). The server writes no file and holds about 94 MB at rest.
+Run it with `--network host --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --stop-timeout 60` (`stop_grace_period: 60s` in Compose). The server writes no file and holds about 94 MB at rest.
 
-Stopping: Docker's 10 s before it kills (exit 137) is too short. A database that hangs holds the close for about 16 s. A connection that is kept alive and gets its answer during the close holds it for 72 s, and a request body that never ends holds it for good: T-051 H15b is to limit both to about 30 s, so until it is merged even 40 s ends in a kill in these two cases.
+Stopping: allow 60 s (`docker stop --time 60`); Docker's own 10 s before it kills (exit 137) is too short. With the limits of T-051 H15b a clean stop may take 30 s, and a little more with database work behind it (measured by its reviewer). Measured on the image without H15b: a database that hangs holds the close for about 16 s, a kept-alive connection that gets its answer during the close for 72 s, and a request body that never ends for good, so without H15b the last two end in a kill even after 60 s.
 
 ## HTTP and signaling
 
