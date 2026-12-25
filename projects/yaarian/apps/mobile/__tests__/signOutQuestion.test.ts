@@ -18,7 +18,7 @@ import * as words from "../src/viewmodel/accountTexts";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
-import { memoryStorage, sessionOf } from "../test-support/storageFakes";
+import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
   (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
@@ -199,7 +199,7 @@ interface Root {
     children?: unknown;
     cover?: React.ReactElement<SignOutQuestionProps> | null;
     onSignOut?: () => void;
-    onRefused?: () => void;
+    onRefused?: () => Promise<boolean>;
     keepLabel?: string;
     onKeep?: () => void;
     goLabel?: string;
@@ -218,12 +218,13 @@ async function phone(options: { broken?: boolean } = {}) {
     return read(key);
   };
   const store = new SessionStore(storage, () => INSTALL_ID);
-  const server = { revoked: false, barred: false, lifted: false };
+  const server = { revoked: false, barred: false, lifted: false, renewal: null as null | (() => Response | Promise<Response>) };
   const sent: string[] = [];
   const fetchImpl = (async (url: string, init: RequestInit) => {
     const path = url.slice(ORIGINS.http.length);
     sent.push(`${init.method} ${path}`);
     if (server.revoked) return jsonResponse({ error: "unauthorized" }, 401);
+    if (path === "/v1/session/renew" && server.renewal !== null) return server.renewal();
     if (path === "/v1/session/renew") return jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() });
     if (path === "/v1/session") return new Response(null, { status: 204 });
     if (path === "/v1/account/status") return jsonResponse(server.lifted ? { status: "active" } : { status: "suspended", until: null, reason: "spam" });
@@ -419,6 +420,60 @@ describe("D-351: an event connection that fails three times asks for one renewal
     expect(t.onRefused).not.toHaveBeenCalled();
     t.fail(1);
     expect(t.onRefused).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks once more after three further failures when the renewal got no answer", async () => {
+    const t = mounted();
+    t.onRefused.mockResolvedValue(false);
+    t.fail(3);
+    t.fail(2); // while the renewal is still out
+    await flush();
+    t.fail(2);
+    expect(t.onRefused).toHaveBeenCalledTimes(1);
+    t.fail(1);
+    expect(t.onRefused).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks no more when the renewal was answered", async () => {
+    const t = mounted();
+    t.onRefused.mockResolvedValue(true);
+    t.fail(3);
+    await flush();
+    t.fail(6);
+    expect(t.onRefused).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[string, boolean, () => Response]>([
+    ["a success", true, () => jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() })],
+    ["our 401", true, () => jsonResponse({ error: "unauthorized" }, 401)],
+    ["a server error", false, () => new Response(null, { status: 503 })],
+    ["a 401 that is not ours", false, () => new Response("<html/>", { status: 401 })],
+  ])("tells whether the renewal was answered: %s", async (_name, answered, reply) => {
+    const t = await phone();
+    t.server.renewal = reply;
+    await expect(t.show().props.onRefused!()).resolves.toBe(answered);
+  });
+
+  it("while a renewal is out it starts no second one, tells that one's end, and keeps the hour after its success", async () => {
+    const t = await phone();
+    const reply = deferred<Response>();
+    t.server.renewal = () => reply.promise;
+    const first = t.show().props.onRefused!();
+    const second = t.show().props.onRefused!();
+    reply.resolve(new Response(null, { status: 503 }));
+    await expect(Promise.all([first, second])).resolves.toEqual([false, false]);
+    expect(t.count(RENEW)).toBe(2);
+
+    const late = deferred<Response>();
+    t.server.renewal = () => late.promise;
+    const third = t.show().props.onRefused!();
+    void t.show().props.onRefused!();
+    late.resolve(jsonResponse({ expiresAt: new Date(Date.now() + 5 * DAY).toISOString() }));
+    await expect(third).resolves.toBe(true);
+    await flush();
+    t.auth.onForeground(); // due, but the hour applies after a success
+    await flush();
+    expect(t.count(RENEW)).toBe(3);
   });
 
   it("renews also within the hour, and our 401 ends the sign-in", async () => {
