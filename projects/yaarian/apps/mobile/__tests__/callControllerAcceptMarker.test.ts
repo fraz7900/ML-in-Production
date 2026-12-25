@@ -34,7 +34,7 @@ async function lostReply(h: Harness, failure: unknown) {
 }
 
 /** F-T-014-2102: a connected room with NO publication yet, so only a started capture can make it live. */
-const NO_PUBLICATION: MediaState = { roomConnected: true, publication: null };
+const NO_PUBLICATION: MediaState = { roomConnected: true, peerPresent: true, publication: null };
 
 /**
  * The media adapter asks for the credentials (the recovered join must get a working provider), the room connects with no

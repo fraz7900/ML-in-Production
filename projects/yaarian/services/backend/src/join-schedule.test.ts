@@ -157,7 +157,7 @@ function database(steps: (Transaction | undefined)[], decision?: Decision, work?
   let nextClient = 0;
   const destroyed: { client: number; error: Error | true }[] = [];
   const unexpected: string[] = [];
-  const call = { id: ROOM, caller: "caller", callee: "callee", friendship_id: "friendship",
+  const call = { id: ROOM, kind: "friend", caller: "caller", callee: "callee", friendship_id: "friendship",
     state: decision === "allowed" ? "accepted" : "ended",
     created_at: DB_NOW, ring_expires_at: DB_NOW, accepted_at: DB_NOW, room_ready_at: DB_NOW };
   // lock_seq is the advisory-key column added by S0b (D-164); the pair helper reads it, ascending, to key the locks.

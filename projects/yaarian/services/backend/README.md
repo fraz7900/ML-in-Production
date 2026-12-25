@@ -58,6 +58,14 @@ End, block, and expiry enqueue cleanup in the same transaction as the call state
 
 Each CreateRoom carries the opaque nonce of a committed provisioning attempt. A successful response or a room probe matching that nonce proves the request arrived. The backend sends each attempt once. Configure intermediaries to forward each CreateRoom at most once. A duplicate forward after cleanup can recreate the room and admit an already-issued JWT; this duplicate-forward window is an accepted limitation.
 
+### A call with one person in it ends
+
+With `CALL_OCCUPANCY_ENABLED=true` (default `false`), the backend asks LiveKit every 3 seconds who is in the room of each accepted call. The first look comes 3 seconds after the server started, not at the start. It ends a call that had fewer than two people for 30 seconds, without a break, for friend and practice calls (D-302). Only time between two answers of LiveKit that was all seen counts, with a tolerance of 250 ms, so a lone person waits at least 29.75 seconds and usually 30 to 33. A slow first answer adds a look. An error or a missing answer never counts as empty, and a call past its deadline is left to the deadline's own rule.
+
+The 30 seconds start again at the first arrival of each person (an allowed join, or a look that shows them), at a look that shows two people, in a new room, and after more than 10 seconds without an answer. For somebody who was there before, an allowed join alone starts nothing: only a look that sees two people does. A return of less than 3 seconds, or of up to about 10 seconds while LiveKit does not answer, can fall between two answers, so it may not save the call, also when it happens again and again.
+
+Staging and production refuse to start with the flag on until a logged test with a real LiveKit has passed (D-302). The loop keeps its counts in memory, so it assumes a single backend instance (M1); a restart starts every wait again. It logs `call_occupancy_failed` and `call_occupancy_slow` at most once a minute each while the state lasts, and `call_occupancy_recovered` or `call_occupancy_slow_over` once when a logged state is over. A pass is slow when it takes more than 9 seconds: passes start every 3 seconds and never two at once, so the next one then comes 12 seconds after it, past the 10 seconds a wait bears. A pass of more than 10 seconds also starts every wait again. The loop checks before each further end whether the pass has already taken that long, so an end that was right can be followed by the warning. A pass without accepted calls asks nothing and changes neither state. A call row that stayed locked for 2 seconds (a hang-up or a join check holds it) logs no line, and the next look tries again. When the server closes, the loop starts no new question and no new end.
+
 ### What token expiry does not guarantee
 
 Measured on LiveKit v1.14.1, a room JWT was admitted up to about 59 seconds past its signed expiry and refused at 60.5 seconds, so first admission can follow the signed expiry by about 60 seconds (about 120 seconds after minting at the 60-second default). Expiry also does not end media for a client that is already connected on self-hosted LiveKit. The earlier "bounded by the token TTL" and "a few seconds of verifier tolerance" statements were wrong. The media-termination guarantee is pending human decision D-004 and is implemented separately in T-019. Nothing in this backend settles a record because a token expired.
@@ -124,6 +132,12 @@ UPDATE calls SET room_retry_at = clock_timestamp() WHERE id IN (SELECT call_id F
 Check the outcome with `SELECT provisioning_state FROM room_reconciliation WHERE call_id = $1`. A row still `sending` or `ambiguous` means the release did nothing (a sender still holds the lock, or the nonce did not match): look for `room_send` holders with the `pg_locks` query above, and run the release again once step 2 holds. `released`, a NULL `provisioning_state` (the record is gone, cleanup still pending) or no row means it took effect. The next pass deletes the released record, closes the room and deletes the cleanup row; for an accepted call the retry loop reserves a fresh attempt. If the release was wrong and the old create arrives later, a terminated call's room is closed by any later cleanup, and an accepted call's room fails the nonce check and is fenced again.
 
 Migration 006's carried-forward `legacy:` nonces cannot match a live room marker, and migration 008 marks every existing record `ambiguous`, so each needs the operator release above once the room is confirmed absent and nothing can still arrive. No production data exists yet.
+
+### Practice calls: `attendance_unwritten` and `join_refused`
+
+`attendance_unwritten` means that the record of who was in a practice call could not be opened or closed (the database is slow, locked or down or refuses the row, or the join had under a second of its time left): the line removes nobody and that connection does not count, so check the database if it keeps appearing. It can also follow the leave of a friend call, which has no record, because a leave event does not say what kind of call it is.
+
+`join_refused` with a `reason` means that somebody's join of a practice call was refused by the rule and they are being removed. Nothing needs to be done unless one reason keeps repeating, for example `room_outdated` (apps arrive with an old room) or `kind_disabled` (the practice switch is off).
 
 ## Restoring from a backup (consent era)
 

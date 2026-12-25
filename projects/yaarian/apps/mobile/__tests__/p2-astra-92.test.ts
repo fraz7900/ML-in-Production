@@ -19,7 +19,7 @@ test("709 A disconnected handoff never publishes active", async () => {
   h.controller.subscribe(s => phases.push(s.phase));
   await ringingOutgoing(h);
   h.controller.handleEvent(callEvent("call.accepted"));
-  h.media.joins[0]!.resolve(h.media.handle({ roomConnected: false, publication: null }));
+  h.media.joins[0]!.resolve(h.media.handle({ roomConnected: false, peerPresent: true, publication: null }));
   await settle();
   expect(h.controller.snapshot().phase).toBe("ended");
   expect(phases).not.toContain("active");

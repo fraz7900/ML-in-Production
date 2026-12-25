@@ -159,18 +159,25 @@ interface SqlLock { mode: "UPDATE" | "NO KEY UPDATE" | "KEY SHARE" | "SHARE"; ta
 
 // Every SQL string literal of `code` (comments already stripped), normalized as D-203 item 3 requires: identifier quotes stripped
 // and all whitespace collapsed, so `FOR\n UPDATE`, `"id"` and `"calls"` read as `FOR UPDATE`, `id` and `calls`. Each ';'-separated
-// statement of a literal is one statement; `start` and `end` are the literal's offsets in `code`.
-function sqlStatements(code: string): Array<{ text: string; start: number; end: number }> {
+// statement of a literal is one statement; `start` and `end` are the literal's offsets in `code`. `prepare` sees each literal
+// while it still has its line breaks.
+function sqlStatements(code: string, prepare = (sql: string) => sql): Array<{ text: string; start: number; end: number }> {
   const out: Array<{ text: string; start: number; end: number }> = [];
   for (let index = 0; index < code.length; index++) {
     if (!QUOTES.includes(code[index]!)) continue;
     const end = stringEnd(code, index);
-    const normalized = code.slice(index + 1, end - 1).replace(/\\"/g, "").replace(/"/g, "").replace(/\s+/g, " ").trim();
+    const normalized = prepare(code.slice(index + 1, end - 1)).replace(/\\"/g, "").replace(/"/g, "").replace(/\s+/g, " ").trim();
     for (const text of normalized.split(";")) out.push({ text: text.trim(), start: index, end });
     index = end - 1;
   }
   return out;
 }
+
+// F-T-041-621: SQL comments are removed while the lines are still apart (a line break may be written as `\n`), so `--` ends at
+// its line. One pattern for both kinds: whichever starts first wins. A `--` or `/*` inside an SQL string value counts too.
+// F-T-041-661: the literal is read as written in the source, so a continued line is joined and `\t` is white space first.
+const stripSqlComments = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\t/g, " ").replace(/\\[nr]/g, "\n")
+  .replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, " ");
 
 // F-T-029-2721: what S5d-2 refuses on a literal that names accounts, without reading any table. LOCK BOTH is never SQL.
 const LOCK_WORDS = /(?:\b|\d)FOR\b.*\b(?:UPDATE|SHARE)\b|\bLOCK\b(?!\s+BOTH\b)/i;
@@ -574,6 +581,44 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     for (const found of code.matchAll(POOL_KEY)) {
       const line = code.slice(0, found.index).split("\n").length;
       out.push({ rule: "S0-5 transaction key taken on the pool, not the transaction's own client", file, line, text: found[0].replace(/\s+/g, " ").slice(0, 100) });
+    }
+  }
+  // S0-12 (T-041 S3a/S3b, D-292): over calls/, rooms/, safety/, consent/:
+  // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS, always with ON CONFLICT DO NOTHING.
+  // (b) UPDATE calls [AS alias] SET state only in calls/, with a WHERE clause that names state (and not `state <> 'ringing' OR ...`).
+  // Every such UPDATE of a statement is judged by what follows it, up to the bracket that closes the CTE around it.
+  // Known text-scan limits (D-207, F-T-041-405): SET (state, ...) =, MERGE INTO calls, state of another table, tautologies (state = state, OR true),
+  // a WHERE inside a subquery of the SET part before `state =`, a comment mark inside an SQL string value, and white space written
+  // as another escape (`\x09`, `\u0009`).
+  if (!legacyFixture) {
+    const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent)\//.test(segment.file));
+    const hasStatePredicate = (text: string) => {
+      const where = text.split(/\bRETURNING\b/i)[0]!.split(/\bWHERE\b/i).slice(1).join(" WHERE ");
+      return where.length > 0 && /\bstate\b/i.test(where) && !/\bstate\s*<>\s*'ringing'\s+OR\b/i.test(where);
+    };
+    const UPDATE_CALLS_SET = /\bUPDATE\s+(?:ONLY\s+)?(?:\w+\.)?calls(?:\s+(?:AS\s+)?(?!SET\b)\w+)?\s+SET\b/gi;
+    for (const segment of scope) {
+      for (const { text: norm } of sqlStatements(stripComments(segment.text), stripSqlComments)) {
+        if (/\bINSERT\s+INTO\s+(?:\w+\.)?calls\b/i.test(norm)) {
+          if (segment.file !== "calls/routes.ts" || segment.name !== "POST /V1/CALLS") {
+            out.push(violation("S0-12a INSERT INTO calls outside POST /V1/CALLS", segment, norm.slice(0, 100)));
+          } else if (!/\bON\s+CONFLICT\s+DO\s+NOTHING\b/i.test(norm)) {
+            out.push(violation("S0-12a INSERT INTO calls without ON CONFLICT DO NOTHING", segment, norm.slice(0, 100)));
+          }
+        }
+        for (const { index } of norm.matchAll(UPDATE_CALLS_SET)) {
+          const rest = norm.slice(index);
+          const update = rest.slice(0, topLevel(rest).close); // F-T-041-643
+          const setPart = update.split(/\bWHERE\b/i)[0]!.split(/\bRETURNING\b/i)[0]!;
+          // F-T-041-602: a state change assigns to `state` (after SET or a comma); a comparison of it does not.
+          if (!/(?:\bSET|,)\s*state\s*=/i.test(setPart)) continue;
+          if (!segment.file.startsWith("calls/")) {
+            out.push(violation("S0-12b UPDATE calls SET state outside calls/", segment, update.slice(0, 100)));
+          } else if (!hasStatePredicate(update)) {
+            out.push(violation("S0-12b UPDATE calls SET state without state predicate in WHERE", segment, update.slice(0, 100)));
+          }
+        }
+      }
     }
   }
   return out;

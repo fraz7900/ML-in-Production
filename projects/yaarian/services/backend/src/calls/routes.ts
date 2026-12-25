@@ -1,8 +1,9 @@
 import {
-  CALL_VIEW_HEADER, Call, CallAction, CallId, CallRequest, callRingEligibility, isWithinQuietHours, newOpaqueId, ringIsLive,
+  CALL_VIEW_HEADER, Call, CallAction, CallId, CallRequest, TalkCallView, callRingEligibility, isWithinQuietHours,
+  newOpaqueId, ringIsLive,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import type { PoolClient } from "pg";
+import type { Pool, PoolClient } from "pg";
 
 import type { Session } from "../auth/routes.js";
 import type { Config } from "../config.js";
@@ -14,41 +15,81 @@ import { checkedFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import {
   confirmRoomCleanup, markProvisioningAmbiguous, noteUncertainProvisioning, pendingProvisioning, queueRoomCleanup,
-  reserveProvisioning, RoomCreateNotSent, sendFenced, type Provisioning,
+  recordRoomCleanup, reserveProvisioning, RoomCreateNotSent, sendFenced, type Provisioning,
 } from "../rooms/media.js";
 import type { Services } from "../services.js";
 import { acceptDigest, bearerSession, isAcceptingSession, wantsCallView, withMarker } from "./accept-session.js";
 import { isTerminalCall, terminalAction } from "./terminal.js";
 
-export interface CallRow {
+export type CallEndKind = "hangup" | "time_up" | "blocked" | "lost" | "staff";
+
+interface CallRowBase {
   id: string;
-  friendship_id: string;
   caller: string;
   callee: string;
-  state: Call["state"];
   created_at: Date;
-  ring_expires_at: Date;
   accepted_at: Date | null;
   room_ready_at: Date | null;
   room_provisioned_once: boolean;
   accept_session_digest: string | null;
+  ended_at: Date | null;
+  end_kind: CallEndKind | "legacy" | null; // 'legacy': written by migration 027, never by the backend
   cleanupPending?: boolean;
 }
 
-export function callView(row: CallRow): Call {
-  return Call.parse({
-    id: row.id, friendshipId: row.friendship_id, caller: row.caller, callee: row.callee,
-    state: row.state, createdAt: row.created_at.toISOString(), ringExpiresAt: row.ring_expires_at.toISOString(),
-  });
+export interface FriendCallRow extends CallRowBase {
+  kind: "friend";
+  friendship_id: string;
+  talk_request_id: null;
+  ring_expires_at: Date;
+  planned_end_at: null;
+  state: Call["state"];
 }
 
-/** A REST call reply for one authenticated requester: `Call`, or `CallView` when the request sent `Call-View: 2`. */
-function callReply(request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
+export interface PracticeCallRow extends CallRowBase {
+  kind: "practice";
+  friendship_id: null;
+  talk_request_id: string;
+  ring_expires_at: null;
+  planned_end_at: Date;
+  state: TalkCallView["state"];
+}
+
+export type CallRow = FriendCallRow | PracticeCallRow;
+
+export function callView(row: FriendCallRow): Call;
+export function callView(row: PracticeCallRow, language: TalkCallView["language"]): TalkCallView;
+export function callView(row: CallRow, language?: TalkCallView["language"]): Call | TalkCallView;
+export function callView(row: CallRow, language?: TalkCallView["language"]): Call | TalkCallView {
+  if (row.kind === "friend") {
+    return Call.parse({
+      id: row.id, friendshipId: row.friendship_id, caller: row.caller, callee: row.callee,
+      state: row.state, createdAt: row.created_at.toISOString(), ringExpiresAt: row.ring_expires_at.toISOString(),
+    });
+  }
+  // A row without its planned end (the table refuses it) has no view, like one without its request.
+  if (row.kind === "practice" && language && row.planned_end_at instanceof Date) {
+    return TalkCallView.parse({
+      id: row.id, kind: "practice", requestId: row.talk_request_id, caller: row.caller, callee: row.callee,
+      language, state: row.state, createdAt: row.created_at.toISOString(), endsAt: row.planned_end_at.toISOString(),
+    });
+  }
+  throw new HttpError(404, "not_found");
+}
+
+/** A REST call reply for one authenticated requester: `Call`, `CallView` (`Call-View: 2`), or `TalkCallView`. */
+async function callReply(pool: Pool, request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
   reply.header("cache-control", "private, no-store").header("vary", CALL_VIEW_HEADER);
-  return withMarker(callView(row), row, session, wantsCallView(request));
+  if (row.kind === "friend") return withMarker(callView(row), row, session, wantsCallView(request));
+  if (row.kind !== "practice") throw new HttpError(404, "not_found");
+  const req = await one<{ language: TalkCallView["language"] }>(
+    pool, "SELECT language FROM talk_requests WHERE id = $1", [row.talk_request_id],
+  );
+  if (!req) throw new HttpError(404, "not_found");
+  return withMarker(callView(row, req.language), row, session, wantsCallView(request));
 }
 
-export interface LockedCall { call: CallRow; accounts: Map<string, Account>; friendship: FriendRow; now: Date }
+export interface LockedCall { call: CallRow; accounts: Map<string, Account>; friendship: FriendRow | null; now: Date }
 
 // The call mutation class (design section 3): A shared for both accounts and P shared (lockPairKeys), then the call row FOR UPDATE.
 // No account row lock (T-029 S5c): the status is a plain read, and the pair keys and the call row carry all exclusion. The foreign-key
@@ -70,7 +111,9 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string, li
     "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE", [id, live]);
   if (!call) return undefined;
   const accounts = await readAccounts(db, initial.caller, initial.callee);
-  const friendship = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!;
+  const friendship = call.kind === "friend"
+    ? (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!
+    : null;
   return { call, accounts, friendship, now: await dbNow(db) };
 }
 
@@ -79,16 +122,19 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string, li
 export async function readCall(db: Db, id: string, requester: string, maxDurationMinutes: number) {
   const row = await one<CallRow & { projected_state: Call["state"]; requester_status: Account["status"] | null }>(db, `
     SELECT c.*, CASE
-        WHEN c.state = 'ringing' AND c.ring_expires_at <= clock_timestamp() THEN 'expired'
-        WHEN c.state = 'accepted' AND LEAST(COALESCE(c.accepted_at, c.created_at), c.ring_expires_at)
-          + $3 * interval '1 minute' <= clock_timestamp() THEN 'ended'
+        WHEN c.kind = 'friend' AND c.state = 'ringing' AND c.ring_expires_at <= clock_timestamp() THEN 'expired'
+        WHEN c.state = 'accepted' AND CASE
+          WHEN c.kind = 'friend' THEN LEAST(COALESCE(c.accepted_at, c.created_at), c.ring_expires_at) + $3 * interval '1 minute'
+          WHEN c.kind = 'practice' THEN COALESCE(c.planned_end_at, '-infinity'::timestamptz)
+          ELSE '-infinity'::timestamptz
+        END <= clock_timestamp() THEN 'ended'
         ELSE c.state END AS projected_state,
       (SELECT status FROM accounts WHERE id = $2) AS requester_status
     FROM calls c WHERE c.id = $1
   `, [id, requester, maxDurationMinutes]);
   if (!row || (requester !== row.caller && requester !== row.callee)) throw new HttpError(404, "not_found");
   if (row.requester_status !== "active") throw new HttpError(401, "unauthorized");
-  return { ...row, state: row.projected_state } satisfies CallRow;
+  return { ...row, state: row.projected_state } as CallRow;
 }
 
 export async function relationship(db: PoolClient, friendship: FriendRow, accounts: Map<string, Account>,
@@ -116,45 +162,60 @@ async function ringEligibility(db: PoolClient, friendship: FriendRow, accounts: 
   });
 }
 
-function expired(delivery: Delivery, deliver: Deliver, row: CallRow): void {
+function expired(delivery: Delivery, deliver: Deliver, row: FriendCallRow): void {
   deliver([row.caller, row.callee], (account) => delivery.event([account], { type: "call.expired", callId: row.id }));
   deliver([row.callee], (account) => delivery.standard(account, { kind: "call.missed", friendshipId: row.friendship_id }));
 }
 
 export function callDeadline(call: CallRow, config: Config): number {
-  const start = Math.min((call.accepted_at ?? call.created_at).getTime(), call.ring_expires_at.getTime());
-  return start + config.CALL_MAX_DURATION_MINUTES * 60_000;
+  if (call.kind === "friend") {
+    const base = call.accepted_at ?? call.created_at;
+    if (!(base instanceof Date) || !(call.ring_expires_at instanceof Date)) return 0;
+    return Math.min(base.getTime(), call.ring_expires_at.getTime()) + config.CALL_MAX_DURATION_MINUTES * 60_000;
+  }
+  if (call.kind === "practice") return call.planned_end_at instanceof Date ? call.planned_end_at.getTime() : 0;
+  return 0;
 }
 
 export async function finishCall(db: PoolClient, deliver: Deliver, services: Services, call: CallRow,
-  reason: "ended" | "hangup"): Promise<CallRow> {
-  await db.query("UPDATE calls SET state = 'ended' WHERE id = $1", [call.id]);
+  reason: "ended" | "hangup", cause: CallEndKind = "lost"): Promise<CallRow> {
+  const updated = call.kind === "friend"
+    ? await one<CallRow>(db, "UPDATE calls SET state = 'ended' WHERE id = $1 AND state = $2 RETURNING *", [call.id, call.state])
+    : await one<CallRow>(db,
+      `UPDATE calls SET state = 'ended',
+         ended_at = GREATEST(clock_timestamp(), created_at, COALESCE(accepted_at, created_at)), end_kind = $3
+       WHERE id = $1 AND state = $2 RETURNING *`,
+      [call.id, call.state, cause]);
+  if (!updated) throw new Error(`finishCall updated no row for ${call.id} from state ${call.state}`);
   const cleanupPending = await queueRoomCleanup(db, deliver, services, call.id);
   deliver([call.caller, call.callee], (account) => services.delivery.event([account], { type: "call.ended", callId: call.id, reason }));
-  return { ...call, state: "ended", cleanupPending };
+  return { ...updated, cleanupPending };
 }
 
 export async function expireCall(db: PoolClient, services: Services, deliver: Deliver, call: CallRow, now: Date): Promise<CallRow> {
   if (call.state === "accepted" && now.getTime() >= callDeadline(call, services.config)) {
-    return finishCall(db, deliver, services, call, "ended");
+    const plannedPassed = call.kind === "practice" && call.planned_end_at instanceof Date
+      && now.getTime() >= call.planned_end_at.getTime();
+    return finishCall(db, deliver, services, call, "ended", plannedPassed ? "time_up" : "lost");
   }
-  if (call.state !== "ringing" || call.ring_expires_at > now) return call;
-  await db.query("UPDATE calls SET state = 'expired' WHERE id = $1", [call.id]);
+  if (call.state !== "ringing" || call.kind !== "friend" || call.ring_expires_at > now) return call;
+  const updated = await one<CallRow>(db, "UPDATE calls SET state = 'expired' WHERE id = $1 AND state = 'ringing' RETURNING *", [call.id]);
+  if (!updated) throw new Error(`expireCall updated no row for ${call.id}`);
   await queueRoomCleanup(db, deliver, services, call.id);
   expired(services.delivery, deliver, call);
-  return { ...call, state: "expired" };
+  return updated;
 }
 
 export async function expireRingingCalls(services: Services): Promise<void> {
   await change(services.pool, async (db, deliver) => {
-    const { rows } = await db.query<CallRow>(`
+    const { rows } = await db.query<FriendCallRow>(`
       UPDATE calls SET state = 'expired' WHERE id IN (
-        SELECT id FROM calls WHERE state = 'ringing' AND ring_expires_at <= clock_timestamp()
+        SELECT id FROM calls WHERE kind = 'friend' AND state = 'ringing' AND ring_expires_at <= clock_timestamp()
         ORDER BY ring_expires_at LIMIT 25 FOR UPDATE SKIP LOCKED
       ) RETURNING *
     `);
     for (const call of rows) {
-      await queueRoomCleanup(db, deliver, services, call.id);
+      await recordRoomCleanup(db, call.id); // no close here: the sweep must not wait for LiveKit (F-T-041-401)
       expired(services.delivery, deliver, call);
     }
   });
@@ -235,24 +296,29 @@ async function prepareRoom(services: Services, id: string): Promise<CallRow> {
 export async function reconcileAcceptedCalls(services: Services): Promise<void> {
   const { rows } = await services.pool.query<{ id: string }>(`
     SELECT id FROM calls WHERE state = 'accepted' AND (
-      LEAST(COALESCE(accepted_at, created_at), ring_expires_at) <= clock_timestamp() - $1 * interval '1 minute'
+      CASE
+        WHEN kind = 'friend' THEN LEAST(COALESCE(accepted_at, created_at), ring_expires_at) + $1 * interval '1 minute'
+        WHEN kind = 'practice' THEN COALESCE(planned_end_at, '-infinity'::timestamptz)
+        ELSE '-infinity'::timestamptz
+      END <= clock_timestamp()
       OR (room_ready_at IS NULL AND room_retry_at <= clock_timestamp())
     ) ORDER BY room_retry_at LIMIT 10
   `, [services.config.CALL_MAX_DURATION_MINUTES]);
   for (const { id } of rows) await prepareRoom(services, id);
 }
 
-async function deliverRing(services: Services, callId: string) {
+export async function deliverRing(services: Services, callId: string) {
   const { pool, delivery } = services;
   const eligibleRing = async (db: PoolClient) => {
     const locked = await lockCall(db, callId, undefined, true);
     if (!locked) return;
     const { call, accounts, friendship, now } = locked;
+    if (call.kind !== "friend") return;
     const view = callView(call);
     if (!ringIsLive(view, now)) return;
     // F-T-029-1423: warm-up through the one projection (friendship_warmed), never the persisted edge alone.
     const warmed = await warmedProjection(db, call.friendship_id, services.config.warmup, now);
-    const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
+    const eligibility = await ringEligibility(db, friendship!, accounts, call.caller, call.callee, now, warmed);
     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
     return view;
   };
@@ -262,7 +328,7 @@ async function deliverRing(services: Services, callId: string) {
   await delivery.event([ring.callee], { type: "call.ringing", call: ring },
     keyedAuthorize([ring.caller, ring.callee], async (db) => !!await eligibleRing(db)));
   delivery.voip(ring.callee, async () => {
-    const latest = await one<CallRow & Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
+    const latest = await one<FriendCallRow & Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
       checkedAt: Date;
       quietHours: Account["quiet_hours"];
       callerHandle: string;
@@ -319,7 +385,7 @@ const sameGeneration = (a: RoomGeneration, b: RoomGeneration) =>
 async function readProbeTarget(db: Db, friendshipId: string, me: string): Promise<ProbeTarget | undefined> {
   const row = await one<WithGeneration>(db, `
     SELECT c.*, ${GENERATION_COLUMNS} FROM calls c JOIN friendships f ON f.id = $1 AND $2 IN (f.account_a, f.account_b)
-    WHERE c.state = 'accepted' AND ((c.caller = f.account_a AND c.callee = f.account_b) OR (c.caller = f.account_b AND c.callee = f.account_a))
+    WHERE c.kind = 'friend' AND c.state = 'accepted' AND ((c.caller = f.account_a AND c.callee = f.account_b) OR (c.caller = f.account_b AND c.callee = f.account_a))
   `, [friendshipId, me]);
   return row && splitGeneration(row);
 }
@@ -352,6 +418,7 @@ async function pairOf(db: Db, friendshipId: string, me: string): Promise<string[
 // call's accepted_at and room generation, all from the statement's own snapshot, plus the time the statement ran at.
 type RingFacts = Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
   now: Date; mineStatus: Account["status"]; theirsStatus: Account["status"]; removed: boolean; quietHours: Account["quiet_hours"];
+  mineBusy: boolean; theirsBusy: boolean;
   prevId: string | null; prevAcceptedAt: Date | null;
 } & Partial<Omit<WithGeneration, keyof CallRow>>;
 
@@ -373,6 +440,10 @@ async function decideRing(db: Db, services: Services, friendshipId: string, me: 
         AND EXISTS (SELECT 1 FROM consents WHERE friendship_id = f.id AND account_id = theirs.id) AS "mutualConsent",
       EXISTS (SELECT 1 FROM blocks WHERE (blocker = mine.id AND target = theirs.id)
         OR (blocker = theirs.id AND target = mine.id)) AS "blockedEitherWay",
+      EXISTS (SELECT 1 FROM calls lc WHERE lc.state IN ('ringing','accepted') AND mine.id IN (lc.caller, lc.callee)
+        AND NOT (lc.kind = 'friend' AND ((lc.caller = mine.id AND lc.callee = theirs.id) OR (lc.caller = theirs.id AND lc.callee = mine.id)))) AS "mineBusy",
+      EXISTS (SELECT 1 FROM calls lc WHERE lc.state IN ('ringing','accepted') AND theirs.id IN (lc.caller, lc.callee)
+        AND NOT (lc.kind = 'friend' AND ((lc.caller = mine.id AND lc.callee = theirs.id) OR (lc.caller = theirs.id AND lc.callee = mine.id)))) AS "theirsBusy",
       c.id AS "prevId", c.accepted_at AS "prevAcceptedAt", ${GENERATION_COLUMNS}
     FROM t JOIN friendships f ON f.id = $1 AND $2 IN (f.account_a, f.account_b)
       JOIN accounts mine ON mine.id = $2
@@ -389,6 +460,8 @@ async function decideRing(db: Db, services: Services, friendshipId: string, me: 
     blockedEitherWay: facts.blockedEitherWay, calleeInQuietHours: isWithinQuietHours(facts.quietHours, minute),
   });
   if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
+  if (facts.mineBusy) throw new HttpError(409, "conflict", true);
+  if (facts.theirsBusy) throw new HttpError(409, "receiving_off", true);
   const generation: RoomGeneration = {
     nonce: facts.gen_nonce ?? null, sid: facts.gen_sid ?? null, provisioning: facts.gen_provisioning ?? null, cleanup: facts.gen_cleanup ?? false,
   };
@@ -423,7 +496,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       await warmUp(db, friendship, await dbNow(db), deliver, services);
       const previous = await one<CallRow>(db, `
         SELECT * FROM calls WHERE state IN ('ringing','accepted')
-          AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) ORDER BY id FOR UPDATE
+          AND kind = 'friend' AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) ORDER BY id FOR UPDATE
       `, [me, callee]);
       // That was the last wait. One decision statement now (F-T-029-1783) reads everything the grant depends on, the previous call's
       // room generation included, and its time stamps the expiry. Eligibility comes first (F-T-029-1881: a refusal that became true
@@ -451,7 +524,11 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
         INSERT INTO calls (id, friendship_id, caller, callee, created_at, ring_expires_at)
         VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING RETURNING *
       `, [newOpaqueId("call"), friendshipId, me, callee, ringStart, ringEnd]);
-      if (!call) throw new HttpError(409, "conflict", true);
+      if (!call) {
+        // If the caller's own call ends between the INSERT and this read, the caller hears receiving_off for a moment; answering conflict instead would give a busy friend away (F-T-041-402).
+        const mineBusy = await one(db, "SELECT 1 FROM calls WHERE state IN ('ringing','accepted') AND $1 IN (caller, callee) LIMIT 1", [me]);
+        throw new HttpError(409, mineBusy ? "conflict" : "receiving_off", true);
+      }
       return call.id;
     });
     const current = await change(pool, async (db, deliver) => {
@@ -463,13 +540,13 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     });
     // A call that ended between the two transactions replies with its plain projection, as GET does.
     const view = current ?? await readCall(pool, result, me, config.CALL_MAX_DURATION_MINUTES);
-    return reply.code(201).send(callReply(request, reply, session, view));
+    return reply.code(201).send(await callReply(pool, request, reply, session, view));
   });
 
   app.get("/v1/calls/:callId", async (request, reply) => {
     const session = await bearerSession(pool, request);
     const id = param(request, "callId", CallId);
-    return callReply(request, reply, session, await readCall(pool, id, session.accountId, config.CALL_MAX_DURATION_MINUTES));
+    return callReply(pool, request, reply, session, await readCall(pool, id, session.accountId, config.CALL_MAX_DURATION_MINUTES));
   });
 
   app.post("/v1/calls/:callId/actions", async (request, reply) => {
@@ -492,6 +569,7 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized", true);
       if (fresh.cleanupPending) throw new HttpError(503, "internal", true);
       if (fresh.state === "expired") throw new HttpError(409, "ring_expired", true);
+      if (call.kind !== "friend" && action !== "end") throw new HttpError(409, "conflict");
       if (action !== "end" && (action === "cancel" ? call.caller : call.callee) !== me) {
         throw new HttpError(404, "not_found");
       }
@@ -506,19 +584,20 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       }
       if ((action === "end" ? "accepted" : "ringing") !== fresh.state) throw new HttpError(409, "conflict");
       if (action === "accept") {
+        if (call.kind !== "friend") throw new HttpError(409, "conflict");
         if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
         const warmed = await warmedProjection(db, call.friendship_id, config.warmup, now);
-        const eligibility = await ringEligibility(db, locked.friendship, accounts, call.caller, call.callee, now, warmed);
+        const eligibility = await ringEligibility(db, locked.friendship!, accounts, call.caller, call.callee, now, warmed);
         if (!eligibility.eligible) throw new HttpError(409, eligibility.reason, true);
       }
-      if (action === "end") return finishCall(db, deliver, services, fresh, "hangup");
+      if (action === "end") return finishCall(db, deliver, services, fresh, "hangup", "hangup");
       const state = { accept: "accepted", decline: "declined", cancel: "cancelled" } as const;
       const next = state[action];
       const changed = await one<CallRow>(db, `
         UPDATE calls SET state = $2, accepted_at = CASE WHEN $2 = 'accepted' THEN clock_timestamp() ELSE accepted_at END,
           accept_session_digest = CASE WHEN $2 = 'accepted' THEN $3::text END
         WHERE id = $1
-          AND (state <> 'ringing' OR ring_expires_at > clock_timestamp())
+          AND state = 'ringing' AND ring_expires_at > clock_timestamp()
         RETURNING *
       `, [id, next, next === "accepted" ? acceptDigest(id, session.tokenHash) : null]);
       if (!changed) {
@@ -539,6 +618,6 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     }
     if (result.cleanupPending) throw new HttpError(503, "internal");
     if (action === "end") await confirmRoomCleanup(services, id);
-    return callReply(request, reply, session, result);
+    return callReply(pool, request, reply, session, result);
   });
 }
