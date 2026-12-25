@@ -42,6 +42,8 @@ export const OPEN_TO_OLD_APPS: ReadonlySet<string> = new Set([
   "PUT /v1/me/practice",
   "POST /v1/session/renew",
   "DELETE /v1/session",
+  // Deleting one's own account (T-052), and the status that goes with it.
+  "DELETE /v1/account",
   "GET /v1/account/status",
   // The WebSocket does not carry the version.
   "GET /v1/events",

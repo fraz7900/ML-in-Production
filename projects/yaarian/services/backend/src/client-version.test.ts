@@ -29,6 +29,7 @@ const LOWEST = "2.10.3";
 const HEALTH = ["GET /health", "GET /healthz", "GET /readyz"];
 // Written out a second time on purpose: a change of the list in the code has to be made here too.
 const OPEN = [
+  "DELETE /v1/account",
   "DELETE /v1/session",
   "GET /v1/account/status",
   "GET /v1/calls/:callId",
@@ -193,6 +194,12 @@ describe.skipIf(skipDbTests)("T-051 H12a an app that is too old (requires compos
     const status = await old("GET", "/v1/account/status", me!);
     expect([status.statusCode, status.json()]).toMatchObject([200, { status: "suspended" }]);
     expect(word(await old("GET", "/v1/discovery", me!))).toBe(true);
+  });
+
+  it("lets an old app delete its own account", async () => {
+    const [me] = await setup.users(1);
+    const gone = await old("DELETE", "/v1/account", me!);
+    expect([gone.statusCode, gone.json()]).toEqual([200, { eraseBy: expect.any(String) }]);
   });
 
   const consentOf = async (id: string, who: User) => (await suite.pool.query(
