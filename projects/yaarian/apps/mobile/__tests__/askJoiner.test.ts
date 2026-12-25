@@ -277,7 +277,8 @@ describe("F-T-041-2368: only for its own call, and for as long as it says", () =
     await elapse(t.clock, 9_000);
     expect([t.media.joins.length, t.ends, t.phase()]).toEqual([0, [], "joining"]);
     t.bus.publish(endedEvent(CALL) as never);
-    expect([t.ends, t.phase()]).toEqual([[], "none"]); // no text under another call's screen
+    // Under a ring that I declined, not a call I took: the ending is there once its screen is closed (F-T-041-2632).
+    expect([t.ends, t.phase()]).toEqual([[], "noCall"]);
   });
 
   it("a silent end of the join shows no ending", async () => {

@@ -48,7 +48,7 @@ const JUST_OVER_MS = 10_000;
 
 /** The phone's call apart from this request's own: none, a friend's ring not yet answered, or a call. */
 export type CallSlotState = "free" | "ringing" | "talking";
-export type AskTimer = "retry" | "keyOld" | "read" | "list" | "slot" | "leave" | "join" | "over" | `quota${number}`;
+export type AskTimer = "retry" | "keyOld" | "read" | "list" | "slot" | "leave" | "join" | "over" | "unsure" | `quota${number}`;
 
 export interface Choice {
   to: AccountId;
@@ -323,7 +323,9 @@ function onTimer(state: AskState, timer: AskTimer, now: number): Step {
       return phase === "unsure" && !reading ? readList({ ...state, reading: true }) : to(state);
     case "slot":
       // The phone stayed busy: the call is ended, once, so that the other person does not wait alone.
-      return phase === "joining" && !state.joinSent ? end(ending(state).state, state.request!.callId!, now) : to(state);
+      if (phase !== "joining" || state.joinSent) return to(state);
+      // Written down as tried: a later word `accepted` must not start it again (F-T-041-2608).
+      return end(ending({ ...state, joinTried: [...state.joinTried, state.request!.id] }).state, state.request!.callId!, now);
     case "join": {
       if (phase !== "joining" || !state.joinSent) return to(state);
       // This run sent the request and never joined: the call is ended, once.
@@ -331,6 +333,9 @@ function onTimer(state: AskState, timer: AskTimer, now: number): Step {
     }
     case "over":
       return to({ ...state, justOver: false });
+    case "unsure":
+      // The list cannot be read either (F-T-041-2609). Not after an unreadable success: that request exists.
+      return phase === "unsure" && state.unsureWhy !== "unreadable" ? to({ ...state, phase: "notSent" }) : to(state);
     default:
       return to(state);
   }

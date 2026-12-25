@@ -16,7 +16,7 @@ import { otherCallSlot } from "./runtimeParts";
 
 const READ_PAUSES_MS = [1_000, 2_000, 4_000] as const;
 const READ_LIMIT_MS = 8_000;
-/** A read that hangs this long is broken off and sent again. */
+/** After a read has been out this long, another one goes beside it: a slow answer still counts. */
 const READ_TRY_MS = 3_000;
 const BUSY_PAUSE_MS = 1_000;
 const BUSY_LIMIT_MS = 10_000;
@@ -45,8 +45,10 @@ interface Attempt {
   /** A word was said, or the join was stopped: nothing more happens for it. */
   done: boolean;
   busy: boolean;
-  /** Breaks off the read that is out, or the pause before the next one, and reads again; null once the call is read. */
+  /** Breaks off the reads that are out, or the pause before the next one, and reads again; null once the call is read. */
   again: (() => void) | null;
+  /** Stops the 10 s of a busy phone. */
+  stopBusy: (() => void) | null;
   abort: AbortController;
   timers: (() => void)[];
 }
@@ -55,8 +57,17 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
   let current: Attempt | null = null;
   const endsOut = new Set<Promise<unknown>>();
 
-  const observe = (snapshot: CallSnapshot): void =>
-    deps.report(otherCallSlot(snapshot, current !== null && !current.done ? current.effect.callId : null));
+  /** A ring that nobody here has taken: its own ended screen is still no call (F-T-041-2632). */
+  let rang: string | null = null;
+
+  const observe = (snapshot: CallSnapshot): void => {
+    const { phase, callId, endedReason } = snapshot;
+    if (phase === "incomingRinging") rang = callId;
+    // Taken on another phone of mine counts as taken.
+    else if (phase !== "ended" || callId !== rang || endedReason === "answeredElsewhere") rang = null;
+    const slot = otherCallSlot(snapshot, current !== null && !current.done ? current.effect.callId : null);
+    deps.report(slot === "talking" && rang !== null ? "ringing" : slot);
+  };
 
   const after = (attempt: Attempt, delayMs: number, run: () => void): (() => void) => {
     const cancel = deps.setTimer(() => (attempt.done ? undefined : run()), delayMs);
@@ -102,59 +113,64 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
       onOver: (silent) => say(attempt, { silent }),
     });
     if (attempt.done) return; // a word came before the return, or the call was read as ended
-    if (taken) return attempt.port.held();
+    if (taken) {
+      attempt.stopBusy?.(); // from here the runtime's 25 s watch the join (F-T-041-2606)
+      return attempt.port.held();
+    }
     attempt.held = false;
     // Another call holds the phone: again each second, for 10 s. A ring is never declined for this.
     if (!attempt.busy) {
       attempt.busy = true;
       deps.calls.refresh();
-      after(attempt, BUSY_LIMIT_MS, () => giveUp(attempt, true));
+      attempt.stopBusy = after(attempt, BUSY_LIMIT_MS, () => giveUp(attempt, true));
     }
     after(attempt, BUSY_PAUSE_MS, () => handOver(attempt, call));
   }
 
-  /** One try at reading the call. A hang or the network's return replaces it without using up a pause. */
-  function read(attempt: Attempt, tries: number, stopLimit: () => void): void {
-    const abort = new AbortController();
-    const breakOff = (): void => abort.abort();
-    attempt.abort.signal.addEventListener("abort", breakOff);
-    let over = false;
-    /** True once: what comes of this try later counts for nothing. */
-    const finish = (): boolean => {
-      if (over || attempt.done) return false;
-      over = true;
+  /** Reads the call until one answer counts: the first of any that are out. */
+  function read(attempt: Attempt, stopLimit: () => void): void {
+    const out = new Set<AbortController>();
+    let tries = 0;
+    let stopNext: () => void = () => undefined;
+    /** What comes of a read that was broken off, or after the word, counts for nothing. */
+    const drop = (): void => {
+      for (const abort of out) abort.abort();
+      out.clear();
+    };
+    const finish = (): void => {
       attempt.again = null;
-      stopHang();
-      attempt.abort.signal.removeEventListener("abort", breakOff);
-      return true;
+      stopNext();
+      stopLimit();
+      drop();
     };
-    const retry = (): void => {
-      if (!finish()) return;
-      abort.abort();
-      read(attempt, tries, stopLimit);
+    const send = (): void => {
+      stopNext(); // one timer at a time: the pause, or the wait for the next read beside this one
+      stopNext = after(attempt, READ_TRY_MS, send);
+      const abort = new AbortController();
+      out.add(abort);
+      void deps.read(attempt.effect.callId, abort.signal).then(
+        ({ call }) => {
+          if (attempt.done || !out.has(abort)) return;
+          finish();
+          handOver(attempt, call);
+        },
+        (error: unknown) => {
+          if (attempt.done || !out.delete(abort)) return;
+          const refused = error instanceof ApiError && (error.status === 403 || error.status === 404);
+          if (!refused && out.size > 0) return; // another one is still out
+          const pause = refused ? undefined : READ_PAUSES_MS[tries++];
+          if (pause === undefined) return giveUp(attempt, !refused);
+          stopNext();
+          stopNext = after(attempt, pause, send);
+        },
+      );
     };
-    const stopHang = after(attempt, READ_TRY_MS, retry);
-    attempt.again = retry;
-    void deps.read(attempt.effect.callId, abort.signal).then(
-      ({ call }) => {
-        if (!finish()) return;
-        stopLimit();
-        handOver(attempt, call);
-      },
-      (error: unknown) => {
-        if (!finish()) return;
-        const refused = error instanceof ApiError && (error.status === 403 || error.status === 404);
-        const pause = READ_PAUSES_MS[tries];
-        if (refused || pause === undefined) return giveUp(attempt, !refused);
-        const next = (): void => {
-          stopPause();
-          attempt.again = null;
-          read(attempt, tries + 1, stopLimit);
-        };
-        const stopPause = after(attempt, pause, next);
-        attempt.again = next;
-      },
-    );
+    attempt.abort.signal.addEventListener("abort", drop);
+    attempt.again = () => {
+      drop();
+      send();
+    };
+    send();
   }
 
   // Ended while this phone has not handed it over yet: no "End" of its own.
@@ -167,10 +183,10 @@ export function createAskJoiner(deps: AskJoinerDeps): Joiner {
     observe,
     join: (effect, port) => {
       if (current !== null) settle(current);
-      const attempt: Attempt = { effect, port, held: false, done: false, busy: false, again: null, abort: new AbortController(), timers: [] };
+      const attempt: Attempt = { effect, port, held: false, done: false, busy: false, again: null, stopBusy: null, abort: new AbortController(), timers: [] };
       current = attempt;
       observe(deps.calls.snapshot()); // from now on this call is not an "other" one
-      read(attempt, 0, after(attempt, READ_LIMIT_MS, () => giveUp(attempt, true)));
+      read(attempt, after(attempt, READ_LIMIT_MS, () => giveUp(attempt, true)));
     },
     stop: (callId) => {
       const attempt = current;
