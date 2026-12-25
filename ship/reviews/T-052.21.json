@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "1c13d761d0922691f0938a4959ef2a658674651a",
+  "base": "da8182d67973d83dccf8ae2cfe062ff2797b0746",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "078b0a90-ab37-4262-a4df-c18f062cb0bb"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/deletion.ts"
+  ],
+  "written_at": "2026-12-25T23:27:32.601316+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E9d da8182d6..1c13d761. At f6128ce2 the 29,999 ms boundary held, an older active reply could not settle a newer doubt, a fresh one at 30,000 ms did, and a refusal during the retry caused no immediate third request. Not now after refusal ended the session. F-T-052-191 covered later in 7cd2eac7. 11 focused suites, 564 tests, typecheck and lint passed. Full app run 225 of 230 suites passed, five unrelated subprocess or config failures. No hardware or real backend run.",
+    "findings": [
+      {
+        "id": "F-T-052-281",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 672,
+        "title": "The controller retains the old refused token after successful cleanup and new registration",
+        "evidence": "[ordinary mistake] With a held status 401 then DELETE 200, the box and disk clear and account B registers, but the process-long controller still directly retains A's token in refused. The only reset is accountAlive, which the 200 path skips. Token equality prevents a cross-account action. Clear the field on session end or track this as a per-session boolean with explicit reset.",
+        "test": "data/astra-a7b/edge.test.ts (held refusal with 200), edge2.log",
+        "decision": null
+      }
+    ]
+  }
+}

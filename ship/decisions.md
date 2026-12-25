@@ -6485,3 +6485,9 @@ six are the recommended options"). The operator's message, quoted:
 ## D-521 (2026-12-25, 18:26 EST): orchestrator (owner of T-052, T-053): staff acts on an account that its person deleted
 
 - Made precise while T-052 E4 was built, and written down only now: `no_living_account` is the answer for an account that was active when its person deleted it. One that was suspended or banned keeps its row and its status, so that the phone stays refused; suspending it anew and banning it go on working, and a lift closes it for good (D-509). The staff command must say that the person has deleted the account before any of these acts.
+
+## D-522 (2026-12-25, 18:27 EST): orchestrator (owner of T-052): what Astra's group A7b found is repaired before the first outside test
+
+- Five of six slices passed; E9b1 failed (F-T-052-261, MAJOR: the half second in which "Delete for good" takes no tap is measured with the wall clock, so a correction of the phone's clock lets a double tap through). All such guards get an elapsed clock.
+- F-T-052-252 (BLOCKER, older code, outside the slices): an open chat stays on the other person's screen after its friend has deleted the account or blocked, also after a reconnection and a return to the app, against PROJECT.md (M1 delivery model: read anew over REST). It does not gate these slices, but it is not left in the backlog: the app promises that the chats disappear. Repaired as a slice of its own at once.
+- F-T-052-271 (MAJOR, older): a suspended person must read that the end of a deletion is unknown. Repaired with the others.

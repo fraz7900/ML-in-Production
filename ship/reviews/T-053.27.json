@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "7b1f33c0013b45f50fe33a9637190d9557b1c31e",
+  "base": "2e6856b911940a0382677a2c94bb5b2241fb8b49",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "078b0a90-ab37-4262-a4df-c18f062cb0bb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:27:32.462351+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 S2b 2e6856b9..7b1f33c0. At f6128ce2 the waiting screen became a loaded profile under a ring without replacing Decline. After Close both sign-out and deletion worked. Rechecked waiting and setup, selectable address in all three locations, repeated registration errors with real React. F-T-053-271 repaired in 5dd9ec3c. Text bodies scroll and call controls are outside the scroll area. The header and combined notices plus wrapped tabs are fixed outside scrolling, so available height at largest type still needs a phone check.",
+    "findings": [
+      {
+        "id": "F-T-053-441",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 52,
+        "title": "The explanation for a second empty submission is lost on screen rebuild",
+        "evidence": "[ordinary mistake] Submit the empty code again after the invitation field appears. Rebuild AppRoot during the request. The owner publishes Enter your invitation code, but local asSent has reset to false and the live line stays empty. The new form still explains the invitation and has discarded all input, so the person can continue. Consider allowing the missing-code message on an untouched empty field after a rebuild, while continuing to hide a refusal for a previous code.",
+        "test": "data/astra-a7b/points.test.ts (empty registration), points.log",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "bf04e75889cb326fef42d805b3a31483542f0a4a",
+  "base": "4f15c73c1c67b2c952b5120ed21291836d0641ff",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "078b0a90-ab37-4262-a4df-c18f062cb0bb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:27:32.318960+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-052 E9b1 4f15c73c..bf04e758, still present at f6128ce2. One new MAJOR. The existing backward-clock test specifies the bypass. A clock adjustment and the difference between press start and release were absent from the controller orders. The simulated accessibility click and the React Native responder path both used the mounted app with a fake server. No hardware or actual assistive service.",
+    "findings": [
+      {
+        "id": "F-T-052-261",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 54,
+        "title": "The destructive button accepts an activation within the first 500 ms if wall time changes",
+        "evidence": "[ordinary mistake] E9 point 2 requires no tap for CALL_TAP_GUARD_MS. The screen uses Date.now and explicitly accepts a negative difference. Simulate a 3 s correction either way after opening. A click at 18 or 16 ms elapsed sent DELETE and the app announced success. The second click can be the tail of a double activation. Use the elapsed clock as in E9d. Keep the positive control at 500 ms and replace the test that expects immediate activation on rollback with one that advances elapsed time.",
+        "test": "data/astra-a7b/edge.test.ts (short press entirely inside guard, both), edge2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 52,
+        "title": "A press begun while guarded is accepted when released after the guard",
+        "evidence": "[ordinary mistake] The mounted Pressable lets the touch become responder at 15 ms. Release after 525 ms sent a request. This is distinct from an activation completed inside the interval. A long second touch or held switch is enough without another tap. Consider disabling the control until it is armed, and checking the start of a touch as well as the completed activation.",
+        "test": "data/astra-a7b/edge.test.ts (press starts inside guard), edge2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-263",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx",
+        "line": 59,
+        "title": "A screen reader gets four paragraphs for nine sentences",
+        "evidence": "[missing context] E9 point 2 calls for an element per sentence. Each quoted bullet is treated as one sentence, so the navigable lines group 3, 2, 3 and 1 sentences. The warning about a continuing ban shares a stop with two report disclosures. All words are present. Confirm whether the intended unit is the quoted paragraph or split each into sentences.",
+        "test": "data/astra-a7b/peer.test.ts (each sentence separately navigable), peer2.log",
+        "decision": null
+      }
+    ]
+  }
+}

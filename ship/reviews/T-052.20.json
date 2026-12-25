@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "da8182d67973d83dccf8ae2cfe062ff2797b0746",
+  "base": "7b1f33c0013b45f50fe33a9637190d9557b1c31e",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "078b0a90-ab37-4262-a4df-c18f062cb0bb"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts"
+  ],
+  "written_at": "2026-12-25T23:27:32.532906+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS under class gate. T-052 E9c 7b1f33c0..da8182d6 at f6128ce2. D-510 recovery succeeded after a held 401 and after a late 401 with a rebuilt screen. One pre-existing MAJOR remains on a different path from the F-T-052-132 rebuild probe. The omission already exists at 7b1f33c0 App.tsx:132-137 and violates E9c point 4. No new gating finding. E9d ab6c9866 fixed the interstitial unknown and the early active answer.",
+    "findings": [
+      {
+        "id": "F-T-052-271",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/useLeaveQuestion.ts",
+        "line": 32,
+        "title": "Suspension after a call takes over hides the unresolved deletion outcome",
+        "evidence": "[missing context] E9c point 4 requires a suspended person to read the unknown outcome. Ring while sending, answer 503, the call wins, then the open socket closes and the status request returns suspended. The controller still says unknown. The call is gone and the screen shows only suspension, Check again, Sign out and Delete my account. The person must open deletion again to discover the uncertainty. On the base the call closed the question and only SignedInApp carried the banner. E9c's aside flag still suppresses restoration even when barred. Restore the question on suspension or show the outcome there.",
+        "test": "data/astra-a7b/arrows.test.ts (call wins after 503), socket.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-272",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/useLeaveQuestion.ts",
+        "line": 37,
+        "title": "Not now in one copy leaves Delete for good armed in the other",
+        "evidence": "[ordinary mistake] Two AppRoot instances share one owner. The second automatically opens the question on the first user's failed request. Not now on the second clears unknown globally, but the first still offers Delete for good and reverts to Keep my account even though the outcome is unknown. No automatic deletion occurred. Close the corresponding questions together on withdrawal or keep the result explicitly uncertain.",
+        "test": "data/astra-a7b/edge.test.ts (two screens), edge2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-273",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 56,
+        "title": "iOS announces an inaccessible call while the deletion is pending",
+        "evidence": "[ordinary mistake] The overlay is hidden from accessibility navigation by the new unreachable prop. The two useSpoken calls ignore that prop. The announcement queue received Deleting your account and then the caller's handle and is calling you while Decline remained inaccessible. Gate the speech on visibility and announce on reveal. Actual audio playback was not measured.",
+        "test": "data/astra-a7b/edge.test.ts (incoming behind cover), edge2.log",
+        "decision": null
+      }
+    ]
+  }
+}

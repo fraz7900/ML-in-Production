@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "4f15c73c1c67b2c952b5120ed21291836d0641ff",
+  "base": "b4df189fcf7bbe5fd2e296b49caf31b3686bc271",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "078b0a90-ab37-4262-a4df-c18f062cb0bb"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/account-status.ts",
+    "projects/yaarian/packages/shared/src/deletion.test.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/packages/shared/src/index.ts"
+  ],
+  "written_at": "2026-12-25T23:27:32.250528+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E9a b4df189f..4f15c73c judged as repaired at 1c13d761, exercised at f6128ce2. F-T-052-111 fixed by 5dd9ec3c. With a socket closing, a held refusal and a lost response, the second DELETE recovers the 200. A new registration and a restored old sign-in did not trigger deletion. The old chat resync issue is outside this change. Erasure worker E6 remains a deployment dependency per D-506. App probes use real React with modeled network and storage, no database or device.",
+    "findings": [
+      {
+        "id": "F-T-052-251",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/deletionTexts.ts",
+        "line": 8,
+        "title": "The warning puts a time limit on every report, including preserved evidence",
+        "evidence": "[missing context] The specified copy promises both kinds of report stay for a limited time. PROJECT.md and safety/routes.ts:27 exempt preserved reports from automatic expiry. The success line also sounds as though everything is erased by the date. deletion.ts limits that deadline to profile, chats, calls and requests in the running system. Qualify the report exception and scope the date to those items.",
+        "test": "data/astra-a7b/retention.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-252",
+        "severity": "BLOCKER",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 23,
+        "title": "An open chat survives reconnection and foreground after the other account was deleted",
+        "evidence": "[missing context] PROJECT.md, M1 delivery model requires REST resync on reconnect and foreground. Load a friend's message, drop the socket, switch friendship list to empty and history to 404 as friends.ts:109 specifies, reconnect and foreground. Only account status was requested, the handle and message remained visible. This already happens for a block on the base. No evidence of new server access. Revalidate membership and discard the old view on confirmed loss. Until then deletionTexts.ts:9 overstates disappearance on other phones.",
+        "test": "data/astra-a7b/peer.test.ts (friend comes back), peer2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-253",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 574,
+        "title": "A local erase that never settles leaves only a spinner after confirmed deletion",
+        "evidence": "[ordinary mistake] A 200 closes the scope, then the app waits without a deadline for clear. Holding the session delete for 10.5 seconds leaves signingOut with failed false and no words or action. Releasing it shows the date. This is the existing sign-out wait. No storage deadline was specified. Consider showing the confirmed outcome while still fencing registration until cleanup settles.",
+        "test": "data/astra-a7b/edge.test.ts (hung clear), edge2.log",
+        "decision": null
+      }
+    ]
+  }
+}

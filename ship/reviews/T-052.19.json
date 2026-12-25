@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "2e6856b911940a0382677a2c94bb5b2241fb8b49",
+  "base": "bf04e75889cb326fef42d805b3a31483542f0a4a",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "078b0a90-ab37-4262-a4df-c18f062cb0bb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-25T23:27:32.388278+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 E9b2 bf04e758..2e6856b9, tried at f6128ce2. The three entrances are reachable. The normal double activation from sign-out did nothing. F-T-052-131/132/133/135 repaired in 5dd9ec3c, 134 in ab6c9866. The new wall-clock issue belongs to E9b1. A call was correctly inaccessible while sending in the joined tree. No native tap or layout run.",
+    "findings": [
+      {
+        "id": "F-T-052-266",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 132,
+        "title": "A newly revealed incoming call can be declined immediately",
+        "evidence": "[missing context] When a call arrived during a pending deletion and spent 550 ms hidden, the first click on Decline within 500 ms of the 503 sent a call action and ended it. useCallArrival counts from arrival even under the deletion screen. The guard should count from reveal too. Accept is off in this build. The cover and reveal come from E9b2, the call component predates this slice.",
+        "test": "data/astra-a7b/edge.test.ts (incoming behind cover), edge2.log",
+        "decision": null
+      }
+    ]
+  }
+}
