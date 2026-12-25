@@ -106,7 +106,7 @@ async function simulate(awakeMin: number, opens: number, offlineDays: number, le
     reply: async () => {
       if (nowMs < BASE + offlineDays * DAY) return new Response(null, { status: 503 });
       if (nowMs >= expiry) return unauthorized();
-      expiry = nowMs + 30 * DAY;
+      expiry = nowMs + 365 * DAY;
       return jsonResponse({ expiresAt: iso(expiry) }, 200);
     },
   });

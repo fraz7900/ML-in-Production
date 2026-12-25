@@ -1,5 +1,5 @@
 import type { AccountId, Friendship } from "@yaarian/shared";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
@@ -55,7 +55,13 @@ export interface SignedInAppProps {
   onOnline?: () => void;
   /** Called once when an open event socket closes: the server also closes it for a suspended account (T-053). */
   onOffline?: () => void;
+  /** Called once when the event socket has failed to connect three times in a row (D-351). */
+  onRefused?: () => void;
+  /** A question that lies over the whole app, which stays running under it (T-048). */
+  cover?: ReactNode;
 }
+
+const REFUSALS_BEFORE_ASKING = 3;
 
 function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
   return (
@@ -68,7 +74,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -94,6 +100,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   onOnlineRef.current = onOnline;
   const onOfflineRef = useRef(onOffline);
   onOfflineRef.current = onOffline;
+  const onRefusedRef = useRef(onRefused);
+  onRefusedRef.current = onRefused;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
@@ -129,6 +137,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   useEffect(
     () => {
       let open = false; // so that the failed reconnects after a closing ask nothing more
+      let refusals = 0; // failed connections since the last one that opened
       return connectEvents({
         url: eventsUrl(wsOrigin, PATHS.events),
         token: session.sessionToken,
@@ -141,7 +150,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         onStatus: (status) => {
           setSocketStatus(status);
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
+          if (status === "closed" && !open && ++refusals === REFUSALS_BEFORE_ASKING) onRefusedRef.current?.();
           if (status === "open") {
+            refusals = 0;
             practiceRef.current?.online();
             onOnlineRef.current?.();
           }
@@ -161,26 +172,36 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
   const banner = <Notice text={notice} tone={noticeTone} />;
 
+  // Drawn last, over everything; what is underneath stays mounted and takes `covered` from its `Underneath`.
+  const covered = cover !== null;
+  const question = covered ? <View style={StyleSheet.absoluteFill}>{cover}</View> : null;
+
   // A missing profile (404 not_found, always the case right after registration) needs the setup screen.
   if (profile.errorCode === "not_found") {
     return (
       <View style={styles.root}>
-        {catalog.data === null ? (
-          <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
-        ) : (
-          <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
-        )}
-        {banner}
-        {notices}
+        <Underneath calls={null} panel={covered}>
+          {catalog.data === null ? (
+            <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
+          ) : (
+            <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
+          )}
+          {banner}
+          {notices}
+        </Underneath>
+        {question}
       </View>
     );
   }
   if (profile.data === null) {
     return (
       <View style={styles.root}>
-        <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
-        {banner}
-        {notices}
+        <Underneath calls={null} panel={covered}>
+          <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
+          {banner}
+          {notices}
+        </Underneath>
+        {question}
       </View>
     );
   }
@@ -190,7 +211,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
   if (chatWith !== null) {
     return (
       <View style={styles.root}>
-        <Underneath calls={calls} practice={practice} panel={reported !== null}>
+        <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
           <ChatScreen
             api={api}
             me={session.accountId}
@@ -206,13 +227,14 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
         </Underneath>
         {practiceLayer}
         {callLayer}
+        {question}
       </View>
     );
   }
 
   return (
     <View style={styles.root}>
-      <Underneath calls={calls} practice={practice} panel={reported !== null}>
+      <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
@@ -234,6 +256,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, notice
       </Underneath>
       {practiceLayer}
       {callLayer}
+      {question}
     </View>
   );
 }

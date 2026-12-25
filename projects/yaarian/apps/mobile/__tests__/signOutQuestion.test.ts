@@ -209,9 +209,9 @@ interface Root {
 /** The running app with a stored sign-in; `status` is what the server says to everything but a sign-out. */
 async function phone(options: { broken?: boolean } = {}) {
   const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify(sessionOf("A")) });
-  const read = storage.getItemAsync.bind(storage);
+  const read = storage.getItem;
   const fail = { read: options.broken === true };
-  storage.getItemAsync = async (key: string) => {
+  storage.getItem = async (key: string) => {
     if (fail.read) throw new Error("locked");
     return read(key);
   };

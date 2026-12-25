@@ -10,7 +10,7 @@ jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
 const seed = { ...sessionOf("A"), expiresAt: iso(BASE + DAY) };
-const renewed = { expiresAt: iso(BASE + 30 * DAY) };
+const renewed = { expiresAt: iso(BASE + 365 * DAY) };
 
 function expiries(h: ReturnType<typeof app>): [string, string] {
   const state = h.auth.getView().state;
@@ -220,12 +220,12 @@ test("247 an eligible foreground during a live request must not start another on
   await flush();
 });
 
-test("248 the notice matches D-289 after an unconfirmed sign-out", async () => {
+test("248 the notice has the design's words after an unconfirmed sign-out", async () => {
   const h = app({ seed, reply: async () => new Response(null, { status: 503 }) });
   await h.auth.load();
   await h.auth.signOut();
   expect(h.auth.getView().error).toBe(
-    "You are signed out on this phone. The server did not confirm it, so this sign-in may stay valid there until it expires.",
+    "You're signed out on this phone, but our server didn't confirm it. Other people may still see your profile, for up to a year.",
   );
 });
 

@@ -16,6 +16,7 @@ import { flush } from "../test-support/mediaFakes";
 import { DAY, iso, KEY } from "../test-support/pr200";
 import { mountShimmed } from "../test-support/reactShim";
 import { REGISTER_FORM } from "../test-support/scopeHarness";
+import { askSignOut } from "../test-support/signOut";
 import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 const mockCleanup: (() => void)[] = [];
@@ -42,7 +43,13 @@ type Reply = (url: string, init: RequestInit) => Promise<Response>;
 const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
 const unanswered = () => new Response(null, { status: 503 });
 const registered = () => jsonResponse({ ...sessionOf("B"), ageAssurance: "declared" }, 201);
-const signedInAs = (days: number): StoredSession => ({ ...sessionOf("A"), expiresAt: iso(Date.now() + days * DAY) });
+/** The first tap of "Make a new account" (T-048); what it returns is the question's "Give up this account". */
+function giveUp(screen: { button: (label: string) => () => void; now: () => object }): () => void {
+  screen.button("Make a new account")();
+  return (screen.now() as { onGo: () => void }).onGo;
+}
+
+const signedInAs =(days: number): StoredSession => ({ ...sessionOf("A"), expiresAt: iso(Date.now() + days * DAY) });
 const storedAccount = (storage: ReturnType<typeof memoryStorage>): string | null => {
   const saved = storage.data.get(KEY);
   return saved === undefined ? null : (JSON.parse(saved) as StoredSession).accountId;
@@ -116,7 +123,7 @@ test("481: two enabled submissions before either screen draws again send one reg
 });
 
 test("482: \"Try again\" tapped on a second screen during a failing erase brings nothing back", async () => {
-  const p = phone(async () => unanswered(), signedInAs(30));
+  const p = phone(async () => unanswered(), signedInAs(365));
   const { getItem, setItem, deleteItem } = p.storage;
   let unreadable = true;
   p.storage.getItem = async (key) => {
@@ -125,7 +132,7 @@ test("482: \"Try again\" tapped on a second screen during a failing erase brings
   };
   const one = await p.show();
   const two = await p.show();
-  const erase = one.button("Sign in again");
+  const erase = giveUp(one);
   const retry = two.button("Try again");
   unreadable = false;
   p.storage.setItem = async (key, value) => {
@@ -148,9 +155,9 @@ test("482: \"Try again\" tapped on a second screen during a failing erase brings
 });
 
 // S3d, turned (501): it expected the erase to win. The read under way can give the sign-in back, and a sign-in given up
-// is an account lost for good (D-341), so "Sign in again" does nothing while it runs.
-test("501: \"Sign in again\" while another screen's \"Try again\" is still reading leaves the sign-in to be restored", async () => {
-  const p = phone(async () => unanswered(), signedInAs(30));
+// is an account lost for good (D-341), so "Give up this account" does nothing while it runs.
+test("501: \"Give up this account\" while another screen's \"Try again\" is still reading leaves the sign-in to be restored", async () => {
+  const p = phone(async () => unanswered(), signedInAs(365));
   const { getItem } = p.storage;
   let unreadable = true;
   p.storage.getItem = async (key) => {
@@ -159,7 +166,7 @@ test("501: \"Sign in again\" while another screen's \"Try again\" is still readi
   };
   const one = await p.show();
   const two = await p.show();
-  const erase = one.button("Sign in again");
+  const erase = giveUp(one);
   const retry = two.button("Try again");
   unreadable = false;
   retry();
@@ -182,7 +189,7 @@ function foreground(): () => void {
 
 test("502: back on the \"couldn't read your saved sign-in\" screen, the app reads again by itself", async () => {
   const comeBack = foreground();
-  const p = phone(async () => unanswered(), signedInAs(30));
+  const p = phone(async () => unanswered(), signedInAs(365));
   const { getItem } = p.storage;
   let unreadable = true;
   let reads = 0;
@@ -202,8 +209,8 @@ test("502: back on the \"couldn't read your saved sign-in\" screen, the app read
   expect([reads, p.renewals()]).toEqual([3, 1]);
 });
 
-test("482: a \"Sign in again\" button that is out of date does not sign out a sign-in that was restored since", async () => {
-  const p = phone(async () => unanswered(), signedInAs(30));
+test("482: a \"Give up this account\" button that is out of date does not sign out a sign-in that was restored since", async () => {
+  const p = phone(async () => unanswered(), signedInAs(365));
   const { getItem } = p.storage;
   let unreadable = true;
   p.storage.getItem = async (key) => {
@@ -212,7 +219,7 @@ test("482: a \"Sign in again\" button that is out of date does not sign out a si
   };
   const one = await p.show();
   const two = await p.show();
-  const startOver = two.button("Sign in again");
+  const startOver = giveUp(two);
   unreadable = false;
   one.button("Try again")();
   await flush();
@@ -224,7 +231,7 @@ test("482: a \"Sign in again\" button that is out of date does not sign out a si
 // Point 4 (461): the third screen now reads again by itself, so the two taps that follow come from buttons drawn before
 // it appeared, and do nothing. What is asserted is unchanged: two reads in all, one renewal, one shared session.
 test("a slow restore with overlapping screens, and a retry after its failure, reads twice and renews once", async () => {
-  const p = phone(async () => unanswered(), signedInAs(30));
+  const p = phone(async () => unanswered(), signedInAs(365));
   const gate = deferred<void>();
   p.storage.gates.set(`get ${KEY}`, gate.promise);
   const one = await p.show();
@@ -234,7 +241,7 @@ test("a slow restore with overlapping screens, and a retry after its failure, re
   gate.reject(new Error("read"));
   await flush();
   const retry = two.button("Try again");
-  const over = two.button("Sign in again");
+  const over = giveUp(two);
   const three = await p.show();
   retry();
   over();
@@ -250,11 +257,11 @@ test("two sign-outs and a new screen during a slow erase that fails, then retry"
   const p = phone(async (_url, init) => {
     if (init.method === "DELETE") deletes += 1;
     return unanswered();
-  }, signedInAs(30));
+  }, signedInAs(365));
   const one = await p.show();
   const two = await p.show();
-  const left = one.now().onSignOut as () => void;
-  const right = two.now().onSignOut as () => void;
+  const left = askSignOut(one.now);
+  const right = askSignOut(two.now);
   const gate = deferred<void>();
   p.storage.gates.set(`delete ${KEY}`, gate.promise);
   left();
@@ -289,7 +296,7 @@ test("one submit before a slow install read, sign-out during a slow save", async
   read.resolve();
   await flush();
   expect(two.now().noticeTone).toBe("info");
-  (two.now().onSignOut as () => void)();
+  askSignOut(two.now)();
   two.leave();
   const three = await p.show();
   write.resolve();

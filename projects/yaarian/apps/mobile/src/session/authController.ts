@@ -3,6 +3,7 @@ import type { AccountStatusView, RegisterRequest, RegisterResponse, RenewSession
 import { ApiError } from "../api/errors";
 import { messageFor } from "../hooks/useLoader";
 import { defaultSchedule } from "../sync/resource";
+import { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT } from "../viewmodel/accountTexts";
 import type { RegisterForm } from "../viewmodel/register";
 import { buildRegisterRequest } from "../viewmodel/register";
 import { InstallIdUnavailableError } from "./installId";
@@ -70,8 +71,8 @@ const NO_HOOKS: SessionHooks = { opened: () => undefined, ending: () => Promise.
 const TIMEOUT = Symbol("timeout");
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Fewer days left than this: renew, so about once a day of use (D-339). */
-const RENEW_BELOW_MS = 29 * DAY_MS;
-const RENEW_ABOVE_MS = 31 * DAY_MS;
+const RENEW_BELOW_MS = 364 * DAY_MS;
+const RENEW_ABOVE_MS = 366 * DAY_MS;
 /** How long an attempt blocks the next one after a success. */
 const RENEW_COOLDOWN_MS = 60 * 60 * 1000;
 /** The same after anything else: no answer, a time-out, a 4xx or 5xx, an unreadable reply (D-339). */
@@ -118,14 +119,8 @@ async function withDeadline<T>(
   }
 }
 
-export const STORAGE_SAVING_TEXT = "Saving your sign-in on this phone…";
-export const STORAGE_READ_TEXT = "Yaarian couldn't read your saved sign-in from this phone's secure storage.";
-export const STORAGE_SAVE_TEXT = "You're signed in, but this phone couldn't save it, so you may need to sign in again next time.";
-export const STORAGE_CLEAR_TEXT = "You're signed out here, but this phone couldn't delete the saved sign-in. It may come back next time.";
+export { SESSION_ENDED_TEXT, SIGN_OUT_UNCONFIRMED_TEXT, STORAGE_CLEAR_TEXT, STORAGE_SAVE_TEXT, STORAGE_SAVING_TEXT };
 export const INSTALL_ID_TEXT = "This device can't create a secure install id, so Yaarian can't register here.";
-export const SESSION_ENDED_TEXT = "Your sign-in is no longer valid. Please register again.";
-export const SIGN_OUT_UNCONFIRMED_TEXT =
-  "You are signed out on this phone. The server did not confirm it, so this sign-in may stay valid there until it expires.";
 
 type Listener = () => void;
 
@@ -321,6 +316,16 @@ export class AuthController {
    */
   checkSignIn(token: string): void {
     if (this.token() === token) void this.maybeRenew(true);
+  }
+
+  /**
+   * The event socket that carried `token` could not connect several times in a row, as after a sign-in that was ended
+   * on the server (D-351). Asks our server now, also within the hour of the last success.
+   */
+  renewNow(token: string): void {
+    if (this.token() !== token) return;
+    this.lastRenewAttempt = null;
+    void this.maybeRenew(true);
   }
 
   private needsRenewal(expiresAt: string, nowMs: number): boolean {

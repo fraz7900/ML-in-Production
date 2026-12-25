@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Switch, Text, View } from "react-native";
 
 import { Button, Field, Notice, Screen } from "../ui/kit";
+import { REGISTER_ADVICE } from "../viewmodel/accountTexts";
 import {
   ADULT_DECLARATION,
   EMPTY_REGISTER_FORM,
@@ -27,6 +28,7 @@ export function RegisterScreen({ busy, error, onSubmit }: RegisterScreenProps) {
       <Text>Make friends first. Voice calls only unlock between friends who both want them.</Text>
       <Field label="Choose a handle" value={form.handle} onChangeText={(handle) => setForm({ ...form, handle })} maxLength={20} />
       <Notice text={HANDLE_ADVICE} />
+      <Notice text={REGISTER_ADVICE} />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Switch
           accessibilityLabel={ADULT_DECLARATION}

@@ -38,11 +38,11 @@ const isRenewal = (sent: Sent): boolean => sent.url.endsWith("/v1/session/renew"
 async function idle(other: (sent: Sent) => Promise<Response>, renewal?: () => Promise<Response>) {
   let started = false;
   const h = app({
-    seed: { ...sessionOf("A"), expiresAt: iso(BASE + 30 * DAY) },
+    seed: { ...sessionOf("A"), expiresAt: iso(BASE + 365 * DAY) },
     reply: async (sent) => {
       if (!isRenewal(sent)) return other(sent);
       if (started && renewal !== undefined) return renewal();
-      return jsonResponse({ expiresAt: iso(h.clock.nowMs + 30 * DAY) }, 200);
+      return jsonResponse({ expiresAt: iso(h.clock.nowMs + 365 * DAY) }, 200);
     },
   });
   await h.auth.load();
@@ -109,7 +109,7 @@ test("384 the question keeps the renewal's limits: one at a time, and 15 seconds
 });
 
 test("384 the renewal's own foreign 401 asks no second time", async () => {
-  const h = app({ seed: { ...sessionOf("A"), expiresAt: iso(BASE + 30 * DAY) }, reply: async () => answer("<html/>") });
+  const h = app({ seed: { ...sessionOf("A"), expiresAt: iso(BASE + 365 * DAY) }, reply: async () => answer("<html/>") });
   await h.auth.load();
   await flush();
   await h.auth.settled();
@@ -141,7 +141,7 @@ test("384 a 401 whose body never ends holds its request for 10 seconds, then fai
 
 test("384 the running app: the renewal is not asked again because of its own 401, however late its body gives up", async () => {
   jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask", "performance"] });
-  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 30 * DAY) }) });
+  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 365 * DAY) }) });
   const stalled = { status: 401, ok: false, headers: new Headers(), text: () => new Promise<string>(() => undefined) } as unknown as Response;
   let renewals = 0;
   // The head of the reply comes after 9 s, so the body gives up after 19 s: the attempt is over and its wait too.
@@ -161,7 +161,7 @@ test("384 the running app: the renewal is not asked again because of its own 401
 test.each(["the root client", "the scope's client"])("384 the running app: a foreign 401 on %s asks our server and keeps the sign-in; ours then ends it", async (which) => {
   jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask", "performance"] });
   // Nothing is due, so no check of its own follows the start's unanswered renewal: only a 401 makes the app ask.
-  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 30 * DAY) }) });
+  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify({ ...sessionOf("A"), expiresAt: iso(Date.now() + 365 * DAY) }) });
   const renewals: unknown[] = [];
   let body = "<html/>";
   const fetchImpl = (async (url: string) => {
