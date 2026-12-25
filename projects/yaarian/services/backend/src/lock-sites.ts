@@ -73,6 +73,8 @@ const EARLIER_KEYS = ["lockAccountForStatus", NOTICE_KEY];
 // A statement that locks a row or a table, or writes one.
 const ROW_TOUCH =
   /\b(?:FOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)|LOCK TABLE|MERGE INTO|INSERT INTO|DELETE FROM|UPDATE (?:ONLY )?[\w.]+(?: (?:AS )?\w+)? SET)\b/i;
+// T-053 K1: all that staff/store.ts may lock or write.
+const STAFF_STORE_TOUCH = /^(?:SELECT [^()]* FROM reports WHERE id = \$1 FOR NO KEY UPDATE|UPDATE reports SET |INSERT INTO staff_log )/i;
 // F-T-041-1882: a string constant of a file, and a name handed to query() or one() as the statement.
 const SQL_CONSTANT = /\bconst (\w+) = (["'`])((?:\\[\s\S]|(?!\2)[\s\S])*)\2/g;
 const MODULE_CONSTANT = /^(?:export )?const \w+ = (["'`])(?:\\[\s\S]|(?!\1)[\s\S])*\1;?/gm;
@@ -621,6 +623,20 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     }
     if ((taken.includes("0") || SHARED_REPLACEMENT.test(stripComments(source))) && file !== "auth/replace.ts") {
       out.push({ rule: "T-048 replacement key (0, 0) outside auth/replace.ts", file, line: 0, text: file });
+    }
+  }
+  // T-053 K1: a report's row is locked in staff/store.ts only, and that file takes nothing else: it locks and writes reports,
+  // adds log lines, and calls no other lock helper.
+  for (const [file, source] of sources) {
+    const code = stripComments(source);
+    const statements = sqlStatements(code);
+    const onReports = statements.some(({ text, start, end }) => /\bLOCK\s+(?:TABLE\s+)?(?:ONLY\s+)?reports\b/i.test(text)
+      || rowLocks(text, start, end).some((lock) => lock.tables.includes("reports")));
+    if (file !== "staff/store.ts") {
+      if (onReports) out.push({ rule: "T-053 a report's row locked outside staff/store.ts", file, line: 0, text: file });
+    } else if (statements.some(({ text }) => ROW_TOUCH.test(text) && !STAFF_STORE_TOUCH.test(text))
+      || /\bpg_(?:try_)?advisory|\block(?!Report\b)[A-Z]\w*\s*\(/.test(code)) {
+      out.push({ rule: "T-053 staff/store.ts takes something besides a report's row and its log line", file, line: 0, text: file });
     }
   }
   const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
