@@ -15,7 +15,7 @@ const WINDOW = 64;
 const LINE_BREAK = /\r\n|[\n\r\u0085\u2028\u2029]/u;
 // Every sign that is invisible by default (direction marks and tags among them) and halves of
 // surrogate pairs. Joiners and the two emoji variation selectors stay: real text needs them.
-const SHOWN = /(?![\u200c\u200d\ufe0e\ufe0f])[\p{Default_Ignorable_Code_Point}\p{Cs}]/gu;
+const SHOWN = /(?!\u200c|\u200d|\ufe0e|\ufe0f)[\p{Default_Ignorable_Code_Point}\p{Cs}]/gu;
 const CONTROL = /\p{Cc}/gu;
 // Joiners do not end a pile of combining signs.
 const PILE = /[\p{M}\u200c\u200d]+/gu;
