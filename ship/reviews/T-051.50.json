@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "4b9f3e6ed45af28495637ae43a2426d6e2611007",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "629775ec-9d57-4c6d-8a77-c77f4f8e4f6d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/revocations.ts"
+  ],
+  "written_at": "2026-12-26T12:42:06.958120+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-051 J3d, round 1, fresh Opus, diff d4c1ef37..4b9f3e6e. One open MAJOR (regression): a real server never ends its stop once anybody has opened an events socket, and the existing test events-stop.test.ts is red at this head for the same line. Two new MINOR. 451, 452, 461 and 462 are fixed, 463 is not. upgrade.test.ts 35 of 35 in about 75 s, ready.test.ts green, events-stop.test.ts 2 of 3 (red in two runs of two); lock scans, pair lock, settings and config: 20 files, 527 of 527; typecheck and eslint of the changed files clean; self-check of check:image passes. Nine faults in the server and six in the image check, each proven loaded. No full run, no container.",
+    "findings": [
+      {
+        "id": "F-T-051-470",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 360,
+        "title": "A server that made its own pools, as the real one does, never stops once an events socket has been opened",
+        "evidence": "[missing context] Fastify runs the onClose hooks from the last registered to the first. registerEvents is called before app.ts registers its own large onClose, so that one runs first and waits for the end of the pools. A pool ends only when every connection is given back, and the one that LISTENs is given back by revocations.close(), which now stands in the later hook: each waits for the other. Measured with the server's own pools: without a socket 3 to 12 ms; after one socket, also when it was closed long before the stop, still stopping after 60 s; the real program (src/index.ts, SIGTERM) without a socket exit 0 after 17 ms, after one socket still running after 60 s. With the hook of the base in place the same stops take 0 to 4 ms. The README promises that every stop ends within 60 s with exit 0; here the system has to kill the server (exit 137) at every ordinary stop. No test of the tree sees this, because all of them hand in their pool, which the server then does not end. The same line also makes an existing test red: events-stop.test.ts, 'leaves no connection leased', runs into its 20 s in both of my runs and is green with the hook of the base: the subscriptions are now closed only after the listener has ended, which waits up to 30 s for a sign-in that is on its way. So the required check `yaarian` cannot pass.",
+        "test": "data/srv3-o/stops.probe.test.ts (logs/probe-stops.log at the head, probe-stops-baseHook.log, probe-stops-proposal2.log), data/srv3-o/stop.probe.test.ts (logs/probe-stop.log, limit of 60 s, with the real program); src/events-stop.test.ts (logs/suite-j3d.log, suite-j3d-again.log). Proposal, tried: begin the giving back in preClose without waiting for it, and wait in onClose (`givenBack = revocations.close()` in preClose, `await givenBack` in onClose; fault name proposal2 in faults-j3d.mjs). With it every stop with own and with given pools ends (a slow LISTEN 11.0 s, no rejection), and events-stop.test.ts is green. Closing the subscriptions only inside the onClose of app.ts frees the pools too, but leaves events-stop.test.ts red. Needs a test with a server that makes its own pools: one socket, then a stop.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-471",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 1,
+        "title": "Nothing holds the repair of 451, nor that the real server uses the 30 seconds",
+        "evidence": "[ordinary mistake] Four faults stay green in upgrade.test.ts: sockets not destroyed at the cut (noDestroyAtCut), no socket remembered at all (noTracking), sockets never forgotten again, so the set grows as long as the server runs (setNeverEmptied), and a default of 5 s instead of UPGRADE_LIMIT_MS where no option is given (optionOnly). The last one is new with the short tests: before, they ran with the real value; now one line holds the number of the constant, and nothing holds that buildApp uses it. The code is right today: in my probe an answer that nobody reads ends a stop after the 4.0 s of a request limit of 4 s. Also no test covers a slow LISTEN at a stop (463).",
+        "test": "data/srv3-o/faults-j3d.mjs, logs/fault-faults-j3d-*.log; data/srv3-o/stops.probe.test.ts, 'a socket that reads nothing' and 'a sign-in in a slow LISTEN'. Proposal: one stop with an unread answer and a short request limit, one look at the timeout of a socket of a server built without the option.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-472",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 318,
+        "title": "Two comments still say that the preClose hook of registerEvents can wait for a database connection",
+        "evidence": "[ordinary mistake] Lines 311 and 318 give this as the reason for the order of the hooks (F-T-041-862). Since this slice that hook only sets a mark; the waiting is in onClose. The order itself is still right and harmless.",
+        "test": "Read. Proposal: say it as it is once 470 is repaired.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-051-451",
+        "status": "fixed",
+        "evidence": "At the cut the upgraded sockets are destroyed too: with a request limit of 4 s and an answer of 16 MiB that nobody reads, the stop ends after 4.0 s, with own and with given pools. An open socket of another server in the same process stays open. No test holds it (471)."
+      },
+      {
+        "id": "F-T-051-452",
+        "status": "fixed",
+        "evidence": "upgrade.test.ts takes 72 to 76 s instead of 213 s, 35 of 35. Without the timer three tests are red; with 20 s in place of 30 s the line with the number is red; with an option that is ignored a test is red. upgradeLimitMs cannot reach a deployment: only app.ts and this test name it, index.ts passes config, log and maintenance, and no setting leads to it. What the short form lost is in 471."
+      },
+      {
+        "id": "F-T-051-461",
+        "status": "fixed",
+        "evidence": "The comment calls the 30 s one limit for the whole sign-in and names the two LISTEN after each other."
+      },
+      {
+        "id": "F-T-051-462",
+        "status": "fixed",
+        "evidence": "The self-check resolves the older commit to its 40 characters and goes through the same function as the real check. I ran the real part with a stand-in for docker: an image of the head and one of the older commit pass, an image whose label names one commit and whose migrations are of the other is refused in both directions. Faults: always the checkout, the checkout for 40 characters, and a shared function that ignores the label are red in the self-check. If the real call passes `unknown` or `HEAD` instead of the label, the self-check stays green, which only a run with an image can show."
+      },
+      {
+        "id": "F-T-051-463",
+        "status": "open",
+        "evidence": "The rejection is gone: with a pool that is handed in, a stop during a slow LISTEN ends after 11.0 s without an error, where the base rejects with AVV_ERR_READY_TIMEOUT. But the real server makes its own pools, and there the same stop now never ends (470)."
+      }
+    ]
+  }
+}

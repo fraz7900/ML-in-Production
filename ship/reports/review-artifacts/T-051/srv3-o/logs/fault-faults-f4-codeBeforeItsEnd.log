@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (4 tests | 2 failed) 4028ms
+   ❯ small cleaning (T-052 F4) (4)
+     × deletes invitations only once a full day past expires_at (including linked codes) and never changes expired reply 1023ms
+     × handles concurrent claimInvitation and deleteExpiredInvitations cleanly, and rolled-back claim keeps the row 921ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  07:31:48
+   Duration  5.08s (tests 81%, transform 11%, import 7%)
+
+
+APPLIED codeBeforeItsEnd auth/invitations.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > deletes invitations only once a full day past expires_at (including linked codes) and never changes expired reply
+AssertionError: expected 4 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 4
+
+ ❯ src/auth/small-clean.test.ts:119:58
+    117|       );
+    118|
+    119|       expect(await deleteExpiredInvitations(suite.pool)).toBe(2);
+       |                                                          ^
+    120|
+    121|       // After cleaning: fresh and exp23h stay; exp24h and linkedExp a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > handles concurrent claimInvitation and deleteExpiredInvitations cleanly, and rolled-back claim keeps the row
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/auth/small-clean.test.ts:166:34
+    164|         expect(claimRes).toEqual({ ok: false });
+    165|         const deletedWhileHeld = await deleteExpiredInvitations(suite.…
+    166|         expect(deletedWhileHeld).toBe(0);
+       |                                  ^
+    167|         await holder.query("COMMIT");
+    168|       } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

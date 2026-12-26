@@ -1,0 +1,16 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+F4APP stop before the first pass [ 'stopped', 2 ] row there true
+F4APP two servers, row there after their first pass false failures 0
+F4APP stops after a pass [ 'stopped', 1 ] [ 'stopped', 0 ]
+F4APP stop during a pass that waits for locks [ 'stopped', 513 ] row there true lines [ '{"error":"small_clean_failed"}\n' ]
+ ✓ ../../../../data/srv3-o/f4app.probe.test.ts > F4 in the server > cleans by itself, two servers at once, and stops before, during and after a pass 6082ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  07:30:56
+   Duration  7.68s (tests 93%, transform 4%, import 3%)
+
+
+APPLIED quick auth/small-clean.ts

@@ -1,0 +1,129 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+STOP own   no socket: stopped after 12 ms
+ ✓ ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > own: no socket 157ms
+STOP given no socket: stopped after 0 ms, leased 0
+ ✓ ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > given: no socket 7ms
+STOP given one socket, closed before: stopped after 1 ms, leased 0
+ ✓ ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > given: one socket, closed before 434ms
+STOP given three healthy sockets: stopped after 1 ms, leased 1
+ × ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > given: three healthy sockets 95ms
+   → expected 'stopped, leased 1' to be 'stopped, leased 0' // Object.is equality
+STOP own   a socket that reads nothing: stopped after 4000 ms
+ ✓ ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > own: a socket that reads nothing 4651ms
+STOP given a socket that reads nothing: stopped after 4001 ms, leased 0
+ ✓ ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > given: a socket that reads nothing 4505ms
+STOP given beside another server: stopped after 1 ms, leased 0
+STOP given the other one: stopped after 1 ms, leased 0
+ ✓ ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > another server beside it keeps its socket 554ms
+STOP given a sign-in in a slow LISTEN: stopped after 11006 ms, leased 0
+ ✓ ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > given: a sign-in in a slow LISTEN 12039ms
+STOP own   three healthy sockets: HANGS after 25000 ms
+ × ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > own: three healthy sockets 25334ms
+   → expected 'HANGS' to be 'stopped' // Object.is equality
+STOP own   one socket, closed before: HANGS after 25001 ms
+ × ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > own: one socket, closed before 25612ms
+   → expected 'HANGS' to be 'stopped' // Object.is equality
+STOP own   a sign-in in a slow LISTEN: HANGS after 25001 ms
+ × ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > own: a sign-in in a slow LISTEN 26283ms
+   → expected [ 'HANGS', 'refused' ] to deeply equal [ 'stopped', 'refused' ]
+EXECUTABLE after one socket: HANGS after 25001 ms
+ × ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > the executable, SIGTERM after one socket 25646ms
+   → expected 'HANGS' to be 'exit 0' // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 7 passed (12)
+   Start at  07:05:02
+   Duration  36.61s (tests 99%, transform 1%, import 1%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > own: one socket, closed before
+AssertionError: expected 'HANGS' to be 'stopped' // Object.is equality
+
+Expected: "stopped"
+Received: "HANGS"
+
+ ❯ ../../../../data/srv3-o/stops.probe.test.ts:73:55
+     71|       (await open(port, await person())).close();
+     72|       await pause(300);
+     73|       expect(await stop("one socket, closed before")).toBe(good(own));
+       |                                                       ^
+     74|     });
+     75|     it.concurrent(`${own ? "own" : "given"}: three healthy sockets`, a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > own: three healthy sockets
+AssertionError: expected 'HANGS' to be 'stopped' // Object.is equality
+
+Expected: "stopped"
+Received: "HANGS"
+
+ ❯ ../../../../data/srv3-o/stops.probe.test.ts:79:51
+     77|       const codes: number[] = [];
+     78|       for (let i = 0; i < 3; i++) (await open(port, await person())).o…
+     79|       expect(await stop("three healthy sockets")).toBe(good(own));
+       |                                                   ^
+     80|       await pause(200);
+     81|       console.log(`CODES ${own ? "own" : "given"} ${codes.join(",")}`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > own: a sign-in in a slow LISTEN
+AssertionError: expected [ 'HANGS', 'refused' ] to deeply equal [ 'stopped', 'refused' ]
+
+- Expected
++ Received
+
+  [
+-   "stopped",
++   "HANGS",
+    "refused",
+  ]
+
+ ❯ ../../../../data/srv3-o/stops.probe.test.ts:88:37
+     86|       await pause(1_000);
+     87|       const ended = await stop("a sign-in in a slow LISTEN");
+     88|       expect([ended, await signIn]).toEqual([good(own), "refused"]);
+       |                                     ^
+     89|     });
+     90|     it.concurrent(`${own ? "own" : "given"}: a socket that reads nothi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > given: three healthy sockets
+AssertionError: expected 'stopped, leased 1' to be 'stopped, leased 0' // Object.is equality
+
+Expected: "stopped, leased 0"
+Received: "stopped, leased 1"
+
+ ❯ ../../../../data/srv3-o/stops.probe.test.ts:79:51
+     77|       const codes: number[] = [];
+     78|       for (let i = 0; i < 3; i++) (await open(port, await person())).o…
+     79|       expect(await stop("three healthy sockets")).toBe(good(own));
+       |                                                   ^
+     80|       await pause(200);
+     81|       console.log(`CODES ${own ? "own" : "given"} ${codes.join(",")}`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  ../../../../data/srv3-o/stops.probe.test.ts > J3d every stop > the executable, SIGTERM after one socket
+AssertionError: expected 'HANGS' to be 'exit 0' // Object.is equality
+
+Expected: "exit 0"
+Received: "HANGS"
+
+ ❯ ../../../../data/srv3-o/stops.probe.test.ts:135:21
+    133|       const ended = await Promise.race([exited, pause(LIMIT).then(() =…
+    134|       console.log(`EXECUTABLE after one socket: ${ended} after ${Math.…
+    135|       expect(ended).toBe("exit 0");
+       |                     ^
+    136|     } finally {
+    137|       if (child.exitCode === null) child.kill("SIGKILL"); // this chil…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

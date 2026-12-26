@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (4 tests | 1 failed) 3735ms
+   ❯ small cleaning (T-052 F4) (4)
+     × keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row 1089ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  07:31:10
+   Duration  4.39s (tests 86%, transform 8%, import 5%)
+
+
+APPLIED hash23 auth/small-clean.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/auth/small-clean.test.ts:52:59
+     50|         [d.accountId],
+     51|       );
+     52|       expect(await cleanExpiredErasureHashes(suite.pool)).toBe(0);
+       |                                                           ^
+     53|       const retryBefore = await people.send("DELETE", "/v1/account", d…
+     54|       expect(retryBefore.statusCode).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

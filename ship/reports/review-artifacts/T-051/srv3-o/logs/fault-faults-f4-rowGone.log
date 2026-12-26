@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (4 tests | 1 failed) 3388ms
+   ❯ small cleaning (T-052 F4) (4)
+     × keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row 1022ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  07:31:24
+   Duration  4.00s (tests 86%, transform 9%, import 5%)
+
+
+APPLIED rowGone auth/small-clean.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row
+AssertionError: expected undefined to be 'acct_Bphh3_BI9MVmpUPS4RUASs41' // Object.is equality
+
+- Expected:
+"acct_Bphh3_BI9MVmpUPS4RUASs41"
+
++ Received:
+undefined
+
+ ❯ src/auth/small-clean.test.ts:74:36
+     72|         [d.accountId],
+     73|       );
+     74|       expect(afterRow?.account_id).toBe(beforeRow?.account_id);
+       |                                    ^
+     75|       expect(afterRow?.asked_at).toBe(beforeRow?.asked_at);
+     76|       expect(afterRow?.due_at).toBe(beforeRow?.due_at);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

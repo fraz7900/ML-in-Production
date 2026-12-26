@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/events-stop.test.ts (3 tests | 1 failed) 20788ms
+   ❯ a sign-in to /v1/events that is on its way when the server stops (1)
+     × leaves no connection leased 20003ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  07:22:45
+   Duration  21.41s (tests 97%, transform 2%, import 1%)
+
+
+APPLIED proposal app.ts
+APPLIED proposal delivery.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/events-stop.test.ts > a sign-in to /v1/events that is on its way when the server stops > leaves no connection leased
+TestTimeoutError: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/events-stop.test.ts:56:3
+     54|   afterAll(async () => { vi.restoreAllMocks(); await db.close(); });
+     55|
+     56|   it("leaves no connection leased", async () => {
+       |   ^
+     57|     const app = buildApp(db);
+     58|     const entered = deferred();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

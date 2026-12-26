@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "4fe3fc13453e1afad8e0cf04d2337f4f597a82d1",
+  "base": "8de2cf5ce515bd524c8ae23c71da0c018275688e",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "629775ec-9d57-4c6d-8a77-c77f4f8e4f6d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T12:42:06.758485+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 P1, round 1, fresh Opus, diff 8de2cf5c..4fe3fc13. The server part of F-T-055-153 is fixed. One new MINOR about a test; no BLOCKER, no MAJOR. My probe 9 of 9; the touched tests, the tests of requests, openers, line-blocks, holding and staff secrecy and the lock scans: 33 files, 668 of 668; typecheck and eslint of the changed files clean. Of twelve planted faults, each proven loaded, eight are red; the four green ones are explained in F-T-055-280 and in the line of F-T-055-153. No full run, no container.",
+    "findings": [
+      {
+        "id": "F-T-055-280",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/friend-request-answer.test.ts",
+        "line": 1,
+        "title": "The time of the friendship is only compared between two answers that come from the same function",
+        "evidence": "[ordinary mistake] The answer to an accept and the list of friendships now both go through friendshipView in friends.ts, and the new test compares the one with the other. A fault in that function itself therefore changes both sides alike: with the milliseconds of `since` cut off in friendshipView, all tests of the new file and bio-opener.test.ts stay green. The code is right today: in my probe both equal the row in the database. The same holds for two cases that no test covers and that I found right with my probe: an accept whose answer to COMMIT is lost (500, no friendship in the answer, the friendship is stored, a repeat gets 409), and three accepts at the same moment (one 200, two 409, 15 times of 15).",
+        "test": "Fault viewWithoutHandleCheck in data/srv3-o/faults-p1.mjs, probe data/srv3-o/p1.probe.test.ts (logs/probe-p1.log). Proposal: compare `since` once with the row in the database, to the millisecond.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-055-153",
+        "status": "fixed",
+        "evidence": "Server part. The answer to an accept carries the friendship, equal in every field to the row that GET /v1/friendships gives the same person right after: hello and every kind of question, in both directions, and with 199, 200 and 260 older friends (from 200 on the list leaves the new one out and the answer has it). A COMMIT that fails or whose answer is lost gives 500 without a friendship; decline and cancel have no such key. Sender suspended, banned or deleted, line-block, held request: no answer says more than the list or an unknown request would. Events, the push and what the sender sees are unchanged. Faults red: my own id as the friend, my own handle, the clock of the server instead of the row's time, the time of the request, no opener, another id, no friendship at all, the lost push (in account-created-at-privacy.test.ts). Faults green without a gap in this slice: the opener of a hello (openerOf drops it, and bio-opener.test.ts reads the row), the language of the opener (no question has a placeholder for it), the friendship in the event (requestView picks its fields)."
+      }
+    ]
+  }
+}

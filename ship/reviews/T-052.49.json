@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "bd2a47610fbf42c4b198235e98062685460788fb",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "629775ec-9d57-4c6d-8a77-c77f4f8e4f6d"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-26T12:42:06.865301+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 F4, round 1, fresh Opus, diff d4c1ef37..bd2a4761. Nothing that must never happen happened in my probes; two new MINOR (README, tests of the loop). src/auth/** with the new file, the lock scans, the log words, settings, the staff codes, the stop and ready: 37 files, 846 of 846; typecheck and eslint of the touched files clean. My probes: 7 of 7 on the statements and the loop, 1 of 1 on whole servers with their own pools. Of 21 planted faults, each proven loaded, twelve are red; the nine green ones are in F-T-052-611. No full run, no container.",
+    "findings": [
+      {
+        "id": "F-T-052-610",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 84,
+        "title": "The README still says that nothing is erased and that the hash stays stored until something removes it",
+        "evidence": "[ordinary mistake] The slice does not touch the README. Line 82 says 'Nothing is erased yet' and line 84 that the hash of the sign-in 'stays stored until something removes it' after its 24 hours: now the server empties it, usually within five minutes. Line 68 says how a code goes, but not that an unused one is deleted a day after its end. Line 371 explains the log words and does not name small_clean_failed, so whoever runs the server finds a word without a meaning. That contents and accounts are not erased yet is still true and has to stay.",
+        "test": "Read. Proposal: one sentence at each of the three places, and at the log word that it comes again in 5 minutes and that nobody's answer changes meanwhile.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-611",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+        "line": 188,
+        "title": "No test holds that the cleaning runs in the server at all, runs a second time, or is waited for at a stop",
+        "evidence": "[ordinary mistake] Nine faults stay green. The loop: the line that starts it in app.ts taken out (notWired), the first pass never made (neverStarts), no second pass (neverRepeats), the first pass blocking every later one (onePassOnly), the stop not waiting in app.ts (stopDoesNotWait) or in close() (closeDoesNotWait). The brief of the slice asked for the fault 'a failure that ends the loop'. The statements: SKIP LOCKED taken from the hashes (hashNoSkip; the same fault at the codes is red), a failure of the second step without a word in the log (secondFailureSilent), a hash emptied one second early (hashOneSecondEarly; an hour early is red). All of it is right today: my probes saw a server with its own pools clean by itself, two servers side by side, seven passes in a row that all failed, and stops before, during and after a pass.",
+        "test": "data/srv3-o/faults-f4.mjs (logs/fault-faults-f4-*.log), probes data/srv3-o/f4.probe.test.ts and f4app.probe.test.ts (logs/probe-f4.log, probe-f4app-quick.log). Proposal: one test of startSmallClean with false timers and a pool that always fails (first pass at 60 s, then every 5 min, none after close()), as in my probe, and one that a server built with maintenance starts it.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-053-537",
+        "status": "fixed",
+        "evidence": "Linked codes too are deleted a day after their end: of seven codes exactly those at 24 h, 25 h (linked) and 40 days went, those at 23 h (linked) and 23 h 59 min 58 s stayed. In a picture of all 28 tables before and after a pass, only these rows were gone and only sign_in_hash and sign_in_kept_until of the one due row had changed. An expired code gets 403 invitation_required with the same body and the same headers before the cleaning, after it, and as a code that never was. A refused registration gives an old code back, and the next pass takes it."
+      }
+    ]
+  }
+}

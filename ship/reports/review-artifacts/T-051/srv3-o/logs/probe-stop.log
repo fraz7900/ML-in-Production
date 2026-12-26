@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+OWN no socket: stopped after 3 ms
+ ✓ ../../../../data/srv3-o/stop.probe.test.ts > J3d stop with own pools > OWN POOLS, no socket 185ms
+OWN socket closed before the stop: STILL STOPPING after 60001 ms
+ × ../../../../data/srv3-o/stop.probe.test.ts > J3d stop with own pools > OWN POOLS, socket closed before the stop 60403ms
+   → expected 'STILL STOPPING' to be 'stopped' // Object.is equality
+OWN socket open at the stop: STILL STOPPING after 60059 ms
+ × ../../../../data/srv3-o/stop.probe.test.ts > J3d stop with own pools > OWN POOLS, socket open at the stop 60117ms
+   → expected 'STILL STOPPING' to be 'stopped' // Object.is equality
+EXECUTABLE used=false: exit 0 after 17 ms; log: {"commit":"unknown"} {"error":"friend_calls_without_webhook"} {"method":"POST","route":"/v1/accounts","status":201,"duration":19.34} 
+ ✓ ../../../../data/srv3-o/stop.probe.test.ts > J3d stop with own pools > EXECUTABLE, SIGTERM, events socket used: false 749ms
+EXECUTABLE used=true: STILL RUNNING after 60000 ms; log: {"commit":"unknown"} {"error":"friend_calls_without_webhook"} {"method":"POST","route":"/v1/accounts","status":201,"duration":18.97} 
+ × ../../../../data/srv3-o/stop.probe.test.ts > J3d stop with own pools > EXECUTABLE, SIGTERM, events socket used: true 60639ms
+   → expected 'STILL RUNNING' to be 'exit 0' // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed (5)
+   Start at  07:01:11
+   Duration  184.14s (tests 100%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/srv3-o/stop.probe.test.ts > J3d stop with own pools > OWN POOLS, socket closed before the stop
+ FAIL  ../../../../data/srv3-o/stop.probe.test.ts > J3d stop with own pools > OWN POOLS, socket open at the stop
+AssertionError: expected 'STILL STOPPING' to be 'stopped' // Object.is equality
+
+Expected: "stopped"
+Received: "STILL STOPPING"
+
+ ❯ ../../../../data/srv3-o/stop.probe.test.ts:44:19
+     42|     const ended = await Promise.race([app.close().then(() => "stopped"…
+     43|     console.log(`OWN ${how}: ${ended} after ${Math.round(performance.n…
+     44|     expect(ended).toBe("stopped");
+       |                   ^
+     45|   });
+     46|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/srv3-o/stop.probe.test.ts > J3d stop with own pools > EXECUTABLE, SIGTERM, events socket used: true
+AssertionError: expected 'STILL RUNNING' to be 'exit 0' // Object.is equality
+
+Expected: "exit 0"
+Received: "STILL RUNNING"
+
+ ❯ ../../../../data/srv3-o/stop.probe.test.ts:68:21
+     66|       const ended = await Promise.race([exited, pause(LIMIT).then(() =…
+     67|       console.log(`EXECUTABLE used=${used}: ${ended} after ${Math.roun…
+     68|       expect(ended).toBe("exit 0");
+       |                     ^
+     69|     } finally {
+     70|       if (child.exitCode === null) child.kill("SIGKILL"); // this chil…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

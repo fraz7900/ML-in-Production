@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/friend-request-answer.test.ts (6 tests | 2 failed) 2803ms
+   ❯ T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) (6)
+     × accept (new_here): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 225ms
+     × accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 142ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  06:50:30
+   Duration  3.93s (tests 73%, transform 19%, import 7%)
+
+
+APPLIED handleOfMe friends.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (new_here): returns friendship equal field-by-field to GET /v1/friendships with no extra keys
+AssertionError: expected { …(4) } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  {
+    "friend": "acct_R9e0Z6VIbpjFi-u9XSN6bqio",
+-   "friendHandle": "plc",
++   "friendHandle": "plb",
+    "id": "fshp__thiUXo84-3l7mEwR6vfkSR0",
+    "since": "2026-12-26T11:50:32.846Z",
+  }
+
+ ❯ src/friend-request-answer.test.ts:48:31
+     46|     const listed = list.json<{ items: unknown[] }>().items.map((item) …
+     47|     expect(listed).toHaveLength(1);
+     48|     expect(answer.friendship).toEqual(listed[0]);
+       |                               ^
+     49|     if (promptId === "new_here") expect(answer.friendship!.opener).toB…
+     50|     else expect(answer.friendship!.opener).toEqual({ askedBy: sender!.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys
+AssertionError: expected { …(5) } to deeply equal { …(5) }
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  {
+    "friend": "acct_sbm26UqNbC3M44_GGz3Q2YdM",
+-   "friendHandle": "pld",
++   "friendHandle": "ple",
+    "id": "fshp_fnv_wB4E77fY3LZ7aCB54ksI",
+    "opener": {
+      "askedBy": "acct_sbm26UqNbC3M44_GGz3Q2YdM",
+      "introPromptId": "ask_tea",
+    },
+
+ ❯ src/friend-request-answer.test.ts:48:31
+     46|     const listed = list.json<{ items: unknown[] }>().items.map((item) …
+     47|     expect(listed).toHaveLength(1);
+     48|     expect(answer.friendship).toEqual(listed[0]);
+       |                               ^
+     49|     if (promptId === "new_here") expect(answer.friendship!.opener).toB…
+     50|     else expect(answer.friendship!.opener).toEqual({ askedBy: sender!.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

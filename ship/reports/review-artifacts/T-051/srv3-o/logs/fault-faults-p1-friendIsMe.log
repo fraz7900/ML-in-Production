@@ -1,0 +1,78 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/friend-request-answer.test.ts (6 tests | 4 failed) 2781ms
+   ❯ T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) (6)
+     × accept (new_here): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 197ms
+     × accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 106ms
+     × with 201 older friendships, the capped list omits the new one while accept still returns it 929ms
+     × accepting twice stays 409 conflict with no friendship 77ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  06:50:26
+   Duration  3.80s (tests 75%, transform 17%, import 8%)
+
+
+APPLIED friendIsMe friends.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (new_here): returns friendship equal field-by-field to GET /v1/friendships with no extra keys
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/friend-request-answer.test.ts:34:30
+     32|
+     33|     const reply = await accept(recipient!, req.id);
+     34|     expect(reply.statusCode).toBe(200);
+       |                              ^
+     35|     const raw = reply.json<Record<string, unknown>>();
+     36|     const answer = FriendRequestAnswer.parse(raw);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > with 201 older friendships, the capped list omits the new one while accept still returns it
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/friend-request-answer.test.ts:75:30
+     73|
+     74|     const reply = await accept(recipient!, req.id);
+     75|     expect(reply.statusCode).toBe(200);
+       |                              ^
+     76|     const answer = FriendRequestAnswer.parse(reply.json());
+     77|     expect(answer.friendship).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accepting twice stays 409 conflict with no friendship
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/friend-request-answer.test.ts:108:30
+    106|     const req = await sendRequest(sender!, recipient!.accountId, "new_…
+    107|     const first = await accept(recipient!, req.id);
+    108|     expect(first.statusCode).toBe(200);
+       |                              ^
+    109|     const second = await accept(recipient!, req.id);
+    110|     expect(second.statusCode).toBe(409);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

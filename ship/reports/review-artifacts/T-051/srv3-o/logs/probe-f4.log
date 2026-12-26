@@ -1,0 +1,110 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+F4 boundary {
+  keptSeconds: 86400,
+  asked: 1018,
+  wrong: 0,
+  last200: 0,
+  first401: 0,
+  cleaned: 3
+}
+ ✓ ../../../../data/srv3-o/f4.probe.test.ts > F4 > the promise of the deletion holds to the moment, by the clock of the database, while cleaning without a pause 1970ms
+F4 picture {
+  tables: 28,
+  rows: 55,
+  gone: 3,
+  added: 0,
+  changed: [ [ 'account_erasures:acct_1LM83ommm4P1JJ_xccyZModY', [Array] ] ]
+}
+F4 expired [ 403, '{"error":"invitation_required"}' ] all the same: true
+ ✓ ../../../../data/srv3-o/f4.probe.test.ts > F4 > nothing but the two columns and the rows that are due changes, in the whole database 74ms
+ ✓ ../../../../data/srv3-o/f4.probe.test.ts > F4 > an expired code has the same answer before and after; a good one works beside the cleaning; a refused registration keeps it 34ms
+F4 locks {
+ "cleaning, rows held FOR UPDATE": [
+  {
+   "value": 0,
+   "ms": 1
+  },
+  {
+   "value": 0,
+   "ms": 1
+  }
+ ],
+ "cleaning, rows held FOR KEY SHARE": [
+  {
+   "value": 0,
+   "ms": 1
+  },
+  {
+   "value": 0,
+   "ms": 1
+  }
+ ],
+ "retry of a deletion past its day, beside": {
+  "value": 401,
+  "ms": 1
+ },
+ "another deletion, beside": {
+  "value": 200,
+  "ms": 12
+ },
+ "a registration, beside": {
+  "value": "string",
+  "ms": 3
+ },
+ "hashes emptied": 1,
+ "a good code, beside": {
+  "value": 201,
+  "ms": 4
+ },
+ "the expired code itself, cleaning lets go after 600 ms": {
+  "value": 403,
+  "ms": 604
+ },
+ "codes deleted": 1,
+ "code in use": [
+  {
+   "value": 0,
+   "ms": 2
+  }
+ ],
+ "code given back": [
+  true,
+  1,
+  false
+ ],
+ "table locked": [
+  {
+   "ms": 255
+  },
+  [
+   "small_clean_failed"
+  ],
+  "other step done:",
+  true
+ ]
+}
+ ✓ ../../../../data/srv3-o/f4.probe.test.ts > F4 > locks, both orders: who waits, and for how long 926ms
+F4 two servers, 3,000 due among 203,000 [{"ms":15,"codes":2001,"hashes":2001},{"ms":18,"codes":1001,"hashes":1001},{"ms":10,"codes":1,"hashes":1},{"ms":28,"codes":0,"hashes":0}] words []
+ ✓ ../../../../data/srv3-o/f4.probe.test.ts > F4 > two servers at once, thousands of rows, a million that are not due 2368ms
+F4 pool full 5003 gone 2 [
+  'small_clean_failed',
+  'small_clean_failed',
+  'small_clean_failed',
+  'small_clean_failed'
+] log after five passes [ '{"error":"small_clean_failed"}\n' ]
+ ✓ ../../../../data/srv3-o/f4.probe.test.ts > F4 > a full pool and a database that is gone 5016ms
+F4 loop, always failing: steps asked [
+  0,  2,  4,  6,
+  8, 10, 12, 14
+] after the stop 14 log lines 7
+F4 loop, hanging: steps at once 1 stop waits true steps begun after the stop 1
+ ✓ ../../../../data/srv3-o/f4.probe.test.ts > F4 > the loop: first pass, the next ones after failures, and the stop 6ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  07:30:43
+   Duration  12.52s (tests 93%, transform 4%, import 3%)
+
+

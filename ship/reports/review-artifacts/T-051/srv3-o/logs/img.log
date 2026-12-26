@@ -1,0 +1,42 @@
+none
+  self: pass
+  sameHead: pass
+  sameOld: pass
+  oldLabelNewFiles: fail (AssertionError [ERR_ASSERTION]: the image holds other migrations than its commit)
+  newLabelOldFiles: fail (AssertionError [ERR_ASSERTION]: the image holds other migrations than its commit)
+alwaysCheckout
+  self: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  sameHead: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  sameOld: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  oldLabelNewFiles: fail (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  newLabelOldFiles: fail (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+checkoutFor40
+  self: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  sameHead: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  sameOld: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  oldLabelNewFiles: fail (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  newLabelOldFiles: fail (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+realUsesUnknown
+  self: pass
+  sameHead: pass
+  sameOld: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: the image holds other migrations than its commit)
+  oldLabelNewFiles: pass  <-- not as the unchanged check
+  newLabelOldFiles: fail (AssertionError [ERR_ASSERTION]: the image holds other migrations than its commit)
+realUsesHead
+  self: pass
+  sameHead: pass
+  sameOld: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: the image holds other migrations than its commit)
+  oldLabelNewFiles: pass  <-- not as the unchanged check
+  newLabelOldFiles: fail (AssertionError [ERR_ASSERTION]: the image holds other migrations than its commit)
+sharedIgnoresLabel
+  self: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  sameHead: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  sameOld: fail  <-- not as the unchanged check (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  oldLabelNewFiles: fail (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+  newLabelOldFiles: fail (AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:)
+realChecksNothing
+  self: pass
+  sameHead: pass
+  sameOld: pass
+  oldLabelNewFiles: pass  <-- not as the unchanged check
+  newLabelOldFiles: pass  <-- not as the unchanged check

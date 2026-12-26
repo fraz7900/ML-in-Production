@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/friend-request-answer.test.ts (6 tests | 1 failed) 2685ms
+   ❯ T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) (6)
+     × accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 127ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  06:50:43
+   Duration  3.65s (tests 76%, transform 16%, import 8%)
+
+
+APPLIED openerLost friends.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys
+AssertionError: expected { …(4) } to deeply equal { …(5) }
+
+- Expected
++ Received
+
+  {
+    "friend": "acct_ks_QmlpHRFipFa0v4IMuapqQ",
+    "friendHandle": "ple",
+    "id": "fshp_gE-MLw5e-0dIFQQju26Wkk8H",
+-   "opener": {
+-     "askedBy": "acct_ks_QmlpHRFipFa0v4IMuapqQ",
+-     "introPromptId": "ask_tea",
+-   },
+    "since": "2026-12-26T11:50:45.585Z",
+  }
+
+ ❯ src/friend-request-answer.test.ts:48:31
+     46|     const listed = list.json<{ items: unknown[] }>().items.map((item) …
+     47|     expect(listed).toHaveLength(1);
+     48|     expect(answer.friendship).toEqual(listed[0]);
+       |                               ^
+     49|     if (promptId === "new_here") expect(answer.friendship!.opener).toB…
+     50|     else expect(answer.friendship!.opener).toEqual({ askedBy: sender!.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

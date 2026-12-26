@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (4 tests | 1 failed) 3384ms
+   ❯ small cleaning (T-052 F4) (4)
+     × logs small_clean_failed through the server's own createLogging logger, isolates failures, handles two runners, and delays first run 721ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  07:32:25
+   Duration  4.35s (tests 80%, transform 12%, import 8%)
+
+
+APPLIED atOnce auth/small-clean.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > logs small_clean_failed through the server's own createLogging logger, isolates failures, handles two runners, and delays first run
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/auth/small-clean.test.ts:248:110
+    246|       const handle = startSmallClean(suite.pool, logging.warnNotice);
+    247|       await handle.close();
+    248|       expect(await one(suite.pool, "SELECT 1 FROM invitations WHERE co…
+       |                                                                                                              ^
+    249|     } finally {
+    250|       await suite.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
