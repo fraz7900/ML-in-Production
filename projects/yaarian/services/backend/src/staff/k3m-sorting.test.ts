@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 
 import { skipDbTests } from "../test-db.js";
@@ -12,12 +13,12 @@ describe.skipIf(skipDbTests)("Staff command K3m shown vs kept sorting", { timeou
   const t = readFixtures();
 
   async function play(words: Word[], act: Partial<Decisions> = {},
-    runtime: Pick<Session, "onDecision" | "isInterrupted"> = {}) {
+    runtime: Pick<Session, "onDecision" | "isInterrupted"> = {}, pool: Pool = t.pool) {
     const pages: string[] = [];
     let lines: string[] = [];
     await runMenu({
-      pool: t.pool, reader: { staff: "s1" }, retentionDays: 30, adultsOnly: false, invitationRequired: true,
-      ...runtime, act: { ...decisionsOn(t.pool, "s1"), ...act }, terminal: {
+      pool, reader: { staff: "s1" }, retentionDays: 30, adultsOnly: false, invitationRequired: true,
+      ...runtime, act: { ...decisionsOn(pool, "s1"), ...act }, terminal: {
         width: () => 80,
         print: (printed) => { lines.push(...printed); },
         clear: () => { pages.push(lines.join("\n")); lines = []; },
@@ -177,5 +178,93 @@ describe.skipIf(skipDbTests)("Staff command K3m shown vs kept sorting", { timeou
     expect(menus).toHaveLength(3);
     expect(menus[1]).toContain("That account is closed, and this person already has a newer living account.");
     expect(menus[2]).not.toContain("That account is closed");
+  });
+
+  const count = (text: string, needle: string) => text.split(needle).length - 1;
+
+  it("no duplicate: plain code then two Enters in main menu shows 'A code was made.' exactly once each", async () => {
+    const pages = await play(["3", "no", "new", "", "", "", "q"]);
+    const menus = pages.filter((page) => page.includes("q leave"));
+    expect(menus).toHaveLength(4);
+    for (const menu of menus.slice(1)) {
+      expect(count(menu, "A code was made.")).toBe(1);
+    }
+  });
+
+  it("no duplicate: lost phone unsure then two Enters in main menu shows 'It is not known' exactly once each", async () => {
+    const person = await t.account();
+    const pages = await play(["4", person.handle, "close", "", "", "q"], {
+      closeAccount: async () => ({ answer: "unsure" }),
+    });
+    const menus = pages.filter((page) => page.includes("q leave"));
+    expect(menus).toHaveLength(4);
+    for (const menu of menus.slice(1)) {
+      expect(count(menu, "It is not known whether it was closed.")).toBe(1);
+    }
+  });
+
+  it("no duplicate: lift then failed in-force read returns to main menu with 'Done.' exactly once", async () => {
+    const person = await t.account();
+    expect((await decisionsOn(t.pool, "s1").ban(person.id, "rules")).answer).toBe("done");
+    let offline = false;
+    const pool = {
+      connect: async () => {
+        if (offline) throw new Error("offline");
+        return t.pool.connect();
+      },
+    } as unknown as Pool;
+    const pages = await play(["2", "1", () => {
+      offline = true;
+      return Promise.resolve("lift");
+    }, "", "q"], { lift: decisionsOn(t.pool, "s1").lift }, {}, pool);
+    const menus = pages.filter((page) => page.includes("q leave"));
+    expect(menus).toHaveLength(3);
+    expect(count(menus[1]!, "Done.")).toBe(1);
+    expect(menus[1]).toContain("It could not be read. Nothing is shown.");
+    expect(count(menus[2]!, "Done.")).toBe(1);
+  });
+
+  it("no duplicate: report decision then failed list read returns to main menu with 'Done.' exactly once", async () => {
+    const reporter = await t.account();
+    const target = await t.account();
+    await t.report(reporter, target);
+    let offline = false;
+    const pool = {
+      connect: async () => {
+        if (offline) throw new Error("offline");
+        return t.pool.connect();
+      },
+    } as unknown as Pool;
+    const pages = await play(["1", "1", "p", "preserve", "q"], {
+      preserve: async () => {
+        offline = true;
+        return { answer: "done" };
+      },
+    }, {}, pool);
+    const menus = pages.filter((page) => page.includes("q leave"));
+    expect(menus).toHaveLength(2);
+    expect(count(menus[1]!, "Done.")).toBe(1);
+    expect(menus[1]).toContain("It could not be read. Nothing is shown.");
+  });
+
+  it("no duplicate: 'Done.' stays exactly once after two Enters on report page and in force now", async () => {
+    const reporter = await t.account();
+    const target = await t.account();
+    await t.report(reporter, target);
+    const reportPages = await play(["1", "1", "p", "preserve", "", "", "b", "b", "q"]);
+    const reportScreens = reportPages.filter((page) => page.includes("Now:"));
+    expect(reportScreens).toHaveLength(4);
+    for (const screen of reportScreens.slice(1)) {
+      expect(count(screen, "Done.")).toBe(1);
+    }
+
+    const person = await t.account();
+    expect((await decisionsOn(t.pool, "s1").ban(person.id, "rules")).answer).toBe("done");
+    const barPages = await play(["2", "1", "lift", "", "", "b", "q"]);
+    const barScreens = barPages.filter((page) => page.includes("Type the number of a line to lift it."));
+    expect(barScreens).toHaveLength(4);
+    for (const screen of barScreens.slice(1)) {
+      expect(count(screen, "Done.")).toBe(1);
+    }
   });
 });
