@@ -54,7 +54,7 @@ export async function eraseChatStep(pool: Pool, friendshipId: string): Promise<C
        JOIN friendships f ON f.id = m.friendship_id
        WHERE m.friendship_id = $1
          AND f.chat_erased_at IS NULL
-         AND ${endedForGoodAtSql("f")} < ${eraseLineSql}`,
+         AND ${dueForChatEraseSql("f")}`,
       [friendshipId],
     );
     return { deleted, remaining: left?.c ?? 0 };
@@ -90,7 +90,7 @@ export async function eraseChatStep(pool: Pool, friendshipId: string): Promise<C
        JOIN friendships f ON f.id = m.friendship_id
        WHERE m.friendship_id = $1
          AND f.chat_erased_at IS NULL
-         AND ${endedForGoodAtSql("f")} < ${eraseLineSql}`,
+         AND ${dueForChatEraseSql("f")}`,
       [friendshipId],
     );
     const remaining = left?.c ?? 0;

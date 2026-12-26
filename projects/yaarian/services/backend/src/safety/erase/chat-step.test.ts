@@ -93,14 +93,15 @@ describe.skipIf(skipDbTests)("eraseChatStep (T-052 F3)", { timeout: 60_000 }, ()
       expect((await suspend(staffServices, "s1", dSusp.accountId, { reason: "rules", until: new Date(Date.now() + 86_400_000) })).answer).toBe("done");
       expect((await ban(staffServices, "s1", dBan.accountId, { reason: "rules" })).answer).toBe("done");
 
+      // Backdate frDue's permanent end to 50 hours ago (required by F-T-052-598).
+      await suite.pool.query(
+        "UPDATE friendships SET removed_at = clock_timestamp() - interval '50 hours' WHERE id = $1",
+        [frDue],
+      );
       // Advance line past frDue's removed_at AND past barred_at of susp/ban, while frNotDue stays after line.
       await suite.pool.query(
-        `UPDATE erase_line SET line = GREATEST(
-           (SELECT removed_at FROM friendships WHERE id = $1),
-           (SELECT barred_at FROM accounts WHERE id = $2),
-           (SELECT barred_at FROM accounts WHERE id = $3)
-         ) + interval '1 hour' WHERE id = 1`,
-        [frDue, dSusp.accountId, dBan.accountId],
+        "UPDATE erase_line SET line = (SELECT removed_at FROM friendships WHERE id = $1) + interval '1 hour' WHERE id = 1",
+        [frDue],
       );
       // Block frNotDue AFTER the line so it is ended-for-good but NOT yet before the line.
       expect((await people.block(l, dNotDue)).statusCode).toBe(204);
@@ -217,6 +218,10 @@ describe.skipIf(skipDbTests)("eraseChatStep (T-052 F3)", { timeout: 60_000 }, ()
       );
       await people.block(l, d);
       await suite.pool.query(
+        "UPDATE friendships SET removed_at = clock_timestamp() - interval '50 hours' WHERE id = $1",
+        [fr],
+      );
+      await suite.pool.query(
         "UPDATE erase_line SET line = (SELECT removed_at FROM friendships WHERE id = $1) + interval '1 hour' WHERE id = 1",
         [fr],
       );
@@ -276,6 +281,10 @@ describe.skipIf(skipDbTests)("eraseChatStep (T-052 F3)", { timeout: 60_000 }, ()
       const fr = await getFriendshipId(suite.pool, l, d);
       // End by self-deletion so removed_at is still NULL (matches F-T-052-477).
       expect((await people.send("DELETE", "/v1/account", d)).statusCode).toBe(200);
+      await suite.pool.query(
+        "UPDATE accounts SET closed_at = clock_timestamp() - interval '50 hours' WHERE id = $1",
+        [d.accountId],
+      );
       await suite.pool.query(
         "UPDATE erase_line SET line = (SELECT closed_at FROM accounts WHERE id = $1) + interval '1 hour' WHERE id = 1",
         [d.accountId],

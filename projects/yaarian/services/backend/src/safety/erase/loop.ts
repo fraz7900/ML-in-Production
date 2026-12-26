@@ -14,7 +14,8 @@ export type { EraseLogWord };
 export const ERASE_TICK_INTERVAL_MS = 60_000;
 export const ERASE_MINUTE_BUDGET_MS = 10_000;
 export const ERASE_LATE_HOURS = 60;
-const CANDIDATE_LIMIT = 50;
+export const MAX_FAILED_TRACKED = 5_000;
+const CANDIDATE_LIMIT = 500;
 
 export interface EraseLoopOptions {
   pool: Pool;
@@ -38,10 +39,20 @@ export function createEraseLoop(options: EraseLoopOptions) {
   const budgetMs = options.budgetMs ?? ERASE_MINUTE_BUDGET_MS;
 
   const lastWordAt = new Map<EraseLogWord, number>();
-  const failedAt = new Map<string, number>();
+  // Insertion-ordered set of failed pairs (oldest failure first, newest last), bounded to MAX_FAILED_TRACKED.
+  const failedOrder = new Map<string, true>();
   let timer: NodeJS.Timeout | undefined;
   let inFlight: Promise<void> | undefined;
   let stopped = false;
+
+  const markFailed = (id: string) => {
+    failedOrder.delete(id);
+    failedOrder.set(id, true);
+    if (failedOrder.size > MAX_FAILED_TRACKED) {
+      const oldest = failedOrder.keys().next().value;
+      if (oldest !== undefined) failedOrder.delete(oldest);
+    }
+  };
 
   const emit = (word: EraseLogWord) => {
     const t = now();
@@ -62,20 +73,19 @@ export function createEraseLoop(options: EraseLoopOptions) {
     return Boolean(row);
   }
 
-  async function dueCandidates(exclude: Set<string>): Promise<string[]> {
+  async function dueCandidates(): Promise<string[]> {
     const ended = endedForGoodAtSql("f");
-    const rows = (await options.pool.query<{ id: string }>(
+    // Rank failed pairs behind ALL never-failed pairs BEFORE LIMIT (F-T-052-602/590).
+    return (await options.pool.query<{ id: string }>(
       `SELECT f.id
        FROM friendships f
+       LEFT JOIN UNNEST($1::text[]) WITH ORDINALITY AS fail(id, ord) ON fail.id = f.id
        WHERE f.chat_erased_at IS NULL
          AND ${dueForChatEraseSql("f")}
-         AND NOT (f.id = ANY($1::text[]))
-       ORDER BY ${ended} ASC, f.id ASC
+       ORDER BY COALESCE(fail.ord, 0) ASC, ${ended} ASC, f.id ASC
        LIMIT $2`,
-      [[...exclude], CANDIDATE_LIMIT],
+      [[...failedOrder.keys()], CANDIDATE_LIMIT],
     )).rows.map((r) => r.id);
-    // Pairs that failed earlier move to the end of the queue so they never starve the others.
-    return rows.sort((a, b) => (failedAt.get(a) ?? 0) - (failedAt.get(b) ?? 0));
   }
 
   async function tick(): Promise<void> {
@@ -103,32 +113,34 @@ export function createEraseLoop(options: EraseLoopOptions) {
     }
 
     const started = now();
-    const failedThisTick = new Set<string>();
-    while (!stopped && now() - started < budgetMs) {
-      let candidates: string[];
-      try {
-        candidates = await dueCandidates(failedThisTick);
-      } catch {
-        emit("erase_failed");
-        break;
-      }
-      if (candidates.length === 0) break;
-      if (stopped || now() - started >= budgetMs) break;
+    let candidates: string[];
+    try {
+      candidates = await dueCandidates();
+    } catch {
+      emit("erase_failed");
+      return;
+    }
+    if (stopped || now() - started >= budgetMs) return;
 
-      const id = candidates[0]!;
-      try {
-        const result = await eraseChatStep(options.pool, id);
-        if (result.status === "erased" || result.status === "not_due") {
-          failedAt.delete(id);
-          if (result.status === "not_due") failedThisTick.add(id);
-        } else if (!stopped && now() - started < budgetMs) {
-          await pause(CHAT_ERASE_PAUSE_MS);
+    // Consume the one list for this minute pair by pair; each step rechecks eligibility itself (F-T-052-591/608).
+    for (const id of candidates) {
+      while (!stopped && now() - started < budgetMs) {
+        try {
+          const result = await eraseChatStep(options.pool, id);
+          if (result.status === "erased" || result.status === "not_due") {
+            failedOrder.delete(id);
+            break;
+          }
+          if (!stopped && now() - started < budgetMs) {
+            await pause(CHAT_ERASE_PAUSE_MS);
+          }
+        } catch {
+          emit("erase_failed");
+          markFailed(id);
+          break;
         }
-      } catch {
-        emit("erase_failed");
-        failedAt.set(id, now());
-        failedThisTick.add(id);
       }
+      if (stopped || now() - started >= budgetMs) break;
     }
   }
 
