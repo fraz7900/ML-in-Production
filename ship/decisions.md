@@ -6587,3 +6587,10 @@ six are the recommended options"). The operator's message, quoted:
 - Bio and question (T-055): contract, b3 and b4 failed (F-T-055-1, 16, 17, 31). The contract was the orchestrator's own work: it let openly written numbers through in some scripts and with emoji, and it read old bios with the rules of today, which would have broken whole pages. Repaired (`78f44b52`); the app follows in b5. No bio was stored anywhere yet.
 - Four of the ten questions got other words, because they took a home far away, a faith or the English language for granted.
 - F-T-055-8 is a question for the user: 43, the line of `PROJECT.md` about privacy does not know a bio.
+
+## D-537 (2026-12-25, 23:10 EST): orchestrator (owner of T-052): the design of the erasing job goes into a second round, and becomes smaller
+
+- The second reviewer's check failed the design with 16 MAJOR and 4 MINOR (F-T-052-356 to 375). Shown with real routes, among others: when the old request of a deleted person disappears, another person's living account can be closed without the question that protects it; a block can be lost when a name is set free; a restore can bring back a deleted account that was suspended.
+- Decided for version 1: names are not set free and blocks are not removed; every closing for good is written to a journal on the machine before the person gets the answer, and copied away every minute; after a restore the server refuses to start until a human has run one command that repeats the closings and erases what is overdue; the profile is erased first, and a room that does not settle holds back only the rest of its call.
+- Accepted by the orchestrator: if the whole machine is lost for good within the minute after a deletion, that deletion can be undone by a restore. It is written in the README.
+- What must stand before the first person outside is let in, and what by day 27 after the first deletion, is in `T-052/e6-design-r2-brief.md`. No code before the second check.
