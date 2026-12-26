@@ -10,7 +10,7 @@ import { idleMedia } from "../../pair-lock-harness.js";
 import { callPeople, type Person } from "../../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 import { eraseChatStep } from "./chat-step.js";
-import { endedForGoodAtSql } from "./ended.js";
+import { dueForChatEraseSql, endedForGoodAtSql } from "./ended.js";
 import { createEraseLoop } from "./loop.js";
 
 async function getFriendshipId(pool: { query: <T>(sql: string, args?: unknown[]) => Promise<{ rows: T[] }> }, a: Person, b: Person) {
@@ -46,8 +46,38 @@ describe.skipIf(skipDbTests)("F6d guards: 753, 538, 564, 570", { timeout: 30_000
       await suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '50 hours' WHERE id = $1", [frDue]);
       await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '46 hours' WHERE id = 1");
 
+      const stepAttempts: string[] = [];
+      const origConnectList = suite.pool.connect.bind(suite.pool);
+      const listPool = new Proxy(suite.pool, {
+        get(target, prop) {
+          if (prop === "connect") {
+            return async () => {
+              const client = await origConnectList();
+              const cQuery = client.query.bind(client);
+              return new Proxy(client, {
+                get(c, cp) {
+                  if (cp === "query") {
+                    return (req: unknown, vals?: unknown[]) => {
+                      const sql = typeof req === "string" ? req : (req as { text?: string })?.text ?? "";
+                      const params = vals ?? (typeof req === "object" && req !== null ? (req as { values?: unknown[] }).values : undefined);
+                      if (sql.includes("DELETE FROM messages") && typeof params?.[0] === "string") {
+                        stepAttempts.push(params[0]);
+                      }
+                      return vals !== undefined ? cQuery(req as string, vals) : cQuery(req as string);
+                    };
+                  }
+                  const v = Reflect.get(c, cp, c);
+                  return typeof v === "function" ? v.bind(c) : v;
+                },
+              });
+            };
+          }
+          const v = Reflect.get(target, prop, target);
+          return typeof v === "function" ? v.bind(target) : v;
+        },
+      });
       const loop = createEraseLoop({
-        pool: suite.pool,
+        pool: listPool,
         mode: "chats",
         warn: () => undefined,
         pause: async () => undefined,
@@ -55,7 +85,11 @@ describe.skipIf(skipDbTests)("F6d guards: 753, 538, 564, 570", { timeout: 30_000
         budgetMs: 10_000,
       });
       await loop.tick();
+      expect(stepAttempts).toEqual([frDue]);
+      // Second tick: only frYoung (47.5h old, < 48h, but < line=46h) remains; the list MUST NOT pick it!
+      await loop.tick();
       await loop.close();
+      expect(stepAttempts).toEqual([frDue]);
       expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "SELECT chat_erased_at FROM friendships WHERE id = $1", [frDue]))?.chat_erased_at).toBeInstanceOf(Date);
       expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "SELECT chat_erased_at FROM friendships WHERE id = $1", [frYoung]))?.chat_erased_at).toBeNull();
 
@@ -308,6 +342,16 @@ describe.skipIf(skipDbTests)("F6d guards: 753, 538, 564, 570", { timeout: 30_000
       // With transactionTimeoutMs, each query also gets a per-statement SET LOCAL statement_timeout (>= 4 total).
       expect(caps.length).toBeGreaterThanOrEqual(4);
       expect(Math.min(...caps)).toBeLessThanOrEqual(1_000);
+
+      // Exact 48h boundary (<=) in dueForChatEraseSql used by the final UPDATE.
+      await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '46 hours' WHERE id = 1");
+      const exactRow = await one<{ ok: boolean }>(
+        suite.pool,
+        `SELECT ${dueForChatEraseSql("f")} AS ok
+         FROM (SELECT id, account_a, account_b, statement_timestamp() - interval '48 hours' AS removed_at FROM friendships WHERE id = $1) f`,
+        [fr],
+      );
+      expect(exactRow?.ok).toBe(true);
     } finally {
       await app.close();
       await suite.close();

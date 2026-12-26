@@ -190,6 +190,64 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
       await loop.tick();
       await loop.close();
       expect(attempted).toEqual([fr1, fr2]);
+
+      // Second half: budget expires in the middle of a pair (deleted_batch, nothing thrown) -> mark MUST NOT move.
+      await suite.pool.query("UPDATE friendships SET chat_erased_at = NULL WHERE id = $1", [fr2]);
+      await suite.pool.query(
+        `INSERT INTO messages (id, friendship_id, sender, text, sent_at)
+         SELECT 'msg_mid_' || g, $1, $2, 'm' || g, clock_timestamp() - interval '50 hours'
+         FROM generate_series(1, 501) AS g`,
+        [fr1, l.accountId],
+      );
+      let midMono = 1_000;
+      const midAttempted: string[] = [];
+      const midPool = new Proxy(suite.pool, {
+        get(target, prop) {
+          if (prop === "connect") {
+            return async () => {
+              const client = await origConnect();
+              const cQuery = client.query.bind(client);
+              return new Proxy(client, {
+                get(c, cp) {
+                  if (cp === "query") {
+                    return (req: unknown, vals?: unknown[]) => {
+                      const sql = typeof req === "string" ? req : (req as { text?: string })?.text ?? "";
+                      const params = vals ?? (typeof req === "object" && req !== null ? (req as { values?: unknown[] }).values : undefined);
+                      if (sql.includes("DELETE FROM messages") && typeof params?.[0] === "string") {
+                        midAttempted.push(params[0]);
+                        // First batch finishes cleanly, then round budget is exhausted.
+                        if (midAttempted.length === 1) midMono += 15_000;
+                      }
+                      return vals !== undefined ? cQuery(req as string, vals) : cQuery(req as string);
+                    };
+                  }
+                  const v = Reflect.get(c, cp, c);
+                  return typeof v === "function" ? v.bind(c) : v;
+                },
+              });
+            };
+          }
+          const v = Reflect.get(target, prop, target);
+          return typeof v === "function" ? v.bind(target) : v;
+        },
+      });
+      const midLoop = createEraseLoop({
+        pool: midPool,
+        mode: "chats",
+        warn: () => undefined,
+        now: () => midMono,
+        pause: async () => undefined,
+        candidateLimit: 1,
+        budgetMs: 10_000,
+      });
+      await midLoop.tick();
+      expect(midAttempted).toEqual([fr1]);
+      // Reset budget for next tick: mark MUST still be before fr1, so fr1 continues before fr2.
+      midMono = 1_000;
+      await midLoop.tick();
+      await midLoop.close();
+      expect(midAttempted[0]).toBe(fr1);
+      expect(midAttempted[1]).toBe(fr1);
     } finally {
       await app.close();
       await suite.close();
@@ -394,6 +452,56 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
       ).rejects.toThrow("Query read timeout");
       expect(released2).toHaveLength(1);
       expect(released2[0]).toBeInstanceOf(Error);
+
+      // Case 3: SET LOCAL before COMMIT fails AND the ROLLBACK after it also fails -> released once with an Error.
+      mono = 1_000;
+      const released3: unknown[] = [];
+      const pool3 = new Proxy(suite.pool, {
+        get(target, prop) {
+          if (prop === "connect") {
+            return async () => {
+              const client = await origConnect();
+              const cQuery = client.query.bind(client);
+              const cRelease = client.release.bind(client);
+              let setFailed = false;
+              return new Proxy(client, {
+                get(c, cp) {
+                  if (cp === "query") {
+                    return (req: unknown, vals?: unknown[]) => {
+                      const sql = typeof req === "string" ? req : (req as { text?: string })?.text ?? "";
+                      if (sql.includes("SELECT 1")) mono += 400;
+                      if (sql.startsWith("SET LOCAL statement_timeout = 600")) {
+                        setFailed = true;
+                        return Promise.reject(new Error("set failed before commit"));
+                      }
+                      if (setFailed && sql === "ROLLBACK") {
+                        return Promise.reject(new Error("rollback failed too"));
+                      }
+                      return vals !== undefined ? cQuery(req as string, vals) : cQuery(req as string);
+                    };
+                  }
+                  if (cp === "release") {
+                    return (err?: Error | boolean) => {
+                      released3.push(err);
+                      // Always destroy this real client since our fake rollback threw before sending ROLLBACK.
+                      return cRelease(err ?? true);
+                    };
+                  }
+                  const v = Reflect.get(c, cp, c);
+                  return typeof v === "function" ? v.bind(c) : v;
+                },
+              });
+            };
+          }
+          const v = Reflect.get(target, prop, target);
+          return typeof v === "function" ? v.bind(target) : v;
+        },
+      });
+      await expect(
+        transact(pool3, async (db) => { await db.query("SELECT 1"); }, { statementTimeoutMs: 1_000, transactionTimeoutMs: 1_000 }),
+      ).rejects.toThrow("set failed before commit");
+      expect(released3).toHaveLength(1);
+      expect(released3[0]).toBeInstanceOf(Error);
       perfSpy.mockRestore();
     } finally {
       await suite.close();
