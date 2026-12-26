@@ -119,6 +119,9 @@ export function createPracticeCard(
     moved = onSameCard;
     ready = false;
     place += 1;
+    active = null;
+    ended = null;
+    touched = null;
     stopGuard = answersAt === null ? () => undefined : setTimer(() => (ready = true), CARD_GUARD_MS);
   };
   /** Words stay until there are new ones, the same request and kind stay on screen. */
@@ -185,27 +188,29 @@ export function createPracticeCard(
       };
     },
     touchStart: () => {
-      if (active === null) active = { place: ready ? place : -1, count: 1 };
+      // A finger that stayed down on a replaced card starts anew on the new card (F-T-052-454).
+      if (active === null || active.place !== place) active = { place: ready ? place : -1, count: 1 };
       else active = { place: active.place, count: active.count + 1 };
       ended = null;
     },
-    touchEnd: () => {
+    touchEnd: (event?: { nativeEvent?: { touches?: readonly unknown[] } }) => {
       if (active === null) return;
-      if (active.count > 1) {
+      const remaining = event?.nativeEvent?.touches?.length;
+      if (remaining === undefined ? active.count > 1 : remaining > 0) {
         active = { place: active.place, count: active.count - 1 };
         return;
       }
-      ended = { place: active.place };
+      const mine = { place: active.place };
+      ended = mine;
       active = null;
+      setTimeout(() => {
+        if (ended === mine) ended = null;
+      }, 0);
     },
     touchCancel: () => {
-      if (active === null) return;
-      if (active.count > 1) {
-        active = { place: active.place, count: active.count - 1 };
-        return;
-      }
       active = null;
       ended = null;
+      touched = null;
     },
     touch: () => {
       if (active === null) touched = { place: ready ? place : -1 };

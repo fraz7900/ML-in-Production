@@ -72,24 +72,29 @@ describe("F-T-052-456: a silent background refresh failure keeps the list with n
 
 describe("F-T-052-411: cancelled/ended touch leaves nothing behind for a screen reader", () => {
   it("allows a screen-reader activation after a touch that ended without a tap", async () => {
-    let time = 100;
-    const since = { current: 0 };
-    let guard!: ReturnType<typeof useTapGuard>;
-    function Probe() {
-      guard = useTapGuard(() => time, since, 500);
-      return null;
+    jest.useFakeTimers();
+    try {
+      let time = 100;
+      const since = { current: 0 };
+      let guard!: ReturnType<typeof useTapGuard>;
+      function Probe() {
+        guard = useTapGuard(() => time, since, 500);
+        return null;
+      }
+      const host = mount(React.createElement(Probe));
+      await host.pass();
+      guard.touchStart!();
+      guard.pressIn();
+      time = 200;
+      guard.touchEnd!();
+      guard.pressOut();
+      await host.pass(1);
+      time = 900;
+      expect(guard()).toBe(true);
+      host.unmount();
+    } finally {
+      jest.useRealTimers();
     }
-    const host = mount(React.createElement(Probe));
-    await host.pass();
-    guard.touchStart!();
-    guard.pressIn();
-    time = 200;
-    guard.touchEnd!();
-    guard.pressOut();
-    await turn();
-    time = 900;
-    expect(guard()).toBe(true);
-    host.unmount();
   });
 });
 

@@ -314,16 +314,13 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const acceptedQuestion = (request: { from: AccountId }) => {
     if (tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
     const gen = navGen.current;
+    // Also refresh through the shared `friends` LoaderStore so no unnumbered snapshot overwrites it (F-T-052-458).
+    friends.reload({ silent: true });
     void api.listFriends().then(
       (list) => {
         if (navGen.current !== gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
         const created = list.items.find((item) => item.friend === request.from);
         if (created === undefined) return;
-        friends.set((current) =>
-          current === null || current.items.some((item) => item.id === created.id)
-            ? current ?? list
-            : { items: [...current.items, created] },
-        );
         openChat(created);
       },
       () => undefined,

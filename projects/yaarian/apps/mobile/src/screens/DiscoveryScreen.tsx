@@ -46,9 +46,13 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
   const latest = useRef(createLatestOnly());
   /** The person's own browsing has no answer yet. */
   const browsing = useRef(false);
+  /** A refresh arrived while Browse was in flight: make it up when Browse finishes (F-T-052-416). */
+  const refreshDue = useRef(false);
 
   const changeFilters = (next: DiscoveryFilters) => {
     latest.current.invalidate();
+    browsing.current = false;
+    refreshDue.current = false;
     pages.current = 0;
     setGone(false);
     setFilters(next);
@@ -64,31 +68,45 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     browsing.current = true;
     try {
       const page = await api.discover(query);
-      if (!latest.current.isCurrent(mine)) return;
+      if (!latest.current.answer(mine)) return;
       browsing.current = false;
       pages.current = cursor === undefined ? 1 : pages.current + 1;
       setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, page));
       setSearched(true);
       setError(null);
+      if (refreshDue.current && pages.current === 1) {
+        refreshDue.current = false;
+        void reread().catch(() => undefined);
+      }
     } catch (failure) {
-      if (!latest.current.isCurrent(mine)) return;
+      if (!latest.current.fail(mine)) return;
       browsing.current = false;
       setError(messageFor(failure));
+      if (refreshDue.current && pages.current === 1) {
+        refreshDue.current = false;
+        void reread().catch(() => undefined);
+      }
     }
   };
 
   // Read again, but only a list of one page: a longer one is left as the person reads it, until the next search
-  // (D-533). Nor while a next page is under way, which would leave a hole behind the new first one (F-T-052-336). A
-  // read that fails changes nothing, nor does one that a newer read or the person's own browsing has overtaken (287).
-  // One counter for the current search filters (Browse tap and resync share `latest`): an older answer never overwrites
-  // a newer tap or new filters (F-T-052-416).
+  // (D-533). While Browse is in flight, remember the refresh and make it up when Browse finishes (F-T-052-416).
+  // One counter for the current search filters (Browse tap and resync share `latest`, F-T-052-455).
   const reread = async () => {
     const query = discoveryQuery(filters);
-    if (pages.current !== 1 || browsing.current || query === null) return;
+    if (pages.current !== 1 || query === null) return;
+    if (browsing.current) {
+      refreshDue.current = true;
+      return;
+    }
     const mine = latest.current.begin();
-    const page = await api.discover(query);
-    if (!latest.current.isCurrent(mine)) return;
-    setList(appendPage(EMPTY_DISCOVERY, page));
+    try {
+      const page = await api.discover(query);
+      if (!latest.current.answer(mine)) return;
+      setList(appendPage(EMPTY_DISCOVERY, page));
+    } catch {
+      latest.current.fail(mine);
+    }
   };
   useResync(resyncs, () => void reread().catch(() => undefined));
 
@@ -105,11 +123,10 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     setSelected(null);
   };
   const profileGone = (accountId: AccountId, visit?: number) => {
-    // A stale 404 from an earlier visit neither closes a reopened profile nor removes it from the list (F-T-052-446).
-    if (visit !== undefined && visit !== visitSeq.current) return;
+    // A late 404 always removes that person from the list (F-T-055-106), even while another profile is open,
+    // but only closes the open profile if it belongs to the current visit (F-T-052-446, 288).
     setList((current) => ({ ...current, items: current.items.filter((card) => card.accountId !== accountId) }));
-    // The sentence is only about the profile on the screen, not about one that was left (F-T-052-288).
-    if (shown.current?.accountId !== accountId) return;
+    if ((visit !== undefined && visit !== visitSeq.current) || shown.current?.accountId !== accountId) return;
     visitSeq.current += 1;
     setSelected(null);
     setGone(true);

@@ -52,7 +52,8 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
   const { set, reload } = inbox;
 
   // One counter for the inbox (mount and resync both go through LoaderStore.reload): older answers never overwrite newer ones (F-T-052-401).
-  useResync(resyncs, () => reload());
+  // Background refresh failures stay silent over an existing list (F-T-052-456).
+  useResync(resyncs, () => reload({ silent: true }));
 
   useEffect(
     () =>

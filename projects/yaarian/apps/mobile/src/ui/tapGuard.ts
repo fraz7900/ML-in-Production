@@ -44,17 +44,18 @@ export function useTapGuard(now: () => number, since: { readonly current: number
         active.current = { at: active.current.at, count: active.current.count - 1 };
         return;
       }
-      ended.current = { at: active.current.at };
+      const mine = { at: active.current.at };
+      ended.current = mine;
       active.current = null;
+      // Drop ended one turn later so a touch without a tap never blocks a screen reader (F-T-052-411).
+      setTimeout(() => {
+        if (ended.current === mine) ended.current = null;
+      }, 0);
     },
     touchCancel: () => {
-      if (active.current === null) return;
-      if (active.current.count > 1) {
-        active.current = { at: active.current.at, count: active.current.count - 1 };
-        return;
-      }
       active.current = null;
       ended.current = null;
+      began.current = null;
     },
     pressIn: () => {
       // While a raw touch is active, slide-off + pressIn must not reset the start time (F-T-052-406/421).
