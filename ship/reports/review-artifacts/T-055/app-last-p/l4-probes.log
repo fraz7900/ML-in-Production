@@ -1,0 +1,123 @@
+  console.info
+    hellos 9
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:81:11)
+
+  console.info
+    questions 10
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:90:11)
+
+  console.info
+    after a sent question: Send friend request off false above Hi! I'd like to connect
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:134:11)
+
+  console.info
+    sent [{"to":"acct_FFFFFFFFFFFFFFFFFFFFFF","introPromptId":"ask_song"},{"to":"acct_FFFFFFFFFFFFFFFFFFFFFF","introPromptId":"hi_connect"}] Ask a question | Something went wrong. Please try again. | Report | Block |  |
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:137:11)
+
+  console.info
+    on its way [ 'hi_connect' ] above We both speak English!
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:147:11)
+
+  console.info
+    then [ 'Friend request sent.' ] above We both speak English!
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:150:11)
+
+  console.info
+    0 Back
+    1 quiet_owl
+    2 You both like music and speak English
+    3 Urdu
+    4 English
+    5 Music
+    6 In their own words
+    7 I miss the sea
+    8 You will send:
+    9 Hi! I'd like to connect
+    10 Send friend request
+    11 Choose other words
+    12 Ask a question
+    13 Choose an intro
+    14 Hi! I'd like to connect
+    15 Salaam! Nice to meet you
+    16 I'm new here and happy to make a friend
+    17 Want to chat about culture and everyday life?
+    18 Want to practise English together?
+    19 We both speak English!
+    20 Happy to help with English if you help with yours
+    21 We share an interest in music
+    22 Would love your music recommendations
+    23 Friend request sent.
+    24 Report
+    25 Block
+    26 
+    27
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:158:11)
+
+  console.info
+    ["Back",{"busy":false,"disabled":false}]
+    ["Send friend request",{"busy":false,"disabled":false}]
+    ["Choose other words",{"busy":false,"disabled":false,"expanded":true}]
+    ["Ask a question",{"busy":false,"disabled":false,"expanded":false}]
+    ["Hi! I'd like to connect",{"disabled":false,"selected":true}]
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:160:11)
+
+  console.info
+    friend tap function role button accessible true label undefined {"minHeight":56,"backgroundColor":"#FFFFFF","borderRadius":24,"padding":16,"flexDirection":"row","alignItems":"center","gap":16} stops inside: 0
+
+      at info (../../../../data/app-last-p/look-r1/l4.test.ts:184:13)
+          at _loop.next (<anonymous>)
+
+  console.info
+    search tap function role button accessible true label undefined {"minHeight":48,"backgroundColor":"#FFFFFF","borderRadius":24,"padding":16,"gap":16} stops inside: 0
+
+      at info (../../../../data/app-last-p/look-r1/l4.test.ts:184:13)
+          at _loop.next (<anonymous>)
+
+  console.info
+    results 1
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:189:11)
+
+  console.info
+    Back | quiet_owl | You both like music and speak English | English
+
+      at Object.info (../../../../data/app-last-p/look-r1/l4.test.ts:193:11)
+
+  console.info
+    Block is drawn in [ 'transparent', '#B8431F' ] one tap blocks: true
+
+      at Object.info (../../../../data/app-last-p/look-r1/people.test.ts:49:11)
+
+FAIL ./people.test.ts
+  ● BLOCK: the tap that blocks is red (the error or danger colour) somewhere
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      49 |   console.info("Block is drawn in", colour, "one tap blocks:", gone);
+      50 |   expect(gone).toBe(true); // one tap, and the friendship is gone
+    > 51 |   expect(colour.some((one) => [c.danger, c.error].includes(one as string))).toBe(true);
+         |                                                                             ^
+      52 | });
+      53 |
+      54 | it("NAMES: every ready-made sentence with every language, interest and unknown code", () => {
+
+      at Object.toBe (../../../../data/app-last-p/look-r1/people.test.ts:51:77)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 35 passed, 36 total
+Snapshots:   0 total
+Time:        14.273 s
+Ran all test suites matching l4.test|people.test|draw.test|dark-switch.

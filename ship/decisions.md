@@ -6660,3 +6660,9 @@ six are the recommended options"). The operator's message, quoted:
 - 426 is settled in the text (revision 3a): no date is compared; staff are asked whenever one of the two profiles is erased. The slice that brings it (T4) is reviewed against the saved reproduction before the slice that deletes friendships (S6) may land. There is no fourth round of the design; what is left is checked in the code reviews.
 - Accepted: after a lift that follows a block, reporting of what is still there opens again for a while (476); a clock that jumps ahead by less than 24 hours shortens the 48 hours (478).
 - F1 and F4 go to Gemini as soon as its limit is new.
+
+## D-549 (2026-12-26, 01:07 EST): orchestrator: the app slices after their review
+
+- Passed (Opus): the shared bio rules `43390d9d`, the look L4 `45e9a5ed`, the form b7 `3abecd70`, the walk b8 `da1d7c6a`; staff screens K3d1, the bio at the server b1, J3c (also Astra). Failed: A7k, A7k2, A7m, K3d2, K3c1. Repairs: A7n, A7p, K3e, K3c1b (built, `8fbfe94f`).
+- Several points stood as done in the builders' texts and were not. From now on a repair begins with the reviewer's reproduction as a red test through the real app or command, a point is done only when that test is green unchanged, and planted faults are run one by one with their result in the text.
+- F-T-055-96 to 99 (the bio rules refuse "B.Com student" and "Batch 2019-23, 3 kids"; a few rare links pass) wait for the next change of the contract, so that it is reviewed once.

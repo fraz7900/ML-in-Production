@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "43390d9d83ccd52d0d7c681c462078ad9f8cd1ae",
+  "base": "78f44b523411f60f0eb95afd619bd655f25e10ca",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "1ad0f0e2-fca2-44e9-b132-088aac5252c5"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts"
+  ],
+  "written_at": "2026-12-26T06:07:00.758361+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 slice 0, the contract's second repair (78f44b52..43390d9d), read and tried at 43390d9d. No BLOCKER, no MAJOR, 4 MINOR (96 to 99). 51 is fixed: all 70 phone numbers of the probe, with any sign between the groups, are refused; what still passes (pictures, letters, numbers behind years) is what the head of the file now says it does not stop. 52, 53 and 54 are fixed in their named examples. The price of the wider rules is honest text refused: short degree forms with a stroke ('B.Sc/M.Sc in physics', new), study sessions ('Batch 2019-23, 3 kids') and large round numbers. In Urdu, Hindi and mixed text 1 of 27 ordinary sentences is refused, also by the stroke rule. A person who is refused gets a sentence and keeps the words, nothing is lost, so all of it is MINOR. Schema and `bioProblem` judge alike in 1,000,000 random texts; a stored old bio breaks no card and no page. Checks: 512 shared tests passed, typecheck and lint clean. Not verified: the patterns on a running Hermes, the server, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-055-96",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 89,
+        "title": "The new rule 'any ending with something behind a stroke' refuses degrees and forgotten spaces",
+        "evidence": "[missing context] Refused as contact, and taken before this delta: 'B.Sc/M.Sc in physics', 'B.Ed/M.Ed teacher', 'B.Tech/M.Tech', 'M.Phil/PhD student', 'Dr.Khan/teacher', 'I love tea.Coffee/chai', 'I speak Eng.Urdu/Hindi', 'She/her.They/them', 'Into AI.ML/data science', the Urdu 'میں استاد ہوں.کتابیں/فلمیں' and the same in Hindi. Degrees written so are common in the countries of the start. The sentence names links and numbers, so the person cannot see what is wrong with a degree. Fix: take the short degree forms out before the look for a site (one capital, a point, then Sc, Ed, Tech, Phil, Com, Pharm, Arch), as honest numbers are taken out. Not by asking for two letters before the point: x.com/name and m.me/name would pass then.",
+        "test": "data/app-last-p/rules3.mjs (log rules3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-97",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 89,
+        "title": "'B.Com student from Lahore' is refused as a link",
+        "evidence": "[missing context] Also 'M.Com', 'I.Com' and 'Ltd.Co': the endings com and co count in any letters. B.Com and I.Com are among the usual degrees in Pakistan and India. So since the first version of the rule, not made by this delta. The fix of 96 frees the three degrees when Com is in its list and the capitals are asked for (x.com stays refused).",
+        "test": "data/app-last-p/rules3.mjs (log rules3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-98",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 102,
+        "title": "Study sessions, short dates and large numbers are still refused as phone numbers",
+        "evidence": "[ordinary mistake] What is left of 52, whose named examples pass now. Refused: 'Batch 2019-23, 3 kids', 'BSCS 2019-23, 2 cats', 'Session 2020-24, 1 brother', 'Class of 2020-21, 2 sisters', '2019-23, 2023-25', the same in Urdu digits, 'Work 9-5, 24/7, 365 days', 'Free 9-5, 10-12, 6-9', 'Born 12.05.90, 3 kids', '1,500,000 steps', '1000000 steps', 'Kids: 2, 5, 7, 11, 13'. The session with a short second year is how people there write their studies. Fix: one more honest form, a year, a dash and two digits; hours without minutes and a number in groups of three if wanted.",
+        "test": "data/app-last-p/rules3.mjs (log rules3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-99",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 91,
+        "title": "Some openly written links and numbers still pass",
+        "evidence": "[missing context] Taken: 'chai. com' (a space only behind the point), 'chai.it', '.be', '.mx', '.id', '.fm', 'Chai.Me' and 'CHAI.IN' (a phone's keyboard writes the first letter large by itself), 'insta @ chai_lover', 'chai@ gmail', 'youtu.be/ abc', and a path that begins with a sign: 'chai.art/_abc', '/#abc', '/?abc'. Numbers: the black ringed digits (U+2776 on), the Chinese zero, and a circle, star or bar of the kind 'other symbol' between the groups ('0300●123●4567'). The head of the file says that rare endings and pictures between digits are not stopped, so this breaks no promise; it is for the list of the next change. The path is the cheapest: allow a sign before its first letter.",
+        "test": "data/app-last-p/rules3.mjs (log rules3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-51",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 96,
+        "title": "A phone number in groups passes with nearly any sign that the list does not name, also with the Urdu comma",
+        "evidence": "[ordinary mistake] Fixed: between digits every space, mark of punctuation, mathematical, currency and modifier sign is allowed now. All 70 numbers of the probe are refused, with the Urdu comma and semicolon, the Hindi full stop, stars, strokes, tildes and brackets. The head says honestly what is not stopped.",
+        "test": "data/app-last-p/rules3.mjs (log rules3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-52",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 114,
+        "title": "An honest year, date or time is refused as soon as another small number follows it",
+        "evidence": "[ordinary mistake] The named sentences pass: honest parts are taken out and only the rest is counted. What is left of the kind stands in 98.",
+        "test": "data/app-last-p/rules3.mjs (log rules3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-53",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 89,
+        "title": "Some openly written links pass: endings that are not rare, and a site with a path",
+        "evidence": "[ordinary mistake] The named endings and a site with a path are refused. The remaining ones stand in 99, the price in 96.",
+        "test": "data/app-last-p/rules3.mjs (log rules3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-54",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 98,
+        "title": "The honest forms take dates and hours that do not exist",
+        "evidence": "[ordinary mistake] Day, month and hour have their bounds now.",
+        "test": "data/app-last-p/rules3.mjs (log rules3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-8",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/profiles.ts",
+        "line": 37,
+        "title": "A question for the human: the privacy rule in PROJECT.md does not know the bio",
+        "evidence": "[missing context] Unchanged by this delta; it waits for the user (question 43).",
+        "test": "",
+        "decision": null
+      }
+    ]
+  }
+}

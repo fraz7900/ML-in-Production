@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "da1d7c6a58ef0163f24f805beb0fb9bf3237f9b3",
+  "base": "3abecd702bb6ab866dfb6690f57efb1c05e9c751",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "1ad0f0e2-fca2-44e9-b132-088aac5252c5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T06:07:01.147834+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 b8, tests only (3abecd70..da1d7c6a), read and tried at da1d7c6a. No BLOCKER, no MAJOR, 3 MINOR (116 to 118). I planted 43 faults of my own against the tests of b7 and b8 and the walk, each seen to be loaded. Of the 27 in b7's repairs 23 are noticed, of 16 in the buttons and the spoken states 11. Of the nine faults that round 2 saw nobody notice, eight are noticed now. Points of other tasks: F-T-052-451 is fixed for what it named (Block dead on a profile alone, and dead in a chat alone, both turn the walk red, and its effect at the server is counted on the profile); but 'each screen and each context alone' was built only for the panel with Report and Block (117). F-T-054-65 is fixed: a tick box whose state stands still turns the walk red; one that says the opposite is noticed by lookAround only. Checks: 17 tests of b8Guards and walk passed, typecheck and lint clean. No product file is changed by this slice. Not verified: the full run and scripts/check.sh; whether a suite that I did not run notices one of the faults named as unnoticed.",
+    "findings": [
+      {
+        "id": "F-T-055-116",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts",
+        "line": 58,
+        "title": "'Leave' that stays on Settings instead of going to the tab that was asked for is not noticed",
+        "evidence": "[ordinary mistake] One of the nine faults of round 2 is left: without `if (next !== null) setTab(next)` (SignedInApp.tsx:461) all tests that I ran stay green. The test '69' leaves by Back only, the test '64' leaves by the tab Friends but then looks only at Settings. Also not noticed: the hidden form not taken away from a screen reader (it is not drawn, so without effect today), and the asked tab not taken back in `closeEditProfile` or the visit's number, each of which has a second guard. And the test 'does not allow leaving on Back during save (67)' looks only for the title, with a pretended `onBack` that it never asks: it stays green when the guard is taken out; b5Fixes '18' notices it. Fix: after 'Leave' look for the asked tab; `expect(onBack).not.toHaveBeenCalled()`.",
+        "test": "data/app-last-p/look-r1/faults-b7.js with many.config.js (log b7-faults.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-117",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/walk.test.ts",
+        "line": 53,
+        "title": "The walk tells the screens apart only for Report and Block; elsewhere a button dead on one screen passes",
+        "evidence": "[ordinary mistake] b7-brief point 7: 'a button counts as pressed for each screen and each context alone'. `nameOf` adds the screen only for SafetyPanel. Counted at this head: of 152 pairs of screen and button that it draws, 45 are never pressed on that screen. Many are the same part shown for another person and do no harm. Planted: the reasons of a report dead where only the report is left ('Report', the person is gone) and 'About you' dead at set-up: noticed by none of the suites I ran. A language chip dead in 'Edit your profile' and the tabs dead there: the walk does not notice, b7Fixes and b5Fixes do. Fix: the title of the screen and the owner in `nameOf` for every part, one loop over the reasons on the screen 'Report', a word typed at set-up, a list by name of what need not be pressed twice.",
+        "test": "data/app-last-p/look-r1/faults-b8.js (log b8-faults2.log); fault `pairs` with data/app-last-p/pairs.mjs (pairs.json)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-118",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/walk.test.ts",
+        "line": 94,
+        "title": "Three wrong states that a screen reader hears are noticed by no suite I ran",
+        "evidence": "[ordinary mistake] Not noticed: 'open' said as 'closed' and the other way round, the open state never said (both in ui/kit.tsx, for 'Choose other words' and 'Ask a question'; the test in lookPeople reads what the screen hands to the button, not what the button says), and no tab said to be the chosen one. A switched off button that is not said to be off is missed by the walk, but t033-s3f-one-report notices it. A tap changes words too, so the walk is content without a look at the state. Noticed by the walk: a chip's state never said or always said, a tick box that stands still. Fix: beside the check of the tick box one for open and closed and one for the chosen tab.",
+        "test": "data/app-last-p/look-r1/faults-b7.js with many.config.js (logs b8-faults.log, b8-faults2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-69",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts",
+        "line": 58,
+        "title": "Nobody tests the question before leaving, and nine faults in the repairs stay unnoticed",
+        "evidence": "[ordinary mistake] 'Keep editing', Back, the tabs and 'Leave' have tests now, and eight of the nine faults turn them red. The ninth stands in 116.",
+        "test": "data/app-last-p/look-r1/faults-b7.js (log b7-faults.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-76",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts",
+        "line": 94,
+        "title": "No test notices when 'Choose other words' sends the first hello all the same",
+        "evidence": "[ordinary mistake] The fault turns the test '76 & 22' red.",
+        "test": "data/app-last-p/look-r1/faults-b7.js, fault otherWordsIgnored (log b7-faults.log)",
+        "decision": null
+      }
+    ]
+  }
+}

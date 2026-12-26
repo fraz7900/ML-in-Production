@@ -1,0 +1,86 @@
+FAIL ../../../../data/app-last-p/astra-a11/look.test.ts (8.237 s)
+  ● Console
+
+    console.log
+      [ '#B9AEA8', '#3D2D26' ]
+
+      at Object.log (../../../../data/app-last-p/astra-a11/look.test.ts:34:10)
+
+  ● lifted update line fits above title at double size, even assuming one line of one em
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+       9 | const host=()=>a.drawn().filter(x=>typeof x.type==="string")
+      10 | const text=w=>host().find(x=>x.type.endsWith("Text")&&x.words===w)
+    > 11 | const style=x=>StyleSheet.flatten(x.props.style)||{}
+         |                                     ^
+      12 | const button=w=>host().find(x=>x.props.onClick&&x.words===w)
+      13 | async function tap(w){
+      14 |  button(w).props.onClick({nativeEvent:{},persist(){},stopPropagation(){},preventDefault(){}})
+
+      at props (../../../../data/app-last-p/astra-a11/look.test.ts:11:37)
+      at Object.style (../../../../data/app-last-p/astra-a11/look.test.ts:23:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/app-last-p/astra-a11/check.test.ts
+  ● Console
+
+    console.log
+      {
+        attempts: 3844,
+        checks: 241,
+        first: [ 12253, 72253, 432253, 792253 ]
+      }
+
+      at Object.log (../../../../data/app-last-p/astra-a11/check.test.ts:42:10)
+
+  ● D-528 only refusals, no return or acceptance, no second automatic check within five minutes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        5000,
+    +   65000,
+      ]
+
+      22 |  auth.connectionRefused(tokenFor("A"),false)
+      23 |  await jest.advanceTimersByTimeAsync(299999)
+    > 24 |  expect(times).toEqual([5000])
+         |                ^
+      25 | })
+      26 | it("D-533 first reconnection stays spread when loss and foreground coincide",async()=>{
+      27 |  let front, socket, attempts=0
+
+      at Object.toEqual (../../../../data/app-last-p/astra-a11/check.test.ts:24:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● D-533 first reconnection stays spread when loss and foreground coincide
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      33 |  await jest.advanceTimersByTimeAsync(1)
+      34 |  stop()
+    > 35 |  expect(attempts).toBe(1)
+         |                   ^
+      36 | })
+      37 | it("one awake day of immediate refusals at midpoint draws, no user actions",async()=>{
+      38 |  const {auth,times}=await start()
+
+      at Object.toBe (../../../../data/app-last-p/astra-a11/check.test.ts:35:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       3 failed, 5 passed, 8 total
+Snapshots:   0 total
+Time:        8.823 s
+Ran all test suites matching astra-a11/.

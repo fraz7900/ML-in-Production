@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "3abecd702bb6ab866dfb6690f57efb1c05e9c751",
+  "base": "45e9a5ed326afe9d33bdfabbee19133cdf8c2c6e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "1ad0f0e2-fca2-44e9-b132-088aac5252c5"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts"
+  ],
+  "written_at": "2026-12-26T06:07:01.021347+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 b7, the form keeps what was typed (45e9a5ed..3abecd70 with the plain merge of the contract), the narrow last pass of b5, read and tried at 3abecd70. No BLOCKER, no MAJOR, 6 MINOR (101 to 106). 61 and 62, the two MAJOR of b5, are fixed, and so are 63 to 68. With real React the form kept every word and every chip after Back, after each of the four tabs, with a cover over the question, after a failed saving and over two savings; what went out was exactly what was changed, once. An old bio that today's rules refuse does not hold up the rest: untouched it is not sent, touched it is refused with a sentence, emptied it goes out as null. Points of other tasks: F-T-052-446 (MAJOR) fixed, for the same person and for another, while the answer of the present visit still counts; F-T-048-618 fixed; F-T-054-59 fixed; F-T-054-51 fixed for the lying over a title (its place: 102); the chosen chip while saving has 6.05 in the dark and 4.57 in light. One claim of the PR text is not so: the phone's back button on the open form does not ask (101). Checks: 81 tests of 10 changed suites passed, typecheck and lint clean. Five of my 76 probes were red: four because they expect the old behaviour, one is known from round 2 (the same mistake twice is said once on an iPhone). Not verified: a real phone, its back button and keyboard, a real screen reader; a real server; the full run and scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-055-101",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 111,
+        "title": "The phone's back button on the open, changed form asks nothing, though the PR text says it does",
+        "evidence": "[missing context] The form has no `useBackButton`; only the question, the deletion and the update cover have one. So on Android the app does not take the press and the system acts: normally the app goes to the background, and the words are still there on return as long as the system keeps the app. So no word was seen lost, and it was so before b7. On the question itself the button works as 'Keep editing'. b7-brief point 1 names the button for 'Keep editing', which holds; the text of the PR claims more. Fix: `useBackButton` with the same `handleBack`, or correct the text.",
+        "test": "data/app-last-p/bio-r2/form7.test.ts ('PHONE BACK on the open, changed form')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 414,
+        "title": "The reminder of the update stands at the bottom edge in the chat, at set-up and while waiting",
+        "evidence": "[ordinary mistake] On the tabs it is the first thing (line 426), in the other three places the last (372, 385, 414): in the chat under the field for the message, with 36 empty points above it that were meant for the top. On the tabs the same 36 leave a wide gap over the title. The remark at line 353 still says 'in the room above each screen's title'. It lies over nothing any more, so 51 holds. Fix: first in all four, one distance.",
+        "test": "data/app-last-p/look-r1/draw7.test.ts (pages with the reminder, log b7-draw.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 110,
+        "title": "The keyboard is not put away when the question comes over the field",
+        "evidence": "[missing context] `ui/Underneath.tsx`, which the brief names as the model, calls `Keyboard.dismiss`; the form hides itself without it. In the probe nothing was called. What a real phone does when the field in focus is hidden must be tried there: at worst the keyboard covers 'Keep editing' and 'Leave' until it is put away. Fix: `Keyboard.dismiss()` when the question comes.",
+        "test": "data/app-last-p/bio-r2/form7.test.ts ('KEYBOARD: closed when the question comes')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-104",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 130,
+        "title": "'Please remove any language or interest ...' stays after the wrong chip was taken away",
+        "evidence": "[ordinary mistake] Typing in the bio clears the sentence, a tap on a chip does not. The person has done what was asked and still reads that something is wrong; saving works. Fix: `setError(null)` in both chip handlers.",
+        "test": "data/app-last-p/bio-r2/form7.test.ts ('ERROR LINE: a refusal stays after the wrong chip was taken away')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 206,
+        "title": "A plain button jumps by a point when it is switched off, and chosen chips are hard to tell while saving",
+        "evidence": "[ordinary mistake] The dashed edge of a disabled plain or link button is one wide where there was none, so what stands beside it moves. While a profile is saved a chosen and an unchosen chip differ only by the weight of the letters; the words can be read (6.05 and 4.57). Fix: a transparent edge of the same width when it is on; a mark or an edge on the chosen chip.",
+        "test": "data/app-last-p/look-r1/draw7.test.ts (log b7-draw.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 110,
+        "title": "A late 'gone' of a left visit leaves the person in the list of the search",
+        "evidence": "[missing context] Before, a late 404 took the person off the list even after Back; now it is thrown away whole. Opened again, the new visit asks for itself and closes with the right sentence, so nobody is misled for long. It is the price of a simple rule and may stay so. If wanted: the list may still lose the person when no profile is open.",
+        "test": "data/app-last-p/bio-r2/form7.test.ts ('the old answer comes on the list: the person stays in it until opened')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-61",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 115,
+        "title": "Another tab, then 'Keep editing': everything that was typed and tapped is gone",
+        "evidence": "[ordinary mistake] Fixed. The form stays under the question, hidden and out of reach. Every word and chip came back after Back and each of the four tabs, also with a cover over the question and with the phone's back button on it. 'Leave' goes to the tab that was asked for last, and nothing is sent.",
+        "test": "data/app-last-p/bio-r2/form.test.ts, form7.test.ts (log b7-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-62",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 142,
+        "title": "When the profile cannot be read, 'Edit your profile' shows the bare word 'network' or 'internal'",
+        "evidence": "[ordinary mistake] Fixed: the sentence of `messageFor`, and 'Try again' works.",
+        "test": "data/app-last-p/bio-r2/form.test.ts (log b7-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 487,
+        "title": "The tab 'Settings' closes the form with changed words without asking",
+        "evidence": "[ordinary mistake] It asks like the other three.",
+        "test": "data/app-last-p/bio-r2/form.test.ts (log b7-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-64",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 156,
+        "title": "The question of an earlier form comes up again when the form is opened next, with nothing changed",
+        "evidence": "[ordinary mistake] Closing and opening both take the asked tab back.",
+        "test": "data/app-last-p/bio-r2/form7.test.ts (log b7-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-65",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 71,
+        "title": "A bio that was changed and changed back counts as changed",
+        "evidence": "[ordinary mistake] Whether something is changed is worked out from the words and the chips, not remembered. One space more at the end still counts and sends the same tidy bio again; harmless.",
+        "test": "data/app-last-p/bio-r2/form.test.ts, form7.test.ts (log b7-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-66",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 444,
+        "title": "While the profile is read, or cannot be read, there is no 'Back', only 'Sign out on this phone'",
+        "evidence": "[ordinary mistake] 'Back' is there in both, the signing out is not.",
+        "test": "data/app-last-p/bio-r2/form.test.ts (log b7-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-67",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 111,
+        "title": "'Back' while a saving runs: if the saving fails nobody says so, and a form opened at once can undo it",
+        "evidence": "[ordinary mistake] Back and the tabs do nothing while a saving runs. If it fails, also under a cover, the words and the sentence are there afterwards.",
+        "test": "data/app-last-p/bio-r2/form7.test.ts (log b7-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-68",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/chat.ts",
+        "line": 7,
+        "title": "A question that neither of the two asked is shown as asked by the friend",
+        "evidence": "[ordinary mistake] It is not shown.",
+        "test": "data/app-last-p/bio-r2/form7.test.ts (log b7-probes.log)",
+        "decision": null
+      }
+    ]
+  }
+}

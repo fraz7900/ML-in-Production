@@ -1,0 +1,885 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault listAbove put in screens/ProfileScreen.tsx
+fault capital put in viewmodel/displayNames.ts
+fault onTop put in ui/kit.tsx
+fault focusJumps put in ui/kit.tsx
+fault sentUnsaid put in screens/ProfileScreen.tsx
+FAIL sentUnsaid ../../../projects/yaarian/apps/mobile/__tests__/walk.test.ts (6.307 s)
+  ● registers, finds people, asks, answers, chats, reports and blocks
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Friend request sent."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionChoose an introHi! I'd like to connectSalaam! Nice to meet youI'm new here and happy to make a friendWant to chat about culture and everyday life?Want to practise English together?We both speak English!Happy to help with English if you help with yoursWe share an interest in musicWould love your music recommendationsReportBlockFriendsFind friendsRequestsSettings"
+
+      108 |   for (const label of labels) await press(label);
+      109 | };
+    > 110 | const shows = (words: string) => expect(app.text()).toContain(words);
+          |                                                     ^
+      111 | /** Past the time in which the second tap of a double tap counts for nothing. */
+      112 | const wait = () => look(1_000);
+      113 | const online = async () => {
+
+      at toContain (__tests__/walk.test.ts:110:53)
+      at Object.shows (__tests__/walk.test.ts:162:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● asks a question, hides voice_later, and lands in chat with the opener on top
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Friend request sent."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings"
+
+      108 |   for (const label of labels) await press(label);
+      109 | };
+    > 110 | const shows = (words: string) => expect(app.text()).toContain(words);
+          |                                                     ^
+      111 | /** Past the time in which the second tap of a double tap counts for nothing. */
+      112 | const wait = () => look(1_000);
+      113 | const online = async () => {
+
+      at toContain (__tests__/walk.test.ts:110:53)
+      at Object.shows (__tests__/walk.test.ts:376:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● has pressed every button and typed into every field that it drew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "ChatScreen: Report message",
+    +   "SafetyPanel: Block",
+    +   "SafetyPanel: Report",
+    + ]
+
+      394 |
+      395 | it("has pressed every button and typed into every field that it drew", () => {
+    > 396 |   expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+          |                                                                             ^
+      397 |   app = startApp(); // for the common end
+      398 | });
+      399 |
+
+      at Object.toEqual (__tests__/walk.test.ts:396:77)
+
+fault noWillSend put in screens/ProfileScreen.tsx
+fault noExpanded put in screens/ProfileScreen.tsx
+fault tabsTooBig put in SignedInApp.tsx
+fault tabsGrow put in SignedInApp.tsx
+fault friendTileDead put in screens/FriendsScreen.tsx
+fault searchTileDead put in screens/DiscoveryScreen.tsx
+fault composerTiny put in screens/ChatScreen.tsx
+fault composerNoLimit put in screens/ChatScreen.tsx
+fault fieldDropsStyle put in ui/kit.tsx
+fault noFallBack put in screens/ProfileScreen.tsx
+fault helloFirstOnly put in screens/ProfileScreen.tsx
+fault questionAlwaysOn put in screens/ProfileScreen.tsx
+fault questionShowsHello put in screens/ProfileScreen.tsx
+fault questionSendsHello put in screens/ProfileScreen.tsx
+FAIL capital ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● joins common interests and language into one capped line
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "You both like Urdu poetry",
+    +   "You both like urdu poetry",
+      ]
+
+      60 |   expect(commonLines({ languages: ["en"], interests: ["tea"] }, { languages: ["en"], interests: ["music"] })).toEqual(["You both speak English"]);
+      61 |   expect(commonLines({ languages: ["en"], interests: ["tea"] }, { languages: ["ur"], interests: ["music"] })).toEqual([]);
+    > 62 |   expect(commonLines({ languages: ["en"], interests: ["urdu_poetry"] }, { languages: ["fr"], interests: ["urdu_poetry"] })).toEqual(["You both like Urdu poetry"]);
+         |                                                                                                                             ^
+      63 |   expect(commonLines(null, { languages: ["ur"], interests: ["music"] })).toEqual([]);
+      64 | });
+      65 |
+
+      at Object.toEqual (__tests__/lookPeople.test.ts:62:125)
+
+FAIL noWillSend ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● shows the chosen hello, sends it with language code, and sends only the question when asking
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "You will send:"
+    Received array: ["You both like music and speak Urdu", "Urdu", "Music", "In their own words", "Hello"]
+
+      107 |   const btns = () => walk(mount.render()).filter((n) => n.type === Button);
+      108 |   const texts = () => walk(mount.render()).filter((n) => n.type === Text).map((n) => n.props.children);
+    > 109 |   expect(texts()).toContain("You will send:");
+          |                   ^
+      110 |   (btns().find((b) => b.props.label === "Choose other words")!.props.onPress as () => void)();
+      111 |   expect(btns().find((b) => b.props.label === "Choose other words")!.props.expanded).toBe(true);
+      112 |   const urduChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "We both speak Urdu!")!;
+
+      at Object.toContain (__tests__/lookPeople.test.ts:109:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL noExpanded ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● shows the chosen hello, sends it with language code, and sends only the question when asking
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      109 |   expect(texts()).toContain("You will send:");
+      110 |   (btns().find((b) => b.props.label === "Choose other words")!.props.onPress as () => void)();
+    > 111 |   expect(btns().find((b) => b.props.label === "Choose other words")!.props.expanded).toBe(true);
+          |                                                                                      ^
+      112 |   const urduChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "We both speak Urdu!")!;
+      113 |   (urduChip.props.onPress as () => void)();
+      114 |   expect(texts()).toContain("We both speak Urdu!");
+
+      at Object.toBe (__tests__/lookPeople.test.ts:111:86)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL helloFirstOnly ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● shows the chosen hello, sends it with language code, and sends only the question when asking
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "introLanguage": "ur",
+    -     "introPromptId": "same_language",
+    +     "introPromptId": "hi_connect",
+          "to": "u2",
+        },
+      ]
+
+      115 |   (btns().find((b) => b.props.label === "Send friend request")!.props.onPress as () => void)();
+      116 |   await Promise.resolve();
+    > 117 |   expect(sent).toEqual([{ to: "u2", introPromptId: "same_language", introLanguage: "ur" }]);
+          |                ^
+      118 |
+      119 |   (btns().find((b) => b.props.label === "Ask a question")!.props.onPress as () => void)();
+      120 |   const qChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "Tea or coffee, and how do you make it?")!;
+
+      at Object.toEqual (__tests__/lookPeople.test.ts:117:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL questionSendsHello ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● shows the chosen hello, sends it with language code, and sends only the question when asking
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Object {
+    -   "introPromptId": "ask_tea",
+    +   "introLanguage": "ur",
+    +   "introPromptId": "same_language",
+        "to": "u2",
+      }
+
+      122 |   (btns().find((b) => b.props.label === "Send this question")!.props.onPress as () => void)();
+      123 |   await Promise.resolve();
+    > 124 |   expect(sent.at(-1)).toEqual({ to: "u2", introPromptId: "ask_tea" });
+          |                       ^
+      125 | });
+      126 |
+      127 | it("renders Requests rows in Tiles with Accept filled, Decline plain, and Chat bubbles left/right with opener", () => {
+
+      at Object.toEqual (__tests__/lookPeople.test.ts:124:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL onTop ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-34: Field forwards height limit for Chat composer › passes style.maxHeight to TextInput at 1x and 2x font scale
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "top"
+    Received: "center"
+
+      59 |     const input = walk(mount.render()).find((n) => n.type === TextInput)!;
+      60 |     expect(flat(input.props.style).maxHeight).toBe(120);
+    > 61 |     expect(input.props.textAlignVertical).toBe("top");
+         |                                           ^
+      62 |     (input.props.onFocus as (e: unknown) => void)({ target: 1 });
+      63 |     const focusedInput = walk(mount.render()).find((n) => n.type === TextInput)!;
+      64 |     expect(flat(focusedInput.props.style)).toMatchObject({ borderWidth: 2, borderColor: colours.light.action });
+
+      at Object.toBe (__tests__/lookL4Points.test.ts:61:43)
+
+FAIL friendTileDead ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-35: whole Tile of Friend and Discovery card is tappable › puts tile padding and radius on the Pressable itself, not an outer un-tappable Tile
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+        "borderRadius": 24,
+    -   "padding": 16,
+      }
+
+      82 |     expect(fTree.some((n) => n.type === Tile)).toBe(false);
+      83 |     const fPress = fTree.find((n) => n.type === Pressable && n.props.accessibilityRole === "button")!;
+    > 84 |     expect(flat(fPress.props.style)).toMatchObject({ borderRadius: radius.tile, padding: space.medium });
+         |                                      ^
+      85 |
+      86 |     const catalog = { languages: ["en"], interests: ["music"] };
+      87 |     const own = { accountId: "me" as never, handle: "me", ...catalog };
+
+      at Object.toMatchObject (__tests__/lookL4Points.test.ts:84:38)
+
+FAIL composerNoLimit ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-34: Field forwards height limit for Chat composer › passes style.maxHeight to TextInput at 1x and 2x font scale
+
+    expect(received).toBeGreaterThan(expected)
+
+    Matcher error: received value must be a number or bigint
+
+    Received has value: undefined
+
+      69 |       const chat = mountShimmed(ChatScreen, { api: { listMessages: async () => ({ items: [] }) } as never, me: "me" as never, friendship, bus: new EventBus(), onBack: () => undefined, onBlocked: () => undefined });
+      70 |       const field = walk(chat.render()).find((n) => n.type === Field && n.props.label === "Message")!;
+    > 71 |       expect(flat(field.props.style).maxHeight).toBeGreaterThan(0);
+         |                                                 ^
+      72 |     } finally {
+      73 |       spy.mockRestore();
+      74 |     }
+
+      at Object.toBeGreaterThan (__tests__/lookL4Points.test.ts:71:49)
+
+FAIL fieldDropsStyle ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-34: Field forwards height limit for Chat composer › passes style.maxHeight to TextInput at 1x and 2x font scale
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 120
+    Received: undefined
+
+      58 |     const mount = mountShimmed(Field, { label: "Message", value: "a", multiline: true, style: { maxHeight: 120 } });
+      59 |     const input = walk(mount.render()).find((n) => n.type === TextInput)!;
+    > 60 |     expect(flat(input.props.style).maxHeight).toBe(120);
+         |                                               ^
+      61 |     expect(input.props.textAlignVertical).toBe("top");
+      62 |     (input.props.onFocus as (e: unknown) => void)({ target: 1 });
+      63 |     const focusedInput = walk(mount.render()).find((n) => n.type === TextInput)!;
+
+      at Object.toBe (__tests__/lookL4Points.test.ts:60:47)
+
+FAIL questionAlwaysOn ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-33: one filled button on Profile matching what stands above › replaces hello button with 'Send this question' when asking a question
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      45 |     expect(filled()).toHaveLength(1);
+      46 |     expect(filled()[0]!.props.label).toBe("Send this question");
+    > 47 |     expect(filled()[0]!.props.disabled).toBe(true);
+         |                                         ^
+      48 |     expect(buttons().some((b) => b.props.label === "Send friend request")).toBe(false);
+      49 |
+      50 |     (buttons().find((b) => b.props.label === "Ask a question")!.props.onPress as () => void)();
+
+      at Object.toBe (__tests__/lookL4Points.test.ts:47:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL sentUnsaid ../../../projects/yaarian/apps/mobile/__tests__/lookWalkLight.test.ts
+  ● registers, finds people, asks, answers, chats, reports and blocks
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Friend request sent."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionChoose an introHi! I'd like to connectSalaam! Nice to meet youI'm new here and happy to make a friendWant to chat about culture and everyday life?Want to practise English together?We both speak English!Happy to help with English if you help with yoursWe share an interest in musicWould love your music recommendationsReportBlockFriendsFind friendsRequestsSettings"
+
+      108 |   for (const label of labels) await press(label);
+      109 | };
+    > 110 | const shows = (words: string) => expect(app.text()).toContain(words);
+          |                                                     ^
+      111 | /** Past the time in which the second tap of a double tap counts for nothing. */
+      112 | const wait = () => look(1_000);
+      113 | const online = async () => {
+
+      at toContain (__tests__/walk.test.ts:110:53)
+      at Object.shows (__tests__/walk.test.ts:162:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● asks a question, hides voice_later, and lands in chat with the opener on top
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Friend request sent."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings"
+
+      108 |   for (const label of labels) await press(label);
+      109 | };
+    > 110 | const shows = (words: string) => expect(app.text()).toContain(words);
+          |                                                     ^
+      111 | /** Past the time in which the second tap of a double tap counts for nothing. */
+      112 | const wait = () => look(1_000);
+      113 | const online = async () => {
+
+      at toContain (__tests__/walk.test.ts:110:53)
+      at Object.shows (__tests__/walk.test.ts:376:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● has pressed every button and typed into every field that it drew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "ChatScreen: Report message",
+    +   "SafetyPanel: Block",
+    +   "SafetyPanel: Report",
+    + ]
+
+      394 |
+      395 | it("has pressed every button and typed into every field that it drew", () => {
+    > 396 |   expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+          |                                                                             ^
+      397 |   app = startApp(); // for the common end
+      398 | });
+      399 |
+
+      at Object.toEqual (__tests__/walk.test.ts:396:77)
+
+
+Summary of all failing tests
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/walk.test.ts (6.307 s)
+  ● registers, finds people, asks, answers, chats, reports and blocks
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Friend request sent."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionChoose an introHi! I'd like to connectSalaam! Nice to meet youI'm new here and happy to make a friendWant to chat about culture and everyday life?Want to practise English together?We both speak English!Happy to help with English if you help with yoursWe share an interest in musicWould love your music recommendationsReportBlockFriendsFind friendsRequestsSettings"
+
+      108 |   for (const label of labels) await press(label);
+      109 | };
+    > 110 | const shows = (words: string) => expect(app.text()).toContain(words);
+          |                                                     ^
+      111 | /** Past the time in which the second tap of a double tap counts for nothing. */
+      112 | const wait = () => look(1_000);
+      113 | const online = async () => {
+
+      at toContain (__tests__/walk.test.ts:110:53)
+      at Object.shows (__tests__/walk.test.ts:162:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● asks a question, hides voice_later, and lands in chat with the opener on top
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Friend request sent."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings"
+
+      108 |   for (const label of labels) await press(label);
+      109 | };
+    > 110 | const shows = (words: string) => expect(app.text()).toContain(words);
+          |                                                     ^
+      111 | /** Past the time in which the second tap of a double tap counts for nothing. */
+      112 | const wait = () => look(1_000);
+      113 | const online = async () => {
+
+      at toContain (__tests__/walk.test.ts:110:53)
+      at Object.shows (__tests__/walk.test.ts:376:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● has pressed every button and typed into every field that it drew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "ChatScreen: Report message",
+    +   "SafetyPanel: Block",
+    +   "SafetyPanel: Report",
+    + ]
+
+      394 |
+      395 | it("has pressed every button and typed into every field that it drew", () => {
+    > 396 |   expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+          |                                                                             ^
+      397 |   app = startApp(); // for the common end
+      398 | });
+      399 |
+
+      at Object.toEqual (__tests__/walk.test.ts:396:77)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● joins common interests and language into one capped line
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "You both like Urdu poetry",
+    +   "You both like urdu poetry",
+      ]
+
+      60 |   expect(commonLines({ languages: ["en"], interests: ["tea"] }, { languages: ["en"], interests: ["music"] })).toEqual(["You both speak English"]);
+      61 |   expect(commonLines({ languages: ["en"], interests: ["tea"] }, { languages: ["ur"], interests: ["music"] })).toEqual([]);
+    > 62 |   expect(commonLines({ languages: ["en"], interests: ["urdu_poetry"] }, { languages: ["fr"], interests: ["urdu_poetry"] })).toEqual(["You both like Urdu poetry"]);
+         |                                                                                                                             ^
+      63 |   expect(commonLines(null, { languages: ["ur"], interests: ["music"] })).toEqual([]);
+      64 | });
+      65 |
+
+      at Object.toEqual (__tests__/lookPeople.test.ts:62:125)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● shows the chosen hello, sends it with language code, and sends only the question when asking
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "You will send:"
+    Received array: ["You both like music and speak Urdu", "Urdu", "Music", "In their own words", "Hello"]
+
+      107 |   const btns = () => walk(mount.render()).filter((n) => n.type === Button);
+      108 |   const texts = () => walk(mount.render()).filter((n) => n.type === Text).map((n) => n.props.children);
+    > 109 |   expect(texts()).toContain("You will send:");
+          |                   ^
+      110 |   (btns().find((b) => b.props.label === "Choose other words")!.props.onPress as () => void)();
+      111 |   expect(btns().find((b) => b.props.label === "Choose other words")!.props.expanded).toBe(true);
+      112 |   const urduChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "We both speak Urdu!")!;
+
+      at Object.toContain (__tests__/lookPeople.test.ts:109:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● shows the chosen hello, sends it with language code, and sends only the question when asking
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      109 |   expect(texts()).toContain("You will send:");
+      110 |   (btns().find((b) => b.props.label === "Choose other words")!.props.onPress as () => void)();
+    > 111 |   expect(btns().find((b) => b.props.label === "Choose other words")!.props.expanded).toBe(true);
+          |                                                                                      ^
+      112 |   const urduChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "We both speak Urdu!")!;
+      113 |   (urduChip.props.onPress as () => void)();
+      114 |   expect(texts()).toContain("We both speak Urdu!");
+
+      at Object.toBe (__tests__/lookPeople.test.ts:111:86)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● shows the chosen hello, sends it with language code, and sends only the question when asking
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+        Object {
+    -     "introLanguage": "ur",
+    -     "introPromptId": "same_language",
+    +     "introPromptId": "hi_connect",
+          "to": "u2",
+        },
+      ]
+
+      115 |   (btns().find((b) => b.props.label === "Send friend request")!.props.onPress as () => void)();
+      116 |   await Promise.resolve();
+    > 117 |   expect(sent).toEqual([{ to: "u2", introPromptId: "same_language", introLanguage: "ur" }]);
+          |                ^
+      118 |
+      119 |   (btns().find((b) => b.props.label === "Ask a question")!.props.onPress as () => void)();
+      120 |   const qChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "Tea or coffee, and how do you make it?")!;
+
+      at Object.toEqual (__tests__/lookPeople.test.ts:117:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts
+  ● shows the chosen hello, sends it with language code, and sends only the question when asking
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Object {
+    -   "introPromptId": "ask_tea",
+    +   "introLanguage": "ur",
+    +   "introPromptId": "same_language",
+        "to": "u2",
+      }
+
+      122 |   (btns().find((b) => b.props.label === "Send this question")!.props.onPress as () => void)();
+      123 |   await Promise.resolve();
+    > 124 |   expect(sent.at(-1)).toEqual({ to: "u2", introPromptId: "ask_tea" });
+          |                       ^
+      125 | });
+      126 |
+      127 | it("renders Requests rows in Tiles with Accept filled, Decline plain, and Chat bubbles left/right with opener", () => {
+
+      at Object.toEqual (__tests__/lookPeople.test.ts:124:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-34: Field forwards height limit for Chat composer › passes style.maxHeight to TextInput at 1x and 2x font scale
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "top"
+    Received: "center"
+
+      59 |     const input = walk(mount.render()).find((n) => n.type === TextInput)!;
+      60 |     expect(flat(input.props.style).maxHeight).toBe(120);
+    > 61 |     expect(input.props.textAlignVertical).toBe("top");
+         |                                           ^
+      62 |     (input.props.onFocus as (e: unknown) => void)({ target: 1 });
+      63 |     const focusedInput = walk(mount.render()).find((n) => n.type === TextInput)!;
+      64 |     expect(flat(focusedInput.props.style)).toMatchObject({ borderWidth: 2, borderColor: colours.light.action });
+
+      at Object.toBe (__tests__/lookL4Points.test.ts:61:43)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-35: whole Tile of Friend and Discovery card is tappable › puts tile padding and radius on the Pressable itself, not an outer un-tappable Tile
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+        "borderRadius": 24,
+    -   "padding": 16,
+      }
+
+      82 |     expect(fTree.some((n) => n.type === Tile)).toBe(false);
+      83 |     const fPress = fTree.find((n) => n.type === Pressable && n.props.accessibilityRole === "button")!;
+    > 84 |     expect(flat(fPress.props.style)).toMatchObject({ borderRadius: radius.tile, padding: space.medium });
+         |                                      ^
+      85 |
+      86 |     const catalog = { languages: ["en"], interests: ["music"] };
+      87 |     const own = { accountId: "me" as never, handle: "me", ...catalog };
+
+      at Object.toMatchObject (__tests__/lookL4Points.test.ts:84:38)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-34: Field forwards height limit for Chat composer › passes style.maxHeight to TextInput at 1x and 2x font scale
+
+    expect(received).toBeGreaterThan(expected)
+
+    Matcher error: received value must be a number or bigint
+
+    Received has value: undefined
+
+      69 |       const chat = mountShimmed(ChatScreen, { api: { listMessages: async () => ({ items: [] }) } as never, me: "me" as never, friendship, bus: new EventBus(), onBack: () => undefined, onBlocked: () => undefined });
+      70 |       const field = walk(chat.render()).find((n) => n.type === Field && n.props.label === "Message")!;
+    > 71 |       expect(flat(field.props.style).maxHeight).toBeGreaterThan(0);
+         |                                                 ^
+      72 |     } finally {
+      73 |       spy.mockRestore();
+      74 |     }
+
+      at Object.toBeGreaterThan (__tests__/lookL4Points.test.ts:71:49)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-34: Field forwards height limit for Chat composer › passes style.maxHeight to TextInput at 1x and 2x font scale
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 120
+    Received: undefined
+
+      58 |     const mount = mountShimmed(Field, { label: "Message", value: "a", multiline: true, style: { maxHeight: 120 } });
+      59 |     const input = walk(mount.render()).find((n) => n.type === TextInput)!;
+    > 60 |     expect(flat(input.props.style).maxHeight).toBe(120);
+         |                                               ^
+      61 |     expect(input.props.textAlignVertical).toBe("top");
+      62 |     (input.props.onFocus as (e: unknown) => void)({ target: 1 });
+      63 |     const focusedInput = walk(mount.render()).find((n) => n.type === TextInput)!;
+
+      at Object.toBe (__tests__/lookL4Points.test.ts:60:47)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookL4Points.test.ts
+  ● F-T-054-33: one filled button on Profile matching what stands above › replaces hello button with 'Send this question' when asking a question
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      45 |     expect(filled()).toHaveLength(1);
+      46 |     expect(filled()[0]!.props.label).toBe("Send this question");
+    > 47 |     expect(filled()[0]!.props.disabled).toBe(true);
+         |                                         ^
+      48 |     expect(buttons().some((b) => b.props.label === "Send friend request")).toBe(false);
+      49 |
+      50 |     (buttons().find((b) => b.props.label === "Ask a question")!.props.onPress as () => void)();
+
+      at Object.toBe (__tests__/lookL4Points.test.ts:47:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/lookWalkLight.test.ts
+  ● registers, finds people, asks, answers, chats, reports and blocks
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Friend request sent."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionChoose an introHi! I'd like to connectSalaam! Nice to meet youI'm new here and happy to make a friendWant to chat about culture and everyday life?Want to practise English together?We both speak English!Happy to help with English if you help with yoursWe share an interest in musicWould love your music recommendationsReportBlockFriendsFind friendsRequestsSettings"
+
+      108 |   for (const label of labels) await press(label);
+      109 | };
+    > 110 | const shows = (words: string) => expect(app.text()).toContain(words);
+          |                                                     ^
+      111 | /** Past the time in which the second tap of a double tap counts for nothing. */
+      112 | const wait = () => look(1_000);
+      113 | const online = async () => {
+
+      at toContain (__tests__/walk.test.ts:110:53)
+      at Object.shows (__tests__/walk.test.ts:162:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● asks a question, hides voice_later, and lands in chat with the opener on top
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Friend request sent."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings"
+
+      108 |   for (const label of labels) await press(label);
+      109 | };
+    > 110 | const shows = (words: string) => expect(app.text()).toContain(words);
+          |                                                     ^
+      111 | /** Past the time in which the second tap of a double tap counts for nothing. */
+      112 | const wait = () => look(1_000);
+      113 | const online = async () => {
+
+      at toContain (__tests__/walk.test.ts:110:53)
+      at Object.shows (__tests__/walk.test.ts:376:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● has pressed every button and typed into every field that it drew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "ChatScreen: Report message",
+    +   "SafetyPanel: Block",
+    +   "SafetyPanel: Report",
+    + ]
+
+      394 |
+      395 | it("has pressed every button and typed into every field that it drew", () => {
+    > 396 |   expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+          |                                                                             ^
+      397 |   app = startApp(); // for the common end
+      398 | });
+      399 |
+
+      at Object.toEqual (__tests__/walk.test.ts:396:77)
+
+
+Test Suites: 12 failed, 102 passed, 114 total
+Tests:       16 failed, 763 passed, 779 total
+Snapshots:   0 total
+Time:        162.064 s
+Ran all test suites in 19 projects.

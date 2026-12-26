@@ -1,0 +1,23 @@
+takes   a page where every bio is good
+takes   a page where ONE stored bio is no longer allowed by the rules (the server parses its own reply with this)
+takes   own card with such a bio
+refuses card, bio null
+refuses card, bio empty
+takes   update, no bio
+takes   update, bio undefined
+  parsed keys: [ 'interests', 'languages', 'bio' ] [ 'interests', 'languages' ]
+takes   update, bio null
+refuses update, bio empty
+takes   friendship, no opener
+refuses friendship, opener null
+refuses friendship, opener of a hello
+refuses friendship, opener with an unknown id
+takes   friendship, opener asked by a third person
+refuses request with an unknown id
+opener id constructor: false
+opener id toString: false
+opener id __proto__: false
+schema on 1 million letters: 2.2 ms
+bioProblem (the app asks it without a bound) on 1000: 0.0 ms
+bioProblem (the app asks it without a bound) on 10000: 0.0 ms
+bioProblem (the app asks it without a bound) on 100000: 0.0 ms
