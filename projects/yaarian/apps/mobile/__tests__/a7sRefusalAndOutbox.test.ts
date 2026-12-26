@@ -200,7 +200,7 @@ describe("F-T-048-628 & 681: ReportPanel Block question live region and synchron
   it("628: Android Block confirmation renders the warning with accessibilityLiveRegion", async () => {
     const prev = Platform.OS;
     Platform.OS = "android";
-    let time = 1_000;
+    const time = 1_000;
     const s = mount(
       React.createElement(SafetyPanel, {
         api: { block: jest.fn(), report: jest.fn() } as never,
