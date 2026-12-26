@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: empty Enter on an open report reads again after a colleague closes the account
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 390: empty Enter on an open report hides the current bio after the person deletes the account
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743/390: a failed re-read on empty Enter shows no old data and says why
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: the notice below the report stays through one empty Enter
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: failed re-read on empty Enter after a decision keeps Done. and says the failure without old data
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 740: changed-account refusal after our closing says No code was made instead of Nothing was done
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: prints the code exactly once and not after Enter
+ × src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: shows and stores 14 days for a plain invitation code 262ms
+   → expected 9.999996319444444 to be greater than 13.9
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: keeps the plain code sentence across a failed reading until a reading is shown
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 391: lost reply on emptying bio states the present state for a deleted account
+ ↓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 391: lost reply on emptying bio states the present state for a living account
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  15:33:08
+   Duration  2.27s (tests 54%, transform 33%, import 13%)
+
+stderr | src/staff/k3l-fresh.test.ts
+LOADED storedShort
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: shows and stores 14 days for a plain invitation code
+AssertionError: expected 9.999996319444444 to be greater than 13.9
+ ❯ src/staff/k3l-fresh.test.ts:222:18
+    220|     expect(rows).toHaveLength(1);
+    221|     const days = (new Date(String(rows[0]!.expires_at)).getTime() - be…
+    222|     expect(days).toBeGreaterThan(13.9);
+       |                  ^
+    223|     expect(days).toBeLessThan(14.1);
+    224|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

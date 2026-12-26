@@ -1,0 +1,419 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ × ../../../../data/k3l-s/own/route.probe.test.ts > route closed again 1522ms
+   → expected 'That account is closed. Nothing was d…' not to contain 'type code.'
+ × ../../../../data/k3l-s/own/route.probe.test.ts > route after 1343ms
+   → expected 'That account is closed. Nothing was d…' not to contain 'type code.'
+ ✓ ../../../../data/k3l-s/own/route.probe.test.ts > route another 1659ms
+ ✓ ../../../../data/k3l-s/own/route.probe.test.ts > route decision 1481ms
+ × ../../../../data/k3l-s/own/route.probe.test.ts > route report 1534ms
+   → expected 'That account is closed. Nothing was d…' not to contain 'type code.'
+ × ../../../../data/k3l-s/own/pause.probe.test.ts > pause same 2339ms
+   → expected 'Report: other, from a profile, 2026-1…' not to contain 'CurrentOnlyMarker'
+ ✓ ../../../../data/k3l-s/own/pause.probe.test.ts > pause changed 2664ms
+ × ../../../../data/k3l-s/own/pause.probe.test.ts > pause reading 2619ms
+   → expected 'Report: other, from a profile, 2026-1…' not to contain 'CurrentOnlyMarker'
+ ✓ ../../../../data/k3l-s/own/pause.probe.test.ts > pause reading resized 2498ms
+ × ../../../../data/k3l-s/own/pause.probe.test.ts > pause confirm 2541ms
+   → expected '\nEmpty the bio of this person. It is…' not to contain 'CurrentOnlyMarker'
+ ✓ ../../../../data/k3l-s/own/pause.probe.test.ts > pause confirm resized 2662ms
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 5 passed (11)
+   Start at  15:30:58
+   Duration  26.03s (tests 94%, transform 3%, import 2%)
+
+closed again {
+ "before": "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nA colleague has closed this account meanwhile. Nothing was done. Look up the same handle in Somebody lost their phone and type code.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>",
+ "end": "That account is closed. Nothing was done. Look up the same handle in Somebody lost their phone and type code. code 130 shell$",
+ "retry": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [4]",
+  "Type the exact handle: [end_1]",
+  "",
+  "This account is already closed. Make a linked invitation code for it.",
+  "│ end_1",
+  "Account since: 2026-12-26 UTC.",
+  "Closed: 2026-12-26 UTC (by us).",
+  "Only go on if you know this person and they asked you themselves.",
+  "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+  "Type code to do it, or anything else to go back: [code]",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "This person has had another account since. No code was made. Look the handle up again.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ]
+}
+after {
+ "before": "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nA colleague has closed this account meanwhile. Nothing was done. Look up the same handle in Somebody lost their phone and type code.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>",
+ "end": "That account is closed. Nothing was done. Look up the same handle in Somebody lost their phone and type code. code 130 shell$",
+ "retry": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [4]",
+  "Type the exact handle: [end_3]",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is closed, and this person already has a newer living account.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ]
+}
+another code 130 shell$
+decision The last decision was done. code 130 shell$
+report That account is closed. Nothing was done. Look up the same handle in Somebody lost their phone and type code. code 130 shell$
+same {"resumed":"Report: other, from a profile, 2026-12-26 20:31 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\n│ end_2\nInterests and languages of the reported account:\n│ music\n│ en\nBio now:\n│ CurrentOnlyMarker\nReported account made: 0 h ago\nNow: active\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_1\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, s suspend, x ban, e empty bio, c close, b back:"}
+same {"after":"Report: other, from a profile, 2026-12-26 20:31 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_1\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+changed {"resumed":"Press Enter to go back because the window width changed."}
+changed {"after":"Report: other, from a profile, 2026-12-26 20:31 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_3\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+reading {"resumed":"Report: other, from a profile, 2026-12-26 20:31 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\n│ end_6\nInterests and languages of the reported account:\n│ music\n│ en\nBio now:\n│ CurrentOnlyMarker\nReported account made: 0 h ago\nNow: active\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_5\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0."}
+reading {"after":"Report: other, from a profile, 2026-12-26 20:31 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_5\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+reading resized {"resumed":"Press Enter to go back because the window width changed."}
+reading resized {"after":"Report: other, from a profile, 2026-12-26 20:31 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_7\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+confirm {"resumed":"Empty the bio of this person. It is not brought back. The person can write a new one.\nA copy kept with a report stays with the report.\nAbout:\n│ end_10\nThe bio that is emptied:\n│ CurrentOnlyMarker\nType empty to do it, or anything else to go back:"}
+confirm {"after":"Report: other, from a profile, 2026-12-26 20:31 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_9\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n\nNothing was done.\np preserve, c close, b back:"}
+confirm resized {"resumed":"Press Enter to go back because the window width changed."}
+confirm resized {"after":"Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nNothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>"}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3l-s/own/pause.probe.test.ts > pause same
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'CurrentOnlyMarker'
+
+- Expected
++ Received
+
+- CurrentOnlyMarker
++ Report: other, from a profile, 2026-12-26 20:31 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ end_2
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now:
++ │ CurrentOnlyMarker
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ end_1
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, e empty bio, c close, b back:
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+
+ ❯ pause ../../../../data/k3l-s/own/pause.probe.test.ts:91:32
+     89|  say(mode,{resumed:shown().trim()})
+     90|  if(mode==="changed"||mode.endsWith("resized"))expect(shown()).toConta…
+     91|  else expect.soft(shown()).not.toContain("CurrentOnlyMarker")
+       |                                ^
+     92|  }
+     93|  if(mode.startsWith("reading")){
+ ❯ ../../../../data/k3l-s/own/pause.probe.test.ts:96:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  ../../../../data/k3l-s/own/pause.probe.test.ts > pause reading
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'CurrentOnlyMarker'
+
+- Expected
++ Received
+
+- CurrentOnlyMarker
++ Report: other, from a profile, 2026-12-26 20:31 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ end_6
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now:
++ │ CurrentOnlyMarker
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ end_5
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+
+ ❯ pause ../../../../data/k3l-s/own/pause.probe.test.ts:91:32
+     89|  say(mode,{resumed:shown().trim()})
+     90|  if(mode==="changed"||mode.endsWith("resized"))expect(shown()).toConta…
+     91|  else expect.soft(shown()).not.toContain("CurrentOnlyMarker")
+       |                                ^
+     92|  }
+     93|  if(mode.startsWith("reading")){
+ ❯ ../../../../data/k3l-s/own/pause.probe.test.ts:95:99
+ ❯ held ../../../../data/k3l-s/own/pause.probe.test.ts:61:5
+ ❯ ../../../../data/k3l-s/own/pause.probe.test.ts:95:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  ../../../../data/k3l-s/own/pause.probe.test.ts > pause confirm
+AssertionError: expected '\nEmpty the bio of this person. It is…' not to contain 'CurrentOnlyMarker'
+
+- Expected
++ Received
+
+- CurrentOnlyMarker
++
++ Empty the bio of this person. It is not brought back. The person can write a new one.
++ A copy kept with a report stays with the report.
++ About:
++ │ end_10
++ The bio that is emptied:
++ │ CurrentOnlyMarker
++ Type empty to do it, or anything else to go back:
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+
+ ❯ pause ../../../../data/k3l-s/own/pause.probe.test.ts:91:32
+     89|  say(mode,{resumed:shown().trim()})
+     90|  if(mode==="changed"||mode.endsWith("resized"))expect(shown()).toConta…
+     91|  else expect.soft(shown()).not.toContain("CurrentOnlyMarker")
+       |                                ^
+     92|  }
+     93|  if(mode.startsWith("reading")){
+ ❯ ../../../../data/k3l-s/own/pause.probe.test.ts:96:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  ../../../../data/k3l-s/own/route.probe.test.ts > route closed again
+ FAIL  ../../../../data/k3l-s/own/route.probe.test.ts > route after
+AssertionError: expected 'That account is closed. Nothing was d…' not to contain 'type code.'
+
+Expected: "type code."
+Received: "That account is closed. Nothing was done. Look up the same handle in Somebody lost their phone and type code. code 130 shell$"
+
+ ❯ ../../../../data/k3l-s/own/route.probe.test.ts:102:18
+    100|  expect(retry.join(" ")).toContain(mode==="closed again"?"No code was …
+    101|  }else say(mode,end)
+    102|  expect(end).not.toContain("type code.")
+       |                  ^
+    103| })
+    104|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  ../../../../data/k3l-s/own/route.probe.test.ts > route report
+AssertionError: expected 'That account is closed. Nothing was d…' not to contain 'type code.'
+
+Expected: "type code."
+Received: "That account is closed. Nothing was done. Look up the same handle in Somebody lost their phone and type code. code 130 shell$"
+
+ ❯ ../../../../data/k3l-s/own/route.probe.test.ts:102:18
+    100|  expect(retry.join(" ")).toContain(mode==="closed again"?"No code was …
+    101|  }else say(mode,end)
+    102|  expect(end).not.toContain("type code.")
+       |                  ^
+    103| })
+    104|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

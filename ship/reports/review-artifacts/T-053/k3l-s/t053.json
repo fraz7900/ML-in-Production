@@ -1,0 +1,101 @@
+{
+  "head": "db08f5f1a3592a8e8bf1f9a997ad06f90aace91b",
+  "summary": "FAIL at db08f5f1a3592a8e8bf1f9a997ad06f90aace91b (S delta from 90322c2338daca496fe63e0ccc4a209561814c7a). 750 breaks K3l 695. The new final line advises a route already unavailable when close was typed. No wrong code stored. The line 172 change preserves the full message match, zero rows and no code title. Both versions fail wrongKind. Original 11 behavioral probes and 12 focused baseline tests passed. All five prior faults detected. Six of eight independent faults detected by selected tests, all marked, plus one old-wording comparison. Database dropped. Replay in data/k3l-s/REPLAY.md. Not verified: full stack outside the delta, all schedules, other terminals, all log sinks, CI or the orchestrator's full runs.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-053-750",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 108,
+      "title": "Ctrl-C prescribes a code that cannot be issued for this handle",
+      "evidence": "[ordinary mistake] K3l 695 requires the route only where it works. While close is pending s2 closes A, the person registers B via a linked code under a different handle and s2 closes B. Before s1 even confirms, the route is impossible. newerStatus excludes closed successors (read.ts). Ctrl-C nevertheless says type code. Following it returns changed because codes.ts:60 requires the newest closed ID. No wrong code stored. The same stale line survives registration after the menu appears. Distinguish latest closed account and qualify later advice.",
+      "test": "data/k3l-s/own/route.probe.test.ts (closed again, after), tty.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-751",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/main.ts",
+      "line": 21,
+      "title": "Ctrl-C while reading someone else's active report still says that account is closed",
+      "evidence": "[ordinary mistake] After the 695 notice, open a report on another active person. Ctrl-C clears the report and gives the old unqualified same-handle instruction. A new lookup or decision clears or replaces the state, reading does not. Other states refer to the last decision. Scope this hint to its original context.",
+      "test": "data/k3l-s/own/route.probe.test.ts (report, another, decision), tty.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-752",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+      "line": 75,
+      "title": "Same-width fg redraws the previous active status and current bio after deletion",
+      "evidence": "[ordinary mistake] At the report or empty confirmation, stop, DELETE via the app, then fg at the same width. The display includes CurrentOnlyMarker written after the report. At the report it says Now: active. Also reproduced while an Enter read waits on reports. Enter or completion restores the closed view, and changed-width cases suppress stale lines. Both stack bases replay lastLines on SIGCONT. K3l 741 permits same-width replay, so this older limitation is outside the fix.",
+      "test": "data/k3l-s/own/pause.probe.test.ts (same, reading, confirm), tty.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-753",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts",
+      "line": 204,
+      "title": "Exactly-once test misses an extra page and an unformatted repeat",
+      "evidence": "[ordinary mistake] The 742 test counts spaced codes on the first titled page and later pages. All three 742 tests passed with an earlier code-only page and separately with the raw value printed again after acknowledgement. Match the actual value across all pages, allowing for spacing. No repeat seen in the unmodified issuance flow.",
+      "test": "data/k3l-s/new.mjs, marks.txt, earlyCode.log, rawRepeat.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-754",
+      "severity": "MAJOR",
+      "class": "out-of-diff",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 372,
+      "title": "Declining another report repaints the previous report from memory",
+      "evidence": "[ordinary mistake] With two reports of the same pair, as the reporting reader say yes, m, then delete the target through the app while the next question stands and decline. The first report reappears with Not read., Now: active and the current-only bio. Enter then shows closed and hides the bio. Exactly one open. This unchanged branch predates the review delta and is present at the T-055 base. Same standing and deletion rules as 743/390. Reread the original report without another open before displaying it.",
+      "test": "data/k3l-s/screen.probe.test.ts (decline), screens.log",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {
+      "id": "F-T-053-743",
+      "status": "fixed",
+      "evidence": "After a real closure Enter shows closed. One open on redraw.",
+      "test": "data/k3l-s/state.probe.test.ts, old.log"
+    },
+    {
+      "id": "F-T-053-741",
+      "status": "fixed",
+      "evidence": "Wrong letter at 24 columns then fg suppresses the 100-column report.",
+      "test": "data/k3l-s/own/redraw.probe.test.ts, old.log"
+    },
+    {
+      "id": "F-T-053-695",
+      "status": "fixed",
+      "evidence": "Original Ctrl-C after colleague closure with no successor now gives the route. See 750 for the additional case.",
+      "test": "data/k3l-s/own/final.probe.test.ts, old.log"
+    },
+    {
+      "id": "F-T-053-740",
+      "status": "fixed",
+      "evidence": "No contradiction after closing, and no code for the changed account.",
+      "test": "data/k3l-s/extra.probe.test.ts, old.log"
+    },
+    {
+      "id": "F-T-053-742",
+      "status": "fixed",
+      "evidence": "All three original marked faults turned red.",
+      "test": "data/k3l-s/marks.txt, leakAfterReply.log, wrongExpiry.log, plainOnlySticky.log"
+    }
+  ],
+  "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+  "deltaBase": "90322c2338daca496fe63e0ccc4a209561814c7a"
+}

@@ -1,0 +1,27 @@
+it.each(["same","changed","reading","reading resized","confirm","confirm resized"])("pause %s",async mode=>{
+ await k.empty()
+ const a=await k.people.person(),b=await k.people.person()
+ const id=await k.report(a,b)
+ const put=async bio=>expect((await k.people.send("PUT","/v1/me/profile",b,{languages:["en"],interests:["music"],bio})).statusCode).toBe(200)
+ await put("CurrentOnlyMarker")
+ await start(130,80);type("1");await until("Number to open");type("1");await until("e empty bio")
+ type("z");await delay(200)
+ if(mode.startsWith("confirm")){type("e");await until("Type empty")}
+ const pause=async()=>{
+ key("C-z");await until("Stopped")
+ if(!mode.startsWith("reading"))await k.remove(b)
+ if(mode==="changed"||mode.endsWith("resized"))tmux("resize-window","-t","t","-x","100")
+ type("fg");await delay(400)
+ say(mode,{resumed:shown().trim()})
+ if(mode==="changed"||mode.endsWith("resized"))expect(shown()).toContain("Press Enter to go back")
+ else expect.soft(shown()).not.toContain("CurrentOnlyMarker")
+ }
+ if(mode.startsWith("reading")){
+ await k.remove(b)
+ await held("LOCK TABLE reports IN ACCESS EXCLUSIVE MODE",[],async()=>{key("Enter");await waits();await pause()})
+ }else{await pause();key("Enter")}
+ await delay(600)
+ say(mode,{after:shown().trim()})
+ expect(shown()).not.toContain("CurrentOnlyMarker")
+ expect((await k.lines()).filter(x=>x.action==="open_report"&&x.report_id===id)).toHaveLength(1)
+})

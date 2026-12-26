@@ -1,0 +1,32 @@
+import fs from "node:fs"
+process.chdir("data/k3l-s")
+const pre="data/k3l-s/"
+const finding=(id,severity,kind,file,line,title,evidence,test)=>({id:"F-T-0"+id,severity,class:kind,status:"open",file:"projects/yaarian/services/backend/src/staff/"+file+".ts",line,title,evidence:"[ordinary mistake] "+evidence,test:pre+test,decision:null})
+for(const n of [53,55]){
+const f="t0"+n+".json",j=JSON.parse(fs.readFileSync(f))
+const prev=(i,evidence,test)=>({id:"F-T-0"+n+"-"+i,status:"fixed",evidence,test:pre+test})
+j.previous=n===53?[
+prev(743,"After a real closure Enter shows closed. One open on redraw.","state.probe.test.ts, old.log"),
+prev(741,"Wrong letter at 24 columns then fg suppresses the 100-column report.","own/redraw.probe.test.ts, old.log"),
+prev(695,"Original Ctrl-C after colleague closure with no successor now gives the route. See 750 for the additional case.","own/final.probe.test.ts, old.log"),
+prev(740,"No contradiction after closing, and no code for the changed account.","extra.probe.test.ts, old.log"),
+prev(742,"All three original marked faults turned red.","marks.txt, leakAfterReply.log, wrongExpiry.log, plainOnlySticky.log")
+]:[prev(390,"Real deletion followed by Enter or changed-width fg then Enter hides the current bio.","extra.probe.test.ts, own/redraw.probe.test.ts, old.log"),prev(391,"Both old marked faults turned red. Living and deleted state checked.","marks.txt, noNow.log, denyLive.log")]
+j.findings=n===53?[
+finding("53-750","MAJOR","new","menu",108,"Ctrl-C prescribes a code that cannot be issued for this handle","K3l 695 requires the route only where it works. While close is pending s2 closes A, the person registers B via a linked code under a different handle and s2 closes B. Before s1 even confirms, the route is impossible. newerStatus excludes closed successors (read.ts). Ctrl-C nevertheless says type code. Following it returns changed because codes.ts:60 requires the newest closed ID. No wrong code stored. The same stale line survives registration after the menu appears. Distinguish latest closed account and qualify later advice.","own/route.probe.test.ts (closed again, after), tty.log"),
+finding("53-751","MINOR","new","main",21,"Ctrl-C while reading someone else's active report still says that account is closed","After the 695 notice, open a report on another active person. Ctrl-C clears the report and gives the old unqualified same-handle instruction. A new lookup or decision clears or replaces the state, reading does not. Other states refer to the last decision. Scope this hint to its original context.","own/route.probe.test.ts (report, another, decision), tty.log")
+]:[]
+j.findings.push(finding(n===53?"53-752":"55-392","MAJOR","pre-existing","terminal",75,"Same-width fg redraws the previous active status and current bio after deletion","At the report or empty confirmation, stop, DELETE via the app, then fg at the same width. The display includes CurrentOnlyMarker written after the report. At the report it says Now: active. Also reproduced while an Enter read waits on reports. Enter or completion restores the closed view, and changed-width cases suppress stale lines. Both stack bases replay lastLines on SIGCONT. K3l 741 permits same-width replay, so this older limitation is outside the fix.","own/pause.probe.test.ts (same, reading, confirm), tty.log"))
+if(n===53){
+j.findings.push(finding("53-753","MINOR","new","k3l-fresh.test",204,"Exactly-once test misses an extra page and an unformatted repeat","The 742 test counts spaced codes on the first titled page and later pages. All three 742 tests passed with an earlier code-only page and separately with the raw value printed again after acknowledgement. Match the actual value across all pages, allowing for spacing. No repeat seen in the unmodified issuance flow.","new.mjs, marks.txt, earlyCode.log, rawRepeat.log"))
+}else{
+j.findings.push(finding("55-393","MAJOR","new","menu",356,"Enter combines a fresh empty bio with a notice saying it has other text","K3k 320 requires 'Now the bio has other text.' only when true. Change the bio after opening, choose e, let s2 empty the changed text, then press Enter. The new read prints Bio now: none. and the retained notice still says Now the bio has other text. Also reproduced after a real empty COMMIT with a lost reply followed by an edit and another empty. In reverse, a fresh visible bio is called empty. The contradiction on one screen is new. Preserve the decision outcome through Enter as required by K3l 743, but update or time-qualify the state sentence.","notice.probe.test.ts (edited, lost reply), notice.log, screen.probe.test.ts (bio), screens.log"))
+}
+j.findings.push(finding(n===53?"53-754":"55-394","MAJOR",n===53?"out-of-diff":"pre-existing","menu",372,"Declining another report repaints the previous report from memory","With two reports of the same pair, as the reporting reader say yes, m, then delete the target through the app while the next question stands and decline. The first report reappears with Not read., Now: active and the current-only bio. Enter then shows closed and hides the bio. Exactly one open. This unchanged branch predates the review delta and is present at the T-055 base. Same standing and deletion rules as 743/390. Reread the original report without another open before displaying it.","screen.probe.test.ts (decline), screens.log"))
+j.base=n===53?"bc1f3e4383ae995ed9b912744567564f517d3a51":"e1f5619757274d937ef7a25bcae25e8f855d8d4d"
+j.deltaBase="90322c2338daca496fe63e0ccc4a209561814c7a"
+j.verdict="FAIL"
+j.summary="FAIL at "+j.head+" (S delta from "+j.deltaBase+"). "+(n===53?"750 breaks K3l 695. The new final line advises a route already unavailable when close was typed. No wrong code stored. The line 172 change preserves the full message match, zero rows and no code title. Both versions fail wrongKind.":"393 breaks K3k 320. Enter can contradict the current bio even though the report body is fresh. Uncertainty survives a lost reply.")+" Original 11 behavioral probes and 12 focused baseline tests passed. All five prior faults detected. Six of eight independent faults detected by selected tests, all marked, plus one old-wording comparison. Database dropped. Replay in data/k3l-s/REPLAY.md. Not verified: full stack outside the delta, all schedules, other terminals, all log sinks, CI or the orchestrator's full runs."
+if(!j.findings.some(x=>x.severity==="MAJOR"&&x.class==="new"))throw Error("gate")
+fs.writeFileSync(f,JSON.stringify(j,null,2))
+}

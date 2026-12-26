@@ -1,0 +1,29 @@
+it.each(["closed again","after","another","decision","report"])("route %s",async mode=>{
+ const a=await k.people.person(), other=await k.people.person(),s2=decisionsOn(k.command,"s2")
+ if(mode==="report")expect((await k.people.send("POST","/v1/reports",a,{targetAccountId:other.accountId,context:"profile",category:"other"})).statusCode).toBe(204)
+ await start(160,60);await lose(a.handle)
+ expect((await s2.closeAccount(a.accountId)).answer).toBe("done")
+ const rejoin=async()=>{
+ const first=await s2.invite(a.accountId,14)
+ expect(first.answer).toBe("done")
+ return k.joined(first.code)
+ }
+ if(mode==="closed again"){
+ const b=await rejoin()
+ expect((await s2.closeAccount(b.accountId)).answer).toBe("done")
+ }
+ type("close");await until("A colleague has closed")
+ const before=shown().trim()
+ if(mode==="after")await rejoin()
+ if(mode==="another")await lose(other.handle)
+ if(mode==="decision"){await plain();type("new");await until("written it down")}
+ if(mode==="report"){type("1");await until("Number to open");type("1");await until("Now: active");expect(shown()).toContain(other.handle)}
+ key("C-c");await until("code 130")
+ const end=left().join(" ")
+ if(mode==="closed again"||mode==="after"){
+ const retry=await k.stand(["4",a.handle,...mode==="closed again"?["code"]:[],"q"])
+ say(mode,{before,end,retry})
+ expect(retry.join(" ")).toContain(mode==="closed again"?"No code was made":"newer living account")
+ }else say(mode,end)
+ expect(end).not.toContain("type code.")
+})

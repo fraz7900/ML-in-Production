@@ -1,0 +1,59 @@
+{
+  "head": "db08f5f1a3592a8e8bf1f9a997ad06f90aace91b",
+  "summary": "FAIL at db08f5f1a3592a8e8bf1f9a997ad06f90aace91b (S delta from 90322c2338daca496fe63e0ccc4a209561814c7a). 393 breaks K3k 320. Enter can contradict the current bio even though the report body is fresh. Uncertainty survives a lost reply. Original 11 behavioral probes and 12 focused baseline tests passed. All five prior faults detected. Six of eight independent faults detected by selected tests, all marked, plus one old-wording comparison. Database dropped. Replay in data/k3l-s/REPLAY.md. Not verified: full stack outside the delta, all schedules, other terminals, all log sinks, CI or the orchestrator's full runs.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-055-392",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+      "line": 75,
+      "title": "Same-width fg redraws the previous active status and current bio after deletion",
+      "evidence": "[ordinary mistake] At the report or empty confirmation, stop, DELETE via the app, then fg at the same width. The display includes CurrentOnlyMarker written after the report. At the report it says Now: active. Also reproduced while an Enter read waits on reports. Enter or completion restores the closed view, and changed-width cases suppress stale lines. Both stack bases replay lastLines on SIGCONT. K3l 741 permits same-width replay, so this older limitation is outside the fix.",
+      "test": "data/k3l-s/own/pause.probe.test.ts (same, reading, confirm), tty.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-055-393",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 356,
+      "title": "Enter combines a fresh empty bio with a notice saying it has other text",
+      "evidence": "[ordinary mistake] K3k 320 requires 'Now the bio has other text.' only when true. Change the bio after opening, choose e, let s2 empty the changed text, then press Enter. The new read prints Bio now: none. and the retained notice still says Now the bio has other text. Also reproduced after a real empty COMMIT with a lost reply followed by an edit and another empty. In reverse, a fresh visible bio is called empty. The contradiction on one screen is new. Preserve the decision outcome through Enter as required by K3l 743, but update or time-qualify the state sentence.",
+      "test": "data/k3l-s/notice.probe.test.ts (edited, lost reply), notice.log, screen.probe.test.ts (bio), screens.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-055-394",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 372,
+      "title": "Declining another report repaints the previous report from memory",
+      "evidence": "[ordinary mistake] With two reports of the same pair, as the reporting reader say yes, m, then delete the target through the app while the next question stands and decline. The first report reappears with Not read., Now: active and the current-only bio. Enter then shows closed and hides the bio. Exactly one open. This unchanged branch predates the review delta and is present at the T-055 base. Same standing and deletion rules as 743/390. Reread the original report without another open before displaying it.",
+      "test": "data/k3l-s/screen.probe.test.ts (decline), screens.log",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {
+      "id": "F-T-055-390",
+      "status": "fixed",
+      "evidence": "Real deletion followed by Enter or changed-width fg then Enter hides the current bio.",
+      "test": "data/k3l-s/extra.probe.test.ts, own/redraw.probe.test.ts, old.log"
+    },
+    {
+      "id": "F-T-055-391",
+      "status": "fixed",
+      "evidence": "Both old marked faults turned red. Living and deleted state checked.",
+      "test": "data/k3l-s/marks.txt, noNow.log, denyLive.log"
+    }
+  ],
+  "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+  "deltaBase": "90322c2338daca496fe63e0ccc4a209561814c7a"
+}
