@@ -1,4 +1,6 @@
-# T-052 E6: the job that erases what a deleted account contained (revision 3)
+# T-052 E6: the job that erases what a deleted account contained (revision 3a)
+
+**3a, by the orchestrator after the last check (Astra, `t052-e6-design-astra-r3.json`: F1 to F7 may be built; 426 open):** 426, 476 to 480 are settled in the text below, marked with their number. T4 is reviewed against the reproduction `astra-e6r3/check.mts` before S6 may land.
 
 Design only. Read at `01803ec2` (migrations up to 041) and `5053212d`. "D" is the person who is gone, "L" the living one. TRIED = done in my own test
 database, this round or before (section 9). READ = seen in the code. Everything else is a proposal. No backups in the first test (D-544, 42): all
@@ -39,7 +41,7 @@ refused before. A suspension or ban alone erases nothing: the chats of somebody 
 
 **Does the time tell anything?** No more than the friends list, where D vanishes at that same moment. TRIED: seven reasons, all 204 at 47.9 hours and
 404 at 48.1. One rest: L blocks D while D is suspended, and D is lifted soon after. Then L's 48 hours count from the block and reporting opens
-again. L learns that D is back; nobody learns of a block.
+again, although the block goes on (476): accepted, since the chat itself does not come back and nothing erased returns. F7 holds exactly this case.
 
 ## 3. The line (368)
 A table with one row, `erase_line`. Once a minute: `line = the greater of itself and (clock - 48 h)`.
@@ -48,6 +50,7 @@ A table with one row, `erase_line`. Once a minute: `line = the greater of itself
 - **Clock set back:** the line stands (TRIED with 25 and 27 hours). If it is newer than clock - 24 h, the job erases nothing and says `erase_waits_for_clock`.
 - **Clock jumps ahead, or the server was down for more than a day:** the line would move by more than 24 hours at once. It does not move by itself (TRIED), same
   word. A human looks at the clock and runs `erase go-on`. This also happens once at the first start, because the migration is older.
+- A jump ahead of less than 24 hours moves the line at once and shortens the 48 hours by as much (478): accepted, written in the README (the machine's time comes from a time service); F7 tests both sides of the 24 hours.
 - What stays: an end that was written while the clock was wrong keeps its wrong time; its chat is erased that much earlier or later. Requests, profile and calls use the same line.
 
 ## 4. Before the first tester: the chat
@@ -55,7 +58,7 @@ A table with one row, `erase_line`. Once a minute: `line = the greater of itself
 1. Delete messages by 500, one transaction each, 1 s budget, 250 ms for a lock, 20 ms pause.
 2. When none is left: empty the four `opener_*` columns and set `friendships.chat_erased_at`, in one statement that counts again.
 
-- **No pair key.** The end is permanent, and a message needs an open friendship under the key, so none can be added. Nobody waits for the step. The update of the friendship row is a new entry in the lock-site list.
+- **No pair key.** The end is permanent, and a message needs an open friendship under the key, so none can be added. Nobody waits for the deleting of messages. Only the last update holds the friendship row, for one statement and its commit; a block by L in that moment waits for it (477): the transaction has the 250 ms budget of the others and does nothing else; F7 tests a block before, during and after. The update of the friendship row is a new entry in the lock-site list.
 - **Reports** (`POST /v1/reports`): the statement that reads the message also reads `ended` and the line. The same condition for `callId`. A report that has read its
   message keeps the copy, even if the message is erased before it commits: TRIED. With today's foreign key of `reports.message_id` that report fails;
   so the key goes. The id stays as a bare word. The migration first copies the text of any report without a copy, and stops if one is left.
@@ -90,8 +93,8 @@ An account is due at the earlier of `asked_at` and `closed_at`, plus 720 hours (
 **The bare friendship row** (who, since when, until when) stays between two living people after a block: staff need it for their question and for the report. It goes with the first deletion of the two.
 
 **Staff are still asked (426).** Today a reader is asked first when a friendship or a block of their own is there. After the last step the friendship is gone. New third answer: *"What was between
-you and these people may be erased, so we can't tell whether you knew them. Do you want to open it?"* Asked when no friendship is found, one of the two profiles is
-erased, and both accounts lived at the same time (unknown start = yes). TRIED with five cases. It asks too often rather than too rarely, stores nothing, and looks at no block against
+you and these people may be erased, so we can't tell whether you knew them. Do you want to open it?"* Asked whenever the first question did not fire and at least one profile of a compared pair (reader and reporter, reader and reported) is
+erased. No date is compared (426: after a clock was corrected, two former friends seemed never to have lived at the same time, and the question fell away). It asks too often rather than too rarely, stores nothing, and looks at no block against
 the reader, so it cannot tell of one. The same function lets the report say "not stored any more" instead of "were not friends". It must be in before the last step.
 **A reported call:** the report gets a copy of its four facts (kind, when, answered, who called), as a message does today, before calls are erased.
 
@@ -99,7 +102,7 @@ the reader, so it cannot tell of one. The same function lets the report say "not
 pending. Webhook and sweep read call and id in one statement. Known id, no call = the room must go: they close it by name, and the inbox row stays pending until
 LiveKit no longer lists the room. A room that never settles holds back its call, its participants and the bare friendship; `erased_at` stays empty, word `erase_waits_for_room`,
 way out: the operator's recovery in the README.
-**No waiting, no crash (359, 433).** Every route on a pair looks first, without a key, whether the pair is open, and gives 404 if not. That includes `lockOffKeys` and both old
+**No waiting, no crash (359, 433).** Every route that needs an OPEN friendship (chat, consent, calls to make or answer) looks first, without a key, whether the pair is open, and gives 404 if not. Not these (479): reporting a person, blocking, reports of a message or call within the 48 hours (F2), reading call history (T2's own rule); tested at 47 and 49 hours. That includes `lockOffKeys` and both old
 consent PUTs, which today take the exclusive key without looking. After a wait a missing row is 404: every `row!` there is checked.
 
 **Before practice calls are switched on (434),** not now (D-539): a talk request and its call are known for 48 hours after the end, for everybody. The key of a request holds for 48 hours after it was
@@ -153,9 +156,9 @@ Before deleting, all at once:
 4. "Reports by you or about you stay for a limited time, with a copy of the message or the bio they are about. A report that we have to keep as evidence can stay longer, without a fixed end. A suspension or ban stays."
 5. "This can't be undone. We can't bring the account back." and, as today, "To come back later you may need a new invitation code."
 
-Afterwards: "Your account is deleted. Your chats are erased within 3 days, your profile, requests and calls by [date]."
+Afterwards: "Your account is deleted. Your chats are erased within 3 days, your profile, requests and calls by [date]. If a call was not closed properly, the record that it took place can stay longer." (480)
 In the Block question: "Your chat disappears for both of you and is erased within 3 days. If you want to report a message, do that first."
-By the orchestrator: the comment in `shared/src/deletion.ts` still says "the handle for a while" and "encrypted backups"; both are not true now.
+By the orchestrator: the comment in `shared/src/deletion.ts` still says "the handle for a while" and "encrypted backups"; both are not true now; it also names the exception of the calls (480) and the four facts of a reported call.
 
 ## 8. Slices and tests
 At most about 400 lines each. Migrations take the next free number at merge, beginning with 042.

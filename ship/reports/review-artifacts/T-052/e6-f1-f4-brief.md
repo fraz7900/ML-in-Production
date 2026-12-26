@@ -1,0 +1,23 @@
+# T-052 E6, slices F1 and F4: the ground of the erasing job, and the small cleaning
+
+When a chat has ended for good it is erased within 3 days (D-544, D-546). The design is checked: `ship/reports/review-artifacts/T-052/e6-design.md` (main checkout `/home/fraz79/projects/paseo-trial-repo`, read only; revision 3a). Read it whole; then sections 2, 3, 4, 6 and 8 again. Also D-491, D-502, D-509, D-523, D-544, D-546, D-547 in `ship/decisions.md`; `docs/lessons.md` Parts C and D; the reviewer's probes `T-052/astra-e6r3/`. **Nothing is erased by these two slices except what F4 names.** Two builders, two folders, two branches, both from `d4c1ef37` (`agent/T-051-j4b-server-in`); my message names your slice.
+
+## F1: `agent/T-052-f1-ended-and-line` (CRITICAL: migration, `safety/**`)
+1. **Migration 042** (041 comes with another branch; if the runner refuses a gap, say so and stop): `accounts.barred_at` with its trigger; the table `erase_line` with one row; `friendships.chat_erased_at`; the foreign key of `reports.message_id` goes after the text of every report without a copy was copied, and the migration stops if one is left; the indexes of section 9; the statistics of section 4 off, the index on `lower(handle)` too. For accounts that are barred already when the migration runs: say which start is taken and why. It must run on a filled database while the version before it is still running; show locks and time with 100,000 messages.
+2. **One function for `ended`** and one for "ended for good" (section 2), as SQL that a statement can use and that every later slice uses; nobody writes the condition a second time. A scan or a test holds that.
+3. **The line** (section 3): moving it, reading it, the two reasons for not moving, `erase_waits_for_clock` as a value that the caller gets. No loop yet, no log word yet (F6). F2 and F3 use it.
+4. **Tests:** the seven reasons on the real routes and the staff functions; a suspension that is renewed, becomes a ban, is lifted, ends as a closing because the person had deleted (`barred_at` stays then); two suspensions after each other; the line over a restart, two at the same moment, the first start, back by 25 and 27 hours, ahead by 23 and by 25; both sides of the exact boundary. Deliberate faults, each proven loaded: at least those of section 8 that concern `barred_at` and the line.
+About 270 lines; past 350 stop with the cut.
+
+## F4: `agent/T-052-f4-small-cleaning`
+1. **The hash of the sign-in** in `account_erasures` and its end are emptied after its 24 hours (the promise of `DELETE /v1/account` in `packages/shared/src/deletion.ts` holds until then, to the second). The row stays.
+2. **Invitation codes** are deleted a day after their end, linked ones too (F-T-053-537). A code that is just being used, or was used, is never harmed; an answer for an expired code is the same before and after.
+3. It runs in the server by itself, at most once in some minutes, with a small budget, in small steps, in the way in which the server already runs such work (find it; say in your answer which place you take). It does not depend on the switch `ERASING`. Two servers at once and a stop in the middle do no harm; a failure is one fixed word in the log, without an id or a number, and never stops the server.
+4. Tests as in F1's manner; faults: 23 hours instead of 24, a code before its end, a used code, a failure that ends the loop.
+About 200 lines; past 280 stop with the cut. No migration.
+
+## Both
+Test first, red commit first. Checks: the touched areas, the lock scans and lock-site lists, migrations, `auth/**`, `safety/**`, typecheck, lint, `bash scripts/check.sh`. NO full backend run (I give the turn later). One test run at a time, at most 2 workers: the computer is short of memory. Own test database: F1 `yaarian_f1_test`, F4 `yaarian_f4_test`, dropped by you at the end by its full name with a small script in `data/` that refuses every other name.
+**Commands:** short plain ones; no heredoc, no `sed` or `perl` for edits, no variable in a redirect, no `rm`/`mv`, no `git checkout` of files, never `npx`; files only with your edit tool; output only in `data/` of your folder. A dcg block: stop that step, report code and command, no other way to the same thing. No install, container, image, pull request, push to `main`, force-push. No change in `packages/shared`, no package. The repository is public: no personal details. Never touch `t-039-201-review-opus` and `t-039-s4-3-computer`.
+Trailer `Co-Authored-By: Gemini Helium <noreply@google.com>`. Push WIP every 30 minutes. Text `data/pr-t052-f1-body.md` or `-f4-` with a table of faults.
+**Before you build:** what you found, the places you will change, what is unclear with your recommendation, in at most 12 lines; then wait for my go.

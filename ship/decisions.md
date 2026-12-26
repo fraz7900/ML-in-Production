@@ -6653,3 +6653,10 @@ six are the recommended options"). The operator's message, quoted:
 - Repair K3c1b by the Sonnet builder of the staff command (claude2), not by Gemini: Gemini's 5-hour limit is empty until 01:29, and K3c2, which this builder makes next, waits for it.
 - Linked codes work only while `INVITATION_REQUIRED` is on (536); written in the README, to be looked at again before the gate is ever opened. F-T-053-537: the erasing job removes expired codes before anything that they name (part of its first slices).
 - J3c passed (Opus). D-546 bears a time 11 minutes too late.
+
+## D-548 (2026-12-26, 00:58 EST): orchestrator (owner of T-052): the erasing design is settled, building begins
+
+- Last check of revision 3 by the second reviewer: 10 old findings settled, 11 deferred to the later restore task, one MAJOR open (F-T-052-426: after a clock correction the staff question before a report about somebody they knew could fall away), five MINOR (476 to 480). The reviewer lets the first part (F1 to F7) go on.
+- 426 is settled in the text (revision 3a): no date is compared; staff are asked whenever one of the two profiles is erased. The slice that brings it (T4) is reviewed against the saved reproduction before the slice that deletes friendships (S6) may land. There is no fourth round of the design; what is left is checked in the code reviews.
+- Accepted: after a lift that follows a block, reporting of what is still there opens again for a while (476); a clock that jumps ahead by less than 24 hours shortens the 48 hours (478).
+- F1 and F4 go to Gemini as soon as its limit is new.
