@@ -45,6 +45,14 @@ describe("the readiness look", () => {
     expect(await ready()).toBe(false);
   });
 
+  // F-T-051-413: when time passes during the await, the check after Promise.race must reject the late answer.
+  it("says no when the limit passes while waiting for the answer", async () => {
+    let time = 0;
+    const ready = createReadiness({ migrated: () => true, redis: async () => "PONG",
+      postgres: async () => { await Promise.resolve(); time += 1_300; } }, () => undefined, () => time);
+    expect(await ready()).toBe(false);
+  });
+
   it("is not made ready by an old check that answers at last, only by a fresh one", async () => {
     vi.useFakeTimers();
     const answers: Array<() => void> = [];
