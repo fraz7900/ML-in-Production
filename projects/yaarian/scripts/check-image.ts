@@ -1,7 +1,10 @@
 // What may not be in the backend image (T-051 H1). Without an image tag it only proves its own rules.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 type Entry = {
   link?: boolean; resolved?: string; dependencies?: object; optionalDependencies?: object;
@@ -65,7 +68,30 @@ export function wrongVersions(lock: Readonly<Record<string, Entry>>, expected: r
   });
 }
 
-const testFile = /(\.(test|spec)\.[cm]?[jt]sx?$)|\/(__tests__|tests?)(\/|$)/;
+// The server applies the migrations it finds and allows gaps, so a lost or changed file would pass unseen at the start
+// (F-T-051-336). Each side is a hash by file name; `expected` is the image's commit.
+export function wrongMigrations(expected: Readonly<Record<string, string>>, found: Readonly<Record<string, string>>): string[] {
+  return [...new Set([...Object.keys(expected), ...Object.keys(found)])].sort().flatMap((name) => {
+    if (expected[name] === found[name]) return [];
+    return [`${name}: ${found[name] === undefined ? "missing from" : expected[name] === undefined ? "only in" : "differs in"} the image`];
+  });
+}
+
+const sha256 = (content: Buffer): string => createHash("sha256").update(content).digest("hex");
+const MIGRATIONS = "services/backend/migrations";
+
+// From git where the image names its commit, else from the checkout (--allow-unknown-commit).
+function committedMigrations(commit: string): Record<string, string> {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  if (commit === "unknown") {
+    return Object.fromEntries(readdirSync(join(root, MIGRATIONS)).map((name) => [name, sha256(readFileSync(join(root, MIGRATIONS, name)))]));
+  }
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: root, maxBuffer: 16 * 1024 * 1024 });
+  return Object.fromEntries(git("ls-tree", "--name-only", commit, `${MIGRATIONS}/`).toString().split("\n").filter(Boolean)
+    .map((path) => [basename(path), sha256(git("show", `${commit}:./${path}`))]));
+}
+
+const testFile =/(\.(test|spec)\.[cm]?[jt]sx?$)|\/(__tests__|tests?)(\/|$)/;
 const testHelper = /\/(test-[^/]*|[^/]*(harness|fixtures)[^/]*|lock-sites[^/]*|seed\.js)$|(?<!\.d)\.ts$/; // the built type declarations (.d.ts) are not source
 
 // Paths are those below /app. Test files of other people's packages are counted, not refused.
@@ -157,6 +183,14 @@ assert.deepEqual(wrongVersions(made, expected, { "node_modules/a": "1.0.0" }),
   ["node_modules/a/node_modules/b: none in the image, 2.0.0 in the lockfile"]);
 console.log("PASS the version comparison names another version and an empty folder");
 
+assert.deepEqual(wrongMigrations({ "1.sql": "a", "2.sql": "b" }, { "1.sql": "a", "2.sql": "b" }), []);
+assert.deepEqual(wrongMigrations({ "1.sql": "a", "2.sql": "b" }, { "2.sql": "c", "3.sql": "d" }),
+  ["1.sql: missing from the image", "2.sql: differs in the image", "3.sql: only in the image"]);
+// The checkout and its own last commit, where nothing is being changed, read the same: the two ways to read agree.
+assert(Object.keys(committedMigrations("unknown")).length > 30);
+assert.deepEqual(wrongMigrations(committedMigrations("HEAD"), committedMigrations("unknown")), []);
+console.log("PASS the migration comparison names a missing, a changed and an added file");
+
 const image = process.argv[2];
 if (image !== undefined) {
   const docker = (...args: string[]) => execFileSync("docker", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -189,5 +223,10 @@ if (image !== undefined) {
   const found = JSON.parse(docker("run", "--rm", "--pull", "never", "--name", `${name}-versions`, "--network", "none",
     "--read-only", "--entrypoint", "node", image, "-e", read, ...needed));
   assert.deepEqual(wrongVersions(lock, needed, found), [], "the image holds another version than the lockfile");
-  console.log("PASS the image holds the runtime packages in the lockfile's versions, and nothing that may not be in it");
+  const hashes = `const fs = require("node:fs"), dir = "/app/${MIGRATIONS}"; console.log(JSON.stringify(Object.fromEntries(
+    fs.readdirSync(dir).map((name) => [name, require("node:crypto").createHash("sha256").update(fs.readFileSync(dir + "/" + name)).digest("hex")]))));`;
+  const applied = JSON.parse(docker("run", "--rm", "--pull", "never", "--name", `${name}-migrations`, "--network", "none",
+    "--read-only", "--entrypoint", "node", image, "-e", hashes));
+  assert.deepEqual(wrongMigrations(committedMigrations(label), applied), [], "the image holds other migrations than its commit");
+  console.log("PASS the image holds the runtime packages in the lockfile's versions, the migrations of its commit, and nothing that may not be in it");
 }
