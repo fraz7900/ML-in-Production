@@ -42,6 +42,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const styles = useStyles();
   const choices = helloChoices(own, CALL_START_ENABLED);
   const questions = questionChoices();
+  const [current, setCurrent] = useState<ProfileCard>(profile);
   const [choiceKey, setChoiceKey] = useState<string | null>(() => choices[0]?.key ?? null);
   const [choosingHello, setChoosingHello] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -66,12 +67,18 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const reads = useRef(createLatestOnly());
   const check = () => {
     const mine = reads.current.begin();
-    void api.getProfile(profile.accountId).catch((failure: unknown) => {
-      // A failed read closes nothing, and neither does an answer that a newer one or unmount has overtaken (F-T-052-287, 446).
-      if (!mounted.current || !reads.current.isCurrent(mine) || !(failure instanceof ApiError && failure.code === "not_found")) return;
-      if (formOpen.current || (outbox?.draft(profile.accountId) ?? "") !== "") setReportOnly(true); // as in a chat
-      else onGone(profile.accountId);
-    });
+    void api
+      .getProfile(profile.accountId)
+      .then((fresh) => {
+        if (!mounted.current || !reads.current.isCurrent(mine) || !fresh || typeof fresh !== "object" || !("accountId" in fresh)) return;
+        setCurrent(fresh);
+      })
+      .catch((failure: unknown) => {
+        // A failed read closes nothing, and neither does an answer that a newer one or unmount has overtaken (F-T-052-287, 446).
+        if (!mounted.current || !reads.current.isCurrent(mine) || !(failure instanceof ApiError && failure.code === "not_found")) return;
+        if (formOpen.current || (outbox?.draft(profile.accountId) ?? "") !== "") setReportOnly(true); // as in a chat
+        else onGone(profile.accountId);
+      });
   };
   // At the tap too: a card of a list that was not read again can be of somebody who is gone (D-533).
   useEffect(() => {
@@ -97,35 +104,35 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   };
 
   return (
-    <Screen title={reportOnly ? "Report" : profile.handle} onBack={reportOnly ? () => onGone(profile.accountId) : onBack}>
+    <Screen title={reportOnly ? "Report" : current.handle} onBack={reportOnly ? () => onGone(profile.accountId) : onBack}>
       {reportOnly ? (
         <SaidError text={PROFILE_GONE_REPORT_TEXT} />
       ) : (
         <>
           <View style={styles.head}>
-            <PersonCircle name={profile.handle} />
+            <PersonCircle name={current.handle} />
             <View style={styles.meta}>
-              {commonLines(own, profile).map((line) => (
+              {commonLines(own, current).map((line) => (
                 <Text key={line} style={look.small}>{line}</Text>
               ))}
             </View>
           </View>
           <Row>
-            {profile.languages.map((code) => (
+            {current.languages.map((code) => (
               <View key={`l:${code}`} style={styles.tag}>
                 <Text style={look.small}>{languageName(code)}</Text>
               </View>
             ))}
-            {profile.interests.map((slug) => (
+            {current.interests.map((slug) => (
               <View key={`i:${slug}`} style={styles.tag}>
                 <Text style={look.small}>{interestName(slug)}</Text>
               </View>
             ))}
           </Row>
-          {profile.bio === undefined ? null : (
+          {current.bio === undefined ? null : (
             <View style={{ gap: 2 }}>
               <Text style={look.small}>In their own words</Text>
-              <Text style={look.body}>{profile.bio}</Text>
+              <Text style={look.body}>{current.bio}</Text>
             </View>
           )}
           {sent ? (
@@ -183,7 +190,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
         api={api}
         target={{ accountId: profile.accountId, context: "profile" }}
         onBlocked={onBack}
-        name={reportOnly ? null : profile.handle}
+        name={reportOnly ? null : current.handle}
         onOpenChange={(open) => (formOpen.current = open)}
         outbox={outbox}
         {...(blockPeer === undefined ? {} : { blockPeer })}
