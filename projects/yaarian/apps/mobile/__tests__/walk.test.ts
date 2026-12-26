@@ -44,7 +44,16 @@ const usedControls = new Set<string>();
 /** A part that takes a finger: a tap, typing or a switch. */
 const isButton = (one: Drawn) => typeof one.type === "string" && typeof one.props.onClick === "function";
 const isField = (one: Drawn) => typeof one.type === "string" && (typeof one.props.onChangeText === "function" || typeof one.props.onChange === "function");
-const nameOf = (one: Drawn) => `${one.owner}: ${(one.props["accessibilityLabel"] as string | undefined) ?? one.words}`;
+const screenOf = () => {
+  const all = app.drawn();
+  const specific = all.find((one) => one.owner === "ProfileScreen" || one.owner === "ChatScreen");
+  if (specific !== undefined) return specific.owner;
+  return all.find((one) => typeof one.type === "function" && /Screen$/.test((one.type as { name?: string }).name ?? ""))?.owner ?? "";
+};
+const nameOf = (one: Drawn, screen = screenOf()) => {
+  const label = (one.props["accessibilityLabel"] as string | undefined) ?? one.words;
+  return one.owner === "SafetyPanel" ? `${screen} > ${one.owner}: ${label}` : `${one.owner}: ${label}`;
+};
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(async () => {
@@ -97,10 +106,15 @@ const enter = async (label: string, value: string | boolean) => {
 };
 const type = (label: string, value: string) => enter(label, value);
 const toggle = async (label: string) => {
-  const found = app.find(`checkbox "${label}"`, (one) => isButton(one) && one.touchable && one.props["accessibilityRole"] === "checkbox" && one.props["accessibilityLabel"] === label);
+  const findBox = () =>
+    app.find(`checkbox "${label}"`, (one) => isButton(one) && one.touchable && one.props["accessibilityRole"] === "checkbox" && one.props["accessibilityLabel"] === label);
+  const found = findBox();
+  const before = (found.props["accessibilityState"] as { checked?: boolean } | undefined)?.checked;
   usedControls.add(nameOf(found));
   found.props.onClick?.({ nativeEvent: {}, persist: () => undefined, stopPropagation: () => undefined, preventDefault: () => undefined });
   await look();
+  const after = (findBox().props["accessibilityState"] as { checked?: boolean } | undefined)?.checked;
+  expect([label, after]).toEqual([label, !before]);
 };
 /** Each of a list of choices that one part draws, one after the other. */
 const pressAll = async (owner: string, except: string[]) => {
@@ -108,6 +122,12 @@ const pressAll = async (owner: string, except: string[]) => {
   for (const label of labels) await press(label);
 };
 const shows = (words: string) => expect(app.text()).toContain(words);
+/** Block on a profile; when A7k adds a confirmation step, the joiner adds one tap here. */
+const blockOnProfile = async () => {
+  const before = app.server.asked.filter((line) => line === "POST /v1/blocks").length;
+  await press("Block");
+  expect(app.server.asked.filter((line) => line === "POST /v1/blocks").length).toBe(before + 1);
+};
 /** Past the time in which the second tap of a double tap counts for nothing. */
 const wait = () => look(1_000);
 const online = async () => {
@@ -374,7 +394,12 @@ it("asks a question, hides voice_later, and lands in chat with the opener on top
   await press(renderIntro({ introPromptId: "ask_tea" }));
   await press("Send this question");
   shows("Friend request sent.");
-  await press("Back");
+  await press("Report");
+  await pressAll("SafetyPanel", ["Report", "Send report", "Block"]);
+  await press("Harassment");
+  await press("Send report");
+  shows("Thanks, we received your report.");
+  await blockOnProfile();
 
   const questionReq = { ...app.server.requests[0]!, introPromptId: "ask_tea" as const };
   app.server.requests = [questionReq];
