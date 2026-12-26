@@ -3,6 +3,7 @@ import { renderIntro } from "@yaarian/shared";
 import * as React from "react";
 
 import { ApiClient } from "../src/api/client";
+import { ReadableFriendRequest } from "../src/api/endpoints";
 import { ProfileSetupScreen } from "../src/screens/ProfileSetupScreen";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { RequestsScreen } from "../src/screens/RequestsScreen";
@@ -34,16 +35,23 @@ function makeSignedInWorld({
   holdFriendsOnAccept = false,
   omitAcceptedFriend = false,
   failMyProfile = false,
+  introPromptId = "ask_tea",
+}: {
+  failFriendsOnAccept?: boolean;
+  holdFriendsOnAccept?: boolean;
+  omitAcceptedFriend?: boolean;
+  failMyProfile?: boolean;
+  introPromptId?: string;
 } = {}) {
-  const heldFriends = deferred<Response>();
+  const heldFriends: { resolve: (body: unknown) => void }[] = [];
   let accepted = false;
-  const request = makeRequest({ id: "freq_AAAAAAAAAAAAAAAAAAAAAA", from: OTHER, introPromptId: "ask_tea" });
+  const request = makeRequest({ id: "freq_AAAAAAAAAAAAAAAAAAAAAA", from: OTHER, introPromptId: introPromptId as never });
   const otherFriendship = {
     id: "fshp_YYYYYYYYYYYYYYYYYYYYYY",
     friend: OTHER,
     friendHandle: "quiet_owl",
     since: "2026-12-25T10:00:00.000Z",
-    opener: { askedBy: OTHER, introPromptId: "ask_tea" },
+    ...(introPromptId.startsWith("ask_") ? { opener: { askedBy: OTHER, introPromptId } } : {}),
   };
   const baseFriend = {
     id: FRIENDSHIP,
@@ -70,7 +78,9 @@ function makeSignedInWorld({
     }
     if (path === "/v1/friendships" && method === "GET") {
       if (accepted && failFriendsOnAccept) return jsonResponse({ error: "internal" }, 500);
-      if (accepted && holdFriendsOnAccept) return await heldFriends.promise;
+      if (accepted && holdFriendsOnAccept) {
+        return await new Promise<Response>((res) => heldFriends.push({ resolve: (body) => res(jsonResponse(body)) }));
+      }
       return jsonResponse({ items: accepted && !omitAcceptedFriend ? [baseFriend, otherFriendship] : [baseFriend] });
     }
     if (path.endsWith("/messages")) return jsonResponse({ items: [] });
@@ -78,7 +88,11 @@ function makeSignedInWorld({
   }) as unknown as typeof fetch;
 
   const api = new ApiClient({ baseUrl: ORIGINS.http, getToken: () => TOKEN, fetchImpl });
-  return { api, heldFriends, baseFriend, otherFriendship };
+  const resolveAllFriends = (body: unknown) => {
+    expect(heldFriends.length).toBeGreaterThanOrEqual(2);
+    for (const one of heldFriends) one.resolve(body);
+  };
+  return { api, heldFriends, resolveAllFriends, baseFriend, otherFriendship };
 }
 
 const press = async (app: ReturnType<typeof mount>, label: string) => {
@@ -108,8 +122,27 @@ describe("landing in chat after accepting a question", () => {
     app.unmount();
   });
 
+  it("stays on Requests with no acceptance error when a hello is accepted", async () => {
+    const { api } = makeSignedInWorld({ introPromptId: "hi_connect" });
+    const app = mount(
+      React.createElement(SignedInApp, { api, session: sessionOf("A", ME), wsOrigin: ORIGINS.ws, onSignOut: jest.fn() }),
+    );
+    await flush(app);
+    await press(app, "Requests");
+    await press(app, "Accept");
+    expect(app.text()).toContain("No requests waiting.");
+    expect(app.text()).not.toContain("quiet_owl");
+    expect(app.text()).not.toContain("asked:");
+    app.unmount();
+  });
+
+  it("rejects a known prompt with an unexpected placeholder value", () => {
+    const bad = { ...makeRequest({ id: "freq_AAAAAAAAAAAAAAAAAAAAAA", from: OTHER, introPromptId: "ask_tea" }), introLanguage: "en" };
+    expect(ReadableFriendRequest.safeParse(bad).success).toBe(false);
+  });
+
   it("does not open chat when the person switches tab before friends arrive", async () => {
-    const { api, heldFriends, otherFriendship } = makeSignedInWorld({ holdFriendsOnAccept: true });
+    const { api, resolveAllFriends, otherFriendship } = makeSignedInWorld({ holdFriendsOnAccept: true });
     const app = mount(
       React.createElement(SignedInApp, { api, session: sessionOf("A", ME), wsOrigin: ORIGINS.ws, onSignOut: jest.fn() }),
     );
@@ -117,15 +150,32 @@ describe("landing in chat after accepting a question", () => {
     await press(app, "Requests");
     await press(app, "Accept");
     await press(app, "Settings");
-    heldFriends.resolve(jsonResponse({ items: [otherFriendship] }));
+    resolveAllFriends({ items: [otherFriendship] });
     await flush(app);
     expect(app.text()).toContain("Settings");
     expect(app.text()).not.toContain("asked:");
     app.unmount();
   });
 
+  it("does not open chat when the person switches tab and back before friends arrive", async () => {
+    const { api, resolveAllFriends, otherFriendship } = makeSignedInWorld({ holdFriendsOnAccept: true });
+    const app = mount(
+      React.createElement(SignedInApp, { api, session: sessionOf("A", ME), wsOrigin: ORIGINS.ws, onSignOut: jest.fn() }),
+    );
+    await flush(app);
+    await press(app, "Requests");
+    await press(app, "Accept");
+    await press(app, "Settings");
+    await press(app, "Requests");
+    resolveAllFriends({ items: [otherFriendship] });
+    await flush(app);
+    expect(app.text()).toContain("Requests");
+    expect(app.text()).not.toContain("asked:");
+    app.unmount();
+  });
+
   it("does not open chat when the person opens another chat before friends arrive", async () => {
-    const { api, heldFriends, baseFriend, otherFriendship } = makeSignedInWorld({ holdFriendsOnAccept: true });
+    const { api, resolveAllFriends, baseFriend, otherFriendship } = makeSignedInWorld({ holdFriendsOnAccept: true });
     const app = mount(
       React.createElement(SignedInApp, { api, session: sessionOf("A", ME), wsOrigin: ORIGINS.ws, onSignOut: jest.fn() }),
     );
@@ -134,7 +184,7 @@ describe("landing in chat after accepting a question", () => {
     await press(app, "Accept");
     await press(app, "Friends");
     await press(app, "calm_fox");
-    heldFriends.resolve(jsonResponse({ items: [baseFriend, otherFriendship] }));
+    resolveAllFriends({ items: [baseFriend, otherFriendship] });
     await flush(app);
     expect(app.text()).toContain("calm_fox");
     expect(app.text()).not.toContain("asked:");
@@ -142,7 +192,7 @@ describe("landing in chat after accepting a question", () => {
   });
 
   it("does not open chat when a cover appears before friends arrive", async () => {
-    const { api, heldFriends, otherFriendship } = makeSignedInWorld({ holdFriendsOnAccept: true });
+    const { api, resolveAllFriends, otherFriendship } = makeSignedInWorld({ holdFriendsOnAccept: true });
     let setCover!: (node: React.ReactNode) => void;
     function Host() {
       const [cover, set] = React.useState<React.ReactNode>(null);
@@ -155,7 +205,9 @@ describe("landing in chat after accepting a question", () => {
     await press(app, "Accept");
     setCover(React.createElement("Text" as never, null, "COVER"));
     await flush(app);
-    heldFriends.resolve(jsonResponse({ items: [otherFriendship] }));
+    resolveAllFriends({ items: [otherFriendship] });
+    await flush(app);
+    setCover(null);
     await flush(app);
     expect(app.text()).not.toContain("quiet_owl asked:");
     app.unmount();
@@ -189,7 +241,7 @@ describe("landing in chat after accepting a question", () => {
 });
 
 describe("double-tap guards and keeping words on failure", () => {
-  it("sends only one profile save on a double tap and keeps words after a failed save", async () => {
+  it("sends only one profile save on a double tap, keeps words after a failure, and allows retrying", async () => {
     const hold = deferred<never>();
     const saveMyProfile = jest.fn(() => hold.promise);
     const app = mount(
@@ -209,10 +261,14 @@ describe("double-tap guards and keeping words on failure", () => {
     hold.reject(new Error("boom"));
     await flush(app);
     expect(app.drawn().some((one) => one.props.value === "Keep me")).toBe(true);
+    saveMyProfile.mockResolvedValueOnce({ accountId: ME, handle: "me_here", ...CATALOG, bio: "Keep me" } as never);
+    (saveBtn().props.onPress as (() => void) | undefined)?.();
+    await flush(app);
+    expect(saveMyProfile).toHaveBeenCalledTimes(2);
     app.unmount();
   });
 
-  it("sends only one question request on a double tap", async () => {
+  it("sends only one question request on a double tap and sends the chosen question promptId", async () => {
     const hold = deferred<never>();
     const sendFriendRequest = jest.fn(() => hold.promise);
     const app = mount(
@@ -230,6 +286,7 @@ describe("double-tap guards and keeping words on failure", () => {
     (sendBtn().props.onPress as (() => void) | undefined)?.();
     (sendBtn().props.onPress as (() => void) | undefined)?.();
     expect(sendFriendRequest).toHaveBeenCalledTimes(1);
+    expect(sendFriendRequest).toHaveBeenCalledWith({ to: OTHER, introPromptId: "ask_tea" });
     hold.reject(new Error("boom"));
     await flush(app);
     app.unmount();
