@@ -99,7 +99,12 @@ const PROFILE = `GET /v1/profiles/${FRIEND}`;
 const CARD = { accountId: FRIEND, handle: "calm_fox", interests: ["music"], languages: ["en"] };
 
 let fronts: ((state: string) => void)[] = [];
+/** Longer than a refresh waits for others to join it, and for the connection after a return (T-052 A7f). */
+const JOINED = 10_000;
+const later = async (ms: number) => void (await jest.advanceTimersByTimeAsync(ms));
+
 beforeEach(() => {
+  jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
   fronts = [];
   mockSockets.length = 0;
   jest.spyOn(AppState, "addEventListener").mockImplementation(((_: string, heard: (state: string) => void) => {
@@ -107,7 +112,10 @@ beforeEach(() => {
     return { remove: () => void (fronts = fronts.filter((one) => one !== heard)) };
   }) as never);
 });
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+});
 
 /** `scoped`: with the session's scope, so that the card of a practice call and its report panel are there. */
 async function app(scoped = false) {
@@ -146,11 +154,27 @@ async function app(scoped = false) {
   const reconnect = async () => {
     mockSockets.at(-1)!.onStatus("closed");
     mockSockets.at(-1)!.onStatus("open");
+    await later(JOINED);
     await t.settle();
   };
   const front = async () => {
     for (const heard of [...fronts]) heard("active");
+    await later(JOINED);
     await t.settle();
+  };
+  /** The next answer to `line` waits until it is let go, and is then what `body` and `status` say. */
+  const held = (line: string, body: unknown, status = 200) => {
+    let release!: () => void;
+    const gate = new Promise<void>((done) => (release = done));
+    const before = answers.get(line)!;
+    answers.set(line, () => {
+      answers.set(line, before);
+      return gate.then(() => jsonResponse(body, status)) as never;
+    });
+    return async () => {
+      release();
+      await t.settle();
+    };
   };
   /** The other person deletes the account, as the server then answers (deletion.ts: as after a block). */
   const gone = () => {
@@ -169,7 +193,7 @@ async function app(scoped = false) {
     await t.settle();
   };
   const notices = () => of(Notice).map(({ props }) => props.text);
-  return { t, good, no, done, sent,said, press, reconnect, front, gone, type, back, notices, of };
+  return { t, held, good, no, done, sent,said, press, reconnect, front, gone, type, back, notices, of };
 }
 type App = Awaited<ReturnType<typeof app>>;
 
@@ -316,7 +340,7 @@ describe("A7c: what A7b1's own list left without a test", () => {
     expect(a.notices()).toContain(CHAT_GONE_TEXT);
   });
 
-  it("a second page of search results is read again with the first", async () => {
+  it("of two pages of search results the first is read again, and the second goes (A7f, 290)", async () => {
     const a = await app();
     await a.press("Find friends");
     await a.press("music");
@@ -326,7 +350,7 @@ describe("A7c: what A7b1's own list left without a test", () => {
     const before = a.sent.filter((line) => line === DISCOVERY).length;
     a.good(DISCOVERY, { items: [], nextCursor: "page2" });
     await a.front();
-    expect(a.sent.filter((line) => line === DISCOVERY).length - before).toBe(2);
+    expect(a.sent.filter((line) => line === DISCOVERY).length - before).toBe(1);
     expect(a.said()).not.toContain("calm_fox");
   });
 
@@ -405,5 +429,105 @@ describe("the other screens with another person on them", () => {
     expect(a.sent).toContain("POST /v1/reports");
     await a.back();
     expect(a.of(ProfileScreen)).toEqual([]);
+  });
+});
+
+describe("A7f: the order of readings, one refresh, and two promises of A7b1", () => {
+  const search = async (a: App) => {
+    for (const label of ["Find friends", "music", "Browse"]) await a.press(label);
+  };
+  const count = (a: App, line: string) => a.sent.filter((one) => one === line).length;
+  const hear = async (a: App, status: string) => {
+    mockSockets.at(-1)!.onStatus(status);
+    await a.t.settle();
+  };
+  const active = async (a: App) => {
+    for (const heard of [...fronts]) heard("active");
+    await a.t.settle();
+  };
+
+  it("287: an older 404 of a profile that comes last closes nothing", async () => {
+    const a = await app();
+    await search(a);
+    await a.press("calm_fox");
+    const old = a.held(PROFILE, { error: "not_found" }, 404);
+    await a.reconnect();
+    await a.reconnect();
+    await old();
+    expect(a.of(ProfileScreen)).toHaveLength(1);
+  });
+
+  it("287: an older list of results that comes last brings nobody back", async () => {
+    const a = await app();
+    await search(a);
+    const old = a.held(DISCOVERY, { items: [CARD], nextCursor: null });
+    await a.reconnect();
+    a.gone();
+    await a.reconnect();
+    await old();
+    expect(a.said()).not.toContain("calm_fox");
+  });
+
+  it("288: a late 404 of a profile that was left says nothing", async () => {
+    const a = await app();
+    await search(a);
+    await a.press("calm_fox");
+    const late = a.held(PROFILE, { error: "not_found" }, 404);
+    await a.reconnect();
+    await a.back();
+    await late();
+    expect(a.notices()).not.toContain(PROFILE_GONE_TEXT);
+  });
+
+  it("290: a return and a reconnection close together are one refresh", async () => {
+    const a = await app();
+    await hear(a, "open");
+    await later(JOINED);
+    const before = count(a, FRIENDS);
+    await active(a);
+    await later(1_000);
+    await hear(a, "closed");
+    await hear(a, "open");
+    await later(JOINED);
+    expect(count(a, FRIENDS) - before).toBe(1);
+  });
+
+  it("290: a return waits for a connection that comes later, and reads once", async () => {
+    const a = await app();
+    await hear(a, "open");
+    await later(JOINED);
+    const before = count(a, FRIENDS);
+    await hear(a, "closed");
+    await active(a);
+    await later(4_000);
+    expect(count(a, FRIENDS) - before).toBe(0);
+    await hear(a, "open");
+    await later(JOINED);
+    expect(count(a, FRIENDS) - before).toBe(1);
+  });
+
+  it("290: without a connection a return still reads, after a while", async () => {
+    const a = await app();
+    const before = count(a, FRIENDS);
+    await a.front();
+    expect(count(a, FRIENDS) - before).toBe(1);
+  });
+
+  it("302 c5: a full list without the friend closes no chat", async () => {
+    const a = await app();
+    await openChat(a);
+    const other = (index: number) => ({ id: `fshp_${String(index).padStart(22, "D")}`, friend: ME, friendHandle: `other_${index}`, since: "2026-12-01T10:00:00.000Z" });
+    a.good(FRIENDS, { items: Array.from({ length: 200 }, (_, index) => other(index)) });
+    await a.reconnect();
+    expect(a.of(ChatScreen)).toHaveLength(1);
+  });
+
+  it("302 c6: the report's panel of a person who is gone has no name", async () => {
+    const a = await app();
+    await openChat(a);
+    await a.press("Report");
+    a.gone();
+    await a.reconnect();
+    expect(a.of(SafetyPanel).map(({ props }) => (props as { name?: string | null }).name)).toEqual([null]);
   });
 });
