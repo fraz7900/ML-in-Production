@@ -6634,3 +6634,15 @@ six are the recommended options"). The operator's message, quoted:
 - 42: (a), the first outside test has no backups; if the server breaks for good, the test begins anew with new invitations, and everybody is told before joining. D-541 is no longer pending.
 - 43: (a), as the operator worded it: "add one sentence saying the bio is the person's own words, while the app still refuses links, phone numbers and addresses. You'd merge that change." The pull request is prepared by the orchestrator.
 - What follows from 40, orchestrator: the time in which an old message can be reported becomes 3 days after the chat has ended, the same for a block, a deletion, an unfriending and a suspension, because otherwise the difference would tell which of them it was. The person can still be reported at any time. The erasing of such chats must run from the first day of the test.
+
+## D-545 (2026-12-26, relayed by the operator session): human: question 44
+
+- The answer, complete and word for word: "everyone can see your profile photo except those you blocked or those who blocked you." This is option (b): everybody who can find the person in the app (signed in, with a profile), with a block hiding the photo in both directions.
+- What follows is in the local plan (D-531, D-543). The first outside test does not move. The privacy line of `PROJECT.md` changes with the slice that brings the photo; the user merges it.
+
+## D-546 (2026-12-26, 00:35 EST): orchestrator: the erasing design, revision 3, and the times of D-544 made exact
+
+- The design showed that "an old message can be reported for 3 days" and "erased within 3 days" exclude each other: what can be reported must still be there. The user's word is the second one, so that stays: an old message can be reported for 48 hours after a chat has ended, the erasing begins at hour 48, and the promise is 72 hours. This replaces "3 days" in the last point of D-544.
+- D-544 says "The person can still be reported at any time". That is true for the server only: in the app the chat and the profile are gone for both at once, so there is no place to do it. Question 45 (PENDING) asks whether the app gets such a place.
+- **Question 45 (PENDING):** somebody writes something bad and then blocks the other person or deletes the account; today the other person has no place left in the app to report it. (a, recommended) for 2 days the app offers "Report somebody whose chat is gone", with the last messages of that chat, only for reporting; a task of its own, the first test can begin without it if the instructions name an address for such cases. (b) no; whoever wants to report does it while the chat is open.
+- Revision 3 goes to the second reviewer for a last short check. Before the first tester six slices and one test by a third author are needed; the rest by day 27 after the first deletion.
