@@ -176,10 +176,21 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     if (FENCE_LANDED) expect(lines).toEqual([]);
   });
 
-  it("rejects updating account_erasures outside auth/small-clean.ts or without FOR UPDATE SKIP LOCKED", () => {
-    const outside = fenced({ "calls/routes.ts": 'await db.query("UPDATE account_erasures SET sign_in_hash = NULL");' });
-    expect(s0Violations(outside).some((v) => v.rule.includes("account_erasures"))).toBe(true);
-    const unlocked = fenced({ "auth/small-clean.ts": 'await db.query("UPDATE account_erasures SET sign_in_hash = NULL");' });
-    expect(s0Violations(unlocked).some((v) => v.rule.includes("account_erasures"))).toBe(true);
+  it.each([
+    ["outside allowed files", "calls/routes.ts", 'await db.query("SELECT 1 FROM account_erasures");'],
+    ["UPDATE ONLY", "auth/delete-account.ts", 'await db.query("UPDATE ONLY account_erasures SET sign_in_hash = NULL");'],
+    ["DELETE", "staff/codes.ts", 'await db.query("DELETE FROM account_erasures");'],
+    ["DELETE FROM ONLY", "staff/read.ts", 'await db.query("DELETE FROM ONLY account_erasures");'],
+    ["public. prefix", "staff/decide.ts", 'await db.query("UPDATE public.account_erasures SET sign_in_hash = NULL");'],
+    ["comment between words", "staff/decide.ts", 'await db.query("UPDATE /* c */ account_erasures SET sign_in_hash = NULL");'],
+    ["escaped line break", "calls/routes.ts", 'await db.query("SELECT 1 FROM account_\\\nerasures");'],
+    ["TRUNCATE", "auth/delete-account.ts", 'await db.query("TRUNCATE account_erasures");'],
+    ["MERGE", "staff/codes.ts", 'await db.query("MERGE INTO account_erasures e USING x ON true WHEN MATCHED THEN DELETE");'],
+    ["upsert (ON CONFLICT DO UPDATE)", "auth/delete-account.ts", 'await db.query("INSERT INTO account_erasures (account_id) VALUES ($1) ON CONFLICT (account_id) DO UPDATE SET sign_in_hash = NULL");'],
+    ["second statement in small-clean.ts without lock", "auth/small-clean.ts",
+      'await db.query("WITH v AS (SELECT 1 FROM account_erasures FOR UPDATE SKIP LOCKED) UPDATE account_erasures SET sign_in_hash = NULL");\nawait db.query("UPDATE account_erasures SET sign_in_hash = NULL");'],
+  ])("522: rejects account_erasures %s", (_name, file, code) => {
+    const mutated = fenced({ [file]: code });
+    expect(s0Violations(mutated).some((v) => v.rule.includes("account_erasures"))).toBe(true);
   });
 });

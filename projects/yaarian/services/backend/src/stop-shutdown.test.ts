@@ -31,7 +31,7 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
   beforeAll(async () => {
     suite = await isolatedDatabase();
     process.on("unhandledRejection", onUnhandled);
-  }, 15_000);
+  }, 60_000);
   afterEach(() => {
     for (const client of clients.splice(0)) client.destroy();
     unhandled.length = 0;
@@ -95,6 +95,7 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
     let markReady!: () => void;
     const ready = new Promise<void>((resolve) => { markReady = resolve; });
     const captured: Revocations[] = [];
+    const seen: string[] = [];
     let listens = 0;
     Revocations.prototype.listen = async function (this: Revocations) {
       captured.push(this);
@@ -104,8 +105,10 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
         const client = await connectOrig();
         const queryOrig = client.query.bind(client);
         client.query = async (...args: unknown[]) => {
+          const sql = String(args[0]);
           const result = await queryOrig(...args);
-          if (String(args[0]).startsWith("LISTEN")) {
+          if (sql.startsWith("LISTEN")) {
+            seen.push(sql);
             listens += 1;
             markReady();
             await pause(5_500);
@@ -129,36 +132,46 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
       ]);
       const elapsed = performance.now() - start;
       if (outcome !== "stopped") await captured[0]?.close();
-      expect(listens).toBeGreaterThanOrEqual(1);
+      expect(listens).toBe(2);
+      expect(seen[0]).toContain("yaarian_session_revocation");
+      expect(seen[1]).toMatch(/^LISTEN yaarian_/);
       expect(outcome).toBe("stopped");
       expect(elapsed).toBeLessThan(20_000);
       expect(unhandled).toEqual([]);
     } finally {
       Revocations.prototype.listen = origListen;
+      await app.close().catch(() => undefined);
     }
   });
 
-  it("481/451: cuts an unread long upgrade response at requestTimeout when stopping", async () => {
+  it("481/451/500: holds an unread long upgrade response open until cut at requestTimeout", async () => {
     const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, maintenance: true, upgradeLimitMs: 15_000 });
     app.get("/v1/j3e-unread", async () => "x".repeat(4 * 1024 * 1024));
     app.server.requestTimeout = 2_000;
-    const port = await startServer(app, 0);
-    const socket = connect({ port, host: "127.0.0.1", allowHalfOpen: true }, () => {
-      socket.write(upgradeRequest("/v1/j3e-unread"));
-    });
-    socket.on("error", () => undefined);
-    socket.pause();
-    clients.push(socket);
-    await pause(300);
-    const start = performance.now();
-    const outcome = await Promise.race([
-      app.close().then(() => "stopped" as const, (err: unknown) => `error:${String(err)}`),
-      pause(5_000).then(() => "timeout" as const),
-    ]);
-    const elapsed = performance.now() - start;
-    expect(outcome).toBe("stopped");
-    expect(elapsed).toBeLessThan(4_000);
-    expect(unhandled).toEqual([]);
+    const held = () => new Promise<number>((resolve) => app.server.getConnections((_err, count) => resolve(count)));
+    try {
+      const port = await startServer(app, 0);
+      const socket = connect({ port, host: "127.0.0.1", allowHalfOpen: true }, () => {
+        socket.write(upgradeRequest("/v1/j3e-unread"));
+      });
+      socket.on("error", () => undefined);
+      socket.pause();
+      clients.push(socket);
+      await pause(300);
+      expect(await held()).toBe(1);
+      const start = performance.now();
+      const closing = app.close().then(() => "stopped" as const, (err: unknown) => `error:${String(err)}`);
+      await pause(1_000);
+      expect(await held()).toBe(1);
+      const outcome = await Promise.race([closing, pause(4_000).then(() => "timeout" as const)]);
+      const elapsed = performance.now() - start;
+      expect(outcome).toBe("stopped");
+      expect(elapsed).toBeGreaterThanOrEqual(1_800);
+      expect(elapsed).toBeLessThan(4_000);
+      expect(unhandled).toEqual([]);
+    } finally {
+      await app.close().catch(() => undefined);
+    }
   });
 
   it("J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection", async () => {

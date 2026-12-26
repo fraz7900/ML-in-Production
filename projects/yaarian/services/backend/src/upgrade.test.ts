@@ -1,7 +1,7 @@
 // F-T-051-71 and F-T-051-111: a request that wants an upgrade and is answered without one must not keep its connection.
 // Node takes such a connection out of its own time limits, and `@fastify/websocket` closes it only if its hook has run.
 import { randomUUID } from "node:crypto";
-import { connect, type Socket } from "node:net";
+import { connect, Socket } from "node:net";
 
 import { RegisterResponse } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
@@ -151,6 +151,23 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect(responses.filter(({ url }) => url === "/v1/events").map(({ finished }) => finished())).toEqual([false]);
     socket.close();
     expect(await letGo(app, 2_000)).not.toBeNull();
+  });
+
+  it("471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets", async () => {
+    const app = buildApp({ ...suite });
+    apps.push(app);
+    const spy = vi.spyOn(Socket.prototype, "setTimeout");
+    try {
+      const port = await startServer(app, 0);
+      const one = client(port, upgradeRequest("/v1/events"));
+      await pause(300);
+      expect(spy.mock.calls.some(([ms]) => ms === UPGRADE_LIMIT_MS)).toBe(true);
+      one.socket.destroy();
+      await pause(200);
+      expect(await held(app)).toBe(0);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   // F-T-051-311, F-T-051-414: unlike an open socket, which may be silent for ever (above), a sign-in on its way has the limit.

@@ -294,59 +294,111 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
       expect(stmtCalls).toBe(2);
       expect(warnings2).toEqual(["small_clean_failed"]);
       expect(await one(suite.pool, "SELECT 1 FROM invitations WHERE code_hash = $1", [hashOf(codeExp)])).toBeUndefined();
+      // Case C (523): pool.connect() throws synchronously -> counts as no connection too (1 call, 1 warning).
+      let syncCalls = 0;
+      const syncWarnings: string[] = [];
+      const syncThrowPool = {
+        connect: () => {
+          syncCalls += 1;
+          throw new Error("sync connect failure");
+        },
+      } as unknown as typeof suite.pool;
+      await runSmallCleanOnce(syncThrowPool, (code) => syncWarnings.push(code));
+      expect(syncCalls).toBe(1);
+      expect(syncWarnings).toEqual(["small_clean_failed"]);
     } finally {
       await suite.close();
     }
   });
 
-  it("611/620: repeats after success and after failure, and close() waits for a pass under way", async () => {
+  it("520/521: fails pass 1, succeeds pass 2, holds pass 3, rejects overlap, waits many turns on close(), and runs nothing after", async () => {
     const suite = await isolatedDatabase();
     vi.useFakeTimers();
     try {
       let passes = 0;
       let releasePass!: () => void;
-      let passStarted!: () => void;
-      let holdPass = false;
-      const started = new Promise<void>((resolve) => { passStarted = resolve; });
+      const warnings: string[] = [];
       const pool = {
         connect: async () => {
-          passes += 1;
-          if (holdPass) {
-            holdPass = false;
-            passStarted();
-            await new Promise<void>((resolve) => { releasePass = resolve; });
-          }
-          // Fail first pass (connect error), succeed on subsequent passes.
-          if (passes === 1) throw new Error("first pass fails");
-          return suite.pool.connect();
+          // Each pass calls connect() once for step 1 (and step 2 only when step 1 got a connection).
+          const client = await suite.pool.connect();
+          return client;
         },
       } as unknown as typeof suite.pool;
-      const warnings: string[] = [];
-      const handle = startSmallClean(pool, (code) => warnings.push(code));
-      // First delay (60 s): runs pass 1 (fails, logs once).
+      const cleanMod = await import("./small-clean.js");
+      let heldStarted = false;
+      const origRun = vi.spyOn(cleanMod, "runSmallCleanOnce");
+      void origRun;
+      // Wrap pool so pass 1 fails (connect throw), pass 2 succeeds (2 connects), pass 3 is held on step 1.
+      let connectCount = 0;
+      const trackedPool = {
+        connect: () => {
+          connectCount += 1;
+          if (connectCount === 1) {
+            passes = 1;
+            return Promise.reject(new Error("pass 1 fails"));
+          }
+          if (connectCount === 2) {
+            passes = 2;
+            return pool.connect();
+          }
+          if (connectCount === 3) {
+            return pool.connect();
+          }
+          if (connectCount === 4) {
+            passes = 3;
+            heldStarted = true;
+            return new Promise((resolve) => {
+              releasePass = () => resolve(pool.connect());
+            });
+          }
+          passes += 1;
+          return pool.connect();
+        },
+      } as unknown as typeof suite.pool;
+
+      const handle = startSmallClean(trackedPool, (code) => warnings.push(code));
+      // Pass 1 (60 s): fails, logs once.
       await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS);
       expect(passes).toBe(1);
       expect(warnings).toEqual(["small_clean_failed"]);
-      // Next interval (5 min): repeats after failure and runs pass 2.
-      holdPass = true;
+
+      // Pass 2 (+5 min): succeeds (uses 2 connects).
       await vi.advanceTimersByTimeAsync(5 * 60_000);
-      await started;
       expect(passes).toBe(2);
-      // close() waits for pass 2 to finish before resolving.
+      expect(connectCount).toBe(3);
+
+      // Pass 3 (+5 min): starts and is HELD (does not finish yet).
+      await vi.advanceTimersByTimeAsync(5 * 60_000);
+      expect(heldStarted).toBe(true);
+      expect(passes).toBe(3);
+
+      // Overlap check: advancing +10 min while pass 3 is held must NOT start another pass.
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      expect(passes).toBe(3);
+      expect(connectCount).toBe(4);
+
+      // close() must stay pending across many microtask turns while pass 3 is held.
       let closed = false;
       const closing = handle.close().then(() => { closed = true; });
-      await Promise.resolve();
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
       expect(closed).toBe(false);
+
       releasePass();
       await closing;
       expect(closed).toBe(true);
+
+      // No further pass runs after close().
+      const afterClose = connectCount;
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      expect(connectCount).toBe(afterClose);
     } finally {
       vi.useRealTimers();
       await suite.close();
     }
   });
 
-  it("611/620: buildApp starts small cleaning only when maintenance is true", async () => {
+  it("521/611/620: buildApp starts small cleaning only when maintenance is true, and app.close() waits for an active pass", async () => {
     const suite = await isolatedDatabase();
     vi.useFakeTimers();
     const origConnect = suite.pool.connect.bind(suite.pool);
@@ -359,13 +411,33 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
       expect(calls).toBe(0);
       await appOff.close();
 
-      // With maintenance: true on a fresh app, advancing past the first delay triggers small cleaning.
-      const spy = vi.spyOn(await import("./small-clean.js"), "startSmallClean");
-      const appOn = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
+      // With maintenance: true, hold the first pass inside pool.connect() and prove app.close() waits for it.
+      let hold = true;
+      let started = false;
+      let release!: () => void;
+      const heldPool = Object.create(suite.pool) as typeof suite.pool;
+      heldPool.connect = (() => {
+        if (hold) {
+          hold = false;
+          started = true;
+          return new Promise((resolve) => {
+            release = () => resolve(origConnect());
+          });
+        }
+        return origConnect();
+      }) as typeof suite.pool.connect;
+      suite.pool.connect = origConnect;
+      const appOn = buildApp({ config: suite.config, pool: heldPool, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
       await appOn.ready();
-      expect(spy).toHaveBeenCalledTimes(1);
-      await appOn.close();
-      spy.mockRestore();
+      await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS);
+      expect(started).toBe(true);
+      let appClosed = false;
+      const closing = appOn.close().then(() => { appClosed = true; });
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+      expect(appClosed).toBe(false);
+      release();
+      await closing;
+      expect(appClosed).toBe(true);
     } finally {
       suite.pool.connect = origConnect;
       vi.useRealTimers();
