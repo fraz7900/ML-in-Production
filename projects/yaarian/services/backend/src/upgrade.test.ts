@@ -113,10 +113,11 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect(await letGo(app, 2_000)).not.toBeNull();
   });
 
+  // With UPGRADE_LIMIT_MS at 30 s, a 32 MiB buffered write can reset Node's idle timer past 60 s while the kernel fills.
   it.each([
     ["a long answer that is never read", "x".repeat(32 * 1024 * 1024)],
     ["no answer at all", undefined],
-  ])("lets go after the time limit where the answer never goes out: %s", async (_name, body) => {
+  ])("lets go after the time limit where the answer never goes out: %s", { timeout: 100_000 }, async (_name, body) => {
     const app = build();
     app.get("/v1/test-stuck", async () => body ?? new Promise(() => undefined));
     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck"), false);
@@ -150,8 +151,9 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect(await letGo(app, 2_000)).not.toBeNull();
   });
 
-  // F-T-051-311: unlike an open socket, which may be silent for ever (above), a sign-in on its way has the limit.
+  // F-T-051-311, F-T-051-414: unlike an open socket, which may be silent for ever (above), a sign-in on its way has the limit.
   it("ends a permitted sign-in that takes longer than the limit, as a slow database can make it", async () => {
+    expect(UPGRADE_LIMIT_MS).toBe(30_000);
     const app = build();
     const listen = vi.spyOn(Revocations.prototype, "listen")
       .mockImplementation(() => pause(UPGRADE_LIMIT_MS + 3_000));
@@ -230,6 +232,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect([one.answer().includes("HTTP/1.1 101 "), await held(app)]).toEqual([true, 1]);
   });
 
+  // Pause 80 ms per chunk (was 40 ms, ~18 s) so 24 MiB still takes past the 30 s UPGRADE_LIMIT_MS.
   it("sends the whole of a long answer to a slow reader, past the time limit", async () => {
     const app = build();
     app.get("/v1/test-long", async () => "x".repeat(24 * 1024 * 1024));
@@ -239,7 +242,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     one.socket.on("data", (chunk) => {
       bytes += chunk.length;
       one.socket.pause();
-      setTimeout(() => one.socket.resume(), 40);
+      setTimeout(() => one.socket.resume(), 80);
     });
     one.socket.resume();
     await new Promise((resolve) => one.socket.once("end", resolve));
