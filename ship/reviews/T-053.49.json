@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "181c69bcd71dbe9f6df65c2c96965fd14d671f95",
+  "base": "0a823f975c7c4c4b560160dfb750c0333a53e6a7",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "385709c1-3987-4834-bdba-7127a76f1aee"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/deletion.ts",
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts",
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts"
+  ],
+  "written_at": "2026-12-26T06:13:14.952778+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K3 A5, fresh Astra round 1, whole 0a823f97..181c69bc. Six new MAJOR and one new MINOR. No BLOCKER. No repeated K3e findings. Built shared and ran all 13 changed staff test files serially, 137 passed. Independent PostgreSQL checks with a stand-in terminal gave 9 failing cases across 7 findings and 5 passing controls. The controls covered stale account and close refusals, failed opening commit with no text or log, cancellation and repeat preservation, and a single failed refresh. No wrong target id, duplicate write for a single act or explicit false refusal after commit observed. The replacement ban and preservation races did change the wrong state. Stable own-account lines stayed hidden in the touched tests. Current and former friends and outgoing blocks prompted on normal opens. The extra report path failed after a new friendship. Existing tests covered framed output, marker filtering, log shape, historical accounts, blocks, terminal exit and loss, database loss and refusal of older and newer migration sets. No new raw output observed in those checks. No independent terminal emulator, scrollback, file or system log inspection, exhaustive schedules, actual network outage after commit, image, full suite or CI. Used fixtures for deletion and friendship and injected driver failures for 573. Dropped yaarian_astra_a5_test. Reproductions and logs in ship/reports/review-artifacts/T-053/astra-a5/.",
+    "findings": [
+      {
+        "id": "F-T-053-571",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 248,
+        "title": "Preserve still commits after a second reader closes the report",
+        "evidence": "[ordinary mistake] K3d1 point 2 requires preserve and close to carry the report state through confirmation. After the preserve prompt, s2 closed the opened report as no_breach via decisionsOn. The first reader typed preserve and got Done. The row is now closed and preserved, with close_report then preserve in the log. The confirmation read both flags but passed only preserved. Compare both atomically at the write and return changed on a difference. This concerns a concurrent change, not whether staff may choose to preserve an already closed report. Also visible in k3d-opus-r1/logs/k3d1-c.log, preserve: closed before the word.",
+        "test": "ship/reports/review-artifacts/T-053/astra-a5/a5.test.ts:32 (571, see run.mjs and probe.log alongside)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-572",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 265,
+        "title": "A pending suspension can change the reason on a deleted account without saying it was deleted",
+        "evidence": "[ordinary mistake] D-521 and K3d1 point 2 require the deletion to be disclosed before any of these acts. With an active account on the report, s1 chose suspend. During reason selection s2 suspended for review and the fixture recorded deletion while suspended as in auth/delete-account.ts. The fresh read saw the deletion, but only ban prints it here. No deletion appeared before confirmation. Typing suspend changed the reason to spam and logged a second suspension. Re-evaluate the offered action on refresh or disclose deletion for suspension too.",
+        "test": "ship/reports/review-artifacts/T-053/astra-a5/a5.test.ts:45 (572, see run.mjs and probe.log alongside)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-573",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 44,
+        "title": "A sustained database outage drops both confirmed and uncertain decision notices",
+        "evidence": "[ordinary mistake] K3d1 point 5 and K3b point 4. After PostgreSQL committed the ban, the probe either returned COMMIT or discarded its acknowledgement, then failed subsequent pool checkouts. Both runs stored one ban and one decision line. Progress was done or not_known respectively. Two or three checkouts failed as expected. report() carries the notice back, but reports() drops it on the failed list refresh. The only message was 'It could not be read. Nothing is shown.' No explicit false refusal, but no Done or advice to look again either. Keep the notice across that return as bars() does. A single failed report refresh with a working list passes.",
+        "test": "ship/reports/review-artifacts/T-053/astra-a5/a5.test.ts:58 (573, see run.mjs and probe.log alongside)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-574",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 225,
+        "title": "One list can say zero in force and label an active account suspended",
+        "evidence": "[ordinary mistake] K3a points 1 and 3 require accurate totals and current suspensions and bans. The probe let s2 lift after the selection of barred ids and before standing(). The returned row was active, the total was 0, and inForceScreen displayed '1. suspended until lifted, reason: rules'. Also, adding the same pair's second report between the list and total queries returned count 1 with total 2 on a one-line page. Both SQL hooks fired exactly once. Separate READ COMMITTED statements see different states. Use a consistent snapshot for the page and totals and avoid rendering an unexpected status as suspended.",
+        "test": "ship/reports/review-artifacts/T-053/astra-a5/a5.test.ts:98 (574, see run.mjs and probe.log alongside)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-575",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 200,
+        "title": "A report can close with a note displayed as no text",
+        "evidence": "[ordinary mistake] K3b point 2 asks for one sentence. A single U+200D survives trim and the control check but framed renders '(no text)' on the confirmation. Typing close still produced close_report. Reject notes that have no visible content. MINOR given the unusual input and explicit confirmation.",
+        "test": "ship/reports/review-artifacts/T-053/astra-a5/a5.test.ts:115 (575, see run.mjs and probe.log alongside)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-576",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 109,
+        "title": "A pending lift removes a new ban with the same reason",
+        "evidence": "[missing context] K3d1 point 2 says nobody lifts a ban they did not see. D-536 requires refusing a changed decision. At the lift prompt s2 lifted the first ban and issued a fresh rules ban on the same account. The old prompt then lifted the second ban. The real log reads ban, lift, ban, lift. Comparing the account, status, reason, end and deletion alone cannot distinguish these two decisions. Bind the confirmation to the current bar's identity, for example its staff log number read with the status and checked under the account key. The normal status-change control correctly refused a stale write.",
+        "test": "ship/reports/review-artifacts/T-053/astra-a5/a5.test.ts:121 (576, see run.mjs and probe.log alongside)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-577",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 89,
+        "title": "More reports assumes the reader already answered yes even when no question was asked",
+        "evidence": "[ordinary mistake] K3a point 4 and D-515. The first report of a pair needed no question. While it was displayed the reader and reporter became friends. An ordinary read of the second report returned you_know_them. The menu's m used confirmed:true unconditionally, printed the second text and wrote a second open_report without asking. Route each new report through the same question and decline handling as the first. Independent of the known three-report paging issue, this occurs with two reports.",
+        "test": "ship/reports/review-artifacts/T-053/astra-a5/a5.test.ts:133 (577, see run.mjs and probe.log alongside)",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,10 +1,12 @@
-# T-053 K3e: every report of a flood can be opened, and what the last review of the staff screens left
+# T-053 K3e and K3f: every report of a flood can be opened, and a decision never meets what nobody saw
 
-K3d1 passed, K3d2 failed on one MAJOR (main checkout `/home/fraz79/projects/paseo-trial-repo`, read only: `data/reviews/t053-k3d1-opus-r1.json`, `t053-k3d2-opus-r1.json`, each finding with its repair; probes and planted faults `ship/reports/review-artifacts/T-053/k3d-opus-r1/`). The second reviewer looks at the whole command at the same time; its points come later.
+K3d1 passed, K3d2 failed on one MAJOR (main checkout `/home/fraz79/projects/paseo-trial-repo`, read only: `data/reviews/t053-k3d1-opus-r1.json`, `t053-k3d2-opus-r1.json`, each finding with its repair; probes and planted faults `ship/reports/review-artifacts/T-053/k3d-opus-r1/`). The second reviewer (Astra) looked at the whole command and failed it with six MAJOR (`data/reviews/t053-k3-astra-r1.json`; reproductions `T-053/astra-a5/a5.test.ts`, each row red at `181c69bc`).
+
+**Two slices, one after the other, by you:** K3e (the menu and the terminal: points 1 to 3, 5, 6 as far as they touch it, 8, 9) on the branch below; then K3f `agent/T-053-k3f-what-was-seen` on top of it (decisions, reading: points 4, 6, 7, 10 to 13). After K3e push, tell me the head and go on.
 
 **Branch:** `agent/T-053-k3e-last-points` from `d4c1ef37` (`agent/T-051-j4b-server-in`), first a plain merge of `01803ec2` (staff see and empty the bio), `npm run build:shared`. Another builder works in `staff/codes.ts`, `auth/replace.ts` and calls (K3c1b): leave those.
 
-First commit: the reviewer's `flood.probe.test.ts` as a red test of our own.
+First commit of each slice: the reviewers' reproductions for its points as red tests of our own (K3e: `flood.probe.test.ts`, 573, 577; K3f: 571, 572, 574, 576).
 1. **556 (MAJOR):** in a line with several reports of one person about one other, `m` goes through ALL of them, in order of time, once round, whatever is closed or added meanwhile; the screen says which one it is ("2 of 5"). Tests with three, five and twelve, one closed in the middle, a new one coming in.
 2. **557, 558:** a notice belongs to the report it is about and goes with `m`; `m` without others asks again, as an unknown word does. **559:** a page that has vanished leads to the last page that exists.
 3. **465:** in a window that is too narrow no decision is offered at all, and no confirmation shows words or names of people: only the wish for a wider window. This also holds if the window becomes narrow while a confirmation is open.
@@ -12,10 +14,16 @@ First commit: the reviewer's `flood.probe.test.ts` as a red test of our own.
 5. **549:** Ctrl-Z clears the screen before the command stops, and the report is drawn anew after `fg` (the reviewer's `tstp.mjs` shows how).
 6. **551, 468, 479, 491 and F-T-055-82:** tests that notice the reviewer's planted faults, above all the expected state that the menu passes for suspend and close; whole sentences are compared, not places in the source.
 7. **F-T-055-81:** the README says that the server is stopped for migrations from 040 on.
+8. **573 (MAJOR):** what is known about the last decision (done, or not known) stays on the screen through every failed reading, also back in the list, until a reading worked and was shown; "Look again in a minute" where it is not known.
+9. **577 (MAJOR):** every report that is opened, also with `m`, goes through the same question about somebody the reader knows; an answer given for one report counts for no other.
+10. **571 (MAJOR):** preserve and close carry BOTH facts (preserved, closed) that stood on the screen, compared in the same statement that writes; a difference is `changed` and stores nothing.
+11. **576 (MAJOR, CRITICAL file `staff/decide.ts`):** a lift, and every decision about somebody who is barred, carries the identity of the bar that was seen (the number of its line in the staff log, read together with the status, compared under the account's key). A new bar with the same reason and end is another bar.
+12. **572 (MAJOR):** if the person deleted the account, the confirmation says so for EVERY decision, also when it happened while a reason was being chosen. **575:** a sentence needs something visible, judged as `framed` judges it.
+13. **574 (MAJOR):** a list and its totals come from one snapshot (one statement, or one repeatable-read transaction together with the log line); nobody who is not barred is ever shown as barred.
 
 **How this pass is judged:** a point is done when the red test of ours, driven through the real command, is green without having been changed; then the reviewer's faults and your own are planted ONE BY ONE and the text has a table: fault, file and line, test that went red, its message. "Not run" is an honest answer; "covered" without a run is not. No older test is changed to fit the code. What is not done stands at the top of your report.
 
-At most 350 lines with tests; past 430 stop with the cut. Checks: `src/staff/**`, the lock scans, typecheck, lint, `bash scripts/check.sh`. NO full backend run. One test run at a time, at most 2 workers. Own test database `yaarian_k3e_test`, dropped by you at the end by its full name with a small script in `data/` that refuses every other name.
+At most 350 lines each with tests; past 430 stop with the cut. Checks: `src/staff/**`, the lock scans, typecheck, lint, `bash scripts/check.sh`. NO full backend run. One test run at a time, at most 2 workers. Own test database `yaarian_k3e_test`, dropped by you at the end by its full name with a small script in `data/` that refuses every other name.
 **Commands:** short plain ones; no heredoc, no `sed` or `perl` for edits, no variable in a redirect, no `rm`/`mv`, no `git checkout` of files, never `npx`; files only with your edit tool; output only in `data/` of your folder. A dcg block: stop that step, report code and command, no other way. No install, container, pull request, push to `main`, force-push; no change in `packages/shared`, no migration. The repository is public. Never touch `t-039-201-review-opus` and `t-039-s4-3-computer`.
-Trailer `Co-Authored-By: Gemini Helium <noreply@google.com>`. Push WIP every 30 minutes. Text `data/pr-t053-k3e-body.md`.
+Trailer `Co-Authored-By: Gemini Helium <noreply@google.com>`. Push WIP every 30 minutes. Texts `data/pr-t053-k3e-body.md`, `data/pr-t053-k3f-body.md`.
 **Before you build:** what is unclear with your recommendation, in at most 8 lines; if nothing is unclear, say so and begin.

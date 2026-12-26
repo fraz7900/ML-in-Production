@@ -1,0 +1,474 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 571 preserve carries closed as well as preserved
+571 [ { preserved: true, closed_by: 's2', outcome: 'no_breach' } ] [ 'close_report', 'preserve' ] true
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 572 re-suspension after deletion must disclose the deletion
+572 false [ { status_reason: 'spam' } ] [ 'suspend', 'suspend' ]
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 573 keep done after loss through both reads
+573 done 2  to do it, or anything else to go back: 
+---
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+It could not be read. Nothing is shown.
+1 open reports   2 in force now   q leave
+> 
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 573 keep unsure after loss through both reads
+573 unsure 3  to do it, or anything else to go back: 
+---
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+It could not be read. Nothing is shown.
+1 open reports   2 in force now   q leave
+> 
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 574 in force does not present an active account as suspended
+574 0 [ 'active' ] [
+  'In force now: 0. Page 1.',
+  '1. suspended until lifted, reason: rules'
+]
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 574 open reports on one page agree with totals
+574 [
+  'Open reports: 2 in 1 lines. Page 1.',
+  '1. other, profile, 4 h old, not opened'
+]
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 575 a close requires a visible sentence
+575 true [ 'close_report' ]
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 576 a fresh ban of the same kind after a lift
+576 [ 'ban', 'lift', 'ban', 'lift' ]
+
+stdout | ../../../../data/astra-a5/a5.test.ts > A5 > 577 new report in the pair after a new friendship should ask
+577 true false [ 'list', 'open_report', 'open_report', 'list' ]
+
+ ❯ ../../../../data/astra-a5/a5.test.ts (14 tests | 9 failed) 6036ms
+   ❯ A5 (14)
+     × 571 preserve carries closed as well as preserved 442ms
+     × 572 re-suspension after deletion must disclose the deletion 314ms
+     × 573 keep done after loss through both reads 440ms
+     × 573 keep unsure after loss through both reads 384ms
+     × 574 in force does not present an active account as suspended 323ms
+     × 574 open reports on one page agree with totals 248ms
+     × 575 a close requires a visible sentence 353ms
+     × 576 a fresh ban of the same kind after a lift 345ms
+     × 577 new report in the pair after a new friendship should ask 415ms
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 5 passed (14)
+   Start at  01:11:48
+   Duration  6.91s (tests 88%, transform 8%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 571 preserve carries closed as well as preserved
+AssertionError: expected [ { preserved: true, …(2) } ] to deeply equal [ { preserved: false, …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "closed_by": "s2",
+      "outcome": "no_breach",
+-     "preserved": false,
++     "preserved": true,
+    },
+  ]
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:41:20
+     39|   const row=await t.sql("SELECT preserved,closed_by,outcome FROM repor…
+     40|   console.log(571,row,await actions(),text.includes("Done."));
+     41|   expect.soft(row).toEqual([{preserved:false,closed_by:"s2",outcome:"n…
+       |                    ^
+     42|   expect.soft(await actions()).toEqual(["close_report"]);
+     43|   expect(text).toContain("changed meanwhile");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 571 preserve carries closed as well as preserved
+AssertionError: expected [ 'close_report', 'preserve' ] to deeply equal [ 'close_report' ]
+
+- Expected
++ Received
+
+  [
+    "close_report",
++   "preserve",
+  ]
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:42:32
+     40|   console.log(571,row,await actions(),text.includes("Done."));
+     41|   expect.soft(row).toEqual([{preserved:false,closed_by:"s2",outcome:"n…
+     42|   expect.soft(await actions()).toEqual(["close_report"]);
+       |                                ^
+     43|   expect(text).toContain("changed meanwhile");
+     44|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 571 preserve carries closed as well as preserved
+AssertionError: expected '---\nProtection off: STAFF_ACCOUNT is…' to contain 'changed meanwhile'
+
+- Expected
++ Received
+
+- changed meanwhile
++ ---
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
++ ---
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 4 h old, not opened
++ Number to open, n next, p previous, b back: 
++ ---
++ Report: other, from a profile, 2026-12-26 02:11 UTC
++ Words of the reporter:
++ │ first
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h2_kiMxYh
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_eqV3yz
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, c close, b back: 
++
++ Preserve this report. It is kept at least 365 days and is not deleted on its own.
++ This cannot be undone.
++ Type preserve to do it, or anything else to go back: 
++ ---
++ Report: other, from a profile, 2026-12-26 02:11 UTC, preserved
++ Closed by s2 on 2026-12-26 06:11 UTC: no breach
++ Note on the result:
++ │ Checked.
++ Words of the reporter:
++ │ first
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h2_kiMxYh
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_eqV3yz
++ Reports by this person: 1 about 1 person; closed as no breach: 1, as false: 0.
++
++ Done.
++ s suspend, x ban, b back: 
++ ---
++ Open reports: 0 in 0 lines. Page 1.
++ Number to open, n next, p previous, b back: 
++ ---
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:43:16
+     41|   expect.soft(row).toEqual([{preserved:false,closed_by:"s2",outcome:"n…
+     42|   expect.soft(await actions()).toEqual(["close_report"]);
+     43|   expect(text).toContain("changed meanwhile");
+       |                ^
+     44|  });
+     45|  it("572 re-suspension after deletion must disclose the deletion",asyn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 572 re-suspension after deletion must disclose the deletion
+AssertionError: expected '---\nProtection off: STAFF_ACCOUNT is…' to contain 'deleted this account'
+
+- Expected
++ Received
+
+- deleted this account
++ ---
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
++ ---
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 4 h old, not opened
++ Number to open, n next, p previous, b back: 
++ ---
++ Report: other, from a profile, 2026-12-26 02:11 UTC
++ Words of the reporter:
++ │ first
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h4_Tptx_6
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h3_z9AEJn
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, c close, b back: 
++ 1 our rules
++    The person reads: Your account is suspended. Reason: our rules were broken.
++ 2 harassment
++    The person reads: Your account is suspended. Reason: insults or harassment.
++ 3 spam
++    The person reads: Your account is suspended. Reason: advertising or unwanted messages.
++ 4 review
++    The person reads: Your account is suspended while we look into something.
++ Reason: (Enter: 1) 
++
++ Suspend this person until it is lifted. This command cannot end it on a date.
++ To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.
++ Open requests end, and a running call ends. Ended calls and requests do not come back.
++ The person reads: Your account is suspended. Reason: advertising or unwanted messages.
++ About:
++ │ h4_Tptx_6
++ The person is suspended now.
++ Current reason: review.
++ Reason: spam.
++
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:56:51
+     54|   const row=await t.sql("SELECT status_reason FROM accounts WHERE id=$…
+     55|   console.log(572,before.includes("deleted"),row,await actions());
+     56|   if(row[0].status_reason==="spam")expect(before).toContain("deleted t…
+       |                                                   ^
+     57|  });
+     58|  it.each(["done","unsure"])("573 keep %s after loss through both reads…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 573 keep done after loss through both reads
+AssertionError: expected ' to do it, or anything else to go bac…' to contain 'Done.'
+
+- Expected
++ Received
+
+- Done.
++  to do it, or anything else to go back: 
++ ---
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:84:16
+     82|   const last=text.split("Type ban").at(-1)!;
+     83|   console.log(573,mode,hits,last);
+     84|   expect(last).toContain(mode==="done"?"Done.":"Look again in a minute…
+       |                ^
+     85|  });
+     86|  // One other operation commits between the two real SQL statements. N…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 573 keep unsure after loss through both reads
+AssertionError: expected ' to do it, or anything else to go bac…' to contain 'Look again in a minute.'
+
+- Expected
++ Received
+
+- Look again in a minute.
++  to do it, or anything else to go back: 
++ ---
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:84:16
+     82|   const last=text.split("Type ban").at(-1)!;
+     83|   console.log(573,mode,hits,last);
+     84|   expect(last).toContain(mode==="done"?"Done.":"Look again in a minute…
+       |                ^
+     85|  });
+     86|  // One other operation commits between the two real SQL statements. N…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 574 in force does not present an active account as suspended
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:105:73
+    103|   expect(hook.hits()).toBe(1);
+    104|   console.log(574,view.total,view.list.map(l=>l.status),inForceScreen(…
+    105|   expect(view.list.every(l=>["suspended","banned"].includes(l.status))…
+       |                                                                         ^
+    106|  });
+    107|  it("574 open reports on one page agree with totals",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 574 open reports on one page agree with totals
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:113:30
+    111|   expect(hook.hits()).toBe(1);
+    112|   console.log(574,listScreen(view,30));
+    113|   expect(view.list[0].count).toBe(view.reports);
+       |                              ^
+    114|  });
+    115|  it("575 a close requires a visible sentence",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 575 a close requires a visible sentence
+AssertionError: expected [ 'close_report' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "close_report",
++ ]
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:119:27
+    117|   const text=await play(["1","1","c","1","\u200d","close","b","b","q"]…
+    118|   console.log(575,text.includes("Sentence:\n(no text)"),await actions(…
+    119|   expect(await actions()).toEqual([]);
+       |                           ^
+    120|  });
+    121|  it("576 a fresh ban of the same kind after a lift",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 576 a fresh ban of the same kind after a lift
+AssertionError: expected [ 'ban', 'lift', 'ban', 'lift' ] to deeply equal [ 'ban', 'lift', 'ban' ]
+
+- Expected
++ Received
+
+  [
+    "ban",
+    "lift",
+    "ban",
++   "lift",
+  ]
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:131:27
+    129|   },"b","q"]);
+    130|   console.log(576,await actions());
+    131|   expect(await actions()).toEqual(["ban","lift","ban"]);
+       |                           ^
+    132|  });
+    133|  it("577 new report in the pair after a new friendship should ask",asy…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  ../../../../data/astra-a5/a5.test.ts > A5 > 577 new report in the pair after a new friendship should ask
+AssertionError: expected '---\n1 open reports   2 in force now …' to contain 'Read it anyway'
+
+- Expected
++ Received
+
+- Read it anyway
++ ---
++ 1 open reports   2 in force now   q leave
++ > 
++ ---
++ Open reports: 2 in 1 lines. Page 1.
++ 1. other, profile, 4 h old, not opened, 2 reports by one person about one other
++ Number to open, n next, p previous, b back: 
++ ---
++ Report: other, from a profile, 2026-12-26 02:11 UTC
++ Words of the reporter:
++ │ first
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h18_SixJ-C
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 1, by 0 other people; 1 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++   other: 1 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h17_oo4sJG
++ Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, c close, m more reports (1), b back: 
++ ---
++ Report: other, from a profile, 2026-12-26 05:11 UTC
++ Words of the reporter:
++ │ second
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h18_SixJ-C
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 1, by 0 other people; 1 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++   other: 1 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h17_oo4sJG
++ Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, c close, m more reports (1), b back: 
++ ---
++ Open reports: 2 in 1 lines. Page 1.
++ 1. other, profile, 4 h old, opened, 2 reports by one person about one other
++ Number to open, n next, p previous, b back: 
++ ---
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ ../../../../data/astra-a5/a5.test.ts:144:16
+    142|   },"b","b","q"],{reader:{staff:"s1",account:me.id}});
+    143|   console.log(577,text.includes("│ second"),text.includes("Read it any…
+    144|   expect(text).toContain("Read it anyway");
+       |                ^
+    145|  });
+    146|  it("control: stale ban after the word is requested is refused",async(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
