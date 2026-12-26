@@ -4,8 +4,9 @@
  * It is the only free text that strangers read before a friendship, so it is one short, plain line. The rules below stop
  * the ways of reaching a person outside the app that are written openly: links, addresses, long numbers, in any script and
  * with signs between them. They do NOT stop what is hinted at or spelled out: a name in another app ("insta ..."), "WhatsApp
- * me", an address or a number in words, look-alike letters, rare web endings, a bio that claims to speak for us. For those
- * there are reports: a report from the profile brings the bio to staff, who can empty it.
+ * me", an address or a number in words, a number with pictures between its digits or hidden behind years, look-alike letters,
+ * rare web endings, a bio that claims to speak for us. For those there are reports: a report from the profile brings the bio
+ * to staff, who can empty it.
  *
  * Writing: the app makes the text tidy (`tidyBio`) when it is saved, says what is wrong (`bioProblem`) and sends it only if
  * the person changed it. The server applies the same rules and answers 400 `invalid_request`.
@@ -19,7 +20,7 @@ export const BIO_MAX_LENGTH = 160;
 /** No tidy bio has more UTF-16 units; a longer text is too long without a look at it. */
 const MAX_UNITS = BIO_MAX_LENGTH * 2;
 
-/** Digits that look like a phone number: this many, with only spaces and signs of a number between them. */
+/** Digits that look like a phone number: this many, with only spaces and signs between them. */
 const PHONE_DIGITS = 7;
 /** Marks on one letter: the scripts that people write with need up to five, piles of them climb over other lines. */
 const MAX_MARKS = 5;
@@ -82,25 +83,39 @@ const asRead = (text: string): string => text.normalize("NFKD").replace(/[\p{M}\
 // "tea @ 5 pm" is no address: the sign counts only right before a letter or digit.
 const ADDRESS = /@[\p{L}\p{N}_]|:\/\/|\bwww\b/iu;
 // People forget the space after a full stop ("music.In my free time"), so not every "word.word" is a site. Endings that are
-// no English word count in any letters, also with spaces round the point if one stands before it ("example . com") ...
+// no English word count in any letters, also with spaces round the point if one stands before it ("example . com"), and so
+// does any ending with something behind a stroke ("youtu.be/abc") ...
 const SITE =
-  /[\p{L}\p{N}](?:[.\u3002]|\s[.\u3002]\s?)(?:com|net|org|info|biz|app|dev|io|co|tv|gg|ly|xyz|ee|ai|pk|uk|ru|ir|sa|ae|gov|edu)(?![\p{L}\p{N}])|(?:^|[^\p{L}\p{N}])t\.me(?![\p{L}\p{N}])/iu;
+  /[\p{L}\p{N}](?:[.\u3002]|\s[.\u3002]\s?)(?:com|net|org|info|biz|app|dev|io|co|tv|gg|ly|xyz|ee|ai|pk|uk|ru|ir|sa|ae|gov|edu|fr|nl|eu|jp|cn|nz|bd|lk|np|qa|kw)(?![\p{L}\p{N}])|(?:^|[^\p{L}\p{N}])t\.me(?![\p{L}\p{N}])|[\p{L}\p{N}]\.\p{L}{2,}\/[\p{L}\p{N}@]/iu;
 // ... and those that are one count only in small letters, right behind the point.
 const SITE_IN_SMALL_LETTERS =
-  /[\p{L}\p{N}]{2}[.\u3002](?:in|me|us|de|ca|online|chat|link|site|page|bio|club|live|shop|store|blog|world)(?![\p{L}\p{N}])/u;
+  /[\p{L}\p{N}]{2}[.\u3002](?:in|me|us|de|ca|es|se|ch|br|au|pl|tr|online|chat|link|site|page|bio|club|live|shop|store|blog|world)(?![\p{L}\p{N}])/u;
 
-const NUMBER_SIGNS = "[\\s().,:'\\u2019+/_\\-\\u2010-\\u2015\\u2212\\u00b7\\u06d4]*";
-const LONG_NUMBER = new RegExp(`\\d(?:${NUMBER_SIGNS}\\d){${PHONE_DIGITS - 1},}`, "gu");
-// What people write about themselves with many digits: years, dates, hours, a round number. The WHOLE run must be one.
+// Any sign may stand between the digits of a number: spaces, stops, commas of every script, stars, strokes, currency signs.
+// Not pictures, because "2 cats, 3 dogs" is written with emoji too.
+const LONG_NUMBER = new RegExp(`\\d(?:[\\s\\p{P}\\p{Sm}\\p{Sc}\\p{Sk}]*\\d){${PHONE_DIGITS - 1},}`, "gu");
+// What people write about themselves with many digits: years, dates, hours, a round number.
 const YEAR = "(?:19|20)\\d\\d";
+const DAY = "(?:0?[1-9]|[12]\\d|3[01])";
+const MONTH = "(?:0?[1-9]|1[0-2])";
+const HOUR = "(?:[01]?\\d|2[0-4])[.:][0-5]\\d";
 const HONEST = [
-  `${YEAR}(?:[\\s,/\\-\\u2013]+${YEAR})*`,
-  `\\d{1,2}([./\\-])\\d{1,2}\\1${YEAR}`,
-  `${YEAR}-\\d\\d-\\d\\d`,
-  "[0-2]?\\d[.:][0-5]\\d\\s?[\\-\\u2013]\\s?[0-2]?\\d[.:][0-5]\\d",
+  `${YEAR}(?:[\\s,/\\-\\u2010-\\u2015]+${YEAR})*`,
+  `${DAY}([./\\-])${MONTH}\\1${YEAR}`,
+  `${MONTH}([./\\-])${DAY}\\1${YEAR}`,
+  `${YEAR}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])`,
+  `${HOUR}\\s?[\\-\\u2010-\\u2015]\\s?${HOUR}`,
   "\\d{1,3}(?:[\\s,.]000)+",
 ].map((one) => new RegExp(`^${one}$`, "u"));
-const phoneNumber = (read: string): boolean => (read.match(LONG_NUMBER) ?? []).some((run) => !HONEST.some((one) => one.test(run)));
+/** Between the things of a list or sentence: a sign that ends or parts something, and a space after it. */
+const NEXT_THING = /[,;:.!?()\u060c\u061b\u06d4\u0964\u3001\u3002]+\s+/u;
+const countDigits = (text: string): number => (text.match(/\d/gu) ?? []).length;
+// "2010-2015, 2 kids": honest parts are taken out, and what is left must be shorter than a phone number.
+const phoneNumber = (read: string): boolean =>
+  (read.match(LONG_NUMBER) ?? []).some((run) => {
+    const rest = run.split(NEXT_THING).filter((part) => !HONEST.some((one) => one.test(part)));
+    return rest.reduce((sum, part) => sum + countDigits(part), 0) >= PHONE_DIGITS;
+  });
 
 /** What is wrong with a tidy text, or null. An empty text is no bio: `null` in `ProfileUpdate` takes the bio away. */
 export function bioProblem(text: string): BioProblem | null {
