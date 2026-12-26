@@ -1,0 +1,75 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (a) ban lifted before Enter: drops 'The person is banned.' and keeps 'Nothing was done.' 415ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (b) already-closed report: drops 'The report is closed already.' on Enter and keeps 'Nothing was done.' 323ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (c) main menu: suspended-account message is shown once and gone after Enter 242ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (d) in force now: 'Done.' stays after empty Enter 266ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'no_living_account', …(4) }: exact shown, state-free kept after Enter 353ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'already', …(4) }: exact shown, state-free kept after Enter 313ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 252ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'bad_end', …(4) }: exact shown, state-free kept after Enter 304ms
+ × src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'call_ending', …(4) }: exact shown, state-free kept after Enter 367ms
+   → expected 'Report: other, from a profile, 2026-1…' not to contain 'A call of this person is just being e…'
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'barred', …(4) }: exact shown, state-free kept after Enter 232ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'still_living', …(4) }: exact shown, state-free kept after Enter 225ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 243ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on lostPhone closed newerStatus: shown once, dropped after Enter 251ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: plain code then two Enters in main menu shows 'A code was made.' exactly once each 236ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lost phone unsure then two Enters in main menu shows 'It is not known' exactly once each 244ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lift then failed in-force read returns to main menu with 'Done.' exactly once 275ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: report decision then failed list read returns to main menu with 'Done.' exactly once 264ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: 'Done.' stays exactly once after two Enters on report page and in force now 445ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  16:23:03
+   Duration  7.55s (tests 84%, transform 11%, import 5%)
+
+stderr | src/staff/k3m-sorting.test.ts
+LOADED staleCall
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'call_ending', …(4) }: exact shown, state-free kept after Enter
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'A call of this person is just being e…'
+
+- Expected
++ Received
+
+- A call of this person is just being ended.
++ Report: other, from a profile, 2026-12-26 20:23 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h16_y62ZI2
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h15_SKfiA5
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ A call of this person is just being ended. Nothing was done. Try again in a few seconds. The server must be running for it.
+
+ ❯ src/staff/k3m-sorting.test.ts:135:34
+    133|     expect(reportScreens[1]).toContain(shown);
+    134|     expect(reportScreens[2]).toContain(kept);
+    135|     expect(reportScreens[2]).not.toContain(dropped);
+       |                                  ^
+    136|   });
+    137|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

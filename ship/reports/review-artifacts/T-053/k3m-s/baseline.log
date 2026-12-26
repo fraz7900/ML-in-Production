@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (a) ban lifted before Enter: drops 'The person is banned.' and keeps 'Nothing was done.' 380ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (b) already-closed report: drops 'The report is closed already.' on Enter and keeps 'Nothing was done.' 274ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (c) main menu: suspended-account message is shown once and gone after Enter 228ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (d) in force now: 'Done.' stays after empty Enter 227ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'no_living_account', …(4) }: exact shown, state-free kept after Enter 338ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'already', …(4) }: exact shown, state-free kept after Enter 324ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 335ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'bad_end', …(4) }: exact shown, state-free kept after Enter 328ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'call_ending', …(4) }: exact shown, state-free kept after Enter 346ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'barred', …(4) }: exact shown, state-free kept after Enter 232ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'still_living', …(4) }: exact shown, state-free kept after Enter 253ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 245ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on lostPhone closed newerStatus: shown once, dropped after Enter 265ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: plain code then two Enters in main menu shows 'A code was made.' exactly once each 243ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lost phone unsure then two Enters in main menu shows 'It is not known' exactly once each 242ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lift then failed in-force read returns to main menu with 'Done.' exactly once 265ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: report decision then failed list read returns to main menu with 'Done.' exactly once 290ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: 'Done.' stays exactly once after two Enters on report page and in force now 406ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter drops the found bio state while keeping what happened 423ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter after a lost empty-bio reply keeps not known and drops stale found bio 407ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter in bars list drops the found standing sentence while keeping what happened 283ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: declining another report re-reads the first without a second open_report and keeps Not read. 525ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: failed re-read after declining another report shows no old data and keeps Not read. 302ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 750: closedMeanwhile never promises type code when a newer closed account exists on another handle 301ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 753: the actual invitation code appears exactly once across ALL pages, with or without spaces 214ms
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  16:22:19
+   Duration  10.95s (tests 87%, import 6%, transform 6%)
+

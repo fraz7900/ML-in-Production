@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter drops the found bio state while keeping what happened 364ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter after a lost empty-bio reply keeps not known and drops stale found bio 386ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter in bars list drops the found standing sentence while keeping what happened 311ms
+ × src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: declining another report re-reads the first without a second open_report and keeps Not read. 494ms
+   → expected 'Report: other, from a profile, 2026-1…' to contain 'Not read.'
+ × src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: failed re-read after declining another report shows no old data and keeps Not read. 327ms
+   → expected 'It could not be read. Nothing is show…' to contain 'Not read.'
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 750: closedMeanwhile never promises type code when a newer closed account exists on another handle 313ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 753: the actual invitation code appears exactly once across ALL pages, with or without spaces 240ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  16:22:44
+   Duration  4.39s (tests 77%, transform 16%, import 6%)
+
+stderr | src/staff/k3m-rule.test.ts
+LOADED declineNoNote
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: declining another report re-reads the first without a second open_report and keeps Not read.
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'Not read.'
+
+- Expected
++ Received
+
+- Not read.
++ Report: other, from a profile, 2026-12-26 20:22 UTC (1 of 2)
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ This account is closed. If the person has registered again, that is not seen here.
++ Interests and languages of the reported account:
++ │ 
++ │ en
++ Bio now: not shown.
++ Reported account made: 0 h ago
++ Now: closed
++ The person has deleted this account.
++ Other reports about this person: 1, by 0 other people; 1 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++   other: 1 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ end_1
++ Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3m-rule.test.ts:150:32
+    148|       expect(reportScreens).toHaveLength(2);
+    149|       expect(reportScreens[0]).toContain("CurrentOnlyMarker");
+    150|       expect(reportScreens[1]).toContain("Not read.");
+       |                                ^
+    151|       expect(reportScreens[1]).not.toContain("CurrentOnlyMarker");
+    152|       expect(reportScreens[1]).not.toContain("Now: active");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: failed re-read after declining another report shows no old data and keeps Not read.
+AssertionError: expected 'It could not be read. Nothing is show…' to contain 'Not read.'
+
+- Expected
++ Received
+
+- Not read.
++ It could not be read. Nothing is shown. It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3m-rule.test.ts:187:26
+    185|     expect(sawDecline).toBe(true);
+    186|     const afterDecline = pages.slice(pages.findIndex((page) => page.in…
+    187|     expect(afterDecline).toContain("Not read.");
+       |                          ^
+    188|     expect(afterDecline).toContain("It could not be read. Nothing is s…
+    189|     expect(afterDecline).not.toContain("HiddenAfterFail");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

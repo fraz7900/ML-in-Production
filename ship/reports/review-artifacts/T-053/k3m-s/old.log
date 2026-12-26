@@ -1,0 +1,787 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3m-s/own/route.probe.test.ts > route closed again 1428ms
+ ✓ ../../../../data/k3m-s/own/route.probe.test.ts > route after 1638ms
+ ✓ ../../../../data/k3m-s/own/route.probe.test.ts > route another 1481ms
+ ✓ ../../../../data/k3m-s/own/route.probe.test.ts > route decision 1268ms
+ ✓ ../../../../data/k3m-s/own/route.probe.test.ts > route report 1786ms
+ ✓ ../../../../data/k3m-s/own/pause.probe.test.ts > pause same 2647ms
+ ✓ ../../../../data/k3m-s/own/pause.probe.test.ts > pause changed 2499ms
+ ✓ ../../../../data/k3m-s/own/pause.probe.test.ts > pause reading 2484ms
+ ✓ ../../../../data/k3m-s/own/pause.probe.test.ts > pause reading resized 2422ms
+ ✓ ../../../../data/k3m-s/own/pause.probe.test.ts > pause confirm 2724ms
+ ✓ ../../../../data/k3m-s/own/pause.probe.test.ts > pause confirm resized 2479ms
+stdout | ../../../../data/k3m-s/screen.probe.test.ts > screen bio
+bio [
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_2\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now: none.\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: 1\n' +
+    '  2026-12-26 21:21 UTC: empty bio\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_1\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'It changed meanwhile. Nothing was done.\n' +
+    'Now the bio is empty.\n' +
+    'p preserve, s suspend, x ban, c close, b back: []\n',
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_2\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ New visible text\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: 1\n' +
+    '  2026-12-26 21:21 UTC: empty bio\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_1\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'It changed meanwhile. Nothing was done.\n' +
+    'p preserve, s suspend, x ban, e empty bio, c close, b back: [b]\n'
+] [
+  '\n' +
+    'Open reports: 1 in 1 lines. Page 1.\n' +
+    '1. other, profile, 0 h old, opened\n' +
+    'Number to open, n next, p previous, b back: [b]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_6GE7n6RiG8OdGoH1iIXwHBMh',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's2',
+    action: 'empty_bio',
+    report_id: null,
+    account_id: 'acct_7SB8h9hEcH_0cKl4vIsWp7UP',
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ ✓ ../../../../data/k3m-s/screen.probe.test.ts > screen bio 1060ms
+stdout | ../../../../data/k3m-s/screen.probe.test.ts > screen gone
+gone [] [
+  '\n' +
+    'That report is not there any more.\n' +
+    'Open reports: 0 in 0 lines. Page 1.\n' +
+    'Number to open, n next, p previous, b back: [b]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_iYJIaJsUF9h8PUpLe0jLfQ3X',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ ✓ ../../../../data/k3m-s/screen.probe.test.ts > screen gone 876ms
+stdout | ../../../../data/k3m-s/screen.probe.test.ts > screen decline
+decline [
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 20:21 UTC (1 of 2)\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    'This account is closed. If the person has registered again, that is not seen here.\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now: not shown.\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: closed\n' +
+    'The person has deleted this account.\n' +
+    'Other reports about this person: 1, by 0 other people; 1 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    '  other: 1 by 1 person\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_5\n' +
+    'Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'Not read.\n' +
+    'p preserve, c close, m more reports (1), b back: []\n',
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 20:21 UTC (1 of 2)\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    'This account is closed. If the person has registered again, that is not seen here.\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now: not shown.\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: closed\n' +
+    'The person has deleted this account.\n' +
+    'Other reports about this person: 1, by 0 other people; 1 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    '  other: 1 by 1 person\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_5\n' +
+    'Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'Not read.\n' +
+    'p preserve, c close, m more reports (1), b back: [b]\n'
+] [
+  '\n' +
+    'Open reports: 2 in 1 lines. Page 1.\n' +
+    '1. other, profile, 1 h old, 1 not opened, 2 reports by one person about one other\n' +
+    'Number to open, n next, p previous, b back: [b]\n',
+  '\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_nBivfaAeD9UMI6S-s7JFuotg',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'refused',
+    report_id: 'rpt_X7Kh6LULDqLPwqlnypDFAx4F',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ ✓ ../../../../data/k3m-s/screen.probe.test.ts > screen decline 807ms
+stdout | ../../../../data/k3m-s/screen.probe.test.ts > screen reopen
+reopen [
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_8\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ CurrentOnlyMarker\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_7\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    'p preserve, s suspend, x ban, e empty bio, c close, b back: []\n',
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_8\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ CurrentOnlyMarker\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_7\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    'p preserve, s suspend, x ban, e empty bio, c close, b back: [b]\n',
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_8\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ CurrentOnlyMarker\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_7\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    'p preserve, s suspend, x ban, e empty bio, c close, b back: [b]\n'
+] [
+  '\n' +
+    'Open reports: 1 in 1 lines. Page 1.\n' +
+    '1. other, profile, 0 h old, opened\n' +
+    'Number to open, n next, p previous, b back: [b]\n',
+  '\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_bA_noqZk4DilXVpsxMeVJn85',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_bA_noqZk4DilXVpsxMeVJn85',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ ✓ ../../../../data/k3m-s/screen.probe.test.ts > screen reopen 829ms
+stdout | ../../../../data/k3m-s/screen.probe.test.ts > screen failed
+failed [
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC, preserved\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_10\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ CurrentOnlyMarker\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_9\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'Done.\n' +
+    's suspend, x ban, e empty bio, c close, b back: []\n'
+] [
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC, preserved\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_10\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ CurrentOnlyMarker\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_9\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'Done.\n' +
+    's suspend, x ban, e empty bio, c close, b back: []\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'Done. It could not be read. Nothing is shown. It could not be read. Nothing is shown.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_PtKkxac9jZJSure6muaGKcuO',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'preserve',
+    report_id: 'rpt_PtKkxac9jZJSure6muaGKcuO',
+    account_id: null,
+    reason: null
+  }
+]
+
+ ✓ ../../../../data/k3m-s/screen.probe.test.ts > screen failed 1072ms
+stdout | ../../../../data/k3m-s/screen.probe.test.ts > screen after decision
+after decision [
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC, preserved\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_12\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ CurrentOnlyMarker\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_11\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'Done.\n' +
+    's suspend, x ban, e empty bio, c close, b back: []\n',
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC, preserved\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    'This account is closed. If the person has registered again, that is not seen here.\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now: not shown.\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: closed\n' +
+    'The person has deleted this account.\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_11\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'Done.\n' +
+    'c close, b back: [b]\n'
+] [
+  '\n' +
+    'Open reports: 1 in 1 lines. Page 1.\n' +
+    '1. other, profile, 0 h old, opened, preserved\n' +
+    'Number to open, n next, p previous, b back: [b]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_6OVaQDPGKFBl5UaIxYfjwXbu',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'preserve',
+    report_id: 'rpt_6OVaQDPGKFBl5UaIxYfjwXbu',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ ✓ ../../../../data/k3m-s/screen.probe.test.ts > screen after decision 921ms
+stdout | ../../../../data/k3m-s/notice.probe.test.ts > 320 after Enter edited
+edited [
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_2\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ Other text\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_1\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'It changed meanwhile. Nothing was done.\n' +
+    'Now the bio has other text.\n' +
+    'p preserve, s suspend, x ban, e empty bio, c close, b back: []\n',
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_2\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now: none.\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: 1\n' +
+    '  2026-12-26 21:21 UTC: empty bio\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_1\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'It changed meanwhile. Nothing was done.\n' +
+    'p preserve, s suspend, x ban, c close, b back: [b]\n'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_AUtyQ5wzbRbYnbTAk1x6VNGY',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's2',
+    action: 'empty_bio',
+    report_id: null,
+    account_id: 'acct_udongYBTsqKvoNzzu4k9kWL3',
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ ✓ ../../../../data/k3m-s/notice.probe.test.ts > 320 after Enter edited 1115ms
+stdout | ../../../../data/k3m-s/notice.probe.test.ts > 320 after Enter lost reply
+lost reply [
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_4\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now:\n' +
+    '│ Other text\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: 1\n' +
+    '  2026-12-26 21:21 UTC: empty bio\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_3\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'It is not known whether it was done. Look again in a minute.\n' +
+    'Now the bio has other text.\n' +
+    'p preserve, s suspend, x ban, e empty bio, c close, b back: []\n',
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 21:21 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_4\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ music\n' +
+    '│ en\n' +
+    'Bio now: none.\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: 2\n' +
+    '  2026-12-26 21:21 UTC: empty bio\n' +
+    '  2026-12-26 21:21 UTC: empty bio\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_3\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    '\n' +
+    'It is not known whether it was done. Look again in a minute.\n' +
+    'p preserve, s suspend, x ban, c close, b back: [b]\n'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_3HiI26jxrJi4tnOVzaTPivMN',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'empty_bio',
+    report_id: null,
+    account_id: 'acct_YI1oRvSEf8nQ_8wrJt13M2Fb',
+    reason: null
+  },
+  {
+    staff: 's2',
+    action: 'empty_bio',
+    report_id: null,
+    account_id: 'acct_YI1oRvSEf8nQ_8wrJt13M2Fb',
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ ✓ ../../../../data/k3m-s/notice.probe.test.ts > 320 after Enter lost reply 1009ms
+
+ Test Files  4 passed (4)
+      Tests  19 passed (19)
+   Start at  16:20:55
+   Duration  34.38s (tests 95%, import 3%, transform 2%)
+
+closed again {
+ "before": "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nA colleague has closed this account meanwhile. Nothing was done. Look the handle up again in Somebody lost their phone.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>",
+ "end": "That account was closed already. Nothing was done. Look the handle up again in Somebody lost their phone. code 130 shell$",
+ "retry": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [4]",
+  "Type the exact handle: [end_1]",
+  "",
+  "This account is already closed. Make a linked invitation code for it.",
+  "│ end_1",
+  "Account since: 2026-12-26 UTC.",
+  "Closed: 2026-12-26 UTC (by us).",
+  "Only go on if you know this person and they asked you themselves.",
+  "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+  "Type code to do it, or anything else to go back: [code]",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "This person has had another account since. No code was made. Look the handle up again.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ]
+}
+after {
+ "before": "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nA colleague has closed this account meanwhile. Nothing was done. Look the handle up again in Somebody lost their phone.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>",
+ "end": "That account was closed already. Nothing was done. Look the handle up again in Somebody lost their phone. code 130 shell$",
+ "retry": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [4]",
+  "Type the exact handle: [end_3]",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is closed, and this person already has a newer living account.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ]
+}
+another code 130 shell$
+decision The last decision was done. code 130 shell$
+report That account was closed already. Nothing was done. Look the handle up again in Somebody lost their phone. code 130 shell$
+same {"resumed":"Press Enter to read the page again."}
+same {"after":"Report: other, from a profile, 2026-12-26 21:21 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_1\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+changed {"resumed":"Press Enter to read the page again."}
+changed {"after":"Report: other, from a profile, 2026-12-26 21:21 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_3\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+reading {"resumed":"Press Enter to read the page again."}
+reading {"after":"Report: other, from a profile, 2026-12-26 21:21 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_5\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+reading resized {"resumed":"Press Enter to read the page again."}
+reading resized {"after":"Report: other, from a profile, 2026-12-26 21:21 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_7\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+confirm {"resumed":"Press Enter to read the page again."}
+confirm {"after":"Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nNothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>"}
+confirm resized {"resumed":"Press Enter to read the page again."}
+confirm resized {"after":"Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nNothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>"}

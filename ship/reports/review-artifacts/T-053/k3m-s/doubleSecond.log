@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (a) ban lifted before Enter: drops 'The person is banned.' and keeps 'Nothing was done.' 333ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (b) already-closed report: drops 'The report is closed already.' on Enter and keeps 'Nothing was done.' 347ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (c) main menu: suspended-account message is shown once and gone after Enter 271ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (d) in force now: 'Done.' stays after empty Enter 317ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'no_living_account', …(4) }: exact shown, state-free kept after Enter 354ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'already', …(4) }: exact shown, state-free kept after Enter 340ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 330ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'bad_end', …(4) }: exact shown, state-free kept after Enter 343ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'call_ending', …(4) }: exact shown, state-free kept after Enter 353ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'barred', …(4) }: exact shown, state-free kept after Enter 230ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'still_living', …(4) }: exact shown, state-free kept after Enter 238ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 232ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on lostPhone closed newerStatus: shown once, dropped after Enter 263ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: plain code then two Enters in main menu shows 'A code was made.' exactly once each 254ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lost phone unsure then two Enters in main menu shows 'It is not known' exactly once each 249ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lift then failed in-force read returns to main menu with 'Done.' exactly once 297ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: report decision then failed list read returns to main menu with 'Done.' exactly once 296ms
+ × src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: 'Done.' stays exactly once after two Enters on report page and in force now 373ms
+   → expected 2 to be 1 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  16:23:11
+   Duration  7.56s (tests 85%, transform 10%, import 4%)
+
+stderr | src/staff/k3m-sorting.test.ts
+LOADED doubleSecond
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: 'Done.' stays exactly once after two Enters on report page and in force now
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/staff/k3m-sorting.test.ts:258:38
+    256|     expect(reportScreens).toHaveLength(4);
+    257|     for (const screen of reportScreens.slice(1)) {
+    258|       expect(count(screen, "Done.")).toBe(1);
+       |                                      ^
+    259|     }
+    260|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

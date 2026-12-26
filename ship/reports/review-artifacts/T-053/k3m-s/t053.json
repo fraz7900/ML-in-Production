@@ -1,0 +1,101 @@
+{
+  "head": "27db3829ac580eaf7a052962ecf2da227924b48d",
+  "summary": "FAIL on 780. The closing was committed and no invitation was issued. The menu loses the known invitation outcome during unsuccessful reads. 751 no longer prescribes typing code, but the referent remains ambiguous. The common 752 and 754 probes are recorded once under 055-392 and 394. The four older test edits retain their checks except for the explicit K3m prompt, guidance and cancellation changes. Replay in data/k3m-s/REPLAY.md. K3l behavioral probes 19/19 and clean K3m rule/sorting 25/25 passed. Eleven marked faults loaded singly, eight caught by the selected files. No full staff suite, lock scan, lint, typecheck, CI, other terminals or exhaustive interleavings. The database was dropped. The missing-declined-report assertion also fired on both heads. The second report really had been removed and stayed gone, so this was not counted as a defect.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-053-780",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+      "line": 222,
+      "title": "A lost closure reply drops the known no-code outcome on failed reads",
+      "evidence": "[ordinary mistake] K3k 691/710 and K3h 573 require the known result through every failed reading. Close a living account, throw after its real COMMIT and let the first state read succeed. The menu says no code was made. Fail reads 2 then 1 and press Enter twice. The fact appears on 1 of 5 pages here and 5 of 5 at K3l. The account is closed with zero invite lines. Line 175 puts this fact with a transient status and 222 keeps only uncertainty about closure. A staff member loses the distinction between a lost closure reply and a possibly issued invitation. Keep the no-code fact and the lookup direction separately from current standing.",
+      "test": "data/k3m-s/loops.probe.test.ts and head.log vs base.log, lost closing reply then failed reads",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-781",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 240,
+      "title": "The first menu doubles the closing and no-code notices",
+      "evidence": "[ordinary mistake] After s1 closes A, s2 creates a linked code and the person registers B before s1 issues the code. Repeat with B banned. Each first menu prints the closing and no-code sentences twice. Counts over two Enters are 2,1,1 versus 1,1,1 on K3l. The shown and kept strings at 107 differ as whole lines but share sentences. There is only one s1 closure and no s1 invitation. Staff could mistake duplicate receipts for repeated work.",
+      "test": "data/k3m-s/loops.probe.test.ts and head.log vs base.log, after close living and barred",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-782",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/k3m-rule.test.ts",
+      "line": 150,
+      "title": "The decline test does not identify which report returns",
+      "evidence": "[ordinary mistake] Substitute nextId for id only in the reread after no at menu.ts:410. All seven rule tests pass despite displaying the declined report under Not read. Two reports with different text distinguish them. The marked mutant fails that check and the real head passes. A future mistake could show staff a report they explicitly declined. No such display on the unmodified head.",
+      "test": "data/k3m-s/mutations.mjs wrongPage, marks.txt, wrongPage.log, loops.probe.test.ts decline enter twice, distinguish.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-783",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 279,
+      "title": "The menu keeps telling a returning reader to restart",
+      "evidence": "[ordinary mistake] With STAFF_ACCOUNT set, close that account before selecting 1. Register a linked successor before Enter. The refreshed menu still says Your account is gone and asks for a restart. Option 1 immediately works without restarting. The original account remains closed, but the command checks for any living successor. The retained instruction can interrupt a working session. Same result on K3l.",
+      "test": "data/k3m-s/loops.probe.test.ts and head.log vs base.log, reader returns",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-784",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 68,
+      "title": "The plain invitation path retains a narrow-window warning after widening",
+      "evidence": "[ordinary mistake] Choose 3 at 18 columns, widen to 120 and press Enter. The menu still claims under 24 columns. Staff get incorrect directions about the usable window. K3l also retained this text on empty Enter by inspection. The adjacent lostPhone path uses shownOnly.",
+      "test": "data/k3m-s/own/terminal.probe.test.ts main menu width corrected after refusal, review.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-785",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 314,
+      "title": "Enter on the fallback list keeps the failure but drops the decision",
+      "evidence": "[ordinary mistake] Preserve a report and fail only the immediate report reread. The successful list shows Done. Only the report could not be shown. After each of two Enters only the failure remains, which obscures whether the preservation worked. Same on K3l. The first successful list meets the explicit 573 cutoff. Direct Enters on the report retain Done. The same loss occurs with a simulated unsure result after real preservation when the state and report reads both fail.",
+      "test": "data/k3m-s/loops.probe.test.ts and head.log vs base.log, preserve fail once and preserve unsure",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {
+      "id": "F-T-053-750",
+      "status": "fixed",
+      "evidence": "Re-registration before or after the screen no longer yields a type-code promise. Retry refuses the changed account.",
+      "test": "data/k3m-s/own/route.probe.test.ts and old.log"
+    },
+    {
+      "id": "F-T-053-751",
+      "status": "not-fixed",
+      "evidence": "[ordinary mistake] MINOR, pre-existing at delta base, projects/yaarian/services/backend/src/staff/main.ts:21 Ctrl-C after opening somebody else's active report still says That account was closed already without identifying the earlier lookup. The route promise is fixed, the original context ambiguity remains MINOR. Staff may associate the closure with the active person they just viewed. The prescribed K3m wording itself is present.",
+      "test": "data/k3m-s/own/route.probe.test.ts report and old.log"
+    },
+    {
+      "id": "F-T-053-753",
+      "status": "fixed",
+      "evidence": "Both independent early-page and unformatted-repeat cases now fail the exactly-once test.",
+      "test": "data/k3m-s/new.mjs, earlyCode.log, rawRepeat.log and marks.txt"
+    }
+  ],
+  "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+  "deltaBase": "db08f5f1a3592a8e8bf1f9a997ad06f90aace91b"
+}

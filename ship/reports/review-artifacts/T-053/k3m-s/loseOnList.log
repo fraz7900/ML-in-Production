@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (a) ban lifted before Enter: drops 'The person is banned.' and keeps 'Nothing was done.' 395ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (b) already-closed report: drops 'The report is closed already.' on Enter and keeps 'Nothing was done.' 343ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (c) main menu: suspended-account message is shown once and gone after Enter 282ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (d) in force now: 'Done.' stays after empty Enter 320ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'no_living_account', …(4) }: exact shown, state-free kept after Enter 382ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'already', …(4) }: exact shown, state-free kept after Enter 333ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 350ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'bad_end', …(4) }: exact shown, state-free kept after Enter 339ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'call_ending', …(4) }: exact shown, state-free kept after Enter 334ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'barred', …(4) }: exact shown, state-free kept after Enter 254ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'still_living', …(4) }: exact shown, state-free kept after Enter 229ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 228ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on lostPhone closed newerStatus: shown once, dropped after Enter 266ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: plain code then two Enters in main menu shows 'A code was made.' exactly once each 251ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lost phone unsure then two Enters in main menu shows 'It is not known' exactly once each 242ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lift then failed in-force read returns to main menu with 'Done.' exactly once 254ms
+ × src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: report decision then failed list read returns to main menu with 'Done.' exactly once 304ms
+   → expected +0 to be 1 // Object.is equality
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: 'Done.' stays exactly once after two Enters on report page and in force now 439ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  16:23:24
+   Duration  7.45s (tests 88%, transform 8%, import 4%)
+
+stderr | src/staff/k3m-sorting.test.ts
+LOADED loseOnList
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: report decision then failed list read returns to main menu with 'Done.' exactly once
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/staff/k3m-sorting.test.ts:246:39
+    244|     const menus = pages.filter((page) => page.includes("q leave"));
+    245|     expect(menus).toHaveLength(2);
+    246|     expect(count(menus[1]!, "Done.")).toBe(1);
+       |                                       ^
+    247|     expect(menus[1]).toContain("It could not be read. Nothing is shown…
+    248|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

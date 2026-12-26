@@ -6825,3 +6825,11 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: relayed by the operator session. The user answered "do both" to: install the command guard for the three Codex accounts and prove that it blocks (the operator session does this), and ask the orchestrator to plan the OpenCode trial without buying anything yet.
 - Not covered by this answer: buying, signing up, installing, changing configuration, changing `PROJECT.md`. Each of these is asked separately (questions 65 to 67).
 - The plan is a local file. An OpenCode model would only be an advisory first reader; it never counts as the Opus or the Astra review.
+
+## D-573 (PENDING, 2026-12-26, 16:54 EST): orchestrator: the staff command after K3m; question 68
+
+- Head `27db3829` (K3m). Astra (20afe08d): T-055 PASS; T-053 FAIL on one new point (F-T-053-780, MAJOR, class regression). 750, 752, 753, 754 and 055-392, 393, 394 are repaired; 751 has a small rest.
+- 780: staff closes the account of somebody who lost the phone, and the database's answer is lost on the way. The screen then says that it is not known whether the account was closed, and that no code was made. If the next pages cannot be read either, the second fact disappears, so staff could think that a code may exist. No code exists and nothing wrong is done to the account. The orchestrator has read it in the code: true.
+- Older and serious, not caused by K3m: F-T-055-435 (a page can say "Now the bio has other text." beside an empty bio, if a colleague empties it in the same moment). MINOR: 781 to 785.
+- K3m was the last pass the user had allowed (D-568), so this goes to the user (`docs/review-protocol.md` section 4). Question 68: may there be one more small repair (K3n, brief `T-053/k3n-brief.md`), started only after the Opus review of the whole staff command at `27db3829`, so that one pass repairs both lists? (a) (recommended) yes, 780, 435, 781, 785, two test gaps and what Opus confirms, then a fresh Opus and a fresh Astra review of only that; (b) no: it stays as a known point, and the staff command waits, because the rule that both newest records are PASS before a merge into main holds in both cases.
+- The Opus review does not wait for the answer. It has never been finished for the whole staff command, and it is needed in both cases.

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "27db3829ac580eaf7a052962ecf2da227924b48d",
+  "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "20afe08d-cce4-4778-9f2b-543c5a0c371d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T21:52:22.347045+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "27db3829ac580eaf7a052962ecf2da227924b48d",
+    "summary": "PASS for K3m. The stale notice after Enter, foreground replay and declined-report repaint are fixed. A separate same-screen contradiction on the first redraw also occurs at K3l, so 435 does not gate this delta. Replay in data/k3m-s/REPLAY.md. K3l behavioral probes 19/19 and clean K3m rule/sorting 25/25 passed. Eleven marked faults loaded singly, eight caught by the selected files. No full staff suite, lock scan, lint, typecheck, CI, other terminals or exhaustive interleavings. The database was dropped.",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-055-435",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 356,
+        "title": "The first redraw can describe an empty bio as having other text",
+        "evidence": "[ordinary mistake] K3k 320 requires the other-text claim only when true. Open a report, update the bio via PUT, choose e and let s2 empty the new text through emptyBio between the refusal check and report reread. The first redraw has both Bio now: none. and Now the bio has other text. Staff cannot tell whether further action is needed. This is before Enter, distinct from 393. Both K3l and K3m fail. Derive the current description from the displayed reading or qualify it as the earlier observation.",
+        "test": "data/k3m-s/loops.probe.test.ts and head.log vs base.log, bio changes between refusal and first report redraw",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-055-392",
+        "status": "fixed",
+        "evidence": "Also 053-752. No old bio on same or changed width resume, including pending read and confirmation. One opening.",
+        "test": "data/k3m-s/own/pause.probe.test.ts and old.log"
+      },
+      {
+        "id": "F-T-055-393",
+        "status": "fixed",
+        "evidence": "Changing and then emptying the bio, lost reply and reverse edit all pass on Enter. Uncertainty stays.",
+        "test": "data/k3m-s/notice.probe.test.ts, screen.probe.test.ts and old.log"
+      },
+      {
+        "id": "F-T-055-394",
+        "status": "fixed",
+        "evidence": "Also 053-754. After declining the second report the original is freshly read with Not read. and without deleted current text. No extra open. Distinct report marker and later explicit opening verified.",
+        "test": "data/k3m-s/screen.probe.test.ts, old.log, loops.probe.test.ts and head.log"
+      }
+    ],
+    "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+    "deltaBase": "db08f5f1a3592a8e8bf1f9a997ad06f90aace91b"
+  }
+}
