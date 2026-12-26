@@ -513,6 +513,41 @@ describe("A7f: the order of readings, one refresh, and two promises of A7b1", ()
     expect(count(a, FRIENDS) - before).toBe(1);
   });
 
+  it("287: the name on the card's report panel is not taken by an older 404", async () => {
+    const a = await app(true);
+    const reporting = () => a.of(PracticeLayer)[0]!.props as unknown as { reporting: { open: object | null; set: (next: object) => void } };
+    reporting().reporting.set({ accountId: FRIEND, name: "calm_fox", requestId: "req" });
+    await a.t.settle();
+    const old = a.held(PROFILE, { error: "not_found" }, 404);
+    await a.reconnect();
+    await a.reconnect();
+    await old();
+    expect(reporting().reporting.open).toMatchObject({ name: "calm_fox" });
+  });
+
+  it("287: a next page that lands during a reading stays", async () => {
+    const a = await app();
+    a.good(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await search(a);
+    const next = a.held(DISCOVERY, { items: [{ ...CARD, accountId: ME, handle: "second_page" }], nextCursor: null });
+    await a.press("Show more");
+    const reading = a.held(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await a.reconnect();
+    await next();
+    await reading();
+    expect(a.said()).toContain("second_page");
+  });
+
+  it("290: a return just after the connection opened reads nothing more", async () => {
+    const a = await app();
+    await hear(a, "open");
+    const before = count(a, FRIENDS);
+    await later(1_000);
+    await active(a);
+    await later(JOINED);
+    expect(count(a, FRIENDS) - before).toBe(0);
+  });
+
   it("302 c5: a full list without the friend closes no chat", async () => {
     const a = await app();
     await openChat(a);
