@@ -37,7 +37,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
   const redis = urlWithProtocol(["redis:", "rediss:"]);
   const liveKit = liveKitServerUrlSchema({ allowLocalDev });
   // `<...>` is how the README writes a value still to be filled in. It is public, so it is never a key (F-T-051-283).
-  const secret = (min: number) => z.string().min(min).refine((value) => !/^\s*<.*>\s*$/.test(value));
+  // Also refuse the README block's own placeholders when quoted or followed by a comment (F-T-051-401).
+  const readmePlaceholders = ["<random, 32 characters or more>", "<any word>"];
+  const secret = (min: number) => z.string().min(min)
+    .refine((value) => !/^\s*<.*>\s*$/.test(value) && !readmePlaceholders.some((text) => value.includes(text)));
   const key = secret(1);
   const cursorKey = secret(32);
   const values = z.object({

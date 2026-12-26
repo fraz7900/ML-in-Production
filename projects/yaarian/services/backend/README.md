@@ -159,7 +159,7 @@ Once the server listens, its log begins with `{"commit":"..."}`, the commit the 
 
 ### For the first outside test
 
-Fill in what is in `<...>`: as printed the block does not start, and once filled in it holds secrets, so keep it out of the repository. There are no calls, and no LiveKit is needed yet: the server starts without one, but wants the five LiveKit settings. Leave the address as it stands (`.invalid` never resolves) and make up a key and a secret. Practice calls stay off by their switch in the database, which is off unless an operator turns it on.
+Fill in what is in `<...>`: as printed the block does not start, and once filled in it holds secrets, so keep it out of the repository. Leave out quotes around values where your env file loader passes them on as part of the value (Docker `--env-file` does). There are no calls, and no LiveKit is needed yet: the server starts without one, but wants the five LiveKit settings. Leave the address as it stands (`.invalid` never resolves) and make up a key and a secret. Practice calls stay off by their switch in the database, which is off unless an operator turns it on.
 
 ```env
 DEPLOY_ENV=staging
@@ -187,7 +187,7 @@ Limit: the server and the LiveKit webhook listener both listen on `127.0.0.1` on
 
 Run it with `--network host --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --stop-timeout 60` (`stop_grace_period: 60s` in Compose). The server writes no file and holds about 94 MB at rest.
 
-Stopping: allow 60 s (`docker stop --time 60`); Docker's own 10 s before it kills (exit 137) is too short. Measured on the image (T-051 J1), every case ending with exit 0: idle 0.2 s; a request under way 1.6 s, and 2.6 s over a kept-alive connection; a database that hangs 18 s; a request body that never ends 30 s. The review of the limits (H15b) measured 30 s for a clean stop with silent connections open, and a little more with database work behind it.
+Stopping: allow 60 s (`docker stop --time 60`); Docker's own 10 s before it kills (exit 137) is too short. Measured on the image (T-051 J1), every case ending with exit 0: idle 0.2 s; a request under way 1.6 s, and 2.6 s over a kept-alive connection; a database that hangs 18 s; a request body that never ends 30 s. An events socket sign-in has the same 30 s limit as a request. The review of the limits (H15b) measured 30 s for a clean stop with silent connections open, and a little more with database work behind it.
 
 ## HTTP and signaling
 

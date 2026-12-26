@@ -201,8 +201,8 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
   });
 
   // F-T-052-211: an error marked to commit would leave the row closed and everything else open.
-  // F-T-051-346, 347: also one thrown before a promise is returned, and in the closing of a barred account too.
-  const marked = () => new HttpError(409, "conflict", true);
+  // F-T-051-346, 347, 402: also one thrown before a promise is returned, and in the closing of a barred account too.
+  const marked = () => new HttpError(409, "conflict", true, "talk_insert_met_row");
   const failing = [
     ["its promise fails", async (): Promise<void> => { throw marked(); }],
     ["it throws at once", (): Promise<void> => { throw marked(); }],
@@ -224,7 +224,7 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
         for (const budget of [undefined, 5_000]) {
           const which = `${what}, ${how}, budget ${budget}`;
           await expect(change(suite.pool, async (db, deliver) => { await run(db, deliver, await keyOf(db, of.id), between); }, budget),
-            which).rejects.toMatchObject({ status: 409, code: "conflict", commit: false });
+            which).rejects.toMatchObject({ status: 409, code: "conflict", commit: false, logCode: "talk_insert_met_row" });
           expect([(await account(of.id)).status, (await account(of.id)).sessions, await states(of), sent], which)
             .toEqual([status, 1, untouched, []]);
         }
