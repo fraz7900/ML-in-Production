@@ -9,6 +9,7 @@ import { createOwnState } from "../src/practice/ownState";
 import { createPracticeApi, PRACTICE_ANSWER_LIMIT_MS, type OwnReply } from "../src/practice/practiceApi";
 import { PracticeRequestsSwitch } from "../src/ui/PracticePart";
 import { PracticeWait } from "../src/ui/PracticeWait";
+import { colours } from "../src/ui/theme";
 import { req } from "../test-support/askHarness";
 import { settle } from "../test-support/callFakes";
 import { FRIEND, ME, TOKEN } from "../test-support/fixtures";
@@ -159,7 +160,7 @@ describe("F-T-041-2631: the waiting screen", () => {
     });
 
   it("hides what lies under it", () => {
-    expect(drawn(false).style!.backgroundColor).toBe("#fff");
+    expect(drawn(false).style!.backgroundColor).toBe(colours.light.page);
   });
 
   it("queues its words, so that a card's words do not cut off those before them", () => {
