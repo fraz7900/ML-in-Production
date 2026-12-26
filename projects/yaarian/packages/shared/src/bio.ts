@@ -128,7 +128,7 @@ const SITES = [
   // Endings that are an English word, or look like one: in small letters, right behind the point ...
   new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS})(?![\\p{L}\\p{N}])`, "u"),
   // ... and in any letters where a stroke follows, with the endings of the services that make short links ...
-  new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS}|it|be|id|gle|do|cc|im)\\/`, "iu"),
+  new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS}|it|be|id|gle|gl|do|cc|im)\\/`, "iu"),
   // ... or the text ends: phones write "Chai.Me", and no sentence is one word. "Eat.Sleep.Live" has a point before that, too.
   new RegExp(`(?:^|[^\\p{L}\\p{N}.\\u3002])[\\p{L}\\p{N}]{2,}[.\\u3002](?:${WORDS}|it|be|id)[^\\p{L}\\p{N}]*$`, "iu"),
 ];
