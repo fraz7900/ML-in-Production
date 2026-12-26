@@ -1,6 +1,7 @@
 import {
-  FRIEND_REQUEST_TTL_DAYS, FriendRequest, FriendRequestAction, FriendRequestCreate, FriendRequestId,
-  Friendship, FriendshipOpener, INTRO_PROMPTS, introUsesSenderProfile, newOpaqueId, type IntroPromptId,
+  FRIEND_REQUEST_TTL_DAYS, FriendRequest, FriendRequestAction, FriendRequestAnswer, FriendRequestCreate,
+  FriendRequestId, Friendship, FriendshipOpener, INTRO_PROMPTS, introUsesSenderProfile, newOpaqueId,
+  type IntroPromptId,
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
@@ -60,6 +61,15 @@ function openerOf(row: OpenerColumns): { opener?: FriendshipOpener } {
     ...row.opener_language !== null && { introLanguage: row.opener_language },
     ...row.opener_interest !== null && { introInterest: row.opener_interest } });
   return opener.success ? { opener: opener.data } : {};
+}
+
+// The one view of a friendship for both GET /v1/friendships and the accept answer (F-T-055-153).
+function friendshipView(row: { id: string; friend: string; friendHandle: string; since: Date } & OpenerColumns): Friendship {
+  const { id, friend, friendHandle, since, opener_asked_by, opener_prompt_id, opener_language, opener_interest } = row;
+  return Friendship.parse({
+    id, friend, friendHandle, since: since.toISOString(),
+    ...openerOf({ opener_asked_by, opener_prompt_id, opener_language, opener_interest }),
+  });
 }
 
 // A held request (T-048 S4) is one its recipient never sees, whatever becomes of it: they are line-blocked towards its
@@ -276,19 +286,24 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
         requestUpdated(deliver, delivery, { ...row, status: "expired" });
         throw new HttpError(409, "conflict", true);
       }
+      let friendship: Friendship | undefined;
       if (body.action === "accept") {
         const friendshipId = newOpaqueId("fshp");
         // Only a question opens the chat (T-055). The row is new, so an earlier friendship's question is not here.
         const asked = INTRO_PROMPTS[row.intro_prompt_id as IntroPromptId]?.kind === "question";
-        await db.query(`INSERT INTO friendships (id, account_a, account_b, since, opener_asked_by, opener_prompt_id,
-          opener_language, opener_interest) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        // `since` and opener come from the inserted row itself, never a JS clock or a post-commit read (F-T-055-153).
+        const inserted = (await one<{ id: string; since: Date } & OpenerColumns>(db, `
+          INSERT INTO friendships (id, account_a, account_b, since, opener_asked_by, opener_prompt_id,
+            opener_language, opener_interest) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+          RETURNING id, since, opener_asked_by, opener_prompt_id, opener_language, opener_interest`,
         [friendshipId, ...orderedPair(row.sender, row.recipient), now, ...asked
-          ? [row.sender, row.intro_prompt_id, row.intro_language, row.intro_interest] : [null, null, null, null]]);
+          ? [row.sender, row.intro_prompt_id, row.intro_language, row.intro_interest] : [null, null, null, null]]))!;
+        friendship = friendshipView({ ...inserted, friend: row.sender, friendHandle: accounts.get(row.sender)!.handle });
         deliver([row.sender], (account) => delivery.standard(account, { kind: "friend.request.accepted", friendshipId }));
       }
       const updated = { ...row, status };
       requestUpdated(deliver, delivery, updated);
-      return requestView(updated);
+      return FriendRequestAnswer.parse({ ...requestView(updated), ...(friendship === undefined ? {} : { friendship }) });
     });
   });
 
@@ -301,8 +316,6 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
       WHERE (f.account_a = $1 OR f.account_b = $1) AND f.removed_at IS NULL AND a.status = 'active'
       ORDER BY f.since, f.id LIMIT $2
     `, [me, LIST_LIMIT]);
-    return listResponse(Friendship, rows.map(({ opener_asked_by, opener_prompt_id, opener_language, opener_interest, ...row }) =>
-      ({ ...row, since: row.since.toISOString(),
-        ...openerOf({ opener_asked_by, opener_prompt_id, opener_language, opener_interest }) })));
+    return listResponse(Friendship, rows.map(friendshipView));
   });
 }

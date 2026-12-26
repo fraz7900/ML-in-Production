@@ -88,18 +88,22 @@ const INTRO_SHAPE_MESSAGE = "intro placeholder must match the prompt: exactly th
 export const FriendRequestCreate = z.strictObject({ to: AccountId, ...introFields }).refine(introPlaceholderShapeOk, INTRO_SHAPE_MESSAGE);
 export type FriendRequestCreate = z.infer<typeof FriendRequestCreate>;
 
+const requestFields = {
+  id: FriendRequestId,
+  from: AccountId,
+  to: AccountId,
+  ...introFields,
+  status: FriendRequestStatus,
+  createdAt: UtcTimestamp,
+  expiresAt: UtcTimestamp,
+};
+const SELF_MESSAGE = "cannot send a friend request to yourself";
+const twoPeople = (request: { from: string; to: string }): boolean => request.from !== request.to;
+
 export const FriendRequest = z
-  .strictObject({
-    id: FriendRequestId,
-    from: AccountId,
-    to: AccountId,
-    ...introFields,
-    status: FriendRequestStatus,
-    createdAt: UtcTimestamp,
-    expiresAt: UtcTimestamp,
-  })
+  .strictObject(requestFields)
   .refine(introPlaceholderShapeOk, INTRO_SHAPE_MESSAGE)
-  .refine((request) => request.from !== request.to, "cannot send a friend request to yourself");
+  .refine(twoPeople, SELF_MESSAGE);
 export type FriendRequest = z.infer<typeof FriendRequest>;
 
 /** Server check: the placeholder value must come from the SENDER's own profile languages/interests. */
@@ -177,3 +181,29 @@ export const Friendship = z.strictObject({
   opener: FriendshipOpener.optional(),
 });
 export type Friendship = z.infer<typeof Friendship>;
+
+const openerOfRequest = (request: { from: string } & IntroSelection, opener: FriendshipOpener | undefined): boolean =>
+  opener === undefined ||
+  (opener.askedBy === request.from &&
+    opener.introPromptId === request.introPromptId &&
+    opener.introLanguage === request.introLanguage &&
+    opener.introInterest === request.introInterest);
+
+/**
+ * The answer to `POST /v1/friend-requests/:id/actions`: the request as it stands now and, after an `accept`, the friendship
+ * that this very action made, as the caller's list shows it. The one who accepts opens the new chat from it (T-055): the
+ * list is cut off at the server's limit, oldest first, so somebody with many friends would not find the new one there
+ * (F-T-055-153). Only this answer carries it, no event and no list of requests. Who loses the answer looks at the list:
+ * accepting again says `409 conflict`, as before.
+ *
+ * The server sends the friendship first, then the apps demand it: an app of today drops a field that it does not know, but
+ * an app that reads this answer fails on an accepted request without a friendship.
+ */
+export const FriendRequestAnswer = z
+  .strictObject({ ...requestFields, friendship: Friendship.optional() })
+  .refine(introPlaceholderShapeOk, INTRO_SHAPE_MESSAGE)
+  .refine(twoPeople, SELF_MESSAGE)
+  .refine((answer) => (answer.friendship !== undefined) === (answer.status === "accepted"), "an accepted request, and no other, comes with its friendship")
+  .refine((answer) => answer.friendship === undefined || answer.friendship.friend === answer.from, "the new friend is the sender of the request")
+  .refine((answer) => openerOfRequest(answer, answer.friendship?.opener), "the opener is the question of this very request");
+export type FriendRequestAnswer = z.infer<typeof FriendRequestAnswer>;
