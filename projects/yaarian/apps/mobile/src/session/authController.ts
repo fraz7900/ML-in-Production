@@ -178,7 +178,12 @@ export class AuthController {
   /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
   private countsFrom = 0;
   /** Advances on every accepted connection or active status answer; ignores older 403 suspended replies (F-T-048-565). */
+  private static readonly DOUBT_RETRY_MS = [5_000, 15_000] as const;
+
   private liftMark = 0;
+  private doubtPending = false;
+  private doubtAttempt = 0;
+  private doubtTimer: (() => void) | null = null;
   /** Identifies the latest registration save: a completion of an earlier one changes nothing. */
   private saveGeneration = 0;
   private readonly listeners = new Set<Listener>();
@@ -337,11 +342,10 @@ export class AuthController {
     void this.maybeRenew(false);
   }
 
-  /** The events connection was accepted: the server is in reach, so a renewal that is due may go, and what was asked before this opens or bars nothing (F-T-048-492). */
+  /** The events connection was accepted: the server is in reach, so a renewal that is due may go, and this counts as a proof (F-T-048-492, 565). */
   connectionAccepted(): void {
     this.countsFrom = this.asked + 1;
-    // Only lifting an active bar invalidates in-flight 403 suspended replies; otherwise open-triggered refreshes would drop their own 403.
-    if (this.view.barred !== null) this.liftMark += 1;
+    this.liftMark += 1;
     void this.maybeRenew(false);
   }
 
@@ -422,14 +426,36 @@ export class AuthController {
     return this.liftMark;
   }
 
+  private endDoubt(): void {
+    this.doubtTimer?.();
+    this.doubtTimer = null;
+    this.doubtPending = false;
+    this.doubtAttempt = 0;
+  }
+
+  private requestDoubtCheck(): void {
+    this.doubtTimer?.();
+    this.doubtTimer = null;
+    if (this.questionsOut > 0) {
+      this.doubtPending = true;
+      return;
+    }
+    void this.askAccount(true);
+  }
+
   /**
    * Our server answered 403 `suspended` to a request that carried `token` (T-053). The key stays. Everything that runs is
-   * closed before this returns, and the server is asked for more. A refusal from a request sent before `liftMark`
-   * (e.g. before a lift or an accepted connection) does not bar again (F-T-048-565).
+   * closed before this returns, and the server is asked for more. A refusal from a request sent before the latest proof
+   * (F-T-048-565, 662) does not bar at once: it asks the status immediately (5 s / 15 s retry on no answer).
    */
   suspended(token: string, asked?: number): void {
     if (this.token() !== token || this.view.barred !== null) return;
-    if (asked !== undefined && asked < this.liftMark) return;
+    if (asked !== undefined && asked < this.liftMark) {
+      this.doubtAttempt = 0;
+      this.requestDoubtCheck();
+      return;
+    }
+    this.endDoubt();
     this.countsFrom = this.asked + 1; // what was asked before this refusal opens nothing
     this.bar(null);
     void this.checkAccount();
@@ -447,7 +473,7 @@ export class AuthController {
     await this.askAccount();
   }
 
-  private async askAccount(): Promise<boolean> {
+  private async askAccount(fromDoubt = false): Promise<boolean> {
     const token = this.token();
     const read = this.sessionApi?.accountStatus?.bind(this.sessionApi);
     if (token === null || read === undefined) return false;
@@ -468,8 +494,17 @@ export class AuthController {
       this.questionsOut -= 1;
     }
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
-    if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return answer !== TIMEOUT;
-    if (answer !== TIMEOUT) this.countsFrom = asked;
+    if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) {
+      if (this.doubtPending && this.token() === token && this.view.barred === null) {
+        this.doubtPending = false;
+        void this.askAccount(true);
+      }
+      return answer !== TIMEOUT;
+    }
+    if (answer !== TIMEOUT) {
+      this.countsFrom = asked;
+      this.endDoubt();
+    }
     if (answer !== TIMEOUT && answer.status === "active") {
       this.liftMark += 1;
       this.accountAlive(era);
@@ -477,11 +512,29 @@ export class AuthController {
     const { barred } = this.view;
     if (answer === TIMEOUT) {
       if (barred !== null) this.update({ barred: { ...barred, unanswered: true } });
+      else if ((fromDoubt || this.doubtPending) && !this.keyDead()) {
+        const delay = AuthController.DOUBT_RETRY_MS[this.doubtAttempt];
+        if (delay !== undefined) {
+          this.doubtAttempt += 1;
+          this.doubtPending = false;
+          this.doubtTimer?.();
+          this.doubtTimer = this.schedule(() => {
+            this.doubtTimer = null;
+            if (this.view.barred === null && !this.keyDead()) this.requestDoubtCheck();
+          }, delay);
+        } else {
+          this.endDoubt();
+        }
+      }
     } else if (answer.status !== "active") {
       this.bar(answer);
     } else if (barred !== null) {
       this.hooks.suspend?.(false);
       this.update({ barred: null });
+    }
+    if (this.doubtPending && this.token() === token && this.view.barred === null && !this.keyDead()) {
+      this.doubtPending = false;
+      void this.askAccount(true);
     }
     return answer !== TIMEOUT;
   }
@@ -525,6 +578,7 @@ export class AuthController {
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
     this.lastAsked = null;
+    this.endDoubt();
   }
 
   /**

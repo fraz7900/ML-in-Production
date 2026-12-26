@@ -28,6 +28,8 @@ export class LoaderStore<T> {
   private epoch = 0;
   private readonly inFlight = new Set<number>();
   private readonly listeners = new Set<() => void>();
+  /** Non-silent failure while another read is still out: a later silent failure must not hide it (F-T-052-519). */
+  private pendingError: { error: string; errorCode: ApiErrorCode } | null = null;
 
   constructor(
     private load: () => Promise<T>,
@@ -69,6 +71,7 @@ export class LoaderStore<T> {
           return;
         }
         this.answered = request;
+        this.pendingError = null;
         this.update({
           data: this.merge === undefined ? value : this.merge(value, this.snapshot.data),
           error: null,
@@ -79,20 +82,24 @@ export class LoaderStore<T> {
       (failure: unknown) => {
         if (myEpoch !== this.epoch) return;
         this.inFlight.delete(request);
+        const code: ApiErrorCode = failure instanceof ApiError ? failure.code : "internal";
+        if (request > this.answered && options?.silent !== true) {
+          this.pendingError = { error: messageFor(failure), errorCode: code };
+        }
         if (request <= this.answered || this.inFlight.size > 0) {
           const stillLoading = this.inFlight.size > 0;
           if (this.snapshot.loading !== stillLoading) this.update({ loading: stillLoading });
           return;
         }
-        if (options?.silent === true && this.snapshot.data !== null) {
-          this.update({ loading: false });
+        if (options?.silent === true && this.snapshot.data !== null && this.pendingError === null) {
+          // A gone chat must still learn `not_found` on a silent refresh (F-T-052-456).
+          if (code === "not_found") this.update({ errorCode: "not_found", loading: false });
+          else this.update({ loading: false });
           return;
         }
-        this.update({
-          error: messageFor(failure),
-          errorCode: failure instanceof ApiError ? failure.code : "internal",
-          loading: false,
-        });
+        const shown = this.pendingError ?? { error: messageFor(failure), errorCode: code };
+        this.pendingError = null;
+        this.update({ ...shown, loading: false });
       },
     );
   };

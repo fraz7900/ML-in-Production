@@ -79,18 +79,16 @@ describe("F-T-048-565, 662, 663: single proof-count rule and doubt re-check", ()
     const accountStatus = jest.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
     const { auth, session } = await makeAuth(accountStatus);
     const sentBeforeActive = auth.currentAsked();
-    void auth.checkAccount();
+    const firstCheck = auth.checkAccount();
     first.resolve({ status: "active" });
-    await Promise.resolve();
-    await Promise.resolve();
+    await firstCheck;
     expect(accountStatus).toHaveBeenCalledTimes(1);
     auth.suspended(session.sessionToken, sentBeforeActive);
     // Must not bar yet, AND must immediately send a new status question (ignoring 60 s floor).
     expect(auth.getView().barred).toBeNull();
     expect(accountStatus).toHaveBeenCalledTimes(2);
     second.resolve({ status: "suspended", until: null, reason: "spam" });
-    await Promise.resolve();
-    await Promise.resolve();
+    for (let i = 0; i < 6; i += 1) await Promise.resolve();
     expect(auth.getView().barred).not.toBeNull();
   });
 
@@ -100,13 +98,11 @@ describe("F-T-048-565, 662, 663: single proof-count rule and doubt re-check", ()
     const oldProof = auth.currentAsked();
     await auth.checkAccount();
     auth.suspended(session.sessionToken, oldProof);
-    await Promise.resolve();
-    await Promise.resolve();
+    for (let i = 0; i < 6; i += 1) await Promise.resolve();
     const retry5 = timers.find((t) => !t.off && t.ms === 5_000);
     expect(retry5).toBeDefined();
     retry5!.run();
-    await Promise.resolve();
-    await Promise.resolve();
+    for (let i = 0; i < 6; i += 1) await Promise.resolve();
     const retry15 = timers.find((t) => !t.off && t.ms === 15_000);
     expect(retry15).toBeDefined();
     // Fresh 403 at current proof bars immediately.
@@ -172,10 +168,10 @@ describe("F-T-052-519 & 456: LoaderStore silent failure rules", () => {
     await Promise.resolve();
     store.reload();
     store.reload({ silent: true });
-    first.reject(new ApiError(500, "internal"));
+    first.reject(new ApiError("internal", 500));
     await Promise.resolve();
     await Promise.resolve();
-    second.reject(new ApiError(500, "internal"));
+    second.reject(new ApiError("internal", 500));
     await Promise.resolve();
     await Promise.resolve();
     expect(store.getSnapshot().error).not.toBeNull();
@@ -183,7 +179,7 @@ describe("F-T-052-519 & 456: LoaderStore silent failure rules", () => {
 
   it("456: silent failure keeps good data with no error, except not_found still exposes errorCode", async () => {
     const store = new LoaderStore<string>(
-      jest.fn().mockResolvedValueOnce("good").mockRejectedValueOnce(new ApiError(500, "internal")).mockRejectedValueOnce(new ApiError(404, "not_found")),
+      jest.fn().mockResolvedValueOnce("good").mockRejectedValueOnce(new ApiError("internal", 500)).mockRejectedValueOnce(new ApiError("not_found", 404)),
     );
     store.reload();
     await Promise.resolve();
