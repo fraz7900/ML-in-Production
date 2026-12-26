@@ -495,7 +495,8 @@ export class AuthController {
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
     const clearsDoubt = this.doubtSince !== null && asked > this.doubtSince;
     if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) {
-      if (this.doubtSince !== null && this.questionsOut === 0 && this.token() === token && this.view.barred === null && !this.keyDead()) {
+      // If a different sign-in's question ended while the current sign-in has a doubt, re-ask with the current key (F-T-048-692).
+      if (this.doubtSince !== null && this.questionsOut === 0 && this.token() !== null && this.view.barred === null && !this.keyDead()) {
         void this.askAccount(true);
       }
       return answer !== TIMEOUT;
@@ -575,6 +576,7 @@ export class AuthController {
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
     this.lastAsked = null;
+    this.liftMark = 0;
     this.endDoubt();
   }
 
@@ -735,6 +737,7 @@ export class AuthController {
     if (kind === "signedOut" || kind === "signingOut") return;
     if (this.view.deletion === "sending") return; // the deletion's answer decides what becomes of this sign-in
     this.cancelCheck();
+    this.endDoubt();
     this.sessionEpoch += 1;
     this.ending = this.currentSession();
     await this.eraseStoredSession(this.ending);
@@ -778,6 +781,7 @@ export class AuthController {
       return this.update({ deletion: "unknown" });
     }
     this.cancelCheck();
+    this.endDoubt();
     this.sessionEpoch += 1;
     this.farewell = answer.eraseBy;
     this.ending = session;
@@ -896,6 +900,7 @@ export class AuthController {
     // Only while the person has a wish to delete that had no answer: the deletion is asked before the key is given up.
     if (this.view.deletion === "unknown") return this.deleteAccount();
     this.cancelCheck();
+    this.endDoubt();
     this.sessionEpoch += 1;
     this.refused = null;
     this.update({ state: { kind: "signedOut" }, barred: null, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none", deletion: null });

@@ -22,7 +22,7 @@ import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { helloChoices, questionChoices, type IntroChoice } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { createLatestOnly } from "../viewmodel/latestOnly";
-import { forgetAsked, rememberAsked, wasAsked } from "../viewmodel/askedRequests";
+import { canForgetAsked, finishSendingAsked, forgetAsked, nextAskedReadSeq, rememberAsked, startSendingAsked, wasAsked } from "../viewmodel/askedRequests";
 
 export interface ProfileScreenProps {
   api: ApiClient;
@@ -105,12 +105,19 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
       return;
     }
     const mine = outgoingReads.current.begin();
+    const readSeq = nextAskedReadSeq(api);
     void api
       .listFriendRequests()
       .then((reply) => {
         if (!mounted.current || !outgoingReads.current.isCurrent(mine) || !Array.isArray(reply?.items)) return;
         if (forConflict) {
           applyConflictFromList(reply.items);
+          return;
+        }
+        if (reply.items.some((r) => r.from === profile.accountId && r.status === "pending")) {
+          setSent(true);
+          setAsking(false);
+          setNotice(ASKED_YOU_TEXT);
           return;
         }
         const mineOutgoing = reply.items.find((r) => r.to === profile.accountId);
@@ -122,12 +129,13 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
           return;
         }
         if (mineOutgoing?.status === "accepted") {
-          forgetAsked(api, profile.accountId);
+          rememberAsked(api, profile.accountId);
           setSent(true);
           setAsking(false);
           setNotice((currentNotice) => (currentNotice === null || currentNotice === SENT_REQUEST_TEXT || currentNotice === "Friend request sent." ? CONFLICT_NEUTRAL_TEXT : currentNotice));
           return;
         }
+        if (!canForgetAsked(api, profile.accountId, readSeq)) return;
         forgetAsked(api, profile.accountId);
         setSent(false);
         setNotice((currentNotice) => (currentNotice === SENT_REQUEST_TEXT || currentNotice === "Friend request sent." ? null : currentNotice));
@@ -168,21 +176,28 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
     if (!asking && !sendGuard()) return;
     sendLock.current = true;
     setSending(true);
+    // Remember at the tap so reopening while in flight does not offer a duplicate hello (F-T-054-73, 146).
+    outgoingReads.current.invalidate();
+    startSendingAsked(api, profile.accountId);
+    setSent(true);
     try {
       await api.sendFriendRequest({ to: profile.accountId, ...picked.selection });
       outgoingReads.current.invalidate();
-      rememberAsked(api, profile.accountId);
+      finishSendingAsked(api, profile.accountId, true);
       setSent(true);
       setNotice("Friend request sent.");
       setAsking(false);
     } catch (failure) {
       if (failure instanceof ApiError && failure.code === "conflict") {
         outgoingReads.current.invalidate();
+        finishSendingAsked(api, profile.accountId, true);
         setSent(true);
         setNotice(CONFLICT_NEUTRAL_TEXT);
         setAsking(false);
         checkOutgoing(true);
       } else {
+        finishSendingAsked(api, profile.accountId, false);
+        setSent(false);
         setNotice(messageFor(failure));
       }
     } finally {

@@ -146,11 +146,10 @@ describe("640=631 (052): a dropped page does not swallow a due refresh", () => {
       await press("Show more");
       setResyncs((n) => n + 1);
       await s.pass();
-      // more1 finishes first (moves listCursor to null, clears browsing=false)
-      more1.resolve({ items: [], nextCursor: null });
-      await s.pass();
-      // Reset pages=1 scenario: wait — if browse2 resolves with cursor mismatch:
+      // browse2 finishes first (moves listCursor to "c2", keeps pages=1), then more1 arrives with stale cursor "c1".
       browse2.resolve({ items: [{ accountId: OTHER, handle: "quiet_owl", ...CATALOG }], nextCursor: "c2" });
+      await s.pass();
+      more1.resolve({ items: [], nextCursor: null });
       await s.pass();
       expect(call).toBe(4);
     } finally {

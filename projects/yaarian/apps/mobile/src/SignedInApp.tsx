@@ -247,7 +247,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   useEffect(
     () =>
       outbox?.subscribe(() => {
-        if (outbox.hasOpenForm()) setReportNotice(null);
         setFormTick((t) => t + 1);
       }),
     [outbox],
@@ -404,7 +403,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const banner = (
     <>
       <Notice text={notice} tone={noticeTone} />
-      {reportNotice === null || outbox?.hasOpenForm() === true ? null : <Notice text={reportNotice} />}
+      {reportNotice === null || outbox?.hasOpenForm() === true ? null : <Notice text={reportNotice} live />}
     </>
   );
 

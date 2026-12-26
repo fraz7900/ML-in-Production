@@ -85,7 +85,13 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
       if (isNewest) browsing.current = false;
       if (!latest.current.answer(mine)) return;
       pendingBrowseError.current = null;
-      if (cursor !== undefined && listCursor.current !== cursor) return;
+      if (cursor !== undefined && listCursor.current !== cursor) {
+        if (refreshDue.current && !browsing.current && pages.current === 1) {
+          refreshDue.current = false;
+          void reread().catch(() => undefined);
+        }
+        return;
+      }
       pages.current = cursor === undefined ? 1 : pages.current + 1;
       listCursor.current = page.nextCursor;
       setList((current) => {

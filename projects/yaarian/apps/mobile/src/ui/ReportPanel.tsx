@@ -276,7 +276,7 @@ export function SafetyPanel({
   const words = outbox === null ? own : kept;
   const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraftFor(target.accountId, draftScope, next));
   // The open form shows the words, and what is typed in it is drawn at once.
-  if (isOpen && place !== undefined) outbox?.draftShownAt(target.accountId, place);
+  if (isOpen && place !== undefined) outbox?.draftShownAt(target.accountId, place, draftScope);
   const formToken = useRef({});
   useEffect(() => {
     if (!isOpen || outbox === null) return;
