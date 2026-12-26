@@ -1,0 +1,23 @@
+# Round 2 of the staff command, the linked codes and staff's view of a bio (two fresh reviewers: O = Opus, S = Astra)
+
+You wrote none of it. Yaarian is a friends-first calling app; the first outside test is by invitation; one person will use this command in a terminal. My message names your part. Main checkout `/home/fraz79/projects/paseo-trial-repo`, read only. **Read** `docs/review-protocol.md` (round 2 is a DELTA review), `docs/threat-model.md`, `ship/decisions.md` D-498, D-502, D-503, D-509, D-515, D-521, D-536, D-547, D-549.
+
+| Slice | Diff | Points to close | Who | New ids |
+|---|---|---|---|---|
+| K3e | `d4c1ef37..8fa069b5` (with the plain merge of 01803ec2) | F-T-053-556 (MAJOR), 557 to 559, 465, 549, 573, 577 (MAJOR) | O, S | |
+| K3f, K3g | `8fa069b5..8d9319ae` | F-T-053-571, 572, 574, 576 (MAJOR), 575, 546 to 548, 550, 551, 468, 479, 491; F-T-055-81, 82, 126 | O, S | O: F-T-053-621 to 640, S: F-T-053-641 to 660 |
+| T-055 b2, staff see and empty a bio, migration 041 | `6296d1a4..01803ec2` | brief `T-055/b1-b2-brief.md` slice 2 | O (full), S (full) | O: F-T-055-171 to 180, S: F-T-055-181 to 190 |
+| K3c1b, linked codes (CRITICAL `auth/**`) | `d4c1ef37..8fbfe94f` | F-T-053-531 (BLOCKER), 532 (MAJOR), 533 to 536; known: 601 to 604 | O only, here S comes later | O: F-T-053-661 to 675 |
+
+Results and reproductions of round 1: `data/reviews/t053-k3c1-opus-r1.json`, `t053-k3c1-astra-r1.json` (says what it did NOT judge), `t053-k3d1-opus-r1.json`, `t053-k3d2-opus-r1.json`, `t053-k3-astra-r1.json`, `t055-b1-*`; `ship/reports/review-artifacts/T-053/{k3c1-opus-r1,k3d-opus-r1,astra-a5}/`. Briefs `T-053/k3c1b-brief.md`, `k3e-brief.md`. Builders' texts (claims to be checked): `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/data/pr-t053-k3{e,f,g}-body.md`, `/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-205-review-opus/data/pr-t053-k3c1b-body.md`, `pr-t055-b2-body.md`.
+
+**Look hardest at**
+1. Run the old reproductions first, at the new head. (Two rows of `astra-a5` hook on SQL text or on a list of states that changed: judge the promise, not the text.)
+2. What the repairs broke: the snapshot reading together with the log line (a line without a reading, a reading without a line, a lock held long); the identity of a bar after a lift, an expired suspension, a bar from before the log; a decision that is now refused for ever although nothing that matters changed.
+3. b2: what of a bio reaches the screen, outside its bar, the log, an error; emptying a bio that was changed meanwhile, of a person who was deleted, of the reader's friend; the copy kept with a report; two readers.
+4. O, K3c1b: every pair of moments between lookup, locks and commit (another code, an ordinary new registration on the same phone, a deletion, a suspension, a block, a restriction); the whole way over HTTP; answers and times of refused, expired, used, wrong and good codes; no code, hash or account id in our log; closing during a call while the server is down.
+5. Planted faults of your own, each proven loaded: the builders ran only some of round 1's.
+
+**Rules:** your folder is in my message; `git switch --detach <head>`, `npm run build:shared` each time; leave files that lie there. Own test database on 127.0.0.1: O `yaarian_k3r2o_test`, S `yaarian_k3r2s_test`, dropped by you by its full name; no probe that kills connections or processes of others. Touched tests, `src/staff/**`, the lock scans, typecheck; NO full run, no container. One test run at a time, ONE worker. Several checks in one script where you can.
+Short plain commands: no heredoc, no `sed`, no variable in a redirect, no `rm`/`mv`, no `git checkout` of files, never `npx`; long runs as background commands whose log you read when they end; a dcg block is reported and not walked around. No fetch, install, push or pull request; no tracked file stays changed. Scratch only in `data/k3r2o/` or `data/k3r2s/` at the root of your folder, without links; leave it until I have copied it. Never touch `t-039-201-review-opus` and `t-039-s4-3-computer`. The repository is public.
+**Results,** written as soon as a slice is judged, so that nothing is lost if your limit ends: `data/t053-k3e-<who>-r2.json`, `t053-k3g-<who>-r2.json` (base 8fa069b5), `t055-b2-<who>-r1.json`, `t053-k3c1b-opus-r2.json`; form as in `data/reviews/`; `line` one number, `decision` null, status `open`, `fixed`, `regressed`; only ids of the file's own task. A BLOCKER or MAJOR needs a saved reproduction. No read-back: start with K3c1b (O) or K3e (S), and finish with a verdict for each slice, old points and new findings in one line each, what you did not verify.
