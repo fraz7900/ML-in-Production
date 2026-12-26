@@ -4,7 +4,7 @@
  * unmounting a screen cancels nothing. It holds the session-pinned `ApiClient`, the `EventBus`, one object per synced thing (created lazily
  * through `owned`, kept until the scope closes), and a generation that guards late completions.
  */
-import type { ApiClient } from "../api/client";
+import type { ApiClient, ApiClientOptions } from "../api/client";
 import { EventBus } from "../events/bus";
 import type { SessionHooks } from "../session/authController";
 import type { StoredSession } from "../session/sessionStore";
@@ -30,12 +30,13 @@ export interface ScopeContext {
 
 export type ScopeState = "open" | "draining" | "closed";
 type Schedule = (run: () => void, delayMs: number) => () => void;
+type Live = NonNullable<ApiClientOptions["live"]>;
 
 export interface SessionScopeOptions {
   api: ApiClient;
   bus: EventBus;
   /** A client of this session that sends only while `live` says so. Without it `api` is used as it is. */
-  pin?: ((live: () => boolean) => ApiClient) | undefined;
+  pin?: ((live: Live) => ApiClient) | undefined;
   schedule?: Schedule | undefined;
   /** Called once when the scope closes, so its owner can let go of it. */
   onClose?: (() => void) | undefined;
@@ -43,7 +44,7 @@ export interface SessionScopeOptions {
 
 export class SessionScope {
   readonly bus: EventBus;
-  private readonly pin: (live: () => boolean) => ApiClient;
+  private readonly pin: (live: Live) => ApiClient;
   private readonly lasting: ApiClient;
   private client: ApiClient;
   /** Increases at each suspension: a client made before one stays silent for good (F-T-053-351). */
@@ -76,7 +77,8 @@ export class SessionScope {
 
   private pinned(): ApiClient {
     const born = this.era;
-    return this.pin(() => born === this.era && this.mayAsk());
+    // While a sign-out drains nothing new is read (F-T-048-466); what has to leave (a hang-up, a report) still leaves.
+    return this.pin((method) => born === this.era && this.mayAsk() && (method !== "GET" || this.phase !== "draining"));
   }
 
   get state(): ScopeState {
@@ -175,7 +177,7 @@ export function openScope(options: {
     },
   };
   const lateSuccess: ApiClient["lateSuccess"] = new Set();
-  const pin = (live: () => boolean) => options.rootApi.forSession(options.session.sessionToken, handlers, { live, lateSuccess });
+  const pin = (live: Live) =>options.rootApi.forSession(options.session.sessionToken, handlers, { live, lateSuccess });
   scope = new SessionScope({ api: options.rootApi, pin, bus: new EventBus(), schedule: options.schedule, onClose: options.onClose });
   return scope;
 }

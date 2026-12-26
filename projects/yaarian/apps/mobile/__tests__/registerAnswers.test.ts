@@ -84,7 +84,7 @@ describe("448: a registration that gets no answer ends", () => {
 
 it("425: the sentence after an unconfirmed sign-out says that friends go on seeing the profile", () => {
   expect(words.SIGN_OUT_UNCONFIRMED_TEXT).toBe(
-    "You're signed out on this phone, but our server didn't confirm it. Friends can still see your profile. Others may find it for up to a year.",
+    "You're signed out on this phone, but our server didn't confirm it. If others could see your profile, friends still can, and others may find it for up to a year.",
   );
 });
 

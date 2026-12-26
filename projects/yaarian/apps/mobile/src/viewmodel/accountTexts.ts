@@ -30,4 +30,5 @@ export const SESSION_ENDED_TEXT = "This phone can no longer open your account, a
 export const STORAGE_SAVING_TEXT = "Saving your account on this phone…";
 export const STORAGE_SAVE_TEXT = "You're in, but this phone couldn't save your account. If you close the app, you may lose it for good.";
 export const STORAGE_CLEAR_TEXT = "You're signed out, but this phone couldn't forget your account. It may open again next time.";
-export const SIGN_OUT_UNCONFIRMED_TEXT = "You're signed out on this phone, but our server didn't confirm it. Friends can still see your profile. Others may find it for up to a year.";
+// Also read by one who is suspended or has no profile (F-T-048-478), so it claims no visibility.
+export const SIGN_OUT_UNCONFIRMED_TEXT = "You're signed out on this phone, but our server didn't confirm it. If others could see your profile, friends still can, and others may find it for up to a year.";

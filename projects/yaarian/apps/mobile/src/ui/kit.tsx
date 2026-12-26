@@ -30,13 +30,15 @@ export interface ButtonProps {
   onPress: () => void;
   /** A finger has come down: for a guard that judges a tap by when its touch began. */
   onPressIn?: () => void;
+  /** The touch has ended, with or without a tap. */
+  onPressOut?: () => void;
   disabled?: boolean;
   /** Told to a screen reader only; the caller also disables the button. */
   busy?: boolean;
   kind?: "primary" | "secondary" | "danger" | "link";
 }
 
-export function Button({ label, onPress, onPressIn, disabled = false, busy = false, kind = "primary" }: ButtonProps) {
+export function Button({ label, onPress, onPressIn, onPressOut, disabled = false, busy = false, kind = "primary" }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -44,6 +46,7 @@ export function Button({ label, onPress, onPressIn, disabled = false, busy = fal
       disabled={disabled}
       onPress={onPress}
       {...(onPressIn === undefined ? {} : { onPressIn })}
+      {...(onPressOut === undefined ? {} : { onPressOut })}
       style={[styles.button, styles[kind], disabled && styles.disabled]}
     >
       <Text style={[styles.buttonText, kind === "link" && styles.linkText]}>{label}</Text>

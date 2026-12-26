@@ -58,7 +58,7 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
     deleteAccount: (token, signal) => api.forSession(token, ownCalls).deleteAccount(signal),
     accountStatus: (token, signal) => api.forSession(token, ownCalls).getAccountStatus(signal),
   };
-  const auth = new AuthController(store, (request, closeAccount, invitation) => api.register(request, closeAccount, invitation), undefined, scopes, { api: sessionApi });
+  const auth = new AuthController(store, (request, closeAccount, invitation, signal) => api.register(request, closeAccount, invitation, signal),undefined, scopes, { api: sessionApi });
   controller = auth;
   // The error's text is not logged (F-T-033-365).
   const quietly = (read: Promise<void>): void => void read.catch(() => undefined);

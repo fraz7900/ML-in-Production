@@ -62,7 +62,7 @@ export interface ApiClientOptions {
   /** Called when our server answers 403 `client_too_old` to any request, signed in or not (T-051 H12b). */
   onTooOld?: () => void;
   /** Asked before every request: once it says no, nothing is sent and the request fails as unreachable (F-T-053-351). */
-  live?: () => boolean;
+  live?: (method: RequestSpec<unknown>["method"]) => boolean;
   /** Shared by the clients of one session, so that a listener hears a late success whichever of them sent. */
   lateSuccess?: Set<LateListener>;
 }
@@ -226,7 +226,7 @@ export class ApiClient {
   }
 
   private async request<T>(spec: RequestSpec<T>): Promise<T> {
-    if (this.options.live?.() === false) throw new ApiError("network", 0);
+    if (this.options.live?.(spec.method) === false) throw new ApiError("network", 0);
     const fetchImpl = this.options.fetchImpl ?? fetch;
     const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json", [CLIENT_VERSION_HEADER]: APP_VERSION };
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";
@@ -306,7 +306,12 @@ export class ApiClient {
    * `closeAccount`: the value of an earlier `Existing-Account`, only after the person said yes to closing it.
    * `invitation`: the code of an invitation, in its one form (T-051 H11).
    */
-  async register(input: unknown, closeAccount?: ExistingAccountValue, invitation?: InvitationCode): Promise<RegisterResponse> {
+  async register(
+    input: unknown,
+    closeAccount?: ExistingAccountValue,
+    invitation?: InvitationCode,
+    signal?: AbortSignal,
+  ): Promise<RegisterResponse> {
     const headers = {
       ...(closeAccount === undefined ? {} : { [CLOSE_ACCOUNT_HEADER]: ExistingAccountValue.parse(closeAccount) }),
       ...(invitation === undefined ? {} : { [INVITATION_HEADER]: InvitationCode.parse(invitation) }),
@@ -319,6 +324,7 @@ export class ApiClient {
       authenticated: false,
       exposeExistingAccount: true,
       headers,
+      ...(signal === undefined ? {} : { signal }),
     });
   }
 

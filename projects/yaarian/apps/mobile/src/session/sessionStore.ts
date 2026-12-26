@@ -268,8 +268,23 @@ export class SessionStore {
     this.recordMayRemain = true;
     const raw = await this.storage.getItem(CLEANUP_KEY);
     if (raw === null) this.recordMayRemain = false;
-    else if (CleanupRecord.safeParse(parseJson(raw)).success) await this.applyCleanup(parseCleanup(raw), false);
-    else if ((await this.storage.getItem(SESSION_KEY)) !== null) throw new Error("the cleanup mark cannot be understood");
+    else if (CleanupRecord.safeParse(parseJson(raw)).success) {
+      await this.refuseSilentErase(raw);
+      await this.applyCleanup(parseCleanup(raw), false);
+    } else if ((await this.storage.getItem(SESSION_KEY)) !== null) throw new Error("the cleanup mark cannot be understood");
+  }
+
+  /**
+   * At a start nothing erases in silence what it cannot tell apart (F-T-048-476): a sign-in that is damaged, beside a
+   * mark that names others, or any sign-in beside a later build's mark that names nobody this build can read.
+   */
+  private async refuseSilentErase(raw: string): Promise<void> {
+    const mark = parseCleanup(raw);
+    const stored = await this.storage.getItem(SESSION_KEY);
+    if (stored === null || !mark.sessionKey) return;
+    const later = Object.keys(parseJson(raw) as object).some((key) => !(key in CleanupRecord.shape));
+    const unclear = mark.owners.length === 0 ? later : !ReadSession.safeParse(parseJson(stored)).success;
+    if (unclear) throw new Error("the cleanup mark does not say that this sign-in ended");
   }
 
   /**

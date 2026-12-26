@@ -203,7 +203,12 @@ export class AuthController {
 
   constructor(
     private readonly store: SessionStore,
-    private readonly registerApi: (request: RegisterRequest, closeAccount?: string, invitation?: string) => Promise<RegisterResponse>,
+    private readonly registerApi: (
+      request: RegisterRequest,
+      closeAccount?: string,
+      invitation?: string,
+      signal?: AbortSignal,
+    ) => Promise<RegisterResponse>,
     private readonly now: () => Date = () => new Date(),
     private readonly hooks: SessionHooks = NO_HOOKS,
     options: AuthControllerOptions = {},
@@ -300,7 +305,7 @@ export class AuthController {
    */
   onForeground(): void {
     if (this.view.state.kind === "storageError") return void this.load().catch(() => undefined);
-    if (this.view.barred !== null) void this.checkAccount();
+    if (this.view.barred !== null || this.statusWanted) void this.checkAccount(); // a lost question is asked again (471)
     void this.maybeRenew(false);
   }
 
@@ -335,7 +340,10 @@ export class AuthController {
     }
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
     if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return;
-    if (answer !== TIMEOUT) this.countsFrom = asked;
+    if (answer !== TIMEOUT) {
+      this.countsFrom = asked;
+      this.statusWanted = false; // the question is answered, whoever asked it (F-T-048-471)
+    }
     if (answer !== TIMEOUT && answer.status === "active") this.accountAlive(era);
     const { barred } = this.view;
     if (answer === TIMEOUT) {
@@ -447,6 +455,7 @@ export class AuthController {
     const era = this.eraOfLife();
     this.renewalsSent += 1;
     let answered = false;
+    let followUp: Promise<void> | null = null;
     let tell!: (value: boolean) => void;
     this.renewalAnswered = new Promise((resolve) => (tell = resolve));
     try {
@@ -460,9 +469,8 @@ export class AuthController {
       const { expiresAt } = result;
       this.accountAlive(era);
       this.update({ state: { kind: "signedIn", session: { ...this.view.state.session, expiresAt } } });
-      const wanted = this.statusWanted || this.view.barred !== null;
-      this.statusWanted = false;
-      if (wanted) void this.checkAccount();
+      // Still wanted until an answer arrives: `checkAccount` alone settles it.
+      if (this.statusWanted || this.view.barred !== null) followUp = this.checkAccount();
       this.track(
         this.store
           .updateExpiry(token, expiresAt)
@@ -486,7 +494,9 @@ export class AuthController {
         await this.sessionRejected(token);
       }
     } finally {
-      tell(answered);
+      // Asked for and lost: false, so the socket's count of failures asks once more. It waits, not this attempt.
+      if (followUp === null) tell(answered);
+      else void followUp.catch(() => undefined).then(() => tell(answered && !this.statusWanted));
       if (this.renewAttempt === attempt) {
         this.renewAttempt = null;
         this.checkAgainLater();
@@ -494,6 +504,15 @@ export class AuthController {
         if (this.returnedDuringAttempt) void this.maybeRenew(false);
       }
     }
+  }
+
+  /** Ends the sign-in of a registration that answered after it was given up. Best effort: nothing waits for it. */
+  private endUnwanted(sent: Promise<RegisterResponse>): void {
+    const api = this.sessionApi;
+    if (api === undefined) return;
+    void sent
+      .then((late) => withDeadline(this.schedule, SIGN_OUT_DELETE_TIMEOUT_MS, (signal) => api.deleteSession(late.sessionToken, signal)))
+      .catch(() => undefined); // no late answer, or no server: the next registration replaces the account
   }
 
   /**
@@ -507,9 +526,17 @@ export class AuthController {
       this.update({ busy: true, error: null, goodNews: false });
       const request = buildRegisterRequest(form, await this.store.getOrCreateInstallId());
       if (request === null) return null;
-      const answer = await withDeadline(this.schedule, REGISTER_TIMEOUT_MS, () => this.registerApi(request, closeAccount, invitation));
-      // Given up: a later 201 is not taken. The next try replaces that unused account by itself (F-T-048-448).
-      if (answer === TIMEOUT) throw new ApiError("network", 0);
+      let sent: Promise<RegisterResponse> | undefined;
+      const answer = await withDeadline(this.schedule, REGISTER_TIMEOUT_MS, (signal) => {
+        sent = this.registerApi(request, closeAccount, invitation, signal);
+        return sent;
+      });
+      // Given up, and broken off (F-T-048-477): a 201 that comes all the same is not taken, and its sign-in is ended.
+      // The next try replaces that unused account by itself (F-T-048-448).
+      if (answer === TIMEOUT) {
+        if (sent !== undefined) this.endUnwanted(sent);
+        throw new ApiError("network", 0);
+      }
       const { accountId, handle, sessionToken, expiresAt } = answer;
       const session = { accountId, handle, sessionToken, expiresAt };
       // Signed in at once (the scope first, so the first signed-in render has it). Saving is queued behind any

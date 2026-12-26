@@ -88,7 +88,7 @@ it("the words are those of the design, word for word", () => {
     STORAGE_SAVING_TEXT: "Saving your account on this phone…",
     STORAGE_SAVE_TEXT: "You're in, but this phone couldn't save your account. If you close the app, you may lose it for good.",
     STORAGE_CLEAR_TEXT: "You're signed out, but this phone couldn't forget your account. It may open again next time.",
-    SIGN_OUT_UNCONFIRMED_TEXT: "You're signed out on this phone, but our server didn't confirm it. Friends can still see your profile. Others may find it for up to a year.",
+    SIGN_OUT_UNCONFIRMED_TEXT: "You're signed out on this phone, but our server didn't confirm it. If others could see your profile, friends still can, and others may find it for up to a year.",
   });
 });
 

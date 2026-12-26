@@ -65,10 +65,10 @@ describe("477: a registration that was given up can replace nothing", () => {
   });
 
   it("the request itself carries the signal", async () => {
-    const fetchImpl = jest.fn(async (_url: string, _init: RequestInit) => jsonResponse({ error: "internal" }, 500));
+    const fetchImpl = jest.fn<Promise<Response>, [string, RequestInit]>(async () => jsonResponse({ error: "internal" }, 500));
     const abort = new AbortController();
     const api = new ApiClient({ baseUrl: "https://api.example.test", getToken: () => null, fetchImpl: fetchImpl as never });
-    await api.register({ installId: INSTALL_ID, handle: "chai_lover", declaredAdult: true, acceptedTermsVersion: 1 }, undefined, undefined, abort.signal).catch(() => undefined);
+    await api.register({ installId: INSTALL_ID, clientVersion: "1.0.0", handle:"chai_lover", declaredAdult: true, acceptedTermsVersion: "2026-01-01" }, undefined, undefined, abort.signal).catch(() => undefined);
     expect(fetchImpl.mock.calls[0]?.[1].signal).toBe(abort.signal);
   });
 });
