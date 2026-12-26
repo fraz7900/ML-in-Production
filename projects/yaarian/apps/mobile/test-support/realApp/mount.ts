@@ -24,6 +24,8 @@ export interface Drawn {
   type: unknown;
   props: Props;
   words: string;
+  /** How deep it lies in what is drawn: for a picture of the screen (T-054). */
+  depth?: number;
 }
 
 const nothing = (): void => undefined;
@@ -89,14 +91,14 @@ export function mount(element: React.ReactElement) {
   /** What can be reached now, each with the words it shows; `all` has the hidden parts too. */
   const drawn = (all = false): Drawn[] => {
     const found: Drawn[] = [];
-    const walk = (fiber: Fiber | null): string => {
+    const walk = (fiber: Fiber | null, depth = 0): string => {
       let words = "";
       for (let at = fiber; at !== null; at = at.sibling) {
         if (typeof at.memoizedProps === "string") words += at.memoizedProps;
         else if (all || !unreachable(at.memoizedProps)) {
-          const one: Drawn = { type: at.type, props: (at.memoizedProps ?? {}) as Props, words: "" };
+          const one: Drawn = { type: at.type, props: (at.memoizedProps ?? {}) as Props, words: "", depth };
           found.push(one);
-          one.words = walk(at.child);
+          one.words = walk(at.child, depth + 1);
           words += one.words;
         }
       }

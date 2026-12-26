@@ -3,6 +3,7 @@
 import { StyleSheet, Text, TextInput, useColorScheme } from "react-native";
 
 import { colours, TOUCH_HEIGHT } from "../src/ui/theme";
+import { picture, writeBook } from "./lookBook";
 import type { Drawn } from "./realApp/mount";
 
 interface Look {
@@ -35,6 +36,8 @@ export function watchWalk(scheme: "light" | "dark"): { seen: Set<string>; looked
   // Both kinds that are checked must have been met, or the checks say nothing.
   let words = 0;
   let taps = 0;
+  const pictures = new Set<string>();
+  if (process.env.LOOK_BOOK) afterAll(() => writeBook(scheme, pictures));
   jest.doMock("./realApp/world", () => {
     const actual = jest.requireActual("./realApp/world");
     return {
@@ -47,6 +50,7 @@ export function watchWalk(scheme: "light" | "dark"): { seen: Set<string>; looked
           words += drawn.filter(({ type }) => type === Text).length;
           taps += drawn.filter(tappable).length;
           for (const fault of faults(drawn, scheme)) seen.add(fault);
+          if (process.env.LOOK_BOOK) pictures.add(picture(app.drawn(true)));
         };
         return { ...app, pass };
       },
