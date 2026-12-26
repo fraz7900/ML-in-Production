@@ -9,7 +9,7 @@ import { HttpError } from "../http.js";
 import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
 import { TOO_NARROW, tooNarrow } from "./screens.js";
 import type { Services } from "../services.js";
-import { closeForPerson, makeInvitation, type CloseResult, type InviteResult } from "./codes.js";
+import { closeForPerson, makeInvitation, type CloseResult, type InviteConfirmation, type InviteResult } from "./codes.js";
 import { ban, DECISION_BUDGET_MS, emptyBio, lift, preserve, suspend,type Decision, type ExpectedAccount } from "./decide.js";
 import { accountStateNow, readAccountConfirm, readReportConfirm, stateNow, type InForce, type Reader } from "./read.js";
 import type { ReportView } from "./report.js";
@@ -19,7 +19,8 @@ import type { Terminal } from "./terminal.js";
 // As migration 037 has it, counted in characters.
 const NOTE_MAX = 500;
 
-export type DecisionProgress = "idle" | "running" | "done" | "not_done" | "not_known" | "closed_no_code" | "closed_code_unknown";
+export type DecisionProgress = "idle" | "running" | "done" | "not_done" | "not_known" | "code_not_made"
+  | "closed_no_code" | "closed_code_unknown";
 export interface ExpectedReport { preserved: boolean; closed: boolean }
 
 export interface Decisions {
@@ -29,7 +30,7 @@ export interface Decisions {
   preserve: (reportId: string, expected?: { preserved: boolean; closed: boolean }) => Promise<Decision>;
   close: (reportId: string, outcome: ReportOutcome, note: string, expected?: ExpectedReport) => Promise<Closing>;
   emptyBio: (accountId: string, seen: string, expectedAccountId?: string) => Promise<Decision>;
-  invite: (after: string | "nobody", days?: number) => Promise<InviteResult>;
+  invite: (after: string | "nobody", days?: number, confirmation?: InviteConfirmation) => Promise<InviteResult>;
   closeAccount: (accountId: string) => Promise<CloseResult>;
 }
 
@@ -65,7 +66,7 @@ export function decisionsOn(pool: Pool, staff: string): Decisions {
     preserve: (id, expected) => preserve(services, staff, id, expected),
     close: (id, outcome, note, expected) => close(pool, staff, id, outcome, note, expected),
     emptyBio: (id, seen, expectedAccountId) => emptyBio(services, staff, id, seen, expectedAccountId),
-    invite: (after, days = 14) => makeInvitation(services, staff, { days, after }),
+    invite: (after, days = 14, confirmation) => makeInvitation(services, staff, { days, after, ...confirmation }),
     closeAccount: (accountId) => closeForPerson(services as Services, staff, accountId),
   };
 }
@@ -147,7 +148,7 @@ const typed = async ({ terminal }: Deciding, lines: string[], word: string) => {
 const nameOf = (deciding: Deciding, handle: Theirs | null) => handle
   ? framed(handle, Math.max(deciding.terminal.width(), MIN_WIDTH)) : ["(a person with no account)"];
 
-type About = { accountId: string } | { bioOf: string } | { reportId: string; told: "preserved" | "closed" };
+type About = { accountId: string; lostPhone?: true } | { bioOf: string } | { reportId: string; told: "preserved" | "closed" };
 
 // Said after `unsure` or `changed`: what is true now (F-T-053-548: name reason/end and both report facts).
 async function stateLine({ pool, reader }: Deciding, about: About, { retryHint = false } = {}): Promise<string> {
@@ -156,6 +157,9 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
     const now = await accountStateNow(pool, reader, about.accountId);
     if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
     if ("gone" in now.view) return `Now it is not there any more.${hint}`;
+    if (about.lostPhone && now.view.status === "closed") {
+      return "Now the person is closed; no code was made. Make one from Somebody lost their phone with the same handle.";
+    }
     const detail = [
       ...now.view.reason ? [`Reason: ${said(now.view.reason)}.`] : [],
       ...now.view.until ? [`Until: ${now.view.until.toISOString().slice(0, 16).replace("T", " ")} UTC.`] : [],
@@ -166,7 +170,7 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
     const fresh = await readAccountConfirm(pool, reader, about.bioOf);
     if (fresh.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
     if (fresh.view.deletedByPerson || fresh.view.status === "closed") {
-      return `${ANSWERS.no_living_account}${hint}`;
+      return `The person no longer has an account.${hint}`;
     }
     return `Now the bio ${fresh.view.bio === "" ? "is empty" : "has other text"}.${hint}`;
   }
@@ -198,10 +202,15 @@ export async function track<T extends { answer: string }>(deciding: Deciding, do
   }
 }
 
+export async function uncertainOutcome(deciding: Deciding, about: About): Promise<string[]> {
+  const heading = "accountId" in about && about.lostPhone ? "It is not known whether it was closed." : ANSWERS.unsure;
+  return [heading, await stateLine(deciding, about, { retryHint: true })];
+}
+
 async function answered(deciding: Deciding, about: About, decision: Decision): Promise<string[]> {
+  if (decision.answer === "unsure") return uncertainOutcome(deciding, about);
   const lines = [ANSWERS[decision.answer]];
   if (decision.successor !== undefined) lines.push("The decision is about the newer account of the person.");
-  if (decision.answer === "unsure") return [...lines, await stateLine(deciding, about, { retryHint: true })];
   if (decision.answer === "changed") return [...lines, await stateLine(deciding, about)];
   return lines;
 }
@@ -262,8 +271,7 @@ async function closeFrom(deciding: Deciding, view: ReportView): Promise<string[]
   if (!sure) return NOTHING;
   const { answer } = await track(deciding, "closed", () =>
     deciding.act.close(view.reportId, outcome, note, rendered));
-  if (answer === "unsure") return [ANSWERS.unsure, await stateLine(deciding, { reportId: view.reportId, told: "closed" },
-    { retryHint: true })];
+  if (answer === "unsure") return uncertainOutcome(deciding, { reportId: view.reportId, told: "closed" });
   if (answer === "changed") return [CLOSINGS.changed, await stateLine(deciding, { reportId: view.reportId, told: "closed" })];
   return [CLOSINGS[answer]];
 }

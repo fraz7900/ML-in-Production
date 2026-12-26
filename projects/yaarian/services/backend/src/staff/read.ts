@@ -67,13 +67,16 @@ export async function lineOf(db: PoolClient, id: string): Promise<string[]> {
 // person no longer has an account. Every screen asks here, so that no two say different things about one person.
 export interface Standing {
   id: string; handle: string | null; status: string; until: Date | null; reason: string | null;
-  deletedByPerson: boolean; barLogN: string | null; bio: string;
+  deletedByPerson: boolean; closedByStaff: boolean; barLogN: string | null; bio: string;
 }
+const CLOSED_BY_STAFF = `a.status = 'closed' AND EXISTS (SELECT 1 FROM staff_log l
+  WHERE l.account_id = a.id AND l.action = 'close_account')`;
 export async function standing(db: PoolClient, id: string): Promise<Standing> {
   return (await one<Standing>(db, `SELECT a.id, CASE WHEN a.status <> 'closed' THEN a.handle END AS handle, a.status,
       a.suspended_until AS until,
       CASE WHEN a.status IN ('suspended', 'banned') THEN COALESCE(a.status_reason, 'rules') END AS reason,
       EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson",
+      ${CLOSED_BY_STAFF} AS "closedByStaff",
       CASE WHEN a.status <> 'closed' AND NOT EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id)
         THEN a.bio ELSE '' END AS bio,
       CASE WHEN a.status IN ('suspended', 'banned') THEN (SELECT l.n::text FROM staff_log l
@@ -208,7 +211,7 @@ export function accountStateNow(pool: Pool, reader: Reader, accountId: string): 
   return logged(pool, async (db) => {
     await ownIds(db, reader);
     const s = await standing(db, accountId);
-    return { answer: "shown" as const, view: AccountNow.parse({ status: s.status, reason: s.reason, until: s.until }) };
+    return { answer: "shown" as const, view: AccountNow.parse(s ? { status: s.status, reason: s.reason, until: s.until } : { gone: true }) };
   });
 }
 
@@ -256,7 +259,7 @@ export function readReportConfirm(pool: Pool, reader: Reader, reportId: string):
 // Parsed by a strict shape, handle wrapped as Theirs, and writes a list log line unless log: false (F-T-053-677, 684).
 const FoundByHandle = z.strictObject({
   accountId: z.string(), handle: theirs, status: z.string(), createdAt: until, closedAt: until,
-  lastSignIn: until, own: z.boolean(), newerStatus: z.string().nullable(), deletedByPerson: z.boolean(),
+  lastSignIn: until, own: z.boolean(), newerStatus: z.string().nullable(), deletedByPerson: z.boolean(), closedByStaff: z.boolean(),
 });
 export type FoundByHandle = z.infer<typeof FoundByHandle>;
 export function findByHandle(pool: Pool, reader: Reader, handle: string, { log = true } = {}):
@@ -266,12 +269,13 @@ export function findByHandle(pool: Pool, reader: Reader, handle: string, { log =
     if (log) await writeStaffLog(db, { staff: reader.staff, action: "list" });
     const row = await one<{
       accountId: string; handle: string; status: string; createdAt: Date | null; closedAt: Date | null;
-      lastSignIn: Date | null; newerStatus: string | null; deletedByPerson: boolean;
+      lastSignIn: Date | null; newerStatus: string | null; deletedByPerson: boolean; closedByStaff: boolean;
     }>(db, `SELECT a.id AS "accountId", a.handle, a.status, a.created_at AS "createdAt", a.closed_at AS "closedAt",
         (SELECT max(s.expires_at) - make_interval(secs => $2) FROM sessions s WHERE s.account_id = a.id) AS "lastSignIn",
         CASE WHEN a.line_id IS NOT NULL THEN (SELECT b.status FROM accounts b
           WHERE b.line_id = a.line_id AND b.status <> 'closed' ORDER BY b.lock_seq DESC LIMIT 1) END AS "newerStatus",
-        EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson"
+        EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson",
+        ${CLOSED_BY_STAFF} AS "closedByStaff"
       FROM accounts a WHERE lower(a.handle) = lower($1)
       ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`, [handle, SESSION_TTL_SECONDS]);
     if (!row) return { answer: "not_found" as const };

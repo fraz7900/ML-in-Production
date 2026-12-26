@@ -54,7 +54,7 @@ async function staffCommand(): Promise<number> {
     if (known !== "ok") throw new Refused(known === "no_account" ? "unknown_account" : "account_gone");
 
     const terminal = terminals.openTerminal(process.stdin, process.stdout);
-    let decisionState: "idle" | "running" | "done" | "not_done" | "not_known" | "closed_no_code" | "closed_code_unknown" = "idle";
+    let decisionState: import("./decisions.js").DecisionProgress = "idle";
     let endedBySignal = false;
     try {
       await runMenu({ terminal, pool, reader: { staff: staff!, ...account && { account } },
@@ -75,6 +75,7 @@ async function staffCommand(): Promise<number> {
       if (endedBySignal && decisionState !== "idle") {
         const line = decisionState === "done" ? "The last decision was done."
           : decisionState === "not_done" ? "The last decision was not done."
+            : decisionState === "code_not_made" ? "No code was made."
             : decisionState === "closed_no_code"
               ? "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle."
               : decisionState === "closed_code_unknown"

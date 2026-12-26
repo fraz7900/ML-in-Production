@@ -106,7 +106,8 @@ function reportedLines(view: ReportView, width: number): string[] {
       ? ` until ${reported.until ? time(reported.until) : "lifted"}` : ""}`
       + `${reported.reason ? `, reason: ${said(reported.reason)}` : ""}`,
     ...reported.newerAccount ? ["This person has a newer account."] : [],
-    ...reported.deletedByPerson ? ["The person has deleted this account."] : [],
+    ...reported.closedByStaff ? ["We closed this account."]
+      : reported.deletedByPerson ? ["The person has deleted this account."] : [],
     `Other reports about this person: ${others.reports}, by ${plural(others.otherPeople, "other person", "other people")}; `
       + `${others.byThisReporter} by this reporter.`,
     `Of the other reports, closed as no breach: ${others.noBreach}, as false: ${others.falseReports}.`,

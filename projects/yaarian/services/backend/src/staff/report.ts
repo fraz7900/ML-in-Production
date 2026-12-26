@@ -23,7 +23,7 @@ const ReportView = z.strictObject({
   keptBio: theirs.nullable(),
   reported: z.strictObject({ bio: theirs.nullable(), accountId: z.string(), handle: theirs.nullable(), interests: z.array(theirs),
     languages: z.array(theirs),createdAt: z.date().nullable(), status: z.string(), until, reason,
-    newerAccount: z.boolean(), deletedByPerson: z.boolean() }),
+    newerAccount: z.boolean(), deletedByPerson: z.boolean(), closedByStaff: z.literal(true).optional() }),
   // The other reports about the reported person that are still kept.
   others: z.strictObject({ reports: count, otherPeople: count, byThisReporter: count, noBreach: count, falseReports: count,
     categories: z.array(z.strictObject({ category: z.string(), reports: count, people: count })) }),
@@ -67,7 +67,7 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
     reported: { bio: wrap(bio || null), createdAt: profile.createdAt, interests: profile.interests.map(wrap), languages: profile.languages.map(wrap),
       accountId: found.target, handle: wrap(person.handle), status: person.status, until: person.until,
       reason: person.reason, newerAccount: person.id !== found.target && person.status !== "closed",
-      deletedByPerson: person.deletedByPerson },
+      deletedByPerson: person.deletedByPerson, ...person.closedByStaff && { closedByStaff: true } },
     others: {
       ...await one(db, `SELECT count(*)::int AS reports,
           count(DISTINCT ${PERSON("a")}) FILTER (WHERE a.id <> ALL($3))::int AS "otherPeople",
