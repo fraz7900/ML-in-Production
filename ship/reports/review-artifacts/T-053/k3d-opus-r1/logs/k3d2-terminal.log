@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+401 [["call_ending","suspended",["suspend"]],"ended","done"]
+401 [["call_ending","suspended",["suspend"]],"ended","done"]
+401 RACED {"done active cancelled":16,"done active declined":20,"done active ended":4}
+401 SERVER OFF ["call_ending","expired","done"]
+401 DELETED [[503,"accepted"],"ended","done","closed"]
+402 ["accounts",{"answer":"bad_end"},"active",[]]
+402 ["staff_log",{"answer":"bad_end"},"active",[]]
+402 LEFT {"seen":{"bad_end":132,"done":268},"doneButOverWhenTheAnswerCame":35,"mostMs":2.6}
+STAYS {"way":"Ctrl-C","rows":40,"words":false,"code":"code 130","lines":["code 130","shell$"]}
+STAYS {"way":"Ctrl-D","rows":40,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"SIGTERM","rows":40,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"SIGHUP","rows":40,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"the database's connections cut, then b, b, q","rows":40,"words":false,"code":"code 0","lines":["code 0","shell$"]}
+STAYS {"way":"Ctrl-C","rows":12,"words":false,"code":"code 130","lines":["code 130","shell$"]}
+STAYS {"way":"Ctrl-D","rows":12,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"SIGTERM","rows":12,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"SIGHUP","rows":12,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"the database's connections cut, then b, b, q","rows":12,"words":false,"code":"code 0","lines":["code 0","shell$"]}
+STAYS CONFIRMATION ["code 130","shell$"]
+CTRL-Z {"stopped":true,"words":true,"after":["code 148","shell$ fg","node --import tsx src/staff/main.ts","p preserve, s suspend, x ban, c close, b back:"]}
+CTRL-C IN A DECISION {"row":{"status":"suspended","reason":"rules","until":null},"lines":["s1 suspend rules"],"left":["The last decision was done.","code 130","shell$"]}
+CTRL-C BEFORE THE SECOND {"row":{"status":"active","reason":null,"until":null},"left":["The last decision was done.","code 130","shell$"]}
+ ❯ |probe-terminal| ../../../../data/t053-k3d-opus-r1/terminal.probe.test.ts (14 tests | 1 failed) 31117ms
+   × Ctrl-Z at a report, and coming back 5030ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-terminal| ../../../../data/t053-k3d-opus-r1/terminal.probe.test.ts > Ctrl-Z at a report, and coming back
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/t053-k3d-opus-r1/terminal.probe.test.ts:103:32
+    101|   type("b"); await delay(1_000);
+    102|   say("CTRL-Z", { ...listeners, after: left().slice(-4) });
+    103|   expect.soft(listeners.words).toBe(false);
+       |                                ^
+    104| });
+    105|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 20 passed (21)
+   Start at  00:06:47
+   Duration  75.69s (tests 97%, transform 2%, import 1%)
+

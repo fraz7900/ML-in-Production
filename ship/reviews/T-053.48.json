@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "181c69bcd71dbe9f6df65c2c96965fd14d671f95",
+  "base": "546a5a9014fc810bc837b4eb5218ffefea9dd6b0",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "c0807b99-328b-4ad0-bdc8-0d1780f1eaf9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:52:03.308435+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K3d2, 546a5a90..181c69bc, round 1, fresh Opus. One MAJOR (F-T-053-556): in a flood line of three or more reports, m goes to and fro between the first two, so the others cannot be opened, against point 8 of the build brief. Three new MINOR; 463, 465, 468 and 479 stay open in part. What holds: the 476 matrix of K3d1 also here; 7292 comparisons of random histories without one wrong sentence; one act, one true line in the log; no page after the last; every cut of the connection is told truthfully, a cut COMMIT as not known; 'start the command again' when the reader's account is gone; reading changes no table but the reading lines and opened_at. Own faults, fsModuleCache off: 62 planted, 59 loaded, 28 of them red and 31 green (three in main.ts did not load, because its tests start a process; the green ones stand under 468, 479, 491 and F-T-053-551). Checks: 19 files, 285 tests pass (src/staff and the lock scans); typecheck and eslint of src/staff clean. This version also runs beside the columns of migration 040 without telling or erasing any of them. Not verified: terminals other than tmux; the command in the server's image.",
+    "findings": [
+      {
+        "id": "F-T-053-556",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 88,
+        "title": "m reaches only the first two reports of a flood line",
+        "evidence": "[ordinary mistake] Three reports of one person about another: open the line, type m again and again. The screen offers 'm more reports (2)' each time, and shows report 1, 2, 1, 2 ...; the third never comes. With five, three are never seen. menu.ts takes view.samePair[0], and report.ts gives the others in order of time without the present one, so the oldest other is always taken. Point 8 of the build brief: 'every report of a flood line can be opened'. The reader is told that there are more, may decide on a person without the worst of them, and gets there only by closing the earlier ones first, which is what 463 was about. The test has two reports, the one number that works. Take the next one after the present id and begin again after the last; test with three.",
+        "test": "data/t053-k3d-opus-r1/flood.probe.test.ts (a line of 3 reports, a line of 5 reports: red; of 2: green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-557",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 87,
+        "title": "After a decision and m, 'Done.' stands under the next report",
+        "evidence": "[ordinary mistake] Preserve the first report, then m: the second report is shown with 'Done.' under it, though it is not preserved. The notice is not emptied when m changes the report. If that reading fails, the screen says 'Done. Only the report could not be shown.' about something else.",
+        "test": "data/t053-k3d-opus-r1/flood.probe.test.ts (what was decided on one report does not stand under the next one)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-558",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 92,
+        "title": "m at a report without others leaves the report",
+        "evidence": "[ordinary mistake] After the last other report is closed, or by habit, m is not among the choices and falls through to 'back'. Nothing is stored. Ask again instead, as for a word that is not known.",
+        "test": "data/t053-k3d-opus-r1/flood.probe.test.ts (m where there is nothing more)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-559",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 50,
+        "title": "After the only line of the last page is closed, an empty page 2 stands there",
+        "evidence": "[ordinary mistake] 11 lines, page 2, the one line there is closed: 'Open reports: 10 in 10 lines. Page 2.' with nothing under it. Going on is bounded now, but a page that has vanished is not left. Take the last page that exists.",
+        "test": "data/t053-k3d-opus-r1/flood.probe.test.ts (the last page: its only line is closed)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 50,
+        "title": "n goes on from the last page to empty ones",
+        "evidence": "[ordinary mistake] Fixed in both lists. A rest is F-T-053-559.",
+        "test": "data/t053-k3d-opus-r1/sentences.probe.test.ts (PAGES)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-463",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 88,
+        "title": "The other reports of a flood line cannot be read before the first one is closed",
+        "evidence": "[missing context] Repaired for a line of two only: see F-T-053-556, which carries the weight.",
+        "test": "data/t053-k3d-opus-r1/flood.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-464",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 72,
+        "title": "'The database did not answer' is also said when it did",
+        "evidence": "[ordinary mistake] Fixed; a reader whose account is gone is told to start the command again.",
+        "test": "data/t053-k3d-opus-r1/old.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-465",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 267,
+        "title": "In a window under 24 columns a person's words can begin a line without the bar",
+        "evidence": "[ordinary mistake] Fixed for the report and for 'in force now', which show only the wish for a wider window. A rest, at 18 columns: under that wish the choices p, s, x and c are still offered, and the confirmation of a suspension prints the person's name. So somebody can be suspended by a reader who was shown nothing of the report. Taken by the letter this is against point 8 ('no words of people are shown, only the wish for a wider window'); I leave it MINOR because the name is only a handle, stands behind its bar, and no sign of it can imitate the command. Repair it with 556: ask nothing but b under 24 columns, also at the confirmation.",
+        "test": "data/t053-k3d-opus-r1/now.probe.test.ts (the narrow window)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-466",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/screens.ts",
+        "line": 105,
+        "title": "'The person no longer has an account' is more than is known",
+        "evidence": "[missing context] Fixed, and held by a test.",
+        "test": "src/staff/k3d2-points.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-467",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/screens.ts",
+        "line": 105,
+        "title": "Interests, languages and age are those of the old account under the name of the new one",
+        "evidence": "[missing context] Fixed, and held by a test.",
+        "test": "src/staff/k3d2-points.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-468",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3d2-points.test.ts",
+        "line": 73,
+        "title": "Almost no sentence of the screens is held by a test",
+        "evidence": "[ordinary mistake] Point 10 asks for every sentence in a table; the table has ten, all of one report. Loaded and green: answered-swapped (a call answered or not), caller-swapped, block-swapped, unknown-block-is-no, others-swapped, banned-as-suspended, own-line-hidden, in-force-deleted-unsaid, current-reason-unsaid, more-not-offered, more-of-anybody and more-closed-too (m), message-raw (the message without its bar), confirm-logs (the reading before a confirmation writes a list line, which the test of 483 filters out). The sentences are right today, by 7292 comparisons; nothing notices when one turns round. message-raw, caller-swapped and block-swapped first.",
+        "test": "data/t053-k3d-opus-r1/faults-k3d.mjs, logs/k3d2-faults.log; sentences.probe.test.ts and histories.probe.test.ts compare with what is stored",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-479",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3d2-points.test.ts",
+        "line": 19,
+        "title": "A ban is offered with the reason review, and the person then reads that they broke the rules",
+        "evidence": "[missing context] The act is fixed: review for a suspension only, and what the person will read stands under each reason and is what the app says, for a ban too. The test asked for is not there in full: for rules, harassment and spam it looks for pieces typed into the test itself, not for PERSON_READS. Loaded and green: reads-swapped (harassment and spam exchanged), reads-opening-changed ('Your account is suspended.' changed), reads-unsaid (the line left out). Compare the whole sentence of every reason, and the screen.",
+        "test": "data/t053-k3d-opus-r1/faults-k3d.mjs (reads-swapped, reads-opening-changed, reads-unsaid)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-483",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 148,
+        "title": "The log says that lists were read when only one state was asked",
+        "evidence": "[missing context] Fixed: a sitting with m and a suspension writes list, open_report, open_report, suspend, list.",
+        "test": "data/t053-k3d-opus-r1/flood.probe.test.ts (log lines of a sitting)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-484",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/k3d2-points.test.ts",
+        "line": 164,
+        "title": "Three faults of the decisions that no test notices",
+        "evidence": "[ordinary mistake] Fixed: a test for each of the three.",
+        "test": "src/staff/k3d2-points.test.ts (468, 484; 484)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-491",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/k3d2-points.test.ts",
+        "line": 32,
+        "title": "No test sees the end judged before the log line is written",
+        "evidence": "[ordinary mistake] Fixed in the weakest form: the test reads the source and compares two positions. It notices the line being moved, not another way to the same mistake. My planted fault end-before-log stays green only because the test reads the file on the disk.",
+        "test": "src/staff/k3d2-points.test.ts (491)",
+        "decision": null
+      }
+    ]
+  }
+}

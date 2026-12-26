@@ -1,0 +1,310 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+CHANGED suspend active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED suspend active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s1\", b.accountId, (0,__vite_ssr_impo","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED suspend active ["0,__vite_ssr_import_1__.ban)(k.services, \"s2\", b.accountId, { reason: \"rules\" })","It changed meanwhile. Nothing was done.",["Now the person is banned."]]
+CHANGED suspend active [".remove(b)","The person no longer has an account. Nothing was done.",[]]
+CHANGED suspend active [".reinstall(b, `n_${b.handle}`)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED ban active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, (0,__vite_ssr_impo","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED ban active [".remove(b)","The person no longer has an account. Nothing was done.",[]]
+CHANGED ban active [".reinstall(b, `n_${b.handle}`)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED ban suspended [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\treason: \"rul","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.ban)(k.services, \"s2\", b.accountId, { reason: \"rules\" })","It changed meanwhile. Nothing was done.",["Now the person is banned."]]
+CHANGED lift suspended [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\treason: \"rul","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED lift banned [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is banned."]]
+CHANGED lift banned [") => {\n\t\t\t\tawait (0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId);\n\t\t","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+AGAIN ["1. suspended until lifted, reason: rules","The person is suspended now.","Current reason: rules.","1. banned, reason: spam","It changed meanwhile. Nothing was done.","The person is banned now.","Current reason: spam.","Done."]
+MINOR ["another report","Done."]
+MINOR ["a block","Done."]
+MINOR ["a new profile","Done."]
+MINOR ["the reporter registers again","Done."]
+MINOR ["another reader opens it","Done."]
+NAME {"old":"end_44","new":"other_end_44","confirmation":["Ban this person. Only a lift ends a ban.","To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.","Open requests end, and a running call ends. Ended calls and requests do not come back.","This is a newer account of the same phone.","About:","│ end_44","The person is active now.","Reason: our rules."],"banned":{"status":"banned","reason":"rules","until":null},"after":["│ other_end_44","│ ","│ en","│ end_43"]}
+NAME IN FORCE {"old":"end_45","new":"later_end_45","confirmation":["Lift. The account can be used again.","Friends see this person again and can write to them. Ended calls and requests do not come back.","This is a newer account of the same phone.","About:","│ end_45","The person is suspended now.","Current reason: rules.","A reporter has blocked this person: not known."]}
+REPORT preserve, preserved before the confirmation ["Already so. Nothing was done."]
+REPORT preserve, closed before the confirmation ["Nothing was done."]
+REPORT preserve, deleted before the confirmation ["That is not there any more. Nothing was done. That report is not there any more."]
+REPORT preserve, preserved before the word ["It changed meanwhile. Nothing was done.","Now the report is preserved."]
+REPORT preserve, closed before the word ["Done."]
+REPORT preserve, deleted before the word ["That is not there any more. Nothing was done. That report is not there any more."]
+REPORT close, preserved before the confirmation ["Nothing was done."]
+REPORT close, closed before the confirmation ["The report is closed already. Nothing was done."]
+REPORT close, deleted before the confirmation ["That is not there any more. Nothing was done. That report is not there any more."]
+REPORT close, preserved before the word ["It changed meanwhile. Nothing was done.","Now the report is not closed."]
+REPORT close, closed before the word ["It changed meanwhile. Nothing was done.","Now the report is closed."]
+REPORT close, deleted before the word ["That is not there any more. Nothing was done. That report is not there any more."]
+NARROW ["<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   q leave","> [1]","<clear>","Open reports: 1 in 1 lines. Page 1.","1. other, profile, 0 h old, not opened","Number to open, n next, p previous, b back: [1]","<clear>","Report: other, from a profile, 2026-12-26 04:58 UTC","Words of the reporter:","(no text)","No friendship between the two is stored.","The reporter has blocked the reported person: no.","","Reported person:","│ end_71","Interests and languages:","│ ","│ en","Account made: 0 h ago","Now: active","Other reports about this person: 0, by 0 other people; 0 by this reporter.","Of the other reports, closed as no breach: 0, as false: 0.","Earlier decisions: none","","Reporter:","│ end_70","Reports by this person: 1 about 1 people; closed as no breach: 0, as false: 0.","p preserve, s suspend, x ban, c close, b back: [s]","Reason: 1 our rules   2 harassment   3 spam   4 review   (Enter: 1) [1]","","Suspend this person until it is lifted. This command cannot end it on a date.","To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.","Open requests end, and a running call ends. Ended calls and requests do not come back.","About:","│ end_71","The person is active now.","Reason: our rules.","Type suspend to do it, or anything else to go back: [no]","<clear>","Report: other, from a profile, 2026-12-26 04:58 UTC","Words of the reporter:","(no text)","No friendship between the two is stored.","The reporter has blocked the reported person: no.","","Reported person:","│ end_71","Interests and languages:","│ ","│ en","Account made: 0 h ago","Now: active","Other reports about this person: 0, by 0 other people; 0 by this reporter.","Of the other reports, closed as no breach: 0, as false: 0.","Earlier decisions: none","","Reporter:","│ end_70","Reports by this person: 1 about 1 people; closed as no breach: 0, as false: 0.","","Nothing was done.","p preserve, s suspend, x ban, c close, b back: [b]","<clear>","Open reports: 1 in 1 lines. Page 1.","1. other, profile, 0 h old, opened","Number to open, n next, p previous, b back: [b]","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   q leave","> [q]"]
+ ❯ |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts (36 tests | 4 failed) 9914ms
+   × the name on the confirmation is that of the account the decision meets 290ms
+   × in force now: the person was lifted and registered again under another name, then suspended 275ms
+   ❯ reports (12)
+     × preserve: closed before the word 329ms
+   × the narrow window: is a name shown on the confirmation, or a decision offered on a report nobody can read? 133ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > the name on the confirmation is that of the account the decision meets
+AssertionError: expected 'Ban this person. Only a lift ends a b…' to contain 'other_end_44'
+
+- Expected
++ Received
+
+- other_end_44
++ Ban this person. Only a lift ends a ban.
++ To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.
++ Open requests end, and a running call ends. Ended calls and requests do not come back.
++ This is a newer account of the same phone.
++ About:
++ │ end_44
++ The person is active now.
++ Reason: our rules.
+
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:114:40
+    112|     after: printed.slice(printed.findIndex((line) => line.startsWith("…
+    113|   expect.soft((await k.row(anew.accountId)).status).toBe("banned");
+    114|   expect.soft(confirmation.join("\n")).toContain(anew.handle);
+       |                                        ^
+    115| });
+    116|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > in force now: the person was lifted and registered again under another name, then suspended
+AssertionError: expected 'Lift. The account can be used again.\…' to contain 'later_end_45'
+
+- Expected
++ Received
+
+- later_end_45
++ Lift. The account can be used again.
++ Friends see this person again and can write to them. Ended calls and requests do not come back.
++ This is a newer account of the same phone.
++ About:
++ │ end_45
++ The person is suspended now.
++ Current reason: rules.
++ A reporter has blocked this person: not known.
+
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:129:40
+    127|   const confirmation = printed.slice(printed.findIndex((line) => line.…
+    128|   say("NAME IN FORCE", { old: b.handle, new: anew.handle, confirmation…
+    129|   expect.soft(confirmation.join("\n")).toContain(anew.handle);
+       |                                        ^
+    130| });
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > preserve: closed before the word
+AssertionError: expected [ { preserved: true, …(3) } ] to deeply equal [ { preserved: false, …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "closed_by": "s2",
+      "note": null,
+      "outcome": "passed_on",
+-     "preserved": false,
++     "preserved": true,
+    },
+  ]
+
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:152:32
+    150|         ...other === "deleted" ? [] : ["b"], "b", "q"]).catch((error: …
+    151|       say(`REPORT ${act}, ${other} ${place}`, printed.filter((line) =>…
+    152|       expect.soft(await now()).toEqual(before);
+       |                                ^
+    153|       expect.soft(printed.join("\n")).not.toMatch(/^Done\.|^Closed\./m…
+    154|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > preserve: closed before the word
+AssertionError: expected '<clear>\nProtection off: STAFF_ACCOUN…' not to match /^Done\.|^Closed\./m
+
+- Expected:
+/^Done\.|^Closed\./m
+
++ Received:
+"<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> [1]
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 0 h old, not opened
+Number to open, n next, p previous, b back: [1]
+<clear>
+Report: other, from a profile, 2026-12-26 04:58 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ end_55
+Interests and languages:
+│ 
+│ en
+Account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ end_54
+Reports by this person: 1 about 1 people; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, c close, b back: [p]
+
+Preserve this report. It is kept at least 365 days and is not deleted on its own.
+This cannot be undone.
+Type preserve to do it, or anything else to go back: [preserve]
+<clear>
+Report: other, from a profile, 2026-12-26 04:58 UTC, preserved
+Closed by s2 on 2026-12-26 04:58 UTC: passed on
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ end_55
+Interests and languages:
+│ 
+│ en
+Account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ end_54
+Reports by this person: 1 about 1 people; closed as no breach: 0, as false: 0.
+
+Done.
+s suspend, x ban, b back: [b]
+<clear>
+Open reports: 0 in 0 lines. Page 1.
+Number to open, n next, p previous, b back: [b]
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> [q]"
+
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:153:43
+    151|       say(`REPORT ${act}, ${other} ${place}`, printed.filter((line) =>…
+    152|       expect.soft(await now()).toEqual(before);
+    153|       expect.soft(printed.join("\n")).not.toMatch(/^Done\.|^Closed\./m…
+       |                                           ^
+    154|     });
+    155|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > the narrow window: is a name shown on the confirmation, or a decision offered on a report nobody can read?
+AssertionError: expected '<clear>\nProtection off: STAFF_ACCOUN…' not to contain 'end_71'
+
+- Expected
++ Received
+
+- end_71
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > [1]
++ <clear>
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 0 h old, not opened
++ Number to open, n next, p previous, b back: [1]
++ <clear>
++ Report: other, from a profile, 2026-12-26 04:58 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ end_71
++ Interests and languages:
++ │ 
++ │ en
++ Account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ end_70
++ Reports by this person: 1 about 1 people; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, c close, b back: [s]
++ Reason: 1 our rules   2 harassment   3 spam   4 review   (Enter: 1) [1]
++
++ Suspend this person until it is lifted. This command cannot end it on a date.
++ To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.
++ Open requests end, and a running call ends. Ended calls and requests do not come back.
++ About:
++ │ end_71
++ The person is active now.
++ Reason: our rules.
++ Type suspend to do it, or anything else to go back: [no]
++ <clear>
++ Report: other, from a profile, 2026-12-26 04:58 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ end_71
++ Interests and languages:
++ │ 
++ │ en
++ Account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ end_70
++ Reports by this person: 1 about 1 people; closed as no breach: 0, as false: 0.
++
++ Nothing was done.
++ p preserve, s suspend, x ban, c close, b back: [b]
++ <clear>
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 0 h old, opened
++ Number to open, n next, p previous, b back: [b]
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > [q]
+
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:163:39
+    161|   const printed = await k.stand(["1", "1", "s", "1", "no", "b", "b", "…
+    162|   say("NARROW", printed);
+    163|   expect.soft(printed.join("\n")).not.toContain(b.handle);
+       |                                       ^
+    164| });
+    165|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 32 passed (36)
+   Start at  23:58:23
+   Duration  12.65s (tests 80%, transform 11%, import 9%)
+

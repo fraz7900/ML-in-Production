@@ -1,0 +1,458 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+APPLIED asked-by-the-other friends.ts
+APPLIED bio-of-the-reporter safety/routes.ts
+ ❯ |fault-bio-of-the-reporter| src/bio-opener.test.ts (7 tests | 1 failed) 3214ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 89ms
+ ❯ |fault-asked-by-the-other| src/bio-opener.test.ts (7 tests | 1 failed) 3312ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps the question on the friendship for both, once, and none for a hello or a new friendship 89ms
+APPLIED bio-with-a-call safety/routes.ts
+APPLIED bio-with-every-context safety/routes.ts
+ ❯ |fault-bio-with-every-context| src/bio-opener.test.ts (7 tests | 1 failed) 1798ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 198ms
+APPLIED found-anybody profiles.ts
+APPLIED hello-opens-too friends.ts
+ ❯ |fault-found-anybody| src/bio-opener.test.ts (7 tests | 1 failed) 2703ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × does not show the bio to whoever may not see the card 82ms
+ ❯ |fault-hello-opens-too| src/bio-opener.test.ts (7 tests | 1 failed) 2523ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps the question on the friendship for both, once, and none for a hello or a new friendship 168ms
+APPLIED limit-by-the-minute limits.ts
+APPLIED limit-for-everybody profiles.ts
+ ❯ |fault-limit-for-everybody| src/bio-opener.test.ts (7 tests | 1 failed) 2575ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × holds somebody who changes the bio again and again, and not a profile without one 156ms
+APPLIED limit-not-for-null profiles.ts
+APPLIED limit-of-one-subject profiles.ts
+ ❯ |fault-limit-of-one-subject| src/bio-opener.test.ts (7 tests | 2 failed) 2616ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × holds somebody who changes the bio again and again, and not a profile without one 161ms
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 30ms
+APPLIED no-bio-kept safety/routes.ts
+ ❯ |fault-no-bio-kept| src/bio-opener.test.ts (7 tests | 1 failed) 2848ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 87ms
+APPLIED no-key-empties profiles.ts
+ ❯ |fault-no-key-empties| src/bio-opener.test.ts (7 tests | 1 failed) 2748ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps a bio without the key, takes it away with null, and shows it wherever a card is given 143ms
+APPLIED null-is-no-key profiles.ts
+APPLIED old-bio-throws profiles.ts
+ ❯ |fault-null-is-no-key| src/bio-opener.test.ts (7 tests | 2 failed) 2612ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps a bio without the key, takes it away with null, and shows it wherever a card is given 141ms
+     × keeps with a report from the profile the bio of that moment, and no later change reaches it 57ms
+APPLIED opener-for-the-asker friends.ts
+ ❯ |fault-old-bio-throws| src/bio-opener.test.ts (7 tests | 1 failed) 2162ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × never fails to give a card because of a bio that today's rules refuse 52ms
+APPLIED opener-language-lost friends.ts
+ ❯ |fault-opener-for-the-asker| src/bio-opener.test.ts (7 tests | 1 failed) 2067ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps the question on the friendship for both, once, and none for a hello or a new friendship 71ms
+APPLIED own-bio-missing profiles.ts
+APPLIED profile-of-anybody profiles.ts
+ ❯ |fault-own-bio-missing| src/bio-opener.test.ts (7 tests | 1 failed) 2802ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps a bio without the key, takes it away with null, and shows it wherever a card is given 99ms
+ ❯ |fault-profile-of-anybody| src/bio-opener.test.ts (7 tests | 1 failed) 2536ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × does not show the bio to whoever may not see the card 126ms
+APPLIED unknown-prompt-throws friends.ts
+APPLIED written-bio-not-told profiles.ts
+ ❯ |fault-written-bio-not-told| src/bio-opener.test.ts (7 tests | 1 failed) 3203ms
+   ❯ T-055 bio and question (requires compose) (7)
+     × keeps a bio without the key, takes it away with null, and shows it wherever a card is given 96ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault-old-bio-throws| src/bio-opener.test.ts > T-055 bio and question (requires compose) > never fails to give a card because of a bio that today's rules refuse
+AssertionError: expected 'call 0300 1234567 xxxxxxxxxxxxxxxxxxx…' to be 'call 0300 1234567 xxxxxxxxxxxxxxxxxxx…' // Object.is equality
+
+Expected: "call 0300 1234567 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+Received: "call 0300 1234567 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+ ❯ src/bio-opener.test.ts:76:46
+     74|     const old = `call 0300 1234567 ${"x".repeat(200)}`;
+     75|     await sql("UPDATE accounts SET bio = $2 WHERE id = $1", [b.account…
+     76|     expect((await profile(a, b)).json().bio).toBe(old);
+       |                                              ^
+     77|     expect((await found(a, b)).bio).toBe(old);
+     78|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  |fault-own-bio-missing| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given
+AssertionError: expected undefined to be 'I cook on Sundays.' // Object.is equality
+
+- Expected:
+"I cook on Sundays."
+
++ Received:
+undefined
+
+ ❯ src/bio-opener.test.ts:53:72
+     51|     await write(b, "I cook on Sundays.");
+     52|     expect((await put(b, {})).json().bio).toBe("I cook on Sundays.");
+     53|     expect((await people.send("GET", "/v1/me/profile", b)).json().bio)…
+       |                                                                        ^
+     54|     expect((await profile(a, b)).json().bio).toBe("I cook on Sundays."…
+     55|     expect((await found(a, b)).bio).toBe("I cook on Sundays.");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  |fault-written-bio-not-told| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given
+AssertionError: expected undefined to be 'I cook on Sundays.' // Object.is equality
+
+- Expected:
+"I cook on Sundays."
+
++ Received:
+undefined
+
+ ❯ src/bio-opener.test.ts:52:43
+     50|     expect((await profile(a, b)).json()).not.toHaveProperty("bio");
+     51|     await write(b, "I cook on Sundays.");
+     52|     expect((await put(b, {})).json().bio).toBe("I cook on Sundays.");
+       |                                           ^
+     53|     expect((await people.send("GET", "/v1/me/profile", b)).json().bio)…
+     54|     expect((await profile(a, b)).json().bio).toBe("I cook on Sundays."…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  |fault-null-is-no-key| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given
+AssertionError: expected [ 'I cook on Sundays.', …(2) ] to deeply equal [ undefined, '', undefined ]
+
+- Expected
++ Received
+
+  [
+-   undefined,
+-   "",
+-   undefined,
++   "I cook on Sundays.",
++   "I cook on Sundays.",
++   "I cook on Sundays.",
+  ]
+
+ ❯ src/bio-opener.test.ts:57:76
+     55|     expect((await found(a, b)).bio).toBe("I cook on Sundays.");
+     56|     const emptied = await put(b, { bio: null });
+     57|     expect([emptied.json().bio, await stored(b), (await found(a, b)).b…
+       |                                                                            ^
+     58|   });
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  |fault-null-is-no-key| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ { context: 'profile', …(1) }, …(1) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,9 @@
+    {
+      "bio": "What I said then.",
+      "context": "profile",
+    },
+    {
+-     "bio": null,
++     "bio": "What I say now.",
+      "context": "profile",
+    },
+  ]
+
+ ❯ src/bio-opener.test.ts:140:29
+    138|     await put(b, { bio: null });
+    139|     expect((await report(a, b, "profile")).statusCode).toBe(204);
+    140|     expect(await reports()).toEqual([{ context: "profile", bio: "What …
+       |                             ^
+    141|     await write(b, "Third.");
+    142|     await sql("DELETE FROM reports");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  |fault-no-key-empties| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given
+AssertionError: expected undefined to be 'I cook on Sundays.' // Object.is equality
+
+- Expected:
+"I cook on Sundays."
+
++ Received:
+undefined
+
+ ❯ src/bio-opener.test.ts:52:43
+     50|     expect((await profile(a, b)).json()).not.toHaveProperty("bio");
+     51|     await write(b, "I cook on Sundays.");
+     52|     expect((await put(b, {})).json().bio).toBe("I cook on Sundays.");
+       |                                           ^
+     53|     expect((await people.send("GET", "/v1/me/profile", b)).json().bio)…
+     54|     expect((await profile(a, b)).json().bio).toBe("I cook on Sundays."…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  |fault-profile-of-anybody| src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ src/bio-opener.test.ts:85:48
+     83|     await people.block(a, b);
+     84|     for (const how of ["block", "suspended"]) {
+     85|       expect((await profile(a, b)).statusCode).toBe(404);
+       |                                                ^
+     86|       expect(await found(a, b)).toBeUndefined();
+     87|       if (how === "block") await sql("DELETE FROM blocks");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  |fault-found-anybody| src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card
+AssertionError: expected { …(5) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "accountId": "acct_h3RRXsAIw3HhoJWR79VmeCeo",
+  "bio": "Hidden from you.",
+  "handle": "end_8",
+  "interests": [
+    "music",
+  ],
+  "languages": [
+    "en",
+  ],
+}
+
+ ❯ src/bio-opener.test.ts:86:33
+     84|     for (const how of ["block", "suspended"]) {
+     85|       expect((await profile(a, b)).statusCode).toBe(404);
+     86|       expect(await found(a, b)).toBeUndefined();
+       |                                 ^
+     87|       if (how === "block") await sql("DELETE FROM blocks");
+     88|       await sql("UPDATE accounts SET status = 'suspended' WHERE id = $…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  |fault-limit-for-everybody| src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one
+AssertionError: expected [ 200, 200, 200, 200, 200, 200, …(13) ] to have a length of 20 but got 19
+
+- Expected
++ Received
+
+- 20
++ 19
+
+ ❯ src/bio-opener.test.ts:97:57
+     95|     const statuses = [];
+     96|     for (let n = 0; n < 25; n++) statuses.push((await put(a, { bio: `v…
+     97|     expect(statuses.filter((status) => status === 200)).toHaveLength(2…
+       |                                                         ^
+     98|     expect((await put(a, {})).statusCode).toBe(200);
+     99|     vi.restoreAllMocks();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  |fault-limit-of-one-subject| src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one
+AssertionError: expected [ 200, 200, 200, 200, 200, 200, …(10) ] to have a length of 20 but got 16
+
+- Expected
++ Received
+
+- 20
++ 16
+
+ ❯ src/bio-opener.test.ts:97:57
+     95|     const statuses = [];
+     96|     for (let n = 0; n < 25; n++) statuses.push((await put(a, { bio: `v…
+     97|     expect(statuses.filter((status) => status === 200)).toHaveLength(2…
+       |                                                         ^
+     98|     expect((await put(a, {})).statusCode).toBe(200);
+     99|     vi.restoreAllMocks();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  |fault-limit-of-one-subject| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected 429 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 429
+
+ ❯ write src/bio-opener.test.ts:33:96
+     31|
+     32|   const put = (by: Person, body: object) => people.send("PUT", "/v1/me…
+     33|   const write = async (by: Person, bio: string) => expect((await put(b…
+       |                                                                                                ^
+     34|   const profile = async (by: Person, of: Person) => people.send("GET",…
+     35|   const found = async (by: Person, of: Person) => {
+ ❯ src/bio-opener.test.ts:135:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  |fault-asked-by-the-other| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship
+AssertionError: expected { …(2) } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "askedBy": "acct_k7ksoX6o6rLgZX-3KDYHLiWm",
++   "askedBy": "acct_d6jr-4O2PazsXuAe1dpjCpFs",
+    "introPromptId": "ask_song",
+  }
+
+ ❯ src/bio-opener.test.ts:114:41
+    112|     expect((await accept(b, request.id)).statusCode).toBe(409);
+    113|     const opener = { askedBy: a.accountId, introPromptId: "ask_song" };
+    114|     expect((await listed(a))[0].opener).toEqual(opener);
+       |                                         ^
+    115|     expect((await listed(b))[0].opener).toEqual(opener);
+    116|     // It goes with the friendship: the next one, from a hello, has no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  |fault-hello-opens-too| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship
+AssertionError: expected [ { …(2) } ] to deeply equal [ { opener_asked_by: null, …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "opener_asked_by": null,
+-     "opener_prompt_id": null,
++     "opener_asked_by": "acct_arIC8jH9NE-sCj3TERs2_tQB",
++     "opener_prompt_id": "new_here",
+    },
+  ]
+
+ ❯ src/bio-opener.test.ts:125:8
+    123|     // Nothing is stored for a hello either: the reply would drop it, …
+    124|     expect(await sql("SELECT opener_asked_by, opener_prompt_id FROM fr…
+    125|       .toEqual([{ opener_asked_by: null, opener_prompt_id: null }]);
+       |        ^
+    126|     expect(await sql("SELECT count(*)::int AS n FROM messages")).toEqu…
+    127|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  |fault-opener-for-the-asker| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship
+AssertionError: expected undefined to deeply equal { …(2) }
+
+- Expected:
+{
+  "askedBy": "acct_VQaZ9EZjg8u9kOwBfyRcThUg",
+  "introPromptId": "ask_song",
+}
+
++ Received:
+undefined
+
+ ❯ src/bio-opener.test.ts:115:41
+    113|     const opener = { askedBy: a.accountId, introPromptId: "ask_song" };
+    114|     expect((await listed(a))[0].opener).toEqual(opener);
+    115|     expect((await listed(b))[0].opener).toEqual(opener);
+       |                                         ^
+    116|     // It goes with the friendship: the next one, from a hello, has no…
+    117|     await people.block(a, b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  |fault-bio-of-the-reporter| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+      "bio": null,
+      "context": "profile",
+
+ ❯ src/bio-opener.test.ts:140:29
+    138|     await put(b, { bio: null });
+    139|     expect((await report(a, b, "profile")).statusCode).toBe(204);
+    140|     expect(await reports()).toEqual([{ context: "profile", bio: "What …
+       |                             ^
+    141|     await write(b, "Third.");
+    142|     await sql("DELETE FROM reports");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  |fault-bio-with-every-context| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [] to deeply equal [ { context: 'chat', bio: null } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "bio": null,
+-     "context": "chat",
+-   },
+- ]
++ []
+
+ ❯ src/bio-opener.test.ts:145:29
+    143|     await people.enabled(a, b);
+    144|     await report(a, b, "chat");
+    145|     expect(await reports()).toEqual([{ context: "chat", bio: null }]);
+       |                             ^
+    146|   });
+    147| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+ FAIL  |fault-no-bio-kept| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it
+AssertionError: expected [ …(2) ] to deeply equal [ { context: 'profile', …(1) }, …(1) ]
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  [
+    {
+-     "bio": "What I said then.",
++     "bio": null,
+      "context": "profile",
+    },
+    {
+      "bio": null,
+      "context": "profile",
+
+ ❯ src/bio-opener.test.ts:140:29
+    138|     await put(b, { bio: null });
+    139|     expect((await report(a, b, "profile")).statusCode).toBe(204);
+    140|     expect(await reports()).toEqual([{ context: "profile", bio: "What …
+       |                             ^
+    141|     await write(b, "Third.");
+    142|     await sql("DELETE FROM reports");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯
+
+
+ Test Files  15 failed | 13 passed (28)
+      Tests  17 failed | 131 passed (148)
+   Start at  00:39:46
+   Duration  51.70s (tests 75%, transform 14%, import 11%)
+

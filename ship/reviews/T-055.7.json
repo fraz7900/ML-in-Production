@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "6296d1a4c8401aa28d99f7b3714db00db3de20af",
+  "base": "7469e817c0dc68cab9d1cdd82861034d0537be3d",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "c0807b99-328b-4ad0-bdc8-0d1780f1eaf9"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/profiles.ts",
+    "projects/yaarian/packages/shared/src/safety.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-26T05:52:03.398281+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 b1, 7469e817..6296d1a4 without the contract, round 1, fresh Opus. No BLOCKER, no MAJOR; two MINOR. The bio: every GET route in 14 situations. Only the profile and discovery show it, to a stranger, a friend, somebody asked and in a call; nobody sees it after a block either way (also by the phone's other account), a suspension, a ban, a deletion, without a profile or without the declaration of age; no sign-in and a suspended viewer get nothing. No key keeps, null empties, text replaces, also with four writes at once; what the contract refuses is refused with nothing stored. Bios that today's rules refuse, up to 640 UTF-16 units, are given in every route and copied into a report. A thousand changes: 20 in an hour, then 429; a write without the key and other people are not held. No bio in a log line or an error, also when the database refuses the row. The copy: raced with changes, a deletion and seven reports at once, 12 rounds, always a bio that was there; none for chat and call; it stays with a preserved report after change and deletion. The opener: all ten questions and no hello, the same for both sides, once under a triple acceptance, the first of two that cross, gone with the friendship and not in the next one, no message, no warm-up, an unknown prompt is left out. Migration 040: 27 ms with 100,000 accounts, friendships and reports, no table rewritten; K3d2, a version without it, runs beside the new columns and erases none. Own faults: 20 planted and loaded, 15 red, 5 green (F-T-055-82). Checks: 48 files, 864 tests pass (profiles, friends, reports, block, migrations, staff, lock scans); typecheck and eslint of the changed files clean. By design, worth knowing: the copy is the bio at the moment of the report, so a person who empties the bio first leaves none; a deleted account keeps its bio in the row until the erasing job of T-052 E6 exists. Not verified: the contract itself (reviewed by somebody else); the staff side and the app (later slices); a real production database.",
+    "findings": [
+      {
+        "id": "F-T-055-81",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/040_bio_and_opener.sql",
+        "line": 28,
+        "title": "The migration can deadlock with a server that still runs, and the README says so only for older databases",
+        "evidence": "[missing context] 040 takes accounts, friendships and reports exclusively, one after the other, in one transaction. A request that has read a friendship and then asks for an account deadlocks with it: tried, the migration ended with 40P01 and the new server would not start. A long read of reports makes it wait while every request for an account waits behind it. Nothing is half done, and starting again helps. Earlier migrations of accounts have the same form, and one instance is the rule of Milestone 1. The README (line 25) asks to stop the old server only below 022: say it for 040 too, or in general.",
+        "test": "data/t053-k3d-opus-r1/migration.probe.test.ts at 6296d1a4",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/bio-opener.test.ts",
+        "line": 92,
+        "title": "Five faults that no test notices",
+        "evidence": "[ordinary mistake] Loaded and green: limit-by-the-minute (20 a minute in place of 20 an hour, 60 times as many), limit-not-for-null (emptying is not counted), unknown-prompt-throws (one friendship with a prompt that is no longer known makes the whole list of friends an error), bio-with-a-call (a report from a call keeps the bio too; the database check then refuses it and the report is lost), opener-language-lost (no question has a language yet, so nothing can show it). The first, third and fourth are worth a line each.",
+        "test": "data/t053-k3d-opus-r1/faults-b1.mjs, logs/b1-faults.log",
+        "decision": null
+      }
+    ]
+  }
+}

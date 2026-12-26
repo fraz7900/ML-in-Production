@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+FLOOD {"n":2,"seen":[true,true],"offered":"p preserve, s suspend, x ban, c close, m more reports (1), b back: [m]"}
+FLOOD {"n":3,"seen":[true,true,false],"offered":"p preserve, s suspend, x ban, c close, m more reports (2), b back: [m]"}
+FLOOD {"n":5,"seen":[true,true,false,false,false],"offered":"p preserve, s suspend, x ban, c close, m more reports (4), b back: [m]"}
+NOTICE UNDER THE NEXT {"shown":["Words of the reporter:","│ the second","No friendship between the two is stored.","The reporter has blocked the reported person: no.","","Reported person:","│ end_8","Interests and languages of the reported account:","│ ","│ en","Reported account made: 0 h ago","Now: active","Other reports about this person: 1, by 0 other people; 1 by this reporter.","Of the other reports, closed as no breach: 0, as false: 0.","  other: 1 by 1 person","Earlier decisions: none","","Reporter:","│ end_7","Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.","","Done.","p preserve, s suspend, x ban, c close, m more reports (1), b back: [b]","<clear>","Open reports: 2 in 1 lines. Page 1.","1. other, profile, 0 h old, opened, preserved, 2 reports by one person about one other","Number to open, n next, p previous, b back: [b]","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   q leave","> [q]"],"preserved":[{"first":true,"preserved":true},{"first":false,"preserved":false}]}
+M WITH NOTHING ["<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   q leave","> [q]"]
+LOG [["48","list",null],["49","open_report","rpt_ZKuUrk1ku3Io91GWOPx8o7J-"],["50","open_report","rpt_UvzU3xetFQ4HhBW8KXv1srhx"],["51","suspend",null],["52","list",null]]
+LAST PAGE ["Closed by s1 on 2026-12-26 05:06 UTC: no breach","Closed.","Open reports: 10 in 10 lines. Page 2."]
+ ❯ |probe-flood| ../../../../data/t053-k3d-opus-r1/flood.probe.test.ts (7 tests | 3 failed) 2947ms
+   × a line of 3 reports: m, again and again, reaches each of them 303ms
+   × a line of 5 reports: m, again and again, reaches each of them 423ms
+   × what was decided on one report does not stand under the next one 121ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-flood| ../../../../data/t053-k3d-opus-r1/flood.probe.test.ts > a line of 3 reports: m, again and again, reaches each of them
+AssertionError: expected [ true, true, false ] to deeply equal [ true, true, true ]
+
+- Expected
++ Received
+
+  [
+    true,
+    true,
+-   true,
++   false,
+  ]
+
+ ❯ ../../../../data/t053-k3d-opus-r1/flood.probe.test.ts:21:16
+     19|   const seen = Array.from({ length: n }, (_, i) => text.includes(`word…
+     20|   say("FLOOD", { n, seen, offered: printed.find((line) => line.include…
+     21|   expect(seen).toEqual(Array(n).fill(true));
+       |                ^
+     22| });
+     23|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |probe-flood| ../../../../data/t053-k3d-opus-r1/flood.probe.test.ts > a line of 5 reports: m, again and again, reaches each of them
+AssertionError: expected [ true, true, false, false, false ] to deeply equal [ true, true, true, true, true ]
+
+- Expected
++ Received
+
+  [
+    true,
+    true,
+-   true,
+-   true,
+-   true,
++   false,
++   false,
++   false,
+  ]
+
+ ❯ ../../../../data/t053-k3d-opus-r1/flood.probe.test.ts:21:16
+     19|   const seen = Array.from({ length: n }, (_, i) => text.includes(`word…
+     20|   say("FLOOD", { n, seen, offered: printed.find((line) => line.include…
+     21|   expect(seen).toEqual(Array(n).fill(true));
+       |                ^
+     22| });
+     23|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |probe-flood| ../../../../data/t053-k3d-opus-r1/flood.probe.test.ts > what was decided on one report does not stand under the next one
+AssertionError: expected [ 'Words of the reporter:', …(30) ] to not include 'Done.'
+ ❯ ../../../../data/t053-k3d-opus-r1/flood.probe.test.ts:31:22
+     29|   say("NOTICE UNDER THE NEXT", { shown: second, preserved: await k.sql…
+     30|   expect(second.join("\n")).toContain("the second");
+     31|   expect(second).not.toContain("Done.");
+       |                      ^
+     32|   await k.sql("UPDATE reports SET opened_at = now(), closed_at = now()…
+     33| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  00:06:42
+   Duration  4.26s (tests 72%, transform 20%, import 8%)
+

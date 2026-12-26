@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+SEES {"name":"a stranger","where":["/v1/profiles/acct_*","/v1/discovery"],"statuses":{"/v1/profiles/acct_*":200,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES {"name":"a friend","where":["/v1/profiles/acct_*","/v1/discovery"],"statuses":{"/v1/profiles/acct_*":200,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/friendships/fshp_*/messages":200,"/v1/friendships/fshp_*/call-consent":200,"/v1/discovery":200}}
+SEES {"name":"somebody asked","where":["/v1/profiles/acct_*","/v1/discovery"],"statuses":{"/v1/profiles/acct_*":200,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES {"name":"in a call","where":["/v1/profiles/acct_*","/v1/discovery"],"statuses":{"/v1/profiles/acct_*":200,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/friendships/fshp_*/messages":200,"/v1/friendships/fshp_*/call-consent":200,"/v1/calls/call_*":200,"/v1/discovery":200}}
+SEES {"name":"the viewer has blocked","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES {"name":"the viewer is blocked","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES {"name":"a friend, then blocked by them","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/friendships/fshp_*/messages":404,"/v1/friendships/fshp_*/call-consent":404,"/v1/discovery":200}}
+SEES {"name":"suspended","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES {"name":"a friend, suspended","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/friendships/fshp_*/messages":404,"/v1/friendships/fshp_*/call-consent":404,"/v1/discovery":200}}
+SEES {"name":"banned","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES {"name":"deleted","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES {"name":"a friend, deleted","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/friendships/fshp_*/messages":404,"/v1/friendships/fshp_*/call-consent":404,"/v1/discovery":200}}
+SEES {"name":"no profile","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES {"name":"not declared an adult","where":[],"statuses":{"/v1/profiles/acct_*":404,"/v1/friend-requests":200,"/v1/friend-requests?direction=outgoing":200,"/v1/friendships":200,"/v1/talk-requests":200,"/v1/me/profile":200,"/v1/me/practice":200,"/v1/me/call-settings":200,"/v1/account/status":200,"/v1/catalog":200,"/v1/discovery":200}}
+SEES AFTER REGISTERING ANEW []
+NO SIGN-IN [401,403,403,""]
+WRITES [["{}",200,true],["{}",200,true],["{\"bio\":\"\"}",400,true],["{\"bio\":\" \"}",400,true],["{\"bio\":5}",400,true],["{\"bio\":[\"x\"]}",400,true],["{\"bio\":{\"a\":1}}",400,true],["{\"bio\":\"x\\u0000y\"}",400,true],["{\"bio\":\"two\\nlines\"}",400,true],["{\"Bio\":\"wrong case\"}",400,true],["{\"bio\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",400,true],["{\"bio\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",400,true],["{\"bio\":\"été\"}",400,true]]
+OLD BIO ["\"call 0300 1234567\"",17,[200,200,200],[true,true,true],200]
+OLD BIO ["\" spaced \"",8,[200,200,200],[true,true,true],200]
+OLD BIO ["\"line\\nbreak\"",10,[200,200,200],[true,true,true],200]
+OLD BIO ["\"‮turned\"",7,[200,200,200],[true,true,true],200]
+OLD BIO ["\"xxxxxxxxxxxxxxxxxxxxxxx",320,[200,200,200],[true,true,true],200]
+OLD BIO ["\"😀😀😀😀😀😀😀😀😀😀😀\ud83d",400,[200,200,200],[true,true,true],200]
+OLD BIO ["\"😀😀😀😀😀😀😀😀😀😀😀\ud83d",640,[200,200,200],[true,true,true],200]
+A THOUSAND {"statuses":{"200":19,"429":981},"without":200,"other":200,"ttl":{"one":1}}
+LOG {"replies":[[500,"{\"error\":\"internal\"}"],[400,"{\"error\":\"invalid_request\"}"],[500,"{\"error\":\"internal\"}"]],"lines":["{\"method\":\"PUT\",\"route\":\"/v1/me/profile\",\"status\":200,\"duration\":6.16}\n","{\"method\":\"PUT\",\"route\":\"/v1/me/profile\",\"status\":500,\"duration\":5.99,\"error\":\"internal\"}\n","{\"method\":\"PUT\",\"route\":\"/v1/me/profile\",\"status\":400,\"duration\":17.39,\"error\":\"invalid_request\"}\n","{\"method\":\"POST\",\"route\":\"/v1/reports\",\"status\":500,\"duration\":10.91,\"error\":\"internal\"}\n"]}
+REPORT BESIDE A CHANGE [204,45,[{"context":"profile","bio":"Unmistakable words bc","preserved":false}]]
+RACED {"odd":[],"answers":{"200":36,"204":84}}
+SEEN, THEN EMPTIED, THEN REPORTED [true,[{"context":"profile","bio":null,"preserved":false}]]
+REPORT ON THE BLOCKED AND THE DELETED {"blocked":204,"contexts":[["profile",204],["chat",204],["call",204]],"after":204,"copies":[{"context":"profile","bio":"Unmistakable words fd","preserved":true},{"context":"profile","bio":"Unmistakable words fd","preserved":false},{"context":"chat","bio":null,"preserved":false},{"context":"call","bio":null,"preserved":false},{"context":"profile","bio":"Something else now","preserved":false}],"row":"Something else now"}
+STAFF []
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  00:38:29
+   Duration  12.39s (tests 88%, transform 7%, import 4%)
+

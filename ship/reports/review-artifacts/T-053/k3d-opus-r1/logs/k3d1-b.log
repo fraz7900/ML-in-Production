@@ -1,0 +1,255 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+CHANGED suspend active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+FRIENDS AFTER REINSTALL ["The two are friends since 2026-12-26 04:56 UTC.","The two were friends since 2026-12-26 04:56 UTC until the account was closed (2026-12-26 UTC).",{"inTheAppOfTheReporter":false}]
+FRIENDS AFTER DELETION [null,false,{"inTheAppOfTheReporter":false}]
+CHANGED suspend active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s1\", b.accountId, (0,__vite_ssr_impo",null,[]]
+FRIENDS, REPORTER ANEW none
+LIFT SAYS Lift. The account can be used again.
+Friends see this person again and can write to them. Ended calls and requests do not come back.
+About:
+│ end_8
+The person is suspended now.
+Current reason: rules.
+A reporter has blocked this person: no.
+
+LIFT DOES {"friendInTheReportersApp":[true,false,true],"firstMessageToTheReporter":201}
+CHANGED suspend active ["0,__vite_ssr_import_1__.ban)(k.services, \"s2\", b.accountId, { reason: \"rules\" })","It changed meanwhile. Nothing was done.",["Now the person is banned."]]
+DELETED AND ANEW ["new row for relation \"accounts\" violates check constraint \"accounts_closed_check\"",[{"lines":1,"n":1}],["The person no longer has an account.","Now: closed","The person has deleted this account."]]
+CHANGED suspend active [".remove(b)","The person no longer has an account. Nothing was done.",[]]
+CHANGED suspend active [".reinstall(b, `n_${b.handle}`)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+PAGES ["Open reports: 11 in 11 lines. Page 1.","1. other, profile, 0 h old, not opened","2. other, profile, 0 h old, not opened","3. other, profile, 0 h old, not opened","4. other, profile, 0 h old, not opened","5. other, profile, 0 h old, not opened","6. other, profile, 0 h old, not opened","7. other, profile, 0 h old, not opened","8. other, profile, 0 h old, not opened","9. other, profile, 0 h old, not opened","10. other, profile, 0 h old, not opened","Open reports: 11 in 11 lines. Page 2.","1. other, profile, 0 h old, not opened","Open reports: 11 in 11 lines. Page 3.","Open reports: 11 in 11 lines. Page 4."]
+CHANGED ban active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, (0,__vite_ssr_impo","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+PAGES IN FORCE ["In force now: 11. Page 1.","In force now: 11. Page 2.","In force now: 11. Page 3."]
+CHANGED ban active [".remove(b)","The person no longer has an account. Nothing was done.",[]]
+FLOOD ["1. spam or scam, profile, 0 h old, not opened, 2 reports by one person about one other","│ first words","Other reports about this person: 1, by 0 other people; 1 by this reporter.","  harassment: 1 by 1 people","1. spam or scam, profile, 0 h old, 1 not opened, 2 reports by one person about one other","1. spam or scam, profile, 0 h old, 1 not opened, 2 reports by one person about one other","│ first words","Other reports about this person: 1, by 0 other people; 1 by this reporter.","  harassment: 1 by 1 people","1. spam or scam, profile, 0 h old, 1 not opened, 2 reports by one person about one other"]
+CHANGED ban active [".reinstall(b, `n_${b.handle}`)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+READER GONE ["<clear>","1 open reports   2 in force now   q leave","> [1]","<clear>","The database did not answer. Nothing is shown.","1 open reports   2 in force now   q leave","> [q]"]
+CHANGED ban suspended [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\treason: \"rul","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.ban)(k.services, \"s2\", b.accountId, { reason: \"rules\" })","It changed meanwhile. Nothing was done.",["Now the person is banned."]]
+CHANGED lift suspended [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\treason: \"rul","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+DONE THEN BUSY ["Done. Only the report could not be shown.",{"status":"banned","reason":"rules","until":null}]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+BAN FOR REVIEW [["Reason: 1 our rules   2 harassment   3 spam   4 review   (Enter: 1) [4]","Reason: review."],"{\"status\":\"banned\",\"reason\":\"review\"}"]
+READER IS THE REPORTER [true,["You know one of these two people. Read it anyway? Type yes: [yes]","The two were friends from 2026-12-26 04:57 UTC to 2026-12-26 04:57 UTC.","The reporter has blocked the reported person: no."]]
+CHANGED lift banned [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is banned."]]
+ ❯ |probe-sentences| ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts (12 tests | 4 failed) 80464ms
+   × friends: the reported person has deleted the account 10405ms
+   × pages: 11 lines, next on the last page 584ms
+   × pages: in force now, 11 people 512ms
+   × a flood line: can the second report be read before the first is closed? 257ms
+CHANGED lift banned [") => {\n\t\t\t\tawait (0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId);\n\t\t","It changed meanwhile. Nothing was done.",["Now the person is suspended."]]
+AGAIN []
+MINOR ["another report","Done."]
+MINOR ["a block",null]
+MINOR ["a new profile","Done."]
+MINOR ["the reporter registers again","Done."]
+MINOR ["another reader opens it","Done."]
+NAME {"old":"end_44","new":"other_end_44","confirmation":["Ban this person. Only a lift ends a ban.","To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.","Open requests end, and a running call ends. Ended calls and requests do not come back.","This is a newer account of the same phone.","About:","│ end_44","The person is active now.","Reason: our rules."],"banned":{"status":"banned","reason":"rules","until":null},"after":["│ other_end_44","│ ","│ en","│ end_43"]}
+NAME IN FORCE {"old":"end_45","new":"later_end_45","confirmation":["Lift. The account can be used again.","Friends see this person again and can write to them. Ended calls and requests do not come back.","This is a newer account of the same phone.","About:","│ end_45","The person is suspended now.","Current reason: rules.","A reporter has blocked this person: not known."]}
+REPORT preserve, preserved before the confirmation ["Already so. Nothing was done."]
+ ❯ |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts (36 tests | 16 failed) 107011ms
+   ❯ a change between the confirmation and the word (19)
+     × suspend 1 22021ms
+   × what does not matter holds nobody up 16881ms
+   × the name on the confirmation is that of the account the decision meets 310ms
+   × in force now: the person was lifted and registered again under another name, then suspended 137ms
+   ❯ reports (12)
+     × preserve: closed before the confirmation 5ms
+     × preserve: deleted before the confirmation 24ms
+     × preserve: preserved before the word 23ms
+     × preserve: closed before the word 22ms
+     × preserve: deleted before the word 27ms
+     × close: preserved before the confirmation 21ms
+     × close: closed before the confirmation 15ms
+     × close: deleted before the confirmation 25ms
+     × close: preserved before the word 22ms
+     × close: closed before the word 23ms
+     × close: deleted before the word 24ms
+   × the narrow window: is a name shown on the confirmation, or a decision offered on a report nobody can read? 32ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-sentences| ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts > friends: the reported person has deleted the account
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts:38:40
+     36|   say("FRIENDS AFTER DELETION", [friendLine(printed), printed.includes…
+     37|     { inTheAppOfTheReporter: await sees(a, friendship) }]);
+     38|   expect.soft(friendLine(printed)).not.toMatch(/are friends/);
+       |                                        ^
+     39| });
+     40|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  |probe-sentences| ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts > pages: 11 lines, next on the last page
+AssertionError: expected 'Open reports: 11 in 11 lines. Page 4.' to contain 'Page 2.'
+
+Expected: "Page 2."
+Received: "Open reports: 11 in 11 lines. Page 4."
+
+ ❯ ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts:81:29
+     79|   say("PAGES", printed.filter((line) => /^Open reports|^\d+\. /.test(l…
+     80|   const heads = printed.filter((line) => line.startsWith("Open reports…
+     81|   expect.soft(heads.at(-1)).toContain("Page 2.");
+       |                             ^
+     82| });
+     83|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  |probe-sentences| ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts > pages: in force now, 11 people
+AssertionError: expected 'In force now: 11. Page 3.' to contain 'Page 2.'
+
+Expected: "Page 2."
+Received: "In force now: 11. Page 3."
+
+ ❯ ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts:89:29
+     87|   const heads = printed.filter((line) => line.startsWith("In force now…
+     88|   say("PAGES IN FORCE", heads);
+     89|   expect.soft(heads.at(-1)).toContain("Page 2.");
+       |                             ^
+     90| });
+     91|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  |probe-sentences| ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts > a flood line: can the second report be read before the first is closed?
+AssertionError: expected [ true, false ] to deeply equal [ true, true ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   true,
++   false,
+  ]
+
+ ❯ ../../../../data/t053-k3d-opus-r1/sentences.probe.test.ts:99:78
+     97|   say("FLOOD", printed.filter((line) => /^\d+\. |words|^Other reports|…
+     98|   const text = printed.join("\n");
+     99|   expect.soft([text.includes("first words"), text.includes("second wor…
+       |                                                                              ^
+    100| });
+    101|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > a change between the confirmation and the word > suspend 1
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:70:25
+     68|       expect.soft(await k.sql("SELECT id, status, status_reason, suspe…
+     69|       expect.soft(await k.decided()).toEqual(decided);
+     70|       expect.soft(said).toMatch(/Nothing was done/);
+       |                         ^
+     71|       expect(printed.join("\n")).not.toContain("Done.");
+     72|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > what does not matter holds nobody up
+AssertionError: expected 'active' to be 'suspended' // Object.is equality
+
+Expected: "suspended"
+Received: "active"
+
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:100:52
+     98|     const printed = await k.stand(["1", "1", "s", "1", async () => { a…
+     99|     say("MINOR", [name, printed.find((line) => /Nothing was done|Done\…
+    100|     expect.soft((await k.row(b.accountId)).status).toBe("suspended");
+       |                                                    ^
+    101|   }
+    102|   expect.soft(DONE.suspend).toBe("suspended");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > the name on the confirmation is that of the account the decision meets
+AssertionError: expected 'Ban this person. Only a lift ends a b…' to contain 'other_end_44'
+
+- Expected
++ Received
+
+- other_end_44
++ Ban this person. Only a lift ends a ban.
++ To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.
++ Open requests end, and a running call ends. Ended calls and requests do not come back.
++ This is a newer account of the same phone.
++ About:
++ │ end_44
++ The person is active now.
++ Reason: our rules.
+
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:114:40
+    112|     after: printed.slice(printed.findIndex((line) => line.startsWith("…
+    113|   expect.soft((await k.row(anew.accountId)).status).toBe("banned");
+    114|   expect.soft(confirmation.join("\n")).toContain(anew.handle);
+       |                                        ^
+    115| });
+    116|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > in force now: the person was lifted and registered again under another name, then suspended
+AssertionError: expected 'Lift. The account can be used again.\…' to contain 'later_end_45'
+
+- Expected
++ Received
+
+- later_end_45
++ Lift. The account can be used again.
++ Friends see this person again and can write to them. Ended calls and requests do not come back.
++ This is a newer account of the same phone.
++ About:
++ │ end_45
++ The person is suspended now.
++ Current reason: rules.
++ A reporter has blocked this person: not known.
+
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:129:40
+    127|   const confirmation = printed.slice(printed.findIndex((line) => line.…
+    128|   say("NAME IN FORCE", { old: b.handle, new: anew.handle, confirmation…
+    129|   expect.soft(confirmation.join("\n")).toContain(anew.handle);
+       |                                        ^
+    130| });
+    131|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > preserve: closed before the confirmation
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > preserve: deleted before the confirmation
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > preserve: preserved before the word
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > preserve: closed before the word
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > preserve: deleted before the word
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > close: preserved before the confirmation
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > close: closed before the confirmation
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > close: deleted before the confirmation
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > close: preserved before the word
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > close: closed before the word
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > reports > close: deleted before the word
+ FAIL  |probe-now| ../../../../data/t053-k3d-opus-r1/now.probe.test.ts > the narrow window: is a name shown on the confirmation, or a decision offered on a report nobody can read?
+error: preserved reports cannot be deleted
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.sql ../../../../data/t053-k3d-opus-r1/kit.ts:34:62
+     32|   vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+     33|   const suite = await isolatedDatabase();
+     34|   const sql = async (text: string, args: unknown[] = []) => (await sui…
+       |                                                              ^
+     35|   const app = buildApp({ config: suite.config, pool: suite.pool, redis…
+     36|   await app.ready();
+ ❯ ../../../../data/t053-k3d-opus-r1/now.probe.test.ts:15:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  20 failed | 28 passed (48)
+   Start at  23:55:48
+   Duration  111.94s (tests 96%, transform 3%, import 2%)
+

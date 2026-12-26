@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "546a5a9014fc810bc837b4eb5218ffefea9dd6b0",
+  "base": "15a85acf203f568b76571ba98cb3eb39ed2e05e2",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "c0807b99-328b-4ad0-bdc8-0d1780f1eaf9"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:52:03.214000+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K3d1, 15a85acf..546a5a90, round 1, fresh Opus. No BLOCKER, no MAJOR; six MINOR. The three MAJOR of the last round (442, 461, 476) are fixed. 476: for suspend, ban, lift, preserve and close, 19 changes between the confirmation and the typed word (another reader, deletion, registering anew, lift, ban, other reason, other end) all end in 'It changed meanwhile. Nothing was done.'; no table changed, no log line, no loop, and the next try works. Changes that do not matter (another report, a block, a new profile, the reporter registering again, the report opened by another reader) hold nobody up. 461: the real command in tmux at 40 and 12 lines, left with Ctrl-C, Ctrl-D, SIGTERM, SIGHUP or after cut connections: nothing on the screen or in the scrollback; Ctrl-Z see 549. 442: random histories (7645 comparisons) were wrong in 4, all of them finding 546. Checks: 18 files, 264 tests pass (src/staff and the lock scans); typecheck and eslint of src/staff clean. Not verified: terminals other than tmux; the command in the server's image; an uncaught exception outside the menu, which by reading (main.ts, failed()) ends without clearing; faults in main.ts and terminal.ts beyond the order of clearing, because the tests start the command as a process of its own.",
+    "findings": [
+      {
+        "id": "F-T-053-442",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 99,
+        "title": "The report says that the two are friends when one of the accounts is closed and the friendship is gone",
+        "evidence": "[missing context] Fixed: one function for the report and for 'in force now'; closed accounts, a deletion while suspended, unfriending before the closing and a ban are told truly in the histories. A rest in lines of three accounts is F-T-053-546.",
+        "test": "data/t053-k3d-opus-r1/histories.probe.test.ts; src/staff/k3d1-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-461",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+        "line": 45,
+        "title": "After Ctrl-C or Ctrl-D at a report its words stay in the terminal's scrollback",
+        "evidence": "[missing context] Fixed: 2J, then 3J. Real command in tmux, five ways out at 40 and 12 lines: nothing is left. Ctrl-Z is F-T-053-549.",
+        "test": "data/t053-k3d-opus-r1/terminal.probe.test.ts (what stays)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-476",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 244,
+        "title": "The confirmation says what was true when the list was read, and the decision is done on what is true now",
+        "evidence": "[missing context] Fixed: read anew before the confirmation, compared under the account's key in the same transaction, answer changed. 19 changes, all refused, nothing stored.",
+        "test": "data/t053-k3d-opus-r1/now.probe.test.ts; stale.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-477",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 246,
+        "title": "The confirmation of a ban does not say that the person has deleted the account",
+        "evidence": "[missing context] Fixed; seen on the confirmation. No test holds it (fault ban-deleted-unsaid stays green, F-T-053-551).",
+        "test": "data/t053-k3d-opus-r1/stale.probe.test.ts (ban, nothing stale)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-478",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 268,
+        "title": "'Nothing that ended comes back' hides that the friendships do",
+        "evidence": "[missing context] Fixed: the confirmation of a lift says that friends see the person again, and what does not come back.",
+        "test": "data/t053-k3d-opus-r1/sentences.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-480",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 71,
+        "title": "'Done. Busy. Try again.' after a decision that was done",
+        "evidence": "[ordinary mistake] Fixed: 'Done. Only the report could not be shown.' No test holds it (F-T-053-551).",
+        "test": "data/t053-k3d-opus-r1/sentences.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-481",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/main.ts",
+        "line": 73,
+        "title": "Ctrl-C while a decision runs: it is done, and nothing says so",
+        "evidence": "[missing context] Fixed: after Ctrl-C in a running suspension the last line says 'The last decision was done.', and it was. A rest is F-T-053-550.",
+        "test": "data/t053-k3d-opus-r1/terminal.probe.test.ts (Ctrl-C while a decision runs)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-482",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 120,
+        "title": "After unsure the screen gives the state as final, and only the README says to look once more",
+        "evidence": "[missing context] Fixed: 'Look again in a minute.' stands beside the state, and a test notices when it is missing.",
+        "test": "data/t053-k3d-opus-r1/cuts.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-546",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 99,
+        "title": "With three accounts of one phone an older friendship is told instead of the last one",
+        "evidence": "[missing context] Friends; the person is banned, lifted and registers anew; friends again; the person blocks the other; the person registers anew. The report says 'were friends since ... until the account was closed' about the first friendship; the last one was ended by a block. ORDER BY removed_at DESC NULLS FIRST puts every friendship that ended by a closing (removed_at is null) before one that was removed. The sentence is true of the older one, but it hides the last end. Order by the real end: removed_at, or the closing of the account. Beside it, small: 'while the suspension lasts' is also said of a ban.",
+        "test": "data/t053-k3d-opus-r1/histories.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-547",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 246,
+        "title": "The confirmation shows the old name when the person has registered anew under another one",
+        "evidence": "[missing context] The report is open, the person deletes and registers anew under another name, the reader types s. The confirmation says 'This is a newer account of the same phone.' and, under About:, the name of the old account, while the decision meets the new one. The name comes from the report that was read earlier, not from the reading just before the confirmation. The same for a lift (line 269). The person is the right one; only the name is not.",
+        "test": "data/t053-k3d-opus-r1/now.probe.test.ts (the name on the confirmation; in force now)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-548",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 120,
+        "title": "After 'It changed meanwhile' the screen does not say what changed",
+        "evidence": "[missing context] Close refused because the report was preserved meanwhile: 'Now the report is not closed.' Another reason or another end: 'Now the person is suspended.', which the reader knew. The end is compared but stands nowhere on the confirmation. Nothing wrong is stored; the reader has to find the difference alone. Say reason and end, and for a report both preserved and closed.",
+        "test": "data/t053-k3d-opus-r1/now.probe.test.ts (476 matrix)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-549",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+        "line": 36,
+        "title": "Ctrl-Z leaves the report on the screen, and the text says wrongly that nothing can be done",
+        "evidence": "[missing context] In tmux, Ctrl-Z at a report: the shell comes back under the reporter's words. The build text calls this a limit of the terminal ('suspends the process at the kernel/TTY level before the command can clear'). It is not: node:readline reads Ctrl-Z itself and gives a SIGTSTP event to a listener. tstp.mjs clears in that listener and then stops: nothing is left. MINOR, because the command still runs, clears when it is left, and the text did say that something remains. Add the listener, print the screen again on SIGCONT.",
+        "test": "data/t053-k3d-opus-r1/terminal.probe.test.ts (Ctrl-Z at a report, and coming back); node data/t053-k3d-opus-r1/tstp.mjs run",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-550",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/main.ts",
+        "line": 74,
+        "title": "Ctrl-C at the confirmation of a second decision says 'The last decision was done.'",
+        "evidence": "[ordinary mistake] Suspend one person, open the next report, start a suspension, Ctrl-C at the typed word: the last line is 'The last decision was done.' It means the first one; the second person is still active. The state is never set back to idle. Set it back when a new decision is asked, or name the decision in the line.",
+        "test": "data/t053-k3d-opus-r1/terminal.probe.test.ts (Ctrl-C at the confirmation of a second decision)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-551",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts",
+        "line": 1,
+        "title": "Several repairs of this slice are held by no test",
+        "evidence": "[ordinary mistake] Planted, loaded, all of src/staff green: never-tracked (nothing told after Ctrl-C, 481), done-then-busy (480), changed-no-state, ban-deleted-unsaid (477), newer-unsaid-in-bar and lift-newer-unsaid, suspend-carries-nothing and close-carries-nothing (476: the menu passes no expected state for suspend and close), expected-no-until, confirm-never-newer, close-tracked-as-not-done (481), ship-latest-end and ship-any-order (442). The code is right today; the two of 476 are the ones to hold first. Run at 181c69bc, which contains this slice.",
+        "test": "data/t053-k3d-opus-r1/faults-k3d.mjs, logs/k3d2-faults.log",
+        "decision": null
+      }
+    ]
+  }
+}

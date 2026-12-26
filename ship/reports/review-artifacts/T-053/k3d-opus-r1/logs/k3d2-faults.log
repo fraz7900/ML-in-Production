@@ -1,0 +1,1441 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+APPLIED answered-swapped staff/screens.ts
+APPLIED ban-deleted-unsaid staff/decisions.ts
+APPLIED ban-review-offered staff/decisions.ts
+ ❯ |fault-ban-review-offered| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 5604ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 479: ban does not offer review 1028ms
+APPLIED banned-as-suspended staff/screens.ts
+APPLIED block-swapped staff/screens.ts
+APPLIED caller-swapped staff/screens.ts
+APPLIED changed-no-state staff/decisions.ts
+APPLIED close-carries-nothing staff/decisions.ts
+APPLIED close-tracked-as-not-done staff/decisions.ts
+APPLIED confirm-logs staff/read.ts
+APPLIED confirm-never-newer staff/read.ts
+APPLIED confirm-of-named staff/read.ts
+ ❯ |fault-confirm-of-named| src/staff/decisions.test.ts (35 tests | 1 failed) 16960ms
+   ❯ T-053 K3b2: the decisions of the command (35)
+     × decides about the newer account of the person, and says so 308ms
+APPLIED current-reason-unsaid staff/decisions.ts
+APPLIED done-then-busy staff/menu.ts
+APPLIED end-before-log staff/decide.ts
+APPLIED expected-ignored staff/decide.ts
+ ❯ |fault-expected-ignored| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 3911ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 364ms
+ ❯ |fault-expected-ignored| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 3918ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing 346ms
+APPLIED expected-no-account staff/decide.ts
+ ❯ |fault-expected-no-account| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 4285ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 315ms
+APPLIED expected-no-deleted staff/decide.ts
+ ❯ |fault-expected-no-deleted| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 3754ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 400ms
+APPLIED expected-no-reason staff/decide.ts
+ ❯ |fault-expected-no-reason| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 2560ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 237ms
+APPLIED expected-no-status staff/decide.ts
+ ❯ |fault-expected-no-status| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 5680ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 388ms
+APPLIED expected-no-until staff/decide.ts
+APPLIED in-force-deleted-unsaid staff/screens.ts
+APPLIED lift-carries-nothing staff/decisions.ts
+ ❯ |fault-lift-carries-nothing| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 3103ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing 333ms
+APPLIED lift-friends-unsaid staff/decisions.ts
+ ❯ |fault-lift-friends-unsaid| src/staff/decisions.test.ts (35 tests | 1 failed) 14946ms
+   ❯ T-053 K3b2: the decisions of the command (35)
+     × lifts from what is in force, saying first whether a reporter has blocked the person 234ms
+APPLIED lift-newer-unsaid staff/decisions.ts
+APPLIED message-raw staff/screens.ts
+APPLIED more-closed-too staff/report.ts
+APPLIED more-not-offered staff/menu.ts
+APPLIED more-of-anybody staff/report.ts
+APPLIED narrow-report staff/screens.ts
+ ❯ |fault-narrow-report| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 4119ms
+   ❯ T-053 K3d2: 465 narrow window and 468 sentence table (12)
+     × 465: refuses to print people's words below 24 columns 6ms
+APPLIED never-tracked staff/decisions.ts
+APPLIED newer-unsaid staff/screens.ts
+ ❯ |fault-newer-unsaid| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 3331ms
+   ❯ T-053 K3d2: 465 narrow window and 468 sentence table (12)
+     × 466, 467, 468: reportScreen contains expected sentence for newer account line 5ms
+APPLIED newer-unsaid-in-bar staff/decisions.ts
+APPLIED no-scrollback staff/terminal.ts
+ ❯ |fault-no-scrollback| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 5263ms
+   ❯ T-053 K3d1: 461 terminal clear order (1)
+     × clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback 15ms
+APPLIED others-swapped staff/screens.ts
+APPLIED own-line-hidden staff/screens.ts
+APPLIED past-the-end staff/menu.ts
+ ❯ |fault-past-the-end| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 5935ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 462: stops at the last page for open reports and in force 564ms
+APPLIED past-the-end-in-force staff/menu.ts
+ ❯ |fault-past-the-end-in-force| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 3772ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 462: stops at the last page for open reports and in force 538ms
+APPLIED preserve-carries-nothing staff/decisions.ts
+ ❯ |fault-preserve-carries-nothing| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 2756ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 476(b): preserve and close refuse with changed when the report changed after confirmation 254ms
+APPLIED preserve-changed-as-already staff/decide.ts
+ ❯ |fault-preserve-changed-as-already| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 3145ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 476(b): preserve and close refuse with changed when the report changed after confirmation 313ms
+APPLIED read-again-logged staff/menu.ts
+ ❯ |fault-read-again-logged| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 5159ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 483: one act writes only open_report and the act, no extra list or second open_report 678ms
+APPLIED reader-gone-as-not-shown staff/read.ts
+ ❯ |fault-reader-gone-as-not-shown| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 3550ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 464: says reader's account is gone and to start the command again 276ms
+ ❯ |fault-reader-gone-as-not-shown| src/staff/rest.test.ts (9 tests | 1 failed) 5777ms
+   ❯ the rest of what a reader is told (9)
+     × refuses a reader's account with no living account on its phone 258ms
+ ❯ |fault-reader-gone-as-not-shown| src/staff/read.test.ts (5 tests | 1 failed) 2233ms
+   ❯ the lists staff see (5)
+     × refuses a reader's account that does not exist, so that the protection is never silently off 308ms
+APPLIED reads-opening-changed staff/decisions.ts
+APPLIED reads-swapped staff/decisions.ts
+APPLIED reads-unsaid staff/decisions.ts
+APPLIED scrollback-first staff/terminal.ts
+ ❯ |fault-scrollback-first| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 5045ms
+   ❯ T-053 K3d1: 461 terminal clear order (1)
+     × clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback 11ms
+APPLIED ship-any-order staff/read.ts
+APPLIED ship-closed-as-removed staff/screens.ts
+ ❯ |fault-ship-closed-as-removed| src/staff/k3d1-repro.test.ts (8 tests | 2 failed) 4370ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 442: closed account in friendship is shown as ended with closing day 348ms
+     × 442: suspended account deleted by the person counts as closed with asked_at day 328ms
+APPLIED ship-closed-first staff/read.ts
+ ❯ |fault-ship-closed-first| src/staff/truth.test.ts (8 tests | 1 failed) 3540ms
+   ❯ what staff read is true (8)
+     × shows a friendship with its end, the one with the living account first 92ms
+APPLIED ship-closed-is-present staff/read.ts
+ ❯ |fault-ship-closed-first| src/staff/report.test.ts (9 tests | 1 failed) 6849ms
+   ❯ one report, as staff see it (9)
+     × shows the reported message and a friendship that is over, and nothing where there is no call or block 753ms
+ ❯ |fault-ship-closed-is-present| src/staff/k3d1-repro.test.ts (8 tests | 2 failed) 4179ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 442: closed account in friendship is shown as ended with closing day 340ms
+     × 442: suspended account deleted by the person counts as closed with asked_at day 344ms
+ ❯ |fault-ship-closed-is-present| src/staff/report.test.ts (9 tests | 1 failed) 5812ms
+   ❯ one report, as staff see it (9)
+     × shows what a fair decision needs, over all accounts of a phone 341ms
+APPLIED ship-erased-unseen staff/read.ts
+ ❯ |fault-ship-erased-unseen| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 5066ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 442: suspended account deleted by the person counts as closed with asked_at day 381ms
+APPLIED ship-hidden-unsaid staff/screens.ts
+ ❯ |fault-ship-hidden-unsaid| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 4157ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 442: suspended account not deleted keeps friendship and warns that the friend cannot see them 431ms
+APPLIED ship-latest-end staff/read.ts
+APPLIED ship-never-hidden staff/read.ts
+ ❯ |fault-ship-never-hidden| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 4762ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 442: suspended account not deleted keeps friendship and warns that the friend cannot see them 403ms
+APPLIED ship-one-side staff/read.ts
+ ❯ |fault-ship-one-side| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 2860ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 442: closed account in friendship is shown as ended with closing day 291ms
+APPLIED state-logs staff/read.ts
+ ❯ |fault-ship-one-side| src/staff/report.test.ts (9 tests | 1 failed) 6743ms
+   ❯ one report, as staff see it (9)
+     × shows what a fair decision needs, over all accounts of a phone 294ms
+ ❯ |fault-state-logs| src/staff/k3d2-points.test.ts (21 tests | 1 failed) 6446ms
+   ❯ T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 (7)
+     × 483: one act writes only open_report and the act, no extra list or second open_report 490ms
+APPLIED suspend-carries-nothing staff/decisions.ts
+APPLIED unknown-block-is-no staff/screens.ts
+APPLIED unsure-no-minute staff/decisions.ts
+ ❯ |fault-unsure-no-minute| src/staff/k3d1-repro.test.ts (8 tests | 1 failed) 5976ms
+   ❯ T-053 K3d1: 442 friendship and 476 stale confirmation (7)
+     × 477, 478, 480, 482: ban deleted, lift wording, done-then-busy, and unsure retry hint 1259ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 36 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault-ship-closed-is-present| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: closed account in friendship is shown as ended with closing day
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'are friends since'
+
+- Expected
++ Received
+
+- are friends since
++ Report: other, from a profile, 2026-12-26 04:28 UTC
++ Words of the reporter:
++ (no text)
++ The two are friends since 2026-12-24 05:28 UTC. The friend does not see the person while the suspension lasts.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ This account is closed. If the person has registered again, that is not seen here.
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: closed
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_4D1UKC
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3d1-repro.test.ts:99:23
+     97|     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id)…
+     98|     const lines = reportScreen(view, 80).join("\n");
+     99|     expect(lines).not.toContain("are friends since");
+       |                       ^
+    100|     expect(lines).toContain("until the account was closed");
+    101|     expect(lines).toContain(day(closedAt));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/36]⎯
+
+ FAIL  |fault-ship-closed-is-present| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account deleted by the person counts as closed with asked_at day
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'are friends since'
+
+- Expected
++ Received
+
+- are friends since
++ Report: other, from a profile, 2026-12-26 04:28 UTC
++ Words of the reporter:
++ (no text)
++ The two are friends since 2026-12-24 05:28 UTC. The friend does not see the person while the suspension lasts.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h4_wd3PmA
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: suspended until lifted, reason: rules
++ The person has deleted this account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h3_8od2HC
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3d1-repro.test.ts:114:23
+    112|     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id)…
+    113|     const lines = reportScreen(view, 80).join("\n");
+    114|     expect(lines).not.toContain("are friends since");
+       |                       ^
+    115|     expect(lines).toContain("until the account was closed");
+    116|     expect(lines).toContain(day(askedAt));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/36]⎯
+
+ FAIL  |fault-ship-closed-is-present| src/staff/report.test.ts > one report, as staff see it > shows what a fair decision needs, over all accounts of a phone
+AssertionError: expected { …(18) } to match object { …(16) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -12,14 +12,14 @@
+        "reason": "spam",
+        "until": null,
+      },
+    ],
+    "friendship": {
+-     "closed": true,
+-     "hiddenWhileBarred": false,
++     "closed": false,
++     "hiddenWhileBarred": true,
+      "since": 2026-12-24T05:28:49.615Z,
+-     "until": Any<Date>,
++     "until": null,
+    },
+    "message": null,
+    "openedBefore": false,
+    "others": {
+      "byThisReporter": 0,
+
+ ❯ src/staff/report.test.ts:32:18
+     30|
+     31|     const view = await t.shown(readReport(t.pool, staff, id));
+     32|     expect(view).toMatchObject({
+       |                  ^
+     33|       reportId: id, category: "harassment", context: "call", words: { …
+     34|       openedBefore: false, result: null, youKnowThem: false, reporterB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/36]⎯
+
+ FAIL  |fault-ship-erased-unseen| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account deleted by the person counts as closed with asked_at day
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'are friends since'
+
+- Expected
++ Received
+
+- are friends since
++ Report: other, from a profile, 2026-12-26 04:29 UTC
++ Words of the reporter:
++ (no text)
++ The two are friends since 2026-12-24 05:29 UTC. The friend does not see the person while the suspension lasts.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h4_qyCxvP
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: suspended until lifted, reason: rules
++ The person has deleted this account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h3_pG3J71
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3d1-repro.test.ts:114:23
+    112|     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id)…
+    113|     const lines = reportScreen(view, 80).join("\n");
+    114|     expect(lines).not.toContain("are friends since");
+       |                       ^
+    115|     expect(lines).toContain("until the account was closed");
+    116|     expect(lines).toContain(day(askedAt));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/36]⎯
+
+ FAIL  |fault-ship-one-side| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: closed account in friendship is shown as ended with closing day
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'are friends since'
+
+- Expected
++ Received
+
+- are friends since
++ Report: other, from a profile, 2026-12-26 04:30 UTC
++ Words of the reporter:
++ (no text)
++ The two are friends since 2026-12-24 05:30 UTC. The friend does not see the person while the suspension lasts.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ This account is closed. If the person has registered again, that is not seen here.
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: closed
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_38azzK
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3d1-repro.test.ts:99:23
+     97|     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id)…
+     98|     const lines = reportScreen(view, 80).join("\n");
+     99|     expect(lines).not.toContain("are friends since");
+       |                       ^
+    100|     expect(lines).toContain("until the account was closed");
+    101|     expect(lines).toContain(day(closedAt));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/36]⎯
+
+ FAIL  |fault-ship-one-side| src/staff/report.test.ts > one report, as staff see it > shows what a fair decision needs, over all accounts of a phone
+AssertionError: expected { …(18) } to match object { …(16) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -12,14 +12,14 @@
+        "reason": "spam",
+        "until": null,
+      },
+    ],
+    "friendship": {
+-     "closed": true,
+-     "hiddenWhileBarred": false,
++     "closed": false,
++     "hiddenWhileBarred": true,
+      "since": 2026-12-24T05:31:04.200Z,
+-     "until": Any<Date>,
++     "until": null,
+    },
+    "message": null,
+    "openedBefore": false,
+    "others": {
+      "byThisReporter": 0,
+
+ ❯ src/staff/report.test.ts:32:18
+     30|
+     31|     const view = await t.shown(readReport(t.pool, staff, id));
+     32|     expect(view).toMatchObject({
+       |                  ^
+     33|       reportId: id, category: "harassment", context: "call", words: { …
+     34|       openedBefore: false, result: null, youKnowThem: false, reporterB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/36]⎯
+
+ FAIL  |fault-ship-closed-first| src/staff/report.test.ts > one report, as staff see it > shows the reported message and a friendship that is over, and nothing where there is no call or block
+AssertionError: expected { …(18) } to match object { …(8) }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,11 +1,11 @@
+  {
+    "call": null,
+    "decisions": [],
+    "friendship": {
+      "since": 2026-12-24T05:28:27.907Z,
+-     "until": Any<Date>,
++     "until": null,
+    },
+    "message": {
+      "sentAt": Any<Date>,
+      "text": {
+        "unframed": "as sent",
+
+ ❯ src/staff/report.test.ts:54:58
+     52|     await t.sql("INSERT INTO messages VALUES ($1, $2, $3, 'now changed…
+     53|     const id = await t.report(a, b, { context: "chat", message_id: mes…
+     54|     expect(await t.shown(readReport(t.pool, staff, id))).toMatchObject…
+       |                                                          ^
+     55|       message: { text: { unframed: "as sent" }, sentAt: expect.any(Dat…
+     56|       friendship: { since: expect.any(Date), until: expect.any(Date) },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/36]⎯
+
+ FAIL  |fault-ship-closed-first| src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first
+AssertionError: expected { …(4) } to deeply equal { since: Any<Date>, …(3) }
+
+- Expected
++ Received
+
+  {
+    "closed": false,
+    "hiddenWhileBarred": false,
+    "since": 2026-12-26T05:28:11.691Z,
+-   "until": Any<Date>,
++   "until": null,
+  }
+
+ ❯ src/staff/truth.test.ts:163:41
+    161|     expect((await view(id)).friendship).toEqual({ since: expect.any(Da…
+    162|     expect((await people.block(a, b)).statusCode).toBe(204);
+    163|     expect((await view(id)).friendship).toEqual({ since: expect.any(Da…
+       |                                         ^
+    164|     const [c, d] = [await people.person(), await people.person()];
+    165|     const about = await report(c, d);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/36]⎯
+
+ FAIL  |fault-ship-never-hidden| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account not deleted keeps friendship and warns that the friend cannot see them
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to match /does not see/i
+
+- Expected:
+/does not see/i
+
++ Received:
+"Report: other, from a profile, 2026-12-26 04:30 UTC
+Words of the reporter:
+(no text)
+The two are friends since 2026-12-24 05:30 UTC.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h6_sYuwh5
+Interests and languages of the reported account:
+│ music
+│ en
+Reported account made: 0 h ago
+Now: suspended until lifted, reason: rules
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h5_WOoFmP
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0."
+
+ ❯ src/staff/k3d1-repro.test.ts:127:19
+    125|     const lines = reportScreen(view, 80).join("\n");
+    126|     expect(lines).toContain("are friends since");
+    127|     expect(lines).toMatch(/does not see/i);
+       |                   ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/36]⎯
+
+ FAIL  |fault-confirm-of-named| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > decides about the newer account of the person, and says so
+AssertionError: expected { Object (status, reason, ...) } to match object { status: 'banned' }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": "banned",
++   "status": "active",
+  }
+
+ ❯ src/staff/decisions.test.ts:134:28
+    132|     const screen = await stand([...open, "x", "1", "ban", ...leave]);
+    133|     expect(screen).toContain("The decision is about the newer account …
+    134|     expect(await row(now)).toMatchObject({ status: "banned" });
+       |                            ^
+    135|   });
+    136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/36]⎯
+
+ FAIL  |fault-state-logs| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 483: one act writes only open_report and the act, no extra list or second open_report
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ src/staff/k3d2-points.test.ts:161:73
+    159|     const listsBefore = (await t.lines()).filter((l) => l.action === "…
+    160|     await stateNow(t.pool, { staff: "s1" }, { accountId: b.id });
+    161|     expect((await t.lines()).filter((l) => l.action === "list").length…
+       |                                                                         ^
+    162|   });
+    163|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/36]⎯
+
+ FAIL  |fault-reader-gone-as-not-shown| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 464: says reader's account is gone and to start the command again
+AssertionError: expected '1 open reports   2 in force now   q l…' to contain 'Start the command again.'
+
+- Expected
++ Received
+
+- Start the command again.
++ 1 open reports   2 in force now   q leave
++ > 
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ src/staff/k3d2-points.test.ts:141:17
+    139|     await t.sql("UPDATE accounts SET status = 'closed', closed_at = no…
+    140|     const out = await stand(["1", "q"], { staff: "s1", account: reader…
+    141|     expect(out).toContain("Start the command again.");
+       |                 ^
+    142|     expect(out).not.toContain("The database did not answer");
+    143|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/36]⎯
+
+ FAIL  |fault-reader-gone-as-not-shown| src/staff/read.test.ts > the lists staff see > refuses a reader's account that does not exist, so that the protection is never silently off
+AssertionError: expected { answer: 'not_shown' } to deeply equal { answer: 'reader_gone' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "reader_gone",
++   "answer": "not_shown",
+  }
+
+ ❯ src/staff/read.test.ts:50:47
+     48|     const reader = { staff: "s1", account: newOpaqueId("acct") };
+     49|     expect([await checkReader(t.pool, me.id), await checkReader(t.pool…
+     50|     expect(await listReports(t.pool, reader)).toEqual({ answer: "reade…
+       |                                               ^
+     51|   });
+     52|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/36]⎯
+
+ FAIL  |fault-reader-gone-as-not-shown| src/staff/rest.test.ts > the rest of what a reader is told > refuses a reader's account with no living account on its phone
+AssertionError: expected { answer: 'not_shown' } to deeply equal { answer: 'reader_gone' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "reader_gone",
++   "answer": "not_shown",
+  }
+
+ ❯ src/staff/rest.test.ts:50:74
+     48|     const answers = [newOpaqueId("acct"), gone.id, before.id, now.id].…
+     49|     expect(await Promise.all(answers)).toEqual(["no_account", "account…
+     50|     expect(await listReports(t.pool, { staff: "s1", account: gone.id }…
+       |                                                                          ^
+     51|   });
+     52|   const randomLine = () => "55555555-5555-4555-8555-555555555555";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/36]⎯
+
+ FAIL  |fault-expected-ignored| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing
+AssertionError: expected '<clear>\nProtection off: STAFF_ACCOUN…' to match /changed meanwhile/i
+
+- Expected:
+/changed meanwhile/i
+
++ Received:
+"<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> 
+<clear>
+In force now: 1. Page 1.
+1. suspended until lifted, reason: rules
+│ h8_o_3DPO
+No report about this person is kept any more.
+Type the number of a line to lift it.
+n next, p previous, b back: 
+
+Lift. The account can be used again.
+Friends see this person again and can write to them. Ended calls and requests do not come back.
+About:
+│ h8_o_3DPO
+The person is suspended now.
+Current reason: rules.
+A reporter has blocked this person: not known.
+Type lift to do it, or anything else to go back: 
+<clear>
+In force now: 0. Page 1.
+Type the number of a line to lift it.
+
+Done.
+n next, p previous, b back: 
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> "
+
+ ❯ src/staff/k3d1-repro.test.ts:159:20
+    157|       "b", "q",
+    158|     ]);
+    159|     expect(screen).toMatch(/changed meanwhile/i);
+       |                    ^
+    160|     expect(screen).toContain("banned");
+    161|     expect(await row(b)).toEqual({ status: "banned", reason: "harassme…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/36]⎯
+
+ FAIL  |fault-expected-ignored| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs
+AssertionError: expected 'done' to be 'changed' // Object.is equality
+
+Expected: "changed"
+Received: "done"
+
+ ❯ src/staff/k3d2-points.test.ts:179:99
+    177|       accountId: snap.accountId, status: "suspended", reason: "rules",…
+    178|     };
+    179|     expect((await lift(services(), "s1", b.id, { ...expected, accountI…
+       |                                                                                                   ^
+    180|     expect((await lift(services(), "s1", b.id, { ...expected, status: …
+    181|     expect((await lift(services(), "s1", b.id, { ...expected, reason: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/36]⎯
+
+ FAIL  |fault-expected-no-account| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs
+AssertionError: expected 'done' to be 'changed' // Object.is equality
+
+Expected: "changed"
+Received: "done"
+
+ ❯ src/staff/k3d2-points.test.ts:179:99
+    177|       accountId: snap.accountId, status: "suspended", reason: "rules",…
+    178|     };
+    179|     expect((await lift(services(), "s1", b.id, { ...expected, accountI…
+       |                                                                                                   ^
+    180|     expect((await lift(services(), "s1", b.id, { ...expected, status: …
+    181|     expect((await lift(services(), "s1", b.id, { ...expected, reason: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/36]⎯
+
+ FAIL  |fault-expected-no-status| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs
+AssertionError: expected 'done' to be 'changed' // Object.is equality
+
+Expected: "changed"
+Received: "done"
+
+ ❯ src/staff/k3d2-points.test.ts:180:92
+    178|     };
+    179|     expect((await lift(services(), "s1", b.id, { ...expected, accountI…
+    180|     expect((await lift(services(), "s1", b.id, { ...expected, status: …
+       |                                                                                            ^
+    181|     expect((await lift(services(), "s1", b.id, { ...expected, reason: …
+    182|     expect((await lift(services(), "s1", b.id, { ...expected, deletedB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/36]⎯
+
+ FAIL  |fault-expected-no-reason| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs
+AssertionError: expected 'done' to be 'changed' // Object.is equality
+
+Expected: "changed"
+Received: "done"
+
+ ❯ src/staff/k3d2-points.test.ts:181:90
+    179|     expect((await lift(services(), "s1", b.id, { ...expected, accountI…
+    180|     expect((await lift(services(), "s1", b.id, { ...expected, status: …
+    181|     expect((await lift(services(), "s1", b.id, { ...expected, reason: …
+       |                                                                                          ^
+    182|     expect((await lift(services(), "s1", b.id, { ...expected, deletedB…
+    183|     expect((await ban(services(), "s1", b.id, { reason: "rules", expec…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/36]⎯
+
+ FAIL  |fault-expected-no-deleted| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs
+AssertionError: expected 'done' to be 'changed' // Object.is equality
+
+Expected: "changed"
+Received: "done"
+
+ ❯ src/staff/k3d2-points.test.ts:182:97
+    180|     expect((await lift(services(), "s1", b.id, { ...expected, status: …
+    181|     expect((await lift(services(), "s1", b.id, { ...expected, reason: …
+    182|     expect((await lift(services(), "s1", b.id, { ...expected, deletedB…
+       |                                                                                                 ^
+    183|     expect((await ban(services(), "s1", b.id, { reason: "rules", expec…
+    184|       .toBe("changed");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/36]⎯
+
+ FAIL  |fault-preserve-changed-as-already| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): preserve and close refuse with changed when the report changed after confirmation
+AssertionError: expected '<clear>\nProtection off: STAFF_ACCOUN…' to match /changed meanwhile/i
+
+- Expected:
+/changed meanwhile/i
+
++ Received:
+"<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> 
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 1 h old, not opened
+Number to open, n next, p previous, b back: 
+<clear>
+Report: other, from a profile, 2026-12-26 04:25 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h10_rf6AYf
+Interests and languages of the reported account:
+│ music
+│ en
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h9_lCkEAB
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, c close, b back: 
+
+Preserve this report. It is kept at least 365 days and is not deleted on its own.
+This cannot be undone.
+Type preserve to do it, or anything else to go back: 
+<clear>
+Report: other, from a profile, 2026-12-26 04:25 UTC, preserved
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h10_rf6AYf
+Interests and languages of the reported account:
+│ music
+│ en
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h9_lCkEAB
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+Already so. Nothing was done.
+s suspend, x ban, c close, b back: 
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 1 h old, opened, preserved
+Number to open, n next, p previous, b back: 
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> "
+
+ ❯ src/staff/k3d1-repro.test.ts:176:20
+    174|       "b", "b", "q",
+    175|     ]);
+    176|     expect(screen).toMatch(/changed meanwhile/i);
+       |                    ^
+    177|     expect(await decided()).toEqual(["preserve"]);
+    178|     // Lift helper used below is verified in implementation tests.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/36]⎯
+
+ FAIL  |fault-lift-carries-nothing| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing
+AssertionError: expected '<clear>\nProtection off: STAFF_ACCOUN…' to match /changed meanwhile/i
+
+- Expected:
+/changed meanwhile/i
+
++ Received:
+"<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> 
+<clear>
+In force now: 1. Page 1.
+1. suspended until lifted, reason: rules
+│ h8_M-MVYj
+No report about this person is kept any more.
+Type the number of a line to lift it.
+n next, p previous, b back: 
+
+Lift. The account can be used again.
+Friends see this person again and can write to them. Ended calls and requests do not come back.
+About:
+│ h8_M-MVYj
+The person is suspended now.
+Current reason: rules.
+A reporter has blocked this person: not known.
+Type lift to do it, or anything else to go back: 
+<clear>
+In force now: 0. Page 1.
+Type the number of a line to lift it.
+
+Done.
+n next, p previous, b back: 
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> "
+
+ ❯ src/staff/k3d1-repro.test.ts:159:20
+    157|       "b", "q",
+    158|     ]);
+    159|     expect(screen).toMatch(/changed meanwhile/i);
+       |                    ^
+    160|     expect(screen).toContain("banned");
+    161|     expect(await row(b)).toEqual({ status: "banned", reason: "harassme…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/36]⎯
+
+ FAIL  |fault-preserve-carries-nothing| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): preserve and close refuse with changed when the report changed after confirmation
+AssertionError: expected '<clear>\nProtection off: STAFF_ACCOUN…' to match /changed meanwhile/i
+
+- Expected:
+/changed meanwhile/i
+
++ Received:
+"<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> 
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 1 h old, not opened
+Number to open, n next, p previous, b back: 
+<clear>
+Report: other, from a profile, 2026-12-26 04:24 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h10__54LJI
+Interests and languages of the reported account:
+│ music
+│ en
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h9_73rIrw
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, c close, b back: 
+
+Preserve this report. It is kept at least 365 days and is not deleted on its own.
+This cannot be undone.
+Type preserve to do it, or anything else to go back: 
+<clear>
+Report: other, from a profile, 2026-12-26 04:24 UTC, preserved
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h10__54LJI
+Interests and languages of the reported account:
+│ music
+│ en
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h9_73rIrw
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+Already so. Nothing was done.
+s suspend, x ban, c close, b back: 
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 1 h old, opened, preserved
+Number to open, n next, p previous, b back: 
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> "
+
+ ❯ src/staff/k3d1-repro.test.ts:176:20
+    174|       "b", "b", "q",
+    175|     ]);
+    176|     expect(screen).toMatch(/changed meanwhile/i);
+       |                    ^
+    177|     expect(await decided()).toEqual(["preserve"]);
+    178|     // Lift helper used below is verified in implementation tests.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/36]⎯
+
+ FAIL  |fault-lift-friends-unsaid| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > lifts from what is in force, saying first whether a reporter has blocked the person
+AssertionError: expected 'Lift. The account can be used again.\…' to contain 'Friends see this person again and can…'
+
+- Expected
++ Received
+
+- Friends see this person again and can write to them. Ended calls and requests do not come back.
++ Lift. The account can be used again.
++ Ended calls and requests do not come back.
++ About:
++ │ h20_MKKJwm
++ The person is banned now.
++ Current reason: spam.
++ A reporter has blocked this person: yes.
++
+
+ ❯ src/staff/decisions.test.ts:107:20
+    105|     const before = screen.slice(screen.indexOf("Lift. The account"), s…
+    106|     expect(before).toContain("A reporter has blocked this person: yes.…
+    107|     expect(before).toContain("Friends see this person again and can wr…
+       |                    ^
+    108|     expect(await row(b)).toMatchObject({ status: "active" });
+    109|     expect(screen).toContain("Done.");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/36]⎯
+
+ FAIL  |fault-unsure-no-minute| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 477, 478, 480, 482: ban deleted, lift wording, done-then-busy, and unsure retry hint
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'Look again in a minute.'
+
+- Expected
++ Received
+
+- Look again in a minute.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, opened
++ Report: other, from a profile, 2026-12-26 04:33 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h12_DQyqAg
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: suspended until lifted, reason: rules
++ The person has deleted this account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: 1
++   2026-12-26 05:33 UTC: suspend, reason: rules
++
++ Reporter:
++ │ h11_gHRca4
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ Preserve this report. It is kept at least 365 days and is not deleted on its own.
++ This cannot be undone.
++ Report: other, from a profile, 2026-12-26 04:33 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h12_DQyqAg
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: suspended until lifted, reason: rules
++ The person has deleted this account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: 1
++   2026-12-26 05:33 UTC: suspend, reason: rules
++
++ Reporter:
++ │ h11_gHRca4
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ It is not known whether it was done.
++ Now the report is not preserved.
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, opened
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
+
+ ❯ src/staff/k3d1-repro.test.ts:195:32
+    193|       terminal: { width: () => 80, print: (l) => printed.push(...l), c…
+    194|         ask: async () => seq.shift() ?? "q" } });
+    195|     expect(printed.join("\n")).toContain("Look again in a minute.");
+       |                                ^
+    196|   });
+    197| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/36]⎯
+
+ FAIL  |fault-ban-review-offered| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 479: ban does not offer review
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain '4 review'
+
+- Expected
++ Received
+
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, not opened
++ Number to open, n next, p previous, b back: 
++ Report: other, from a profile, 2026-12-26 04:09 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h28_G3-vi1
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h27_wBdrjd
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, c close, b back: 
++ 1 our rules
++    The person reads: Your account can no longer be used, because it broke our rules.
++ 2 harassment
++    The person reads: Your account can no longer be used, because it broke our rules.
++ 3 spam
++    The person reads: Your account can no longer be used, because it broke our rules.
+  4 review
++    The person reads: undefined
++ Reason: (Enter: 1) 
++ Report: other, from a profile, 2026-12-26 04:09 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h28_G3-vi1
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h27_wBdrjd
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ Nothing was done.
++ p preserve, s suspend, x ban, c close, b back: 
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, opened
++ Number to open, n next, p previous, b back: 
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ src/staff/k3d2-points.test.ts:149:21
+    147|     await t.report(a, b);
+    148|     const out = await stand(["1", "1", "x", "9", "b", "b", "q"]);
+    149|     expect(out).not.toContain("4 review");
+       |                     ^
+    150|     expect(out).toContain("The person reads: Your account can no longe…
+    151|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/36]⎯
+
+ FAIL  |fault-past-the-end| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 462: stops at the last page for open reports and in force
+AssertionError: expected 'Open reports: 11 in 11 lines. Page 3.' to contain 'Page 2.'
+
+Expected: "Page 2."
+Received: "Open reports: 11 in 11 lines. Page 3."
+
+ ❯ src/staff/k3d2-points.test.ts:121:26
+    119|     const out = await stand(["1", "n", "n", "n", "b", "q"]);
+    120|     const heads = out.split("\n").filter((line) => line.startsWith("Op…
+    121|     expect(heads.at(-1)).toContain("Page 2.");
+       |                          ^
+    122|     for (let i = 0; i < PAGE_SIZE + 1; i++) await suspend(services(), …
+    123|     const force = await stand(["2", "n", "n", "b", "q"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/36]⎯
+
+ FAIL  |fault-past-the-end-in-force| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 462: stops at the last page for open reports and in force
+AssertionError: expected 'In force now: 11. Page 3.' to contain 'Page 2.'
+
+Expected: "Page 2."
+Received: "In force now: 11. Page 3."
+
+ ❯ src/staff/k3d2-points.test.ts:125:27
+    123|     const force = await stand(["2", "n", "n", "b", "q"]);
+    124|     const fHeads = force.split("\n").filter((line) => line.startsWith(…
+    125|     expect(fHeads.at(-1)).toContain("Page 2.");
+       |                           ^
+    126|   });
+    127|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/36]⎯
+
+ FAIL  |fault-read-again-logged| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 483: one act writes only open_report and the act, no extra list or second open_report
+AssertionError: expected [ 'open_report', 'suspend', …(1) ] to deeply equal [ 'open_report', 'suspend' ]
+
+- Expected
++ Received
+
+  [
+    "open_report",
+    "suspend",
++   "open_report",
+  ]
+
+ ❯ src/staff/k3d2-points.test.ts:158:21
+    156|     await stand(["1", "1", "s", "1", "suspend", "b", "b", "q"]);
+    157|     const actions = (await t.lines()).map((l) => l.action).filter((x) …
+    158|     expect(actions).toEqual(["open_report", "suspend"]);
+       |                     ^
+    159|     const listsBefore = (await t.lines()).filter((l) => l.action === "…
+    160|     await stateNow(t.pool, { staff: "s1" }, { accountId: b.id });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/36]⎯
+
+ FAIL  |fault-scrollback-first| src/staff/k3d1-repro.test.ts > T-053 K3d1: 461 terminal clear order > clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback
+AssertionError: expected { screen: '', …(1) } to deeply equal { screen: '', scrollback: '' }
+
+- Expected
++ Received
+
+  {
+    "screen": "",
+-   "scrollback": "",
++   "scrollback": "secret handle and report words
++ ",
+  }
+
+ ❯ src/staff/k3d1-repro.test.ts:57:39
+     55|     term.clear();
+     56|     term.close();
+     57|     expect(runTerminalModel(written)).toEqual({ screen: "", scrollback…
+       |                                       ^
+     58|   });
+     59| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/36]⎯
+
+ FAIL  |fault-no-scrollback| src/staff/k3d1-repro.test.ts > T-053 K3d1: 461 terminal clear order > clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback
+AssertionError: expected { screen: '', …(1) } to deeply equal { screen: '', scrollback: '' }
+
+- Expected
++ Received
+
+  {
+    "screen": "",
+-   "scrollback": "",
++   "scrollback": "secret handle and report words
++ ",
+  }
+
+ ❯ src/staff/k3d1-repro.test.ts:57:39
+     55|     term.clear();
+     56|     term.close();
+     57|     expect(runTerminalModel(written)).toEqual({ screen: "", scrollback…
+       |                                       ^
+     58|   });
+     59| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/36]⎯
+
+ FAIL  |fault-ship-closed-as-removed| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: closed account in friendship is shown as ended with closing day
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'until the account was closed'
+
+- Expected
++ Received
+
+- until the account was closed
++ Report: other, from a profile, 2026-12-26 04:27 UTC
++ Words of the reporter:
++ (no text)
++ The two were friends from 2026-12-24 05:27 UTC to 2026-12-20 12:00 UTC.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ This account is closed. If the person has registered again, that is not seen here.
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: closed
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_6eD04z
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3d1-repro.test.ts:100:19
+     98|     const lines = reportScreen(view, 80).join("\n");
+     99|     expect(lines).not.toContain("are friends since");
+    100|     expect(lines).toContain("until the account was closed");
+       |                   ^
+    101|     expect(lines).toContain(day(closedAt));
+    102|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/36]⎯
+
+ FAIL  |fault-ship-closed-as-removed| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account deleted by the person counts as closed with asked_at day
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'until the account was closed'
+
+- Expected
++ Received
+
+- until the account was closed
++ Report: other, from a profile, 2026-12-26 04:27 UTC
++ Words of the reporter:
++ (no text)
++ The two were friends from 2026-12-24 05:27 UTC to 2026-12-21 08:30 UTC.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h4_EC0CAb
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Reported account made: 0 h ago
++ Now: suspended until lifted, reason: rules
++ The person has deleted this account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h3_z_9wNq
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3d1-repro.test.ts:115:19
+    113|     const lines = reportScreen(view, 80).join("\n");
+    114|     expect(lines).not.toContain("are friends since");
+    115|     expect(lines).toContain("until the account was closed");
+       |                   ^
+    116|     expect(lines).toContain(day(askedAt));
+    117|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/36]⎯
+
+ FAIL  |fault-ship-hidden-unsaid| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account not deleted keeps friendship and warns that the friend cannot see them
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to match /does not see/i
+
+- Expected:
+/does not see/i
+
++ Received:
+"Report: other, from a profile, 2026-12-26 04:29 UTC
+Words of the reporter:
+(no text)
+The two are friends since 2026-12-24 05:29 UTC.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h6_4XBVoZ
+Interests and languages of the reported account:
+│ music
+│ en
+Reported account made: 0 h ago
+Now: suspended until lifted, reason: rules
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h5_QlbRjw
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0."
+
+ ❯ src/staff/k3d1-repro.test.ts:127:19
+    125|     const lines = reportScreen(view, 80).join("\n");
+    126|     expect(lines).toContain("are friends since");
+    127|     expect(lines).toMatch(/does not see/i);
+       |                   ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/36]⎯
+
+ FAIL  |fault-newer-unsaid| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for newer account line
+AssertionError: expected 'Report: harassment, from a chat, 2026…' to contain 'This person has a newer account.'
+
+- Expected
++ Received
+
+- This person has a newer account.
++ Report: harassment, from a chat, 2026-12-20 10:00 UTC, preserved
++ Closed by s1 on 2026-12-20 11:00 UTC: no breach
++ Note on the result:
++ │ note text
++ Words of the reporter:
++ │ secret words
++ Reported message, sent 2026-12-20 09:00 UTC:
++ │ bad msg
++ Call: friend call, 2026-12-20 08:00 UTC, answered, the reporter called
++ The two are friends since 2026-12-01 00:00 UTC.
++ The reporter has blocked the reported person: yes.
++
++ Reported person:
++ │ target_name
++ Interests and languages of the reported account:
++ │ chess
++ │ en
++ Reported account made: 25 days ago
++ Now: suspended until lifted, reason: adults only
++ The person has deleted this account.
++ Other reports about this person: 1, by 1 other person; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 1.
++   other: 1 by 1 person
++ Earlier decisions: 1
++   2026-12-10 00:00 UTC: suspend, reason: adults only
++
++ Reporter:
++ │ reporter_name
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3d2-points.test.ts:88:47
+     86|     const view = baseView();
+     87|     mutate(view);
+     88|     expect(reportScreen(view, 80).join("\n")).toContain(expected);
+       |                                               ^
+     89|   });
+     90|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/36]⎯
+
+ FAIL  |fault-narrow-report| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 465: refuses to print people's words below 24 columns
+AssertionError: expected 'Report: harassment, from a chat, 2026…' to contain 'under 24 columns'
+
+- Expected
++ Received
+
+- under 24 columns
++ Report: harassment, from a chat, 2026-12-20 10:00 UTC, preserved
++ Closed by s1 on 2026-12-20 11:00 UTC: no breach
++ Note on the result:
++ │ note text
++ Words of the reporter:
++ │ secret words
++ Reported message, sent 2026-12-20 09:00 UTC:
++ │ bad msg
++ Call: friend call, 2026-12-20 08:00 UTC, answered, the reporter called
++ The two are friends since 2026-12-01 00:00 UTC.
++ The reporter has blocked the reported person: yes.
++
++ Reported person:
++ │ target_name
++ Interests and languages of the reported account:
++ │ chess
++ │ en
++ Reported account made: 25 days ago
++ Now: suspended until lifted, reason: adults only
++ This person has a newer account.
++ The person has deleted this account.
++ Other reports about this person: 1, by 1 other person; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 1.
++   other: 1 by 1 person
++ Earlier decisions: 1
++   2026-12-10 00:00 UTC: suspend, reason: adults only
++
++ Reporter:
++ │ reporter_name
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ src/staff/k3d2-points.test.ts:63:26
+     61|   it("465: refuses to print people's words below 24 columns", () => {
+     62|     const narrowReport = reportScreen(baseView(), 18).join("\n");
+     63|     expect(narrowReport).toContain("under 24 columns");
+       |                          ^
+     64|     expect(narrowReport).not.toMatch(/secret words|target_name|reporte…
+     65|     const narrowForce = inForceScreen({ page: 0, total: 1, list: [{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/36]⎯
+
+
+ Test Files  34 failed | 355 passed (389)
+      Tests  36 failed | 5662 passed (5698)
+   Start at  00:08:05
+   Duration  1514.83s (tests 95%, import 4%, transform 1%)
+
+    Isolate  389 workers spawned · ~92ms startup each (spawn + environment, per file)
+             at least ~17.88s faster with isolate: false — reuses workers across files instead of one per file
+
