@@ -6543,3 +6543,9 @@ six are the recommended options"). The operator's message, quoted:
 - F-T-051-371, 384, 391 (MINOR) go into J3b, 385 (the registration screen speaks of calls that this test does not have) into the app's slice A7d.
 - For the start of the first test (T-051 H14): invitations stay required (D-509); the switch for practice in the database is looked at separately; a server version from before J2a must not be started again, because it does not know the switch and would have friend calls on.
 - Known and open by the plan: a person who loses the phone loses the account in the first test (recovery by email comes later, D-505).
+
+## D-531 (2026-12-25, relayed by the operator session): human: a look for the app, and wishes for new features
+
+- The user has chosen one of three looks for the app and named new features, with three choices about them. The words and the plan with sizes are in a local file, as every proposal for features before (this repository is public). Nothing of it is built before the user has answered the questions 36 to 38; the repairs for the first outside test stay first.
+- What it changes now: the design of the erasing job (T-052 E6) must hold a list that a new table cannot escape.
+- `PROJECT.md` is unchanged. Whatever goes against its product rules needs a pull request that the user merges first.
