@@ -341,6 +341,7 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
         await db.query("SELECT 1");
       });
       expect(seenSql.some((s) => s.includes("statement_timeout"))).toBe(false);
+      expect(seenSql.some((s) => s.includes("SET CONSTRAINTS"))).toBe(false);
     } finally {
       await suite.close();
     }
