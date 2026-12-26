@@ -15,7 +15,7 @@ export interface Terminal {
   ask(prompt: string): Promise<string>;
 }
 
-export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStream): Terminal & { close(): void } {
+export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStream): Terminal & { close(): void; gone(): boolean } {
   let left: Left["why"] | undefined;
   // In a terminal that is gone this throws EIO, which would end the process in the middle of whatever runs.
   const setRawMode = input.setRawMode.bind(input);
@@ -74,5 +74,6 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
       reader.question(prompt, (answer) => { waiting = undefined; lastPrompt = ""; resolve(answer.trim()); });
     }),
     close: () => { reader.close(); },
+    gone: () => left !== undefined,
   };
 }

@@ -1,6 +1,6 @@
 // T-053 K3b: the menu. It reads; what changes something is in decisions.ts (a test holds that nothing else reaches it).
 import { framed, MIN_WIDTH } from "./clean-text.js";
-import { decideOnReport, liftFrom, reportChoices, track, type Deciding } from "./decisions.js";
+import { decideOnReport, liftFrom, reportChoices, track, type Deciding, type DecisionProgress } from "./decisions.js";
 import { findByHandle, inForce, listReports, PAGE_SIZE, stateNow } from "./read.js";
 import { declineReport, livePairOf, readReport } from "./report.js";
 import { inForceScreen, listScreen, reportScreen, TOO_NARROW, tooNarrow } from "./screens.js";
@@ -61,6 +61,7 @@ async function inviteCode(session: Session): Promise<string> {
 
 async function issueLinkedCode(session: Session, accountId: string, afterClose: boolean): Promise<string> {
   if (session.isInterrupted?.()) {
+    if (afterClose) session.onDecision?.("closed_no_code");
     return afterClose
       ? "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle."
       : "No code was made.";
@@ -68,13 +69,18 @@ async function issueLinkedCode(session: Session, accountId: string, afterClose: 
   const result = await track(session, "done", () => session.act.invite(accountId, INVITE_DAYS));
   if (result.answer === "done") return showCodeOnce(session, result.code);
   if (afterClose && result.answer === "unsure") {
+    session.onDecision?.("closed_code_unknown");
     return "The old account is closed. It is not known whether a code was made; nobody can see it. "
       + "Make a new one from Somebody lost their phone.";
   }
   if (afterClose && (result.answer === "busy" || result.answer === "not_stored")) {
+    session.onDecision?.("closed_no_code");
     return "The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.";
   }
-  if (afterClose) return `The old account is closed. ${INVITE_ERRORS[result.answer]}`;
+  if (afterClose) {
+    session.onDecision?.("closed_no_code");
+    return `The old account is closed. ${INVITE_ERRORS[result.answer]}`;
+  }
   return INVITE_ERRORS[result.answer];
 }
 
@@ -167,7 +173,7 @@ export interface Session extends Deciding {
 // Internal session state so the last known decision outcome survives every failed reading as a value (F-T-053-573).
 interface MenuState {
   session: Session;
-  lastState: "idle" | "running" | "done" | "not_done" | "not_known";
+  lastState: DecisionProgress;
   sticky: string;
 }
 

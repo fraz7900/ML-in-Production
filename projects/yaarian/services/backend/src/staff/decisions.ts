@@ -19,7 +19,7 @@ import type { Terminal } from "./terminal.js";
 // As migration 037 has it, counted in characters.
 const NOTE_MAX = 500;
 
-export type DecisionProgress = "idle" | "running" | "done" | "not_done" | "not_known";
+export type DecisionProgress = "idle" | "running" | "done" | "not_done" | "not_known" | "closed_no_code" | "closed_code_unknown";
 export interface ExpectedReport { preserved: boolean; closed: boolean }
 
 export interface Decisions {

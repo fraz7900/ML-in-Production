@@ -54,20 +54,16 @@ async function staffCommand(): Promise<number> {
     if (known !== "ok") throw new Refused(known === "no_account" ? "unknown_account" : "account_gone");
 
     const terminal = terminals.openTerminal(process.stdin, process.stdout);
-    let decisionState: "idle" | "running" | "done" | "not_done" | "not_known" = "idle";
+    let decisionState: "idle" | "running" | "done" | "not_done" | "not_known" | "closed_no_code" | "closed_code_unknown" = "idle";
     let endedBySignal = false;
-    let interrupted = false;
-    const onStop = () => { interrupted = true; };
-    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, onStop);
     try {
       await runMenu({ terminal, pool, reader: { staff: staff!, ...account && { account } },
         retentionDays: config.REPORT_RETENTION_DAYS, adultsOnly: adults === "on",
-        invitationRequired: config.INVITATION_REQUIRED, isInterrupted: () => interrupted,
+        invitationRequired: config.INVITATION_REQUIRED, isInterrupted: () => terminal.gone(),
         act: decisionsOn(pool, staff!),
         onDecision: (state) => { decisionState = state; } });
       return 0;
     } catch (error) {
-      interrupted = true;
       if (error instanceof terminals.Left) {
         endedBySignal = true;
         return error.why === "interrupted" ? 130 : 1;
@@ -75,12 +71,15 @@ async function staffCommand(): Promise<number> {
       endedBySignal = true;
       throw error;
     } finally {
-      for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.off(signal, onStop);
       terminal.clear();
       if (endedBySignal && decisionState !== "idle") {
         const line = decisionState === "done" ? "The last decision was done."
           : decisionState === "not_done" ? "The last decision was not done."
-            : "It is not known whether the last decision was done. Look again in a minute.";
+            : decisionState === "closed_no_code"
+              ? "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle."
+              : decisionState === "closed_code_unknown"
+                ? "The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone."
+                : "It is not known whether the last decision was done. Look again in a minute.";
         terminal.print([line]);
       }
       terminal.close();

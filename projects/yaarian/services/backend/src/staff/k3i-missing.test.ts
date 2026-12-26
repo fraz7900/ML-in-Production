@@ -19,6 +19,7 @@ describe.skipIf(skipDbTests)("T-053 K3i: 682, 603, and 676 missing coverage", { 
       reader?: { staff: string; account?: string };
       act?: Partial<Decisions>;
       isInterrupted?: () => boolean;
+      onDecision?: (s: string) => void;
     } = {},
   ) {
     const out: string[] = [];
@@ -26,6 +27,7 @@ describe.skipIf(skipDbTests)("T-053 K3i: 682, 603, and 676 missing coverage", { 
       pool: t.pool, reader: opts.reader ?? staff, retentionDays: 30, adultsOnly: false,
       act: { ...decisionsOn(t.pool, "s1"), ...opts.act },
       ...opts.isInterrupted && { isInterrupted: opts.isInterrupted },
+      ...opts.onDecision && { onDecision: opts.onDecision },
       terminal: {
         width: () => 80,
         clear: () => out.push("<clear>"),
@@ -151,5 +153,23 @@ describe.skipIf(skipDbTests)("T-053 K3i: 682, 603, and 676 missing coverage", { 
     expect(invited).toBe(false);
     expect(out).toContain("The old account is closed. No code was made.");
     expect(out).toContain("Somebody lost their phone");
+  });
+
+  it("676: reports closed_no_code and closed_code_unknown through onDecision after close", async () => {
+    const a = await t.account();
+    const statesFail: string[] = [];
+    await play(["4", a.handle, "close", "q"], {
+      act: { invite: async () => ({ answer: "busy" }) },
+      onDecision: (s) => statesFail.push(s),
+    });
+    expect(statesFail.at(-1)).toBe("closed_no_code");
+
+    const b = await t.account();
+    const statesUnsure: string[] = [];
+    await play(["4", b.handle, "close", "q"], {
+      act: { invite: async () => ({ answer: "unsure" }) },
+      onDecision: (s) => statesUnsure.push(s),
+    });
+    expect(statesUnsure.at(-1)).toBe("closed_code_unknown");
   });
 });

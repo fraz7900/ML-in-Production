@@ -35,7 +35,7 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
   }
 
   it("makes a plain invitation code (valid 14 days), groups of four, clears after Enter", async () => {
-    const out = await play(["3", "no", "", "q"]);
+    const out = await play(["3", "no", "new", "", "q"]);
     const lines = out.split("\n");
     const headerIdx = lines.findIndex((l) => l.startsWith("Invitation code (valid 14 days):"));
     expect(headerIdx).toBeGreaterThan(-1);
@@ -63,7 +63,7 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
     expect(await play(["4", me.handle, "q"], { reader: { staff: "s1", account: me.id } })).toContain("your own account");
     expect(await play(["4", susp.handle, "q"])).toContain("suspended");
     expect(await play(["4", banned.handle, "q"])).toContain("banned");
-    const closedOut = await play(["4", closed.handle, "yes", "", "q"]);
+    const closedOut = await play(["4", closed.handle, "code", "", "q"]);
     expect(closedOut).toContain("already closed");
     expect(closedOut).toContain("Write it down or send it now.");
   });
@@ -75,7 +75,7 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
     expect(out).toContain("Write it down or send it now. It is not shown again.");
     expect(out.lastIndexOf("<clear>")).toBeGreaterThan(out.indexOf("Write it down"));
     expect((await t.sql("SELECT status FROM accounts WHERE id = $1", [person.id]))[0].status).toBe("closed");
-    expect((await t.lines()).map((l) => l.action)).toEqual(["close_account", "invite"]);
+    expect((await t.lines()).map((l) => l.action)).toEqual(["list", "close_account", "invite"]);
   });
 
   it("lost phone: if makeInvitation fails after close, says so and retry makes the linked code", async () => {
@@ -93,7 +93,7 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
     expect(out).toContain("The old account is closed.");
     expect(out).toContain("Somebody lost their phone");
     expect((await t.sql("SELECT status FROM accounts WHERE id = $1", [person.id]))[0].status).toBe("closed");
-    const retry = await play(["4", person.handle, "yes", "", "q"]);
+    const retry = await play(["4", person.handle, "code", "", "q"]);
     expect(retry).toContain("Write it down or send it now.");
   });
 
@@ -122,7 +122,7 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
     });
     expect(out).toContain("It is not known whether a code was made; nobody can see it.");
     expect(out).not.toContain("No code could be made now.");
-    const retry = await play(["4", person.handle, "yes", "", "q"]);
+    const retry = await play(["4", person.handle, "code", "", "q"]);
     expect(retry).toContain("Write it down or send it now.");
   });
 
@@ -140,7 +140,7 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
 
   it("closing 3: shown code (groups of 4 with spaces) works via readInvitationCode for spaces, hyphens, plain, lowercase", async () => {
     const { readInvitationCode, InvitationCode } = await import("@yaarian/shared");
-    const out = await play(["3", "no", "", "q"]);
+    const out = await play(["3", "no", "new", "", "q"]);
     const lines = out.split("\n");
     const idx = lines.findIndex((l) => l.startsWith("Invitation code (valid 14 days):"));
     const shown = lines[idx + 1]!;
