@@ -15,6 +15,7 @@ import { SignedInApp } from "../src/SignedInApp";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
 import { CallOverlay } from "../src/ui/CallOverlay";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { Row } from "../src/ui/kit";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
@@ -113,7 +114,8 @@ type PanelProps = Parameters<typeof SafetyPanel>[0];
 /** One screen's Report and Block controls; `leave` is that screen going away. */
 function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {}) {
   const onBlocked = jest.fn();
-  const props: PanelProps = { api: w.api as never, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked, ...overrides };
+  const clock = makeGuardClock();
+  const props: PanelProps = { api: w.api as never, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked, now: clock.now, ...overrides };
   const mounted = mountShimmed(SafetyPanel, props);
   const before = mockCleanups.length;
   mounted.render();
@@ -121,10 +123,20 @@ function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {})
   const render = () => mounted.render();
   const sendReport = () => {
     press(render(), "Report");
+    render();
+    clock.pass();
     press(render(), "Harassment");
     press(render(), "Send report");
   };
-  return { props, onBlocked, render, sendReport, block: () => press(render(), "Block"), leave: () => own.forEach((cleanup) => cleanup()) };
+  const block = () => {
+    press(render(), "Block");
+    if (props.target.context !== "call") {
+      render();
+      clock.pass();
+      press(render(), "Block");
+    }
+  };
+  return { props, onBlocked, render, sendReport, block, leave: () => own.forEach((cleanup) => cleanup()) };
 }
 
 /** The box as the app draws it. */
@@ -388,9 +400,12 @@ describe("541 a block on a call", () => {
 
   test("a report from a call that fails after the call's screen is gone is kept, with the name", async () => {
     const t = call();
-    const screen = mountShimmed(SafetyPanel, (t.render().props.safety as React.ReactElement<PanelProps>).props);
+    const clock = makeGuardClock();
+    const screen = mountShimmed(SafetyPanel, { ...(t.render().props.safety as React.ReactElement<PanelProps>).props, now: clock.now });
     const before = mockCleanups.length;
     press(screen.render(), "Report");
+    screen.render();
+    clock.pass();
     press(screen.render(), "Harassment");
     press(screen.render(), "Send report");
     mockCleanups.splice(before).forEach((cleanup) => cleanup());

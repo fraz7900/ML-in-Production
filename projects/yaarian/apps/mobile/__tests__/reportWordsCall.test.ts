@@ -10,6 +10,7 @@ import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
 import { CallOverlay } from "../src/ui/CallOverlay";
 import { PracticeLayer } from "../src/ui/PracticeLayer";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { ReportWords } from "../src/ui/ReportWords";
 import { CALL_TAP_GUARD_MS, useCallArrival } from "../src/ui/useCallArrival";
@@ -198,8 +199,9 @@ describe("thanks and marks, the ways nobody tried (61, 65)", () => {
     });
     const outbox = new SafetyOutbox({ report, block: jest.fn() } as never, new EventBus());
     const form = (accountId: string = FRIEND) => {
+      const clock = makeGuardClock();
       const mount = mountShimmed(SafetyPanel, {
-        api: { report } as never, target: { accountId: accountId as AccountId, context: "chat" as const }, onBlocked: jest.fn(), outbox,
+        api: { report } as never, target: { accountId: accountId as AccountId, context: "chat" as const }, onBlocked: jest.fn(), outbox, now: clock.now,
       });
       const tree = () => elements(mount.render());
       const press = (label: string) => tree().find(({ props }) => props.label === label)!.props.onPress!();
@@ -208,7 +210,7 @@ describe("thanks and marks, the ways nobody tried (61, 65)", () => {
         press("Send report");
         await settle();
       };
-      return { tree, press, send, open: () => (press("Report"), press("Harassment")), unmount: mount.unmount };
+      return { tree, press, send, open: () => (press("Report"), tree(), clock.pass(), press("Harassment")), unmount: mount.unmount };
     };
     return { report, outbox, form };
   };
@@ -228,11 +230,12 @@ describe("thanks and marks, the ways nobody tried (61, 65)", () => {
   });
 
   const chatForm = (outbox: SafetyOutbox, report: unknown) => {
-    const mount = mountShimmed(SafetyPanel, { api: { report } as never, target: { accountId: FRIEND as AccountId, context: "chat" as const }, onBlocked: jest.fn(), outbox });
+    const clock = makeGuardClock();
+    const mount = mountShimmed(SafetyPanel, { api: { report } as never, target: { accountId: FRIEND as AccountId, context: "chat" as const }, onBlocked: jest.fn(), outbox, now: clock.now });
     const tree = () => elements(mount.render());
     const press = (label: string) => tree().find(({ props }) => props.label === label)!.props.onPress!();
     const type = (words: string) => (tree().find(({ type: kind }) => kind === TextInput)!.props.onChangeText!(words), tree());
-    return { tree, press, type, open: () => (press("Report"), press("Harassment")), unmount: mount.unmount };
+    return { tree, press, type, open: () => (press("Report"), tree(), clock.pass(), press("Harassment")), unmount: mount.unmount };
   };
 
   it.each([["refused", new ApiError("invalid_request", 400)], ["no answer", new ApiError("network", 0)]])(
@@ -353,12 +356,15 @@ describe("words that have arrived are not sent again (62)", () => {
       .mockRejectedValueOnce(network())
       .mockImplementationOnce(() => new Promise<void>((_, reject) => (failSecond = reject)));
     const outbox = new SafetyOutbox({ report, block: jest.fn(), lateSuccess: late } as never, new EventBus());
+    const clock = makeGuardClock();
     const mount = mountShimmed(SafetyPanel, {
-      api: { report } as never, target: { accountId: FRIEND as AccountId, context: "chat" as const }, onBlocked: jest.fn(), outbox,
+      api: { report } as never, target: { accountId: FRIEND as AccountId, context: "chat" as const }, onBlocked: jest.fn(), outbox, now: clock.now,
     });
     const tree = () => elements(mount.render());
     const press = (label: string) => tree().find(({ props }) => props.label === label)!.props.onPress!();
     press("Report");
+    tree();
+    clock.pass();
     press("Harassment");
     tree().find(({ type }) => type === TextInput)!.props.onChangeText!(WORDS);
     press("Send report");

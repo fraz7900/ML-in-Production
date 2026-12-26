@@ -10,6 +10,7 @@ import { ApiError } from "../src/api/errors";
 import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
 import { Notice } from "../src/ui/kit";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { BLOCK_FAILED_TEXT } from "../src/viewmodel/block";
 import { errorText } from "../src/viewmodel/errorText";
@@ -79,7 +80,8 @@ const press = (tree: unknown, label: string) => (find(tree, (element) => element
 type PanelProps = Parameters<typeof SafetyPanel>[0];
 function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {}) {
   const onBlocked = jest.fn();
-  const props: PanelProps = { api: w.api as never, target: { accountId: SAM, context: "chat" }, name: "Sam", outbox: w.outbox, onBlocked, ...overrides };
+  const clock = makeGuardClock();
+  const props: PanelProps = { api: w.api as never, target: { accountId: SAM, context: "chat" }, name: "Sam", outbox: w.outbox, onBlocked, now: clock.now, ...overrides };
   const mounted = mountShimmed(SafetyPanel, props);
   const before = mockCleanups.length;
   mounted.render();
@@ -88,13 +90,25 @@ function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {})
   /** The form's button, under either of its names. */
   const send = () => find(render(), (element) => ["Send report", "Sending…"].includes(element.props.label as string))[0];
   const sendReport = (category = "Harassment") => {
-    if (send() === undefined) press(render(), "Report");
+    if (send() === undefined) {
+      press(render(), "Report");
+      render();
+      clock.pass();
+    }
     press(render(), category);
     (send()!.props.onPress as () => void)();
   };
+  const block = () => {
+    press(render(), "Block");
+    if (props.target.context !== "call") {
+      render();
+      clock.pass();
+      press(render(), "Block");
+    }
+  };
   /** The two lines, block first. */
   const lines = () => find(render(), (element) => element.type === Notice).map((element) => element.props.text);
-  return { onBlocked, render, lines, sendReport, block: () => press(render(), "Block"), leave: () => own.forEach((cleanup) => cleanup()) };
+  return { onBlocked, render, lines, sendReport, block, leave: () => own.forEach((cleanup) => cleanup()) };
 }
 
 const held = (w: ReturnType<typeof world>) => w.outbox.getSnapshot().flatMap((person) => person.requests);

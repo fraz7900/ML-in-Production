@@ -14,6 +14,7 @@ import { CallOverlay } from "../src/ui/CallOverlay";
 import { Screen } from "../src/ui/kit";
 import { PracticeLayer } from "../src/ui/PracticeLayer";
 import { PracticeReport } from "../src/ui/PracticeReport";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { REPORT_WORDS_REFUSED_TEXT, SafetyPanel } from "../src/ui/ReportPanel";
 import {
   leftText, ReportWords, REPORT_WORDS_FULL_TEXT, REPORT_WORDS_HINT, REPORT_WORDS_LABEL,
@@ -70,12 +71,15 @@ function world() {
   const outbox = new SafetyOutbox(api as never, new EventBus());
   /** A form: every mount is a screen that has just come. */
   const form = () => {
-    const mount = mountShimmed(SafetyPanel, { api: api as never, target: { accountId: FRIEND, context: "profile" as const }, onBlocked: jest.fn(), outbox });
+    const clock = makeGuardClock();
+    const mount = mountShimmed(SafetyPanel, { api: api as never, target: { accountId: FRIEND, context: "profile" as const }, onBlocked: jest.fn(), outbox, now: clock.now });
     const tree = () => elements(mount.render());
     const press = (label: string) => tree().find(({ props }) => props.label === label)!.props.onPress!();
     const field = () => tree().find(({ type }) => type === TextInput);
     const open = () => {
       press("Report");
+      tree();
+      clock.pass();
       press("Harassment");
     };
     const type = (text: string) => field()!.props.onChangeText!(text);

@@ -144,6 +144,8 @@ it("Block: the card is gone before the server answers, and the panel closes on i
   const t = world();
   const p = await reporting(t);
   press(p.panel(), "Block");
+  await jest.advanceTimersByTimeAsync(510);
+  press(p.panel(), "Block");
   expect(t.block).toHaveBeenCalledWith({ accountId: FRIEND });
   expect(t.layerProps().practice!.answer.snapshot()).toMatchObject({ card: null, text: null });
   expect(t.has(PracticeReport)).toBe(true);
@@ -156,6 +158,8 @@ it("Block: the card is gone before the server answers, and the panel closes on i
 it("a refused Block: the panel says so, the box after Close, and the card may come back", async () => {
   const t = world();
   const p = await reporting(t);
+  press(p.panel(), "Block");
+  await jest.advanceTimersByTimeAsync(510);
   press(p.panel(), "Block");
   t.sendAnswer(new ApiError("conflict", 409));
   await settle();
@@ -170,6 +174,8 @@ it("a refused Block: the panel says so, the box after Close, and the card may co
 
 async function report(p: Awaited<ReturnType<typeof reporting>>) {
   press(p.panel(), "Report");
+  p.panel();
+  await jest.advanceTimersByTimeAsync(510);
   press(p.panel(), "Spam or scam");
   press(p.panel(), "Send report");
   await settle();
