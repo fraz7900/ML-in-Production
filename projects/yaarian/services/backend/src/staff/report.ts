@@ -18,7 +18,10 @@ const ReportView = z.strictObject({
   call: z.union([z.literal("not_stored"), z.strictObject({ kind: z.string(), at: z.date(), answered: z.boolean(),
     by: z.enum(["reporter", "reported"]) })]).nullable(),
   friendship: Friendship.nullable(), reporterBlocked: z.boolean(),
-  reported: z.strictObject({ accountId: z.string(), handle: theirs.nullable(), interests: z.array(theirs),
+  // The bio as it was when a report from a profile was sent (migration 040); `reported.bio` is the present one, and null
+  // also where it is not shown (no account, or the person deleted it).
+  keptBio: theirs.nullable(),
+  reported: z.strictObject({ bio: theirs.nullable(), accountId: z.string(), handle: theirs.nullable(), interests: z.array(theirs),
     languages: z.array(theirs),createdAt: z.date().nullable(), status: z.string(), until, reason,
     newerAccount: z.boolean(), deletedByPerson: z.boolean() }),
   // The other reports about the reported person that are still kept.
@@ -35,7 +38,7 @@ export type ReportView = z.infer<typeof ReportView>;
 interface Found {
   id: string; reporter: string; target: string; category: string; context: string; at: Date; preserved: boolean;
   words: string | null; evidence: string | null; sentAt: Date | null; callId: string | null; outcome: string | null;
-  closedBy: string; closedAt: Date; note: string | null;
+  closedBy: string; closedAt: Date; note: string | null; keptBio: string | null;
 }
 
 async function viewOf(db: PoolClient, found: Found, mine: string[]) {
@@ -50,6 +53,8 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
   const blocked = await one(db, "SELECT 1 FROM blocks WHERE blocker = ANY($1) AND target = ANY($2)", [by, about]);
   const profile = (await one<{ interests: string[]; languages: string[]; createdAt: Date | null }>(db,
     `SELECT interests, languages, created_at AS "createdAt" FROM accounts WHERE id = $1`, [found.target]))!;
+  const bio = person.handle === null || person.deletedByPerson ? ""
+    : (await one<{ bio: string }>(db, "SELECT bio FROM accounts WHERE id = $1", [person.id]))!.bio;
   const others = `FROM reports r JOIN accounts a ON a.id = r.reporter WHERE r.target = ANY($1) AND r.id <> $2`;
   return {
     words: wrap(found.words),
@@ -58,7 +63,8 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
       answered: call!.answered, by: by.includes(call!.caller) ? "reporter" : "reported" },
     friendship: friendship ?? null,
     reporterBlocked: Boolean(blocked),
-    reported: { createdAt: profile.createdAt, interests: profile.interests.map(wrap), languages: profile.languages.map(wrap),
+    keptBio: wrap(found.keptBio),
+    reported: { bio: wrap(bio || null), createdAt: profile.createdAt, interests: profile.interests.map(wrap), languages: profile.languages.map(wrap),
       accountId: found.target, handle: wrap(person.handle), status: person.status, until: person.until,
       reason: person.reason, newerAccount: person.id !== found.target && person.status !== "closed",
       deletedByPerson: person.deletedByPerson },
@@ -73,7 +79,7 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
       [about, found.id])).rows,
     },
     decisions: (await db.query(`SELECT at, action, reason, suspended_until AS until FROM staff_log
-      WHERE account_id = ANY($1) AND action IN ('suspend', 'ban', 'lift', 'close_account') ORDER BY n`, [about])).rows,
+      WHERE account_id = ANY($1) AND action IN ('suspend', 'ban', 'lift', 'close_account', 'empty_bio') ORDER BY n`, [about])).rows,
     // Reports about the reader are not counted here either.
     reporter: { handle: wrap(sender.handle), ...await one(db, `SELECT count(*)::int AS reports,
         count(DISTINCT ${PERSON("b")})::int AS people, count(*) FILTER (WHERE r.outcome = 'no_breach')::int AS "noBreach",
@@ -106,7 +112,7 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
     const mine = await ownIds(db, reader);
     const select = () => one<Found & { openedBefore: boolean }>(db, `SELECT id, reporter, target, category,
       context, created_at AS at, preserved, text AS words, evidence_text AS evidence, evidence_sent_at AS "sentAt",
-      call_id AS "callId", note, outcome, closed_by AS "closedBy", closed_at AS "closedAt", opened_at IS NOT NULL AS "openedBefore"
+      call_id AS "callId", note, outcome, closed_by AS "closedBy", closed_at AS "closedAt", opened_at IS NOT NULL AS "openedBefore", bio AS "keptBio"
       FROM reports WHERE id = $1`, [id]);
     const seen = await select();
     if (!seen) return { answer: "not_found" };

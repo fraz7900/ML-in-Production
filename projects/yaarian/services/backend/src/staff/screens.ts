@@ -77,6 +77,18 @@ function friendshipLine(friendship: ReportView["friendship"]): string {
   return `The two are friends since ${time(friendship.since)}.${hidden}`;
 }
 
+function bioLines(view: ReportView, width: number): string[] {
+  const theirs = framer(width);
+  const { keptBio, reported } = view;
+  const hidden = !reported.handle || reported.deletedByPerson;
+  return [
+    ...keptBio ? ["Bio kept with this report:", ...theirs(keptBio)] : [],
+    ...hidden ? ["Bio now: not shown."] : reported.bio ? ["Bio now:", ...theirs(reported.bio)] : ["Bio now: none."],
+    ...keptBio && !hidden ? [`The bio now is ${reported.bio?.unframed === keptBio.unframed ? "" : "not "}the one that was reported.`]
+      : [],
+  ];
+}
+
 function reportedLines(view: ReportView, width: number): string[] {
   const theirs = framer(width);
   const { reported, others } = view;
@@ -85,6 +97,7 @@ function reportedLines(view: ReportView, width: number): string[] {
   return [
     "Reported person:", ...reported.handle ? theirs(reported.handle) : [GONE],
     "Interests and languages of the reported account:", ...theirs({ unframed: chosen.join("\n") }),
+    ...bioLines(view, width),
     `Reported account made: ${reported.createdAt ? `${age(reported.createdAt)} ago` : "not known"}`,
     `Now: ${reported.status}${reported.status === "suspended"
       ? ` until ${reported.until ? time(reported.until) : "lifted"}` : ""}`
@@ -96,7 +109,7 @@ function reportedLines(view: ReportView, width: number): string[] {
     `Of the other reports, closed as no breach: ${others.noBreach}, as false: ${others.falseReports}.`,
     ...others.categories.map((row) => `  ${category(row.category)}: ${row.reports} by ${plural(row.people, "person", "people")}`),
     `Earlier decisions: ${view.decisions.length || "none"}`,
-    ...view.decisions.map((row) => `  ${time(row.at)}: ${row.action}${row.reason ? `, reason: ${said(row.reason)}` : ""}`
+    ...view.decisions.map((row) => `  ${time(row.at)}: ${row.action === "empty_bio" ? "empty bio" : row.action}${row.reason ? `, reason: ${said(row.reason)}` : ""}`
       + `${row.until ? `, until ${time(row.until)}` : ""}`),
   ];
 }

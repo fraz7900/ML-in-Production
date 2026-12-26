@@ -14,7 +14,7 @@ const KEPT: Record<string, string> = {
   calls: "id kind caller accepted_at created_at",
   friendships: "account_a account_b since removed_at",
   reports: "id reporter target context category text call_id created_at preserved evidence_text evidence_sent_at opened_at "
-    + "closed_at closed_by outcome note",
+    + "closed_at closed_by outcome note bio",
   staff_log: "n at action account_id reason suspended_until",
 };
 
