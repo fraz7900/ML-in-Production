@@ -60,7 +60,7 @@ describe("662=692 (048): status question from an older sign-in never swallows do
     const sB = sessionOf("B", ME);
     const store = new SessionStore(memoryStorage({ "yaarian.installId": INSTALL_ID, "yaarian.session": JSON.stringify(sA) }), () => INSTALL_ID);
     const scopes = new ScopeOwner({ forSession: () => ({}) } as never, () => undefined);
-    const auth = new AuthController(store, async () => sB, undefined, scopes, {
+    const auth = new AuthController(store, async () => ({ ...sB, ageAssurance: "declared" as const }), undefined, scopes, {
       api: { renewSession: jest.fn(async () => new Promise<never>(() => undefined)), deleteSession: jest.fn(async () => undefined), deleteAccount: jest.fn(), accountStatus },
     });
     await auth.load();
