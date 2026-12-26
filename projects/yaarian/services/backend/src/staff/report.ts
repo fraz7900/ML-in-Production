@@ -4,8 +4,8 @@ import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 
 import { one } from "../db.js";
-import { between, count, lineOf, logged, ownIds, PERSON, reason, standing, theirs, until, wrap, type Reader,
-  type Shown } from "./read.js";
+import { between, count, Friendship, friendshipOf, lineOf, logged, ownIds, PERSON, reason, standing, theirs, until, wrap,
+  type Reader, type Shown } from "./read.js";
 import { openReport, writeStaffLog } from "./store.js";
 
 const ReportView = z.strictObject({
@@ -17,7 +17,7 @@ const ReportView = z.strictObject({
   // "not_stored": the report names a call of which nothing is stored any more.
   call: z.union([z.literal("not_stored"), z.strictObject({ kind: z.string(), at: z.date(), answered: z.boolean(),
     by: z.enum(["reporter", "reported"]) })]).nullable(),
-  friendship: z.strictObject({ since: z.date(), until }).nullable(), reporterBlocked: z.boolean(),
+  friendship: Friendship.nullable(), reporterBlocked: z.boolean(),
   reported: z.strictObject({ accountId: z.string(), handle: theirs.nullable(), interests: z.array(theirs),
     languages: z.array(theirs),createdAt: z.date().nullable(), status: z.string(), until, reason,
     newerAccount: z.boolean(), deletedByPerson: z.boolean() }),
@@ -43,11 +43,8 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
      FROM calls WHERE id = $1`, [found.callId]);
   // The status is that of the living account of the phone, which a decision would meet.
   const [sender, person] = [await standing(db, found.reporter), await standing(db, found.target)];
-  // The one with the living accounts first, then the one that is not over.
-  const friendship = await one(db, `SELECT since, removed_at AS until FROM friendships
-    WHERE ${between("account_a", "account_b")}
-    ORDER BY (account_a = ANY($3))::int + (account_b = ANY($3))::int DESC, removed_at DESC NULLS FIRST, since DESC LIMIT 1`,
-  [by, about, [sender.id, person.id]]);
+  // The one with the living accounts first, then the one that is not over (read.ts friendshipOf).
+  const friendship = await friendshipOf(db, by, about, [sender.id, person.id]);
   const blocked = await one(db, "SELECT 1 FROM blocks WHERE blocker = ANY($1) AND target = ANY($2)", [by, about]);
   const profile = (await one<{ interests: string[]; languages: string[]; createdAt: Date | null }>(db,
     `SELECT interests, languages, created_at AS "createdAt" FROM accounts WHERE id = $1`, [found.target]))!;

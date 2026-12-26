@@ -15,7 +15,7 @@ import { runMenu } from "./menu.js";
 import { ago, readFixtures } from "./test-read-fixtures.js";
 
 const BACKEND = fileURLToPath(new URL("../..", import.meta.url));
-const CLEAR = "\x1b[3J\x1b[2J\x1b[H";
+const CLEAR = "\x1b[2J\x1b[3J\x1b[H";
 
 describe("T-053 K3b1: what the command can reach", () => {
   it("reaches decisions and closing through decisions.ts only, and nothing that reopens a report", async () => {

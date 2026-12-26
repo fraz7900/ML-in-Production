@@ -67,6 +67,8 @@ async function report(session: Session, id: string): Promise<string> {
   // Every screen that follows clears first, and so does leaving.
   for (;;) {
     if (answer.answer !== "shown") {
+      const done = notice[0] === "Done." || notice[0] === "Closed.";
+      if (done) return [...notice, "Only the report could not be shown."].join(" ");
       return [...notice, answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer]].join(" ");
     }
     const { view } = answer;

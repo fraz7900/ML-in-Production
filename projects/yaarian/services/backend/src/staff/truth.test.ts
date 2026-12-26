@@ -158,9 +158,9 @@ describe.skipIf(skipDbTests)("what staff read is true", { timeout: 120_000 }, ()
     };
     await accept(b);
     const id = await report(a, b);
-    expect((await view(id)).friendship).toEqual({ since: expect.any(Date), until: null });
+    expect((await view(id)).friendship).toEqual({ since: expect.any(Date), until: null, closed: false, hiddenWhileBarred: false });
     expect((await people.block(a, b)).statusCode).toBe(204);
-    expect((await view(id)).friendship).toEqual({ since: expect.any(Date), until: expect.any(Date) });
+    expect((await view(id)).friendship).toEqual({ since: expect.any(Date), until: expect.any(Date), closed: false, hiddenWhileBarred: false });
     const [c, d] = [await people.person(), await people.person()];
     const about = await report(c, d);
     const newer = await reinstall(d, `z_${d.handle}`);

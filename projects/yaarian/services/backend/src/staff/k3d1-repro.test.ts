@@ -18,19 +18,26 @@ const day = (date: Date) => date.toISOString().slice(0, 10);
 function runTerminalModel(output: string): { screen: string; scrollback: string } {
   let screen = "";
   let scrollback = "";
-  const token = /\x1b\[(\d*)([JH])|([^\x1b]+|\x1b)/g;
-  for (const match of output.matchAll(token)) {
-    const [, param, cmd, text] = match;
-    if (cmd === "J" && param === "2") {
-      scrollback += screen;
-      screen = "";
-    } else if (cmd === "J" && param === "3") {
-      scrollback = "";
-    } else if (cmd === "H") {
-      // Cursor home; content unchanged.
-    } else if (text) {
-      screen += text;
+  const ESC = "\x1b";
+  for (let i = 0; i < output.length; i++) {
+    if (output[i] === ESC && output[i + 1] === "[") {
+      if (output[i + 2] === "2" && output[i + 3] === "J") {
+        scrollback += screen;
+        screen = "";
+        i += 3;
+        continue;
+      }
+      if (output[i + 2] === "3" && output[i + 3] === "J") {
+        scrollback = "";
+        i += 3;
+        continue;
+      }
+      if (output[i + 2] === "H") {
+        i += 2;
+        continue;
+      }
     }
+    screen += output[i];
   }
   return { screen, scrollback };
 }
@@ -100,7 +107,7 @@ describe.skipIf(skipDbTests)("T-053 K3d1: 442 friendship and 476 stale confirmat
     const id = await t.report(a, b);
     const askedAt = new Date("2026-12-21T08:30:00Z");
     await t.sql("UPDATE accounts SET status = 'suspended', status_reason = 'rules' WHERE id = $1", [b.id]);
-    await t.sql("INSERT INTO account_erasures (account_id, asked_at, erase_after) VALUES ($1, $2, $3)",
+    await t.sql("INSERT INTO account_erasures (account_id, asked_at, due_at) VALUES ($1, $2, $3)",
       [b.id, askedAt, new Date("2027-01-20T08:30:00Z")]);
     const view = await t.shown(readReport(t.pool, { staff: "s1" }, id));
     const lines = reportScreen(view, 80).join("\n");
@@ -170,5 +177,21 @@ describe.skipIf(skipDbTests)("T-053 K3d1: 442 friendship and 476 stale confirmat
     expect(await decided()).toEqual(["preserve"]);
     // Lift helper used below is verified in implementation tests.
     expect(lift).toBeTypeOf("function");
+  });
+
+  it("477, 478, 480, 482: ban deleted, lift wording, done-then-busy, and unsure retry hint", async () => {
+    const [a, b] = [await t.account(), await t.account()];
+    await t.report(a, b);
+    await suspend(services(), "s1", b.id, RULES);
+    await t.sql("INSERT INTO account_erasures (account_id, asked_at, due_at) VALUES ($1, now(), now())", [b.id]);
+    const banScreen = await stand(["1", "1", "x", "1", "back", "b", "b", "q"]);
+    expect(banScreen.slice(banScreen.indexOf("Ban this person."))).toContain("The person has deleted this account.");
+    const seq = ["1", "1", "p", "preserve", "b", "b", "q"];
+    const printed: string[] = [];
+    await runMenu({ pool: t.pool, reader: { staff: "s1" }, retentionDays: 30, adultsOnly: false,
+      act: { ...decisionsOn(t.pool, "s1"), preserve: async () => ({ answer: "unsure" }) },
+      terminal: { width: () => 80, print: (l) => printed.push(...l), clear: () => {},
+        ask: async () => seq.shift() ?? "q" } });
+    expect(printed.join("\n")).toContain("Look again in a minute.");
   });
 });

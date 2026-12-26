@@ -41,8 +41,8 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
   return {
     width: () => output.columns || 80,
     print: (lines) => { output.write(`${lines.join("\n")}\n`); },
-    // Also what has scrolled out of the window.
-    clear: () => { output.write("\x1b[3J\x1b[2J\x1b[H"); },
+    // Screen first (2J), scrollback last (3J), so terminals that push 2J into scrollback leave nothing behind (F-T-053-461).
+    clear: () => { output.write("\x1b[2J\x1b[3J\x1b[H"); },
     ask: (prompt) => new Promise((resolve, reject) => {
       if (left) return reject(new Left(left));
       waiting = reject;

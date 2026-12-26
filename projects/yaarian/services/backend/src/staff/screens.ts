@@ -64,8 +64,13 @@ function callLines(call: ReportView["call"]): string[] {
 
 function friendshipLine(friendship: ReportView["friendship"]): string {
   if (!friendship) return "No friendship between the two is stored.";
-  return friendship.until ? `The two were friends from ${time(friendship.since)} to ${time(friendship.until)}.`
-    : `The two are friends since ${time(friendship.since)}.`;
+  if (friendship.closed) {
+    return `The two were friends since ${time(friendship.since)} until the account was closed `
+      + `(${friendship.until!.toISOString().slice(0, 10)} UTC).`;
+  }
+  if (friendship.until) return `The two were friends from ${time(friendship.since)} to ${time(friendship.until)}.`;
+  const hidden = friendship.hiddenWhileBarred ? " The friend does not see the person while the suspension lasts." : "";
+  return `The two are friends since ${time(friendship.since)}.${hidden}`;
 }
 
 function reportedLines(view: ReportView, width: number): string[] {
