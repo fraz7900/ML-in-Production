@@ -1,6 +1,7 @@
 // T-052 F1: migration 042 (barred_at + trigger, erase_line singleton, chat_erased_at,
 // reports.message_id backfill/check/FK drop, indexes, statistics off including accounts_handle).
 import { newOpaqueId } from "@yaarian/shared";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { describe, expect, it } from "vitest";
@@ -145,8 +146,11 @@ describe.skipIf(skipDbTests)("migration 042 erase ground", () => {
       await db.pool.query("UPDATE accounts SET barred_at = NULL WHERE id = $1", [a]);
       const t3 = (await one<{ t: string }>(db.pool, "SELECT barred_at::text AS t FROM accounts WHERE id = $1", [a]))!.t;
       expect(t3).toBe(t1);
-      // Lift to closed keeps barred_at.
-      await db.pool.query("UPDATE accounts SET status = 'closed', closed_at = clock_timestamp() WHERE id = $1", [a]);
+      // Lift to closed keeps barred_at (line_id required by accounts_closed_check).
+      await db.pool.query(
+        "UPDATE accounts SET status = 'closed', closed_at = clock_timestamp(), line_id = $2, install_id = NULL, install_hash = NULL WHERE id = $1",
+        [a, randomUUID()],
+      );
       const t4 = (await one<{ t: string }>(db.pool, "SELECT barred_at::text AS t FROM accounts WHERE id = $1", [a]))!.t;
       expect(t4).toBe(t1);
       // Lift to active clears barred_at.

@@ -14,7 +14,7 @@ import { RateLimiter } from "../../limits.js";
 import { idleMedia } from "../../pair-lock-harness.js";
 import { closeForPerson } from "../../staff/codes.js";
 import { ban, lift, suspend } from "../../staff/decide.js";
-import { callPeople } from "../../test-call-ends.js";
+import { callPeople, type Person } from "../../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 import { endedAtSql, endedForGoodAtSql } from "./ended.js";
 
@@ -47,77 +47,64 @@ describe.skipIf(skipDbTests)("ended and endedForGood (real routes & staff functi
     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
     const suite = await isolatedDatabase();
     const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia });
-    const people = callPeople(app);
+    const people = callPeople(app, suite.pool);
     const delivery = new Delivery(undefined);
     const staffServices = { pool: suite.pool, delivery };
-    const closeServices = { pool: suite.pool, config: suite.config, delivery, rate: new RateLimiter(undefined as never, suite.redisPrefix) } as never;
-    const makeFriends = async (a: { id: string; token: string }, b: { id: string; token: string }) => {
-      const req = await app.inject({
-        method: "POST",
-        url: "/v1/friend-requests",
-        headers: { authorization: `Bearer ${a.token}` },
-        payload: { recipientId: b.id, introPromptId: "say_hi" },
-      });
-      expect(req.statusCode).toBe(201);
-      const { id } = req.json() as { id: string };
-      const acc = await app.inject({
-        method: "POST",
-        url: `/v1/friend-requests/${id}/actions`,
-        headers: { authorization: `Bearer ${b.token}` },
-        payload: { action: "accept" },
+    const closeServices = {
+      pool: suite.pool,
+      config: suite.config,
+      delivery,
+      rate: new RateLimiter(undefined as never, suite.redisPrefix),
+    } as never;
+    const makeFriends = async (a: Person, b: Person) => {
+      const req = await people.askFriend(a, b);
+      const acc = await people.send("POST", `/v1/friend-requests/${req.id}/actions`, b, {
+        requestId: req.id,
+        action: "accept",
       });
       expect(acc.statusCode).toBe(200);
     };
 
     try {
-      const l = await people.register("living_f1");
+      const l = await people.person();
 
       // 1. Block (POST /v1/blocks) -> removed_at sets both ended and endedForGood.
-      const dBlock = await people.register("block_f1");
+      const dBlock = await people.person();
       await makeFriends(l, dBlock);
-      const beforeBlock = await readEnded(suite.pool, l.id, dBlock.id);
+      const beforeBlock = await readEnded(suite.pool, l.accountId, dBlock.accountId);
       expect(beforeBlock?.ended).toBeNull();
       expect(beforeBlock?.for_good).toBeNull();
 
-      const blockRes = await app.inject({
-        method: "POST",
-        url: "/v1/blocks",
-        headers: { authorization: `Bearer ${l.token}` },
-        payload: { accountId: dBlock.id },
-      });
+      const blockRes = await people.block(l, dBlock);
       expect(blockRes.statusCode).toBe(204);
-      const afterBlock = await readEnded(suite.pool, l.id, dBlock.id);
+      const afterBlock = await readEnded(suite.pool, l.accountId, dBlock.accountId);
       expect(afterBlock?.ended).toBeInstanceOf(Date);
       expect(afterBlock?.for_good?.getTime()).toBe(afterBlock?.removed_at?.getTime());
 
       // 2. Self-delete while active (DELETE /v1/account) -> closed_at & asked_at set both.
-      const dDel = await people.register("del_f1");
+      const dDel = await people.person();
       await makeFriends(l, dDel);
-      const delRes = await app.inject({
-        method: "DELETE",
-        url: "/v1/account",
-        headers: { authorization: `Bearer ${dDel.token}` },
-      });
+      const delRes = await people.send("DELETE", "/v1/account", dDel);
       expect(delRes.statusCode).toBe(200);
-      const afterDel = await readEnded(suite.pool, l.id, dDel.id);
+      const afterDel = await readEnded(suite.pool, l.accountId, dDel.accountId);
       expect(afterDel?.ended).toBeInstanceOf(Date);
       expect(afterDel?.for_good).toBeInstanceOf(Date);
       expect(afterDel?.barred_at).toBeNull();
 
       // 3. Staff close -> closed_at sets both.
-      const dClose = await people.register("close_f1");
+      const dClose = await people.person();
       await makeFriends(l, dClose);
-      const staffClose = await closeForPerson(closeServices, "s1", dClose.id);
+      const staffClose = await closeForPerson(closeServices, "s1", dClose.accountId);
       expect(staffClose.answer).toBe("done");
-      const afterClose = await readEnded(suite.pool, l.id, dClose.id);
+      const afterClose = await readEnded(suite.pool, l.accountId, dClose.accountId);
       expect(afterClose?.ended).toBeInstanceOf(Date);
       expect(afterClose?.for_good).toBeInstanceOf(Date);
 
       // 4. Same-phone replacement (closeAccount as replace.ts does) -> closed_at sets both.
-      const dRep = await people.register("rep_f1");
+      const dRep = await people.person();
       await makeFriends(l, dRep);
       await change(suite.pool, async (tx, deliver) => {
-        const key = await lockAccountForStatus(tx, dRep.id);
+        const key = await lockAccountForStatus(tx, dRep.accountId);
         expect(key).toBeTruthy();
         await closeAccount({ db: tx, deliver, services: closeServices }, key!, {
           onlyIf: { activeWithProfileSet: false },
@@ -127,7 +114,7 @@ describe.skipIf(skipDbTests)("ended and endedForGood (real routes & staff functi
           erase: "nothing",
         });
       });
-      const afterRep = await readEnded(suite.pool, l.id, dRep.id);
+      const afterRep = await readEnded(suite.pool, l.accountId, dRep.accountId);
       expect(afterRep?.ended).toBeInstanceOf(Date);
       expect(afterRep?.for_good).toBeInstanceOf(Date);
 
@@ -135,81 +122,77 @@ describe.skipIf(skipDbTests)("ended and endedForGood (real routes & staff functi
       //    Renewed suspension keeps barred_at. Ban keeps barred_at.
       //    Lift to active clears barred_at -> ended becomes NULL again.
       //    Second suspension gets a NEW (later) barred_at.
-      const dSusp = await people.register("susp_f1");
+      const dSusp = await people.person();
       await makeFriends(l, dSusp);
-      const s1 = await suspend(staffServices, "s1", dSusp.id, {
+      const s1 = await suspend(staffServices, "s1", dSusp.accountId, {
         reason: "rules",
         until: new Date(Date.now() + 3600_000),
       });
       expect(s1.answer).toBe("done");
-      const r1 = await readEnded(suite.pool, l.id, dSusp.id);
+      const r1 = await readEnded(suite.pool, l.accountId, dSusp.accountId);
       expect(r1?.ended).toBeInstanceOf(Date);
       expect(r1?.for_good).toBeNull();
       // L's own suspension must NOT count for L.
-      const selfView = await readEnded(suite.pool, dSusp.id, l.id);
+      const selfView = await readEnded(suite.pool, dSusp.accountId, l.accountId);
       expect(selfView?.ended).toBeNull();
       expect(selfView?.for_good).toBeNull();
 
       // Renew suspension -> barred_at unchanged.
-      const s2 = await suspend(staffServices, "s1", dSusp.id, {
+      const s2 = await suspend(staffServices, "s1", dSusp.accountId, {
         reason: "harassment",
         until: new Date(Date.now() + 7200_000),
       });
       expect(s2.answer).toBe("done");
-      const r2 = await readEnded(suite.pool, l.id, dSusp.id);
+      const r2 = await readEnded(suite.pool, l.accountId, dSusp.accountId);
       expect(r2?.barred_at?.getTime()).toBe(r1?.barred_at?.getTime());
       expect(r2?.for_good).toBeNull();
 
       // Suspend -> ban -> barred_at unchanged, for_good still NULL.
-      const b1 = await ban(staffServices, "s1", dSusp.id, { reason: "harassment" });
+      const b1 = await ban(staffServices, "s1", dSusp.accountId, { reason: "harassment" });
       expect(b1.answer).toBe("done");
-      const r3 = await readEnded(suite.pool, l.id, dSusp.id);
+      const r3 = await readEnded(suite.pool, l.accountId, dSusp.accountId);
       expect(r3?.barred_at?.getTime()).toBe(r1?.barred_at?.getTime());
       expect(r3?.for_good).toBeNull();
 
       // Lift to active -> barred_at cleared, ended is NULL again.
-      const l1 = await lift(staffServices, "s1", dSusp.id);
+      const l1 = await lift(staffServices, "s1", dSusp.accountId);
       expect(l1.answer).toBe("done");
-      const r4 = await readEnded(suite.pool, l.id, dSusp.id);
+      const r4 = await readEnded(suite.pool, l.accountId, dSusp.accountId);
       expect(r4?.barred_at).toBeNull();
       expect(r4?.ended).toBeNull();
 
       // Second suspension -> new barred_at >= first.
-      const s3 = await suspend(staffServices, "s1", dSusp.id, {
+      const s3 = await suspend(staffServices, "s1", dSusp.accountId, {
         reason: "spam",
         until: new Date(Date.now() + 3600_000),
       });
       expect(s3.answer).toBe("done");
-      const r5 = await readEnded(suite.pool, l.id, dSusp.id);
+      const r5 = await readEnded(suite.pool, l.accountId, dSusp.accountId);
       expect(r5?.barred_at).toBeInstanceOf(Date);
       expect(r5!.barred_at!.getTime()).toBeGreaterThanOrEqual(r1!.barred_at!.getTime());
 
       // 6. Delete while suspended -> asked_at sets endedForGood; lift closes it and keeps barred_at.
-      const delSusp = await app.inject({
-        method: "DELETE",
-        url: "/v1/account",
-        headers: { authorization: `Bearer ${dSusp.token}` },
-      });
+      const delSusp = await people.send("DELETE", "/v1/account", dSusp);
       expect(delSusp.statusCode).toBe(200);
-      const r6 = await readEnded(suite.pool, l.id, dSusp.id);
+      const r6 = await readEnded(suite.pool, l.accountId, dSusp.accountId);
       expect(r6?.asked_at).toBeInstanceOf(Date);
       expect(r6?.closed_at).toBeNull();
       expect(r6?.for_good?.getTime()).toBe(r6?.asked_at?.getTime());
       expect(r6?.barred_at?.getTime()).toBe(r5?.barred_at?.getTime());
 
-      const l2 = await lift(staffServices, "s1", dSusp.id);
+      const l2 = await lift(staffServices, "s1", dSusp.accountId);
       expect(l2.answer).toBe("done");
-      const r7 = await readEnded(suite.pool, l.id, dSusp.id);
+      const r7 = await readEnded(suite.pool, l.accountId, dSusp.accountId);
       expect(r7?.closed_at).toBeInstanceOf(Date);
       expect(r7?.barred_at?.getTime()).toBe(r5?.barred_at?.getTime());
       expect(r7?.for_good?.getTime()).toBe(r6?.asked_at?.getTime());
 
       // 7. Direct ban -> barred_at sets ended, endedForGood stays NULL.
-      const dBan = await people.register("ban_f1");
+      const dBan = await people.person();
       await makeFriends(l, dBan);
-      const b2 = await ban(staffServices, "s1", dBan.id, { reason: "rules" });
+      const b2 = await ban(staffServices, "s1", dBan.accountId, { reason: "rules" });
       expect(b2.answer).toBe("done");
-      const rb = await readEnded(suite.pool, l.id, dBan.id);
+      const rb = await readEnded(suite.pool, l.accountId, dBan.accountId);
       expect(rb?.ended).toBeInstanceOf(Date);
       expect(rb?.for_good).toBeNull();
     } finally {
