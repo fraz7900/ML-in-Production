@@ -1,0 +1,88 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > makes a plain invitation code (valid 14 days), groups of four, clears after Enter 192ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > yes to 'account before?' routes directly to lost phone 209ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > distinguishes missing, own, suspended, banned and already closed accounts 215ms
+ × src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: closes active account, prints linked code once, clears scrollback 222ms
+   → expected [ 'close_account', 'invite' ] to deeply equal [ 'list', 'close_account', 'invite' ]
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: if makeInvitation fails after close, says so and retry makes the linked code 208ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > refuses codes and lost phone in a window under 24 columns 189ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 1: unsure after close says nobody can see it, and retry works even when an unseen linked code exists 227ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 2: shows 'Last used on this phone: about <day>' derived from SESSION_TTL_SECONDS and moves on renewal 201ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 3: shown code (groups of 4 with spaces) works via readInvitationCode for spaces, hyphens, plain, lowercase 188ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 4: refuses close if account was deleted, suspended or replaced after screen was shown 229ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 676: closeAccount and invite report decision state through onDecision 220ms
+ × src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 677: findByHandle writes one list log line even when not found 186ms
+   → expected [] to have a length of 1 but got +0
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 678: already-closed account shows full confirmation screen and requires word code 210ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 679: plain code warns about missing blocks, requires new, and accepts y/Yes/n/NO 191ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 680: newer barred account on line is named banned, not living 188ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 681: plain code unsure says nobody can see it; unknown close says no code made; barred after close omits retry 221ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 684: findByHandle wraps handle as Theirs 195ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 685: INVITATION_REQUIRED off refuses linked code 185ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 465: shrinking window while close is asked refuses closing 192ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code 240ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: no-recheck, recheck-without-id, close-unsure, plain-unsure, barred-newer-ignored 208ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 603: makeInvitation orders accounts of a line by lock_seq, not closed_at 197ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: if interrupted during closeAccount, does not issue a code and tells the reader 212ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: reports closed_no_code and closed_code_unknown through onDecision after close 275ms
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 22 passed (24)
+   Start at  07:44:40
+   Duration  8.69s (tests 86%, import 8%, transform 6%)
+
+stderr | src/staff/k3c2-codes.test.ts
+LOADED noLog
+
+stderr | src/staff/k3i-repro.test.ts
+LOADED noLog
+
+stderr | src/staff/k3i-missing.test.ts
+LOADED noLog
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: closes active account, prints linked code once, clears scrollback
+AssertionError: expected [ 'close_account', 'invite' ] to deeply equal [ 'list', 'close_account', 'invite' ]
+
+- Expected
++ Received
+
+  [
+-   "list",
+    "close_account",
+    "invite",
+  ]
+
+ ❯ src/staff/k3c2-codes.test.ts:78:52
+     76|     expect(out.lastIndexOf("<clear>")).toBeGreaterThan(out.indexOf("Wr…
+     77|     expect((await t.sql("SELECT status FROM accounts WHERE id = $1", […
+     78|     expect((await t.lines()).map((l) => l.action)).toEqual(["list", "c…
+       |                                                    ^
+     79|   });
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 677: findByHandle writes one list log line even when not found
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/staff/k3i-repro.test.ts:53:54
+     51|     await findByHandle(t.pool, staff, "no_such_handle_ever");
+     52|     const lines = await t.lines();
+     53|     expect(lines.filter((l) => l.action === "list")).toHaveLength(1);
+       |                                                      ^
+     54|     const a = await t.account("11111111-1111-4111-8111-111111111111");
+     55|     await findByHandle(t.pool, staff, a.handle);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

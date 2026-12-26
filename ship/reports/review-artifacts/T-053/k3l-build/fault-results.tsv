@@ -1,0 +1,15 @@
+fault	result	test	loaded
+no-reread-on-enter	RED	743: empty Enter on an open report reads again	true
+failed-read-draws-old-view	RED	743/390: a failed re-read on empty Enter	true
+second-open-report-log	RED	743: empty Enter on an open report reads again	true
+notice-lost-on-enter	RED	743: the notice below the report stays through one empty Enter	true
+changed-says-nothing-was-done	RED	740: changed-account refusal	true
+width-not-kept	GREEN	741/390: resume report after reflow	true
+width-only-for-confirmed-words	RED	741/390: resume report after reflow	false
+new-last-line-missing	RED	695: Ctrl-C after colleague closed account keeps the code route	true
+new-last-line-when-newer-exists	RED	695: Ctrl-C after colleague closed account omits code route	true
+code-printed-after-enter	RED	742: prints the code exactly once	true
+wrong-invite-days-30	RED	742: shows and stores 14 days	true
+plain-code-not-sticky	RED	742: keeps the plain code sentence across a failed reading	true
+391-no-now-deleted	RED	391: lost reply on emptying bio states the present state for a deleted account	true
+391-deny-live	RED	391: lost reply on emptying bio states the present state for a living account	true

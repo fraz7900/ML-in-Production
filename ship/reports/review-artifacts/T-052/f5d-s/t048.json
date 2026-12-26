@@ -1,0 +1,43 @@
+{
+  "head": "74e78f3630b5d51e07f7ac389dec5e8a158bbb83",
+  "verdict": "FAIL",
+  "summary": "FAIL. Astra S. F5d delta 881de509..74e78f3630b5d51e07f7ac389dec5e8a158bbb83. 760 and 762 fixed. F-T-048-780 gates. A single receipt deferred by another form is lost on a same-session screen rebuild followed by a failed retry. Eight cases pass on base and fail at head. No other new finding. Evidence in data/f5d-s/. Simulated app only. No devices, screen readers, live services or full suite.",
+  "findings": [
+    {
+      "id": "F-T-048-760",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 469,
+      "title": "A failed Try again replays the one successful report receipt",
+      "evidence": "[ordinary mistake] In the saved sequence iOS announcements and Android live-line fills stayed at one after a failed retry. With or without text and with 500 or timeout, restoring true alone fails all eight committed cases. Two separate 204s still produce two thanks.",
+      "test": "orders.test.ts, live.test.ts, saved.log, near.log, old.log, loseSecond.log, marks.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-762",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5dApp.test.ts",
+      "line": 280,
+      "title": "Covered profile test misses unconditional close and lost sent snapshot",
+      "evidence": "[ordinary mistake] The saved snapshotSkip fault fails all three cases. Closing unconditionally alone fails both edit cases. Clearing only the sent snapshot enables a repeat send after reopening and fails the unchanged case.",
+      "test": "profile.test.ts, saved.log, near.log, snapshotSkip.log, closeAlways.log, loseSnapshot.log, marks.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-780",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 469,
+      "title": "A waiting receipt goes unannounced after a same-session screen rebuild and a failed retry",
+      "evidence": "[ordinary mistake] F5 710 requires a receipt that arrived beside an open form to be spoken after the form closes. F5b 741 requires exactly one thanks. Send m1, Back, wait 31 s, Try again, open m2. Only the original POST returns 204. SignedInApp claims it but defers presentation behind m2. Rebuild AppRoot with the same store or receive 403 suspended then active status. The form is now gone, the scope and outbox persist and the pending reportNotice was local to the old screen. Fail the retry by 500 or timeout. At line 469 deliveredAfter proves acceptance only. Passing unseen=false prevents the new listener at SignedInApp.tsx:275 from presenting the still-unspoken receipt. Base shows and announces once, head zero on iOS and Android in all eight comparisons. Keep pending receipt identity and presentation state with the sign-in until shown, clearing them on session end. A failed retry should not generate another receipt.",
+      "test": "data/f5d-s/receipt.test.ts, remount.ts, receipt.log, receiptbase.log, run.py, README.md",
+      "decision": null
+    }
+  ]
+}

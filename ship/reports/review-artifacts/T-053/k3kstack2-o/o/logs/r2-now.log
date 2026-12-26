@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+CHANGED suspend active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: harassment."]]
+CHANGED suspend active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s1\", b.accountId, (0,__vite_ssr_impo","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: rules."]]
+CHANGED suspend active ["0,__vite_ssr_import_1__.ban)(k.services, \"s2\", b.accountId, { reason: \"rules\" })","It changed meanwhile. Nothing was done.",["Now the person is banned. Reason: rules."]]
+CHANGED suspend active [".remove(b)","The person no longer has an account. Nothing was done.",[]]
+CHANGED suspend active [".reinstall(b, `n_${b.handle}`)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED ban active ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, (0,__vite_ssr_impo","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: rules."]]
+CHANGED ban active [".remove(b)","The person no longer has an account. Nothing was done.",[]]
+CHANGED ban active [".reinstall(b, `n_${b.handle}`)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED ban suspended [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: rules."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: spam."]]
+CHANGED ban suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\treason: \"rul","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: rules. Until: 2026-12-27 12:46 UTC."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.ban)(k.services, \"s2\", b.accountId, { reason: \"rules\" })","It changed meanwhile. Nothing was done.",["Now the person is banned. Reason: rules."]]
+CHANGED lift suspended [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: rules."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\t...__vite_ss","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: spam."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.suspend)(k.services, \"s2\", b.accountId, {\n\t\t\t\treason: \"rul","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: rules. Until: 2026-12-27 12:46 UTC."]]
+CHANGED lift suspended ["0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId)","It changed meanwhile. Nothing was done.",["Now the person is active."]]
+CHANGED lift banned [".remove(b)","It changed meanwhile. Nothing was done.",["Now the person is banned. Reason: rules."]]
+CHANGED lift banned [") => {\n\t\t\t\tawait (0,__vite_ssr_import_1__.lift)(k.services, \"s2\", b.accountId);\n\t\t","It changed meanwhile. Nothing was done.",["Now the person is suspended. Reason: rules."]]
+AGAIN ["1. suspended until lifted, reason: rules","The person is suspended now.","Current reason: rules.","1. banned, reason: spam","It changed meanwhile. Nothing was done.","The person is banned now.","Current reason: spam.","Done.","Done."]
+MINOR ["another report","Done."]
+MINOR ["a block","Done."]
+MINOR ["a new profile","Done."]
+MINOR ["the reporter registers again","Done."]
+MINOR ["another reader opens it","Done."]
+NAME {"old":"end_44","new":"other_end_44","confirmation":["Ban this person. Only a lift ends a ban.","To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.","Open requests end, and a running call ends. Ended calls and requests do not come back.","This is a newer account of the same phone.","The person reads: Your account can no longer be used, because it broke our rules.","About:","│ other_end_44","The person is active now.","Reason: our rules."],"banned":{"status":"banned","reason":"rules","until":null},"after":["│ other_end_44","│ ","│ en","│ end_43"]}
+NAME IN FORCE {"old":"end_45","new":"later_end_45","confirmation":["Lift. The account can be used again.","Friends see this person again and can write to them. Ended calls and requests do not come back.","This is a newer account of the same phone.","About:","│ later_end_45","The person is suspended now.","Current reason: rules.","A reporter has blocked this person: not known."]}
+REPORT preserve, preserved before the confirmation ["It changed meanwhile. Nothing was done.","Now the report is preserved and not closed."]
+REPORT preserve, closed before the confirmation ["It changed meanwhile. Nothing was done.","Now the report is not preserved and closed."]
+REPORT preserve, deleted before the confirmation ["That is not there any more. Nothing was done. That report is not there any more."]
+REPORT preserve, preserved before the word ["It changed meanwhile. Nothing was done.","Now the report is preserved. It is not closed."]
+REPORT preserve, closed before the word ["It changed meanwhile. Nothing was done.","Now the report is not preserved. It is closed."]
+REPORT preserve, deleted before the word ["That is not there any more. Nothing was done. That report is not there any more."]
+REPORT close, preserved before the confirmation ["It changed meanwhile. Nothing was done.","Now the report is preserved and not closed."]
+REPORT close, closed before the confirmation ["It changed meanwhile. Nothing was done.","Now the report is not preserved and closed."]
+REPORT close, deleted before the confirmation ["That is not there any more. Nothing was done. That report is not there any more."]
+REPORT close, preserved before the word ["It changed meanwhile. Nothing was done.","Now the report is not closed. It is preserved."]
+REPORT close, closed before the word ["It changed meanwhile. Nothing was done.","Now the report is closed. It is not preserved."]
+REPORT close, deleted before the word ["That is not there any more. Nothing was done. That report is not there any more."]
+NARROW ["<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [1]","<clear>","Open reports: 1 in 1 lines. Page 1.","1. other, profile, 0 h old, not opened","Number to open, n next, p previous, b back: [1]","<clear>","Window is too narrow (under 24 columns). Make it wider to read reports.","b back: [s]","b back: [1]","b back: [no]","b back: [b]","<clear>","Open reports: 1 in 1 lines. Page 1.","1. other, profile, 0 h old, opened","Number to open, n next, p previous, b back: [b]","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [q]"]
+
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Start at  07:46:13
+   Duration  4.24s (tests 82%, transform 12%, import 6%)
+
+
+exit 0

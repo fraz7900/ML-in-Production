@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+ × ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G1 the code is on one page only 218ms
+   → expected [ …(2) ] to have a length of 1 but got 2
+ ✓ ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G2 an unknown closing stays through two failed readings 242ms
+ × ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G3 a person suspended once who deletes the account did it themselves 257ms
+   → new row for relation "accounts" violates check constraint "accounts_closed_check"
+ ✓ ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G4 no way on is named when the person has a newer account already 303ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G1 the code is on one page only
+AssertionError: expected [ …(2) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ ../../../../data/k3r-o/new/green.probe.test.ts:37:80
+     35|     } });
+     36|     expect(code).not.toBe("");
+     37|     expect(pages.filter((p) => p.replace(/[^A-Za-z0-9]/g, "").includes…
+       |                                                                                ^
+     38|   });
+     39|   it("G2 an unknown closing stays through two failed readings", async …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G3 a person suspended once who deletes the account did it themselves
+error: new row for relation "accounts" violates check constraint "accounts_closed_check"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.sql src/staff/test-read-fixtures.ts:14:62
+     12|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+     13|   let made = 0;
+     14|   const sql = async (text: string, args: unknown[] = []) => (await db.…
+       |                                                              ^
+     15|   beforeAll(async () => { db = await isolatedDatabase(); }, 40_000);
+     16|   afterAll(async () => { await db?.close(); });
+ ❯ ../../../../data/k3r-o/new/green.probe.test.ts:52:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 459, severity: 'ERROR', code: '23514', detail: 'Failing row contains (acct_o55cUz4lKSAXn6xOx-ROAbC9, null, h2_ROAbC9, null, 2026-12-16, t, declared, closed, {music}, {en}, t, null, f, 1, 422000002, 2026-12-26 17:25:17.084138+00, null, null, null, 2026-12-26 17:25:17.106482+00, t, null, rules, ).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'suite_z8w9nx1uh8opgdejrrux4_jd', table: 'accounts', dataType: undefined, constraint: 'accounts_closed_check', file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  12:25:14
+   Duration  3.10s (tests 66%, transform 21%, import 13%)
+
+
+exit 1

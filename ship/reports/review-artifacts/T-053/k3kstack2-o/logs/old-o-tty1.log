@@ -1,0 +1,106 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+CODE UNSEEN, LINKED {
+ "how": "Ctrl-C",
+ "end": [
+  "The old account is closed. No code was made. Make one from Somebody lost their phone with the same h",
+  "andle.",
+  "code 130",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 0
+}
+ ✓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > A Ctrl-C while the linked code is being made, after a closing 1356ms
+CODE UNSEEN, PLAIN {
+ "how": "Ctrl-C",
+ "end": [
+  "No code was made.",
+  "code 130",
+  "shell$"
+ ],
+ "codes": 0
+}
+ ✓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > B Ctrl-C while a plain code is being made 1200ms
+WHILE CLOSING {
+ "how": "Ctrl-C",
+ "end": [
+  "The old account is closed. No code was made. Make one from Somebody lost their phone with the same h",
+  "andle.",
+  "code 130",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 0
+}
+ ✓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > C Ctrl-C while closing waits 1319ms
+CODE UNSEEN, LINKED {
+ "how": "SIGTERM",
+ "end": [
+  "The old account is closed. No code was made. Make one from Somebody lost their phone with the same h",
+  "andle.",
+  "code 1",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 0
+}
+ ✓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > A SIGTERM while the linked code is being made, after a closing 1455ms
+CODE UNSEEN, PLAIN {
+ "how": "SIGTERM",
+ "end": [
+  "No code was made.",
+  "code 1",
+  "shell$"
+ ],
+ "codes": 0
+}
+ ✓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > B SIGTERM while a plain code is being made 1173ms
+WHILE CLOSING {
+ "how": "SIGTERM",
+ "end": [
+  "The old account is closed. No code was made. Make one from Somebody lost their phone with the same h",
+  "andle.",
+  "code 1",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 0
+}
+ ✓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > C SIGTERM while closing waits 1320ms
+REFUSED, THEN DONE [
+ "The last decision was done.",
+ "code 130",
+ "shell$"
+]
+ ✓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > D a refused decision, then a closing that was done, then Ctrl-C at the code 1715ms
+SUSPEND CUT {
+ "end": [
+  "The last decision was done.",
+  "code 130",
+  "shell$"
+ ],
+ "account": "suspended"
+}
+DONE, THEN CUT AT THE NEXT QUESTION {
+ "end": [
+  "code 1",
+  "shell$"
+ ],
+ "account": "suspended"
+}
+ ✓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > E a decision on a report: Ctrl-C while it waits, SIGTERM at the next question, a cancelled question after it 3259ms
+ ↓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > F the code: Ctrl-Z and fg, Enter, Ctrl-C, SIGTERM leave nothing; letters before Ctrl-Z are dropped
+ ↓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > G pasted ahead
+ ↓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > H narrow: before the word, back again, and fg while narrow at the code
+ ↓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > J Ctrl-Z, the window made narrow, fg: at the question that repeats a bio
+ ↓ ../../../../data/k3r-o/o/own/tty.probe.test.ts > I the terminal is closed while closing and while the code is made
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 5 skipped (13)
+   Start at  11:38:42
+   Duration  15.73s (tests 92%, transform 6%, import 2%)
+
+
+exit 0

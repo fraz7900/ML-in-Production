@@ -6776,3 +6776,10 @@ six are the recommended options"). The operator's message, quoted:
 - 59 (a), answers D-563: K3l as in `T-053/k3l-brief.md`; then a fresh Opus and a fresh Astra review.
 - 60 (a), answers D-564: F5d as in `T-052/f5d-brief.md`, with the two test points; then a fresh Opus and a fresh Astra review of only that.
 - Builders: Gemini Helium (D-237, D-281), both in their own folders. The unfinished Opus review of K3k (079e393e) is not continued: the Opus review of K3l takes its place, and its five saved MINOR points stay in the backlog.
+
+## D-566 (PENDING, 2026-12-26, 15:25 EST): orchestrator: the app repair after F5d; question 61
+
+- Head `74e78f36` (F5d). Astra (be87a044): T-052, T-054, T-055 PASS; T-048 FAIL on one new point (F-T-048-780, MAJOR, class regression). 760, 762 and 700 are repaired.
+- 780: a report is accepted while another report form is open, so its "Thanks, we received your report." waits. If the app's screen is built anew in the same sign-in before the form is closed (for example a suspension that is lifted at that moment), the waiting thanks is lost. The report itself is not lost. The orchestrator has read it in the code: true. The thanks has waited in the screen since F5; before F5d a failing second attempt sometimes said it by chance.
+- `docs/review-protocol.md` section 4 gives an open serious point after the last pass to the user, and repeated faults in one place ask for a different cut, not one more patch. The reason for the repeated faults: the waiting thanks is kept by the screen, not by the sign-in. Question 61: may F5e (brief `T-052/f5e-brief.md`) move it into the one place that already keeps unsent reports? (a) (recommended) yes: one small change of place, about 20 to 40 lines, then a fresh Opus and a fresh Astra review of only that; (b) no: it stays as a known point, and T-048 waits, because the rule that both newest records are PASS before a merge into main holds in both cases.
+- Until the answer nothing is built on this part of the app; the Opus review on claude5 waits too, so that it looks at the last version once.

@@ -1,0 +1,26 @@
+FAIL __tests__/f5dApp.test.ts (7.827 s)
+  ● F-T-052-700/m11_onlyUnseen: late success after Back keeps report-first advice hidden on reopen
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlock"
+
+      331 |     await press(q.app, "Block");
+      332 |     expect(q.app.text()).toContain(CHAT_WARNING);
+    > 333 |     expect(q.app.text()).not.toContain(REPORT_FIRST);
+          |                              ^
+      334 |   } finally {
+      335 |     q.app.unmount();
+      336 |   }
+
+      at Object.toContain (__tests__/f5dApp.test.ts:333:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.923 s
+Ran all test suites matching __tests__/f5dApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

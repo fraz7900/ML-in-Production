@@ -1,0 +1,162 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ × src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps done outcome 241ms
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Done.'
+ × src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps unsure outcome 237ms
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Look again in a minute.'
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 556: arrival while on last report is shown before wrapping to first 301ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 621/574: empty first page of in force keeps total in one statement 244ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: close while report on screen before p does not preserve 308ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: preserve while sentence typed before confirmation does not close 268ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: shrinking while confirmation word is asked refuses the decision 273ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: narrow in force screen does not offer lift 198ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 623: declining one report with m does not block reaching the later one 341ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 548: changed notice names both preserved and closed 261ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 3 reports: m visits all in time order with X of Y 411ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 5 reports: m visits all in time order with X of Y 377ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 12 reports: m visits all in time order with X of Y 571ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line still visits all remaining when one is closed and a new one arrives 286ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m 260ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 558: m with no other report asks again instead of leaving 249ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 559: closing the only line on the last page moves back to the last page that exists 286ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: under 24 columns offers no decisions and prints no names on confirmation 245ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: if window narrows before confirmation, confirmation shows no handle 289ms
+ × src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads 339ms
+   → expected 'Type ban to do it, or anything else t…' to contain 'Done.'
+ × src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps unsure notice across failed report and list reads 307ms
+   → expected 'Type ban to do it, or anything else t…' to contain 'Look again in a minute.'
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 577: m asks you_know_them when a new friendship appears after the first report opened 372ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: 468 remaining sentences and 622 SIGCONT line clear > 468: unknown-block-is-no, own-line-hidden, and falseReports vs noBreach counts 2ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: 468 remaining sentences and 622 SIGCONT line clear > 622: SIGCONT clears letters typed before Ctrl-Z so they are never submitted unseen 2ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 bar-is-any-line: person barred a second time is liftable from the menu 305ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 expected-no-until (loseEnd): mismatched expected.until returns changed 214ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 confirm-never-newer / newer-unsaid-in-bar / lift-newer-unsaid / end-unsaid-in-bar 339ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 ship-latest-end: picks the friendship that ended latest by LEAST(closed_at, asked_at, removed_at) 214ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 479: confirmation screen prints the exact person-reads line for suspend and ban 278ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 491: end judged AFTER writeStaffLog rolls back both status and staff_log row 227ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 662: closeForPerson notifies ENDED_CHANNEL with decided immediately 336ms
+ ✓ src/staff/k3h-missing.test.ts > T-053 K3h: 661 linked code racing ordinary code on same phone > 661: never answers 409 handle taken when ordinary code wins on the same phone 942ms
+ ✓ src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspended hidden lines 2ms
+ ✓ src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 479: every PERSON_READS sentence matches suspendedTexts.ts 6ms
+ ✓ src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 274ms
+ ✓ src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 547: confirmation prints handle from pre-confirm re-read, not old report handle 270ms
+ ✓ src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle 357ms
+ ✓ src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason 226ms
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  4 failed | 34 passed (38)
+   Start at  07:44:11
+   Duration  15.31s (tests 91%, import 6%, transform 3%)
+
+stderr | src/staff/k3h-repro.test.ts
+LOADED lostResult
+
+stderr | src/staff/k3e-repro.test.ts
+LOADED lostResult
+
+stderr | src/staff/k3h-missing.test.ts
+LOADED lostResult
+
+stderr | src/staff/k3g-closings.test.ts
+LOADED lostResult
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads
+AssertionError: expected 'Type ban to do it, or anything else t…' to contain 'Done.'
+
+- Expected
++ Received
+
+- Done.
++ Type ban to do it, or anything else to go back: 
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Only the report could not be shown. It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ src/staff/k3e-repro.test.ts:143:19
+    141|     const out = await play(["1", "1", "x", "1", "ban", "q"], { pool, a…
+    142|     const after = out.slice(out.lastIndexOf("Type ban"));
+    143|     expect(after).toContain(mode === "done" ? "Done." : "Look again in…
+       |                   ^
+    144|   });
+    145|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps unsure notice across failed report and list reads
+AssertionError: expected 'Type ban to do it, or anything else t…' to contain 'Look again in a minute.'
+
+- Expected
++ Received
+
+- Look again in a minute.
++ Type ban to do it, or anything else to go back: 
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Only the report could not be shown. It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ src/staff/k3e-repro.test.ts:143:19
+    141|     const out = await play(["1", "1", "x", "1", "ban", "q"], { pool, a…
+    142|     const after = out.slice(out.lastIndexOf("Type ban"));
+    143|     expect(after).toContain(mode === "done" ? "Done." : "Look again in…
+       |                   ^
+    144|   });
+    145|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps done outcome
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Done.'
+
+- Expected
++ Received
+
+- Done.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Only the report could not be shown. It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
++
+
+ ❯ src/staff/k3h-repro.test.ts:73:40
+     71|     expect(hits).toBeGreaterThanOrEqual(3);
+     72|     expect((await t.lines()).filter((l) => l.action === "ban")).toHave…
+     73|     for (const s of screens) expect(s).toContain(mode === "done" ? "Do…
+       |                                        ^
+     74|   });
+     75|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps unsure outcome
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Look again in a minute.'
+
+- Expected
++ Received
+
+- Look again in a minute.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Only the report could not be shown. It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
++
+
+ ❯ src/staff/k3h-repro.test.ts:73:40
+     71|     expect(hits).toBeGreaterThanOrEqual(3);
+     72|     expect((await t.lines()).filter((l) => l.action === "ban")).toHave…
+     73|     for (const s of screens) expect(s).toContain(mode === "done" ? "Do…
+       |                                        ^
+     74|   });
+     75|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

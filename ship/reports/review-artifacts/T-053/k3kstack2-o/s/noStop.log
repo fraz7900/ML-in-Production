@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code 238ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: no-recheck, recheck-without-id, close-unsure, plain-unsure, barred-newer-ignored 219ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 603: makeInvitation orders accounts of a line by lock_seq, not closed_at 176ms
+ × src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: if interrupted during closeAccount, does not issue a code and tells the reader 186ms
+   → unexpected prompt: > 
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: reports closed_no_code and closed_code_unknown through onDecision after close 182ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > makes a plain invitation code (valid 14 days), groups of four, clears after Enter 188ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > yes to 'account before?' routes directly to lost phone 222ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > distinguishes missing, own, suspended, banned and already closed accounts 221ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: closes active account, prints linked code once, clears scrollback 196ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: if makeInvitation fails after close, says so and retry makes the linked code 212ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > refuses codes and lost phone in a window under 24 columns 181ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 1: unsure after close says nobody can see it, and retry works even when an unseen linked code exists 204ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 2: shows 'Last used on this phone: about <day>' derived from SESSION_TTL_SECONDS and moves on renewal 194ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 3: shown code (groups of 4 with spaces) works via readInvitationCode for spaces, hyphens, plain, lowercase 189ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 4: refuses close if account was deleted, suspended or replaced after screen was shown 205ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 676: closeAccount and invite report decision state through onDecision 253ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 677: findByHandle writes one list log line even when not found 225ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 678: already-closed account shows full confirmation screen and requires word code 228ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 679: plain code warns about missing blocks, requires new, and accepts y/Yes/n/NO 208ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 680: newer barred account on line is named banned, not living 232ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 681: plain code unsure says nobody can see it; unknown close says no code made; barred after close omits retry 243ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 684: findByHandle wraps handle as Theirs 216ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 685: INVITATION_REQUIRED off refuses linked code 208ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 465: shrinking window while close is asked refuses closing 196ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 23 passed (24)
+   Start at  07:44:58
+   Duration  8.86s (tests 85%, import 8%, transform 7%)
+
+stderr | src/staff/k3i-missing.test.ts
+LOADED noStop
+
+stderr | src/staff/k3c2-codes.test.ts
+LOADED noStop
+
+stderr | src/staff/k3i-repro.test.ts
+LOADED noStop
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: if interrupted during closeAccount, does not issue a code and tells the reader
+Error: unexpected prompt: > 
+ ❯ Object.ask src/staff/k3i-missing.test.ts:38:38
+     36|           out.push(p);
+     37|           const k = keys.shift();
+     38|           if (k === undefined) throw new Error(`unexpected prompt: ${p…
+       |                                      ^
+     39|           return typeof k === "string" ? k : await k();
+     40|         },
+ ❯ runMenu src/staff/menu.ts:205:35
+ ❯ play src/staff/k3i-missing.test.ts:26:5
+ ❯ src/staff/k3i-missing.test.ts:139:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

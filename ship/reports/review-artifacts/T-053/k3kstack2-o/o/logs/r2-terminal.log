@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+STAYS {"way":"Ctrl-C","rows":40,"words":false,"code":"code 130","lines":["code 130","shell$"]}
+STAYS {"way":"Ctrl-D","rows":40,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"SIGTERM","rows":40,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"SIGHUP","rows":40,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"the database's connections cut, then b, b, q","rows":40,"words":false,"code":"code 0","lines":["code 0","shell$"]}
+STAYS {"way":"Ctrl-C","rows":12,"words":false,"code":"code 130","lines":["code 130","shell$"]}
+STAYS {"way":"Ctrl-D","rows":12,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"SIGTERM","rows":12,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"SIGHUP","rows":12,"words":false,"code":"code 1","lines":["code 1","shell$"]}
+STAYS {"way":"the database's connections cut, then b, b, q","rows":12,"words":false,"code":"code 0","lines":["code 0","shell$"]}
+STAYS CONFIRMATION ["code 130","shell$"]
+CTRL-Z {"stopped":true,"words":false,"after":["Open reports: 1 in 1 lines. Page 1.","1. other, profile, 1 h old, opened","Number to open, n next, p previous, b back:"]}
+CTRL-C IN A DECISION {"row":{"status":"suspended","reason":"rules","until":null},"lines":["s1 suspend rules"],"left":["The last decision was done.","code 130","shell$"]}
+CTRL-C BEFORE THE SECOND {"row":{"status":"active","reason":null,"until":null},"left":["code 130","shell$"]}
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  07:45:10
+   Duration  26.32s (tests 97%, transform 2%, import 1%)
+
+
+exit 0

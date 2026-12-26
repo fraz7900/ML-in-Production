@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, Ctrl-C 1097ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > linked code, Ctrl-C 1141ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, SIGTERM 1219ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > linked code, SIGTERM 1215ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, terminal closed 1237ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 692: a plain code committed after Ctrl-C is never displayed 1320ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 692: a linked code committed after Ctrl-C is never displayed 1319ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (gate off) 974ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (normal exit) 1145ms
+ ✓ src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (uncertain linked code) 1202ms
+ ✓ src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (a) Ctrl-C (\x03 raw byte) while closing waits for lock: closed, no code, exact last line 1262ms
+ ✓ src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (b) SIGTERM to node child while closing waits for lock: closed, no code, exact last line 1472ms
+ ✓ src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (c) closing done, invite fails (busy), then Ctrl-C at menu: exact last line 3247ms
+ ✓ src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (d) close, code shown on screen, then Ctrl-C: last line says done 1355ms
+ ✓ src/staff/k3k-resize.test.ts > staff command width after foregrounding > 465: resumes the staff command at 18 columns 1363ms
+ ✓ src/staff/k3k-resize.test.ts > staff command width after foregrounding > 712: resumes the staff command at 80 columns 1325ms
+ ✓ src/staff/k3k-resize.test.ts > staff command width after foregrounding > unchanged: resumes the staff command at 160 columns 1628ms
+ ✓ src/staff/k3k-resize.test.ts > staff command width after foregrounding > ordinary resize: resumes the staff command at 80 columns 1237ms
+ ✓ src/staff/k3k-resize.test.ts > staff command width after foregrounding > report outcome: resumes the staff command at 80 columns 1527ms
+ ✓ src/staff/k3k-resize.test.ts > staff command width after foregrounding > reason choice: resumes the staff command at 80 columns 1506ms
+
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+   Start at  11:59:16
+   Duration  33.01s (tests 95%, import 3%, transform 2%)
+
+
+exit 0

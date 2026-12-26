@@ -1,0 +1,159 @@
+FAIL __tests__/f5dApp.test.ts (7.366 s)
+  ● F-T-048-760: failed Try again (ios, words=, 500) does not replay thanks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      187 |     else retry.resolve(jsonResponse({ error: "internal" }, 500));
+      188 |     await q.app.pass();
+    > 189 |     expect(said()).toBe(1);
+          |                    ^
+      190 |     if (os === "android") expect(liveThanksCount(q.app)).toBe(1);
+      191 |   } finally {
+      192 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:189:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-760: failed Try again (ios, words=, timeout) does not replay thanks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      187 |     else retry.resolve(jsonResponse({ error: "internal" }, 500));
+      188 |     await q.app.pass();
+    > 189 |     expect(said()).toBe(1);
+          |                    ^
+      190 |     if (os === "android") expect(liveThanksCount(q.app)).toBe(1);
+      191 |   } finally {
+      192 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:189:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-760: failed Try again (ios, words=message, 500) does not replay thanks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      187 |     else retry.resolve(jsonResponse({ error: "internal" }, 500));
+      188 |     await q.app.pass();
+    > 189 |     expect(said()).toBe(1);
+          |                    ^
+      190 |     if (os === "android") expect(liveThanksCount(q.app)).toBe(1);
+      191 |   } finally {
+      192 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:189:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-760: failed Try again (ios, words=message, timeout) does not replay thanks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      187 |     else retry.resolve(jsonResponse({ error: "internal" }, 500));
+      188 |     await q.app.pass();
+    > 189 |     expect(said()).toBe(1);
+          |                    ^
+      190 |     if (os === "android") expect(liveThanksCount(q.app)).toBe(1);
+      191 |   } finally {
+      192 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:189:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-760: failed Try again (android, words=, 500) does not replay thanks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      187 |     else retry.resolve(jsonResponse({ error: "internal" }, 500));
+      188 |     await q.app.pass();
+    > 189 |     expect(said()).toBe(1);
+          |                    ^
+      190 |     if (os === "android") expect(liveThanksCount(q.app)).toBe(1);
+      191 |   } finally {
+      192 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:189:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-760: failed Try again (android, words=, timeout) does not replay thanks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      187 |     else retry.resolve(jsonResponse({ error: "internal" }, 500));
+      188 |     await q.app.pass();
+    > 189 |     expect(said()).toBe(1);
+          |                    ^
+      190 |     if (os === "android") expect(liveThanksCount(q.app)).toBe(1);
+      191 |   } finally {
+      192 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:189:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-760: failed Try again (android, words=message, 500) does not replay thanks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      187 |     else retry.resolve(jsonResponse({ error: "internal" }, 500));
+      188 |     await q.app.pass();
+    > 189 |     expect(said()).toBe(1);
+          |                    ^
+      190 |     if (os === "android") expect(liveThanksCount(q.app)).toBe(1);
+      191 |   } finally {
+      192 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:189:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-760: failed Try again (android, words=message, timeout) does not replay thanks
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      187 |     else retry.resolve(jsonResponse({ error: "internal" }, 500));
+      188 |     await q.app.pass();
+    > 189 |     expect(said()).toBe(1);
+          |                    ^
+      190 |     if (os === "android") expect(liveThanksCount(q.app)).toBe(1);
+      191 |   } finally {
+      192 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:189:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 8 passed, 16 total
+Snapshots:   0 total
+Time:        7.484 s
+Ran all test suites matching __tests__/f5dApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,255 @@
+  console.log
+    ios rebuild 500 { events: [ true, false ], before: 0, after: 0, visible: false }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    ios rebuild timeout { events: [ true, false ], before: 0, after: 0, visible: false }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    ios 403 500 { events: [ true, false ], before: 0, after: 0, visible: false }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    ios 403 timeout { events: [ true, false ], before: 0, after: 0, visible: false }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    android rebuild 500 { events: [ true, false ], before: 0, after: 0, visible: false }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    android rebuild timeout { events: [ true, false ], before: 0, after: 0, visible: false }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    android 403 500 { events: [ true, false ], before: 0, after: 0, visible: false }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    android 403 timeout { events: [ true, false ], before: 0, after: 0, visible: false }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+FAIL ../../../../data/f5d-s/receipt.test.ts (9.948 s)
+  ● ios rebuild 500 first receipt waits beside a second form, same sign-in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      70 |     const visible=live(app).includes(THANKS);
+      71 |     console.log(os,route,how,{events,before,after:said(),visible});
+    > 72 |     expect({said:said(),visible}).toEqual({said:1,visible:true});
+         |                                   ^
+      73 |   } finally {app.unmount()}
+      74 | });
+      75 |
+
+      at Object.toEqual (../../../../data/f5d-s/receipt.test.ts:72:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ios rebuild timeout first receipt waits beside a second form, same sign-in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      70 |     const visible=live(app).includes(THANKS);
+      71 |     console.log(os,route,how,{events,before,after:said(),visible});
+    > 72 |     expect({said:said(),visible}).toEqual({said:1,visible:true});
+         |                                   ^
+      73 |   } finally {app.unmount()}
+      74 | });
+      75 |
+
+      at Object.toEqual (../../../../data/f5d-s/receipt.test.ts:72:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ios 403 500 first receipt waits beside a second form, same sign-in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      70 |     const visible=live(app).includes(THANKS);
+      71 |     console.log(os,route,how,{events,before,after:said(),visible});
+    > 72 |     expect({said:said(),visible}).toEqual({said:1,visible:true});
+         |                                   ^
+      73 |   } finally {app.unmount()}
+      74 | });
+      75 |
+
+      at Object.toEqual (../../../../data/f5d-s/receipt.test.ts:72:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ios 403 timeout first receipt waits beside a second form, same sign-in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      70 |     const visible=live(app).includes(THANKS);
+      71 |     console.log(os,route,how,{events,before,after:said(),visible});
+    > 72 |     expect({said:said(),visible}).toEqual({said:1,visible:true});
+         |                                   ^
+      73 |   } finally {app.unmount()}
+      74 | });
+      75 |
+
+      at Object.toEqual (../../../../data/f5d-s/receipt.test.ts:72:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android rebuild 500 first receipt waits beside a second form, same sign-in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      70 |     const visible=live(app).includes(THANKS);
+      71 |     console.log(os,route,how,{events,before,after:said(),visible});
+    > 72 |     expect({said:said(),visible}).toEqual({said:1,visible:true});
+         |                                   ^
+      73 |   } finally {app.unmount()}
+      74 | });
+      75 |
+
+      at Object.toEqual (../../../../data/f5d-s/receipt.test.ts:72:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android rebuild timeout first receipt waits beside a second form, same sign-in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      70 |     const visible=live(app).includes(THANKS);
+      71 |     console.log(os,route,how,{events,before,after:said(),visible});
+    > 72 |     expect({said:said(),visible}).toEqual({said:1,visible:true});
+         |                                   ^
+      73 |   } finally {app.unmount()}
+      74 | });
+      75 |
+
+      at Object.toEqual (../../../../data/f5d-s/receipt.test.ts:72:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android 403 500 first receipt waits beside a second form, same sign-in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      70 |     const visible=live(app).includes(THANKS);
+      71 |     console.log(os,route,how,{events,before,after:said(),visible});
+    > 72 |     expect({said:said(),visible}).toEqual({said:1,visible:true});
+         |                                   ^
+      73 |   } finally {app.unmount()}
+      74 | });
+      75 |
+
+      at Object.toEqual (../../../../data/f5d-s/receipt.test.ts:72:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android 403 timeout first receipt waits beside a second form, same sign-in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      70 |     const visible=live(app).includes(THANKS);
+      71 |     console.log(os,route,how,{events,before,after:said(),visible});
+    > 72 |     expect({said:said(),visible}).toEqual({said:1,visible:true});
+         |                                   ^
+      73 |   } finally {app.unmount()}
+      74 | });
+      75 |
+
+      at Object.toEqual (../../../../data/f5d-s/receipt.test.ts:72:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 8 total
+Snapshots:   0 total
+Time:        10.044 s
+Ran all test suites matching f5d-s/receipt\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

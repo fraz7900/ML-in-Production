@@ -1,0 +1,32 @@
+FAIL __tests__/f5dApp.test.ts (8.805 s)
+  ● F-T-048-760: failed Block retry after deliveredAfter still passes unseen=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        false,
+    -   true,
+    +   false,
+      ]
+
+      273 |   box.keep({ kind: "block", accountId: FRIEND }, "quiet_owl");
+      274 |   await box.retry(FRIEND);
+    > 275 |   expect(seen).toEqual([false, true]);
+          |                ^
+      276 |   box.close();
+      277 | });
+      278 |
+
+      at Object.toEqual (__tests__/f5dApp.test.ts:275:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        8.885 s
+Ran all test suites matching __tests__/f5dApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

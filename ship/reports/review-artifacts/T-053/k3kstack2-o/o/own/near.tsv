@@ -1,0 +1,104 @@
+idle-not-set-plain-code	GREEN	applied	11	Tests  24 passed (24)	
+idle-not-set-lost-phone	RED	applied	6	Tests  1 failed | 10 passed (19)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 676: closeAccount and invite report decision state through onDecision
+plain-code-untracked	GREEN	applied	11	Tests  24 passed (24)	
+linked-code-untracked	GREEN	applied	11	Tests  24 passed (24)	
+closing-untracked	GREEN	applied	11	Tests  24 passed (24)	
+interrupted-ignored	RED	applied	3	Tests  1 failed | 2 passed (10)	 src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > distinguishes missing, own, suspended, banned and already closed accounts
+interrupted-state-unsaid	GREEN	applied	11	Tests  24 passed (24)	
+code-unknown-state-unsaid	RED	applied	11	Tests  1 failed | 23 passed (24)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: reports closed_no_code and closed_code_unknown through onDecision after close
+busy-state-unsaid	RED	applied	4	Tests  1 failed | 4 passed (5)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: reports closed_no_code and closed_code_unknown through onDecision after close
+refused-state-unsaid	GREEN	applied	11	Tests  24 passed (24)	
+narrow-after-word-codes	RED	applied	8	Tests  1 failed | 18 passed (19)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 465: shrinking window while close is asked refuses closing
+invitation-off-ignored	RED	applied	3	Tests  1 failed | 7 passed (9)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 685: INVITATION_REQUIRED off refuses linked code
+who-closed-never-said	GREEN	applied	11	Tests  24 passed (24)	
+who-closed-always-person	GREEN	applied	11	Tests  24 passed (24)	
+newer-suspended-is-living	GREEN	applied	12	Tests  24 passed (24)	
+second-look-logged	RED	applied	4	Tests  1 failed | 3 passed (10)	 src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: closes active account, prints linked code once, clears scrollback
+deleted-between-unsaid	RED	applied	5	Tests  1 failed | 9 passed (10)	 src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 4: refuses close if account was deleted, suspended or replaced after screen was shown
+closed-between-unsaid	RED	applied	5	Tests  1 failed | 9 passed (10)	 src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 4: refuses close if account was deleted, suspended or replaced after screen was shown
+barred-between-unsaid	GREEN	applied	12	Tests  24 passed (24)	
+unsure-closed-no-way-on	RED	applied	8	Tests  1 failed | 15 passed (19)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 681: plain code unsure says nobody can see it; unknown close says no code made; barred after close omits retr
+code-screen-not-cleared-after	RED	applied	6	Tests  1 failed | 9 passed (19)	 src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > makes a plain invitation code (valid 14 days), groups of four, clears after Enter
+closed-screen-no-warning	RED	applied	7	Tests  1 failed | 12 passed (19)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 678: already-closed account shows full confirmation screen and requires word code
+sticky-kept-at-idle	GREEN	applied	23	Tests  61 passed (61)	
+sticky-not-in-main-menu	RED	applied	6	Tests  1 failed | 9 passed (12)	 src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads
+sticky-not-in-list	GREEN	applied	23	Tests  61 passed (61)	
+sticky-stays-in-list	GREEN	applied	24	Tests  61 passed (61)	
+sticky-not-set-by-lift	GREEN	applied	23	Tests  61 passed (61)	
+sticky-not-in-bars	GREEN	applied	21	Tests  61 passed (61)	
+sticky-stays-in-bars	GREEN	applied	24	Tests  61 passed (61)	
+sticky-only-for-done	GREEN	applied	23	Tests  61 passed (61)	
+sticky-stays-on-report	RED	applied	3	Tests  1 failed | 4 passed (12)	 src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m
+m-old-pair	RED	applied	13	Tests  1 failed | 24 passed (32)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 556: arrival while on last report is shown before wrapping to first
+m-declined-not-seen	RED	applied	5	Tests  1 failed | 8 passed (10)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 623: declining one report with m does not block reaching the later one
+m-decline-leaves	RED	applied	5	Tests  1 failed | 8 passed (10)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 623: declining one report with m does not block reaching the later one
+m-notice-stays	RED	applied	9	Tests  1 failed | 14 passed (22)	 src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m
+narrow-report-offers	RED	applied	5	Tests  1 failed | 7 passed (12)	 src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: under 24 columns offers no decisions and prints no names on confirmation
+narrow-bars-lift	GREEN	applied	24	Tests  61 passed (61)	
+own-line-lift	GREEN	applied	24	Tests  61 passed (61)	
+throw-is-not-tracked	GREEN	applied	23	Tests  61 passed (61)	
+unsure-tracked-not-done	RED	applied	13	Tests  1 failed | 23 passed (32)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps unsure outcome
+running-untracked	GREEN	applied	22	Tests  61 passed (61)	
+preserve-without-flags	GREEN	applied	24	Tests  61 passed (61)	
+close-without-flags	RED	applied	17	Tests  1 failed | 31 passed (32)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 548: changed notice names both preserved and closed
+preserve-adopts-flags	RED	applied	4	Tests  1 failed | 4 passed (10)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: close while report on screen before p does not preserve
+close-adopts-flags	RED	applied	4	Tests  1 failed | 5 passed (10)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: preserve while sentence typed before confirmation does not close
+idle-not-set-close	GREEN	applied	24	Tests  61 passed (61)	
+idle-not-set-preserve	GREEN	applied	23	Tests  61 passed (61)	
+idle-not-set-empty	RED	applied	10	Tests  1 failed | 14 passed (15)	 src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 550: empty bio after a done preserve resets onDecision to idle before asking
+idle-not-set-bar	GREEN	applied	22	Tests  61 passed (61)	
+idle-not-set-lift	GREEN	applied	24	Tests  61 passed (61)	
+narrow-after-word	RED	applied	10	Tests  1 failed | 18 passed (22)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: shrinking while confirmation word is asked refuses the decision
+narrow-before-word	RED	applied	10	Tests  1 failed | 18 passed (22)	 src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: if window narrows before confirmation, confirmation shows no handle
+empty-without-account	RED	applied	3	Tests  1 failed | 2 passed (6)	 src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 182: replacement account with identical bio after confirmation is refused
+empty-newer-unsaid	RED	applied	3	Tests  1 failed | 3 passed (6)	 src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 172: confirmation names the newer account when person registered anew before e
+empty-offers-deleted	GREEN	applied	13	Tests  18 passed (18)	
+empty-any-shown-text	GREEN	applied	14	Tests  18 passed (18)	
+bio-state-deleted-unsaid	RED	applied	11	Tests  1 failed | 13 passed (15)	 src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 171: suspended then deleted while confirmation is open says no account, not other text
+state-reason-unsaid	GREEN	applied	24	Tests  61 passed (61)	
+state-end-unsaid	GREEN	applied	24	Tests  61 passed (61)	
+state-second-fact-unsaid	RED	applied	16	Tests  1 failed | 31 passed (32)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 548: changed notice names both preserved and closed
+unsure-no-hint	RED	applied	3	Tests  1 failed | 1 passed (10)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps unsure outcome
+empty-bio-raw	RED	applied	12	Tests  1 failed | 16 passed (18)	 src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 184: confirmation screen between e and Type empty frames the bio
+empty-account-ignored	RED	applied	11	Tests  1 failed | 14 passed (18)	 src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 182: replacement account with identical bio after confirmation is refused
+empty-of-the-deleted	RED	applied	4	Tests  1 failed | 4 passed (6)	 src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 171: suspended then deleted while confirmation is open says no account, not other text
+preserve-closed-not-compared	GREEN	applied	23	Tests  61 passed (61)	
+preserved-closed-not-compared	GREEN	applied	23	Tests  61 passed (61)	
+newer-status-any	GREEN	applied	10	Tests  24 passed (24)	
+found-own-never	RED	applied	3	Tests  1 failed | 2 passed (10)	 src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > distinguishes missing, own, suspended, banned and already closed accounts
+look-up-unlogged	RED	applied	7	Tests  1 failed | 11 passed (19)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 677: findByHandle writes one list log line even when not found
+found-unknown-unlogged	RED	applied	2	Tests  1 failed | 1 passed (9)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 677: findByHandle writes one list log line even when not found
+found-oldest	GREEN	applied	12	Tests  24 passed (24)	
+in-force-total-of-rows	GREEN	applied	23	Tests  61 passed (61)	
+standing-bio-of-deleted	RED	applied	7	Tests  1 failed | 9 passed (15)	 src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account
+standing-bio-of-closed	RED	applied	3	Tests  1 failed | 3 passed (9)	 src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account
+live-pair-closed-too	GREEN	applied	24	Tests  61 passed (61)	
+live-pair-newest-first	RED	applied	14	Tests  1 failed | 24 passed (32)	 src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 556: arrival while on last report is shown before wrapping to first
+live-pair-of-one-account	GREEN	applied	24	Tests  61 passed (61)	
+closing-says-nothing	RED	applied	5	Tests  1 failed | 12 passed (14)	 src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and not
+code-after-the-named	RED	applied	3	Tests  1 failed | 2 passed (14)	 src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line
+code-newest-by-closing-time	RED	applied	55	Tests  1 failed | 63 passed (66)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 603: makeInvitation orders accounts of a line by lock_seq, not closed_at
+phone-not-looked-at-again	RED	applied	63	Tests  1 failed | 102 passed (103)	 src/staff/k3h-missing.test.ts > T-053 K3h: 661 linked code racing ordinary code on same phone > 661: never answers 409 handle taken when ordinary code wins on the same phone
+no-second-look	RED	applied	2	Tests  1 failed | 1 passed (5)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: no-recheck, recheck-without-id, close-unsure, plain-unsure, barred-newer-ignored
+any-word-but-no	RED	applied	3	Tests  1 failed (5)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code
+linked-code-is-plain	RED	applied	3	Tests  1 failed (5)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code
+plain-unsure-none-made	RED	applied	3	Tests  1 failed | 1 passed (5)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: no-recheck, recheck-without-id, close-unsure, plain-unsure, barred-newer-ignored
+living-handle-raw	RED	applied	3	Tests  1 failed (5)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code
+closed-handle-raw	GREEN	applied	11	Tests  24 passed (24)	
+living-no-warning	RED	applied	3	Tests  1 failed | 3 passed (10)	 src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: closes active account, prints linked code once, clears scrollback
+living-no-what-comes-back	RED	applied	10	Tests  1 failed | 19 passed (24)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code
+closed-no-what-comes-back	RED	applied	10	Tests  1 failed | 17 passed (24)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 678: already-closed account shows full confirmation screen and requires word code
+living-no-age	RED	applied	10	Tests  1 failed | 19 passed (24)	 src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code
+closed-no-age	GREEN	applied	11	Tests  24 passed (24)	
+newer-ignored	RED	applied	7	Tests  1 failed | 14 passed (19)	 src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 680: newer barred account on line is named banned, not living
+m-asks-nothing	RED	applied	11	Tests  1 failed | 21 passed (22)	 src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 577: m asks you_know_them when a new friendship appears after the first report opened
+empty-text-not-in-question	RED	applied	12	Tests  1 failed | 17 passed (18)	 src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 173: newer account bio is shown, named in confirmation, shown as text, and logged by newer id
+fg-keeps-letters	RED	applied+child-applied	28	Tests  1 failed | 28 passed (37)	 src/staff/k3h-missing.test.ts > T-053 K3h: 468 remaining sentences and 622 SIGCONT line clear > 622: SIGCONT clears letters typed before Ctrl-Z so they are never submitted unseen
+fg-draws-narrow	GREEN	applied+child-applied	33	Tests  37 passed (37)	
+fg-shows-cleared-lines	GREEN	applied+child-applied	33	Tests  37 passed (37)	
+gone-never	RED	child-applied	16	Tests  1 failed | 14 passed (18)	 src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (a) Ctrl-C (\x03 raw byte) while closing waits for lock: closed, no code, exact last line
+main-interrupted-not-given	RED	child-applied	4	Tests  1 failed (4)	 src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (a) Ctrl-C (\x03 raw byte) while closing waits for lock: closed, no code, exact last line
+main-invitation-not-given	GREEN	child-applied	32	Tests  37 passed (37)	
+main-closed-no-code-unknown	RED	child-applied	14	Tests  1 failed | 14 passed (18)	 src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (a) Ctrl-C (\x03 raw byte) while closing waits for lock: closed, no code, exact last line
+main-code-unknown-unknown	GREEN	child-applied	32	Tests  37 passed (37)	
+main-line-when-left-only	GREEN	child-applied	33	Tests  37 passed (37)	

@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+T5 gap 0, sent after 4 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 0 ms after fg, window 100 to 60 1746ms
+T5 gap 0, sent after 4 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 0 ms after fg, window 100 to 60 1715ms
+T5 gap 20, sent after 24 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 20 ms after fg, window 100 to 60 1736ms
+T5 gap 20, sent after 24 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 20 ms after fg, window 100 to 60 1730ms
+T5 gap 60, sent after 64 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 60 ms after fg, window 100 to 60 1715ms
+T5 gap 60, sent after 69 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 60 ms after fg, window 100 to 60 1980ms
+T5 gap 150, sent after 155 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 150 ms after fg, window 100 to 60 2133ms
+T5 gap 150, sent after 158 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 150 ms after fg, window 100 to 60 2265ms
+T5 gap 400, sent after 409 ms: active
+ ✓ ../../../../data/k3r-o/new/gap.probe.test.ts > T5 the word 400 ms after fg, window 100 to 60 2326ms
+T6 {
+ "bio": "",
+ "screen": [
+  "Window is too narr",
+  "ow (under 24 colum",
+  "ns). Make it wider",
+  " to read reports.",
+  "Done.",
+  "b back:"
+ ]
+}
+ × ../../../../data/k3r-o/new/gap.probe.test.ts > T6 fg and the word at once at the question about a bio 2426ms
+   → expected '' not to be '' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3r-o/new/gap.probe.test.ts > T6 fg and the word at once at the question about a bio
+AssertionError: expected '' not to be '' // Object.is equality
+ ❯ ../../../../data/k3r-o/new/gap.probe.test.ts:62:19
+     60|   const bio = (await k.sql("SELECT bio FROM accounts WHERE id = $1", […
+     61|   say("T6", { bio, screen: screen() });
+     62|   expect(bio).not.toBe("");
+       |                   ^
+     63| });
+     64|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  11:40:56
+   Duration  21.44s (tests 96%, transform 2%, import 1%)
+
+
+exit 1

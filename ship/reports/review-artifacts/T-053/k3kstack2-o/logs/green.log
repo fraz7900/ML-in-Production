@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G1 the code is on one page only 265ms
+ ✓ ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G2 an unknown closing stays through two failed readings 259ms
+ × ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G3 a person suspended once who deletes the account did it themselves 264ms
+   → new row for relation "accounts" violates check constraint "accounts_closed_check"
+ ✓ ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G4 no way on is named when the person has a newer account already 287ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G3 a person suspended once who deletes the account did it themselves
+error: new row for relation "accounts" violates check constraint "accounts_closed_check"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.sql src/staff/test-read-fixtures.ts:14:62
+     12|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+     13|   let made = 0;
+     14|   const sql = async (text: string, args: unknown[] = []) => (await db.…
+       |                                                              ^
+     15|   beforeAll(async () => { db = await isolatedDatabase(); }, 40_000);
+     16|   afterAll(async () => { await db?.close(); });
+ ❯ ../../../../data/k3r-o/new/green.probe.test.ts:52:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 459, severity: 'ERROR', code: '23514', detail: 'Failing row contains (acct_CAdMrQM8D8iDXeGC-FO2Xjeo, null, h2_O2Xjeo, null, 2026-12-16, t, declared, closed, {music}, {en}, t, null, f, 1, 421000002, 2026-12-26 17:25:13.449116+00, null, null, null, 2026-12-26 17:25:13.470425+00, t, null, rules, ).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'suite_6bv7y4n6lmq4rtxfa7igrpzy', table: 'accounts', dataType: undefined, constraint: 'accounts_closed_check', file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  12:25:10
+   Duration  3.05s (tests 69%, transform 20%, import 12%)
+
+
+exit 1

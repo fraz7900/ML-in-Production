@@ -1,0 +1,64 @@
+FAIL __tests__/f5dApp.test.ts (7.605 s)
+  ● F-T-048-762: covered profile late receipt respects edit=words and keeps sent snapshot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      302 |     await press(q.app, "Not now");
+      303 |     const open = action(q.app, "Send report") !== undefined;
+    > 304 |     expect(open).toBe(change !== "none");
+          |                  ^
+      305 |     if (change === "words") expect(field(q.app).value).toBe("second");
+      306 |     if (open) await press(q.app, "Report");
+      307 |     expect(said()).toBe(1);
+
+      at toBe (__tests__/f5dApp.test.ts:304:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-762: covered profile late receipt respects edit=reason and keeps sent snapshot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      302 |     await press(q.app, "Not now");
+      303 |     const open = action(q.app, "Send report") !== undefined;
+    > 304 |     expect(open).toBe(change !== "none");
+          |                  ^
+      305 |     if (change === "words") expect(field(q.app).value).toBe("second");
+      306 |     if (open) await press(q.app, "Report");
+      307 |     expect(said()).toBe(1);
+
+      at toBe (__tests__/f5dApp.test.ts:304:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-762: covered profile late receipt respects edit=none and keeps sent snapshot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      308 |     if (change === "none") {
+      309 |       await press(q.app, "Report");
+    > 310 |       expect((action(q.app, "Send report")?.props.accessibilityState as { disabled?: boolean } | undefined)?.disabled).toBe(true);
+          |                                                                                                                        ^
+      311 |     }
+      312 |   } finally {
+      313 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:310:120)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 13 passed, 16 total
+Snapshots:   0 total
+Time:        7.675 s
+Ran all test suites matching __tests__/f5dApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

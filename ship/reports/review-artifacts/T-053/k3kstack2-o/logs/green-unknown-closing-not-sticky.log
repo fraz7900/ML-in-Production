@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G1 the code is on one page only 266ms
+ × ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G2 an unknown closing stays through two failed readings 273ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'not known whether it was closed'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'not known whether it was closed'
+ × ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G3 a person suspended once who deletes the account did it themselves 263ms
+   → new row for relation "accounts" violates check constraint "accounts_closed_check"
+ ✓ ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G4 no way on is named when the person has a newer account already 348ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G2 an unknown closing stays through two failed readings (2 times)
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'not known whether it was closed'
+
+- Expected
++ Received
+
+- not known whether it was closed
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ ../../../../data/k3r-o/new/green.probe.test.ts:47:58
+     45|     const menus = pages.filter((p) => p.includes("q leave"));
+     46|     expect(menus).toHaveLength(4);
+     47|     for (const menu of menus.slice(1)) expect.soft(menu).toContain("no…
+       |                                                          ^
+     48|   });
+     49|   it("G3 a person suspended once who deletes the account did it themse…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3r-o/new/green.probe.test.ts > faults no test of the branch notices > G3 a person suspended once who deletes the account did it themselves
+error: new row for relation "accounts" violates check constraint "accounts_closed_check"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.sql src/staff/test-read-fixtures.ts:14:62
+     12|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+     13|   let made = 0;
+     14|   const sql = async (text: string, args: unknown[] = []) => (await db.…
+       |                                                              ^
+     15|   beforeAll(async () => { db = await isolatedDatabase(); }, 40_000);
+     16|   afterAll(async () => { await db?.close(); });
+ ❯ ../../../../data/k3r-o/new/green.probe.test.ts:52:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 459, severity: 'ERROR', code: '23514', detail: 'Failing row contains (acct_yBhIv3XRSAb9hoixEuXrOoUN, null, h2_XrOoUN, null, 2026-12-16, t, declared, closed, {music}, {en}, t, null, f, 1, 423000002, 2026-12-26 17:25:20.673429+00, null, null, null, 2026-12-26 17:25:20.694196+00, t, null, rules, ).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'suite_coixumf6tzymid1p6rmy07d4', table: 'accounts', dataType: undefined, constraint: 'accounts_closed_check', file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  12:25:17
+   Duration  3.26s (tests 69%, transform 19%, import 12%)
+
+
+exit 1

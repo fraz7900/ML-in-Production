@@ -1,0 +1,26 @@
+FAIL __tests__/f5dApp.test.ts (8.93 s)
+  ● F-T-048-762: covered profile late receipt respects edit=none and keeps sent snapshot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      308 |     if (change === "none") {
+      309 |       await press(q.app, "Report");
+    > 310 |       expect((action(q.app, "Send report")?.props.accessibilityState as { disabled?: boolean } | undefined)?.disabled).toBe(true);
+          |                                                                                                                        ^
+      311 |     }
+      312 |   } finally {
+      313 |     q.app.unmount();
+
+      at toBe (__tests__/f5dApp.test.ts:310:120)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        9.064 s
+Ran all test suites matching __tests__/f5dApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

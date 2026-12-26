@@ -1,0 +1,45 @@
+FAIL __tests__/f5dApp.test.ts (9.382 s)
+  ● F-T-048-762: covered profile late receipt respects edit=words and keeps sent snapshot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      302 |     await press(q.app, "Not now");
+      303 |     const open = action(q.app, "Send report") !== undefined;
+    > 304 |     expect(open).toBe(change !== "none");
+          |                  ^
+      305 |     if (change === "words") expect(field(q.app).value).toBe("second");
+      306 |     if (open) await press(q.app, "Report");
+      307 |     expect(said()).toBe(1);
+
+      at toBe (__tests__/f5dApp.test.ts:304:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-762: covered profile late receipt respects edit=reason and keeps sent snapshot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      302 |     await press(q.app, "Not now");
+      303 |     const open = action(q.app, "Send report") !== undefined;
+    > 304 |     expect(open).toBe(change !== "none");
+          |                  ^
+      305 |     if (change === "words") expect(field(q.app).value).toBe("second");
+      306 |     if (open) await press(q.app, "Report");
+      307 |     expect(said()).toBe(1);
+
+      at toBe (__tests__/f5dApp.test.ts:304:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 14 passed, 16 total
+Snapshots:   0 total
+Time:        9.472 s
+Ran all test suites matching __tests__/f5dApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

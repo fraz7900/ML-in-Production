@@ -1,0 +1,46 @@
+  console.log
+    ios rebuild 500 { events: [ true, true ], before: 0, after: 1, visible: true }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    ios rebuild timeout { events: [ true, true ], before: 0, after: 1, visible: true }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    ios 403 500 { events: [ true, true ], before: 0, after: 1, visible: true }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    ios 403 timeout { events: [ true, true ], before: 0, after: 1, visible: true }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    android rebuild 500 { events: [ true, true ], before: 0, after: 1, visible: true }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    android rebuild timeout { events: [ true, true ], before: 0, after: 1, visible: true }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    android 403 500 { events: [ true, true ], before: 0, after: 1, visible: true }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+  console.log
+    android 403 timeout { events: [ true, true ], before: 0, after: 1, visible: true }
+
+      at Object.log (../../../../data/f5d-s/receipt.test.ts:71:13)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        10.12 s
+Ran all test suites matching f5d-s/receipt\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

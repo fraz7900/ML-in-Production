@@ -1,0 +1,26 @@
+FAIL __tests__/f5dApp.test.ts (7.144 s)
+  ● F-T-048-760: two real report acceptances still say thanks twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      253 |     retry.resolve(ok());
+      254 |     await q.app.pass();
+    > 255 |     expect(said()).toBe(2);
+          |                    ^
+      256 |   } finally {
+      257 |     q.app.unmount();
+      258 |   }
+
+      at Object.toBe (__tests__/f5dApp.test.ts:255:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.221 s
+Ran all test suites matching __tests__/f5dApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
