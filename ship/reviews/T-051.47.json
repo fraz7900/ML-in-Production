@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "5053212d9e3a3786c056e5db0c8170dfcc92ae4a",
+  "base": "15a85acf203f568b76571ba98cb3eb39ed2e05e2",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f6928c48-053b-4ca0-b093-61a85c89b206"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts"
+  ],
+  "written_at": "2026-12-26T05:48:42.137665+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Astra round 1, 15a85acf..5053212d. Two new MINORs and one pre-existing MINOR. No open gating issue. The four touched files passed 109/109 serially in 258.42 s after loopback access was granted. Reused test pools and clients emitted listener-count warnings. build:shared, typecheck and check:image without an image passed. With Vitest module caching disabled, seven individually logged, loaded faults failed their intended tests (status, code, logCode, late readiness, angles, quoted placeholders, 20 s limit). The historical image assertion caught always reading the checkout. Two narrower mutations survived (462). Evidence in data/astra-a12. All three secret settings refused each intact README key/secret literal tested, including quotes, comments, outer whitespace, repeats and surrounding newlines. Quoted changes of case or inner spacing and a break within the phrase can pass because the text changes. A whole single-line <...> remains reserved even with random contents. Four required angle forms pass. Checked readConfig and Node parsing, no Docker loader. 40 missing-key requests on loopback returned without admission, PG or rate checks, peak two active, zero left after 375 ms. Combined test client/server RSS grew 11.1 MB and heap after GC 1.7 MB, not a per-socket estimate. Lookup precedes viewer admission. Valid sessions get two viewer slots by default and 10 events attempts per account per minute. Neither those nor the delivery limits count raw connections. No explicit total socket cap found. A stalled upgrade can retain socket memory for 20 s longer. The timer measures inactivity. No new stop beyond 60 s observed. F-T-051-451 remains a separate known margin, not repeated. No full run, live image, signals, sustained load or CI. Dropped yaarian_astra_a12_test by full name and verified absence.",
+    "findings": [
+      {
+        "id": "F-T-051-461",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 101,
+        "title": "The comment overstates which slow sign-ins fit in 30 seconds",
+        "evidence": "[ordinary mistake] The requested 30,000 ms is set. However, app.ts:317 always supplies a second channel, so auth/revocations.ts awaits two LISTEN replies after authentication. In a fresh app I delayed each of two checkouts by 2.2 s, each of three lookup replies by 1.35 s, and each LISTEN reply by 11.6 s. Every operation succeeded within its own allowance. The socket failed at 30.012 s and the second LISTEN completed at 31.673 s. Retain the brief's timeout and describe the aggregate cutoff and retry. This is a comment correction. The README promises a limit, not success for every permitted delay.",
+        "test": "data/astra-a12/timing.mts and timing.log. From projects/yaarian run YAARIAN_TEST_DATABASE=yaarian_astra_a12_test DEPLOY_ENV=test node --import tsx ../../data/astra-a12/timing.mts. Real local PG and Redis with delayed completion of successful operations.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 202,
+        "title": "The historical self-check skips the full image label and the final comparison",
+        "evidence": "[ordinary mistake] The new assertion catches the original always-checkout fault. It calls committedMigrations directly with eight digits. Real labels have 40. In separate mutations, reading the checkout for 40-digit labels only, or passing unknown instead of label at line 243, left the self-check green. Both then accepted a stand-in labeled 5973c66e with the checkout's extra 038_account_erasures.sql. The unmodified checker rejected that stand-in. Use the full revision and exercise a shared function taking the label and actual migration hashes. This is a test gap only.",
+        "test": "From projects/yaarian run node ../../data/astra-a12/image.mjs. See data/astra-a12/{control,alwaysCheckout,fullHash,miswired}.log. The harness substitutes local file and metadata fixtures for Docker. Each variant reports its load and whether the self-check finished.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-463",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 358,
+        "title": "Stopping during slow LISTEN replies can reject app.close within the grace period",
+        "evidence": "[missing context] Stopping when the first LISTEN began, with successful replies delayed 11.6 s each, rejected app.close with AVV_ERR_READY_TIMEOUT after 10.003 s on the base and 23.209 s on the head. Both returned the lease after the replies and both finished within the requested 60 s. The executable would report runtime_failed and exit 1 (index.ts:62). The README reports earlier measured clean stops and does not guarantee exit 0 for this overlap. Consider marking subscriptions closed synchronously in preClose and awaiting the release during onClose before pool teardown, or explicitly budgeting the hook.",
+        "test": "data/astra-a12/{timing.mts,base.mjs,head-stop.log,base-stop.log}. Same command as 461 with argument stop. For the base also add --import ../../data/astra-a12/base.mjs before the script. It loads both changed runtime modules from 15a85acf. No signal or process termination.",
+        "decision": null
+      }
+    ]
+  }
+}

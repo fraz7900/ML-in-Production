@@ -1,0 +1,28 @@
+slow 2207 connect 1
+slow 2208 begin BEGIN
+slow 3559 success BEGIN
+slow 3560 begin SELECT
+slow 4914 success SELECT
+slow 4915 begin ROLLBACK
+slow 6266 success ROLLBACK
+slow 8469 connect 2
+slow 8469 begin LISTEN
+slow 20070 success LISTEN
+slow 20071 begin LISTEN
+slow 30012 handshake ended without opening
+slow 31673 success LISTEN
+slow 31974 closing
+slow 31977 stopped 0 leased
+stop 2 connect 1
+stop 3 begin BEGIN
+stop 4 success BEGIN
+stop 5 begin SELECT
+stop 7 success SELECT
+stop 7 begin ROLLBACK
+stop 9 success ROLLBACK
+stop 10 connect 2
+stop 10 begin LISTEN
+stop 10 closing
+stop 11610 success LISTEN
+stop 11611 begin LISTEN
+stop 23212 success LISTEN

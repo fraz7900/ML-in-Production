@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+stdout | src/ready.test.ts
+A12 loaded late
+
+ ❯ src/ready.test.ts (10 tests | 1 failed | 9 skipped) 7ms
+   ❯ the readiness look (5)
+     × says no when the limit passes while waiting for the answer 6ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  00:47:03
+   Duration  1.20s (transform 73%, import 26%, tests 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ready.test.ts > the readiness look > says no when the limit passes while waiting for the answer
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/ready.test.ts:53:27
+     51|     const ready = createReadiness({ migrated: () => true, redis: async…
+     52|       postgres: async () => { await Promise.resolve(); time += 1_300; …
+     53|     expect(await ready()).toBe(false);
+       |                           ^
+     54|   });
+     55|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

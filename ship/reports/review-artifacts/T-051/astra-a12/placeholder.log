@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+stdout | src/settings-list.test.ts
+A12 loaded placeholder
+
+ ❯ src/settings-list.test.ts (8 tests | 1 failed | 7 skipped) 20ms
+   ❯ the README's list of settings (8)
+     × refuses a placeholder where a secret or a key goes, however long it is 18ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  00:47:05
+   Duration  399ms (transform 61%, import 30%, tests 7%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/settings-list.test.ts > the README's list of settings > refuses a placeholder where a secret or a key goes, however long it is
+AssertionError: DISCOVERY_CURSOR_SECRET: "<random, 32 characters or more>": expected [Function] to throw an error
+ ❯ src/settings-list.test.ts:77:94
+     75|       const value = printed[name]!;
+     76|       for (const variant of [value, `"${value}"`, `'${value}'`, `${val…
+     77|         expect(() => readConfig({ ...firstTest(), [name]: variant }), …
+       |                                                                                              ^
+     78|       }
+     79|       expect(() => readConfig({ DEPLOY_ENV: "development", [name]: lon…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "5d910d52fbbf668d492ec397d5ef418456f70ff1",
+  "base": "fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "f6928c48-053b-4ca0-b093-61a85c89b206"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:48:42.271795+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Astra round 1, fdbfc5f8..5d910d52. D-505 answer 29a is reflected in Compose. Docker Compose v5.8.0 config --profile media --format json on the two Git blobs changed only services.postgres.deploy.resources.limits, from 1 CPU and 536870912 bytes to 2 CPUs and 1073741824 bytes (1 GiB). Redis, LiveKit, ports, volumes and health checks are unchanged. The CI job uses the same file and inherits the new ceilings. No test or CI assertion on the old limits found. The mobile test reads the LiveKit image. These are ceilings, with no reservation or live update implied. No container run, live cgroup check, performance measurement or CI run. Normalized outputs in data/astra-a12/base.json and limits.json.",
+    "findings": []
+  }
+}

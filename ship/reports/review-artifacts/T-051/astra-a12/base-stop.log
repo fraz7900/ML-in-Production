@@ -1,0 +1,20 @@
+BASE LOADED projects/yaarian/services/backend/src/app.ts
+BASE LOADED projects/yaarian/services/backend/src/config.ts
+(node:2480340) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stop 7 connect 1
+stop 7 begin BEGIN
+stop 9 success BEGIN
+stop 9 begin SELECT
+stop 14 success SELECT
+stop 15 begin ROLLBACK
+stop 16 success ROLLBACK
+stop 17 connect 2
+stop 18 begin LISTEN
+stop 18 closing
+stop 10009 handshake ended without opening
+stop 10021 close rejected AVV_ERR_READY_TIMEOUT
+stop 11621 success LISTEN
+stop 11621 begin LISTEN
+stop 23222 success LISTEN
+stop 23423 stopped 0 leased

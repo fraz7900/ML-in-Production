@@ -1,0 +1,16 @@
+stop 9 connect 1
+stop 10 begin BEGIN
+stop 11 success BEGIN
+stop 12 begin SELECT
+stop 14 success SELECT
+stop 15 begin ROLLBACK
+stop 16 success ROLLBACK
+stop 18 connect 2
+stop 18 begin LISTEN
+stop 18 closing
+stop 11619 success LISTEN
+stop 11620 begin LISTEN
+stop 23221 success LISTEN
+stop 23227 close rejected AVV_ERR_READY_TIMEOUT
+stop 23234 handshake ended without opening
+stop 23427 stopped 0 leased

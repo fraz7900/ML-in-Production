@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+stdout | src/auth/close-account.test.ts
+A12 loaded status
+
+ ❯ src/auth/close-account.test.ts (56 tests | 1 failed | 55 skipped) 1828ms
+   ❯ T-052 E2: one function closes an account (requires compose) (53)
+     × commits nothing when `between` marks its error to commit, however it fails, in either closing 385ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 55 skipped (56)
+   Start at  00:46:46
+   Duration  3.65s (tests 52%, transform 30%, import 18%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > commits nothing when `between` marks its error to commit, however it fails, in either closing
+AssertionError: a closing, its promise fails, budget undefined: expected Error: conflict { status: 500, …(3) } to match object { status: 409, code: 'conflict', …(2) }
+
+- Expected
++ Received
+
+- {
++ HttpError {
+    "code": "conflict",
+    "commit": false,
+    "logCode": "talk_insert_met_row",
+-   "status": 409,
++   "status": 500,
+  }
+
+ ❯ src/auth/close-account.test.ts:227:19
+    225|           const which = `${what}, ${how}, budget ${budget}`;
+    226|           await expect(change(suite.pool, async (db, deliver) => { awa…
+    227|             which).rejects.toMatchObject({ status: 409, code: "conflic…
+       |                   ^
+    228|           expect([(await account(of.id)).status, (await account(of.id)…
+    229|             .toEqual([status, 1, untouched, []]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

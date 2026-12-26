@@ -1,0 +1,98 @@
+
+> test
+> vitest run --maxWorkers=1 --hookTimeout=15000 src/settings-list.test.ts src/ready.test.ts src/auth/close-account.test.ts src/upgrade.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+ ❯ src/auth/close-account.test.ts (56 tests | 53 skipped) 76ms
+ ❯ src/upgrade.test.ts (35 tests | 35 skipped) 29ms
+ ❯ src/ready.test.ts (10 tests | 5 skipped) 33ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/ready.test.ts > GET /readyz
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/ready.test.ts:126:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/ready.test.ts > GET /readyz
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ src/ready.test.ts:127:35
+    125|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+    126|   beforeAll(async () => { db = await isolatedDatabase(); });
+    127|   afterAll(async () => { await db.close(); });
+       |                                   ^
+    128|
+    129|   async function answer(app: ReturnType<typeof buildApp>) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose)
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/upgrade.test.ts:32:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ src/upgrade.test.ts:39:38
+     37|     await pause(100);
+     38|   });
+     39|   afterAll(async () => { await suite.close(); });
+       |                                      ^
+     40|
+     41|   const build = (lowest?: string) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose)
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/auth/close-account.test.ts:66:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  16 passed | 93 skipped (109)
+   Start at  00:37:24
+   Duration  3.55s (import 56%, transform 36%, tests 8%, worker 1%)
+
+    Isolate  4 workers spawned · ~110ms startup each (spawn + environment, per file)
+             at least ~331ms faster with isolate: false — reuses workers across files instead of one per file
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --maxWorkers=1 --hookTimeout=15000 src/settings-list.test.ts src/ready.test.ts src/auth/close-account.test.ts src/upgrade.test.ts

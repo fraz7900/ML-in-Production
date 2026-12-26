@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/services/backend
+
+stdout | src/upgrade.test.ts
+A12 loaded limit
+
+ ❯ src/upgrade.test.ts (35 tests | 1 failed | 34 skipped) 919ms
+   ❯ upgrade requests that get no upgrade (requires compose) (35)
+     × ends a permitted sign-in that takes longer than the limit, as a slow database can make it 105ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 skipped (35)
+   Start at  00:47:06
+   Duration  1.83s (tests 53%, transform 33%, import 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it
+AssertionError: expected 20000 to be 30000 // Object.is equality
+
+- Expected
++ Received
+
+- 30000
++ 20000
+
+ ❯ src/upgrade.test.ts:156:30
+    154|   // F-T-051-311, F-T-051-414: unlike an open socket, which may be sil…
+    155|   it("ends a permitted sign-in that takes longer than the limit, as a …
+    156|     expect(UPGRADE_LIMIT_MS).toBe(30_000);
+       |                              ^
+    157|     const app = build();
+    158|     const listen = vi.spyOn(Revocations.prototype, "listen")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
