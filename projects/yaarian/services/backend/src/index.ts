@@ -59,7 +59,14 @@ try {
   const shutdown = () => {
     process.off("SIGINT", shutdown);
     process.off("SIGTERM", shutdown);
-    void app.close().catch(runtimeFailed);
+    const exit = (code: number) => {
+      setTimeout(() => process.exit(code), 2_000).unref();
+      process.exitCode = code;
+    };
+    void app.close().then(() => exit(0), () => {
+      stderr('{"error":"runtime_failed"}\n');
+      exit(1);
+    });
   };
   process.off("SIGINT", endStart);
   process.off("SIGTERM", endStart);

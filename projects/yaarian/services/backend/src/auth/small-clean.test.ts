@@ -318,12 +318,9 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
       let passes = 0;
       let releasePass!: () => void;
       const warnings: string[] = [];
+      const fakeClient = { query: async () => ({ rowCount: 0, rows: [] }), release: () => undefined };
       const pool = {
-        connect: async () => {
-          // Each pass calls connect() once for step 1 (and step 2 only when step 1 got a connection).
-          const client = await suite.pool.connect();
-          return client;
-        },
+        connect: async () => fakeClient,
       } as unknown as typeof suite.pool;
       const cleanMod = await import("./small-clean.js");
       let heldStarted = false;
@@ -400,47 +397,40 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
 
   it("521/611/620: buildApp starts small cleaning only when maintenance is true, and app.close() waits for an active pass", async () => {
     const suite = await isolatedDatabase();
-    vi.useFakeTimers();
-    const origConnect = suite.pool.connect.bind(suite.pool);
+    const smallClean = await import("./small-clean.js");
     try {
-      let calls = 0;
+      const spyOff = vi.spyOn(smallClean, "startSmallClean");
       const appOff = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: false });
       await appOff.ready();
-      suite.pool.connect = (async () => { calls += 1; return origConnect(); }) as typeof suite.pool.connect;
-      await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS + 1_000);
-      expect(calls).toBe(0);
+      expect(spyOff).not.toHaveBeenCalled();
       await appOff.close();
+      spyOff.mockRestore();
 
-      // With maintenance: true, hold the first pass inside pool.connect() and prove app.close() waits for it.
-      let hold = true;
-      let started = false;
+      // With maintenance: true, hold close() to prove app.close() calls and awaits smallClean.close() across many turns.
+      let markCloseCalled!: () => void;
+      const closeCalled = new Promise<void>((resolve) => { markCloseCalled = resolve; });
       let release!: () => void;
-      const heldPool = Object.create(suite.pool) as typeof suite.pool;
-      heldPool.connect = (() => {
-        if (hold) {
-          hold = false;
-          started = true;
-          return new Promise((resolve) => {
-            release = () => resolve(origConnect());
-          });
-        }
-        return origConnect();
-      }) as typeof suite.pool.connect;
-      suite.pool.connect = origConnect;
-      const appOn = buildApp({ config: suite.config, pool: heldPool, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
+      const heldClose = new Promise<void>((resolve) => { release = resolve; });
+      const spyOn = vi.spyOn(smallClean, "startSmallClean").mockReturnValue({
+        async close() {
+          markCloseCalled();
+          await heldClose;
+        },
+      });
+      const appOn = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
       await appOn.ready();
-      await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS);
-      expect(started).toBe(true);
+      expect(spyOn).toHaveBeenCalledTimes(1);
       let appClosed = false;
       const closing = appOn.close().then(() => { appClosed = true; });
-      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+      await Promise.race([closeCalled, new Promise<never>((_r, reject) => setTimeout(() => reject(new Error("smallClean.close was not called")), 2_000))]);
+      // Wait past any fast readyPool.end() I/O so appNoWait (void smallClean?.close()) is caught too.
+      expect(await Promise.race([closing.then(() => "closed"), new Promise<string>((r) => setTimeout(() => r("waiting"), 200))])).toBe("waiting");
       expect(appClosed).toBe(false);
       release();
       await closing;
       expect(appClosed).toBe(true);
+      spyOn.mockRestore();
     } finally {
-      suite.pool.connect = origConnect;
-      vi.useRealTimers();
       await suite.close();
     }
   });

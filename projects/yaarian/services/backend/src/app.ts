@@ -309,14 +309,14 @@ export function buildApp(options: Options = {}) {
   let occupancyLoop: ReturnType<typeof startOccupancy> | undefined;
   let occupancyClosed: Promise<void> | undefined;
   // Stopping the loop is the first thing a close does: onClose waits for the open requests first, and this hook stays
-  // above registerEvents, whose own preClose can wait on a database connection (F-T-041-862). From here no question and
-  // no end, and an onReady hook that Fastify gave up on does not start it. Awaited in onClose.
+  // above registerEvents, whose own preClose starts releasing the listening connection without waiting (waiting is in onClose).
+  // From here no question and no end, and an onReady hook that Fastify gave up on does not start it. Awaited in onClose.
   app.addHook("preClose", async () => {
     closing = true;
     occupancyClosed = occupancyLoop?.close();
   });
   // The loop that ends what may not go on (T-041 S5c1). Stopping it is the first thing a close does, so this hook stays
-  // above registerEvents: its preClose can wait on a hanging connection (F-T-041-862).
+  // above registerEvents, whose preClose starts releasing the listening connection without waiting (waiting is in onClose).
   let closeRequested = false;
   let mustEnd: ReturnType<typeof startMustEnd> | undefined;
   let mustEndClosed: Promise<void> | undefined;

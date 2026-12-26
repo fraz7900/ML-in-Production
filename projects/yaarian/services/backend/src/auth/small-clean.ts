@@ -47,10 +47,14 @@ export async function cleanExpiredErasureHashes(
 export async function runSmallCleanOnce(pool: Pool, warn: (code: NoticeCode) => void): Promise<void> {
   let connectFailed = false;
   const checked = {
-    connect: () => pool.connect().catch((error: unknown) => {
-      connectFailed = true;
-      throw error;
-    }),
+    connect: async () => {
+      try {
+        return await pool.connect();
+      } catch (error) {
+        connectFailed = true;
+        throw error;
+      }
+    },
   } as Pool;
   try {
     await cleanExpiredErasureHashes(checked);
