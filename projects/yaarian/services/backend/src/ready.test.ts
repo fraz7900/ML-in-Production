@@ -37,6 +37,33 @@ describe("the readiness look", () => {
     expect(asked).toHaveBeenCalledTimes(1);
   });
 
+  // F-T-051-331: the one second is counted from the start of the check, whenever its callbacks get to run.
+  it("says no to an answer that took longer than the limit, also when the timer is late itself", async () => {
+    let time = 0;
+    const ready = createReadiness({ migrated: () => true, redis: async () => "PONG",
+      postgres: async () => { time += 1_300; } }, () => undefined, () => time);
+    expect(await ready()).toBe(false);
+  });
+
+  it("is not made ready by an old check that answers at last, only by a fresh one", async () => {
+    vi.useFakeTimers();
+    const answers: Array<() => void> = [];
+    const { ready, asked, pass } = looks(() => new Promise<void>((resolve) => { answers.push(resolve); }));
+    const first = ready();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(await first).toBe(false);
+    pass(2_000);
+    const later = ready();
+    answers[0]!();
+    expect(await later).toBe(false);
+    expect(asked).toHaveBeenCalledTimes(1);
+    pass(1_000);
+    const fresh = ready();
+    answers[1]!();
+    expect(await fresh).toBe(true);
+    expect(asked).toHaveBeenCalledTimes(2);
+  });
+
   it("keeps a result for one second and reports only the changes", async () => {
     let fails = false;
     const { ready, asked, changes, pass } = looks(async () => { if (fails) throw new Error("down"); });
