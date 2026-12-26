@@ -65,7 +65,7 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 With `INVITATION_REQUIRED=true`, a phone without a living account registers only with an unused code in the `Invitation-Code` header (403 `invitation_required` otherwise; the promise is in `packages/shared/src/access.ts`). A phone with a living account needs none. Development and test read an absent setting as `false`. Staging and production must say `true` or `false`: without it the server does not start and prints `invitation_setting_required`.
 
-The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made and until when it is good, and nothing about who got it. A used code is deleted in the transaction of its registration, so no row the database shows leads from a code to an account (the deleted row stays in its files until PostgreSQL cleans them up); a registration that fails gives the code back. To withdraw a code, set its `expires_at` to `now()`. Codes are made by `createInvitation` (`src/auth/invitations.ts`), which returns the code once. **There is no command for it yet; it comes with the staff command.** A server with the setting on has no way to hand out codes until then.
+The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made and until when it is good, and nothing about who got it. A used code is deleted in the transaction of its registration, so no row the database shows leads from a code to an account (the deleted row stays in its files until PostgreSQL cleans them up); a registration that fails gives the code back. To withdraw a code, set its `expires_at` to `now()`. Codes are made by `createInvitation` (`src/auth/invitations.ts`), which returns the code once. **There is no command for it yet: the staff command does not make codes.** A server with the setting on has no way to hand out codes until one does.
 
 A server from before migration 036 ignores the setting and asks for no code: do not roll back past it while registration has to stay closed.
 
@@ -134,7 +134,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `ROOM_CLEANUP_ALERT_ATTEMPTS` | optional | `5` | at least 1 | `startup_failed` |
 | `ROOM_CLEANUP_ALERT_AGE_SECONDS` | optional | `60` | at least 1 | `startup_failed` |
 | `PORT` | optional | `3000` | taken or out of range: no start | `startup_failed` |
-| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools and the readiness check's one connection must leave 10 of it free | `startup_failed` |
+| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools, the readiness check's one connection and the staff command's two must leave 10 of it free | `startup_failed` |
 | `DB_FOREGROUND_POOL_SIZE` | optional | `10` | must hold the viewer slots, the pre-auth pool and 3 more | `startup_failed` |
 | `DB_MAINTENANCE_POOL_SIZE` | optional | `3` | at least 1 | `startup_failed` |
 | `DB_DELIVERY_POOL_SIZE` | optional | `6` | at least 1 | `startup_failed` |
@@ -151,6 +151,9 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `TALK_REQUEST_TTL_SECONDS` | optional | `60` | 1 to 300 | `startup_failed` |
 | `TALK_REQUEST_RETENTION_HOURS` | optional | `24` | 24 to 48 | `startup_failed` |
 | `PRACTICE_CALL_MINUTES` | optional | `30` | 1 to 60 | `startup_failed` |
+| `STAFF_NAME` | the staff command only | none | `s1` to `s999` | the command says that the settings are not complete |
+| `STAFF_ACCOUNT` | the staff command, optional | none | no account of that id: the command does not start | the command says so |
+| `STAFF_ADULTS_ONLY` | leave unset (staff command) | unset | `on` or unset | the command says that the settings are not complete |
 
 Once the server listens, its log begins with `{"commit":"..."}`, the commit the image was built from (`unknown` outside an image), and one line for each doubtful setting, `min_client_version_unset` or `friend_calls_without_webhook`. A start that fails writes its one word to stderr; with no Redis, stdout may show `{"error":"internal"}` lines first. A webhook port that is taken also ends the start.
 
@@ -410,13 +413,13 @@ The app erases its key on our 401, so 401 `unauthorized` means only that the sig
 
 Two columns of `accounts` hold the detail (migration 035): `suspended_until` (empty: until somebody lifts it) and `status_reason`, one of five broad words (empty reads as `rules`). Only a suspended or banned account may have them, and only a suspension has an end, from 2020 to the year 9999: a ban clears the end in the same statement, and lifting or closing clears both. A time in `suspended_until` ends nothing by itself: the server loop that does so comes with T-053 S3, and until then nobody ends a suspension at its time. Rollback: an older server ignores both columns.
 
-**No suspension, ban or lift by plain SQL** (D-494): it leaves open requests behind that tell the other person something, and writes no line in the log. It is to be done by the staff command only (below), and **the server's image does not hold that command yet, so on a deployed server suspending, banning and lifting cannot yet be done.** Going back to a server older than this rule while somebody is suspended costs that person the account.
+**No suspension, ban or lift by plain SQL** (D-494): it leaves open requests behind that tell the other person something, and writes no line in the log. It is to be done by the staff command only (below). Going back to a server older than this rule while somebody is suspended costs that person the account.
 
 The requests that a suspension or ban ends are told to the others by the running server, which hears their ids from the database. If it is away, or that connection breaks at that moment, the events are lost, as every event may be (events are hints, and apps load anew when they connect); nothing is stored for them. A server that has had no socket connection since it started does not listen yet; its calls then end at the ordinary 3-second pass.
 
 ## The staff command
 
-`src/staff/main.ts` is a second entry point, run in a real terminal beside the running server with the same settings: in a checkout, `node --import tsx src/staff/main.ts`. It is to be `node dist/staff/main.js` in the server's image, which does not hold it yet. It also needs `STAFF_NAME` (`s1` to `s999`). It may be given `STAFF_ACCOUNT`, the reader's own account id (`SELECT id FROM accounts WHERE lower(handle) = lower('…')`), so that reports about the reader are not shown and nothing is decided about that account; without it the command says at every start that this protection is off. `STAFF_ADULTS_ONLY=on` offers the reason `adults_only` for a child-safety report; leave it unset until the legal work has decided. It runs no migration, and refuses a database of another version than its own. It ends with 0 when left, 1 when it refused to start or lost its terminal, and 130 on Ctrl-C.
+`src/staff/main.ts` is a second entry point, run in a real terminal beside the running server with the same settings: in a checkout, `node --import tsx src/staff/main.ts`. With the image, where `server.env` holds the server's settings: `docker run --rm -it --network host --read-only --env-file server.env -e STAFF_NAME=s1 yaarian-backend:<tag> node dist/staff/main.js`, the same image as the running server. It takes two database connections; run one at a time. It also needs `STAFF_NAME` (`s1` to `s999`). It may be given `STAFF_ACCOUNT`, the reader's own account id (`SELECT id FROM accounts WHERE lower(handle) = lower('…')`), so that reports about the reader are not shown and nothing is decided about that account; without it the command says at every start that this protection is off. `STAFF_ADULTS_ONLY=on` offers the reason `adults_only` for a child-safety report; leave it unset until the legal work has decided. It runs no migration, and refuses a database of another version than its own. It ends with 0 when left, 1 when it refused to start or lost its terminal, and 130 on Ctrl-C.
 
 **It can** list the open reports, show one, and show the suspensions and bans in force; preserve a report; suspend (only until lifted: nothing ends a suspension at a time yet), ban and lift; and close a report with a result and one sentence. Each decision shows what it does and is taken only when the word shown is typed. **It cannot** search, run a query, reopen a closed report, read a report about the reader, make invitation codes or close an account. The running server ends the calls and tells the others, so it must be running; a lift is refused while a call of the person is still being ended.
 

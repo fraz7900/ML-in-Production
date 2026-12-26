@@ -12,6 +12,8 @@ export const FOREGROUND_ADMISSION_MARGIN = 2;
 const DB_CONNECTION_RESERVE = 10;
 // The readiness check has a pool of its own (ready.ts), outside the four that are set here (F-T-051-371).
 export const READY_POOL_SIZE = 1;
+// And so has the staff command (staff/main.ts), a second process beside the server; one of it at a time is counted.
+export const STAFF_POOL_SIZE = 2;
 export const DEFAULT_WEBHOOK_PORT = 3001;
 export class DeployEnvRequired extends Error {
   constructor() { super("deploy_env_required"); }
@@ -122,7 +124,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
         message: occupancyProven ? "call_occupancy_required" : "call_occupancy_unproven" });
     }
   }).refine((config) => config.DB_FOREGROUND_POOL_SIZE + config.DB_MAINTENANCE_POOL_SIZE +
-    config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE + READY_POOL_SIZE <= config.DB_MAX_CONNECTIONS - DB_CONNECTION_RESERVE,
+    config.DB_DELIVERY_POOL_SIZE + config.DB_PRE_AUTH_POOL_SIZE + READY_POOL_SIZE + STAFF_POOL_SIZE
+    <= config.DB_MAX_CONNECTIONS - DB_CONNECTION_RESERVE,
   { path: ["DB_MAX_CONNECTIONS"], message: `Pool sizes must leave ${DB_CONNECTION_RESERVE} Postgres connections in reserve` })
     .refine((config) => config.DB_VIEWER_SLOTS + SOCKET_AUTHORIZATION_SLOTS + config.DB_PRE_AUTH_POOL_SIZE +
       FOREGROUND_ADMISSION_MARGIN <= config.DB_FOREGROUND_POOL_SIZE,

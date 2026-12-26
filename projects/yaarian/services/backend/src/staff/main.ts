@@ -23,7 +23,7 @@ process.on("unhandledRejection", failed);
 // Not called `run`: the lock scan follows calls by name, and the talk routes call a `run` of their own.
 async function staffCommand(): Promise<number> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Refused("needs_terminal");
-  const [{ AccountId }, { createAppPool }, { readConfig }, { migrationFiles }, { runMenu }, { checkReader },
+  const [{ AccountId }, { createAppPool }, { readConfig, STAFF_POOL_SIZE }, { migrationFiles }, { runMenu }, { checkReader },
     { decisionsOn }, terminals] = await Promise.all([import("@yaarian/shared"), import("../app.js"), import("../config.js"),
     import("../db.js"), import("./menu.js"), import("./read.js"), import("./decisions.js"), import("./terminal.js")]);
   // STAFF_ADULTS_ONLY: whether "adults only" may be given as a reason. Off until the legal work has decided.
@@ -38,7 +38,7 @@ async function staffCommand(): Promise<number> {
     || (adults !== undefined && adults !== "on")) {
     throw new Refused("settings");
   }
-  const pool = createAppPool(config.DATABASE_URL, 2, "yaarian_staff");
+  const pool = createAppPool(config.DATABASE_URL, STAFF_POOL_SIZE, "yaarian_staff");
   try {
     let applied: string[];
     let known: Awaited<ReturnType<typeof checkReader>> = "ok";
