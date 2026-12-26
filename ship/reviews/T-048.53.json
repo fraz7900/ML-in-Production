@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "base": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6fc08cb2-6ec1-45cb-a997-a66d482118a6"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T12:11:25.125610+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. 565 repaired. 579 and 662 still open and require a human decision. New 700 breaks the documented timer rule. Server enforcement is unaffected. Practice and calls are off for launch. Fresh Astra S at d39141f37b835e3ddd2fc26f28951e9687c4af68 vs de22ac49, mobile only. Shared build, mobile typecheck and 335 tests in seven changed suites passed. Serial simulated checks, no device or full rerun. Logs in data/last5-astra/.",
+    "findings": [
+      {
+        "id": "F-T-048-565",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 348,
+        "title": "A late \"suspended\" still bars an active person",
+        "evidence": "[ordinary mistake] The accepted connection advances the proof even without an intervening bar. The report survives the original delayed 403, including the accepted-reconnect case. The three status lift delays and postlift control pass.",
+        "test": "s/open565.test.ts, s/late403.test.ts, s/postlift.test.ts, proof.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-662",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 441,
+        "title": "A real suspension's refusal is ignored if an \"active\" answer came just before it",
+        "evidence": "[missing context] client-sync section 1 and A7s require a fresh status after a doubtful refusal. The original same-session run now asks at 18410 ms and its original assertion precedes the new answer. But hold A status across sign-out, register B, send at B's current mark, accept the connection and receive the older 403. questionsOut counts A so B never asks. A settles with the wrong token and line 498 never drains B's doubt. Only one call total. Scope the outstanding count and completion to the sign-in. Within one sign-in a second refusal while a doubt check is out also waits 5 s unnecessarily if that older check fails. The longer original timing control passes.",
+        "test": "ship/reports/review-artifacts/T-051/last5-astra/extra.test.ts (662), own.log, replay.log, bursts.test.ts, added.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-579",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 189,
+        "title": "A person report still clears another message form’s words",
+        "evidence": "[missing context] A7s requires independent place and message drafts. The previous m1/m2 and person-success cases pass. Close on a practice card calls giveUpDraft, which deletes every scoped key for that person. Two unrelated chat drafts become empty. CallLayer uses the same operation. Keep explicit place identity including card or call ID and discard only that place. The panel currently uses context and message alone.",
+        "test": "ship/reports/review-artifacts/T-051/last5-astra/extra.test.ts (579), own.log, s/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7k2ClockAndWalk.test.ts",
+        "line": 101,
+        "title": "The test of 565 hands over a number that the app never sends",
+        "evidence": "[ordinary mistake] New cases use a real mark for accepted connections and fresh refusals. The old test still passes currentAsked()+1. The new 663 test finds the 15 second timer but never fires it and does not actually go through barred then lifted. Keep the real postlift sequence.",
+        "test": "a7sRefusalAndOutbox, s/postlift.test.ts, repeat.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-628",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 28,
+        "title": "The Block question says nothing to a screen reader",
+        "evidence": "[missing context] BlockBack mounts an empty live Notice and fills it after mount. The Android tree and simulated iOS announcement pass. Hardware speech unmeasured.",
+        "test": "s/more.test.ts, s/block.test.ts, a7sRefusalAndOutbox",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-661",
+        "class": "regression",
+        "title": "Late receipt does not announce or clear on nested navigation",
+        "severity": "MINOR",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 407,
+        "status": "open",
+        "decision": null,
+        "evidence": "[ordinary mistake] Once visually in chat and each tab. The global receipt is a plain Notice without live or useSpoken. It resets on tab or chat only. Editing a profile within Settings does not reset it. Identical consecutive unseen reports also set the same string. Track individual deliveries and clear on nested navigation.",
+        "test": "s/thanks.test.ts, thanksAgain.log, notice.log"
+      },
+      {
+        "id": "F-T-048-681",
+        "severity": "MINOR",
+        "status": "fixed",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 380,
+        "title": "Two synchronous activations of red Block send twice",
+        "evidence": "[ordinary mistake] The synchronous blockSending lock rejects the second activation in the same turn. Removing it fails the new tests.",
+        "test": "s/block.test.ts, block.log",
+        "class": "new"
+      },
+      {
+        "id": "F-T-048-566",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 321,
+        "title": "Breaks that go unnoticed by the app's tests",
+        "evidence": "[ordinary mistake] The new rejection test checks 401, leaving normal sign-out and a change of session uncovered. Removing the outstanding question guard also survives all three A7s suites.",
+        "test": "coalesce.log, extra.test.ts, a7sFinal",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-580",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7jReportMessage.test.ts",
+        "line": 84,
+        "title": "Breaks of the message form go unnoticed",
+        "evidence": "[ordinary mistake] The new immediate Back assertion checks that chat remains. Native focus was not measured.",
+        "test": "a7sFinal, s/more.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-700",
+        "class": "new",
+        "title": "A scheduled doubt retry outlives explicit sign-out",
+        "severity": "MAJOR",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 737,
+        "status": "open",
+        "decision": null,
+        "evidence": "[ordinary mistake] client-sync.md section 1 promises all timers stop on sign-out. After a rejected doubtful status check, sign out normally with a five-second retry armed. Its cancellation callback never runs. The next registration resets it, and without a token it cannot send. End doubt on ordinary session teardown too.",
+        "test": "ship/reports/review-artifacts/T-051/last5-astra/extra.test.ts (normal sign out), own.log"
+      }
+    ]
+  }
+}

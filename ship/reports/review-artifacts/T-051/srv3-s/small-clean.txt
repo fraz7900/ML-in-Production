@@ -1,0 +1,128 @@
+import {randomUUID} from 'node:crypto'
+import {makeInvitation} from '../staff/codes.js'
+import {Pool} from 'pg'
+it('S automatic work after a pool outage beside users',async()=>{
+ const suite=await isolatedDatabase(),p=suite.pool
+ const busy=new Pool({connectionString:suite.config.DATABASE_URL,max:1,connectionTimeoutMillis:2500})
+ const app=buildApp({...suite,pool:undefined,pools:{preAuth:p,maintenance:busy,delivery:p,foreground:p},maintenance:true,media:idleMedia})
+ const people=callPeople(app,p)
+ let first,repeat,c
+ const delay=setTimeout,interval=setInterval
+ const st=vi.spyOn(globalThis,'setTimeout').mockImplementation((fn,ms,...a)=>{
+  if(ms===60000 && String(fn).includes('trigger'))first=fn
+  return delay(fn,ms,...a)
+ })
+ const si=vi.spyOn(globalThis,'setInterval').mockImplementation((fn,ms,...a)=>{
+  if(ms===300000)repeat=fn
+  return interval(fn,ms,...a)
+ })
+ try{
+  await app.ready()
+  expect(first).toBeTypeOf('function')
+  const code=await createInvitation(p,1)
+  await p.query("update invitations set expires_at=clock_timestamp()-interval '25 hours'")
+  c=await busy.connect()
+  first()
+  expect(busy.waitingCount).toBeGreaterThan(0)
+  const u=await people.person()
+  expect((await people.send('DELETE','/v1/account',u)).statusCode).toBe(200)
+  c.release();c=null
+  await expect.poll(async()=>await one(p,"select 1 from invitations where code_hash=$1",[hashOf(code)])).toBeUndefined()
+  await p.query("update account_erasures set sign_in_kept_until=clock_timestamp()")
+  await new Promise(r=>delay(r,100))
+  repeat()
+  await expect.poll(async()=>await one(p,"select 1 from account_erasures where sign_in_hash is not null")).toBeUndefined()
+ }finally{c?.release();st.mockRestore();si.mockRestore();await app.close();await busy.end();await suite.close()}
+})
+it('S real locks and boundaries',async()=>{
+ const suite=await isolatedDatabase(),p=suite.pool
+ const app=buildApp({...suite,config:{...suite.config,INVITATION_REQUIRED:true}})
+ const reg=async code=>app.inject({method:'POST',url:'/v1/accounts',headers:{'Invitation-Code':code},payload:{handle:'freshname',clientVersion:'1.0.0',declaredAdult:true,acceptedTermsVersion:'2026-12-16',installId:randomUUID()}})
+ const d=await p.connect()
+ const unblock=Promise.withResolvers(), locked=Promise.withResolvers()
+ try{
+  const good=await createInvitation(p,3600)
+  const old=await createInvitation(p,3600)
+  await p.query("update invitations set expires_at=clock_timestamp()-interval '24 hours' where code_hash=$1",[hashOf(old)])
+  const first=await reg(old)
+  expect(first.statusCode).toBe(403)
+  await d.query('begin')
+  expect((await claimInvitation(d,good)).ok).toBe(true)
+  expect(await claimInvitation(d,old)).toEqual({ok:false})
+  expect(await deleteExpiredInvitations(p)).toBe(0)
+  await d.query('rollback')
+  const proxy={connect:async()=>{
+    const c=await p.connect(), w=Object.create(c)
+    w.release=e=>c.release(e)
+    w.query=async(...args)=>{
+     const r=await c.query(...args)
+     if(args[0].text?.includes('DELETE FROM invitations i')){locked.resolve(c.processID);await unblock.promise}
+     return r
+    }
+    return w
+  }}
+  const clean=deleteExpiredInvitations(proxy)
+  const pid=await locked.promise
+  const blocked=reg(old)
+  await expect.poll(async()=>!!(await one(p,'select 1 from pg_stat_activity where datname=current_database() and $1=any(pg_blocking_pids(pid))',[pid]))).toBe(true)
+  const r=await reg(good)
+  expect(r.statusCode).toBe(201)
+  expect((await makeInvitation({pool:p},'s1',{days:1,after:'nobody'})).answer).toBe('done')
+  const del=()=>app.inject({method:'DELETE',url:'/v1/account',headers:{authorization:'Bearer '+r.json().sessionToken}})
+  const deleted=await del()
+  expect(deleted.statusCode).toBe(200)
+  unblock.resolve()
+  expect(await clean).toBe(1)
+  for(const result of [await blocked,await reg(old)])expect([result.statusCode,result.body]).toEqual([403,first.body])
+  expect(await one(p,'select * from invitations where code_hash=$1',[hashOf(good)])).toBeUndefined()
+  expect((await one(p,'select extract(epoch from sign_in_kept_until-asked_at)::int as n from account_erasures')).n).toBe(86400)
+  await p.query("update account_erasures set sign_in_kept_until=clock_timestamp()+interval '1 second'")
+  expect(await cleanExpiredErasureHashes(p)).toBe(0)
+  expect((await del()).body).toBe(deleted.body)
+  await p.query('select pg_sleep(1.05)')
+  await d.query('begin')
+  await d.query('select * from account_erasures for update')
+  expect(await cleanExpiredErasureHashes(p)).toBe(0)
+  await d.query('rollback')
+  expect((await del()).statusCode).toBe(401)
+  expect(await cleanExpiredErasureHashes(p)).toBe(1)
+  expect((await del()).statusCode).toBe(401)
+ }finally{unblock.resolve();await d.query('rollback');d.release();await app.close();await suite.close()}
+})
+it('S two workers thousands and pool pressure',async()=>{
+ const suite=await isolatedDatabase(),p=suite.pool
+ const busy=new Pool({connectionString:suite.config.DATABASE_URL,max:1,connectionTimeoutMillis:2500})
+ const c=await busy.connect()
+ try{
+  await p.query("insert into invitations select encode(sha256(convert_to(i::text,'UTF8')),'hex'),now()-interval '26 hours',now()-interval '25 hours',null from generate_series(1,3000)i")
+  const logs=[],logger=createLogging(l=>logs.push(l))
+  const start=Date.now()
+  const pressure=runSmallCleanOnce(busy,logger.warnNotice)
+  for(let i=0;i<3;i++)expect(await Promise.all([deleteExpiredInvitations(p),deleteExpiredInvitations(p)])).toEqual([500,500])
+  expect(await one(p,'select 1 from invitations')).toBeUndefined()
+  await pressure
+  console.log('pool wait',Date.now()-start,logs)
+  expect(logs).toEqual(['{"error":"small_clean_failed"}\n'])
+ }finally{c.release();await busy.end();await suite.close()}
+})
+it('S stop in flight, outage and continued operation',async()=>{
+ vi.useFakeTimers({toFake:['Date','setInterval','clearInterval','setTimeout','clearTimeout']})
+ try{
+  let n=0
+  const logs=[],logger=createLogging(l=>logs.push(l)),stall=Promise.withResolvers()
+  const pool={connect:async()=>{n++;if(n===5)await stall.promise;throw Error('hidden')}}
+  const job=startSmallClean(pool,logger.warnNotice)
+  await vi.advanceTimersByTimeAsync(660000)
+  expect(n).toBe(5)
+  expect(logs).toEqual(Array(2).fill('{"error":"small_clean_failed"}\n'))
+  let done=false
+  const stop=job.close().then(()=>done=true)
+  await vi.advanceTimersByTimeAsync(10)
+  expect(done).toBe(false)
+  stall.resolve()
+  await stop
+  await vi.advanceTimersByTimeAsync(600000)
+  expect(n).toBe(6)
+  expect(logs).toHaveLength(3)
+ }finally{vi.useRealTimers()}
+})

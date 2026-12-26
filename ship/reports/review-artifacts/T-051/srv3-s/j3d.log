@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL 483ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter 413ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app 409ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one that arrives while the server closes, and the server stops 1110ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in 411ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key 410ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path 410ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST 410ms
+(node:3502754) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3502754) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS 411ms
+(node:3502754) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3502754) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > leaves no socket after many refused upgrades, and stops soon 616ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out 411ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: a long answer that is never read 6190ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: no answer at all 3118ms
+(node:3502754) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3502754) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer 5251ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it 3139ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable 711ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops 611ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops 607ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops 609ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops 603ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops when such a packet arrives while the server closes 1105ms
+(node:3502754) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 1418ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > sends the whole of a long answer to a slow reader, past the time limit 32926ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135) 2119ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > does not let that limit touch an answer under way 3606ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops although a request never ends, for Node's own check stops at the close (F-T-051-135) 1411ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > takes the timer of the cut away after the close (F-T-051-144) 109ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135) 2114ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132) 613ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134) 608ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134) 612ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows 408ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133) 410ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done 658ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing 408ms
+ ✓ src/upgrade.test.ts > S waiting for sign in gets 503 without a new lease 970ms
+ ✓ src/upgrade.test.ts > S-unread, next server untouched 2061ms
+
+ Test Files  1 passed (1)
+      Tests  37 passed (37)
+   Start at  07:06:24
+   Duration  79.47s (tests 99%, transform 1%)
+

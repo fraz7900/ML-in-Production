@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "4fe3fc13453e1afad8e0cf04d2337f4f597a82d1",
+  "base": "8de2cf5ce515bd524c8ae23c71da0c018275688e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b6cbd663-2dc4-4494-a522-3918978702d3"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T12:11:24.746151+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS 4fe3fc13, server part only. Shared build, backend typecheck, touched tests, line-block and lock scans passed across runs. Loopback was denied in the sandbox. The local database retry overlapped the original static scans, each with one worker. The 4 database suites were rerun with access. Scratch data/srv3-s. No full run or mobile test.",
+    "findings": [
+      {
+        "id": "F-T-055-153",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 300,
+        "title": "Acceptance supplies the specific friendship even beyond the list cap (server part)",
+        "evidence": "[missing context] INSERT RETURNING and the sender under membership locks feed the same projection as GET. A hello and all ten questions matched. At 200 and 201 older friends the list omitted the row, then matched after removing the older rows. Two accepts gave 200 and 409. Held requests, sender suspension, ban, closure, deletion, decline, cancel, rollback, failed COMMIT and simulated lost COMMIT reply returned no friendship. Events and sender response are unchanged by inspection. App landing still needs P2.",
+        "test": "data/srv3-s/{friend-request-answer.txt,cap.log,p1db.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-290",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/friend-request-answer.test.ts",
+        "line": 48,
+        "title": "The shared projection can return an incorrect timestamp on both routes",
+        "evidence": "[ordinary mistake] A fixed epoch in friendshipView passed all six tests. Comparing against friendships.since caught it in both cap cases. A separate wrong sender handle mutation failed two existing cases. Check the stored timestamp independently.",
+        "test": "data/srv3-s/{faults.json,loaded.log,since1.log,capbad.log,handle.log}",
+        "decision": null
+      }
+    ]
+  }
+}

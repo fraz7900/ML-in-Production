@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (4 tests | 1 failed) 5269ms
+   ❯ small cleaning (T-052 F4) (4)
+     × handles concurrent claimInvitation and deleteExpiredInvitations cleanly, and rolled-back claim keeps the row 1426ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > handles concurrent claimInvitation and deleteExpiredInvitations cleanly, and rolled-back claim keeps the row
+error: canceling statement due to lock timeout
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ Client.query src/db.ts:99:14
+     97|     try {
+     98|       // The verbatim schedule reproductions inject SQL-string-only cl…
+     99|       return await (isPgClient ? client.query(bounded)
+       |              ^
+    100|         : expireAfter(client.query(config.text, config.values), bounde…
+    101|     } catch (error) {
+ ❯ statementTimeoutMs src/auth/invitations.ts:58:21
+ ❯ whileRunning src/db.ts:79:12
+ ❯ transact src/db.ts:130:16
+ ❯ src/auth/small-clean.test.ts:165:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  07:00:28
+   Duration  6.45s (tests 83%, transform 11%, import 5%)
+

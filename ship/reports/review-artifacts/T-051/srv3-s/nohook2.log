@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (8 tests | 1 failed | 7 skipped) 1070ms
+   × S automatic work after a pool outage beside users 1069ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > S automatic work after a pool outage beside users
+AssertionError: expected undefined to be type of 'function'
+
+Expected: "function"
+Received: "undefined"
+
+ ❯ src/auth/small-clean.test.ts:275:17
+    251|     }
+    252|   });
+    253| });
+       |    ^
+    254|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Start at  07:02:44
+   Duration  1.78s (tests 63%, transform 26%, import 12%)
+

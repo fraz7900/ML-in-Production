@@ -1,0 +1,161 @@
+FAIL ../../../../data/last5-astra/bursts.test.ts
+  ● new refusal while a doubt check is outstanding needs a fresh question even when the first times out
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      46 |  auth.suspended(a.sessionToken,mark);auth.suspended(a.sessionToken,mark);
+      47 |  expect(status).toHaveBeenCalledTimes(1);reject(new Error("offline"));await tick();
+    > 48 |  expect(status).toHaveBeenCalledTimes(2)
+         |                 ^
+      49 | });
+      50 |
+
+      at Object.toHaveBeenCalledTimes (../../../../data/last5-astra/bursts.test.ts:48:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/remount.test.ts
+  ● Console
+
+    console.log
+      Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/o/remount.test.ts:47:10)
+
+  ● session memory across AppRoot remount
+
+    expect(received).toBeUndefined()
+
+    Received: {"children": [{"children": [{"children": [], "id": 242, "props": {"said": "Send friend request"}, "type": "#text"}], "id": 243, "props": {"children": "Send friend request", "style": [{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}, "type": "Text"}], "id": 244, "props": {"accessibilityRole": "button", "accessibilityState": {"busy": false, "checked": undefined, "disabled": false, "expanded": undefined, "selected": undefined}, "accessibilityValue": {"max": undefined, "min": undefined, "now": undefined, "text": undefined}, "accessible": true, "children": [<Text style={[{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}>Send friend request</Text>, <PressabilityDebugView color="red" />], "collapsable": false, "focusable": true, "onBlur": [Function onBlur], "onClick": [Function onClick], "onFocus": [Function onFocus], "onResponderGrant": [Function onResponderGrant], "onResponderMove": [Function onResponderMove], "onResponderRelease": [Function onResponderRelease], "onResponderTerminate": [Function onResponderTerminate], "onResponderTerminationRequest": [Function onResponderTerminationRequest], "onStartShouldSetResponder": [Function onStartShouldSetResponder], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart], "style": [{"alignItems": "center", "borderRadius": 999, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 24, "paddingVertical": 8}, {"backgroundColor": "#B8431F"}, false]}, "type": "View"}
+
+      45 |  expect(q.a.owner.scopes.current()).toBe(scope);
+      46 |  await press(q.s,"Find friends");await press(q.s,"Music");await press(q.s,"Browse");await q.open();
+    > 47 |  console.log(q.s.text());expect(q.s.button(OFFER)).toBeUndefined()
+         |                                                    ^
+      48 |  }finally{q.end()}
+      49 | });
+      50 |
+
+      at Object.toBeUndefined (../../../../data/last5-astra/o/remount.test.ts:47:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/thanks.test.ts
+  ● Console
+
+    console.log
+      chat Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block | Thanks, we received your report. [] 0
+
+      at log (../../../../data/last5-astra/s/thanks.test.ts:19:10)
+
+    console.log
+      Friends Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block | Thanks, we received your report. [] 0
+
+      at log (../../../../data/last5-astra/s/thanks.test.ts:19:10)
+
+  ● receipt on Settings
+
+    nothing to tap: Settings in Back,Report message,Report message,Report message,Report,Block
+
+      30 |   const hit = (label: string, index = 0) => {
+      31 |     const one = find(label, index);
+    > 32 |     if (one === undefined) throw new Error(`nothing to tap: ${label} in ${buttons().map(({ words }) => words)}`);
+         |                                  ^
+      33 |     one.host.props.onClick(EVENT);
+      34 |   };
+      35 |   const tap = async (label: string, index = 0) => { hit(label, index); await step(10); };
+
+      at hit (../../../../data/last5-astra/s/eyes.ts:32:34)
+      at hit (../../../../data/last5-astra/s/eyes.ts:35:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as tap] (../../../../data/last5-astra/s/eyes.ts:35:12)
+      at tap (../../../../data/last5-astra/s/thanks.test.ts:16:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● receipt on Find friends
+
+    nothing to tap: Find friends in Back,Report message,Report message,Report message,Report,Block
+
+      30 |   const hit = (label: string, index = 0) => {
+      31 |     const one = find(label, index);
+    > 32 |     if (one === undefined) throw new Error(`nothing to tap: ${label} in ${buttons().map(({ words }) => words)}`);
+         |                                  ^
+      33 |     one.host.props.onClick(EVENT);
+      34 |   };
+      35 |   const tap = async (label: string, index = 0) => { hit(label, index); await step(10); };
+
+      at hit (../../../../data/last5-astra/s/eyes.ts:32:34)
+      at hit (../../../../data/last5-astra/s/eyes.ts:35:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as tap] (../../../../data/last5-astra/s/eyes.ts:35:12)
+      at tap (../../../../data/last5-astra/s/thanks.test.ts:16:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● receipt on Requests
+
+    nothing to tap: Requests in Back,Report message,Report message,Report message,Report,Block
+
+      30 |   const hit = (label: string, index = 0) => {
+      31 |     const one = find(label, index);
+    > 32 |     if (one === undefined) throw new Error(`nothing to tap: ${label} in ${buttons().map(({ words }) => words)}`);
+         |                                  ^
+      33 |     one.host.props.onClick(EVENT);
+      34 |   };
+      35 |   const tap = async (label: string, index = 0) => { hit(label, index); await step(10); };
+
+      at hit (../../../../data/last5-astra/s/eyes.ts:32:34)
+      at hit (../../../../data/last5-astra/s/eyes.ts:35:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as tap] (../../../../data/last5-astra/s/eyes.ts:35:12)
+      at tap (../../../../data/last5-astra/s/thanks.test.ts:16:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/history.test.ts
+  ● Console
+
+    console.log
+      Backcalm_foxVoice calls are coming soon.hello prevReport messageMessageSendReportBlock
+
+      at Object.log (../../../../data/last5-astra/s/history.test.ts:20:10)
+
+  ● new definitive gone with older chat refresh outstanding
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /no longer/
+    Received string:  "Backcalm_foxVoice calls are coming soon.hello prevReport messageMessageSendReportBlock"
+
+      18 |  reads[1].resolve(no(404,"not_found"));await turn();
+      19 |  reads[0].resolve(jsonResponse({items:[makeMessage("prev","2026-12-24T00:00:00.000Z",FRIEND)]}));await turn();await turn();
+    > 20 |  console.log(s.text());expect(s.text()).toMatch(/no longer/)
+         |                                         ^
+      21 |  }finally{s.render(null)}
+      22 | })
+      23 |
+
+      at Object.toMatch (../../../../data/last5-astra/s/history.test.ts:20:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 4 failed, 3 passed, 7 total
+Tests:       6 failed, 10 passed, 16 total
+Snapshots:   0 total
+Time:        8.495 s
+Ran all test suites matching last5-astra/(o/remount|s/(history|thanks|long|touches)|answers|bursts).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

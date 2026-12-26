@@ -1,0 +1,116 @@
+FAIL ../../../../data/last5-astra/extra.test.ts
+  ● 662: old account's hanging status must not swallow new account doubt
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      24 |  const mark=auth.currentAsked();auth.connectionAccepted();auth.suspended(b.sessionToken,mark);
+      25 |  release({status:"active"});await first;await tick();
+    > 26 |  expect(status).toHaveBeenCalledTimes(2);expect(auth.getView().barred).not.toBeNull()
+         |                 ^
+      27 | });
+      28 | test("normal sign out cancels doubt retry",async()=>{
+      29 |  const {a,auth,timers}=await setup(jest.fn().mockRejectedValue(new Error("offline")));
+
+      at Object.toHaveBeenCalledTimes (../../../../data/last5-astra/extra.test.ts:26:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● normal sign out cancels doubt retry
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      30 |  const mark=auth.currentAsked();auth.connectionAccepted();auth.suspended(a.sessionToken,mark);await tick();
+      31 |  const retry=timers.find(t=>!t.off&&t.ms===5000);expect(retry).toBeDefined();
+    > 32 |  await auth.signOut();expect(retry.off).toBe(true)
+         |                                         ^
+      33 | });
+      34 | test("579: closing a practice report preserves unrelated chat drafts",()=>{
+      35 |  const o=new SafetyOutbox({block:jest.fn(),report:jest.fn()},new EventBus());
+
+      at Object.toBe (../../../../data/last5-astra/extra.test.ts:32:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 579: closing a practice report preserves unrelated chat drafts
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "first"
+    Received: ""
+
+      38 |  o.giveUpDraft(FRIEND,cardPlace("r1"));
+      39 |  expect(o.draftFor(FRIEND,"profile\0")).toBe("");
+    > 40 |  expect(o.draftFor(FRIEND,"chat\0m1")).toBe("first");expect(o.draftFor(FRIEND,"chat\0m2")).toBe("second")
+         |                                        ^
+      41 | });
+      42 |
+
+      at Object.toBe (../../../../data/last5-astra/extra.test.ts:40:40)
+
+FAIL ../../../../data/last5-astra/o/session.test.ts
+  ● Console
+
+    console.log
+      Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/o/session.test.ts:43:10)
+
+  ● return before POST answers, list still out
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      42 |  q.posts[0].resolve(jsonResponse(mine(),201));await turn();await turn();
+      43 |  console.log(q.s.text());if(q.s.button(OFFER))await press(q.s,OFFER);
+    > 44 |  expect(q.posts.length).toBe(1);
+         |                         ^
+      45 |  held.resolve(jsonResponse({items:[]}));await turn();expect(q.s.button(OFFER)).toBeUndefined();
+      46 |  }finally{q.end()}
+      47 | });
+
+      at Object.toBe (../../../../data/last5-astra/o/session.test.ts:44:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/fallback.test.ts
+  ● Console
+
+    console.log
+      Backcalm_foxVoice calls are coming soon.calm_fox asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+      at Object.log (../../../../data/last5-astra/s/fallback.test.ts:28:49)
+
+  ● failed accept read with earlier read still out must not navigate later
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /asked: /
+    Received string:      "Backcalm_foxVoice calls are coming soon.calm_fox asked: Tea or coffee, and how do you make it?MessageSendReportBlock"
+
+      26 |  await q.a.front(); await press(q.s,"Accept");await q.yes(0,0);
+      27 |  expect(q.reads.length).toBe(2);q.reads[1].reject(new Error("offline"));await turn();await turn();
+    > 28 |  await q.a.front();await q.list(2,F[0]);console.log(q.s.text());expect(q.s.text()).not.toMatch(ASKED);
+         |                                                                                        ^
+      29 |  }finally{q.end()}
+      30 | })
+      31 |
+
+      at Object.toMatch (../../../../data/last5-astra/s/fallback.test.ts:28:88)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 3 failed, 2 passed, 5 total
+Tests:       5 failed, 7 passed, 12 total
+Snapshots:   0 total
+Time:        7.148 s
+Ran all test suites matching last5-astra/(s/tab|s/fallback|o/session|sizes|extra).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

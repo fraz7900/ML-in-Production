@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/friend-request-answer.test.ts (25 tests | 2 failed | 22 skipped) 2526ms
+   ❯ S extra (19)
+     × cap 200 and stored timestamp 131ms
+     × cap 201 and stored timestamp 118ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-answer.test.ts > S extra > cap 200 and stored timestamp
+ FAIL  src/friend-request-answer.test.ts > S extra > cap 201 and stored timestamp
+AssertionError: Target cannot be null or undefined.
+ ❯ src/friend-request-answer.test.ts:172:16
+    138|     }
+    139|   });
+    140| });
+       |    ^
+    141|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 22 skipped (25)
+   Start at  06:55:52
+   Duration  3.26s (tests 79%, transform 14%, import 7%)
+

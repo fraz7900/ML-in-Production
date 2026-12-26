@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/upgrade.test.ts (35 tests | 1 failed | 34 skipped) 6595ms
+   ❯ upgrade requests that get no upgrade (requires compose) (35)
+     × ends a permitted sign-in that takes longer than the limit, as a slow database can make it 5750ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it
+AssertionError: expected [ false, '', 1 ] to deeply equal [ true, '', 1 ]
+
+- Expected
++ Received
+
+  [
+-   true,
++   false,
+    "",
+    1,
+  ]
+
+ ❯ src/upgrade.test.ts:171:113
+    169|       await pause(500); // the server has the connection, and the sign…
+    170|       const after = await letGo(app, TEST_UPGRADE_LIMIT_MS + 2_000);
+    171|       expect([after !== null && after > TEST_UPGRADE_LIMIT_MS - 1_000,…
+       |                                                                                                                 ^
+    172|     } finally {
+    173|       listen.mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 skipped (35)
+   Start at  07:07:44
+   Duration  7.56s (tests 88%, transform 8%, import 4%)
+

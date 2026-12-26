@@ -1,0 +1,85 @@
+import { INTRO_PROMPTS } from '@yaarian/shared'
+describe('S extra',()=>{
+ let suite,s
+ beforeAll(async()=>{suite=await isolatedDatabase()})
+ afterAll(async()=>await suite.close())
+ beforeEach(()=>{s=new PairLockScenario(suite)})
+ afterEach(async()=>await s.finish())
+ async function pair(introPromptId='new_here'){
+  const [a,b]=await s.users(2)
+  const post=await s.send(s.role('setup'),'POST','/v1/friend-requests',b,{to:a.accountId,introPromptId})
+  expect(post.statusCode).toBe(201)
+  const id=post.json().id
+  const accept=(role='actor')=>s.send(s.role(role),'POST','/v1/friend-requests/'+id+'/actions',a,{requestId:id,action:'accept'})
+  const list=async()=> (await s.send(s.role('read'),'GET','/v1/friendships',a)).json().items
+  return {a,b,accept,list}
+ }
+ it.each(Object.keys(INTRO_PROMPTS).filter(x=>x.startsWith('ask_')))('question %s',async p=>{
+  const {b,accept,list}=await pair(p)
+  const f=(await accept()).json().friendship
+  expect(await list()).toEqual([f])
+  expect(f.opener).toEqual({askedBy:b.accountId,introPromptId:p})
+ })
+ it.each([200,201])('cap %i and stored timestamp',async n=>{
+  const {a,b,accept,list}=await pair('ask_word')
+  const ids=Array.from({length:n},()=>newOpaqueId('acct'))
+  const friends=ids.map(()=>newOpaqueId('fshp'))
+  await suite.pool.query("insert into accounts(id,handle,terms_version,status,declared_adult) select x,'cap_'||$2::text||'_'||i,'2026-01-01','active',true from unnest($1::text[]) with ordinality as t(x,i)",[ids,n-200])
+  await suite.pool.query("insert into friendships(id,account_a,account_b,since) select f,least($1,x),greatest($1,x),now()-interval '1 day' from unnest($2::text[],$3::text[]) t(x,f)",[a.accountId,ids,friends])
+  const f=(await accept()).json().friendship
+  const rows=await list()
+  expect(rows).toHaveLength(200)
+  expect(rows.some(r=>r.id===f.id)).toBe(false)
+  await suite.pool.query('update friendships set removed_at=clock_timestamp() where id=any($1)',[friends])
+  expect(await list()).toEqual([f])
+  const row=(await suite.pool.query('select f.id,f.since,a.handle from friendships f join accounts a on a.id=$1 where f.id=$2',[b.accountId,f.id])).rows[0]
+  expect(f).toEqual({id:row.id,since:row.since.toISOString(),friend:b.accountId,friendHandle:row.handle,opener:{askedBy:b.accountId,introPromptId:'ask_word'}})
+ })
+ it('race',async()=>{
+  const {accept,list}=await pair()
+  const replies=await Promise.all([accept(),accept('other')])
+  expect(replies.map(r=>r.statusCode).sort()).toEqual([200,409])
+  expect(await list()).toEqual([replies.find(r=>r.statusCode===200).json().friendship])
+  expect(replies.find(r=>r.statusCode===409).json()).not.toHaveProperty('friendship')
+ })
+ it.each(['suspended','banned','closed'])('wait for %s',async status=>{
+  const {b,accept,list}=await pair()
+  const db=await suite.pool.connect()
+  try{
+   await db.query('begin')
+   await db.query('select pg_advisory_xact_lock(0,lock_seq) from accounts where id=$1',[b.accountId])
+   const waiting=await s.park(s.role('actor'),()=>accept())
+   await db.query("update accounts set status=$1, closed_at=case when $1='closed' then now() end, install_hash=null,line_id=coalesce(line_id,gen_random_uuid()) where id=$2",[status,b.accountId])
+   await db.query('commit')
+   const r=await waiting.promise
+   expect(r.statusCode).toBe(404)
+   expect(r.json()).not.toHaveProperty('friendship')
+   expect(await list()).toEqual([])
+  }finally{await db.query('rollback');db.release()}
+ })
+ it('deleted sender',async()=>{
+  const {b,accept,list}=await pair()
+  expect((await s.send(s.role('setup'),'DELETE','/v1/account',b)).statusCode).toBe(200)
+  expect((await accept()).json()).not.toHaveProperty('friendship')
+  expect(await list()).toEqual([])
+ })
+ it.each(['lost','rollback'])('commit %s',async mode=>{
+  const {accept,list}=await pair()
+  let hit=false
+  s.role('actor').pool.on('connect',c=>{
+   const q=c.query.bind(c)
+   let wrote=false
+   c.query=(a,...rest)=>{
+    const str=a.text??a
+    if(str.includes('INSERT INTO friendships'))wrote=true
+    if(wrote&&str==='COMMIT'){hit=true;return q(mode==='lost'?'COMMIT':'ROLLBACK').then(()=>{throw Error('no response')})}
+    return q(a,...rest)
+   }
+  })
+  const r=await accept()
+  expect(hit).toBe(true)
+  expect(r.statusCode).toBeGreaterThanOrEqual(500)
+  expect(r.json()).not.toHaveProperty('friendship')
+  expect(await list()).toHaveLength(mode==='lost'?1:0)
+ })
+})

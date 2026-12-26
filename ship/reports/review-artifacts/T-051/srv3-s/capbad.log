@@ -1,0 +1,66 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/friend-request-answer.test.ts (25 tests | 2 failed | 23 skipped) 1132ms
+   ❯ S extra (19)
+     × cap 200 and stored timestamp 270ms
+     × cap 201 and stored timestamp 178ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-answer.test.ts > S extra > cap 200 and stored timestamp
+AssertionError: expected { …(5) } to deeply equal { …(5) }
+
+- Expected
++ Received
+
+@@ -4,7 +4,7 @@
+    "id": "fshp_4Y_SNYWWHwJu3VeAIFgPVX_T",
+    "opener": {
+      "askedBy": "acct_iSkImSwxx6fi3IC1l5VC_uK-",
+      "introPromptId": "ask_word",
+    },
+-   "since": "2026-12-26T11:56:36.557Z",
++   "since": "1970-01-01T00:00:00.000Z",
+  }
+
+ ❯ src/friend-request-answer.test.ts:177:13
+    138|     }
+    139|   });
+    140| });
+       |    ^
+    141|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/friend-request-answer.test.ts > S extra > cap 201 and stored timestamp
+AssertionError: expected { …(5) } to deeply equal { …(5) }
+
+- Expected
++ Received
+
+@@ -4,7 +4,7 @@
+    "id": "fshp_KesxNcP9Lq5LZkdPwIEqZEHP",
+    "opener": {
+      "askedBy": "acct_j2CZihuwCmMmWGOGQhhAXe-S",
+      "introPromptId": "ask_word",
+    },
+-   "since": "2026-12-26T11:56:36.728Z",
++   "since": "1970-01-01T00:00:00.000Z",
+  }
+
+ ❯ src/friend-request-answer.test.ts:177:13
+    138|     }
+    139|   });
+    140| });
+       |    ^
+    141|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 23 skipped (25)
+   Start at  06:56:34
+   Duration  1.93s (tests 61%, transform 26%, import 12%)
+

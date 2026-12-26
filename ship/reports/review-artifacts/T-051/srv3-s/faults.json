@@ -1,0 +1,19 @@
+{
+  "nohook":["app","smallClean = startSmallClean(maintenancePool, logging.warnNotice);","void smallClean;"],
+  "early":["invitations","interval '24 hours'","interval '23 hours'"],
+  "skip":["invitations","FOR UPDATE SKIP LOCKED\n       )","FOR UPDATE\n       )"],
+  "once":["small-clean","setInterval(trigger,","setInterval(()=>{}, "],
+  "timer":["app","socket.setTimeout?.(upgradeLimitMs,","socket.setTimeout?.(0,"],
+  "cut":["app","for (const socket of upgraded) socket.destroy();","void upgraded;"],
+  "release":["delivery","await revocations.close();","void revocations;"],
+  "handle": [
+    "friends",
+    "accounts.get(row.sender)!.handle",
+    "accounts.get(row.recipient)!.handle"
+  ],
+  "since": [
+    "friends",
+    "since: since.toISOString()",
+    "since: new Date(0).toISOString()"
+  ]
+}

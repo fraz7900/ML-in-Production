@@ -1,0 +1,76 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/line-block.test.ts (18 tests | 18 skipped) 15ms
+ ❯ src/lock-sites.talk.test.ts (39 tests | 2 skipped) 32902ms
+ ❯ src/friend-request-answer.test.ts (6 tests | 6 skipped) 9ms
+ ❯ src/lock-sites.c-key.test.ts (8 tests | 1 skipped) 5582ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips)
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/friend-request-answer.test.ts:14:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/line-block.test.ts > T-048 S4: a block that comes after the account was closed
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/line-block.test.ts:37:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lock-sites.c-key.test.ts > C key space (requires compose)
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/lock-sites.c-key.test.ts:21:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/lock-sites.talk.test.ts > lockTalkKeys in the database (requires compose)
+Error: connect EPERM 127.0.0.1:5432 - Local (undefined:undefined)
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ testDatabaseUrl src/test-db.ts:32:11
+     30|   const admin = new Pool({ connectionString: url.href, connectionTimeo…
+     31|   try {
+     32|     if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname =…
+       |           ^
+     33|       try {
+     34|         await admin.query(`CREATE DATABASE ${database}`);
+ ❯ isolatedDatabase src/test-db.ts:50:15
+ ❯ src/lock-sites.talk.test.ts:145:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 21 passed (25)
+      Tests  486 passed | 27 skipped (513)
+   Start at  06:49:00
+   Duration  334.47s (tests 99%, import 1%)
+

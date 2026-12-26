@@ -1,0 +1,56 @@
+  console.log
+    chat Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block | Thanks, we received your report. [] 0
+
+      at log (../../../../data/last5-astra/s/thanks.test.ts:19:10)
+
+  console.log
+    Friends Friends | C | calm_fox | Thanks, we received your report. | Friends | Find friends | Requests | Settings [] 0
+
+      at log (../../../../data/last5-astra/s/thanks.test.ts:19:10)
+
+  console.log
+    Settings Settings | Call settings and quiet hours aren't available yet. Voice calls are coming soon. | Edit your profile | Sign out on this phone | Delete my account | Thanks, we received your report. | Friends | Find friends | Requests | Settings [] 0
+
+      at log (../../../../data/last5-astra/s/thanks.test.ts:19:10)
+
+  console.log
+    edit Back | Edit your profile | Pick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them. | Languages (pick at least one) | English | Interests | Music | About you | A few words. Everybody who finds you can read this. Please leave out your full name and where you live. | 0 of 160 | Save profile | Thanks, we received your report. | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last5-astra/s/thanks.test.ts:20:82)
+
+  console.log
+    Find friends Find friends | Pick at least one interest or language, then browse. | Interests | Music | Languages | English | Browse | Thanks, we received your report. | Friends | Find friends | Requests | Settings [] 0
+
+      at log (../../../../data/last5-astra/s/thanks.test.ts:19:10)
+
+  console.log
+    Requests Requests | Received | No requests waiting. | Sent | No pending requests. | Thanks, we received your report. | Friends | Find friends | Requests | Settings [] 0
+
+      at log (../../../../data/last5-astra/s/thanks.test.ts:19:10)
+
+FAIL ../../../../data/last5-astra/s/thanks.test.ts (7.372 s)
+  ● receipt on Settings
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Thanks, we received your report."
+    Received string:        "Back | Edit your profile | Pick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them. | Languages (pick at least one) | English | Interests | Music | About you | A few words. Everybody who finds you can read this. Please leave out your full name and where you live. | 0 of 160 | Save profile | Thanks, we received your report. | Friends | Find friends | Requests | Settings"
+
+      18 |  const live=c.t.s.hosts().filter(h=>h.props.accessibilityLiveRegion==="polite"&&c.t.s.words(h).includes(THANKS));
+      19 |  console.log(tab,c.e.text(),said,live.length);expect(c.e.text().split(THANKS)).toHaveLength(2);
+    > 20 |  if(tab==="Settings"){await c.e.tap("Edit your profile");await step(300);console.log("edit",c.e.text());expect(c.e.text()).not.toContain(THANKS)}
+         |                                                                                                                                ^
+      21 |  }finally{c.done()}
+      22 | })
+      23 |
+
+      at toContain (../../../../data/last5-astra/s/thanks.test.ts:20:128)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 passed, 5 total
+Snapshots:   0 total
+Time:        7.445 s
+Ran all test suites matching last5-astra/s/thanks.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

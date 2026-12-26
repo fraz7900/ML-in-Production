@@ -1,0 +1,49 @@
+  console.log
+    [
+      'GET /v1/discovery?interests=music&limit=20',
+      'GET /v1/discovery?interests=music&limit=20'
+    ] [ 'G', 'H', 'J' ]
+
+      at log (../../../../data/last5-astra/o/queue.test.ts:51:10)
+
+  console.log
+    [
+      'GET /v1/discovery?interests=music&limit=20',
+      'GET /v1/discovery?interests=music&cursor=acct_MMMMMMMMMMMMMMMMMMMMMM&limit=20'
+    ] [ 'H', 'J', 'K' ]
+
+      at log (../../../../data/last5-astra/o/queue.test.ts:51:10)
+
+FAIL ../../../../data/last5-astra/o/queue.test.ts (6.072 s)
+  ● single page reconnect queued before stale paging, with Show more = true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "G",
+        "H",
+        "J",
+    +   "K",
+      ]
+
+      50 |  for(const one of q.out)if(!one.done){one.ok();await turn()}
+      51 |  console.log(q.out.map(o=>o.line),q.shown());
+    > 52 |  expect(q.shown()).toEqual(["G","H","J"])
+         |                    ^
+      53 |  }finally{q.end()}
+      54 | });
+      55 |
+
+      at toEqual (../../../../data/last5-astra/o/queue.test.ts:52:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        6.236 s
+Ran all test suites matching last5-astra/o/queue.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

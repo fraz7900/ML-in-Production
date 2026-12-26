@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "base": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6fc08cb2-6ec1-45cb-a997-a66d482118a6"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T12:11:25.188420+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. 497/516 and 517 repaired. New regression 640 drops the queued reconnect refresh on a single page. Remaining minor issues include 518 under overlapping reads and the pre-existing lost history 404. See allOrders.log for 1,368 search schedules and orders.test.ts for 2,432 loader schedules. Fresh Astra S at d39141f37b835e3ddd2fc26f28951e9687c4af68 vs de22ac49, mobile only. Shared build, mobile typecheck and 335 tests in seven changed suites passed. Serial simulated checks, no device or full rerun. Logs in data/last5-astra/.",
+    "findings": [
+      {
+        "id": "F-T-052-640",
+        "class": "regression",
+        "title": "Dropping a stale next page also skips the refresh owed on reconnect",
+        "severity": "MAJOR",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 88,
+        "status": "open",
+        "decision": null,
+        "evidence": "[ordinary mistake] client-sync.md section 5 lines 171–174 requires one-page search refresh on socket open. During Browse, before any next page is under way, reconnect with a new person G present. Then Show more from old M. Browse answers HJK, then the M page arrives and is correctly dropped. The early return skips refreshDue, leaving only HJK and no read of GHJ. Both the no-paging control and the base DiscoveryScreen return GHJ. Drain the queued refresh on a discarded page too when no browse remains and pages is one.",
+        "test": "ship/reports/review-artifacts/T-051/last5-astra/o/queue.test.ts, queue.log, before.log"
+      },
+      {
+        "id": "F-T-052-497",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 88,
+        "title": "\"Show more\" can leave a person out again",
+        "evidence": "[missing context] The stale cursor is rejected before counting the page. S2 and S3 pass. The old manual Browse probe wants B immediately, but after replacing page one the repair table requires dropping that old next page. B belongs to the next page from the new cursor.",
+        "test": "s/more.test.ts, o/hole.test.ts, allOrders.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-516",
+        "severity": "MAJOR",
+        "status": "fixed",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 91,
+        "title": "Browse then Show more still drops a person at the page boundary",
+        "evidence": "[ordinary mistake] Same as 497. The state updater also checks the cursor. Keeping Show more is correct when the old page no longer belongs.",
+        "test": "allOrders.log, a7rSearchProfile",
+        "class": "regression"
+      },
+      {
+        "id": "F-T-052-517",
+        "severity": "MAJOR",
+        "status": "fixed",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 196,
+        "title": "A second finger resets the first finger’s guard and accepts practice",
+        "evidence": "[ordinary mistake] A second finger no longer resets the first guarded touch. Removing the special case fails both A7s tests. Combined release with touches:[] accepts a fresh tap. The historical practice helper sends two starts and a single end without touches, which cannot establish both fingers are gone.",
+        "test": "s/two.test.ts, s/practice.test.ts, s/touches.test.ts, added.log, touch.log",
+        "class": "regression"
+      },
+      {
+        "id": "F-T-052-518",
+        "severity": "MINOR",
+        "status": "open",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 375,
+        "title": "Failed first Friends read can leave navigation armed",
+        "evidence": "[ordinary mistake] The isolated failure now clears. With no data hold a read from before acceptance, fail the older-server accept reload, then foreground and return the new friendship. Chat opens unexpectedly because aggregate loading stays true. Retire the landing on failure of the particular read.",
+        "test": "ship/reports/review-artifacts/T-051/last5-astra/s/fallback.test.ts, own.log",
+        "class": "new"
+      },
+      {
+        "id": "F-T-052-519",
+        "severity": "MINOR",
+        "status": "fixed",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts",
+        "line": 87,
+        "title": "A silent failure finishing last can hide a requested failure",
+        "evidence": "[ordinary mistake] A pending explicit error survives the last silent failure. Removing the pending error check fails A7s. The 2,432 order, failure and disposal combinations pass.",
+        "test": "orders.test.ts, run.log, pending.log",
+        "class": "new"
+      },
+      {
+        "id": "F-T-052-536",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 85,
+        "title": "After Browse, \"Show more\" and a refresh the longer list shrinks to one page and is not read again by itself",
+        "evidence": "[missing context] Only the newest browse clears the flag. The refresh rechecks page count before replacing a list. The early clearing fault fails the targeted test.",
+        "test": "newest.log, allOrders.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-456",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 196,
+        "title": "Friends and chat still announce background failures over good lists",
+        "evidence": "[ordinary mistake] Friends and chat now keep good data without a transient error. A single history not_found ends chat. With two reads pending, return 404 to the newer one then older good history. The gone chat still shows that history. LoaderStore:89 discards the 404 while another request is out, as on base. Retain definitive absence across the older settlement.",
+        "test": "ship/reports/review-artifacts/T-051/last5-astra/s/history.test.ts, added.log, s/astra.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-457",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7qSearchMeet.test.ts",
+        "line": 158,
+        "title": "Breaks of the repairs go unnoticed, and the test for 416 tests nothing",
+        "evidence": "[ordinary mistake] Both new practice checks detect the guarded-finger fault. The new 518 test starts with a good empty list, switches tabs and never requires a later successful refresh. Removing the null-data cleanup survives. Reverting the chat silent flag also passes the three A7s suites.",
+        "test": "landing.log, silent.log, touch.log, refresh.log, cursor.log",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "bd2a47610fbf42c4b198235e98062685460788fb",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b6cbd663-2dc4-4494-a522-3918978702d3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-26T12:11:33.761543+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS bd2a4761. Shared build, backend typecheck, auth, staff codes and probes passed (353 cases, then 8 focused). Both locks listed, 69 sites and zero violations. Database replay window was 86400 seconds. Same DELETE body one second before expiry, 401 after, with or without cleanup. A claim held first was skipped. A cleaner held first blocked the expired registration until release, then identical 403. Live registration, staff invitation and deletion completed meanwhile. Two concurrent cleaners drained 3000 invitations in three paired batches. Verified stop before first tick and during work, maintenance saturation beside foreground users and simulated outage over eleven minutes. Both steps retry. One fixed small_clean_failed per failing tick in that probe, deduplicated for 60 s. No actual outage, multi-process deployment or full run.",
+    "findings": [
+      {
+        "id": "F-T-052-620",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+        "line": 246,
+        "title": "No test requires the server to schedule or repeat cleanup",
+        "evidence": "[ordinary mistake] Omitting startSmallClean in app.ts or making the interval callback empty separately left all four tests green. The only timer is closed before it fires. A real app with captured callbacks and an outage test detected both. Moving expiry to 23 hours or removing SKIP LOCKED did fail existing tests.",
+        "test": "data/srv3-s/{loaded.log,once.log,once2.log,nohook.log,nohook2.log,early.log,skip.log,small-clean.txt}",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-621",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 82,
+        "title": "Retention guidance omits both automatic cleanups",
+        "evidence": "[ordinary mistake] The README still says nothing is erased and line 68 omits linked codes and the day after expiry. Explain the two limited cleanups and remaining manual obligations separately.",
+        "test": "Compare README lines 68 and 82 with auth/small-clean.ts and auth/invitations.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.ts",
+        "line": 43,
+        "title": "The one-second budget limits statements only",
+        "evidence": "[ordinary mistake] The two steps check out separately. A full pool with the production 2500 ms checkout limit costs about five seconds before the pass finishes. BEGIN also precedes SET LOCAL. The timer waits on the whole pass during close. No explicit one-second total was promised.",
+        "test": "data/srv3-s/small-clean.txt, S two workers thousands and pool pressure (more.log)",
+        "decision": null
+      }
+    ]
+  }
+}

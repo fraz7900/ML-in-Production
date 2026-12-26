@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "base": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6fc08cb2-6ec1-45cb-a997-a66d482118a6"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T12:11:25.309918+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. 206 and 153 repaired on the app side. The older server remains limited by the bounded list. See T-052-518 for fallback navigation. Fresh Astra S at d39141f37b835e3ddd2fc26f28951e9687c4af68 vs de22ac49, mobile only. Shared build, mobile typecheck and 335 tests in seven changed suites passed. Serial simulated checks, no device or full rerun. Logs in data/last5-astra/.",
+    "findings": [
+      {
+        "id": "F-T-055-206",
+        "severity": "MAJOR",
+        "status": "fixed",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 130,
+        "title": "The new Android Back listener opens Leave during a pending save",
+        "evidence": "[ordinary mistake] Both hardware Back and switching tabs in the Save turn hold the dirty edit with PUT pending. The child reads saving.current and the parent ref is set synchronously. Reverting Back fails the new suite.",
+        "test": "s/more.test.ts, s/tab.test.ts, own.log, back.log",
+        "class": "new"
+      },
+      {
+        "id": "F-T-055-153",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 360,
+        "title": "Accepting a question with 200 existing friends cannot open the new chat",
+        "evidence": "[missing context] The answer opens chat and still prompts a read. My A14 variant passed with 0, 1, 199, 200 and 201 existing friends. The unchanged A14 response omits friendship and expects two reads, so its 201st case remains red as allowed for older servers. The newest successful list number excludes pre-accept reads, a later complete omission closes chat, and a capped list proves no absence.",
+        "test": "a14.test.ts, sizes.test.ts, own.log, p2LandByAnswer, older.log, later.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-310",
+        "class": "new",
+        "title": "Same-turn tab guard has no independent assertion in A7r",
+        "severity": "MINOR",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 551,
+        "status": "open",
+        "decision": null,
+        "evidence": "[ordinary mistake] Removing the synchronous tab guard leaves all a7rSearchProfile tests green, although Back is caught. Add the same-turn tab case. Also exercise a cover during the answer and hello with friendship in P2. Removing either check survives p2LandByAnswer alone.",
+        "test": "tab.log, s/tab.test.ts, noCover.log, noQuestion.log"
+      }
+    ]
+  }
+}

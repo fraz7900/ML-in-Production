@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (4 tests | 1 failed) 5058ms
+   ❯ small cleaning (T-052 F4) (4)
+     × deletes invitations only once a full day past expires_at (including linked codes) and never changes expired reply 1277ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > deletes invitations only once a full day past expires_at (including linked codes) and never changes expired reply
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ src/auth/small-clean.test.ts:119:58
+    117|       );
+    118|
+    119|       expect(await deleteExpiredInvitations(suite.pool)).toBe(2);
+       |                                                          ^
+    120|
+    121|       // After cleaning: fresh and exp23h stay; exp24h and linkedExp a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  07:00:21
+   Duration  6.76s (tests 76%, transform 18%, import 5%)
+

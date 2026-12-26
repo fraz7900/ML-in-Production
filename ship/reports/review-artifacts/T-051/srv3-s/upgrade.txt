@@ -1,0 +1,54 @@
+it('S waiting for sign in gets 503 without a new lease',async()=>{
+ const suite=await isolatedDatabase()
+ const app=buildApp({config:suite.config,redisPrefix:suite.redisPrefix})
+ const orig=Revocations.prototype.listen
+ const wait=Promise.withResolvers(),inside=Promise.withResolvers()
+ const spy=vi.spyOn(Revocations.prototype,'listen').mockImplementation(async function(){
+  inside.resolve(this)
+  await wait.promise
+  return orig.call(this)
+ })
+ const port=await startServer(app,0)
+ const made=await app.inject({method:'POST',url:'/v1/accounts',payload:{installId:randomUUID(),handle:'signingin',clientVersion:'1.0.0',acceptedTermsVersion:'2026-12-16',declaredAdult:true}})
+ const client=connect({host:'127.0.0.1',port},()=>client.write(upgradeRequest('/v1/events').replace('\r\n\r\n','\r\nSec-WebSocket-Protocol: yaarian.v1, '+made.json().sessionToken+'\r\n\r\n')))
+ let answer=''
+ client.on('data',b=>answer+=b)
+ client.on('error',()=>{})
+ try{
+  const rev=await inside.promise
+  const get=vi.spyOn(rev.pool,'connect')
+  const closing=app.close()
+  await expect.poll(()=>rev.closed).toBe(true)
+  wait.resolve()
+  await closing
+  await expect.poll(()=>answer).toMatch(/^HTTP\/1.1 503/)
+  expect(get).not.toHaveBeenCalled()
+ }finally{wait.resolve();spy.mockRestore();client.destroy();await app.close();await suite.close()}
+})
+it('S-unread, next server untouched',async()=>{
+ const suite=await isolatedDatabase()
+ const app=buildApp({...suite}),next=buildApp({...suite})
+ app.server.requestTimeout=1000
+ const seen=Promise.withResolvers()
+ app.get('/long',async()=>{seen.resolve();return 'z'.repeat(8*1024*1024)})
+ const port=await startServer(app,0)
+ const client=connect({host:'127.0.0.1',port},()=>client.write(upgradeRequest('/long')))
+ client.on('error',()=>{})
+ client.pause()
+ try{
+  await seen.promise
+  await pause(100)
+  expect(await held(app)).toBe(1)
+  const t=performance.now()
+  const closing=app.close().then(()=>true)
+  await pause(100)
+  await startServer(next,port)
+  const live=connect({host:'127.0.0.1',port})
+  live.on('error',()=>{})
+  try{
+   expect(await Promise.race([closing,pause(2500).then(()=>false)])).toBe(true)
+   expect(performance.now()-t).toBeGreaterThan(900)
+   expect(await held(next)).toBe(1)
+  }finally{live.destroy()}
+ }finally{client.destroy();await next.close();await app.close();await suite.close()}
+})

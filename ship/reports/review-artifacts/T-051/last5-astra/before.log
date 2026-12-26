@@ -1,0 +1,24 @@
+fault before put in screens/DiscoveryScreen.tsx
+  console.log
+    [
+      'GET /v1/discovery?interests=music&limit=20',
+      'GET /v1/discovery?interests=music&limit=20'
+    ] [ 'G', 'H', 'J' ]
+
+      at log (../../../../data/last5-astra/o/queue.test.ts:51:10)
+
+  console.log
+    [
+      'GET /v1/discovery?interests=music&limit=20',
+      'GET /v1/discovery?interests=music&cursor=acct_MMMMMMMMMMMMMMMMMMMMMM&limit=20',
+      'GET /v1/discovery?interests=music&limit=20'
+    ] [ 'G', 'H', 'J' ]
+
+      at log (../../../../data/last5-astra/o/queue.test.ts:51:10)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        6.23 s
+Ran all test suites matching last5-astra/o/queue.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

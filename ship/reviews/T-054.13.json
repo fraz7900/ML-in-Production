@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "FAIL",
+  "reviewed_head": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "base": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6fc08cb2-6ec1-45cb-a997-a66d482118a6"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T12:11:25.250373+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. 73 remains open for a second visit already on screen when the first visit succeeds. Refer the remaining MAJOR to the user. The ordinary slow and failed second GETs are repaired. Fresh Astra S at d39141f37b835e3ddd2fc26f28951e9687c4af68 vs de22ac49, mobile only. Shared build, mobile typecheck and 335 tests in seven changed suites passed. Serial simulated checks, no device or full rerun. Logs in data/last5-astra/.",
+    "findings": [
+      {
+        "id": "F-T-054-73",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 174,
+        "title": "After a sent hello or question the same person is offered a hello again at the next visit",
+        "evidence": "[missing context] A7r 73. Send, Back before POST answers, reopen the same profile and hold its list. Resolve the first POST successfully. A second tap sends POST number two. The unmounted form writes the session Set, but the current form took a one-time snapshot at line 62. The two instances also have separate list generations. Make the session fact observable and date list reads against that shared send. Also, after a successful send, remount AppRoot in the same scope and fail the list. The offer returns because SignedInApp:142 clears memory on unmount. Clear it on scope close. The server still refuses a duplicate.",
+        "test": "ship/reports/review-artifacts/T-051/last5-astra/o/session.test.ts, o/remount.test.ts, own.log, added.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-136",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 89,
+        "title": "\"You've sent a request\" is said to somebody who has sent none",
+        "evidence": "[missing context] Conflict looks at incoming and outgoing pending records. Unavailable data is neutral. A2 and A3 expect the superseded sent sentence and A5 tries to press the correctly absent offer for an accepted friend.",
+        "test": "o/asked.test.ts, a7rSearchProfile, incoming.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-121",
+        "severity": "MINOR",
+        "status": "fixed",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 100,
+        "title": "A conflict does not prove that you sent a request",
+        "evidence": "[ordinary mistake] Same as 136. The revised l6 assertion follows the specified neutral text after decline.",
+        "test": "l6AskedAlready, conflict.log",
+        "class": "new"
+      },
+      {
+        "id": "F-T-054-137",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 121,
+        "title": "An old error stands alone where the sent request should be named",
+        "evidence": "[missing context] A pending outgoing row replaces the transport error. A8 and the new transition test pass.",
+        "test": "o/asked.test.ts A8, a7rSearchProfile",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-138",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 124,
+        "title": "On an open profile the hello comes back as soon as the other person has accepted",
+        "evidence": "[missing context] The accepted row suppresses the offer. A9 restores it on declined and expired. H1 simulates a successful later list that forgets the POST, which must restore offers by the table.",
+        "test": "o/accepted.test.ts, s/meet3.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-75",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/l6AskedAlready.test.ts",
+        "line": 131,
+        "title": "Seven faults in the repairs of the look stay unnoticed",
+        "evidence": "[ordinary mistake] Increasing the actual tab multiplier to three fails the new 1.3 assertion.",
+        "test": "scale.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-139",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/l6AskedAlready.test.ts",
+        "line": 38,
+        "title": "Six lines of the repairs of 73 and 106 can go without a red test",
+        "evidence": "[ordinary mistake] Better coverage of stale replies, declines and question selection. Removing the session forget on decline keeps A7r green. Assert a later visit with no list. Conflict invalidation is redundant with starting another read, and the sent state hides the chooser even if asking stays true. Check the chooser after restoring eligibility.",
+        "test": "decline.log, stale.log, reset.log, a7rSearchProfile",
+        "decision": null
+      }
+    ]
+  }
+}

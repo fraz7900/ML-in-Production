@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (8 tests | 2 failed | 6 skipped) 2773ms
+   × S automatic work after a pool outage beside users 2768ms
+   × S stop in flight, outage and continued operation 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > S automatic work after a pool outage beside users
+AssertionError: expected { '?column?': 1 } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "?column?": 1,
+}
+
+ ❯ src/auth/small-clean.test.ts:288:108
+    251|     }
+    252|   });
+    253| });
+       |    ^
+    254|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/auth/small-clean.test.ts:288:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/auth/small-clean.test.ts > S stop in flight, outage and continued operation
+AssertionError: expected 2 to be 5 // Object.is equality
+
+- Expected
++ Received
+
+- 5
++ 2
+
+ ❯ src/auth/small-clean.test.ts:370:13
+    251|     }
+    252|   });
+    253| });
+       |    ^
+    254|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 skipped (8)
+   Start at  07:00:41
+   Duration  4.38s (tests 66%, transform 23%, import 11%)
+

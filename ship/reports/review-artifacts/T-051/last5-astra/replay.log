@@ -1,0 +1,882 @@
+FAIL ../../../../data/last5-astra/s/meet3.test.ts
+  ● Console
+
+    console.log
+      reads 2
+
+      at Object.log (../../../../data/last5-astra/s/meet3.test.ts:38:51)
+
+    console.log
+      after the first list: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSet
+
+      at Object.log (../../../../data/last5-astra/s/meet3.test.ts:39:36)
+
+    console.log
+      after the second: Backslow_hareVoice calls are coming soon.slow_hare asked: Which song do you never get tire
+
+      at Object.log (../../../../data/last5-astra/s/meet3.test.ts:40:59)
+
+    console.log
+      set-up: Set up your profilePick 1 to 5 languages and up to 10 interests. Friends and peo | listeners 0 | taken false
+
+      at Object.log (../../../../data/last5-astra/s/meet3.test.ts:48:11)
+
+    console.log
+      H1 second visit: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/s/meet3.test.ts:65:13)
+
+    console.log
+      H2: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestCan't reach Yaarian. Check your connection.Choose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/s/meet3.test.ts:72:13)
+
+    console.log
+      H4 after one activation: 1
+
+      at Object.log (../../../../data/last5-astra/s/meet3.test.ts:88:54)
+
+    console.log
+      H4 after two: 1
+
+      at Object.log (../../../../data/last5-astra/s/meet3.test.ts:88:152)
+
+  ● H1: sent, Back, opened again: is the hello offered once more?
+
+    expect(received).toBeUndefined()
+
+    Received: {"children": [{"children": [{"children": [], "id": 924, "props": {"said": "Send friend request"}, "type": "#text"}], "id": 925, "props": {"children": "Send friend request", "style": [{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}, "type": "Text"}], "id": 926, "props": {"accessibilityRole": "button", "accessibilityState": {"busy": false, "checked": undefined, "disabled": false, "expanded": undefined, "selected": undefined}, "accessibilityValue": {"max": undefined, "min": undefined, "now": undefined, "text": undefined}, "accessible": true, "children": [<Text style={[{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}>Send friend request</Text>, <PressabilityDebugView color="red" />], "collapsable": false, "focusable": true, "onBlur": [Function onBlur], "onClick": [Function onClick], "onFocus": [Function onFocus], "onResponderGrant": [Function onResponderGrant], "onResponderMove": [Function onResponderMove], "onResponderRelease": [Function onResponderRelease], "onResponderTerminate": [Function onResponderTerminate], "onResponderTerminationRequest": [Function onResponderTerminationRequest], "onStartShouldSetResponder": [Function onStartShouldSetResponder], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart], "style": [{"alignItems": "center", "borderRadius": 999, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 24, "paddingVertical": 8}, {"backgroundColor": "#B8431F"}, false]}, "type": "View"}
+
+      63 |     await press(q.s, "Send friend request"); q.posts[0]!.resolve(jsonResponse(makeRequest({ from: PROFILE.accountId as never, to: FRIEND as never }), 201)); await turn(); await turn();
+      64 |     expect(q.s.text()).toContain("Friend request sent."); await press(q.s, "Back"); await q.open();
+    > 65 |     console.log("H1 second visit:", q.s.text().slice(0, 260)); expect(q.s.button("Send friend request")).toBeUndefined();
+         |                                                                                                          ^
+      66 |   } finally { q.end(); }
+      67 | });
+      68 | test("H2: the sending fails: said, offered, and the next tap goes", async () => {
+
+      at Object.toBeUndefined (../../../../data/last5-astra/s/meet3.test.ts:65:106)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/meet3.test.ts
+  ● Console
+
+    console.log
+      reads 2
+
+      at Object.log (../../../../data/last5-astra/o/meet3.test.ts:38:51)
+
+    console.log
+      after the first list: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSet
+
+      at Object.log (../../../../data/last5-astra/o/meet3.test.ts:39:36)
+
+    console.log
+      after the second: Backslow_hareVoice calls are coming soon.slow_hare asked: Which song do you never get tire
+
+      at Object.log (../../../../data/last5-astra/o/meet3.test.ts:40:59)
+
+    console.log
+      set-up: Set up your profilePick 1 to 5 languages and up to 10 interests. Friends and peo | listeners 0 | taken false
+
+      at Object.log (../../../../data/last5-astra/o/meet3.test.ts:48:11)
+
+    console.log
+      H1 second visit: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/o/meet3.test.ts:65:13)
+
+    console.log
+      H2: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestCan't reach Yaarian. Check your connection.Choose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/o/meet3.test.ts:72:13)
+
+    console.log
+      H4 after one activation: 1
+
+      at Object.log (../../../../data/last5-astra/o/meet3.test.ts:88:54)
+
+    console.log
+      H4 after two: 1
+
+      at Object.log (../../../../data/last5-astra/o/meet3.test.ts:88:152)
+
+  ● H1: sent, Back, opened again: is the hello offered once more?
+
+    expect(received).toBeUndefined()
+
+    Received: {"children": [{"children": [{"children": [], "id": 924, "props": {"said": "Send friend request"}, "type": "#text"}], "id": 925, "props": {"children": "Send friend request", "style": [{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}, "type": "Text"}], "id": 926, "props": {"accessibilityRole": "button", "accessibilityState": {"busy": false, "checked": undefined, "disabled": false, "expanded": undefined, "selected": undefined}, "accessibilityValue": {"max": undefined, "min": undefined, "now": undefined, "text": undefined}, "accessible": true, "children": [<Text style={[{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}>Send friend request</Text>, <PressabilityDebugView color="red" />], "collapsable": false, "focusable": true, "onBlur": [Function onBlur], "onClick": [Function onClick], "onFocus": [Function onFocus], "onResponderGrant": [Function onResponderGrant], "onResponderMove": [Function onResponderMove], "onResponderRelease": [Function onResponderRelease], "onResponderTerminate": [Function onResponderTerminate], "onResponderTerminationRequest": [Function onResponderTerminationRequest], "onStartShouldSetResponder": [Function onStartShouldSetResponder], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart], "style": [{"alignItems": "center", "borderRadius": 999, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 24, "paddingVertical": 8}, {"backgroundColor": "#B8431F"}, false]}, "type": "View"}
+
+      63 |     await press(q.s, "Send friend request"); q.posts[0]!.resolve(jsonResponse(makeRequest({ from: PROFILE.accountId as never, to: FRIEND as never }), 201)); await turn(); await turn();
+      64 |     expect(q.s.text()).toContain("Friend request sent."); await press(q.s, "Back"); await q.open();
+    > 65 |     console.log("H1 second visit:", q.s.text().slice(0, 260)); expect(q.s.button("Send friend request")).toBeUndefined();
+         |                                                                                                          ^
+      66 |   } finally { q.end(); }
+      67 | });
+      68 | test("H2: the sending fails: said, offered, and the next tap goes", async () => {
+
+      at Object.toBeUndefined (../../../../data/last5-astra/o/meet3.test.ts:65:106)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/asked.test.ts
+  ● Console
+
+    console.log
+      A2 while loading, offered: true
+
+      at Object.log (../../../../data/last5-astra/o/asked.test.ts:49:29)
+
+    console.log
+      A2 after the tap: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/o/asked.test.ts:51:13)
+
+    console.log
+      A3 list failed, offered: true | words: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/o/asked.test.ts:60:13)
+
+    console.log
+      A4 offered: true
+
+      at Object.log (../../../../data/last5-astra/o/asked.test.ts:68:29)
+
+    console.log
+      A4 after the tap: Backquiet_owlQYou both like music and speak EnglishEnglishMusicThey've already asked you. Answer under Requests.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/o/asked.test.ts:70:13)
+
+    console.log
+      A8: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/o/asked.test.ts:104:13)
+
+  ● A2 second visit while my list is still loading: what is offered, and what does a tap say
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /You've sent a request|Friend request sent/
+    Received string:  "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings"
+
+      50 |     await press(q.s, OFFER); q.posts[0]!.resolve(no(409, "conflict")); await turn(); await turn();
+      51 |     console.log("A2 after the tap:", q.s.text());
+    > 52 |     expect(q.s.text()).toMatch(SENT); expect(q.s.text()).not.toMatch(/went wrong/);
+         |                        ^
+      53 |     held[0]!.resolve(jsonResponse({ items: [mine()] })); await turn(); await turn(); expect(q.s.text()).toMatch(SENT);
+      54 |   } finally { q.end(); }
+      55 | });
+
+      at Object.toMatch (../../../../data/last5-astra/o/asked.test.ts:52:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A3 my list cannot be read: what is offered, and what does a tap say
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /You've sent a request|Friend request sent/
+    Received string:  "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings"
+
+      60 |     console.log("A3 list failed, offered:", q.s.button(OFFER) !== undefined, "| words:", q.s.text().slice(0, 240));
+      61 |     await press(q.s, OFFER); q.posts[0]!.resolve(no(409, "conflict")); await turn(); await turn();
+    > 62 |     expect(q.s.text()).toMatch(SENT); expect(q.s.button(OFFER)).toBeUndefined();
+         |                        ^
+      63 |   } finally { q.end(); }
+      64 | });
+      65 | test("A4 this person has asked ME: the server says conflict; the app must not say that I have sent a request", async () => {
+
+      at Object.toMatch (../../../../data/last5-astra/o/asked.test.ts:62:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A5 we are friends already: conflict; the app must not say 'You'll be friends when they accept'
+
+    no button "Send friend request" in: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings
+
+      54 |   const tap = (label: string) => {
+      55 |     const found = button(label);
+    > 56 |     if (found === undefined) throw new Error(`no button "${label}" in: ${words(root)}`);
+         |                                    ^
+      57 |     (found.props.onClick ?? found.props.onPress)({ nativeEvent: {}, stopPropagation: nothing, preventDefault: nothing, persist: nothing });
+      58 |     return found;
+      59 |   };
+
+      at Object.tap (../../../../data/last5-astra/a10/mount.ts:56:36)
+      at tap (../../../../data/last5-astra/a10/app.ts:96:72)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last5-astra/a10/app.ts:96:19)
+      at Object.<anonymous> (../../../../data/last5-astra/o/asked.test.ts:77:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/hole.test.ts (70.545 s)
+  ● Console
+
+    console.log
+      S3 shown HJK missing
+
+      at Object.log (../../../../data/last5-astra/o/hole.test.ts:45:13)
+
+    console.log
+      S2 shown JKMNPQ missing
+
+      at Object.log (../../../../data/last5-astra/o/hole.test.ts:54:13)
+
+    console.log
+      2 readings, 72 cases
+
+      at Object.log (../../../../data/last5-astra/o/hole.test.ts:92:13)
+
+  ● every order of 3 readings: no hole, a failure is said, the search goes on being read
+
+    thrown: "Exceeded timeout of 60000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 60000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          61 | const orders = (n: number): number[][] => (n === 0 ? [[]] : orders(n - 1).flatMap((o) => Array.from({ length: n }, (_, at) => [...o.slice(0, at), n - 1, ...o.slice(at)])));
+          62 | for (const n of [2, 3]) {
+        > 63 |   test(`every order of ${n} readings: no hole, a failure is said, the search goes on being read`, async () => {
+             |   ^
+          64 |     const bad = new Map<string, string[]>(); let cases = 0;
+          65 |     const note = (what: string, where: string) => void bad.set(what, [...(bad.get(what) ?? []), where]);
+          66 |     for (const plan of plans(n)) for (const order of orders(n)) for (let bits = 0; bits < 2 ** n; bits += 1) {
+
+          at test (../../../../data/last5-astra/o/hole.test.ts:63:3)
+          at Object._loop (../../../../data/last5-astra/o/hole.test.ts:62:23)
+
+
+ReferenceError: You are trying to `require` a file after the Jest environment has been torn down. From ../../../../data/last5-astra/o/hole.test.ts.
+
+      10 |   const dark = StyleSheet.create(make(colours.dark)) as T;
+      11 |   return function useThemed() {
+    > 12 |     return useColorScheme() === "dark" ? dark : light;
+         |            ^
+      13 |   };
+      14 | }
+      15 |
+
+      at Object.require [as useColorScheme] (../../node_modules/react-native/index.js:388:12)
+      at useColorScheme (src/ui/useStyles.ts:12:12)
+      at useStyles (src/SignedInApp.tsx:122:18)
+      at Object.react_stack_bottom_frame (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performSyncWorkOnRoot (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at ../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
+
+ReferenceError: You are trying to `require` a file after the Jest environment has been torn down. From ../../../../data/last5-astra/o/hole.test.ts.
+
+      10 |   const dark = StyleSheet.create(make(colours.dark)) as T;
+      11 |   return function useThemed() {
+    > 12 |     return useColorScheme() === "dark" ? dark : light;
+         |            ^
+      13 |   };
+      14 | }
+      15 |
+
+      at Object.require [as useColorScheme] (../../node_modules/react-native/index.js:388:12)
+      at useColorScheme (src/ui/useStyles.ts:12:12)
+      at useStyles (src/SignedInApp.tsx:122:18)
+      at Object.react_stack_bottom_frame (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performSyncWorkOnRoot (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at processRootScheduleInMicrotask (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3416:9)
+      at ../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3555:17
+
+ReferenceError: You are trying to `require` a file after the Jest environment has been torn down. From ../../../../data/last5-astra/o/hole.test.ts.
+
+      10 |   const dark = StyleSheet.create(make(colours.dark)) as T;
+      11 |   return function useThemed() {
+    > 12 |     return useColorScheme() === "dark" ? dark : light;
+         |            ^
+      13 |   };
+      14 | }
+      15 |
+
+      at Object.require [as useColorScheme] (../../node_modules/react-native/index.js:388:12)
+      at useColorScheme (src/ui/useStyles.ts:12:12)
+      at useStyles (App.tsx:43:18)
+      at Object.react_stack_bottom_frame (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:15540:11)
+      at performSyncWorkOnRoot (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at Object.flushSyncWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:15932:12)
+      at flushSyncWork (../../../../data/last5-astra/a10/mount.ts:45:16)
+      at render (../../../../data/last5-astra/a10/mount.ts:48:3)
+      at Object.<anonymous> (../../../../data/last5-astra/a10/app.ts:72:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply (../../../../data/last5-astra/a10/app.ts:72:14)
+      at start (../../../../data/last5-astra/o/hole.test.ts:14:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+ReferenceError: You are trying to `require` a file after the Jest environment has been torn down. From ../../../../data/last5-astra/o/hole.test.ts.
+
+      10 |   const dark = StyleSheet.create(make(colours.dark)) as T;
+      11 |   return function useThemed() {
+    > 12 |     return useColorScheme() === "dark" ? dark : light;
+         |            ^
+      13 |   };
+      14 | }
+      15 |
+
+      at Object.require [as useColorScheme] (../../node_modules/react-native/index.js:388:12)
+      at useColorScheme (src/ui/useStyles.ts:12:12)
+      at useStyles (App.tsx:43:18)
+      at Object.react_stack_bottom_frame (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:19204:20)
+      at renderWithHooks (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:5549:22)
+      at updateFunctionComponent (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:7969:19)
+      at beginWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:9591:18)
+      at runWithFiberInDEV (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at performUnitOfWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16674:22)
+      at workLoopSync (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16500:41)
+      at renderRootSync (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:16481:11)
+      at performWorkOnRoot (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:15620:35)
+      at performSyncWorkOnRoot (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3535:7)
+      at flushSyncWorkAcrossRoots_impl (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:3377:21)
+      at Object.flushSyncWork (../../node_modules/react-reconciler/cjs/react-reconciler.development.js:15932:12)
+      at flushSyncWork (../../../../data/last5-astra/a10/mount.ts:45:16)
+      at render (../../../../data/last5-astra/a10/mount.ts:48:3)
+      at Object.<anonymous> (../../../../data/last5-astra/a10/app.ts:72:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply (../../../../data/last5-astra/a10/app.ts:72:14)
+      at start (../../../../data/last5-astra/o/hole.test.ts:14:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+FAIL ../../../../data/last5-astra/s/more.test.ts
+  ● Console
+
+    console.log
+      Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/s/more.test.ts:28:58)
+
+    console.log
+      Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCan't reach Yaarian. Check your connection.Ccalm_foxYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/s/more.test.ts:41:10)
+
+    console.log
+      before BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileFriendsFind friendsRequestsSettings after leave BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-astra/s/more.test.ts:78:10)
+
+  ● manual Browse overtaken by Show more must not cut the tail off page one
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "bb_two"
+    Received string:    "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings"
+
+      27 |  q.reads[0].resolve(page("c2",card(ID("N"),"new_one"),fox,A));await turn();
+      28 |  q.reads[1].resolve(page(null,C,D));await turn();console.log(q.s.text());
+    > 29 |  expect(q.s.text()).toContain("bb_two");
+         |                     ^
+      30 |  }finally{q.end()}
+      31 | });
+      32 | test("three reads: older refresh settles last after middle success and failed Show more",async()=>{
+
+      at Object.toContain (../../../../data/last5-astra/s/more.test.ts:29:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a late 404 from a left profile removes the card
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+      49 |  tile.props.onClick({nativeEvent:{},stopPropagation(){},preventDefault(){},persist(){}});await turn();await press(q.s,"Back");
+      50 |  r.resolve(no(404,"not_found"));await turn();await turn();
+    > 51 |  expect(q.s.text()).not.toContain("calm_fox")
+         |                         ^
+      52 |  }finally{q.end()}
+      53 | });
+      54 | test("Android dirty edit after failure, revert, back, second visit",async()=>{
+
+      at Object.toContain (../../../../data/last5-astra/s/more.test.ts:51:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/practice.test.ts
+  ● Console
+
+    console.log
+      after a card that went under the finger: yes 5 notNow 5
+
+      at Object.log (../../../../data/last5-astra/o/practice.test.ts:41:11)
+
+    console.log
+      after two fingers: yes 0 notNow 0
+
+      at Object.log (../../../../data/last5-astra/o/practice.test.ts:49:11)
+
+    console.log
+      reader after a refused tap: yes 3
+
+      at Object.log (../../../../data/last5-astra/o/practice.test.ts:55:11)
+
+  ● two fingers in the first second whose ends come as one event; later taps answer
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      48 |   for (let n = 0; n < 5; n += 1) { c.g.down(); c.g.up(); await turn(); }
+      49 |   console.log("after two fingers: yes", yes, "notNow", c.door.notNow.mock.calls.length);
+    > 50 |   expect(yes).toBeGreaterThan(0); expect(c.door.notNow).toHaveBeenCalled(); c.end();
+         |               ^
+      51 | });
+      52 | test("a tap refused in the first second, then a screen reader's activations", async () => {
+      53 |   const c = await card(); c.f.down(); c.f.up(); await pass(250); c.clock.advance(1100); // React Native lets go after 130 ms
+
+      at Object.toBeGreaterThan (../../../../data/last5-astra/o/practice.test.ts:50:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/practice.test.ts
+  ● Console
+
+    console.log
+      after a card that went under the finger: yes 5 notNow 5
+
+      at Object.log (../../../../data/last5-astra/s/practice.test.ts:41:11)
+
+    console.log
+      after two fingers: yes 0 notNow 0
+
+      at Object.log (../../../../data/last5-astra/s/practice.test.ts:49:11)
+
+    console.log
+      reader after a refused tap: yes 3
+
+      at Object.log (../../../../data/last5-astra/s/practice.test.ts:55:11)
+
+  ● two fingers in the first second whose ends come as one event; later taps answer
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      48 |   for (let n = 0; n < 5; n += 1) { c.g.down(); c.g.up(); await turn(); }
+      49 |   console.log("after two fingers: yes", yes, "notNow", c.door.notNow.mock.calls.length);
+    > 50 |   expect(yes).toBeGreaterThan(0); expect(c.door.notNow).toHaveBeenCalled(); c.end();
+         |               ^
+      51 | });
+      52 | test("a tap refused in the first second, then a screen reader's activations", async () => {
+      53 |   const c = await card(); c.f.down(); c.f.up(); await pass(250); c.clock.advance(1100); // React Native lets go after 130 ms
+
+      at Object.toBeGreaterThan (../../../../data/last5-astra/s/practice.test.ts:50:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/astra.test.ts
+  ● Console
+
+    console.log
+      [
+        {
+          at: 15310,
+          suspended: false,
+          done: 17310,
+          others: 0,
+          barred: false,
+          lost: false
+        },
+        {
+          at: 18410,
+          suspended: true,
+          done: null,
+          others: 0,
+          barred: false,
+          lost: false
+        }
+      ] [
+        {
+          at: 12210,
+          line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+          denied: false
+        },
+        { at: 15310, line: 'GET /v1/account/status', denied: false },
+        { at: 15410, line: 'GET /v1/friendships', denied: true },
+        {
+          at: 15410,
+          line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+          denied: true
+        },
+        { at: 18410, line: 'GET /v1/account/status', denied: false }
+      ] Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block 2
+
+      at Object.log (../../../../data/last5-astra/s/astra.test.ts:13:10)
+
+    console.log
+      0
+
+      at Object.log (../../../../data/last5-astra/s/astra.test.ts:20:10)
+
+    console.log
+      1 words for m1
+
+      at Object.log (../../../../data/last5-astra/s/astra.test.ts:20:10)
+
+    console.log
+      0 words for m1
+
+      at Object.log (../../../../data/last5-astra/s/astra.test.ts:20:10)
+
+    console.log
+      Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block
+
+      at log (../../../../data/last5-astra/s/astra.test.ts:36:10)
+
+    console.log
+      Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last5-astra/s/astra.test.ts:36:10)
+
+    console.log
+      [
+        { at: 12310, line: 'GET /v1/friendships', denied: false },
+        { at: 12340, line: 'GET /v1/discovery', denied: false }
+      ]
+
+      at log (../../../../data/last5-astra/s/astra.test.ts:49:10)
+
+    console.log
+      slow Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings [
+        'Back',
+        'Report',
+        'Block',
+        'Friends',
+        'Find friends',
+        'Requests',
+        'Settings'
+      ]
+
+      at log (../../../../data/last5-astra/s/astra.test.ts:52:85)
+
+    console.log
+      Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last5-astra/s/astra.test.ts:53:93)
+
+    console.log
+      [
+        { at: 12310, line: 'GET /v1/friendships', denied: false },
+        { at: 12340, line: 'GET /v1/discovery', denied: false }
+      ]
+
+      at log (../../../../data/last5-astra/s/astra.test.ts:49:10)
+
+    console.log
+      failed Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings [
+        'Back',
+        'Report',
+        'Block',
+        'Friends',
+        'Find friends',
+        'Requests',
+        'Settings'
+      ]
+
+      at log (../../../../data/last5-astra/s/astra.test.ts:52:85)
+
+    console.log
+      Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last5-astra/s/astra.test.ts:53:93)
+
+  ● status sampled active before suspension must not override a later genuine refusal
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      12 |  await t.front();await step(4000);
+      13 |  console.log(t.asked,t.all.slice(-5),e.text(),t.owner.auth.currentAsked?.());
+    > 14 |  expect(t.barred()).toBe(true);done();
+         |                     ^
+      15 | });
+      16 | test("draft belongs to the message after editing another and returning",async()=>{
+      17 |  const {e,done}=await chat();
+
+      at Object.toBe (../../../../data/last5-astra/s/astra.test.ts:14:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../../data/last5-astra/s/meet3.test.ts
+  ● H1: sent, Back, opened again: is the hello offered once more?
+
+    expect(received).toBeUndefined()
+
+    Received: {"children": [{"children": [{"children": [], "id": 924, "props": {"said": "Send friend request"}, "type": "#text"}], "id": 925, "props": {"children": "Send friend request", "style": [{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}, "type": "Text"}], "id": 926, "props": {"accessibilityRole": "button", "accessibilityState": {"busy": false, "checked": undefined, "disabled": false, "expanded": undefined, "selected": undefined}, "accessibilityValue": {"max": undefined, "min": undefined, "now": undefined, "text": undefined}, "accessible": true, "children": [<Text style={[{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}>Send friend request</Text>, <PressabilityDebugView color="red" />], "collapsable": false, "focusable": true, "onBlur": [Function onBlur], "onClick": [Function onClick], "onFocus": [Function onFocus], "onResponderGrant": [Function onResponderGrant], "onResponderMove": [Function onResponderMove], "onResponderRelease": [Function onResponderRelease], "onResponderTerminate": [Function onResponderTerminate], "onResponderTerminationRequest": [Function onResponderTerminationRequest], "onStartShouldSetResponder": [Function onStartShouldSetResponder], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart], "style": [{"alignItems": "center", "borderRadius": 999, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 24, "paddingVertical": 8}, {"backgroundColor": "#B8431F"}, false]}, "type": "View"}
+
+      63 |     await press(q.s, "Send friend request"); q.posts[0]!.resolve(jsonResponse(makeRequest({ from: PROFILE.accountId as never, to: FRIEND as never }), 201)); await turn(); await turn();
+      64 |     expect(q.s.text()).toContain("Friend request sent."); await press(q.s, "Back"); await q.open();
+    > 65 |     console.log("H1 second visit:", q.s.text().slice(0, 260)); expect(q.s.button("Send friend request")).toBeUndefined();
+         |                                                                                                          ^
+      66 |   } finally { q.end(); }
+      67 | });
+      68 | test("H2: the sending fails: said, offered, and the next tap goes", async () => {
+
+      at Object.toBeUndefined (../../../../data/last5-astra/s/meet3.test.ts:65:106)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/meet3.test.ts
+  ● H1: sent, Back, opened again: is the hello offered once more?
+
+    expect(received).toBeUndefined()
+
+    Received: {"children": [{"children": [{"children": [], "id": 924, "props": {"said": "Send friend request"}, "type": "#text"}], "id": 925, "props": {"children": "Send friend request", "style": [{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}, "type": "Text"}], "id": 926, "props": {"accessibilityRole": "button", "accessibilityState": {"busy": false, "checked": undefined, "disabled": false, "expanded": undefined, "selected": undefined}, "accessibilityValue": {"max": undefined, "min": undefined, "now": undefined, "text": undefined}, "accessible": true, "children": [<Text style={[{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}>Send friend request</Text>, <PressabilityDebugView color="red" />], "collapsable": false, "focusable": true, "onBlur": [Function onBlur], "onClick": [Function onClick], "onFocus": [Function onFocus], "onResponderGrant": [Function onResponderGrant], "onResponderMove": [Function onResponderMove], "onResponderRelease": [Function onResponderRelease], "onResponderTerminate": [Function onResponderTerminate], "onResponderTerminationRequest": [Function onResponderTerminationRequest], "onStartShouldSetResponder": [Function onStartShouldSetResponder], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart], "style": [{"alignItems": "center", "borderRadius": 999, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 24, "paddingVertical": 8}, {"backgroundColor": "#B8431F"}, false]}, "type": "View"}
+
+      63 |     await press(q.s, "Send friend request"); q.posts[0]!.resolve(jsonResponse(makeRequest({ from: PROFILE.accountId as never, to: FRIEND as never }), 201)); await turn(); await turn();
+      64 |     expect(q.s.text()).toContain("Friend request sent."); await press(q.s, "Back"); await q.open();
+    > 65 |     console.log("H1 second visit:", q.s.text().slice(0, 260)); expect(q.s.button("Send friend request")).toBeUndefined();
+         |                                                                                                          ^
+      66 |   } finally { q.end(); }
+      67 | });
+      68 | test("H2: the sending fails: said, offered, and the next tap goes", async () => {
+
+      at Object.toBeUndefined (../../../../data/last5-astra/o/meet3.test.ts:65:106)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/asked.test.ts
+  ● A2 second visit while my list is still loading: what is offered, and what does a tap say
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /You've sent a request|Friend request sent/
+    Received string:  "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings"
+
+      50 |     await press(q.s, OFFER); q.posts[0]!.resolve(no(409, "conflict")); await turn(); await turn();
+      51 |     console.log("A2 after the tap:", q.s.text());
+    > 52 |     expect(q.s.text()).toMatch(SENT); expect(q.s.text()).not.toMatch(/went wrong/);
+         |                        ^
+      53 |     held[0]!.resolve(jsonResponse({ items: [mine()] })); await turn(); await turn(); expect(q.s.text()).toMatch(SENT);
+      54 |   } finally { q.end(); }
+      55 | });
+
+      at Object.toMatch (../../../../data/last5-astra/o/asked.test.ts:52:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A3 my list cannot be read: what is offered, and what does a tap say
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /You've sent a request|Friend request sent/
+    Received string:  "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings"
+
+      60 |     console.log("A3 list failed, offered:", q.s.button(OFFER) !== undefined, "| words:", q.s.text().slice(0, 240));
+      61 |     await press(q.s, OFFER); q.posts[0]!.resolve(no(409, "conflict")); await turn(); await turn();
+    > 62 |     expect(q.s.text()).toMatch(SENT); expect(q.s.button(OFFER)).toBeUndefined();
+         |                        ^
+      63 |   } finally { q.end(); }
+      64 | });
+      65 | test("A4 this person has asked ME: the server says conflict; the app must not say that I have sent a request", async () => {
+
+      at Object.toMatch (../../../../data/last5-astra/o/asked.test.ts:62:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A5 we are friends already: conflict; the app must not say 'You'll be friends when they accept'
+
+    no button "Send friend request" in: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings
+
+      54 |   const tap = (label: string) => {
+      55 |     const found = button(label);
+    > 56 |     if (found === undefined) throw new Error(`no button "${label}" in: ${words(root)}`);
+         |                                    ^
+      57 |     (found.props.onClick ?? found.props.onPress)({ nativeEvent: {}, stopPropagation: nothing, preventDefault: nothing, persist: nothing });
+      58 |     return found;
+      59 |   };
+
+      at Object.tap (../../../../data/last5-astra/a10/mount.ts:56:36)
+      at tap (../../../../data/last5-astra/a10/app.ts:96:72)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last5-astra/a10/app.ts:96:19)
+      at Object.<anonymous> (../../../../data/last5-astra/o/asked.test.ts:77:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/hole.test.ts (70.545 s)
+  ● every order of 3 readings: no hole, a failure is said, the search goes on being read
+
+    thrown: "Exceeded timeout of 60000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 60000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          61 | const orders = (n: number): number[][] => (n === 0 ? [[]] : orders(n - 1).flatMap((o) => Array.from({ length: n }, (_, at) => [...o.slice(0, at), n - 1, ...o.slice(at)])));
+          62 | for (const n of [2, 3]) {
+        > 63 |   test(`every order of ${n} readings: no hole, a failure is said, the search goes on being read`, async () => {
+             |   ^
+          64 |     const bad = new Map<string, string[]>(); let cases = 0;
+          65 |     const note = (what: string, where: string) => void bad.set(what, [...(bad.get(what) ?? []), where]);
+          66 |     for (const plan of plans(n)) for (const order of orders(n)) for (let bits = 0; bits < 2 ** n; bits += 1) {
+
+          at test (../../../../data/last5-astra/o/hole.test.ts:63:3)
+          at Object._loop (../../../../data/last5-astra/o/hole.test.ts:62:23)
+
+FAIL ../../../../data/last5-astra/s/more.test.ts
+  ● manual Browse overtaken by Show more must not cut the tail off page one
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "bb_two"
+    Received string:    "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings"
+
+      27 |  q.reads[0].resolve(page("c2",card(ID("N"),"new_one"),fox,A));await turn();
+      28 |  q.reads[1].resolve(page(null,C,D));await turn();console.log(q.s.text());
+    > 29 |  expect(q.s.text()).toContain("bb_two");
+         |                     ^
+      30 |  }finally{q.end()}
+      31 | });
+      32 | test("three reads: older refresh settles last after middle success and failed Show more",async()=>{
+
+      at Object.toContain (../../../../data/last5-astra/s/more.test.ts:29:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a late 404 from a left profile removes the card
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+      49 |  tile.props.onClick({nativeEvent:{},stopPropagation(){},preventDefault(){},persist(){}});await turn();await press(q.s,"Back");
+      50 |  r.resolve(no(404,"not_found"));await turn();await turn();
+    > 51 |  expect(q.s.text()).not.toContain("calm_fox")
+         |                         ^
+      52 |  }finally{q.end()}
+      53 | });
+      54 | test("Android dirty edit after failure, revert, back, second visit",async()=>{
+
+      at Object.toContain (../../../../data/last5-astra/s/more.test.ts:51:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/o/practice.test.ts
+  ● two fingers in the first second whose ends come as one event; later taps answer
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      48 |   for (let n = 0; n < 5; n += 1) { c.g.down(); c.g.up(); await turn(); }
+      49 |   console.log("after two fingers: yes", yes, "notNow", c.door.notNow.mock.calls.length);
+    > 50 |   expect(yes).toBeGreaterThan(0); expect(c.door.notNow).toHaveBeenCalled(); c.end();
+         |               ^
+      51 | });
+      52 | test("a tap refused in the first second, then a screen reader's activations", async () => {
+      53 |   const c = await card(); c.f.down(); c.f.up(); await pass(250); c.clock.advance(1100); // React Native lets go after 130 ms
+
+      at Object.toBeGreaterThan (../../../../data/last5-astra/o/practice.test.ts:50:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/practice.test.ts
+  ● two fingers in the first second whose ends come as one event; later taps answer
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      48 |   for (let n = 0; n < 5; n += 1) { c.g.down(); c.g.up(); await turn(); }
+      49 |   console.log("after two fingers: yes", yes, "notNow", c.door.notNow.mock.calls.length);
+    > 50 |   expect(yes).toBeGreaterThan(0); expect(c.door.notNow).toHaveBeenCalled(); c.end();
+         |               ^
+      51 | });
+      52 | test("a tap refused in the first second, then a screen reader's activations", async () => {
+      53 |   const c = await card(); c.f.down(); c.f.up(); await pass(250); c.clock.advance(1100); // React Native lets go after 130 ms
+
+      at Object.toBeGreaterThan (../../../../data/last5-astra/s/practice.test.ts:50:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/astra.test.ts
+  ● status sampled active before suspension must not override a later genuine refusal
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      12 |  await t.front();await step(4000);
+      13 |  console.log(t.asked,t.all.slice(-5),e.text(),t.owner.auth.currentAsked?.());
+    > 14 |  expect(t.barred()).toBe(true);done();
+         |                     ^
+      15 | });
+      16 | test("draft belongs to the message after editing another and returning",async()=>{
+      17 |  const {e,done}=await chat();
+
+      at Object.toBe (../../../../data/last5-astra/s/astra.test.ts:14:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 8 failed, 26 passed, 34 total
+Tests:       11 failed, 270 passed, 281 total
+Snapshots:   0 total
+Time:        124.876 s
+Ran all test suites matching last5-astra/(s/|o/).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

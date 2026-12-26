@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "4b9f3e6ed45af28495637ae43a2426d6e2611007",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b6cbd663-2dc4-4494-a522-3918978702d3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/revocations.ts"
+  ],
+  "written_at": "2026-12-26T12:11:24.943543+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL 4b9f3e6e. Server-owned pre-auth pool waits indefinitely on the listener lease. Healthy socket base 14 ms, head still pending at 61 s. Same hang with delayed LISTEN. Backend typecheck, shared build, production lock scan (67 sites), all 35 upgrade cases plus two supplemental tests, image self-check and local fixtures passed. No unhandled rejection observed. No full suite, container or OS signal. build.test.ts already has 60000 at the base. The single implementation commit includes no test-first reproduction for the stop fixes (D-549).",
+    "findings": [
+      {
+        "id": "F-T-051-451",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 150,
+        "title": "Unread upgrade response is cut at shutdown",
+        "evidence": "[missing context] An unread 8 MiB response was cut with a shortened 1 s request timeout. The new server on the same port kept its socket. Removing this line failed only the extra case.",
+        "test": "data/srv3-s/{upgrade.txt,j3d.log,cut.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-452",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 16,
+        "title": "Shorter limit and one check of the production number",
+        "evidence": "[ordinary mistake] 37 cases in 79.47 s. Disabling the upgrade timer failed the permitted sign-in case. Only tests pass upgradeLimitMs. index.ts passes config, log and maintenance. No deployment setting reaches this option.",
+        "test": "data/srv3-s/{j3d.log,timer.log,loaded.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-461",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 103,
+        "title": "Comment describes the aggregate limit and retry",
+        "evidence": "[ordinary mistake] The comment now accounts for both LISTEN replies and does not guarantee all individual waits fit.",
+        "test": "Read app.ts and auth/revocations.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 193,
+        "title": "Historical and real comparisons use one function",
+        "evidence": "[ordinary mistake] Full HEAD metadata and local migrations passed. Full 5973c66e label with those same files failed for 038, 039 and 040. Forcing the shared function to read the checkout failed the historical assertion.",
+        "test": "data/srv3-s/{image.mjs,last.log,self.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-463",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "regressed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 360,
+        "title": "Slow LISTEN now hangs shutdown past the grace period",
+        "evidence": "[missing context] Two successful LISTEN replies delayed 11.6 s each yielded a failed handshake and a still pending close after 61001 ms. Manual listener release unblocked it. Previous rejection inside 60 s is now the pool ordering regression tracked in 480. A stop before listen separately gave 503 without another lease.",
+        "test": "data/srv3-s/{stop.mts,stop.log,upgrade.txt,j3d.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-480",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 360,
+        "title": "A server that has served an events socket cannot finish shutdown",
+        "evidence": "[ordinary mistake] README line 190 allows 60 s. Avvio unshifts onClose hooks. app.ts:436 registered later runs first and waits at line 452 for preAuth.end(). The LISTEN client remains checked out until the earlier hook at delivery.ts:360 runs. Even one healthy socket closed on the client but left app.close pending at 61002 ms with pool.ending and rev.client both true. Releasing it completed close. Loading all three runtime modules from d4c1ef37 gave 14 ms. Release the listener before ending the pools, keeping the synchronous preClose guard.",
+        "test": "data/srv3-s/stop.mts and stop.log, base.mjs and base.log. From projects/yaarian run YAARIAN_TEST_DATABASE=yaarian_srv3s_test DEPLOY_ENV=test node --import tsx ../../data/srv3-s/stop.mts healthy slow. For the control add --import ../../data/srv3-s/base.mjs before the script and use healthy only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-481",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 44,
+        "title": "Upgrade tests miss both shutdown ordering and the unread socket cut",
+        "evidence": "[ordinary mistake] The test app borrows the suite pool and teardown does not await close. All 35 passed on the hanging head and again with destruction of upgraded sockets removed. Check shutdown with app-owned pools and await the stop with an unread response.",
+        "test": "data/srv3-s/{j3d.log,cut.log,loaded.log,stop.mts,upgrade.txt}",
+        "decision": null
+      }
+    ]
+  }
+}
