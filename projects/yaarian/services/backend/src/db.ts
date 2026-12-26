@@ -37,6 +37,8 @@ export interface CommitHooks<T> {
   beforeCommit?(result: T | undefined): void;
   afterCommit?(result: T | undefined): void;
   statementTimeoutMs?: number;
+  // Opt-in shared monotonic deadline for the whole transaction including COMMIT (T-052 F6c, F-T-052-578).
+  transactionTimeoutMs?: number;
 }
 
 const statementCaps = new WeakMap<PoolClient, number>();
@@ -86,23 +88,34 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
   hooks?: CommitHooks<T>): Promise<T> {
   const client = await pool.connect();
   const isPgClient: boolean = client instanceof Client;
+  const deadline = hooks?.transactionTimeoutMs !== undefined
+    ? performance.now() + hooks.transactionTimeoutMs : undefined;
+  const remainingMs = () => deadline === undefined ? undefined : Math.max(0, Math.floor(deadline - performance.now()));
   let expiry: Error | undefined;
   let discard: Error | true | undefined;
   const markDiscard = (error: unknown) => { discard ??= error instanceof Error ? error : true; };
+  const expireNow = (error = new Error(QUERY_EXPIRY_MESSAGE)): never => {
+    expiry = error;
+    client.release(error);
+    throw error;
+  };
   async function query(request: string | QueryConfig, values?: unknown[]) {
     if (expiry) throw expiry;
+    const rem = remainingMs();
+    if (rem !== undefined && rem <= 0) expireNow();
     const cap = statementCaps.get(db) ?? DEFAULT_STATEMENT_TIMEOUT_MS;
     const config = typeof request === "string" ? { text: request, ...(values && { values }) } : request;
-    const bounded = { ...config, query_timeout: cap + CLIENT_EXPIRY_MARGIN_MS };
+    const bounded = { ...config, query_timeout: rem !== undefined ? Math.min(cap, rem) : cap + CLIENT_EXPIRY_MARGIN_MS };
     try {
       // The verbatim schedule reproductions inject SQL-string-only clients, which cannot take a query config.
-      return await (isPgClient ? client.query(bounded)
+      const res = await (isPgClient ? client.query(bounded)
         : expireAfter(client.query(config.text, config.values), bounded.query_timeout));
+      if (deadline !== undefined && performance.now() > deadline) expireNow();
+      return res;
     } catch (error) {
       // pg reports read expiry without cancelling the server statement or confirming its outcome.
       if (isQueryExpiry(error)) {
-        expiry = error;
-        client.release(error);
+        expireNow(error);
       } else if (isConnectionLost(error)) {
         markDiscard(error);
       }

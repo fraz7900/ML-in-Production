@@ -19,7 +19,7 @@ export interface ChatStepResult {
   remaining: number;
 }
 
-const TX_OPTIONS = { statementTimeoutMs: CHAT_ERASE_BUDGET_MS };
+const TX_OPTIONS = { statementTimeoutMs: CHAT_ERASE_BUDGET_MS, transactionTimeoutMs: CHAT_ERASE_BUDGET_MS };
 
 /**
  * Runs one bounded erasing step for a single friendship that ended for good before `erase_line`.
