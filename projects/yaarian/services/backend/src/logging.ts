@@ -10,7 +10,7 @@ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options
   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten", "call_must_end_failed", "block_room_close_failed",
   "not_ready", "ready_again", "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed",
   ...TalkRefusalCode.options, "talk_insert_met_row", "ring_sweep_failed", "talk_sweep_failed", "talk_event_failed",
-  "talk_delete_failed", "friend_event_failed", "database_pool_full", "database_no_answer"]);
+  "talk_delete_failed", "friend_event_failed", "small_clean_failed", "database_pool_full", "database_no_answer"]);
 export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
   | "livekit_event_ignored" | "livekit_check_failed";
 
@@ -25,7 +25,9 @@ export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_f
   // A talk request that ended without its event (F-T-041-2027, 2041).
   | "talk_event_failed" | "talk_delete_failed"
   // A friend request that ended without its event (F-T-053-288).
-  | "friend_event_failed";
+  | "friend_event_failed"
+  // Small cleaning of expired erasure hashes and invitation codes (T-052 F4).
+  | "small_clean_failed";
 // A flood of drops or job failures logs once per interval per code (F-T-029-1591).
 export const NOTICE_WARN_INTERVAL_MS = 60_000;
 
