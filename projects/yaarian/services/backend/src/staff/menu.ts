@@ -4,6 +4,7 @@ import { decideOnReport, liftFrom, reportChoices, track, uncertainOutcome, type 
 import { findByHandle, inForce, listReports, PAGE_SIZE, type FoundByHandle } from "./read.js";
 import { declineReport, livePairOf, readReport } from "./report.js";
 import { inForceScreen, listScreen, reportScreen, TOO_NARROW, tooNarrow } from "./screens.js";
+import { QuestionResized } from "./terminal.js";
 
 const INVITE_DAYS = 14;
 const formatCode = (code: string) => code.replace(/[^A-Za-z0-9]/g, "").replace(/(.{4})(?=.)/g, "$1 ");
@@ -46,7 +47,7 @@ async function askConfirmedWord(session: Session, lines: string[], word: string)
   const { terminal } = session;
   if (tooNarrow(terminal.width())) return "narrow";
   terminal.print(["", ...lines]);
-  const typed = await terminal.ask(`Type ${word} to do it, or anything else to go back: `);
+  const typed = await terminal.ask(`Type ${word} to do it, or anything else to go back: `, true);
   if (tooNarrow(terminal.width())) return "narrow";
   return typed === word ? "ok" : "cancelled";
 }
@@ -239,13 +240,19 @@ export async function runMenu(outerSession: Session): Promise<void> {
       ...shown ? [shown] : [],
       "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
     ]);
-    const choice = await terminal.ask("> ");
-    notice = "";
-    if (choice === "q") return;
-    if (choice === "1") notice = await reports(state);
-    if (choice === "2") notice = await bars(state);
-    if (choice === "3") notice = await inviteCode(state);
-    if (choice === "4") notice = await lostPhone(state);
+    try {
+      const choice = await terminal.ask("> ");
+      if (!choice) continue;
+      notice = "";
+      if (choice === "q") return;
+      if (choice === "1") notice = await reports(state);
+      if (choice === "2") notice = await bars(state);
+      if (choice === "3") notice = await inviteCode(state);
+      if (choice === "4") notice = await lostPhone(state);
+    } catch (error) {
+      if (!(error instanceof QuestionResized)) throw error;
+      notice = "Nothing was done.";
+    }
   }
 }
 
@@ -275,6 +282,7 @@ async function reports(state: MenuState): Promise<string> {
     terminal.print([...header ? [header] : [], ...listScreen(answer.view, session.retentionDays)]);
     state.sticky = "";
     const choice = await terminal.ask("Number to open, n next, p previous, b back: ");
+    if (!choice) continue;
     notice = "";
     if (choice === "b") return "";
     if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.lines) page += 1;
@@ -288,7 +296,7 @@ async function openWithQuestion(session: Session, id: string) {
   const { terminal, pool, reader } = session;
   const first = await readReport(pool, reader, id);
   if (first.answer !== "you_know_them") return { answer: first };
-  if (await terminal.ask("You know one of these two people. Read it anyway? Type yes: ") !== "yes") {
+  if (await terminal.ask("You know one of these two people. Read it anyway? Type yes: ", true) !== "yes") {
     const declined = await declineReport(pool, reader, id);
     return { declined: declined.answer === "noted" ? "Not read." : WORDS[declined.answer] };
   }
@@ -321,7 +329,7 @@ async function report(state: MenuState, id: string): Promise<string> {
   let decisionOnThisReport = false;
   const seen = new Set<string>([id]);
   // Every screen that follows clears first, and so does leaving.
-  for (;;) {
+  screen: for (;;) {
     if (answer.answer !== "shown") {
       if (decisionOnThisReport) {
         return "Only the report could not be shown.";
@@ -342,6 +350,7 @@ async function report(state: MenuState, id: string): Promise<string> {
     let chosen;
     do {
       typed = await terminal.ask(`${offered}b back: `);
+      if (!typed) continue screen;
       chosen = choices.find((choice) => choice.letter === typed);
     } while (typed !== "b" && !(typed === "m" && others.length > 0) && !chosen);
     if (typed === "m" && others.length > 0) {
@@ -394,6 +403,7 @@ async function bars(state: MenuState): Promise<string> {
     ]);
     state.sticky = "";
     const choice = await terminal.ask("n next, p previous, b back: ");
+    if (!choice) continue;
     notice = [];
     if (choice === "b") return "";
     if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.total) page += 1;

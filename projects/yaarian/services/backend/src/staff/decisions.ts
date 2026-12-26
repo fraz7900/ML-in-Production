@@ -137,7 +137,7 @@ const typed = async ({ terminal }: Deciding, lines: string[], word: string) => {
     return false;
   }
   terminal.print(["", ...lines]);
-  const answer = await terminal.ask(`Type ${word} to do it, or anything else to go back: `);
+  const answer = await terminal.ask(`Type ${word} to do it, or anything else to go back: `, true);
   // Check width again after the word arrives (F-T-053-465).
   if (tooNarrow(terminal.width())) {
     terminal.print([TOO_NARROW]);

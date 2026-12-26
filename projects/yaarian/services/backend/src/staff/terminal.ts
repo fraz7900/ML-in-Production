@@ -8,11 +8,12 @@ export class Left extends Error {
   constructor(readonly why: "interrupted" | "closed") { super(why); }
 }
 
+export class QuestionResized extends Error {}
 export interface Terminal {
   width(): number;
   print(lines: string[]): void;
   clear(): void;
-  ask(prompt: string): Promise<string>;
+  ask(prompt: string, confirmedWord?: boolean): Promise<string>;
 }
 
 export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStream): Terminal & { close(): void; gone(): boolean } {
@@ -38,6 +39,8 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
   const clearScreen = () => { output.write("\x1b[2J\x1b[3J\x1b[H"); };
   let lastLines: string[] = [];
   let lastPrompt = "";
+  const width = () => output.columns || 80;
+  let questionWidth = 0;
   reader.on("SIGINT", () => leave("interrupted"));
   reader.on("SIGTSTP", () => {
     clearScreen();
@@ -47,10 +50,21 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
   process.on("SIGCONT", () => {
     if (left) return;
     input.setRawMode(true);
-    clearScreen();
     // Drop any letters typed before Ctrl-Z so they are never submitted unseen (F-T-053-622).
     // readline's write(null, { ctrl: true, name: "u" }) leaves line intact on Node's raw TTY interface.
     Object.assign(reader, { line: "", cursor: 0 });
+    // A size refresh can trigger readline to redraw its prompt.
+    reader.setPrompt("");
+    process.emit("SIGWINCH");
+    clearScreen();
+    if (waiting && width() !== questionWidth) {
+      questionWidth = 0;
+      lastLines = [];
+      lastPrompt = "";
+      output.write("The window width changed. Press Enter to go back.\n");
+      return;
+    }
+    reader.setPrompt(lastPrompt);
     if (output.columns !== undefined && output.columns < MIN_WIDTH) {
       output.write(`${TOO_NARROW}\n`);
       return;
@@ -63,15 +77,21 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
   // A closed terminal fails the writes and reads that are left.
   for (const stream of [input, output]) stream.on("error", () => leave("closed"));
   return {
-    width: () => output.columns || 80,
+    width,
     print: (lines) => { lastLines = lines; output.write(`${lines.join("\n")}\n`); },
     // Screen first (2J), scrollback last (3J), so terminals that push 2J into scrollback leave nothing behind (F-T-053-461).
     clear: () => { lastLines = []; lastPrompt = ""; clearScreen(); },
-    ask: (prompt) => new Promise((resolve, reject) => {
+    ask: (prompt, confirmedWord) => new Promise((resolve, reject) => {
       if (left) return reject(new Left(left));
       lastPrompt = prompt;
+      questionWidth = width();
       waiting = reject;
-      reader.question(prompt, (answer) => { waiting = undefined; lastPrompt = ""; resolve(answer.trim()); });
+      reader.question(prompt, (answer) => {
+        waiting = undefined;
+        lastPrompt = "";
+        if (questionWidth === 0 && confirmedWord) reject(new QuestionResized());
+        else resolve(questionWidth === 0 ? "" : answer.trim());
+      });
     }),
     close: () => { reader.close(); },
     gone: () => left !== undefined,

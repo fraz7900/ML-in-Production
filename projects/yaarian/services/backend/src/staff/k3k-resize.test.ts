@@ -14,8 +14,11 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
     { finding: 465, width: 18 },
     { finding: 712, width: 80 },
     { finding: "unchanged", width: 160 },
-  ])("$finding: resumes a close question at $width columns", async ({ width }) => {
+    { finding: "report outcome", width: 80 },
+  ])("$finding: resumes the staff command at $width columns", async ({ finding, width }) => {
     const person = await t.account();
+    const report = finding === "report outcome";
+    if (report) await t.report(await t.account(), person, { text: "Words on the preserved report" });
     const socket = `k3k_resize_${randomUUID()}`;
     const tmux = (...args: string[]) => execFileSync("tmux", ["-L", socket, "-f", "/dev/null", ...args], { encoding: "utf8" });
     const send = (...args: string[]) => tmux("send-keys", "-t", "t", ...args);
@@ -30,10 +33,15 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
       await waitFor("K3K$");
       type("node --import tsx src/staff/main.ts; echo staff-exit=$?");
       await waitFor("1 open reports");
-      type("4");
-      await waitFor("Type the exact handle");
-      type(person.handle);
-      await waitFor("Type close");
+      if (report) {
+        type("1"); await waitFor("Number to open");
+        type("1"); await waitFor("p preserve");
+        type("p"); await waitFor("Type preserve");
+        type("preserve"); await waitFor("Done.");
+      } else {
+        type("4"); await waitFor("Type the exact handle");
+        type(person.handle); await waitFor("Type close");
+      }
       send("C-z");
       await waitFor("Stopped");
       if (width !== 160) tmux("resize-window", "-t", "t", "-x", String(width));
@@ -41,7 +49,13 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
       type("fg");
       await expect.poll(() => /Press Enter|Type close|Window is too narrow/.test(pane())).toBe(true);
       const resumed = pane();
-      if (width === 160) {
+      if (report) {
+        send("Enter");
+        await waitFor("Words on the preserved report");
+        expect(pane()).toContain("Done.");
+        expect(pane()).not.toContain("Nothing was done.");
+        expect((await actions()).filter((action) => action === "preserve")).toHaveLength(1);
+      } else if (width === 160) {
         expect(resumed).toContain("Type close");
         expect(resumed).toContain(person.handle);
         type("close");
