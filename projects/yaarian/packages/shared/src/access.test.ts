@@ -57,7 +57,7 @@ describe("what a person types as a code", () => {
   });
 
   it("is read with every invisible mark and the minus sign, wherever a chat puts them (F-T-051-63)", () => {
-    const marks = ["\u00ad", "\u200b", "\u200d", "\u200e", "\u200f", "\u202a", "\u202c", "\u202e", "\u2060", "\u2066", "\u2069",
+    const marks = ["\u00ad", "\u061c", "\u200b", "\u200d", "\u200e", "\u200f", "\u202a", "\u202c", "\u202e", "\u2060", "\u2066", "\u2069",
       "\ufeff", "\u2212"];
     for (const mark of marks) expect(readInvitationCode(`${mark}7K3M${mark}Q9ZT-0V1X-B4HD${mark}`)).toBe(CODE);
   });

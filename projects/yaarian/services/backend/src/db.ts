@@ -70,8 +70,10 @@ function expireAfter<R>(pending: Promise<R>, ms: number): Promise<R> {
 // the database. A property, so that a wrapper round such a client has it too. Not listed, so a copy of the client's
 // properties does not take it; one shared holder, so what did take it ends with the transaction (F-T-052-99).
 const RUNNING = Symbol("transaction running");
+type Mark = { running: boolean };
+const markOf = (client: PoolClient) => Reflect.get(client, RUNNING) as Mark | undefined;
 export async function whileRunning<T>(client: PoolClient, operation: (client: PoolClient) => Promise<T>): Promise<T> {
-  const mark = { running: true };
+  const mark: Mark = { running: true };
   Object.defineProperty(client, RUNNING, { value: mark, configurable: true });
   try {
     return await operation(client);
@@ -243,10 +245,14 @@ class AccountKey {
   // Private members: no object written by hand, and no copy of a key, has this type.
   readonly #accountId: string;
   readonly #db: PoolClient;
+  // The very mark of the transaction that took it: a client marked again does not revive it (F-T-052-226).
+  readonly #mark: Mark | undefined;
   constructor(accountId: string, db: PoolClient) {
     this.#accountId = accountId;
     this.#db = db;
+    this.#mark = markOf(db);
   }
+  get running(): boolean { return this.#mark !== undefined && this.#mark === markOf(this.#db) && this.#mark.running; }
   get accountId(): string { return this.#accountId; }
   get db(): PoolClient { return this.#db; }
   static made(key: unknown): boolean { return typeof key === "object" && key !== null && #db in key; }
@@ -255,7 +261,7 @@ export type { AccountKey };
 
 // A real key, in the transaction that took it, while that transaction runs.
 export const keyHolds = (key: AccountKey, db: PoolClient): boolean =>
-  AccountKey.made(key) && key.db === db && (Reflect.get(db, RUNNING) as { running: boolean } | undefined)?.running === true;
+  AccountKey.made(key) && key.db === db && key.running;
 
 // The account key A(x), exclusive, for a change of the account's status: every pair action of the account holds it shared,
 // so each one has ended or has not begun. lock-sites.ts allows the exclusive mode nowhere else. Undefined: no such account.

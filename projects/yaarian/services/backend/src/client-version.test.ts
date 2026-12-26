@@ -108,6 +108,22 @@ describe.skipIf(skipDbTests)("T-051 H12a an app that is too old (requires compos
     gated.send(api, method, url, who, payload, { "client-version": "2.10.2", ...headers });
   const word = (reply: { statusCode: number; body: string }) =>
     reply.statusCode === 403 && reply.body === '{"error":"client_too_old"}';
+
+  // F-T-051-237: an answer that depends on the version is kept by no cache on the way, with a minimum set or not.
+  it("marks every answer of a route that an old app is refused, and no other", async () => {
+    const marks = async (role: Role, method: HTTPMethods, url: string, version: string) => {
+      const scenario = role === api ? gated : setup;
+      const { headers } = await scenario.send(role, method, url, undefined, undefined, { "client-version": version });
+      return [headers["cache-control"], headers.vary];
+    };
+    for (const role of [plain, api]) {
+      for (const version of ["2.10.2", LOWEST]) {
+        expect(await marks(role, "GET", "/v1/catalog", version)).toEqual(["no-store", "Client-Version"]);
+        expect(await marks(role, "POST", "/v1/calls", version)).toEqual(["no-store", "Client-Version"]);
+      }
+      expect((await marks(role, "GET", "/v1/me/profile", "2.10.2"))[1]).toBeUndefined();
+    }
+  });
   const ask = (role: Role, route: string, headers: Record<string, string> = {}) => {
     const [method, url] = route.split(" ") as [HTTPMethods, string];
     return gated.send(role, method, url.replace(/:\w+/g, "x"), undefined, undefined, headers);
