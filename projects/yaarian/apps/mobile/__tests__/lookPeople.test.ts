@@ -116,12 +116,22 @@ it("shows the chosen hello, sends it with language code, and sends only the ques
   await Promise.resolve();
   expect(sent).toEqual([{ to: "u2", introPromptId: "same_language", introLanguage: "ur" }]);
 
-  (btns().find((b) => b.props.label === "Ask a question")!.props.onPress as () => void)();
-  const qChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "Tea or coffee, and how do you make it?")!;
+  // After a sent request nothing more is offered to the same person (F-T-054-73); use a second person for the question.
+  expect(btns().some((b) => b.props.label === "Ask a question")).toBe(false);
+  const other = { accountId: "u3" as never, handle: "slow_hare", languages: ["ur"], interests: ["music"], bio: "Hello" };
+  const qMount = mountShimmed(ProfileScreen, {
+    api: { ...api, getProfile: async () => other } as never,
+    profile: other,
+    own: { languages: ["ur"], interests: ["music"] },
+    onBack: () => undefined,
+  });
+  const qBtns = () => walk(qMount.render()).filter((n) => n.type === Button);
+  (qBtns().find((b) => b.props.label === "Ask a question")!.props.onPress as () => void)();
+  const qChip = walk(qMount.render()).find((n) => n.type === Chip && n.props.label === "Tea or coffee, and how do you make it?")!;
   (qChip.props.onPress as () => void)();
-  (btns().find((b) => b.props.label === "Send this question")!.props.onPress as () => void)();
+  (qBtns().find((b) => b.props.label === "Send this question")!.props.onPress as () => void)();
   await Promise.resolve();
-  expect(sent.at(-1)).toEqual({ to: "u2", introPromptId: "ask_tea" });
+  expect(sent.at(-1)).toEqual({ to: "u3", introPromptId: "ask_tea" });
 });
 
 it("renders Requests rows in Tiles with Accept filled, Decline plain, and Chat bubbles left/right with opener", () => {
