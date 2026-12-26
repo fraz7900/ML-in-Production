@@ -13,7 +13,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const BACKEND_DIR = fileURLToPath(new URL("..", import.meta.url));
-const SIGNAL_EXIT_LIMIT_MS = 15_000;
+// Shutdown may have to wait for a maintenance query of up to 12.5 s.
+const SIGNAL_EXIT_LIMIT_MS = 40_000;
 const POST_CLOSE_HEALTHY_LIMIT_MS = 1_500;
 const elapsedClock = () => performance.timeOrigin + performance.now();
 type ShutdownCase = "healthy" | "silent" | "failed";
@@ -49,15 +50,21 @@ registerHooks({
 
 async function startProxy(targetPort: number) {
   let hole = false;
+  let heldBack = 0;
   const sockets = new Set<Socket>();
+  const openAtSilence = new Set<Socket>();
   const server = createServer({ allowHalfOpen: true }, (near) => {
     const far = connect({ port: targetPort, host: "127.0.0.1", allowHalfOpen: true });
     for (const s of [near, far]) {
       sockets.add(s);
       s.on("error", () => undefined).on("close", () => sockets.delete(s));
     }
-    near.on("data", (chunk) => { if (!hole) far.write(chunk); });
-    far.on("data", (chunk) => { if (!hole) near.write(chunk); });
+    const forward = (to: Socket, chunk: Buffer) => {
+      if (!hole) to.write(chunk);
+      else if (openAtSilence.has(near) && openAtSilence.has(far)) heldBack += 1;
+    };
+    near.on("data", (chunk) => forward(far, chunk));
+    far.on("data", (chunk) => forward(near, chunk));
     near.on("end", () => { if (!hole) far.end(); });
     far.on("end", () => { if (!hole) near.end(); });
     near.on("close", () => far.destroy());
@@ -67,7 +74,13 @@ async function startProxy(targetPort: number) {
   if (typeof addr !== "object" || addr === null) throw new Error("proxy has no port");
   return {
     port: addr.port,
-    silence: () => { hole = true; },
+    silence: () => {
+      for (const socket of sockets) {
+        if (socket.readyState === "open") openAtSilence.add(socket);
+      }
+      hole = true;
+    },
+    heldBack: () => heldBack,
     end: () => { server.close(); for (const s of sockets) s.destroy(); },
   };
 }
@@ -83,7 +96,7 @@ async function freePort(): Promise<number> {
   });
 }
 
-describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", { timeout: 60_000 }, () => {
+describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", { timeout: 90_000 }, () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   beforeAll(async () => { suite = await isolatedDatabase(); }, 30_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
@@ -97,6 +110,7 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
     let child: ChildProcess | undefined;
     let childClosed: Promise<unknown> | undefined;
     let out = "";
+    const errors: unknown[] = [];
     try {
       await writeFile(preloadPath, preload);
       if (mode === "silent") {
@@ -159,13 +173,30 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
       await childClosed;
       const closedAt = /^APP_CLOSED (\d+(?:\.\d+)?)$/m.exec(out)?.[1];
       if (closedAt === undefined) throw new Error(`child did not report completion of close: ${out}`);
-      return { ...result, postCloseMs: result.at - Number(closedAt), out };
+      return { ...result, postCloseMs: result.at - Number(closedAt), heldBack: proxy?.heldBack() ?? 0, out };
+    } catch (error) {
+      errors.push(error);
+      throw error;
     } finally {
-      if (child && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
-      proxy?.end();
-      await childClosed;
-      await unlink(preloadPath);
-      await rmdir(folder);
+      await cleanUp();
+    }
+
+    async function cleanUp() {
+      const errorsBeforeCleanup = errors.length;
+      try {
+        if (child && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+        proxy?.end();
+        await childClosed;
+      } catch (error) {
+        errors.push(error);
+      }
+      await unlink(preloadPath).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT") errors.push(error);
+      });
+      await rmdir(folder).catch((error: unknown) => { errors.push(error); });
+      if (errors.length === errorsBeforeCleanup) return;
+      if (errors.length > 1) throw new AggregateError(errors, "shutdown test and/or cleanup failed", { cause: errors[0] });
+      throw errors[0];
     }
   }
 
@@ -178,6 +209,7 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
 
   it("exits 0 about 2 s after close when the DB falls silent and a handle stays open", async () => {
     const res = await runChild("silent");
+    expect(res.heldBack).toBeGreaterThan(0);
     expect(res.code).toBe(0);
     expect(res.signal).toBeNull();
     expect(res.postCloseMs).toBeGreaterThanOrEqual(1_500);

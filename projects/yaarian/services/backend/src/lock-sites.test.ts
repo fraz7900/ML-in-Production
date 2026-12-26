@@ -223,4 +223,14 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
       expect(s0Violations(mutated)).toContainEqual(expect.objectContaining({ file, rule }));
     });
   });
+
+  it.each(["-- FOR UPDATE SKIP LOCKED", "/* FOR UPDATE SKIP LOCKED */"])(
+    "551: rejects a cleaner update with the lock only in %s", (comment) => {
+      const file = "auth/small-clean.ts";
+      const mutated = fenced({ [file]: `await db.query(\`UPDATE account_erasures SET sign_in_hash = NULL ${comment}\`);` });
+      expect(s0Violations(mutated)).toContainEqual(expect.objectContaining({
+        file, rule: "T-052 account_erasures update without FOR UPDATE SKIP LOCKED",
+      }));
+    },
+  );
 });

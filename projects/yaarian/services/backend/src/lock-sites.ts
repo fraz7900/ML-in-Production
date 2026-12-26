@@ -656,7 +656,8 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // Shared table-text scanner for T-051 invitations and T-052 account_erasures (F-T-051-83, 227, 522).
   const unescaped = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\[nrtfv]/g, " ");
   const mentionsTable = (code: string, table: string) =>
-    sqlStatements(code, (sql) => unescaped(stripSqlComments(sql)))
+    // SQL comment markers in quoted values can hide statements from the stripped reading.
+    [...sqlStatements(code, unescaped), ...sqlStatements(code, (sql) => unescaped(stripSqlComments(sql)))]
       .filter(({ text }) => new RegExp(`\\b${table}\\b`, "i").test(text) && !/^\.{1,2}\/[\w./-]+$/.test(text));
   const ERASURE_READ_INSERT_FILES = new Set(["auth/delete-account.ts", "staff/codes.ts", "staff/read.ts", "staff/decide.ts"]);
   const ERASURE_WRITE_SQL = /\b(?:UPDATE|DELETE|TRUNCATE|MERGE)\b|\bON\s+CONFLICT\b[\s\S]*\bDO\s+UPDATE\b/i;
