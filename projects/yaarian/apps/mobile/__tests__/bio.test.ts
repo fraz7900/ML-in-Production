@@ -12,7 +12,9 @@ import {
   draftFromProfile,
   validateBioDraft,
 } from "../src/viewmodel/profileSetup";
-import { FRIEND, OTHER, TOKEN, jsonResponse } from "../test-support/fixtures";
+import { FRIEND, TOKEN, jsonResponse } from "../test-support/fixtures";
+
+const OTHER = "acct_FFFFFFFFFFFFFFFFFFFFFF";
 
 const CATALOG: Catalog = {
   interests: ["cricket", "music", "books"],
