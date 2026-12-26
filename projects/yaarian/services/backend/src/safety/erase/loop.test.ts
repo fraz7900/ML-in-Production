@@ -135,14 +135,14 @@ describe.skipIf(skipDbTests)("erase loop and CLI (T-052 F6)", { timeout: 60_000 
 
       // CLI dry-run changes nothing and prints no id/name/text.
       const dryLines: string[] = [];
-      expect(await runEraseCommand(suite.pool, "dry-run", (s) => dryLines.push(s))).toBe(0);
+      expect(await runEraseCommand(suite.pool, ["dry-run"], (s) => dryLines.push(s))).toBe(0);
       expect(dryLines.join("\n")).toBe("due_chats=2 due_messages=2");
 
       // CLI check sees 2 due, 1 late (>60h), exits 1, prints no id/name/text.
       const checkLines: string[] = [];
-      expect(await runEraseCommand(suite.pool, "check", (s) => checkLines.push(s))).toBe(1);
+      expect(await runEraseCommand(suite.pool, ["check"], (s) => checkLines.push(s))).toBe(1);
       const checkOut = checkLines.join("\n");
-      expect(checkOut).toMatch(/^due=2 late=1 waiting_for_clock=false oldest_hours=/);
+      expect(checkOut).toMatch(/due=2 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=/);
       expect(checkOut).not.toContain("SECRET_TEXT_XYZ");
       expect(checkOut).not.toContain(d1.accountId);
       expect(checkOut).not.toContain(d1.handle);
@@ -169,13 +169,13 @@ describe.skipIf(skipDbTests)("erase loop and CLI (T-052 F6)", { timeout: 60_000 
       await loopB.close();
 
       const afterCheck: string[] = [];
-      expect(await runEraseCommand(suite.pool, "check", (s) => afterCheck.push(s))).toBe(0);
-      expect(afterCheck.join("\n")).toBe("due=0 late=0 waiting_for_clock=false oldest_hours=none");
+      expect(await runEraseCommand(suite.pool, ["check"], (s) => afterCheck.push(s))).toBe(0);
+      expect(afterCheck.join("\n")).toMatch(/due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none/);
 
-      // CLI go-on clears forward jump > 24h.
+      // CLI go-on --yes clears forward jump > 24h.
       await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '73 hours' WHERE id = 1");
       const goLines: string[] = [];
-      expect(await runEraseCommand(suite.pool, "go-on", (s) => goLines.push(s))).toBe(0);
+      expect(await runEraseCommand(suite.pool, ["go-on", "--yes"], (s) => goLines.push(s))).toBe(0);
       expect(goLines.join("\n")).toMatch(/^status=ok before=.* after=/);
     } finally {
       await app.close();

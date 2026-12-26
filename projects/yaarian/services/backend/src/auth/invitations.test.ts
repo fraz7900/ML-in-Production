@@ -51,7 +51,7 @@ describe("T-051 H10: the invitation setting", () => {
   it.each(["staging", "production"])("stops the start of %s with a fixed code when unsaid", (DEPLOY_ENV) => {
     const start = (extra: Record<string, string>) => spawnSync(process.execPath, ["--import", "tsx", "src/index.ts"], {
       cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding: "utf8", timeout: 20_000,
-      env: { PATH: process.env.PATH, ...deployed(DEPLOY_ENV), PORT: "0", ...extra } });
+      env: { PATH: process.env.PATH, ...deployed(DEPLOY_ENV), ERASING: "off", PORT: "0", ...extra } });
     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "invitation_setting_required\n" });
     // Said, it gets past this rule and fails at the database, which is not there.
     expect(start({ INVITATION_REQUIRED: "false" }).stderr).toBe("startup_failed\n");

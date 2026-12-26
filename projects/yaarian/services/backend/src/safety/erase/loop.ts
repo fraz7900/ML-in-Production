@@ -4,11 +4,12 @@
 import type { Pool } from "pg";
 
 import { one } from "../../db.js";
+import type { EraseLogWord } from "../../logging.js";
 import { CHAT_ERASE_PAUSE_MS, eraseChatStep } from "./chat-step.js";
 import { endedForGoodAtSql, eraseLineSql } from "./ended.js";
 import { advanceLine } from "./line.js";
 
-export type EraseLogWord = "erase_failed" | "erase_waits_for_clock" | "erase_late";
+export type { EraseLogWord };
 
 export const ERASE_TICK_INTERVAL_MS = 60_000;
 export const ERASE_MINUTE_BUDGET_MS = 10_000;
@@ -31,7 +32,7 @@ const defaultPause = (ms: number) => new Promise<void>((resolve) => {
 });
 
 export function createEraseLoop(options: EraseLoopOptions) {
-  const now = options.now ?? Date.now;
+  const now = options.now ?? (() => performance.now());
   const pause = options.pause ?? defaultPause;
   const tickMs = options.tickMs ?? ERASE_TICK_INTERVAL_MS;
   const budgetMs = options.budgetMs ?? ERASE_MINUTE_BUDGET_MS;
@@ -55,7 +56,6 @@ export function createEraseLoop(options: EraseLoopOptions) {
       options.pool,
       `SELECT 1 FROM friendships f
        WHERE f.chat_erased_at IS NULL
-         AND ${ended} < ${eraseLineSql}
          AND ${ended} < clock_timestamp() - interval '${ERASE_LATE_HOURS} hours'
        LIMIT 1`,
     );
@@ -84,6 +84,9 @@ export function createEraseLoop(options: EraseLoopOptions) {
       const moved = await advanceLine(options.pool);
       if (moved.status === "erase_waits_for_clock") {
         emit("erase_waits_for_clock");
+        if (options.mode === "chats") {
+          try { if (await hasLateChat()) emit("erase_late"); } catch { emit("erase_failed"); }
+        }
         return;
       }
     } catch {
@@ -110,6 +113,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
         break;
       }
       if (candidates.length === 0) break;
+      if (stopped || now() - started >= budgetMs) break;
 
       const id = candidates[0]!;
       try {

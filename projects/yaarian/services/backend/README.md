@@ -79,7 +79,7 @@ While off: `POST /v1/calls` answers 409 `conflict` for every id, accepting answe
 
 `DELETE /v1/account` (`src/auth/delete-account.ts`; the promise is in `packages/shared/src/deletion.ts`) closes an active account at once, as a replacement does. A suspended or banned account keeps its row, so that its phone stays refused; its sign-ins, requests and call end. A lift closes such an account and does not make it active: **never lift one by SQL** (below) while `account_erasures` has a row for it. Ten tries an hour for one account.
 
-**Nothing is erased yet.** `account_erasures` (migration 038) says by when the contents must be gone (30 days); until the erasing job (T-052 E6) runs, somebody must keep that promise by hand. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
+**What is erased and what is not (T-052).** `account_erasures` (migration 038) says by when the contents must be gone (30 days). With `ERASING=chats` (switched on only after F2 and F7 are green, per design section 8), chats and `opener_*` columns that ended for good are erased 48 to 72 hours after the end. Everything else of a deleted account (profile, consents, calls, requests, bare friendship rows, and the `sign_in_hash` after 24 hours until F4 lands) is **not erased yet** (part 2) and must still be handled by hand until part 2 runs. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
 
 Two things for whoever builds that job or erases by hand. After the 24 hours the hash of the sign-in is no longer read, but it stays stored until something removes it. And only the account that asked has a row: earlier accounts of the same phone that a new one replaced (same `line_id`, `closed`) have none, so their profiles and chats must be found by the line.
 
@@ -433,7 +433,7 @@ The requests that a suspension or ban ends are told to the others by the running
 
 `accounts.bio` (migration 040) is empty or the person's own short text. `PUT /v1/me/profile` replaces it, empties it with `null`, and leaves it as it is without the key; writes that carry the key are limited to 20 an hour per account. It is on a card by the same rules as the rest of the card, and it is in no log line, event or push. An accepted request that carried a question leaves it on the friendship (`opener_*`), which `GET /v1/friendships` gives to both; it is no message and counts for no warm-up. A report from a profile keeps the bio of that moment in `reports.bio`, for as long as the report. A server older than 040 reads and writes none of these columns. Stop the server for migrations from 040 on, and never start a server from before the bio (T-055) on that database again: it answers 500 for the request lists of both people once one of the ten questions has been sent (Astra A13).
 
-Migration 042 (`042_erase_ground.sql`, T-052 F1) adds `accounts.barred_at` with its trigger, the singleton `erase_line`, `friendships.chat_erased_at`, the report-evidence backfill and drop of `reports_message_id_fkey`, indexes and disabled column/index statistics; nothing is erased by it yet. Stop the server for migration 042 (as for 040).
+Migration 042 (`042_erase_ground.sql`, T-052 F1) adds `accounts.barred_at` with its trigger, the singleton `erase_line`, `friendships.chat_erased_at`, the report-evidence backfill and drop of `reports_message_id_fkey`, indexes and disabled column/index statistics; nothing is erased by it yet. Because disabling statistics only prevents new samples (existing samples stay), run 042 on a fresh database before first data. **Stop the server for migration 042 (as for 040):** if the server is still running, 042 can end in a deadlock and roll back with nothing changed — stop the server and run it again.
 
 ### Erasing loop and operator commands (T-052 F6)
 
@@ -447,7 +447,7 @@ Fixed log words (at most once a minute each, no id, no count):
 - `erase_failed`: a step failed and that pair moved to the end of the queue.
 
 Operator command (run beside the server with the same environment; prints counts and timestamps only, never names, text or ids):
-`node dist/safety/erase/main.js check` (exits 1 if any chat is late), `dry-run` (counts due chats and messages, changes nothing), `go-on` (allows a forward jump past 24 hours; never moves the line back).
+`node dist/safety/erase/main.js check` (prints database clock, line, how far `go-on` would move it, due, late, sign-in hashes older than 25 h, and oldest age; exits 1 if any chat is late, any old hash remains, or the line row is missing), `dry-run` (counts due chats and messages, changes nothing), `go-on` (previews clock, line, and move; does nothing without `--yes`), `go-on --yes` (allows a forward jump past 24 hours; **never moves the line back** — a wrong `go-on` with a clock far ahead stalls erasing and refuses ended-chat reports until the real clock catches up).
 
 ## Safety and privacy
 
@@ -461,7 +461,7 @@ A practice request that led to no call is deleted 24 hours after it ended (`TALK
 
 A report about a chat message keeps a copy of that message's text and sent time (`reports.evidence_text`, `reports.evidence_sent_at`), taken when the report is filed, and of no other message. The copy lives and is deleted with its report. No endpoint, event, push or application log line carries it. A PostgreSQL server log can print a row that fails a constraint, message text included, so treat that log as sensitive. Statement and duration logging also print bound values, which include message text and report notes: with the PostgreSQL 16 default `log_parameter_max_length = -1`, `log_statement`, `log_min_duration_statement`, `log_min_duration_sample` and `log_transaction_sample_rate` each do so when turned on. In production set `log_parameter_max_length = 0`, so that none of them prints parameters, and keep `log_parameter_max_length_on_error` at its default `0`. These settings were checked on PostgreSQL 16.16. They do not remove the failing row from the constraint error.
 
-Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
+Application output contains only a method, registered path pattern or `unknown`, status, duration, and fixed error codes, and at the start the commit and the warnings (see "Settings"). Startup failure exits with code 1 and emits one fixed line on stderr: `startup_failed`, `deploy_env_required`, `invitation_setting_required`, `friend_calls_setting_required`, `friend_calls_need_livekit`, `erasing_setting_required`, `erasing_all_not_built`, or, from the consent era barrier, `consent_era_behind` or `consent_era_blocked` (see "Restoring from a backup").
 
 ### Consent v3 reply timing (W5)
 

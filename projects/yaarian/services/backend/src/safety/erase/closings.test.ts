@@ -177,17 +177,17 @@ describe.skipIf(skipDbTests)("F6 closings", { timeout: 60_000 }, () => {
 
       const chk = run("check");
       expect(chk.status).toBe(1);
-      expect(chk.stdout.trim()).toMatch(/^due=1 late=1 waiting_for_clock=false oldest_hours=/);
+      expect(chk.stdout.trim()).toMatch(/due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=/);
       expect(chk.stdout).not.toContain(d.handle);
 
       await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '73 hours' WHERE id = 1");
-      const go = run("go-on");
+      const go = run("go-on", suite.config.DATABASE_URL);
       expect(go.status).toBe(0);
-      expect(go.stdout.trim()).toMatch(/^status=ok before=.* after=/);
+      expect(go.stdout.trim()).toMatch(/^status=preview /);
 
       const bad = run("bogus");
       expect(bad.status).toBe(1);
-      expect(bad.stdout.trim()).toBe("usage: erase check | dry-run | go-on");
+      expect(bad.stdout.trim()).toBe("usage: erase check | dry-run | go-on [--yes]");
 
       const noDb = run("check", "postgres://127.0.0.1:1/none");
       expect(noDb.status).toBe(1);
