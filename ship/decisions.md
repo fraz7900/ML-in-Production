@@ -6564,3 +6564,12 @@ six are the recommended options"). The operator's message, quoted:
 - The search: a list of more than one page is left alone at a return; the proposal to cut it to its first page under the reader's eyes is refused. A card of somebody who is gone answers with the known sentence.
 - The walk through all screens must press the buttons and type into the fields, not only draw.
 - Built as slice A7h.
+
+## D-534 (2026-12-25, relayed by the operator session): human: 36a, 37a, 38a
+
+- Channel: relayed by the operator's Claude session, which had passed on the orchestrator's three questions with their options and recommendations. The answer, word for word: "a, a, a".
+- 36a: a poke is a friend request that carries one of our ready-made questions; whoever accepts lands in the chat with the question on top.
+- 37a: the first outside test has the new look, the bio and the poke. The other new features come as updates after it has begun.
+- 38a: everybody who is signed in may write under a topic, with report, block and takedown from the first day; the author may remove comments under the own topic. This needs a change of `PROJECT.md` that the user merges; it is asked for when topics are next.
+- New tasks: T-054 (the look) and T-055 (bio, and the request with a question). The repairs for the first test stay first; both tasks stand on their heads.
+- Still not approved: other buttons, tabs and cards that the pictures show. Drawn avatars are not decided; a circle with the first letter stands in their place.
