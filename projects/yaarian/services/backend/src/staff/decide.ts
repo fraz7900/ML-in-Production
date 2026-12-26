@@ -2,6 +2,7 @@
 // request and to the person in a call it looks like a block (D-491). Nothing here touches sign-ins or calls: the app keeps its
 // key, and the running server closes the sockets (migration 005) and ends the call (calls/must-end.ts) by what is stored.
 // The events for the ended requests are sent by the running server (staff/tell.ts).
+// That it looks like a block holds WHILE IT LASTS: after a lift the friendship is back, which shows that it was none (D-523).
 import { AccountId, ReportId, type AccountStatusReason } from "@yaarian/shared";
 import type { PoolClient } from "pg";
 
@@ -22,11 +23,15 @@ export const DECISION_BUDGET_MS = 2_000;
 const MAX_MOVES = 3;
 
 // `not_stored`: surely nothing happened. `unsure`: the COMMIT was sent or due and no answer says what became of it.
-export type DecisionAnswer = "done" | "not_found" | "no_living_account" | "already" | "banned" | "bad_end" | "busy"
-  | "not_stored" | "unsure";
+// `call_ending`: a call of the person is still live, so a lift would take away what ends it.
+export type DecisionAnswer = "done" | "not_found" | "no_living_account" | "already" | "banned" | "bad_end" | "call_ending"
+  | "busy" | "not_stored" | "unsure";
 // `successor`: the account meant was closed meanwhile, and the decision concerns the living one of its line.
 export interface Decision { answer: DecisionAnswer; successor?: string }
 export type DecisionServices = Pick<Services, "pool" | "delivery">;
+
+// The end of a suspension was over after the last wait: thrown, so that everything is rolled back.
+class EndPassed extends Error {}
 
 // Only an answer is returned, never a database error (F-T-053-210). Only work that wrote something can end `unsure`.
 async function decide(services: DecisionServices, work: (db: PoolClient, deliver: Deliver) => Promise<Decision>):
@@ -39,6 +44,7 @@ async function decide(services: DecisionServices, work: (db: PoolClient, deliver
       return decision;
     }, DECISION_BUDGET_MS);
   } catch (error) {
+    if (error instanceof EndPassed) return { answer: "bad_end" };
     if (wrote) return { answer: "unsure" };
     return { answer: error instanceof HttpError && error.status === 503 ? "busy" : "not_stored" };
   }
@@ -122,6 +128,8 @@ export function suspend(services: DecisionServices, staff: string, accountId: st
       await setStatus(db, key, "suspended", reason, end);
       await endRequests(services, db, key.accountId);
       await writeStaffLog(db, { staff, action: "suspend", accountId: key.accountId, reason, ...(end && { suspendedUntil: end }) });
+      // Judged again after the last wait: any write above may have waited past the end (F-T-053-402).
+      if (end && end <= await dbNow(db)) throw new EndPassed();
     },
   });
 }
@@ -141,10 +149,17 @@ export function ban(services: DecisionServices, staff: string, accountId: string
 
 // Nothing that ended comes back. An account that its person deleted while it was suspended or banned is closed instead of
 // made active: the suspension ends for the phone, and the deletion stays for good. The line says `lift` in both cases.
+// Not while a call of the person is live: the loop ends it for as long as the suspension or ban is there, and no longer
+// (F-T-053-401). Every act that begins or accepts a call takes the account's key shared, so none passes this read.
 export function lift(services: DecisionServices, staff: string, accountId: string): Promise<Decision> {
   return onAccount(services, {
     accountId,
-    refuses: (status) => status === "active" ? "already" : undefined,
+    refuses: async (status, db, id) => {
+      if (status === "active") return "already";
+      const live = await one(db, "SELECT 1 FROM calls WHERE state IN ('ringing', 'accepted') AND (caller = $1 OR callee = $1)",
+        [id]);
+      return live ? "call_ending" : undefined;
+    },
     write: async (db, key) => {
       if (await one(db, "SELECT 1 FROM account_erasures WHERE account_id = $1", [key.accountId])) {
         await closeRow(db, key, "not-closed");

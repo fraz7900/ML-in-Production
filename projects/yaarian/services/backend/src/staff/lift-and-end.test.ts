@@ -74,7 +74,7 @@ describe.skipIf(skipDbTests)("T-053 K2f: a lift and a live call, a suspension an
   });
 
   it("refuses for a ringing call of the person, called or calling", async () => {
-    const call = await people.friendCall();
+    const call = await people.friendCall("ringing");
     const id = call.callee.accountId;
     expect(await suspend(services, "s1", id, RULES)).toEqual({ answer: "done" });
     expect(await state(call.id)).toBe("ringing");

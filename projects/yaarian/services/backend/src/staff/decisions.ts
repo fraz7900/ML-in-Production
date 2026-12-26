@@ -43,6 +43,8 @@ const ANSWERS: Record<Decision["answer"], string> = {
   already: "Already so. Nothing was done.",
   banned: "The person is banned. Nothing was done.",
   bad_end: "That end is not possible. Nothing was done.",
+  call_ending: "A call of this person is just being ended. Nothing was done. Try again in a few seconds. "
+    + "The server must be running for it.",
   busy: "Busy. Nothing was done. Try again.",
   not_stored: "It did not work. Nothing was done.",
   unsure: "It is not known whether it was done.",
@@ -89,7 +91,7 @@ const BARS: Record<"suspend" | "ban", string[]> = {
   ban: ["Ban this person. Only a lift ends a ban."],
 };
 const BOTH = [
-  "To friends, to people with an open request and to somebody in a call it looks like a block.",
+  "To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.",
   "Open requests end, and a running call ends. Ended calls and requests do not come back.",
 ];
 

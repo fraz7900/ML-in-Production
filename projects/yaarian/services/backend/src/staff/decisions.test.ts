@@ -147,7 +147,9 @@ describe.skipIf(skipDbTests)("T-053 K3b2: the decisions of the command", { timeo
     ["banned", "The person is banned. Nothing was done."],
     ["no_living_account", "The person no longer has an account. Nothing was done."],
     ["not_found", "That is not there any more. Nothing was done."],
-    ["bad_end", "That end is not possible. Nothing was done."]])("says in words what %s means", async (answer, words) => {
+    ["bad_end", "That end is not possible. Nothing was done."],
+    ["call_ending", "A call of this person is just being ended. Nothing was done. Try again in a few seconds. "
+      + "The server must be running for it."]])("says in words what %s means", async (answer, words) => {
     await reported();
     const screen = await stand([...open, "x", "1", "ban", ...leave], { act: { ban: async () => ({ answer }) } });
     expect(screen).toContain(words);
