@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Button, Notice, Screen } from "../ui/kit";
+import { Button, Notice, Screen, Tile } from "../ui/kit";
 import { PracticeRequestsSwitch, PracticeStateLine } from "../ui/PracticePart";
 import type { PracticeSession } from "../practice/meeting";
 import { DELETE_ENTRY } from "../viewmodel/deletionTexts";
@@ -14,10 +14,12 @@ export function SettingsHome({ onSignOut, onDelete, practiceOwn = null }: { onSi
   useEffect(() => practiceOwn?.refresh(), [practiceOwn]);
   return (
     <Screen title="Settings">
-      <Notice text={CALL_SETTINGS_NOT_YET_TEXT} />
-      <PracticeStateLine own={practiceOwn} />
-      <PracticeRequestsSwitch own={practiceOwn} />
-      <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
+      <Tile>
+        <Notice text={CALL_SETTINGS_NOT_YET_TEXT} />
+        <PracticeStateLine own={practiceOwn} />
+        <PracticeRequestsSwitch own={practiceOwn} />
+      </Tile>
+      <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />
       {/* The very bottom (T-052). */}
       {onDelete === undefined ? null : <Button label={DELETE_ENTRY} kind="link" onPress={onDelete} />}
     </Screen>

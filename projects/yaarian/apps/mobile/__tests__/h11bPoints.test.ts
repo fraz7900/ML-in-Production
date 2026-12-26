@@ -1,6 +1,6 @@
 /** T-051 H11b: the points of the review of H12b and H11 (F-T-051-41 to 43, 51 to 54, 61), and the notice at a start. */
 import * as React from "react";
-import { AppState, BackHandler, Switch } from "react-native";
+import { AppState, BackHandler } from "react-native";
 
 import { AppRoot } from "../App";
 import { callRuntimeFor } from "../src/calls/callScope";
@@ -15,7 +15,7 @@ import { UpdateCover, useFullScreenUp } from "../src/screens/UpdateCover";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
 import { SignedInApp } from "../src/SignedInApp";
-import { Button, Chip, Field, Notice } from "../src/ui/kit";
+import { Button, CheckRow, Chip, Field, Notice } from "../src/ui/kit";
 import { PracticeLayer } from "../src/ui/PracticeLayer";
 import { PracticeReport } from "../src/ui/PracticeReport";
 import { SafetyPanel } from "../src/ui/ReportPanel";
@@ -64,7 +64,7 @@ interface Props {
   onPress?: () => void;
   onNotNow?: () => void;
   onChangeText?: (text: string) => void;
-  onValueChange?: (on: boolean) => void;
+  onChange?: (on: boolean) => void;
   [name: string]: unknown;
 }
 type Element = React.ReactElement<Props>;
@@ -105,7 +105,7 @@ function registration(initial: Partial<RegisterScreenProps> = {}) {
   const field = (label: string) => tree().find(({ type, props }) => type === Field && props.label === label)?.props;
   const fill = () => {
     field("Choose a handle")!.onChangeText!("chai_lover");
-    for (const index of [0, 1]) tree().filter(({ type }) => type === Switch)[index]!.props.onValueChange!(true);
+    for (const index of [0, 1]) tree().filter(({ type }) => type === CheckRow)[index]!.props.onChange!(true);
   };
   const type = (code: string) => field(INVITATION_LABEL)!.onChangeText!(code);
   const proceed = async () => {

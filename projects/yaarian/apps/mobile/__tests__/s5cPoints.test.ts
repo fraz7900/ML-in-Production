@@ -1,6 +1,6 @@
 /** T-048 S5c: the small points of the review of S5a and S5b (F-T-048-371, 372, 373, 374, 381, 396, 397). */
 import * as React from "react";
-import { AppState, BackHandler, Switch } from "react-native";
+import { AppState, BackHandler } from "react-native";
 
 import { AppRoot } from "../App";
 import { callRuntimeFor } from "../src/calls/callScope";
@@ -12,7 +12,7 @@ import { UpdateCover } from "../src/screens/UpdateCover";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
 import { SignedInApp } from "../src/SignedInApp";
-import { Button, Field } from "../src/ui/kit";
+import { Button, CheckRow, Field } from "../src/ui/kit";
 import { PracticeLayer } from "../src/ui/PracticeLayer";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
 import { Underneath } from "../src/ui/Underneath";
@@ -55,7 +55,7 @@ interface Props {
   notices?: React.ReactElement<Props>;
   onPress?: () => void;
   onChangeText?: (text: string) => void;
-  onValueChange?: (on: boolean) => void;
+  onChange?: (on: boolean) => void;
   [name: string]: unknown;
 }
 function elements(node: unknown): React.ReactElement<Props>[] {
@@ -240,10 +240,10 @@ function registration(...answers: (string | null)[]) {
   const shown = () => mount.render() as React.ReactElement<Props>;
   const tree = () => elements(shown());
   const field = (label: string) => tree().find(({ type, props }) => type === Field && props.label === label)!.props;
-  const switches = () => tree().filter(({ type }) => type === Switch);
+  const switches = () => tree().filter(({ type }) => type === CheckRow);
   const fill = (handle: string) => {
     field("Choose a handle").onChangeText!(handle);
-    for (const index of [0, 1]) switches()[index]!.props.onValueChange!(true);
+    for (const index of [0, 1]) switches()[index]!.props.onChange!(true);
   };
   const proceed = async () => {
     tree().find(({ type, props }) => type === Button && props.label === "Continue")!.props.onPress!();

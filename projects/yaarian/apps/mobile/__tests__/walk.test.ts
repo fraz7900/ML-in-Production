@@ -51,7 +51,7 @@ const type = async (label: string, value: string) => {
   await look();
 };
 const toggle = async (label: string) => {
-  app.find(`switch "${label}"`, ({ props }) => props.accessibilityLabel === label && typeof props.onValueChange === "function").props.onValueChange?.(true);
+  app.find(`checkbox "${label}"`, ({ props }) => props.accessibilityLabel === label && props.accessibilityRole === "checkbox" && typeof props.onPress === "function").props.onPress?.();
   await look();
 };
 const shows = (words: string) => expect(app.text()).toContain(words);

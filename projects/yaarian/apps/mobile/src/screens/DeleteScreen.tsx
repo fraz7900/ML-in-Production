@@ -65,7 +65,7 @@ export function DeleteScreen({ calls, deletion, onKeep, onDelete, onCall = onKee
         <Notice key={sentence} text={shown ? sentence : null} live />
       ))}
       <Notice text={shown ? status : null} tone={sending ? "info" : "error"} live />
-      <Button label={deletion === "unknown" ? NOT_NOW_INSTEAD : KEEP_ACCOUNT} onPress={onKeep} disabled={sending} />
+      <Button label={deletion === "unknown" ? NOT_NOW_INSTEAD : KEEP_ACCOUNT} kind="secondary" onPress={onKeep} disabled={sending} />
       <Button label={DELETE_FOR_GOOD} kind="danger" onPress={remove} onPressIn={guard.pressIn} onPressOut={guard.pressOut} disabled={sending} busy={sending} />
       <Notice text={contactLine(CONTACT_ADDRESS)} selectable />
     </Screen>

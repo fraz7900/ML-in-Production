@@ -14,13 +14,16 @@ function contrast(one: string, other: string): number {
   return (high! + 0.05) / (low! + 0.05);
 }
 
-/** What stands on what. A disabled button is dimmed and needs no contrast (WCAG 1.4.3). */
+/** What stands on what, including disabled button text (`greyText` on `tint` / `page`). */
 const TEXT: readonly (readonly [keyof Colours, keyof Colours])[] = [
-  ["text", "page"], ["text", "tile"], ["text", "field"], ["text", "tint"], ["greyText", "page"], ["greyText", "tile"], ["greyText", "field"],
+  ["text", "page"], ["text", "tile"], ["text", "field"], ["text", "tint"], ["greyText", "page"], ["greyText", "tile"], ["greyText", "field"], ["greyText", "tint"],
   ["action", "page"], ["action", "tile"], ["onAction", "action"], ["onChosen", "chosen"], ["onDanger", "danger"], ["error", "page"], ["error", "tile"],
 ];
-/** Edges that carry meaning: of a field, and of the chosen chip. */
-const EDGES: readonly (readonly [keyof Colours, keyof Colours])[] = [["fieldEdge", "page"], ["fieldEdge", "tile"], ["fieldEdge", "field"], ["text", "page"], ["text", "tile"]];
+/** Edges that carry meaning: of a field, focused field, disabled button, and the chosen chip. */
+const EDGES: readonly (readonly [keyof Colours, keyof Colours])[] = [
+  ["fieldEdge", "page"], ["fieldEdge", "tile"], ["fieldEdge", "field"], ["fieldEdge", "tint"],
+  ["action", "field"], ["text", "page"], ["text", "tile"],
+];
 
 it.each(["light", "dark"] as const)("can be read: %s", (scheme) => {
   const theme = colours[scheme];

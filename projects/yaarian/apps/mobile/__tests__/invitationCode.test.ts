@@ -1,13 +1,12 @@
 /** T-051 H11: where the server asks for an invitation code, the app asks the person for it. */
 import * as React from "react";
-import { Switch } from "react-native";
 
 import { AppRoot } from "../App";
 import { ApiClient } from "../src/api/client";
 import { RegisterScreen, type RegisterScreenProps } from "../src/screens/RegisterScreen";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
-import { Button, Field, Notice } from "../src/ui/kit";
+import { Button, CheckRow, Field, Notice } from "../src/ui/kit";
 import { HANDLE_TAKEN_TEXT } from "../src/viewmodel/accountTexts";
 import * as words from "../src/viewmodel/invitationTexts";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
@@ -37,7 +36,7 @@ interface Props {
   disabled?: boolean;
   onPress?: () => void;
   onChangeText?: (text: string) => void;
-  onValueChange?: (on: boolean) => void;
+  onChange?: (on: boolean) => void;
   [name: string]: unknown;
 }
 function elements(node: unknown): { type: unknown; props: Props }[] {
@@ -88,7 +87,7 @@ async function app(...replies: (() => Response | Promise<Response>)[]) {
     await flush();
   };
   field("Choose a handle")!.onChangeText!("chai_lover");
-  for (const index of [0, 1]) tree().filter(({ type: kind }) => kind === Switch)[index]!.props.onValueChange!(true);
+  for (const index of [0, 1]) tree().filter(({ type: kind }) => kind === CheckRow)[index]!.props.onChange!(true);
   const { auth } = appOwnerFor(store, { origins, fetchImpl });
   return { auth, storage, sent, root, shown, tree, field, codeField, texts, type, button, proceed };
 }
@@ -132,7 +131,7 @@ describe("the field", () => {
       importantForAutofill: "no",
     });
     const drawn = (capitals: boolean) =>
-      elements(Field({ label: "x", capitals })).find(({ props }) => props.accessibilityLabel === "x")!.props;
+      elements(mountShimmed(Field, { label: "x", capitals }).render()).find(({ props }) => props.accessibilityLabel === "x")!.props;
     expect(drawn(true)).toMatchObject({ autoCapitalize: "characters", autoCorrect: false });
     expect(drawn(false)).toMatchObject({ autoCapitalize: "none", autoCorrect: false });
   });

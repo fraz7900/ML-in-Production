@@ -1,4 +1,4 @@
-import { useContext, useSyncExternalStore, type ReactNode } from "react";
+import { useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, Text, TextInput, useColorScheme, View, type TextInputProps } from "react-native";
 
 import { UPDATE_LINE } from "../viewmodel/updateTexts";
@@ -51,6 +51,7 @@ export interface ButtonProps {
 
 export function Button({ label, onPress, onPressIn, onPressOut, disabled = false, busy = false, kind = "primary" }: ButtonProps) {
   const styles = useStyles();
+  const plain = kind === "link" || kind === "secondary";
   return (
     <Pressable
       accessibilityRole="button"
@@ -59,24 +60,60 @@ export function Button({ label, onPress, onPressIn, onPressOut, disabled = false
       onPress={onPress}
       {...(onPressIn === undefined ? {} : { onPressIn })}
       {...(onPressOut === undefined ? {} : { onPressOut })}
-      style={[styles.button, styles[kind], disabled && styles.disabled]}
+      style={[styles.button, styles[kind], disabled && (plain ? styles.disabledPlain : styles.disabledFilled)]}
     >
-      <Text style={[styles.buttonText, (kind === "link" || kind === "secondary") && styles.plainText, kind === "danger" && styles.dangerText]}>{label}</Text>
+      <Text style={[styles.buttonText, plain && styles.plainText, kind === "danger" && styles.dangerText, disabled && styles.disabledText]}>{label}</Text>
     </Pressable>
   );
 }
 
 /** `capitals`: every letter comes as a capital; without it, nothing is capitalised. */
 export function Field(props: TextInputProps & { label: string; capitals?: boolean }) {
-  const { label, capitals = false, ...input } = props;
+  const { label, capitals = false, onFocus, onBlur, ...input } = props;
+  const [focused, setFocused] = useState(false);
   const styles = useStyles();
   const text = useText();
   const colour = useColours();
   return (
     <View style={styles.field}>
       <Text style={text.strong}>{label}</Text>
-      <TextInput {...input} accessibilityLabel={label} style={styles.input} placeholderTextColor={colour.greyText} autoCapitalize={capitals ? "characters" : "none"} autoCorrect={false} />
+      <TextInput
+        {...input}
+        accessibilityLabel={label}
+        textAlignVertical="center"
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        style={[styles.input, focused && styles.inputFocused]}
+        placeholderTextColor={colour.greyText}
+        autoCapitalize={capitals ? "characters" : "none"}
+        autoCorrect={false}
+      />
     </View>
+  );
+}
+
+/** A tappable row with a real checkbox and tick; at least 48 high. */
+export function CheckRow({ label, checked, disabled = false, onChange }: { label: string; checked: boolean; disabled?: boolean; onChange: (next: boolean) => void }) {
+  const styles = useStyles();
+  const text = useText();
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked, disabled }}
+      disabled={disabled}
+      onPress={() => onChange(!checked)}
+      style={styles.checkRow}
+    >
+      <View style={[styles.checkBox, checked && styles.checkBoxOn]}>{checked ? <Text style={styles.checkTick}>✓</Text> : null}</View>
+      <Text style={[text.body, styles.checkLabel]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -130,6 +167,7 @@ export function PersonCircle({ name }: { name: string }) {
 }
 
 const CIRCLE = 56;
+const CHECK_BOX = 24;
 
 const useStyles = themed((c) => ({
   screen: { flex: 1, backgroundColor: c.page },
@@ -137,18 +175,26 @@ const useStyles = themed((c) => ({
   // Takes another line instead of running off the side at large type.
   title: { flexShrink: 1 },
   fill: { flex: 1 },
-  body: { padding: space.large, paddingTop: space.small, gap: space.medium },
+  body: { padding: space.large, paddingTop: space.small, gap: space.large },
   button: { minHeight: TOUCH_HEIGHT, paddingVertical: space.small, paddingHorizontal: space.large, borderRadius: radius.round, alignItems: "center", justifyContent: "center" },
   primary: { backgroundColor: c.action },
   secondary: { backgroundColor: "transparent" },
   danger: { backgroundColor: c.danger },
   link: { backgroundColor: "transparent", paddingHorizontal: 0 },
-  disabled: { opacity: 0.4 },
+  disabledFilled: { backgroundColor: c.tint, borderWidth: 1, borderColor: c.fieldEdge },
+  disabledPlain: { backgroundColor: "transparent" },
   buttonText: { color: c.onAction, fontSize: type.body, fontWeight: "600" },
   plainText: { color: c.action },
   dangerText: { color: c.onDanger },
+  disabledText: { color: c.greyText },
   field: { gap: space.small },
   input: { minHeight: TOUCH_HEIGHT, borderWidth: 1, borderColor: c.fieldEdge, borderRadius: space.medium, paddingVertical: space.small, paddingHorizontal: space.medium, backgroundColor: c.field, color: c.text, fontSize: type.body },
+  inputFocused: { borderColor: c.action },
+  checkRow: { minHeight: TOUCH_HEIGHT, flexDirection: "row", alignItems: "center", gap: space.medium },
+  checkBox: { minWidth: CHECK_BOX, minHeight: CHECK_BOX, borderWidth: 1, borderColor: c.fieldEdge, borderRadius: space.small, backgroundColor: c.field, alignItems: "center", justifyContent: "center", paddingHorizontal: 2 },
+  checkBoxOn: { backgroundColor: c.action, borderColor: c.action },
+  checkTick: { color: c.onAction, fontSize: type.small, fontWeight: "700" },
+  checkLabel: { flex: 1 },
   notice: { color: c.greyText, fontSize: type.body },
   // Out of the layout, so no line and no gap, but still a view that Android watches (F-T-033-705).
   silent: { position: "absolute", width: 1, height: 1 },
@@ -159,7 +205,7 @@ const useStyles = themed((c) => ({
   chipText: { color: c.text, fontSize: type.body },
   chipTextOn: { color: c.onChosen, fontWeight: "600" },
   row: { flexDirection: "row", flexWrap: "wrap", gap: space.small, alignItems: "center" },
-  tile: { backgroundColor: c.tile, borderRadius: radius.tile, padding: space.medium, gap: space.small },
+  tile: { backgroundColor: c.tile, borderRadius: radius.tile, padding: space.medium, gap: space.medium },
   circle: { width: CIRCLE, height: CIRCLE, borderRadius: radius.round, backgroundColor: c.tint, alignItems: "center", justifyContent: "center" },
   initial: { color: c.text, fontSize: type.heading, fontWeight: "700" },
 }));

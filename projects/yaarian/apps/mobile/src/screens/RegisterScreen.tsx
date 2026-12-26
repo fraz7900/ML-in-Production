@@ -1,8 +1,8 @@
 import { readInvitationCode } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { AppState, Switch, Text, View } from "react-native";
+import { AppState, Text } from "react-native";
 
-import { Button, Field, Notice, Screen } from "../ui/kit";
+import { Button, CheckRow, Field, Notice, Screen } from "../ui/kit";
 import { useText } from "../ui/useStyles";
 import { useSpoken } from "../ui/useSpoken";
 import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../viewmodel/invitationTexts";
@@ -127,24 +127,8 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
       <Field label="Choose a handle" value={form.handle} onChangeText={(handle) => setForm({ ...form, handle })} maxLength={20} editable={!busy} />
       <Notice text={HANDLE_ADVICE} />
       <Notice text={REGISTER_ADVICE} />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Switch
-          accessibilityLabel={ADULT_DECLARATION}
-          value={form.declaredAdult}
-          disabled={busy}
-          onValueChange={(value) => setForm(toggleAdult(form, value))}
-        />
-        <Text style={[look.body, { flex: 1 }]}>{ADULT_DECLARATION}</Text>
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Switch
-          accessibilityLabel={TERMS_ACCEPTANCE}
-          value={form.acceptedTerms}
-          disabled={busy}
-          onValueChange={(acceptedTerms) => setForm({ ...form, acceptedTerms })}
-        />
-        <Text style={[look.body, { flex: 1 }]}>{TERMS_ACCEPTANCE}</Text>
-      </View>
+      <CheckRow label={ADULT_DECLARATION} checked={form.declaredAdult} disabled={busy} onChange={(value) => setForm(toggleAdult(form, value))} />
+      <CheckRow label={TERMS_ACCEPTANCE} checked={form.acceptedTerms} disabled={busy} onChange={(acceptedTerms) => setForm({ ...form, acceptedTerms })} />
       <Notice text={invited ? INVITATION_TEXT : null} live />
       {invited ? (
         <Field

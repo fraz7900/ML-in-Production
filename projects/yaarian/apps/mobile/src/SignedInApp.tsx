@@ -100,7 +100,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
     <Screen title={title}>
       <Notice text={state.error ?? "Loading…"} tone={state.error === null ? "info" : "error"} />
       {state.error === null ? null : <Button label="Try again" onPress={state.reload} />}
-      <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
+      <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />
     </Screen>
   );
 }

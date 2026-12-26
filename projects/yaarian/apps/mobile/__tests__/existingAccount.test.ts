@@ -1,12 +1,11 @@
 /** T-048 S5b: a phone that already has an account is asked before the old one is closed. */
 import * as React from "react";
-import { Switch } from "react-native";
 
 import { AppRoot } from "../App";
 import { ConfirmScreen } from "../src/screens/ConfirmScreen";
 import { RegisterScreen, type RegisterScreenProps } from "../src/screens/RegisterScreen";
 import { SessionStore } from "../src/session/sessionStore";
-import { Button, Field } from "../src/ui/kit";
+import { Button, CheckRow, Field } from "../src/ui/kit";
 import * as words from "../src/viewmodel/accountTexts";
 import { GENERIC_TEXT } from "../src/viewmodel/practiceTexts";
 import { registerErrorText, type RegisterForm } from "../src/viewmodel/register";
@@ -82,7 +81,7 @@ describe("what the app does with the server's answer", () => {
   });
 });
 
-interface Props { children?: unknown; label?: string; value?: unknown; onPress?: () => void; onChangeText?: (text: string) => void; onValueChange?: (on: boolean) => void }
+interface Props { children?: unknown; label?: string; value?: unknown; onPress?: () => void; onChangeText?: (text: string) => void; onChange?: (on: boolean) => void }
 function elements(node: unknown): { type: unknown; props: Props }[] {
   if (Array.isArray(node)) return node.flatMap(elements);
   if (!React.isValidElement(node)) return [];
@@ -100,7 +99,7 @@ function filled(...answers: (string | null)[]) {
   const mount = mountShimmed(RegisterScreen, { busy: false, error: null, onSubmit });
   const tree = () => elements(mount.render());
   tree().find(({ type }) => type === Field)!.props.onChangeText!("chai_lover");
-  for (const index of [0, 1]) tree().filter(({ type }) => type === Switch)[index]!.props.onValueChange!(true);
+  for (const index of [0, 1]) tree().filter(({ type }) => type === CheckRow)[index]!.props.onChange!(true);
   const proceed = async () => {
     tree().find(({ type, props }) => type === Button && props.label === "Continue")!.props.onPress!();
     await flush();

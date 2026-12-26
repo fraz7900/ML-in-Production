@@ -64,7 +64,7 @@ export function ProfileSetupScreen({
       </Row>
       <Notice text={error} tone="error" />
       <Button label="Save profile" disabled={update === null || busy} onPress={() => void save()} />
-      <Button label="Sign out on this phone" kind="danger" onPress={onSignOut} />
+      <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />
     </Screen>
   );
 }
