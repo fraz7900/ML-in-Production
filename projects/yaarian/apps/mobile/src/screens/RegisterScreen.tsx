@@ -147,7 +147,7 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
           importantForAutofill="no"
         />
       ) : null}
-      <Notice text={drawn ? shownError : null} tone={goodNews ? "info" : "error"} live selectable />
+      <Notice text={drawn ? shownError : null} tone={goodNews ? "info" : "error"} live selectable separateLines={goodNews} />
       <Button label="Continue" disabled={blocked || busy} onPress={submit} />
     </Screen>
   );

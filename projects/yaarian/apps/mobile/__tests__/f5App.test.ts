@@ -1,6 +1,6 @@
 import { mount, type Mounted } from "../test-support/realApp/mount";
 import React from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo, Dimensions, PixelRatio, Platform, ScrollView, StyleSheet, Text, useColorScheme } from "react-native";
 import { AppRoot } from "../App";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { EventBus } from "../src/events/bus";
@@ -8,8 +8,10 @@ import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
 import { PracticeReport } from "../src/ui/PracticeReport";
 import { REPORT_THANKS_TEXT, SafetyPanel } from "../src/ui/ReportPanel";
+import { colours } from "../src/ui/theme";
 import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 import { wasAsked } from "../src/viewmodel/askedRequests";
+import { DELETE_SENTENCES } from "../src/viewmodel/deletionTexts";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeMessage, makeRequest } from "../test-support/fixtures";
 import { memoryStorage, sessionOf } from "../test-support/storageFakes";
 
@@ -19,6 +21,8 @@ const CARD = { accountId: FRIEND, handle: "quiet_owl", ...CATALOG };
 const LIST = "GET /v1/friend-requests";
 const SEND = "POST /v1/friend-requests";
 const OFFER = "Send friend request";
+const CHAT_WARNING = "Your chat disappears for both of you and is erased within 3 days.";
+const REPORT_FIRST = "If you want to report a message, do that first.";
 const event = { nativeEvent: {}, stopPropagation() {}, preventDefault() {}, persist() {} };
 const request = (from = ME, to = FRIEND, status: "pending" | "accepted" = "pending") =>
   makeRequest({ from, to, status, expiresAt: "2099-01-01T00:00:00.000Z" });
@@ -141,6 +145,15 @@ async function phoneApp() {
   };
   await app.pass();
   return { app, owner, sent, answers, data, browse, visit, online: async () => { Socket.current.onopen?.(); await app.pass(); } };
+}
+
+async function openChat(q: Awaited<ReturnType<typeof phoneApp>>) {
+  q.data("GET /v1/friendships", { items: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: CARD.handle, since: "2026-12-01T10:00:00.000Z" }] });
+  q.data(`GET /v1/friendships/${FRIENDSHIP}/messages`, { items: ["m1", "m2", "m3"].map((id) => makeMessage(id, "2026-12-24T00:00:00.000Z", FRIEND)) });
+  await q.online();
+  const tile = q.app.find("friend tile", ({ type, props, words }) => typeof type === "string" && typeof props.onClick === "function" && words.includes(CARD.handle));
+  tile.props.onClick!(event);
+  await q.app.pass(650);
 }
 
 // Astra o/lift: the same scope survives a suspension, with a new API client.
@@ -267,13 +280,8 @@ test.each([false, true])("710: late thanks appears and is spoken once (arrives w
   const q = await phoneApp();
   const post = deferred<Response>();
   try {
-    q.data("GET /v1/friendships", { items: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: CARD.handle, since: "2026-12-01T10:00:00.000Z" }] });
-    q.data(`GET /v1/friendships/${FRIENDSHIP}/messages`, { items: ["m1", "m2", "m3"].map((id) => makeMessage(id, "2026-12-24T00:00:00.000Z", FRIEND)) });
     q.answers.set("POST /v1/reports", () => post.promise);
-    await q.online();
-    const tile = q.app.find("friend tile", ({ type, props, words }) => typeof type === "string" && typeof props.onClick === "function" && words.includes(CARD.handle));
-    tile.props.onClick!(event);
-    await q.app.pass(650);
+    await openChat(q);
     await press(q.app, "Report message");
     field(q.app).onChangeText!("a");
     await q.app.pass();
@@ -299,6 +307,109 @@ test.each([false, true])("710: late thanks appears and is spoken once (arrives w
     expect([first, beside, second, q.app.text().includes(REPORT_THANKS_TEXT)]).toEqual([true, false, false, false]);
     if (whileOpen) expect(spoken.mock.calls.filter(([line]) => line === REPORT_THANKS_TEXT)).toHaveLength(1);
   } finally {
+    q.app.unmount();
+  }
+});
+
+test.each(["chat", "unsent message report", "sent message report", "gone chat"] as const)("block chat warning: %s", async (where) => {
+  const q = await phoneApp();
+  try {
+    await openChat(q);
+    if (where !== "chat") await press(q.app, "Report message");
+    if (where === "sent message report") {
+      q.answers.set("POST /v1/reports", () => new Response(null, { status: 204 }));
+      await press(q.app, "Harassment");
+      await press(q.app, "Send report");
+      expect(q.app.text()).toContain(REPORT_THANKS_TEXT);
+    }
+    if (where === "gone chat") {
+      q.data("GET /v1/friendships", { items: [] });
+      q.answers.set(`GET /v1/friendships/${FRIENDSHIP}/messages`, () => jsonResponse({ error: "not_found" }, 404));
+      await q.online();
+      expect(q.app.text()).toContain("This chat is no longer available.");
+    }
+    await press(q.app, "Block");
+    expect(q.app.text()).toContain("You won't see or reach each other any more.");
+    expect(q.app.text().includes(CHAT_WARNING)).toBe(where !== "gone chat");
+    expect(q.app.text().includes(REPORT_FIRST)).toBe(where === "chat" || where === "unsent message report");
+  } finally {
+    q.app.unmount();
+  }
+});
+
+test.each(["incoming", "outgoing", "non-friend", "loading", "failed"] as const)("block profile warning: %s", async (status) => {
+  const q = await phoneApp();
+  try {
+    if (status === "incoming") q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
+    if (status === "outgoing") q.data(LIST, { items: [request(ME, FRIEND, "accepted")] });
+    if (status === "loading") q.answers.set(LIST, () => deferred<Response>().promise);
+    if (status === "failed") q.answers.set(LIST, () => jsonResponse({ error: "internal" }, 500));
+    await q.browse();
+    await q.visit();
+    await press(q.app, "Block");
+    expect(q.app.text()).toContain("You won't see or reach each other any more.");
+    expect(q.app.text().includes(CHAT_WARNING)).toBe(status === "incoming" || status === "outgoing");
+  } finally {
+    q.app.unmount();
+  }
+});
+
+test("Block in a call still acts immediately", async () => {
+  const block = jest.fn(async () => undefined);
+  const app = mount(React.createElement(SafetyPanel, { api: { block } as never, target: { accountId: FRIEND, context: "call" }, onBlocked: jest.fn() }));
+  try {
+    await press(app, "Block");
+    expect(block).toHaveBeenCalledWith({ accountId: FRIEND });
+    expect(app.text()).not.toContain(CHAT_WARNING);
+  } finally {
+    app.unmount();
+  }
+});
+
+test.each([
+  ["ios", "light"], ["ios", "dark"], ["android", "light"], ["android", "dark"],
+] as const)("deletion and block copy in scrollable screens at 2x on %s in %s mode", async (os, scheme) => {
+  jest.replaceProperty(Platform, "OS", os);
+  (useColorScheme as jest.Mock).mockReturnValue(scheme);
+  jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(2);
+  jest.spyOn(Dimensions, "get").mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 2 });
+  const q = await phoneApp();
+  const attainable = (labels: string[], sentences: readonly string[]) => {
+    const elements = q.app.drawn();
+    const scroller = elements.find((element) => element.type === ScrollView && labels.every((label) => element.words.includes(label)));
+    expect(scroller).toBeDefined();
+    for (const label of labels) expect(action(q.app, label)?.touchable).toBe(true);
+    for (const sentence of sentences) {
+      const line = q.app.find(sentence, (element) => element.type === Text && element.words === sentence);
+      expect(line.props.numberOfLines).toBeUndefined();
+      expect(StyleSheet.flatten(line.props.style as never)).toMatchObject({ color: colours[scheme].greyText });
+      expect(StyleSheet.flatten(line.props.style as never)).not.toHaveProperty("height");
+    }
+  };
+  try {
+    await openChat(q);
+    await press(q.app, "Block");
+    attainable(["Go back", "Block"], [CHAT_WARNING, REPORT_FIRST]);
+    await press(q.app, "Go back");
+    await press(q.app, "Back");
+    await press(q.app, "Settings");
+    await press(q.app, "Delete my account");
+    attainable(["Keep my account", "Delete for good"], DELETE_SENTENCES);
+    const eraseBy = "2027-01-24T12:00:00.000Z";
+    q.data("DELETE /v1/account", { eraseBy });
+    await press(q.app, "Delete for good");
+    const date = new Date(eraseBy).toLocaleDateString(undefined, { dateStyle: "long" });
+    const farewell = [
+      "Your account is deleted.",
+      `Your chats are erased within 3 days, your profile, requests and calls by ${date}.`,
+      "If a call was not closed properly, the record that it took place can stay longer.",
+    ];
+    for (const sentence of farewell) {
+      const line = q.app.find(sentence, (element) => element.type === Text && element.words === sentence);
+      expect(line.props.accessibilityLiveRegion).toBe("polite");
+    }
+  } finally {
+    (useColorScheme as jest.Mock).mockReset();
     q.app.unmount();
   }
 });

@@ -109,6 +109,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
       onOpenChange={(open) => (formOpen.current = open)}
       outbox={outbox}
       openOnly={reporting !== null}
+      losesChat={!gone}
       {...(blockPeer === undefined ? {} : { blockPeer })}
     />
   );

@@ -17,5 +17,5 @@ export function SaidError({ text, good = false }: { text: string; good?: boolean
     if (!hidden) setDrawn(true);
   }, [hidden]);
   useSpoken(drawn || !hidden ? text : null);
-  return <Notice text={drawn ? text : null} tone={good ? "info" : "error"} live />;
+  return <Notice text={drawn ? text : null} tone={good ? "info" : "error"} live separateLines={good} />;
 }

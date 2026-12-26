@@ -82,15 +82,18 @@ describe("the words", () => {
       DELETE_INSTEAD: "Delete it instead",
       DELETE_TITLE: "Delete your account?",
       DELETE_SENTENCES: [
-        "Your profile disappears at once, and you are signed out.",
+        "Your profile disappears at once and you are signed out.",
         "Your friends are not told, and your chats disappear for them too.",
-        "After that we erase your profile, chats, calls and requests, and tell you by when.",
+        "Within 3 days we erase your chats, for both sides.",
+        "Within 30 days we erase your profile, your requests and your calls.",
+        "If a call was not closed properly, the record that it took place can stay longer, without anything that was said.",
+        "Your name stays taken, so that nobody can pass for you.",
+        "We also keep the dates of your account, who blocked whom, and what our team decided about your account.",
+        "Reports by you or about you stay for a limited time, with a copy of the message or the bio they are about.",
+        "A report that we have to keep as evidence can stay longer, without a fixed end.",
+        "A suspension or ban stays.",
         "This can't be undone.",
         "We can't bring the account back.",
-        "If somebody reported you, we keep that report and the message it is about for a limited time.",
-        "Reports you sent stay too, for a limited time.",
-        "A report that we must keep, such as one passed to the police, stays longer.",
-        "A suspension or ban stays.",
         "To come back later you may need a new invitation code.",
       ],
       KEEP_ACCOUNT: "Keep my account",
@@ -101,7 +104,7 @@ describe("the words", () => {
       NOT_NOW_INSTEAD: "Not now",
     });
     const date = new Date(ERASE_BY).toLocaleDateString(undefined, { dateStyle: "long" });
-    expect(deletedText(ERASE_BY)).toBe(`Your account is deleted. Your profile, chats, calls and requests are erased by ${date}.`);
+    expect(deletedText(ERASE_BY)).toBe(`Your account is deleted.\nYour chats are erased within 3 days, your profile, requests and calls by ${date}.\nIf a call was not closed properly, the record that it took place can stay longer.`);
   });
 });
 

@@ -69,6 +69,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
     () => wasAsked(askedKey, profile.accountId),
   );
   const [listBlocked, setListBlocked] = useState(false);
+  const [losesChat, setLosesChat] = useState(false);
   const sent = !sending && (askedNow || listBlocked);
   const sendLock = useRef(false);
   const pressOffer = useRef<string | null>(null);
@@ -115,12 +116,15 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       return;
     }
     const mine = outgoingReads.current.begin();
+    setLosesChat(false);
     const readSeq = nextAskedReadSeq(askedKey);
     void api
       .listFriendRequests()
       .then((reply) => {
         if (!signInIsCurrent() || !mounted.current || !outgoingReads.current.isCurrent(mine) || !Array.isArray(reply?.items)) return;
-        if (reply.items.some((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId))) {
+        const accepted = reply.items.some((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId));
+        setLosesChat(accepted);
+        if (accepted) {
           rememberAsked(askedKey, profile.accountId);
           setListBlocked(true);
           setAsking(false);
@@ -339,6 +343,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       )}
       {/* One filled button per form (F-T-054-95): friend-request send and report send are separate forms. */}
       <SafetyPanel
+        losesChat={losesChat && !reportOnly}
         api={api}
         target={{ accountId: profile.accountId, context: "profile" }}
         onBlocked={onBlocked}

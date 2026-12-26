@@ -200,6 +200,6 @@ it("441: the line for an empty code is there again on a form that was built anew
 
 it("251 and 263: one stop for each sentence, and the report that is kept is named as the exception", () => {
   for (const sentence of DELETE_SENTENCES) expect(sentence.match(/[.?!]/g)).toHaveLength(1);
-  expect(DELETE_SENTENCES.join(" ")).toContain("A report that we must keep");
-  expect(deletedText(ERASE_BY)).toMatch(/^Your account is deleted\. Your profile, chats, calls and requests are erased by /);
+  expect(DELETE_SENTENCES.join(" ")).toContain("A report that we have to keep as evidence");
+  expect(deletedText(ERASE_BY)).toMatch(/^Your account is deleted\.\nYour chats are erased within 3 days, your profile, requests and calls by /);
 });

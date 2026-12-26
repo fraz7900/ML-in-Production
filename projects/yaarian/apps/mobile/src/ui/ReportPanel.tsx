@@ -5,7 +5,7 @@ import { AccessibilityInfo, Platform, Text, View } from "react-native";
 import { ApiError } from "../api/errors";
 import { errorText } from "../viewmodel/errorText";
 import type { ApiClient } from "../api/client";
-import { BLOCK_FAILED_TEXT, BLOCKED_TEXT, blockFailureText, runBlock } from "../viewmodel/block";
+import { BLOCK_CHAT_TEXT, BLOCK_FAILED_TEXT, BLOCK_REPORT_FIRST_TEXT, BLOCKED_TEXT, blockFailureText, runBlock } from "../viewmodel/block";
 import {
   keyOf, personOf, refusedAsItIs, wordsTooLong, type BlockPeer, type SafetyOutbox, type SafetyRequest,
 } from "../viewmodel/safetyOutbox";
@@ -20,12 +20,15 @@ import { useSpoken } from "./useSpoken";
 
 export const BLOCK_CONFIRM_TEXT = "You won't see or reach each other any more. You can't undo this.";
 
-function BlockBack({ onKeep }: { onKeep: () => void }) {
+function BlockBack({ onKeep, losesChat, reportFirst }: { onKeep: () => void; losesChat: boolean; reportFirst: boolean }) {
   const [shown, setShown] = useState(false);
   useEffect(() => setShown(true), []);
   useBackButton(onKeep);
-  useSpoken(BLOCK_CONFIRM_TEXT);
-  return <Notice text={shown ? BLOCK_CONFIRM_TEXT : null} live />;
+  const lines = [BLOCK_CONFIRM_TEXT];
+  if (losesChat) lines.push(BLOCK_CHAT_TEXT);
+  if (losesChat && reportFirst) lines.push(BLOCK_REPORT_FIRST_TEXT);
+  useSpoken(lines.join(" "));
+  return <>{lines.map((line) => <Notice key={line} text={shown ? line : null} live />)}</>;
 }
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
@@ -100,6 +103,7 @@ export function SafetyPanel({
   place,
   onOpenChange,
   openOnly = false,
+  losesChat = false,
   now = elapsed,
 }: {
   api: ApiClient;
@@ -125,6 +129,7 @@ export function SafetyPanel({
   onOpenChange?: (open: boolean) => void;
   /** Shows the report form open without a "Report" toggle button; "Block" stays offered. */
   openOnly?: boolean;
+  losesChat?: boolean;
   /** Monotonic clock for double-tap guards. */
   now?: () => number;
 }) {
@@ -365,7 +370,7 @@ export function SafetyPanel({
   if (confirmingBlock) {
     return (
       <View style={{ gap: 8 }}>
-        <BlockBack onKeep={() => setConfirmingBlock(false)} />
+        <BlockBack onKeep={() => setConfirmingBlock(false)} losesChat={losesChat} reportFirst={target.messageId === undefined || (!alreadySent && !reportOnWay)} />
         <Text accessibilityRole="header" style={look.strong}>{name === null ? "Block this person?" : `Block ${name}?`}</Text>
         <Button label="Go back" kind="link" onPress={() => setConfirmingBlock(false)} />
         <Button
