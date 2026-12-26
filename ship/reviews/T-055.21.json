@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "4967cfd0dbc25326b15c688ea71cafdbf07c7790",
+  "base": "52d340eb09d15b318db0f634c1ec8039f7a335cc",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "ecd15526-6743-4640-8451-af9b45be105e"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts"
+  ],
+  "written_at": "2026-12-26T09:31:57.477357+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PASS. T-055 slice 0, delta 52d340eb..4967cfd0, read and tried at 4967cfd0. No BLOCKER, no MAJOR; 4 new MINOR (276 to 279). 246, 247, 248, 261, 262, 263, 264 are fixed; 96, 99, 234 stay open as MINOR by intent; 153 stays open as a whole. Time: every pattern of the file alone on 1,500 texts of 320 units built from pieces, slowest 0.07 ms; at most quadratic up to 2,560 units; the whole check at most 0.08 ms there and 1.4 ms for letters that grow in NFKD. IPv6: 200,000 valid addresses of node's own judge with words before and behind: all with two groups or more are refused, none passes that was refused at the base; 97,650 small words differ from the base only with five hex letters or three colons. Numbers: 2,000 random ones for each of 5 shapes. With no digit added, whole thousands let 0.4 to 0.65 % of the numbers with 10 to 12 digits pass that were refused; with years, dates and round hours together 16 to 20 % pass, before 16 to 20 %, so 'one in five' is true. With zeros added every number passes as thousands (277). Honest sentences: of 258 and 141 none is newly refused, 8 are newly taken. Checks: 679 shared tests, typecheck of all workspaces, eslint on packages/shared/src: clean. Planted faults: 55, each proven loaded, vitest's module cache on disk off: 27 caught, 28 missed, 26 of them with a text that changes its answer (278). The Hermes compiler takes all 43 patterns and refuses a wrong property as control. Not verified: a running Hermes or a phone (answers and times), the server and app slices of 153, a real HTTP answer, database tests, the full 'npm run lint', scripts/check.sh. One file is left over: my first clock.mjs made vitest write projects/yaarian/packages/shared/.vitest/json/output.json (untracked, 75 kB); it is mine and can go, I may not delete it.",
+    "findings": [
+      {
+        "id": "F-T-055-276",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 123,
+        "title": "The wider link rules newly refuse a few honest texts: 'I sleep at 11 p.m.Me and my cat', 'I love tea.Do/say what you like'",
+        "evidence": "[ordinary mistake] Taken at 52d340eb, refused now. (1) 'p.m.' or 'a.m.' and a forgotten space before 'Me': 'I sleep at 11 p.m.Me and my cat', 'Up at 5 a.m.Me time then tea', also 'It is who I'm.Me too'. The head and line 120 promise to bear a forgotten space. No point before the host, '(?:^|[^\\\\p{L}\\\\p{N}.])[tm]\\\\.me', takes the first two again and all 267 tests stay green; 'www.m.Me/name', 'https://m.Me/name' and 'x.m.me/name' stay refused, 'look...m.Me/name' and a bare 'a.t.me' would pass. (2) 'Do/' and 'Im/' after a forgotten space: 'I love tea.Do/say what you like', 'chai.Do/karo'; the same price as 'music.In/out' before, rare, fine to leave. (3) Three colons at the end: 'Up at 10:30:::', '3:1:::)'. Harmless: 'Up at 10:30::' was refused before, too.",
+        "test": "data/contract-r6-opus/probe.mjs, last.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-277",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 8,
+        "title": "Whole thousands do not count any more, so every number can be written with them, and the head does not name them",
+        "evidence": "[missing context] '0, 321,000, 456,000, 789,000' and '+92, 321,000, 456,000, 789,000' pass now and were refused at 52d340eb: 2,000 of 2,000 random numbers, before 0. With no digit added it is 0.4 to 0.65 % ('923,000, 7.44-4.29'). It is no new kind of hole: with years ('2003, 2021, 2045, 2067, 2089') 2,000 of 2,000 passed before and pass now, the head says that a number cut up with care gets through, and round 5 proposed this form for 'Rs 10,000, 20,000, 50,000'. But line 8 lists 'years, full dates and round hours' as what does not count; 'whole thousands' belongs in that list. The rest of the head is true, sentence by sentence.",
+        "test": "data/contract-r6-opus/numbers.mjs, probe.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-278",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.test.ts",
+        "line": 58,
+        "title": "26 of 55 planted faults in the new lines change an answer and are not caught",
+        "evidence": "[ordinary mistake] Most useful, because the fault opens the way to real numbers or links: '923 001 234 567' and '923.001.234.567' must be refused (round numbers with spaces or points and any digits; only the commas are tested), '0, 321,450, 678,900' (thousands that end in any 0), '3214567,000' (a long head), 'T.me' (t.me gone from the rule), 'Tiny.Cc/x', 'Chai.Im/x', '0300000', '030,000,000', '98,76,54,32,100', '98,76,54,320', '12 340 500', '123,450,000', '12 340,000', '1.000, 2.000, 3.000'. Must be taken: 'Up at 10:30: tea' and 'Open::10:30' (the two lines for one colon beside a word), '12345::1', '10:30::tea::5', 'a1:b:c:d:e:f:a' (seven groups), 'a1:b:c:d:e:f:a:b:c' (nine), 'Team.Me and you', 'a.Me and you', 'T.Meena', '300.000.000', '100000000 steps'. No text was found for v6FrontAlways and v6BackAlways; they seem to change nothing. The old slow pattern is caught by the new time test.",
+        "test": "data/contract-r6-opus/faults.mjs, fault-list.mjs, witness.mjs, last.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-279",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.test.ts",
+        "line": 126,
+        "title": "The new time test is near its limit of 20 ms when it is run alone",
+        "evidence": "[ordinary mistake] In the whole file it takes at most 0.4 ms (30 runs, also 12 at once), so CI is safe. Alone ('-t \"answers at once\"') the patterns are still cold: up to 12.3 ms, with 12 runs at once up to 22.4 ms for the test as a whole; none of 30 went red. One bioProblem call before the clock starts takes this away.",
+        "test": "data/contract-r6-opus/clock.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-246",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 123,
+        "title": "Changing a single letter's case lets the m.me contact link through",
+        "evidence": "[ordinary mistake] Fixed: 'm.Me/name', 'M.Me/name', 'm.mE/name', wide letters and a bare 'M.Me' are refused, also 'Forms.Gle/x', 'Goo.Gl/x', 'Bit.Do/x', 'Tiny.Cc/x', 'Chai.Im/x'. The honest price stands in 276, rarer short links in 99.",
+        "test": "data/contract-r6-opus/probe.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-247",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 100,
+        "title": "The IPv6 suffix check breaks the shared response time budget on short text",
+        "evidence": "[ordinary mistake] Fixed: at most 0.10 ms for 5,760 units of colons and words. No other pattern of the file grows faster than the square of the length. The answers are those of the base, and an address beside a word of five or more hex letters ('facade:2001:db8::1') is found now, too.",
+        "test": "data/contract-r6-opus/v6.mjs, slow.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-248",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 173,
+        "title": "The summary of phone exceptions omits solitary long round numbers",
+        "evidence": "[ordinary mistake] Fixed: '9870000000', '9990000000', '3000000000' and '030,000,000' are refused, nine digits ('987000000') pass. With signs a round number may still be long ('987 000 000 000', '1,000,000,000'), as meant.",
+        "test": "data/contract-r6-opus/probe.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-261",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 158,
+        "title": "The limit of ten digits newly refuses honest lists: large round numbers, two short dates, long tennis scores",
+        "evidence": "[missing context] Fixed for the round numbers, also in Urdu digits, with '1 500 000', '1.500.000' and '1,00,00,000'. Two short dates, long scores, two long verses and '10.000, 20.000, 50.000' stay refused: the accepted price, see 234. What it costs stands in 277.",
+        "test": "data/contract-r6-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.test.ts",
+        "line": 27,
+        "title": "24 of 81 planted faults in the new lines are not caught; the round hours have no test at all",
+        "evidence": "[ordinary mistake] Fixed by reading: every text that round 5 named for bio.ts is in the lists with the right answer. The older faults were not run again; those in the lines of this delta stand in 278.",
+        "test": "data/contract-r6-opus/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-263",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 8,
+        "title": "The head is true, but does not say how large the two holes are that remain by intent",
+        "evidence": "[missing context] Fixed, and both sizes hold at this commit: 16 to 20 % of numbers with 10 to 12 digits, 100 % of those with nine. One word is missing, see 277.",
+        "test": "data/contract-r6-opus/numbers.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-264",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 7,
+        "title": "The price of the mottos: a site of three words with capitals passes at the end of the bio",
+        "evidence": "[missing context] Fixed: the head names it with an example.",
+        "test": "data/contract-r6-opus/probe.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-96",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 127,
+        "title": "The new rule 'any ending with something behind a stroke' refuses degrees and forgotten spaces",
+        "evidence": "[missing context] Open by intent, as the brief says; the line is not changed in this delta.",
+        "test": "data/contract-r6-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-99",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 131,
+        "title": "Some openly written links and numbers still pass",
+        "evidence": "[missing context] Open by intent, less than before. Still taken, as at the base: short links whose ending begins with a capital, 'Is.Gd/x', 'Amzn.To/x', 'Solo.To/x', 'Rb.Gy/x', 'Shorturl.At/x', 'Spoti.Fi/x', 'J.Mp/x', 'Tiny.One/x', and 'm。Me/name'. With a small ending ('Solo.to/x'), as people and phones write it, all are refused; the head calls them rare web endings.",
+        "test": "data/contract-r6-opus/probe.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-234",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 164,
+        "title": "Honest sentences that were refused before and still are: numbers in lakh, verses, scores, ages, degrees in other letters",
+        "evidence": "[missing context] Open by intent: 37 of the 258 sentences of round 4 are refused (before 38), mostly lists of small numbers.",
+        "test": "data/contract-r6-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-153",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 202,
+        "title": "Accepting a question with 200 existing friends cannot open the new chat",
+        "evidence": "[missing context] Not touched by this delta. The contract part was found sound in round 5 and does not hold this slice back; open as a whole until the server and the app use the answer.",
+        "test": "data/contract-r5-opus/answer.mjs",
+        "decision": null
+      }
+    ]
+  },
+  "gate_disagrees": true
+}
