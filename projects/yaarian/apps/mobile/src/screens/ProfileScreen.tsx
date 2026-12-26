@@ -49,7 +49,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const [sending, setSending] = useState(false);
   const sendLock = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const choice = choices.find((item) => item.key === choiceKey) ?? null;
+  const choice = choices.find((item) => item.key === choiceKey) ?? choices[0] ?? null;
   const question = questions.find((item) => item.key === questionKey) ?? null;
 
   /** Only the report form is left (F-T-052-252): the profile is gone, and the server still takes the report. */
@@ -101,12 +101,6 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
               ))}
             </View>
           </View>
-          {profile.bio === undefined ? null : (
-            <View style={{ gap: 2 }}>
-              <Text style={look.small}>In their own words</Text>
-              <Text style={look.body}>{profile.bio}</Text>
-            </View>
-          )}
           <Row>
             {profile.languages.map((code) => (
               <View key={`l:${code}`} style={styles.tag}>
@@ -119,29 +113,56 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
               </View>
             ))}
           </Row>
-          {choice === null ? null : <Text style={look.body}>{choice.label}</Text>}
-          {choosingHello ? (
-            <Row>
-              {choices.map((item) => (
-                <Chip key={item.key} label={item.label} selected={choiceKey === item.key} onPress={() => setChoiceKey(item.key)} />
-              ))}
-            </Row>
-          ) : null}
-          <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null || sending} busy={sending} onPress={() => void send(choice)} />
-          <Row>
-            <Button label="Choose other words" kind="link" disabled={sending} onPress={() => setChoosingHello((open) => !open)} />
-            <Button label="Ask a question" kind="secondary" disabled={sending} onPress={() => setAsking((open) => !open)} />
-          </Row>
+          {profile.bio === undefined ? null : (
+            <View style={{ gap: 2 }}>
+              <Text style={look.small}>In their own words</Text>
+              <Text style={look.body}>{profile.bio}</Text>
+            </View>
+          )}
           {asking ? (
             <>
+              {question === null ? null : (
+                <View style={styles.preview}>
+                  <Text style={look.small}>You will send:</Text>
+                  <Text style={look.body}>{question.label}</Text>
+                </View>
+              )}
+              <Button label="Send this question" disabled={question === null || sending} busy={sending} onPress={() => void send(question)} />
+              <Button label="Ask a question" kind="secondary" expanded={asking} disabled={sending} onPress={() => setAsking(false)} />
               <Row>
                 {questions.map((item) => (
                   <Chip key={item.key} label={item.label} selected={questionKey === item.key} onPress={() => setQuestionKey(item.key)} />
                 ))}
               </Row>
-              <Button label="Send" disabled={question === null || sending} busy={sending} onPress={() => void send(question)} />
             </>
-          ) : null}
+          ) : (
+            <>
+              {choice === null ? null : (
+                <View style={styles.preview}>
+                  <Text style={look.small}>You will send:</Text>
+                  <Text style={look.body}>{choice.label}</Text>
+                </View>
+              )}
+              <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null || sending} busy={sending} onPress={() => void send(choice)} />
+              <Row>
+                <Button label="Choose other words" kind="link" expanded={choosingHello} disabled={sending} onPress={() => setChoosingHello((open) => !open)} />
+                <Button label="Ask a question" kind="secondary" expanded={asking} disabled={sending} onPress={() => {
+                  setChoosingHello(false);
+                  setAsking(true);
+                }} />
+              </Row>
+              {choosingHello ? (
+                <>
+                  <Text style={look.strong}>{DISCOVERY_LABELS.chooseIntro}</Text>
+                  <Row>
+                    {choices.map((item) => (
+                      <Chip key={item.key} label={item.label} selected={choice?.key === item.key} onPress={() => setChoiceKey(item.key)} />
+                    ))}
+                  </Row>
+                </>
+              ) : null}
+            </>
+          )}
           <Notice text={notice} live />
           {practice === null ? null : <PracticePart key={profile.accountId} door={practice} profile={profile} own={own} />}
         </>
@@ -162,5 +183,6 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
 const useStyles = themed((c) => ({
   head: { flexDirection: "row", alignItems: "center", gap: space.medium },
   meta: { flex: 1, gap: 2 },
+  preview: { gap: 2 },
   tag: { backgroundColor: c.tint, borderRadius: radius.round, paddingVertical: 4, paddingHorizontal: space.small },
 }));

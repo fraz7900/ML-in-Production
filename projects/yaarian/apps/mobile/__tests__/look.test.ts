@@ -32,8 +32,14 @@ it("gives every word a style, and limits the size of none", () => {
   const words = SOURCES.flatMap(([path, code]) => [...tags(code, "Text"), ...tags(code, "TextInput")].map((tag) => [path, tag] as const));
   expect(words.length).toBeGreaterThan(20);
   expect(words.filter(([, tag]) => !/\sstyle=\{/.test(tag))).toEqual([]);
-  // The one exception is the letter in a person's circle, which is a picture.
-  expect(found(/allowFontScaling=\{false\}|maxFontSizeMultiplier/g)).toEqual([`${join("src", "ui", "kit.tsx")}: allowFontScaling={false}`]);
-  // No fixed height on anything that holds words.
-  expect(found(/(?<![\w.])height:\s*\d+/g)).toEqual([`${join("src", "ui", "kit.tsx")}: height: 1`]);
+  // Allowed exceptions: the initial inside PersonCircle (picture) and the tab row (F-T-054-41, maxFontSizeMultiplier=1.3).
+  expect(found(/allowFontScaling=\{false\}|maxFontSizeMultiplier/g)).toEqual([
+    `${join("src", "SignedInApp.tsx")}: maxFontSizeMultiplier`,
+    `${join("src", "ui", "kit.tsx")}: allowFontScaling={false}`,
+  ]);
+  // No fixed height or maxHeight literal on anything that holds words (except the 1px silent live region and scrolling report input).
+  expect(found(/(?<![\w.])(?:maxH|h)eight:\s*\d+/g)).toEqual([
+    `${join("src", "ui", "ReportWords.tsx")}: maxHeight: 200`,
+    `${join("src", "ui", "kit.tsx")}: height: 1`,
+  ]);
 });

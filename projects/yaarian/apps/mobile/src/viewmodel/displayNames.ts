@@ -23,9 +23,13 @@ export function interestName(slug: string): string {
   return words === "" ? slug : words[0]!.toUpperCase() + words.slice(1);
 }
 
-/** Lowercase interest slug for use inside a sentence: "old_film_songs" -> "old film songs". */
+const LANGUAGE_WORD_MAP = Object.values(LANGUAGE_NAMES).map((name) => [new RegExp(`\\b${name.toLowerCase()}\\b`, "g"), name] as const);
+
+/** Lowercase interest slug for use inside a sentence, keeping language names capitalised: "urdu_poetry" -> "Urdu poetry". */
 export function interestInSentence(slug: string): string {
-  return slug.replace(/[_-]+/g, " ").trim().toLowerCase() || slug;
+  const words = slug.replace(/[_-]+/g, " ").trim().toLowerCase();
+  if (words === "") return slug;
+  return LANGUAGE_WORD_MAP.reduce((text, [pattern, name]) => text.replace(pattern, name), words);
 }
 
 function joinList(items: readonly string[]): string {

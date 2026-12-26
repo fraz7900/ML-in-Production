@@ -130,40 +130,38 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
       {list.items.map((card) => {
         const shared = commonLines(own, card);
         return (
-          <Tile key={card.accountId}>
-            <Pressable accessibilityRole="button" onPress={() => {
-              setGone(false);
-              setSelected(card);
-            }} style={styles.card}>
-              <View style={styles.head}>
-                <PersonCircle name={card.handle} />
-                <View style={styles.meta}>
-                  <Text style={look.strong}>{card.handle}</Text>
-                  {shared.map((line) => (
-                    <Text key={line} style={look.small}>{line}</Text>
-                  ))}
-                </View>
+          <Pressable key={card.accountId} accessibilityRole="button" onPress={() => {
+            setGone(false);
+            setSelected(card);
+          }} style={styles.card}>
+            <View style={styles.head}>
+              <PersonCircle name={card.handle} />
+              <View style={styles.meta}>
+                <Text style={look.strong}>{card.handle}</Text>
+                {shared.map((line) => (
+                  <Text key={line} style={look.small}>{line}</Text>
+                ))}
               </View>
-              <Row>
-                {card.languages.map((code) => (
-                  <View key={`l:${code}`} style={styles.tag}>
-                    <Text style={look.small}>{languageName(code)}</Text>
-                  </View>
-                ))}
-                {card.interests.map((slug) => (
-                  <View key={`i:${slug}`} style={styles.tag}>
-                    <Text style={look.small}>{interestName(slug)}</Text>
-                  </View>
-                ))}
-              </Row>
-              {card.bio === undefined ? null : (
-                <View style={{ gap: 2 }}>
-                  <Text style={look.small}>In their own words</Text>
-                  <Text style={look.body} numberOfLines={2}>{card.bio}</Text>
+            </View>
+            <Row>
+              {card.languages.map((code) => (
+                <View key={`l:${code}`} style={styles.tag}>
+                  <Text style={look.small}>{languageName(code)}</Text>
                 </View>
-              )}
-            </Pressable>
-          </Tile>
+              ))}
+              {card.interests.map((slug) => (
+                <View key={`i:${slug}`} style={styles.tag}>
+                  <Text style={look.small}>{interestName(slug)}</Text>
+                </View>
+              ))}
+            </Row>
+            {card.bio === undefined ? null : (
+              <View style={{ gap: 2 }}>
+                <Text style={look.small}>In their own words</Text>
+                <Text style={look.body} numberOfLines={2}>{card.bio}</Text>
+              </View>
+            )}
+          </Pressable>
         );
       })}
       {searched && list.items.length === 0 ? <Notice text={DISCOVERY_LABELS.empty} /> : null}
@@ -175,7 +173,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
 }
 
 const useStyles = themed((c) => ({
-  card: { minHeight: TOUCH_HEIGHT, gap: space.small },
+  card: { minHeight: TOUCH_HEIGHT, backgroundColor: c.tile, borderRadius: radius.tile, padding: space.medium, gap: space.medium },
   head: { flexDirection: "row", alignItems: "center", gap: space.medium },
   meta: { flex: 1, gap: 2 },
   tag: { backgroundColor: c.tint, borderRadius: radius.round, paddingVertical: 4, paddingHorizontal: space.small },

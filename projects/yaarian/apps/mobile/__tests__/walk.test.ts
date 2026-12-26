@@ -370,9 +370,9 @@ it("asks a question, hides voice_later, and lands in chat with the opener on top
   await press("quiet_owlYou both like music and speak EnglishEnglishMusic");
   expect(app.text()).not.toContain(renderIntro({ introPromptId: "voice_later" }));
   await press("Ask a question");
-  await pressAll("ProfileScreen", ["Back", "Send friend request", "Ask a question", "Send"]);
+  await pressAll("ProfileScreen", ["Back", "Send friend request", "Ask a question", "Send this question"]);
   await press(renderIntro({ introPromptId: "ask_tea" }));
-  await press("Send");
+  await press("Send this question");
   shows("Friend request sent.");
   await press("Back");
 

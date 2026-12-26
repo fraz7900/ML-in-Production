@@ -101,7 +101,7 @@ function TabButton({ label, selected, onPress }: { label: string; selected: bool
   const styles = useStyles();
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected }} style={[styles.tab, selected && styles.tabActive]} onPress={onPress}>
-      <Text style={[styles.tabText, selected && styles.tabTextActive]}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.3} style={[styles.tabText, selected && styles.tabTextActive]}>{label}</Text>
     </Pressable>
   );
 }

@@ -77,7 +77,8 @@ export function writeBook(scheme: "light" | "dark", pictures: ReadonlySet<string
 .phone .switch{color:${action};font-size:32px}`;
   mkdirSync(FOLDER, { recursive: true });
   const phones = [...pictures].map((one) => `<div class="phone">${one}</div>`).join("\n");
-  writeFileSync(join(FOLDER, `book-${scheme}.html`), `<!doctype html><meta charset="utf-8"><title>${scheme}</title><style>${rules}</style>${phones}`);
+  const note = `<p style="width:100%;margin:0;color:#fff;font-size:13px">Development likeness only: browser fonts and line breaks, no keyboard, no screen-reader focus order, and approximate chip wrapping.</p>`;
+  writeFileSync(join(FOLDER, `book-${scheme}.html`), `<!doctype html><meta charset="utf-8"><title>${scheme}</title><style>${rules}</style>${note}${phones}`);
   const frames = ["light", "dark"].map((one) => `<iframe src="book-${one}.html" style="width:50%;height:100vh;border:0"></iframe>`).join("");
   writeFileSync(join(FOLDER, "book.html"), `<!doctype html><meta charset="utf-8"><title>The screens</title><body style="margin:0;display:flex">${frames}`);
 }

@@ -59,15 +59,16 @@ it("joins common interests and language into one capped line", () => {
   expect(commonLines({ languages: ["en"], interests: ["music"] }, { languages: ["ur"], interests: ["music"] })).toEqual(["You both like music"]);
   expect(commonLines({ languages: ["en"], interests: ["tea"] }, { languages: ["en"], interests: ["music"] })).toEqual(["You both speak English"]);
   expect(commonLines({ languages: ["en"], interests: ["tea"] }, { languages: ["ur"], interests: ["music"] })).toEqual([]);
+  expect(commonLines({ languages: ["en"], interests: ["urdu_poetry"] }, { languages: ["fr"], interests: ["urdu_poetry"] })).toEqual(["You both like Urdu poetry"]);
   expect(commonLines(null, { languages: ["ur"], interests: ["music"] })).toEqual([]);
 });
 
-it("renders Friends rows in Tiles with PersonCircle at least 56 high", () => {
+it("renders Friends rows as tappable tile-styled rows with PersonCircle at least 56 high", () => {
   const friends = { data: { items: [{ id: "fr1" as never, friend: "a1" as never, friendHandle: "calm_fox", since: "2026-01-01T00:00:00Z" }] }, loading: false, error: null, errorCode: null, reload: () => undefined, set: () => undefined };
   const tree = walk(mountShimmed(FriendsScreen, { friends, onOpen: () => undefined }).render());
-  expect(tree.some((n) => n.type === Tile)).toBe(true);
   expect(tree.some((n) => n.type === PersonCircle && n.props.name === "calm_fox")).toBe(true);
   const row = tree.find((n) => n.props.accessibilityRole === "button")!;
+  expect(flat(row.props.style)).toMatchObject({ borderRadius: radius.tile });
   expect(flat(row.props.style).minHeight).toBeGreaterThanOrEqual(56);
 });
 

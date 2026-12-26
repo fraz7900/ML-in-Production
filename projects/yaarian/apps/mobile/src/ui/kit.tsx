@@ -65,16 +65,18 @@ export interface ButtonProps {
   disabled?: boolean;
   /** Told to a screen reader only; the caller also disables the button. */
   busy?: boolean;
+  /** Whether a toggle button's section is currently open (screen reader). */
+  expanded?: boolean;
   kind?: "primary" | "secondary" | "danger" | "link";
 }
 
-export function Button({ label, onPress, onPressIn, onPressOut, disabled = false, busy = false, kind = "primary" }: ButtonProps) {
+export function Button({ label, onPress, onPressIn, onPressOut, disabled = false, busy = false, expanded, kind = "primary" }: ButtonProps) {
   const styles = useStyles();
   const plain = kind === "link" || kind === "secondary";
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled, busy }}
+      accessibilityState={{ disabled, busy, ...(expanded === undefined ? {} : { expanded }) }}
       disabled={disabled}
       onPress={onPress}
       {...(onPressIn === undefined ? {} : { onPressIn })}
@@ -88,7 +90,7 @@ export function Button({ label, onPress, onPressIn, onPressOut, disabled = false
 
 /** `capitals`: every letter comes as a capital; without it, nothing is capitalised. */
 export function Field(props: TextInputProps & { label: string; capitals?: boolean }) {
-  const { label, capitals = false, onFocus, onBlur, ...input } = props;
+  const { label, capitals = false, onFocus, onBlur, style, ...input } = props;
   const [focused, setFocused] = useState(false);
   const styles = useStyles();
   const text = useText();
@@ -99,7 +101,7 @@ export function Field(props: TextInputProps & { label: string; capitals?: boolea
       <TextInput
         {...input}
         accessibilityLabel={label}
-        textAlignVertical="center"
+        textAlignVertical={input.multiline ? "top" : "center"}
         onFocus={(event) => {
           setFocused(true);
           onFocus?.(event);
@@ -108,7 +110,7 @@ export function Field(props: TextInputProps & { label: string; capitals?: boolea
           setFocused(false);
           onBlur?.(event);
         }}
-        style={[styles.input, focused && styles.inputFocused]}
+        style={[styles.input, focused && styles.inputFocused, style]}
         placeholderTextColor={colour.greyText}
         autoCapitalize={capitals ? "characters" : "none"}
         autoCorrect={false}
@@ -208,7 +210,8 @@ const useStyles = themed((c) => ({
   disabledText: { color: c.greyText },
   field: { gap: space.small },
   input: { minHeight: TOUCH_HEIGHT, borderWidth: 1, borderColor: c.fieldEdge, borderRadius: space.medium, paddingVertical: space.small, paddingHorizontal: space.medium, backgroundColor: c.field, color: c.text, fontSize: type.body },
-  inputFocused: { borderColor: c.action },
+  // Thicker edge when focused (a second sign beside colour); padding shrinks by 1 px so nothing jumps.
+  inputFocused: { borderColor: c.action, borderWidth: 2, paddingVertical: space.small - 1, paddingHorizontal: space.medium - 1 },
   checkRow: { minHeight: TOUCH_HEIGHT, flexDirection: "row", alignItems: "center", gap: space.medium },
   checkBox: { minWidth: CHECK_BOX, minHeight: CHECK_BOX, borderWidth: 1, borderColor: c.fieldEdge, borderRadius: space.small, backgroundColor: c.field, alignItems: "center", justifyContent: "center", paddingHorizontal: 2 },
   checkBoxOn: { backgroundColor: c.action, borderColor: c.action },

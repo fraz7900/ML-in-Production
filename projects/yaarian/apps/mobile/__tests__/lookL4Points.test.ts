@@ -8,7 +8,7 @@ import { DiscoveryScreen } from "../src/screens/DiscoveryScreen";
 import { FriendsScreen } from "../src/screens/FriendsScreen";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { Button, Field, Tile } from "../src/ui/kit";
-import { radius, space } from "../src/ui/theme";
+import { colours, radius, space } from "../src/ui/theme";
 import { mountShimmed } from "../test-support/reactShim";
 
 jest.mock("react", () =>
@@ -58,6 +58,10 @@ describe("F-T-054-34: Field forwards height limit for Chat composer", () => {
     const mount = mountShimmed(Field, { label: "Message", value: "a", multiline: true, style: { maxHeight: 120 } });
     const input = walk(mount.render()).find((n) => n.type === TextInput)!;
     expect(flat(input.props.style).maxHeight).toBe(120);
+    expect(input.props.textAlignVertical).toBe("top");
+    (input.props.onFocus as (e: unknown) => void)({ target: 1 });
+    const focusedInput = walk(mount.render()).find((n) => n.type === TextInput)!;
+    expect(flat(focusedInput.props.style)).toMatchObject({ borderWidth: 2, borderColor: colours.light.action });
 
     const spy = jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(2);
     try {

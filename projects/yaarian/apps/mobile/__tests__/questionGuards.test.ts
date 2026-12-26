@@ -282,7 +282,7 @@ describe("double-tap guards and keeping words on failure", () => {
     await flush(app);
     await press(app, "Ask a question");
     await press(app, renderIntro({ introPromptId: "ask_tea" }));
-    const sendBtn = () => app.find('button "Send"', ({ props }) => props.label === "Send");
+    const sendBtn = () => app.find('button "Send this question"', ({ props }) => props.label === "Send this question");
     (sendBtn().props.onPress as (() => void) | undefined)?.();
     (sendBtn().props.onPress as (() => void) | undefined)?.();
     expect(sendFriendRequest).toHaveBeenCalledTimes(1);

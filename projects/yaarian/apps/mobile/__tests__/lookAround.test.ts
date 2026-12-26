@@ -57,7 +57,7 @@ it("centres text in Field and highlights focus edge without changing width", () 
 
   (input().props.onFocus as (e: unknown) => void)({ target: 1 });
   expect(onFocus).toHaveBeenCalledTimes(1);
-  expect(flat(input().props.style)).toMatchObject({ borderWidth: 1, borderColor: c.action });
+  expect(flat(input().props.style)).toMatchObject({ borderWidth: 2, borderColor: c.action });
 
   (input().props.onBlur as (e: unknown) => void)({ target: 1 });
   expect(onBlur).toHaveBeenCalledTimes(1);
