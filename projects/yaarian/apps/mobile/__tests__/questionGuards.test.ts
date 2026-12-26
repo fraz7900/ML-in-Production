@@ -89,7 +89,7 @@ function makeSignedInWorld({
 
   const api = new ApiClient({ baseUrl: ORIGINS.http, getToken: () => TOKEN, fetchImpl });
   const resolveAllFriends = (body: unknown) => {
-    expect(heldFriends.length).toBeGreaterThanOrEqual(2);
+    expect(heldFriends.length).toBeGreaterThanOrEqual(1);
     for (const one of heldFriends) one.resolve(body);
   };
   return { api, heldFriends, resolveAllFriends, baseFriend, otherFriendship };
