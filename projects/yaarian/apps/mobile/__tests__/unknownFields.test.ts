@@ -142,7 +142,11 @@ const REPLIES: Record<string, ReplyCase> = {
   saveMyProfile: { run: (c) => c.saveMyProfile({ interests: [], languages: ["ur"] }), reply: profile },
   sendFriendRequest: { run: (c) => c.sendFriendRequest({ to: FRIEND, introPromptId: "hi_connect" }), reply: request },
   listFriendRequests: { run: (c) => c.listFriendRequests(), reply: { items: [request] } },
-  actOnFriendRequest: { run: (c) => c.actOnFriendRequest({ requestId: request.id, action: "accept" }), reply: request },
+  actOnFriendRequest: {
+    run: (c) => c.actOnFriendRequest({ requestId: request.id, action: "accept" }),
+    reply: { ...request, status: "accepted", friendship: { ...friendship, friend: request.from } },
+    optional: ["friendship", "friendship.opener"],
+  },
   listFriends: { run: (c) => c.listFriends(), reply: { items: [friendship] }, optional: ["items.0.opener"] },
   listMessages: { run: (c) => c.listMessages(FRIENDSHIP as never), reply: { items: [message] } },
   sendMessage: { run: (c) => c.sendMessage({ friendshipId: FRIENDSHIP, text: "hi" }), reply: message },
@@ -363,6 +367,7 @@ describe("rules that span fields still hold after dropping", () => {
     ["a missing intro placeholder", "sendFriendRequest", { ...request, introPromptId: "shared_interest" }],
     ["equal quiet-hour ends", "getCallSettings", { ...settings, quietHours: { startUtcMinute: 5, endUtcMinute: 5 } }],
     ["a room server that is not wss", "fetchRoomToken", { token: "a.b.c", serverUrl: "ws://lk.example.invalid", expiresAt: "2026-12-16T12:00:30.000Z" }],
+    ["a friendship whose friend is not the sender", "actOnFriendRequest", { ...request, status: "accepted", friendship: { ...friendship, friend: request.to } }],
   ])("%s is refused with extra keys present", async (_name, method, body) => {
     const { run } = Object.fromEntries(ALL_REPLIES)[method]!;
     await expect(run(clientFor(everywhere(body)))).rejects.toBeDefined();
