@@ -1,0 +1,129 @@
+
+> test
+> vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/vitest.config.mjs src/lock-sites.a src/lock-sites.c-key src/lock-sites.calls src/lock-sites.consent --reporter=verbose --maxWorkers=1
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > the real sources pass 815ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > control: rejects a raw statement 511ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > control: rejects a helper under its own name 589ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > control: rejects a known helper under an alias 486ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through an aliased import 531ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through an aliased import split over lines 507ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through a local const alias 516ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through a namespace member alias 510ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through a local alias of an aliased import 686ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through an aliased re-export 533ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through an exported const alias 646ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with ONLY 528ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with a comma list, OF the account alias 525ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with a comma list, no OF 517ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with a comma list with ONLY 539ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with a JOIN after a table without an alias 565ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > misses a statement split over two literals (D-207) 668ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > through every alias form: a plain account read 4770ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > through every alias form: a lock on calls only 5213ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read FROM ONLY accounts 729ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read in a comma list 671ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read joined to a table without an alias 720ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a lock FROM ONLY calls 694ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > leaves to S5d-2 alone a comma list locking OF calls only 561ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > leaves to S5d-2 alone a JOIN locking OF calls only 561ms
+ ✓ src/lock-sites.aliases.test.ts > S0-9 and S0-7: an aliased key function is still a key > S0-9 rejects it in calls/routes.ts 747ms
+ ✓ src/lock-sites.aliases.test.ts > S0-9 and S0-7: an aliased key function is still a key > S0-7 rejects it in consent/notice.ts 656ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > the real sources pass, and the judged route and function exist 1356ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with the account key share restored (shareAccountRows) 637ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with lockAccounts (account FOR UPDATE) 632ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with lockMembership (account key share) 666ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR KEY SHARE 655ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR SHARE 712ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR NO KEY UPDATE 621ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR UPDATE split over lines 661ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a join that locks OF the account alias 628ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with an UPDATE of accounts (an implicit row lock) 644ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a table lock on accounts 615ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a quoted accounts name 629ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with the account key share restored (shareAccountRows) 513ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with lockAccounts (account FOR UPDATE) 521ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with lockMembership (account key share) 745ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR KEY SHARE 595ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR SHARE 606ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR NO KEY UPDATE 560ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR UPDATE split over lines 576ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a join that locks OF the account alias 635ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with an UPDATE of accounts (an implicit row lock) 869ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a table lock on accounts 598ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a quoted accounts name 662ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST reaching an account lock through a callee 875ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall reaching an account lock through a callee 664ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/routes.ts 787ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/terminal.ts 792ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/accept-session.ts 902ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/routes.ts 739ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/terminal.ts 830ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/accept-session.ts 815ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects an aliased import of an account-lock helper 745ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a lock reached through a callee outside calls/** 709ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > does not reject a lock on calls or a plain read of accounts 669ms
+ ✓ src/lock-sites.alias-sides.test.ts > control: the real sources pass 769ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a local function and an aliased import elsewhere > control: both are rejected while no other file has the alias 1491ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a local function and an aliased import elsewhere > S0-6: lockCallKey without the pair keys 751ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a local function and an aliased import elsewhere > S0-2: block without the exclusive pair key 897ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a member call and an aliased export elsewhere > control: both are rejected while no other file has the alias 1808ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a member call and an aliased export elsewhere > S0-6: lockCallKey without the pair keys 756ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a member call and an aliased export elsewhere > S0-2: block without the exclusive pair key 735ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2681: a member call is not the function another file exports under its name > S0-6, with and without the export elsewhere 1601ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2681: a member call is not the function another file exports under its name > S0-2, with and without the export elsewhere 1723ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > control: a different inner alias is rejected 605ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias reused by the inner list friendships f, blocks a 561ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias reused by the inner list ONLY blocks a 546ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias reused by the inner list friendships JOIN blocks a ON true 618ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias that a later table is named after, OF 588ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects a table name reused as an inner alias, no OF 585ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias later used as a table name, OF 558ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > the real sources pass, and no consent file names a legacy account-lock helper 942ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects the restored activeFriendship in the legacy GET 762ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects the restored lockAccounts in the warm-up sweep 785ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects an account FOR UPDATE statement anywhere in consent/** 783ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects an account FOR UPDATE through a join, with the alias lock clause 759ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects a callee that takes the helper (confirmOffer in consent/confirmation.ts) 791ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects a callee outside consent/** that reaches an account FOR UPDATE (friends.ts helper called from a route) 719ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects shareAccountRows under consent/** 817ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects an account FOR SHARE under consent/** 771ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects an account FOR KEY SHARE under consent/** 910ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects LOCK TABLE accounts under consent/** 856ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects the helper inside an inline authorizer of a deliver() callback 781ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > accepts the own-row FOR NO KEY UPDATE of the settings PUT and the key-share FK checks 948ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > the real sources pass, and every function the rule judges exists 972ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall that takes the pair through lockAccounts (the account FOR UPDATE helper) 571ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall that takes no pair keys 986ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall with an account FOR UPDATE (S0-1 judges it) 710ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall that takes P exclusive 746ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall that locks the call row before the keys 689ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall with the account key share restored (S5c) 616ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall with the account key share restored after the call row (S5c) 554ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects GET call taking lockCall 706ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a projection with a row lock 627ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a terminal path that takes a key 798ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall with no call-row FOR UPDATE at all 685ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a call-row FOR UPDATE written with other whitespace before the keys 677ms
+ ✓ src/lock-sites.c-key.test.ts > C key space (requires compose) > takes (lo, -hi) in the two-int space, and never blocks or is blocked by A or P for the same pair 27ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > accepts the real sources and a keyed caller 1530ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects F-T-030-1204 only exclusive C collides with P 974ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects a C key whose object is not negated (collides with P) 1001ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects a negated key outside lockCallKey 864ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey taking the A key too 846ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey called before the pair keys 858ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey called with no pair keys 838ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > the real sources pass: grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE 735ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR SHARE on calls (the live-call lock back to FOR SHARE would wait for cleanRoom again) 684ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR SHARE on calls anywhere else too 691ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR NO KEY UPDATE on calls outside lockCleanup (a grant that took NKU would not wait for cleanRoom) 666ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR KEY SHARE on calls outside lockLiveCalls (a grant that took KEY SHARE would not exclude an OFF) 671ms
+
+ Test Files  7 passed (7)
+      Tests  116 passed (116)
+   Start at  11:29:03
+   Duration  96.18s (tests 99%, transform 1%)
+

@@ -1,0 +1,283 @@
+
+> test
+> vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/vitest.config.mjs src/index-shutdown.test.ts src/lock-sites --reporter=verbose --maxWorkers=1
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close 942ms
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open 3493ms
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails 1139ms
+
+[T-029 S0 scan] 69 lock sites, 0 S0 violations (enforced)
+
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [scanner] finds explicit locks, advisory forms, helper calls and implicit shared-row updates 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a complete fence 7ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a multi-line key on the transaction's own client and a plain pool read 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control) 3ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166) 5ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461) 10ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] ignore comments when walking a membership route (F-T-029-462) 12ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject no shared account key 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pair key skipped (Opus 323 mutation i) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject shared P removed from the pair helper (Astra 303, 323) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject exclusive P removed from the pair helper 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool across lines (Astra 303) 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool in a template literal 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject P taken before A 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject account FOR UPDATE before the keys 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in block (Opus 323 mutation ii) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in a membership route 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through an alias 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through a local wrapper 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject membership with a shared pair key only 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock in media.ts 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pg_advisory_unlock_all 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > reports the S0 rules against the backend sources (enforced once the fence lands) 730ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures outside allowed files 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures UPDATE ONLY 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures DELETE FROM ONLY 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures public. prefix 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures comment between words 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures escaped line break 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures TRUNCATE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures MERGE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures upsert (ON CONFLICT DO UPDATE) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures second statement in small-clean.ts without lock 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a real line break before DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a real line break before table 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a escaped line break before DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a escaped line break before table 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a real line break before DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a real line break before table 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a escaped line break before DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a escaped line break before table 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a preceding quoted line comment marker 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with surrounding quoted block comment markers 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a quoted line comment marker in DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a quoted line comment marker in UPDATE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a preceding quoted line comment marker 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with surrounding quoted block comment markers 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a quoted line comment marker in DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a quoted line comment marker in UPDATE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 551: rejects a cleaner update with the lock only in -- FOR UPDATE SKIP LOCKED 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 551: rejects a cleaner update with the lock only in /* FOR UPDATE SKIP LOCKED */ 1ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > the real production sources pass with zero violations 1434ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > allows the reviewed own-row FOR NO KEY UPDATE, profile UPDATE, account INSERT and lockMembership 837ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects SELECT ... FOR UPDATE in a non-exempt file 806ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects SELECT ... FOR NO KEY UPDATE in a non-exempt file 725ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects SELECT ... FOR SHARE in a non-exempt file 753ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects SELECT ... FOR KEY SHARE in a non-exempt file 768ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects DELETE FROM accounts (2521, 2541) in a non-exempt file 731ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects DELETE FROM ONLY accounts (2541) in a non-exempt file 658ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects DELETE FROM public.accounts in a non-exempt file 783ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects LOCK TABLE accounts in a non-exempt file 845ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects LOCK TABLE calls, accounts (2521) in a non-exempt file 675ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects LOCK calls, public.accounts in a non-exempt file 683ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects unaliased first table followed by JOIN accounts (2465) in a non-exempt file 661ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects comma join with FOR UPDATE (2521) in a non-exempt file 669ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects unaliased comma join in a non-exempt file 744ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects schema-qualified public.accounts (2521) in a non-exempt file 796ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects quoted schema-qualified name in a non-exempt file 835ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects upsert ON CONFLICT DO UPDATE (2521) in a non-exempt file 810ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects comma join after a bracketed FROM item (merged table readers) 680ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects comma join inside a CTE (merged table readers) 715ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects starred table (F-T-029-2621) (merged table readers) 735ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects schema-qualified alias reused in a subquery (merged table readers) 711ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with control: SELECT ... FOR UPDATE 1478ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM accounts (2521, 2541) 1679ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM ONLY accounts (2541) 1575ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with LOCK TABLE calls, accounts (2521) 1488ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with comma join (2521) 1324ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with schema-qualified public.accounts (2521) 1427ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with upsert (2521) 1293ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > F-T-029-2601: rejects a CTE UPDATE accounts in calls/** and rooms/** 1913ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S5b-1 catches unaliased first table followed by JOIN accounts (F-T-029-2465) 630ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects a new lockAccounts caller in chat.ts (F-T-029-2522) 674ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects a new lockAccounts caller in profiles.ts (F-T-029-2522) 692ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects a new lockAccounts caller in rooms/media.ts (F-T-029-2522) 633ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects a new lockAccounts caller in rooms/sweep.ts (F-T-029-2522) 610ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper lockAccounts anywhere, including aliased 1260ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper lockFriendship anywhere, including aliased 1294ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper lockActiveFriendship anywhere, including aliased 1349ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper activeFriendship anywhere, including aliased 1318ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper shareAccountRows anywhere, including aliased 1342ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > follows calls inside deliver() callbacks 755ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects shareAccountRows restored in safety/routes.ts or lockMembership 1352ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > ignores DELETE/LOCK/accounts mentioned only in comments or plain SELECTs 702ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > F-T-029-2604: accepts ordinary text such as 'could not lock both accounts' 1436ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE 2055ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses public.accounts 765ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses ONLY (accounts) 656ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses comma after a subquery 619ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses comma after JOIN ... ON 637ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses comma after JOIN ... USING 602ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK TABLE calls, accounts 622ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses alias of a starred table 658ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses starred table before accounts 632ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses a comment inside the clause 653ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses a line comment inside the clause 636ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses ';' between the table and the clause 735ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK after a block comment 743ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK after a line comment 716ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK in a DO block 742ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK after a statement and a comment 704ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK after a placeholder 751ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK in a function body 736ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses quotes as the only separators 704ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses a second LOCK beside the own-row statement in the same literal 740ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > accepts a read of accounts without a lock 776ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > accepts a lock on calls that mentions account_id 808ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > accepts the own-row statement in its own function 847ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses the own-row statement in any other function (chat.ts) 794ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses the own-row statement in any other function (consent/routes.ts) 735ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects an exclusive account key in a route 672ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects an exclusive account key in a second helper 719ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the try form 729ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects casts 784ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects an exclusive account key beside the replacement key 718ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the replacement key elsewhere 678ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the replacement key in the one closing (T-052 E2) 655ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects a key passed as two values 696ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects two values with casts 829ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects a value and a column (F-T-048-166) 725ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects two columns 717ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects a CAST of a value 719ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects a negated value outside its helper 688ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects upper case 736ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the key ($1, $2) in the status helper (F-T-048-203) 691ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the key ($1::int, lock_seq) in the status helper (F-T-048-203) 667ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0, 0) in another file 730ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_ADVISORY_XACT_LOCK(0, 0) in another file 724ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses Pg_Advisory_Xact_Lock(0, $1) in another file 872ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_ADVISORY_XACT_LOCK(0, $1) in another file 858ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0 ::int, $1) in another file 784ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0:: int, $1) in another file 762ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0 :: int4, 0 ::int) in another file 768ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0, $1) in another file 699ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0, lock_seq) in another file 702ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock_shared(0, 0) in another file 739ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock_shared(0 ::int, 0:: int) in another file 890ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_ADVISORY_XACT_LOCK_SHARED(0, 0) in another file 672ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_try_advisory_xact_lock(0, 0) in another file 647ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_try_advisory_xact_lock_shared(0, 0) in another file 649ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_TRY_ADVISORY_XACT_LOCK(0, $1) in another file 640ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_catalog.pg_advisory_xact_lock(0, 0) in another file 663ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock($1, $2) in another file 629ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_ADVISORY_XACT_LOCK($1, $2) in another file 639ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_try_advisory_xact_lock($1, $2) in another file 635ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(${ZERO}, 0) in another file 683ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(${a}, ${b}) in another file 638ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(${f(a, b)}, 0) in another file 634ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(a.lock_seq, b.lock_seq) in another file 639ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0, a.lock_seq) in another file 661ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock($1, a.lock_seq) in another file 632ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(CAST($1 AS int), $2) in another file 654ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(least($1, $2), 5) in another file 648ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock((0), 0) in another file 667ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(/* c */ 0, 0) in another file 678ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock('0', '0') in another file 666ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(- 0, 0) in another file 666ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock((SELECT lock_seq FROM accounts WHERE id = $1), 0) in another file 646ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses a key of two values that is written outside every function 671ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses the session form PG_ADVISORY_LOCK 673ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses the session form PG_ADVISORY_LOCK_SHARED 675ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses the session form PG_TRY_ADVISORY_LOCK 647ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses the session form Pg_Advisory_Unlock_All 753ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > reads the one media send fence in any letter case too 1271ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock_shared(0, $1) 656ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock_shared(0 ::int, lock_seq) 651ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock_shared($1, $2) 637ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts PG_ADVISORY_XACT_LOCK_SHARED(0, $1) 660ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in auth/replace.ts pg_advisory_xact_lock_shared(0, 0) 684ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock(786195022) 715ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock(hashtext($1)) 731ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock(hashtextextended($1, 0)) 676ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock(($1)::bigint) 630ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock((least($1, $2))::bigint) 626ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the replacement key in the status helper, and allows the shared account key anywhere 1282ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > accepts the real sources 796ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects INSERT INTO calls without ON CONFLICT DO NOTHING 719ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects INSERT INTO calls outside POST /V1/CALLS 731ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects UPDATE calls SET state outside calls/ 722ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects a new UPDATE calls SET state in calls/ whose WHERE does not name a state 649ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects dropping state predicate from finishCall UPDATE 654ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects safety/routes.ts (UPDATE calls AS c SET state = 'ended' WHERE c.id = $1) 669ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects safety/routes.ts (UPDATE calls c SET state = 'ended' WHERE c.id = $1) 713ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING state) 645ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 /* state = 'accepted' */) 635ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects DO NOTHING only inside an SQL comment in POST /V1/CALLS 760ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-406: allows a room write in rooms/ that names state only in WHERE 749ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > ignores missing known S3b UPDATEs when the source set does not contain calls/routes.ts 593ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 714ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls c SET state = 'ended' FROM due WHERE c.id = due.id 704ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: WITH t AS (SELECT id FROM calls WHERE id = $1) UPDATE calls SET state = 'ended' FROM t WHERE calls.id = t.id 802ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 663ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE state = 'accepted') UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 714ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 738ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 760ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 783ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: WITH a AS (UPDATE calls SET room_ready_at = NULL WHERE id = $1 RETURNING id) UPDATE calls SET state = 'ended' WHERE id = $2 748ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL, state = 'ended' WHERE id = $1 710ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET state = CASE WHEN state = 'accepted' THEN 'ended' END WHERE id = $1 786ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: -- end on block
+UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' 662ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: -- old /*
+UPDATE calls SET state = 'ended' WHERE id = $1
+-- */ 713ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' -- AND state = 'accepted'
+ WHERE id = $1 772ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\t state = 'ended' WHERE id = $1 710ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\r state = 'ended' WHERE id = $1 755ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\
+  state = 'ended' WHERE id = $1 731ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted' 812ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_cleanup SET retry_at = now() WHERE state = 'x' 701ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: ${x ? "UPDATE calls SET state = 'ended' WHERE id = $1" : "UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'"} RETURNING * 668ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $$)$$), state = 'ended' WHERE id = $1 776ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $x$)$x$), state = 'ended' WHERE id = $1 726ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended', end_kind = $$it's$$ WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted' 681ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = \'ended\' WHERE id = $1) SELECT id FROM calls WHERE state = \'accepted\' 657ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $${n}) SELECT id FROM calls WHERE id = $${m} AND state = 'accepted' 650ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: -- old room \\
+UPDATE calls SET state = 'ended' WHERE id = $1 672ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: -- old room \\
+INSERT INTO calls SELECT * FROM pending_calls 648ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL -- path \\
+ , state = 'ended' WHERE id = $1 625ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- x \\\
+ AND state = 'ringing' 632ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND room_sid <> '$$') SELECT * FROM calls WHERE room_sid <> '$$' AND state = 'accepted' 746ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- a \\n AND state = 'ringing' 723ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) AND state = 'accepted' 839ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 792ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: UPDATE calls SET room_ready_at = CASE WHEN state = 'accepted' THEN clock_timestamp() END WHERE id = $1 722ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: -- never: UPDATE calls SET state = 'ended'
+UPDATE calls SET room_ready_at = NULL WHERE id = $1 666ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only
+ WHERE id = $1 AND state = 'ringing' 800ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only\n WHERE id = $1 AND state = 'ringing' 718ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'ended' -- one; call
+ WHERE id = $1 AND state = 'accepted' 825ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: UPDATE calls SET room_ready_at = CASE\t WHEN\
+ state = 'accepted' THEN clock_timestamp() END WHERE id = $1 842ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM calls WHERE id = $1) AND state = 'accepted') SELECT 1 777ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'ended', end_kind = ')' WHERE id = $1 AND state = 'accepted' 869ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > allows a line comment before ON CONFLICT DO NOTHING in POST /V1/CALLS (621) 831ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts the create: pair keys, talk keys, then the rows 1737ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a row lock 832ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a write 684ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys before the pair keys 712ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys without the pair keys 672ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for one person only, twice named 684ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for one person only 668ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys twice 659ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys beside the call key 680ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: other pair keys 716ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: an exclusive pair key 662ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: an account key 670ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: a notice key 687ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: the call and its keys 663ms

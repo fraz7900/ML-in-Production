@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "PASS",
+  "reviewed_head": "2763e844858103471bc875ec55d253e3600b8046",
+  "base": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "3b6d66e5-abd6-4c68-8d74-d4bab0ac13ad"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T16:50:58.465239+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. F5, 652270b8..2763e844, fresh independent Opus (O). 73, 147 and 170 are repaired: no hello is offered twice, none is hidden for good. Nothing is open above MINOR. Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-054-73",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 64,
+        "title": "After a sent hello or question the same person is offered a hello again at the next visit",
+        "evidence": "[missing context] Repaired. Astra's o/lift.test.ts is green unchanged for 'sent' and 'off', session and remount too. Its row 'held' stays red and asks for the opposite of the goal, which says that a send cut off by a suspension writes nothing. 150 random orders of 26 steps through the real app against a simulated server (taps, lost answers, 138 suspensions, lists asked before and answered after, two people): no second hello after the app was told, and at rest the hello is offered exactly when the server would take it. Sign-out with a send and a list still out, then a new sign-in: the memory is empty (M6).",
+        "test": "data/f5-o/oldS/o/lift.test.ts; data/f5-o/p_asked.test.ts, A2 and A3; data/f5-o/p_more.test.ts, M6; data/f5-o/log-old1.txt, log-asked.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-147",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 124,
+        "title": "A hello is still offered to a friend whose request I accepted",
+        "evidence": "[ordinary mistake] Repaired in both directions, after a conflict, and at the next visit while the list loads. a12, a13 and a13b are noticed.",
+        "test": "data/f5-o/oldS/q/friends.test.ts; data/f5-o/log-old1.txt, log-landing.txt; data/f5-o/faults-near.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-170",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 216,
+        "title": "The hello is offered again although a list has already said that the request stands",
+        "evidence": "[missing context] Repaired. The old N1, unchanged: not offered after the lost answer, nor at the next visit. (The old N4 is red, because it finishes a send by hand after the close; in the app signInIsCurrent stops that.)",
+        "test": "data/f5-o/oldO; data/f5-o/log-old1.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-190",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 216,
+        "title": "Their request is named while mine is out, mine fails: 'They've already asked you.' is replaced by a network error with no button",
+        "evidence": "[missing context] confirmedAsked knows only my own requests. The list says that they asked me, my send then fails: the hello stays rightly hidden, but the profile says only 'Can't reach Yaarian. Check your connection.', and nothing points to Requests. Before this diff the failure also opened the profile again. The next list or visit heals it. Smallest repair: at a failure keep a line that a list has set.",
+        "test": "data/f5-o/p_asked.test.ts, A1; data/f5-o/log-asked.txt, log-probe1.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-191",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 257,
+        "title": "A friend's profile says 'You've sent a request. You'll be friends when they accept.' until the list answers",
+        "evidence": "[ordinary mistake] At the next visit the memory says only 'asked', and the default line is that of an open request. It is false for a friend, also when they had asked me; it stays when the list fails. For a request of mine that was accepted it was so before; for theirs it is new, in the place of the wrong hello of 147. The repair of F-T-052-662 (remember 'accepted') can heal both.",
+        "test": "data/f5-o/p_last.test.ts, R1, falseLine",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-192",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5App.test.ts",
+        "line": 160,
+        "title": "Two breaks of the new lines at a failed send go unnoticed",
+        "evidence": "[ordinary mistake] Planted alone, caches off, proven loaded, green in 120 near and 653 wider tests: a11 (the error is shown although a list says that the request stands) and a7 (a failure that arrives after a suspension still writes into the memory). a1n, a3, a8, a9, a14, a16 and a22 stay green too and I found no harm from them: another line does the same, or the screen is gone by then. The other seventeen of the asked memory are noticed. The code is right.",
+        "test": "data/f5-o/faults.js; data/f5-o/faults-near.txt, faults-wide.txt; data/f5-o/probe-p_asked-a7.txt, -a11.txt",
+        "decision": null
+      }
+    ]
+  }
+}

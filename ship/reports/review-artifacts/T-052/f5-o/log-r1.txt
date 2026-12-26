@@ -1,0 +1,140 @@
+  console.log
+    R1 {"who":"mine","second":"failed","first":[true,true,1],"again":[false,false,1],"hello":false,"falseLine":true,"blocked":1,"friendsKnown":3}
+
+      at log (../../../../data/f5-o/p_last.test.ts:17:13)
+
+  console.log
+    R1 {"who":"theirs","second":"failed","first":[true,true,2],"again":[false,false,2],"hello":false,"falseLine":true,"blocked":1,"friendsKnown":3}
+
+      at log (../../../../data/f5-o/p_last.test.ts:17:13)
+
+  console.log
+    R1 {"who":"mine","second":"held","first":[true,true,3],"again":[false,false,3],"hello":false,"falseLine":true,"blocked":1,"friendsKnown":3}
+
+      at log (../../../../data/f5-o/p_last.test.ts:17:13)
+
+  console.log
+    R1 {"who":"theirs","second":"held","first":[true,true,4],"again":[false,false,4],"hello":false,"falseLine":true,"blocked":1,"friendsKnown":3}
+
+      at log (../../../../data/f5-o/p_last.test.ts:17:13)
+
+
+FAIL ../../../../data/f5-o/p_last.test.ts (6.713 s)
+  ● R1 F-T-052-662: accepted request (mine), list failed at the second visit: the block goes through without the chat being named
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        true,
+        true,
+    -   true,
+    -   true,
+    +   false,
+    +   false,
+      ]
+
+      16 |     await press(q.app, "Block");
+      17 |     console.log("R1", JSON.stringify({ who, second, first, again, hello, falseLine: line, blocked: q.sent.filter((s) => s === BLOCKS).length, friendsKnown: q.sent.filter((s) => s === "GET /v1/friendships").length }));
+    > 18 |     expect([...first.slice(0, 2), ...again.slice(0, 2)]).toEqual([true, true, true, true]);
+         |                                                          ^
+      19 |   } finally { q.app.unmount(); }
+      20 | });
+      21 |
+
+      at toEqual (../../../../data/f5-o/p_last.test.ts:18:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R1 F-T-052-662: accepted request (theirs), list failed at the second visit: the block goes through without the chat being named
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        true,
+        true,
+    -   true,
+    -   true,
+    +   false,
+    +   false,
+      ]
+
+      16 |     await press(q.app, "Block");
+      17 |     console.log("R1", JSON.stringify({ who, second, first, again, hello, falseLine: line, blocked: q.sent.filter((s) => s === BLOCKS).length, friendsKnown: q.sent.filter((s) => s === "GET /v1/friendships").length }));
+    > 18 |     expect([...first.slice(0, 2), ...again.slice(0, 2)]).toEqual([true, true, true, true]);
+         |                                                          ^
+      19 |   } finally { q.app.unmount(); }
+      20 | });
+      21 |
+
+      at toEqual (../../../../data/f5-o/p_last.test.ts:18:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R1 F-T-052-662: accepted request (mine), list held at the second visit: the block goes through without the chat being named
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        true,
+        true,
+    -   true,
+    -   true,
+    +   false,
+    +   false,
+      ]
+
+      16 |     await press(q.app, "Block");
+      17 |     console.log("R1", JSON.stringify({ who, second, first, again, hello, falseLine: line, blocked: q.sent.filter((s) => s === BLOCKS).length, friendsKnown: q.sent.filter((s) => s === "GET /v1/friendships").length }));
+    > 18 |     expect([...first.slice(0, 2), ...again.slice(0, 2)]).toEqual([true, true, true, true]);
+         |                                                          ^
+      19 |   } finally { q.app.unmount(); }
+      20 | });
+      21 |
+
+      at toEqual (../../../../data/f5-o/p_last.test.ts:18:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R1 F-T-052-662: accepted request (theirs), list held at the second visit: the block goes through without the chat being named
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        true,
+        true,
+    -   true,
+    -   true,
+    +   false,
+    +   false,
+      ]
+
+      16 |     await press(q.app, "Block");
+      17 |     console.log("R1", JSON.stringify({ who, second, first, again, hello, falseLine: line, blocked: q.sent.filter((s) => s === BLOCKS).length, friendsKnown: q.sent.filter((s) => s === "GET /v1/friendships").length }));
+    > 18 |     expect([...first.slice(0, 2), ...again.slice(0, 2)]).toEqual([true, true, true, true]);
+         |                                                          ^
+      19 |   } finally { q.app.unmount(); }
+      20 | });
+      21 |
+
+      at toEqual (../../../../data/f5-o/p_last.test.ts:18:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 1 skipped, 5 total
+Snapshots:   0 total
+Time:        6.795 s
+Ran all test suites matching f5-o/p_last with tests matching "R1".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,94 @@
+
+fault n2 put in screens/RegisterScreen.tsx
+FAIL __tests__/f5App.test.ts (5.524 s)
+  ● deletion and block copy in scrollable screens at 2x on ios in light mode
+
+    no Your account is deleted. in: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet.I confirm that I am 18 or olderI accept the terms of serviceYour account is deleted.
+    Your chats are erased within 3 days, your profile, requests and calls by January 24, 2027.
+    If a call was not closed properly, the record that it took place can stay longer.Continue
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/f5App.test.ts:451:26)
+          at _loop2.next (<anonymous>)
+      at _loop2 (__tests__/f5App.test.ts:450:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● deletion and block copy in scrollable screens at 2x on ios in dark mode
+
+    no Your account is deleted. in: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet.I confirm that I am 18 or olderI accept the terms of serviceYour account is deleted.
+    Your chats are erased within 3 days, your profile, requests and calls by January 24, 2027.
+    If a call was not closed properly, the record that it took place can stay longer.Continue
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/f5App.test.ts:451:26)
+          at _loop2.next (<anonymous>)
+      at _loop2 (__tests__/f5App.test.ts:450:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● deletion and block copy in scrollable screens at 2x on android in light mode
+
+    no Your account is deleted. in: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet.I confirm that I am 18 or olderI accept the terms of serviceYour account is deleted.
+    Your chats are erased within 3 days, your profile, requests and calls by January 24, 2027.
+    If a call was not closed properly, the record that it took place can stay longer.Continue
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/f5App.test.ts:451:26)
+          at _loop2.next (<anonymous>)
+      at _loop2 (__tests__/f5App.test.ts:450:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● deletion and block copy in scrollable screens at 2x on android in dark mode
+
+    no Your account is deleted. in: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet.I confirm that I am 18 or olderI accept the terms of serviceYour account is deleted.
+    Your chats are erased within 3 days, your profile, requests and calls by January 24, 2027.
+    If a call was not closed properly, the record that it took place can stay longer.Continue
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/f5App.test.ts:451:26)
+          at _loop2.next (<anonymous>)
+      at _loop2 (__tests__/f5App.test.ts:450:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       4 failed, 116 passed, 120 total
+Snapshots:   0 total
+Time:        8.707 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

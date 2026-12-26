@@ -1,0 +1,29 @@
+
+fault a3b put in SignedInApp.tsx
+FAIL __tests__/a7uRound2.test.ts
+  ● 3. 73: askedRequests lives as long as the scope, not the drawn app › keeps remembered request across SignedInApp remount in the same scope and clears on scope.close()
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      121 |     expect(wasAsked(api, FRIEND)).toBe(true);
+      122 |     scope.close();
+    > 123 |     expect(wasAsked(api, FRIEND)).toBe(false);
+          |                                   ^
+      124 |   });
+      125 | });
+      126 |
+
+      at Object.toBe (__tests__/a7uRound2.test.ts:123:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 119 passed, 120 total
+Snapshots:   0 total
+Time:        8.439 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

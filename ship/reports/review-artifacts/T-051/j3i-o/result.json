@@ -1,0 +1,43 @@
+{
+  "summary": "PASS. T-051 J3i, fresh Opus, 7fae2485..e13b55f1. No BLOCKER, no MAJOR. 560 = 550, 551, 561, 562 = 552 and 563 are fixed, each by my own run. Two new MINOR points: 570 (the scan now refuses some allowed SQL because of words in its comment) and 571 (pre-existing: a set-up step that hangs leaves the folder). The running server does not change: the range touches lock-sites.ts, which only test files import, and two test files. Real files: 69 lock sites, 0 violations. Touched tests 546 of 546 (five parts, one after another, one worker), typecheck clean, eslint clean on the three changed files. One whole scan takes 706 ms, before 698. Test database yaarian_j3io_test left no schema and is dropped. No SQL was found that 27c2e354 (invitations), e25fc882 or J3h saw and this head does not; against 27c2e354 and J3h this also follows from the code, because the head counts the hits of both their readings. The listener-limit warnings are not from this diff: all traced ones come from upgrade.test.ts, which builds more than ten apps on one shared pool. Not verified: the full backend suite, eslint on files other than the three changed ones, the old quoted-marker SQL on a real PostgreSQL (J3h did that).",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-051-570",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 660,
+      "title": "Words in an SQL comment now make the scan refuse allowed SQL, and the message does not say so",
+      "evidence": "[missing context] The brief asks that a hit of either reading counts, so this follows from it. The reading with comments takes the words of a comment for SQL. Allowed at 7fae2485, refused at this head: in staff/read.ts `-- small-clean does the UPDATE` above a plain SELECT of account_erasures, or `/* the ones to delete next */` behind it; in auth/delete-account.ts `-- the delete itself comes later` above the allowed INSERT; in staff/decide.ts `-- never update an old one` in the INSERT; in auth/small-clean.ts a correct locked update with `FOR UPDATE /* no wait */ SKIP LOCKED`, with `; ` in a comment between UPDATE and the lock, or with a comment that names the table and UPDATE and has a `;`; in any other file a comment that only names invitations or account_erasures. Comments with a semicolon but without such words are accepted. What a person sees: lock-sites.test.ts is red with, for instance, `T-052 account_erasures mutated outside auth/small-clean.ts: staff/read.ts:0`, on a file that only reads, with line 0 and no word about the comment. Why only MINOR: it errs on the safe side, no SQL text in src holds a comment today, and moving the note out of the SQL into a // comment solves it (checked: accepted). Smallest repair: one sentence at mentionsTable, that a comment inside the SQL counts as SQL and that notes belong into a // comment.",
+      "test": "data/j3i-o/locks.mjs part B, logs/locks.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-571",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+      "line": 146,
+      "title": "If a set-up step never ends, the test's own limit strikes first and the clean-up never runs",
+      "evidence": "[ordinary mistake] The fetch and the opening of the WebSocket have no limit of their own. With a set-up step that never ends the test is red after 90 s with only `Test timed out in 90000ms`, the child's output is not shown, and the folder yaarian-j3h-* with close.mjs stays. No process was left after the run. It was so before this range, with 60 s. It needs a server that takes a request and never answers. Smallest repair: AbortSignal.timeout on the fetch and a race with a pause for the WebSocket.",
+      "test": "data/j3i-o/run.mjs hangSetup, logs/hangSetup.log",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {"id": "F-T-051-560", "status": "fixed", "evidence": "All quoted-marker cases of j3h-s/scan.mjs and j3h-o/locks.mjs that J3h missed give a hit again: `SELECT '--'; DELETE`, quoted /* and */ around a DELETE, `SELECT '--' FROM`, `WITH v AS (SELECT '--') DELETE FROM`, a template with i--, a lone CR. Both tables; for account_erasures in calls/routes.ts, and the writes also in staff/decide.ts and auth/small-clean.ts. Only the reading without comments: 4 new tests red."},
+    {"id": "F-T-051-550", "status": "fixed", "evidence": "Same as 560. The 483 table names in the real SQL texts, each replaced by invitations: the head finds every one that an older version finds."},
+    {"id": "F-T-051-551", "status": "fixed", "evidence": "Only the reading with comments: exactly the 2 tests of 551 are red (-- and /* */)."},
+    {"id": "F-T-051-561", "status": "fixed", "evidence": "Without proxy.silence() the test is red (heldBack 0), the test of 7fae2485 stays green under the same fault. In normal runs 4 or 5 chunks are held back."},
+    {"id": "F-T-051-562", "status": "fixed", "evidence": "A failing writeFile reports `disk is full` and no folder is left, also when the file was half made. A set-up error together with a clean-up error: both are shown, the first one first. A refused unlink and a refused rmdir are reported, not swallowed. Child that dies at the start, that never listens (20 s), that never ends (40 s), that cannot be spawned, an error with the proxy open, a proxy.end that throws: no process and no folder left. The one hole is 571."},
+    {"id": "F-T-051-552", "status": "fixed", "evidence": "Same as 562."},
+    {"id": "F-T-051-563", "status": "fixed", "evidence": "Silence while the room_cleanup query is in flight: green, 19.53 s from the signal and 2.02 s after close, twice; the test of 7fae2485 is red at 15 s with the same schedule. An idle connection leaves the pool after 10 s, less than the 12.5 s of a query, so the steps after the first cost 2.5 s each and 40 s is enough."},
+    {"id": "F-T-051-530", "status": "fixed", "evidence": "All its cases still give a hit, eight tests unchanged and green."},
+    {"id": "F-T-051-531", "status": "fixed", "evidence": "A failed close that ends with 0 is red."},
+    {"id": "F-T-051-541", "status": "fixed", "evidence": "Green with Date.now() fixed at 1798243220313."},
+    {"id": "F-T-051-542", "status": "fixed", "evidence": "Fallback of 5 s red (5016 ms after close), no fallback red at the 40 s limit, a healthy close of 2.1 s green. The limits after close are unchanged."}
+  ]
+}

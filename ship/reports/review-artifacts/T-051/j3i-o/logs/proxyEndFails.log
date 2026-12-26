@@ -1,0 +1,55 @@
+
+> test
+> vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/vitest.config.mjs src/index-shutdown.test.ts -t falls silent --reporter=verbose --maxWorkers=1
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+ × src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open 975ms
+   → in the middle
+   → proxy end failed
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:20:02
+   Duration  2.56s (tests 69%, transform 19%, import 11%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+Error: in the middle
+ ❯ runChild src/index-shutdown.test.ts:164:15
+    162|           ws.onerror = () => reject(new Error("ws failed to open"));
+    163|         });
+    164|         await pause(300);
+       |               ^
+    165|         proxy.silence();
+    166|       }
+ ❯ src/index-shutdown.test.ts:210:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+Error: proxy end failed
+ ❯ cleanUp src/index-shutdown.test.ts:187:26
+    185|       const errorsBeforeCleanup = errors.length;
+    186|       try {
+    187|         if (child && child.exitCode === null && child.signalCode === n…
+       |                          ^
+    188|         proxy?.end();
+    189|         await childClosed;
+ ❯ runChild src/index-shutdown.test.ts:180:13
+ ❯ src/index-shutdown.test.ts:210:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/vitest.config.mjs src/index-shutdown.test.ts -t 'falls silent' --reporter=verbose --maxWorkers=1

@@ -1,0 +1,29 @@
+
+fault b5 put in ui/ReportPanel.tsx
+FAIL __tests__/f5App.test.ts (5.298 s)
+  ● an open Block question keeps the known chat warning through a failed list refresh and says it once
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your chat disappears for both of you and is erased within 3 days."
+    Received string:    "You won't see or reach each other any more. You can't undo this."
+
+      392 |     const blockAnnouncements = spoken.mock.calls.filter(([line]) => line.includes("You won't see or reach each other"));
+      393 |     expect([whileWaiting, afterFailure, blockAnnouncements.length]).toEqual([true, true, 1]);
+    > 394 |     expect(blockAnnouncements[0]?.[0]).toContain(CHAT_WARNING);
+          |                                        ^
+      395 |   } finally {
+      396 |     q.app.unmount();
+      397 |   }
+
+      at Object.toContain (__tests__/f5App.test.ts:394:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 119 passed, 120 total
+Snapshots:   0 total
+Time:        8.616 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

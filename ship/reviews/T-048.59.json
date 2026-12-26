@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "2763e844858103471bc875ec55d253e3600b8046",
+  "base": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "3b6d66e5-abd6-4c68-8d74-d4bab0ac13ad"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T16:50:58.315880+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. F5, 652270b8..2763e844, fresh independent Opus (O). 579 and 710 are repaired. Nothing is open above MINOR. Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-048-579",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 191,
+        "title": "Closing a form whose words were erased empties the same words typed elsewhere about that person",
+        "evidence": "[ordinary mistake] Repaired. Astra's q/empty.test.ts is green unchanged for chat and profile. 6000 random orders of typing, erasing, typing again, sending, refusing and closing on the real box (4106 Closes) agree with a model that knows each draft: no words lost, none kept where they were closed, none sent for another message. The old probe that calls draftShownAt with two arguments stays red; no product line calls it so.",
+        "test": "data/f5-o/oldS/q/empty.test.ts; data/f5-o/p_drafts.test.ts; data/f5-o/log-old1.txt, log-drafts.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-710",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 258,
+        "title": "A thanks that was already said is said again each time a later report form closes",
+        "evidence": "[ordinary mistake] Repaired. The old R1 now counts 1,0,0,0. 40 random orders of two profiles, forms opened and closed, Back, sending and late answers: each late thanks is drawn in one stretch and announced once on iOS, also a second one.",
+        "test": "data/f5-o/oldS/q/once.test.ts; data/f5-o/oldO; data/f5-o/p_last.test.ts, R2; data/f5-o/p_more.test.ts, M5",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-730",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 70,
+        "title": "A late thanks that arrives under a cover is never said on iOS",
+        "evidence": "[missing context] The sign-out question lies over the app and the answer to a report comes: when the cover goes the thanks is on the screen, but it was announced 0 times and never will be, because useSpoken runs once, while covered. On Android its live line is filled while it is out of reach, so nothing changes when it can be reached. SaidError, changed in the same diff, waits for the cover (F-T-052-289). The thanks can still be read by hand; before this diff iOS said nothing either. MINOR like 289 and 690, which were of the same kind. Smallest repair: the four lines of SaidError.",
+        "test": "data/f5-o/p_thanks.test.ts, T1; data/f5-o/p_more.test.ts, M3; data/f5-o/log-probe1.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-731",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 253,
+        "title": "A thanks that waits beside an open form is lost when the form is left by a tab",
+        "evidence": "[missing context] The first report is answered while a form about somebody else is open; the person taps 'Friends' instead of closing the form: the thanks is never drawn or said. The emptying at [tab, chatWith] is older than this diff. By Back it works.",
+        "test": "data/f5-o/p_thanks.test.ts, T2 and T3",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-732",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 230,
+        "title": "Sending still compares equal words for the person's fallback text",
+        "evidence": "[ordinary mistake] Close now goes by the draft, sending does not: 'same' sent from one form also drops the fallback that another form with the same words had put down (718 times in 6000 orders). The other form keeps its own words, so nothing typed is lost; only outbox.draft() is empty, by which a chat or profile that is gone decides to stay open for the report. The comparison is older than this diff.",
+        "test": "data/f5-o/p_drafts.test.ts; data/f5-o/log-drafts.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-733",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5App.test.ts",
+        "line": 77,
+        "title": "Breaks of the new tie between a place and its draft go unnoticed",
+        "evidence": "[ordinary mistake] Planted alone, caches off, proven loaded, green in 120 near and 653 wider tests, yet red in my model: d1 (the fallback is another object than the scoped draft), d3 and d4 (one of the two comparisons goes by equal words again, which is 579 itself), d7 (Close deletes the scoped words, so another form's words show there). Only all of it put back together (d2b) and d5 are noticed. d2 and d6 change nothing. The code is right. All five faults in the late thanks (t1 to t5) are noticed.",
+        "test": "data/f5-o/faults.js; data/f5-o/faults-near.txt, faults-wide.txt; data/f5-o/probe-p_drafts-d1.txt, -d3, -d4, -d7",
+        "decision": null
+      }
+    ]
+  }
+}

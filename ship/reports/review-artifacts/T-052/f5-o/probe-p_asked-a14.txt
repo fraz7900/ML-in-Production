@@ -1,0 +1,38 @@
+  console.log
+    A1 {
+     "during": {
+      "offered": true,
+      "says": [
+       "They've already asked you"
+      ],
+      "tail": "nectSend friend requestThey've already asked you. Answer under Requests.Choose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings"
+     },
+     "failed": {
+      "offered": false,
+      "says": [],
+      "tail": "ackquiet_owlYou both like music and speak EnglishEnglishMusicCan't reach Yaarian. Check your connection.ReportBlockFriendsFind friendsRequestsSettings"
+     },
+     "next": {
+      "offered": false,
+      "says": [
+       "They've already asked you"
+      ],
+      "tail": "et_owlYou both like music and speak EnglishEnglishMusicThey've already asked you. Answer under Requests.ReportBlockFriendsFind friendsRequestsSettings"
+     }
+    }
+
+      at Object.log (../../../../data/f5-o/p_asked.test.ts:15:13)
+
+  console.log
+    A3 [["visit",78],["tap",68],["back",52],["hold",23],["free",14],["suspend",31],["online",48],["list",14],["sent",7],["server:declined",12],["server:theirs",11],["server:none",12],["server:friends",9],["refused",10],["lost",5],["conflict",5]] 0
+
+      at Object.log (../../../../data/f5-o/p_asked.test.ts:83:11)
+
+
+fault a14 put in screens/ProfileScreen.tsx
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        7.774 s
+Ran all test suites matching f5-o/p_asked.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

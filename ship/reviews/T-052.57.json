@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "2763e844858103471bc875ec55d253e3600b8046",
+  "base": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "3b6d66e5-abd6-4c68-8d74-d4bab0ac13ad"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T16:50:58.390980+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. F5, 652270b8..2763e844, fresh independent Opus (O). The sentences are word for word those of section 7, each its own element, with the server's date. One MAJOR is open: at a second visit to a friend's profile the Block question does not name the chat while the list is still loading or has failed. Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-052-662",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 72,
+        "title": "At the next visit to a friend's profile the Block question does not say that the chat is lost, until the list answers again",
+        "evidence": "[ordinary mistake] losesChat lives in the drawn profile and begins as false at every visit. Friend, first visit, list answered: the question names the chat. Back, the same profile again, the list slow or failed: the question says only 'You won't see or reach each other any more.', and the second tap blocks (one POST, 204). The chat is gone for both without the warning and without 'do that first'. Same for a request of mine and one of theirs, on iOS also not spoken. This breaks the rule of the goal: a profile whose last answered list holds an accepted request names the chat; the PR says that a pending or failed refresh keeps the warning, and its test holds that only for a profile that stays open. The app knows it at that moment: the hello is hidden from the same memory. The route is ordinary, the server's discovery lists friends too. If the list answers while the question is open, the line joins it. Smallest repair: remember 'accepted' for the sign-in beside the asked memory and begin losesChat with it. A first visit without any answered list has no warning either; that is as decided.",
+        "test": "data/f5-o/p_last.test.ts, R1 (four rows, red); data/f5-o/log-r1.txt; data/f5-o/p_more.test.ts, M7; data/f5-o/log-more.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-660",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 380,
+        "title": "'If you want to report a message, do that first.' follows the open form, not the message",
+        "evidence": "[ordinary mistake] While message 1 is being sent, the form of message 2 loses the advice too, since reportOnWay is one for the whole sign-in. The other way round it comes back for a message that was reported: when its form was left and opened again, or another reason is picked. Straight after sending it is rightly gone. MINOR although the goal says 'while and after this message': the warning about the chat stays in every case, a repeated advice is not false, and the missing one lasts at most 30 seconds.",
+        "test": "data/f5-o/p_thanks.test.ts, T4; data/f5-o/log-probe1.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-661",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 31,
+        "title": "On Android the chat warning that joins an open Block question comes in a live line that is already filled",
+        "evidence": "[missing context] The list answers while the question is open: `shown` is already true, so the two new lines are mounted with their words. The late thanks and the question itself mount empty and are filled after, because a line that appears filled may not be read. iOS says the whole question again. By reading the code; the probe shows only that the lines come. Not measured with TalkBack. Smallest repair: let each line fill itself after mounting, like LateReportThanks.",
+        "test": "data/f5-o/p_thanks.test.ts, T5; data/f5-o/p_more.test.ts, M1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5App.test.ts",
+        "line": 356,
+        "title": "Breaks of the new Block question and of the farewell go unnoticed",
+        "evidence": "[ordinary mistake] Planted alone, caches off, proven loaded, green in 120 near and 653 wider tests: b2 (a profile that is gone still names a chat), b4 (the advice stays while the message is being sent), b6 (the question's lines are filled at mounting on Android), b7 (the advice leaves the general form after a report), n1 (the farewell in SaidError is one element again), n3 (one empty live line instead of three). b8 (the warning is not taken back by a later list) and n5 (an error text has no line break) do no harm. b1, b3, b5, b9, n2 and n4 are noticed. The code is right.",
+        "test": "data/f5-o/faults.js; data/f5-o/faults-near.txt, faults-wide.txt",
+        "decision": null
+      }
+    ]
+  }
+}

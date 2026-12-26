@@ -1,0 +1,37 @@
+
+fault n4 put in ui/kit.tsx
+FAIL __tests__/f5App.test.ts (5.4 s)
+  ● 710: Android fills the mounted late-thanks live line
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 2
+
+      Array [
+        "",
+    +   "",
+    +   "",
+      ]
+
+      318 |     .map((line) => line.words);
+      319 |   try {
+    > 320 |     expect(liveWords()).toEqual([""]);
+          |                         ^
+      321 |     await app.pass();
+      322 |     expect(liveWords()).toEqual([REPORT_THANKS_TEXT]);
+      323 |     await app.pass();
+
+      at Object.toEqual (__tests__/f5App.test.ts:320:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 119 passed, 120 total
+Snapshots:   0 total
+Time:        8.724 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

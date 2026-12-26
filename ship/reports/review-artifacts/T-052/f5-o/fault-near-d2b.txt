@@ -1,0 +1,63 @@
+
+fault d2b put in viewmodel/safetyOutbox.ts
+fault d2b put in viewmodel/safetyOutbox.ts
+fault d2b put in viewmodel/safetyOutbox.ts
+FAIL __tests__/f5App.test.ts (5.419 s)
+  ● 579: Close on the empty card preserves the later chat draft and fallback
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "same",
+    -   "same",
+    +   "",
+      ]
+
+      103 |     await press(card, "Close");
+      104 |     await other.pass();
+    > 105 |     expect([field(other).value, outbox.draft(FRIEND)]).toEqual(["same", "same"]);
+          |                                                        ^
+      106 |   } finally {
+      107 |     other?.unmount();
+      108 |     card.unmount();
+
+      at toEqual (__tests__/f5App.test.ts:105:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 579: Close on the empty card preserves the later profile draft and fallback
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "same",
+    -   "same",
+    +   "",
+    +   "",
+      ]
+
+      103 |     await press(card, "Close");
+      104 |     await other.pass();
+    > 105 |     expect([field(other).value, outbox.draft(FRIEND)]).toEqual(["same", "same"]);
+          |                                                        ^
+      106 |   } finally {
+      107 |     other?.unmount();
+      108 |     card.unmount();
+
+      at toEqual (__tests__/f5App.test.ts:105:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       2 failed, 118 passed, 120 total
+Snapshots:   0 total
+Time:        9.288 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

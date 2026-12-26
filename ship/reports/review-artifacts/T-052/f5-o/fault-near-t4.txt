@@ -1,0 +1,49 @@
+
+fault t4 put in SignedInApp.tsx
+FAIL __tests__/f5App.test.ts (5.447 s)
+  ● 710: late thanks appears and is spoken once (arrives with a form open: true)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Thanks, we received your report."
+    Received string:        "BackReportAbout this message:hello m2BlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send reportThanks, we received your report."
+
+      294 |     await q.app.pass();
+      295 |     if (whileOpen) {
+    > 296 |       expect(q.app.text()).not.toContain(REPORT_THANKS_TEXT);
+          |                                ^
+      297 |       expect(spoken.mock.calls.filter(([line]) => line === REPORT_THANKS_TEXT)).toHaveLength(0);
+      298 |       await press(q.app, "Back");
+      299 |     }
+
+      at toContain (__tests__/f5App.test.ts:296:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 690 & 691 (048): late thanks shows once after another form closes and is live › 690 & 691: keeps late thanks queued while another form is open, shows it live once closed
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Thanks, we received your report."
+    Received string:        "Friendscalm_foxThanks, we received your report.FriendsFind friendsRequestsSettings"
+
+      240 |       outbox.sent({ kind: "report", report: { targetAccountId: FRIEND, context: "chat", category: "harassment", messageId: "msg_1" } }, true);
+      241 |       await app.pass();
+    > 242 |       expect(app.text()).not.toContain(REPORT_THANKS_TEXT);
+          |                              ^
+      243 |       panel.unmount();
+      244 |       await app.pass();
+      245 |       expect(app.text()).toContain(REPORT_THANKS_TEXT);
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:242:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 8 passed, 10 total
+Tests:       2 failed, 118 passed, 120 total
+Snapshots:   0 total
+Time:        9.127 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

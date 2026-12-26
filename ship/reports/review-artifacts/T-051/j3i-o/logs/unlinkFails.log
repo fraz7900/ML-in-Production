@@ -1,0 +1,60 @@
+
+> test
+> vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/vitest.config.mjs src/index-shutdown.test.ts -t healthy --reporter=verbose --maxWorkers=1
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close 1358ms
+   → no right to unlink
+   → ENOTEMPTY: directory not empty, rmdir '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/tmp/yaarian-j3h-o7zQat'
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:19:52
+   Duration  4.03s (tests 70%, transform 20%, import 11%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+Error: no right to unlink
+ ❯ cleanUp src/index-shutdown.test.ts:193:42
+    191|         errors.push(error);
+    192|       }
+    193|       await unlink(preloadPath).catch((error: NodeJS.ErrnoException) =…
+       |                                          ^
+    194|         if (error.code !== "ENOENT") errors.push(error);
+    195|       });
+ ❯ runChild src/index-shutdown.test.ts:181:7
+ ❯ src/index-shutdown.test.ts:204:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+Error: ENOTEMPTY: directory not empty, rmdir '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/tmp/yaarian-j3h-o7zQat'
+ ❯ cleanUp src/index-shutdown.test.ts:196:7
+    194|         if (error.code !== "ENOENT") errors.push(error);
+    195|       });
+    196|       await rmdir(folder).catch((error: unknown) => { errors.push(erro…
+       |       ^
+    197|       if (errors.length === errorsBeforeCleanup) return;
+    198|       if (errors.length > 1) throw new AggregateError(errors, "shutdow…
+ ❯ runChild src/index-shutdown.test.ts:181:7
+ ❯ src/index-shutdown.test.ts:204:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -39, code: 'ENOTEMPTY', syscall: 'rmdir', path: '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/tmp/yaarian-j3h-o7zQat' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3i-o/vitest.config.mjs src/index-shutdown.test.ts -t healthy --reporter=verbose --maxWorkers=1

@@ -1,0 +1,29 @@
+
+fault b3 put in ui/ReportPanel.tsx
+FAIL __tests__/f5App.test.ts (5.26 s)
+  ● block chat warning: sent message report
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      348 |     expect(q.app.text()).toContain("You won't see or reach each other any more.");
+      349 |     expect(q.app.text().includes(CHAT_WARNING)).toBe(where !== "gone chat");
+    > 350 |     expect(q.app.text().includes(REPORT_FIRST)).toBe(where === "chat" || where === "unsent message report");
+          |                                                 ^
+      351 |   } finally {
+      352 |     q.app.unmount();
+      353 |   }
+
+      at toBe (__tests__/f5App.test.ts:350:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 119 passed, 120 total
+Snapshots:   0 total
+Time:        8.308 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

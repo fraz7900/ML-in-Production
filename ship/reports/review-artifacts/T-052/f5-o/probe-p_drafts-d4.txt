@@ -1,0 +1,64 @@
+  console.log
+    closes 4106 equal words of another form 718 [
+     [
+      "fallback of another form dropped by equal words",
+      "profile=\"same\"; sent card; profile=\"same\"; toggle call; card=\"same\"; m1=\"same\"; card=\"same\"; profile=\"\"; card=\"same\"; sent m1"
+     ],
+     [
+      "form \"chat\\u0000m1\"",
+      "call=\"other\"; m2=\"other\"; toggle m1; close call -> \"\" not \"other\""
+     ],
+     [
+      "form \"profile\\u0000\"",
+      "call=\"other\"; m2=\"other\"; toggle m1; close call -> \"\" not \"other\""
+     ],
+     [
+      "fallback",
+      "call=\"other\"; m2=\"other\"; toggle m1; close call"
+     ],
+     [
+      "form \"call\\u0000\"",
+      "profile=\"\"; m2=\"same\"; toggle m2; close card; card=\"other\"; m2=\"other\"; close card -> \"\" not \"other\""
+     ],
+     [
+      "form \"chat\\u0000m2\"",
+      "card=\"other\"; m1=\"same\"; card=\"other\"; call=\"same\"; sent m2; call=\"other\"; close card -> \"\" not \"other\""
+     ]
+    ]
+
+      at Object.log (../../../../data/f5-o/p_drafts.test.ts:43:11)
+
+
+fault d4 put in viewmodel/safetyOutbox.ts
+FAIL ../../../../data/f5-o/p_drafts.test.ts
+  ● random orders: the box does what the model of single drafts says
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "form \"chat\\u0000m1\"",
+    +   "form \"profile\\u0000\"",
+    +   "fallback",
+    +   "form \"call\\u0000\"",
+    +   "form \"chat\\u0000m2\"",
+    + ]
+
+      42 |   }
+      43 |   console.log("closes", closes, "equal words of another form", sames, JSON.stringify([...wrong], null, 1));
+    > 44 |   expect([...wrong.keys()].filter((k) => !k.startsWith("fallback of another"))).toEqual([]);
+         |                                                                                 ^
+      45 | });
+      46 |
+
+      at Object.toEqual (../../../../data/f5-o/p_drafts.test.ts:44:81)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        1.462 s
+Ran all test suites matching f5-o/p_drafts.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

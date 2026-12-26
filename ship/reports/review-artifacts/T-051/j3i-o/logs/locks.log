@@ -1,0 +1,64 @@
+27c2e354 files 80 sites 69 violations 0
+e25fc882 files 80 sites 69 violations 0
+7fae2485 files 80 sites 69 violations 0
+e13b55f1 files 80 sites 69 violations 0
+
+A. forbidden SQL: case | invitations 27c2e354 e25fc882 7fae2485 e13b55f1 | erasures in calls/routes, staff/decide, small-clean
+quoted -- ; DELETE                   1101 | 0101 0101 0101 
+quoted -- same line                  1001 | 0001 0000 0000 
+quoted --; same line                 1101 | 0101 0000 0000 
+CTE quoted -- DELETE                 1001 | 0001 0001 0001 
+quoted /* */ around DELETE           1101 | 0101 0101 0101 
+quoted /* only                       1111 | 0111 0000 0000 
+-- after                             1111 | 0111 0111 0111 
+UPDATE note --                       1111 | 0111 0111 0111 
+530 -- line DELETE                   1011 | 0011 0011 0011 
+530 -- line UPDATE                   1011 | 0011 0011 0011 
+530 before name                      1011 | 0011 0011 0011 
+530 written \n                       1011 | 0011 0011 0011 
+530 written before name              1011 | 0011 0011 0011 
+written \r\n                         1011 | 0011 0011 0011 
+CRLF                                 1011 | 0011 0011 0011 
+lone CR                              1001 | 0001 0001 0001 
+-- with ;                            1111 | 0111 0111 0111 
+DELETE -- a; b, name                 1111 | 0111 0011 0011 
+DELETE /* a; b */ name               1111 | 0111 0011 0011 
+-- with ; between, quoted -- later   1111 | 0111 0011 0011 
+quoted -- then ; comment in write    1101 | 0101 0000 0000 
+unfinished /*                        1111 | 0111 0111 0111 
+/* */ quoted around                  1001 | 0001 0000 0000 
+template i--                         1001 | 0001 0000 0000 
+template quote --                    1001 | 0001 0000 0000 
+comment, two backslashes n           1001 | 0001 0001 0001 
+comment \x0a                         1001 | 0001 0000 0000 
+break in name                        1111 | 0111 0111 0111 
+ONLY public quoted                   1111 | 0111 0111 0111 
+TRUNCATE                             1111 | 0111 0111 0111 
+name only in comment                 1001 | 0001 0000 0000 
+name only in -- comment              1001 | 0001 0000 0000 
+
+B. allowed SQL (0 is right): 27c2e354 e25fc882 7fae2485 e13b55f1 (27c2e354 has no erasure rule)
+small-clean: plain locked update                         0000 
+small-clean: -- note                                     0000 
+small-clean: -- note; more                               0000 
+small-clean: -- names table and UPDATE, no ;             0000 
+small-clean: -- names table and UPDATE; more             0001 {"rule":"T-052 account_erasures update without FOR UPDATE SKIP LOCKED","file":"auth/small-clean.ts","line":0,"text":"auth/small-clean.ts"}
+small-clean: ; in a comment inside, before the lock      0101 {"rule":"T-052 account_erasures update without FOR UPDATE SKIP LOCKED","file":"auth/small-clean.ts","line":0,"text":"auth/small-clean.ts"}
+small-clean: ; in a trailing comment                     0000 
+small-clean: comment inside FOR UPDATE                   0001 {"rule":"T-052 account_erasures update without FOR UPDATE SKIP LOCKED","file":"auth/small-clean.ts","line":0,"text":"auth/small-clean.ts"}
+small-clean: comment inside SKIP LOCKED --               0101 {"rule":"T-052 account_erasures update without FOR UPDATE SKIP LOCKED","file":"auth/small-clean.ts","line":0,"text":"auth/small-clean.ts"}
+small-clean: read with 'no UPDATE' comment               0001 {"rule":"T-052 account_erasures update without FOR UPDATE SKIP LOCKED","file":"auth/small-clean.ts","line":0,"text":"auth/small-clean.ts"}
+staff/read: plain read                                   0000 
+staff/read: -- note                                      0000 
+staff/read: -- note; more                                0000 
+staff/read: -- UPDATE in comment                         0001 {"rule":"T-052 account_erasures mutated outside auth/small-clean.ts","file":"staff/read.ts","line":0,"text":"staff/read.ts"}
+staff/read: /* delete */ in comment                      0001 {"rule":"T-052 account_erasures mutated outside auth/small-clean.ts","file":"staff/read.ts","line":0,"text":"staff/read.ts"}
+staff/read: -- to delete; oldest                         0000 
+staff/decide: insert with comment 'no update'            0001 {"rule":"T-052 account_erasures mutated outside auth/small-clean.ts","file":"staff/decide.ts","line":0,"text":"staff/decide.ts"}
+delete-account: insert, comment before                   0001 {"rule":"T-052 account_erasures mutated outside auth/small-clean.ts","file":"auth/delete-account.ts","line":0,"text":"auth/delete-account.ts"}
+friends: other table, comment names invitations          1001 {"rule":"T-051 the invitations table outside auth/invitations.ts and the registration","file":"friends.ts","line":0,"text":"friends.ts"}
+friends: other table, comment names account_erasures     0001 {"rule":"T-052 account_erasures outside allowed files","file":"friends.ts","line":0,"text":"friends.ts"}
+ts comment 0
+
+real texts tried 483 seen by an older version and not by head 0 []
+texts of src with a comment marker 0 []

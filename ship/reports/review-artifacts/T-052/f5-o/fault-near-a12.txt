@@ -1,0 +1,62 @@
+
+fault a12 put in screens/ProfileScreen.tsx
+FAIL __tests__/f5App.test.ts (6.203 s)
+  ● 147: no hello after an accepted request from acct_BBBBBBBBBBBBBBBBBBBBBB to acct_AAAAAAAAAAAAAAAAAAAAAA or on revisit
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        false,
+        false,
+    -   false,
+    +   true,
+      ]
+
+      253 |     q.answers.set(LIST, () => deferred<Response>().promise);
+      254 |     await q.visit();
+    > 255 |     expect([first, after, action(q.app, OFFER) !== undefined]).toEqual([false, false, false]);
+          |                                                                ^
+      256 |   } finally {
+      257 |     q.app.unmount();
+      258 |   }
+
+      at toEqual (__tests__/f5App.test.ts:255:64)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 147: no hello after an accepted request from acct_AAAAAAAAAAAAAAAAAAAAAA to acct_BBBBBBBBBBBBBBBBBBBBBB or on revisit
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        false,
+        false,
+    -   false,
+    +   true,
+      ]
+
+      253 |     q.answers.set(LIST, () => deferred<Response>().promise);
+      254 |     await q.visit();
+    > 255 |     expect([first, after, action(q.app, OFFER) !== undefined]).toEqual([false, false, false]);
+          |                                                                ^
+      256 |   } finally {
+      257 |     q.app.unmount();
+      258 |   }
+
+      at toEqual (__tests__/f5App.test.ts:255:64)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       2 failed, 118 passed, 120 total
+Snapshots:   0 total
+Time:        9.538 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

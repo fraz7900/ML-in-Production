@@ -1,0 +1,86 @@
+
+fault b9 put in ui/ReportPanel.tsx
+FAIL __tests__/f5App.test.ts (5.311 s)
+  ● deletion and block copy in scrollable screens at 2x on ios in light mode
+
+    no Your chat disappears for both of you and is erased within 3 days. in: Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendYou won't see or reach each other any more. You can't undo this. Your chat disappears for both of you and is erased within 3 days. If you want to report a message, do that first.Block quiet_owl?Go backBlock
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/f5App.test.ts:426:26)
+      at _loop (__tests__/f5App.test.ts:425:37)
+      at attainable (__tests__/f5App.test.ts:435:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● deletion and block copy in scrollable screens at 2x on ios in dark mode
+
+    no Your chat disappears for both of you and is erased within 3 days. in: Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendYou won't see or reach each other any more. You can't undo this. Your chat disappears for both of you and is erased within 3 days. If you want to report a message, do that first.Block quiet_owl?Go backBlock
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/f5App.test.ts:426:26)
+      at _loop (__tests__/f5App.test.ts:425:37)
+      at attainable (__tests__/f5App.test.ts:435:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● deletion and block copy in scrollable screens at 2x on android in light mode
+
+    no Your chat disappears for both of you and is erased within 3 days. in: Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendYou won't see or reach each other any more. You can't undo this. Your chat disappears for both of you and is erased within 3 days. If you want to report a message, do that first.Block quiet_owl?Go backBlock
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/f5App.test.ts:426:26)
+      at _loop (__tests__/f5App.test.ts:425:37)
+      at attainable (__tests__/f5App.test.ts:435:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● deletion and block copy in scrollable screens at 2x on android in dark mode
+
+    no Your chat disappears for both of you and is erased within 3 days. in: Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendYou won't see or reach each other any more. You can't undo this. Your chat disappears for both of you and is erased within 3 days. If you want to report a message, do that first.Block quiet_owl?Go backBlock
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/f5App.test.ts:426:26)
+      at _loop (__tests__/f5App.test.ts:425:37)
+      at attainable (__tests__/f5App.test.ts:435:5)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       4 failed, 116 passed, 120 total
+Snapshots:   0 total
+Time:        8.587 s
+Ran all test suites matching __tests__/(f5App|l6AskedAlready|a7uRound2|a7sRound2|a7sRefusalAndOutbox|a7uLastSmall|deletionFarewell|deleteAccount|blockConfirmSpoken|a7bFixes).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

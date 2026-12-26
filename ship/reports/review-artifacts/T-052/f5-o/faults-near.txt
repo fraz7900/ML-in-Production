@@ -1,0 +1,54 @@
+none loaded 0 exit 0 Tests:       120 passed, 120 total 10s | 
+d1 loaded 1 exit 0 Tests:       120 passed, 120 total 10s | 
+d2 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+d2b loaded 1 exit 1 Tests:       2 failed, 118 passed, 120 total 10s | 579: Close on the empty card preserves the later chat draft and fallback | 579: Close on the empty card preserves the later profile draft and fallback
+d3 loaded 1 exit 0 Tests:       120 passed, 120 total 10s | 
+d4 loaded 1 exit 0 Tests:       120 passed, 120 total 10s | 
+d5 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 579 (048): Close at a card or ended call keeps every other kept text of that person › gives up only the card
+d6 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+d7 loaded 1 exit 0 Tests:       120 passed, 120 total 8s | 
+a1 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 73: same sign-in suspension then active, POST held
+a1n loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+a2 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 10s | 73: same sign-in suspension then active, POST sent
+a3 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+a3b loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 3. 73: askedRequests lives as long as the scope, not the drawn app › keeps remembered request across SignedI
+a4 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 8s | 73: same sign-in suspension then active, POST sent
+a4b loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 8s | 73: same sign-in suspension then active, POST held
+a4c loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 8s | 73: same sign-in suspension then active, POST sent
+a5 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 8s | 73: same sign-in suspension then active, POST sent
+a6 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 73: same sign-in suspension then active, POST held
+a7 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+a8 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+a9 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+a10 loaded 1 exit 1 Tests:       2 failed, 118 passed, 120 total 10s | 73=146 & 147 (054): remember at tap, forget on non-conflict failure, hide beneath incoming/accepted › 146: r | 2. 73=146: every open profile observes failure of an in-flight hello › restores hello on a second open profi
+a11 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+a12 loaded 1 exit 1 Tests:       2 failed, 118 passed, 120 total 10s | 147: no hello after an accepted request from acct_BBBBBBBBBBBBBBBBBBBBBB to acct_AAAAAAAAAAAAAAAAAAAAAA or o | 147: no hello after an accepted request from acct_AAAAAAAAAAAAAAAAAAAAAA to acct_BBBBBBBBBBBBBBBBBBBBBB or o
+a13 loaded 1 exit 1 Tests:       4 failed, 116 passed, 120 total 11s | 147: no hello after an accepted request from acct_BBBBBBBBBBBBBBBBBBBBBB to acct_AAAAAAAAAAAAAAAAAAAAAA or o | 147: accepted request from acct_BBBBBBBBBBBBBBBBBBBBBB to acct_AAAAAAAAAAAAAAAAAAAAAA is recognized with own | block profile warning: incoming | an open Block question keeps the known chat warning through a failed list refresh and says it once
+a13b loaded 1 exit 1 Tests:       3 failed, 117 passed, 120 total 9s | 147: no hello after an accepted request from acct_AAAAAAAAAAAAAAAAAAAAAA to acct_BBBBBBBBBBBBBBBBBBBBBB or o | 147: accepted request from acct_AAAAAAAAAAAAAAAAAAAAAA to acct_BBBBBBBBBBBBBBBBBBBBBB is recognized with own | block profile warning: outgoing
+a14 loaded 1 exit 0 Tests:       120 passed, 120 total 10s | 
+a16 loaded 1 exit 0 Tests:       120 passed, 120 total 8s | 
+a17 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 73: same sign-in suspension then active, POST held
+a18 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 3. 73: askedRequests lives as long as the scope, not the drawn app › keeps remembered request across SignedI
+a19 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 10s | 73: same sign-in suspension then active, POST sent
+a20 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 10s | 73: same sign-in suspension then active, POST sent
+a21 loaded 1 exit 1 Tests:       2 failed, 118 passed, 120 total 10s | 73: same sign-in suspension then active, POST sent | 7. u7: a list started before send answered and resolving after does not wipe memory › keeps remembered hello
+a22 loaded 1 exit 0 Tests:       120 passed, 120 total 10s | 
+t1 loaded 1 exit 1 Tests:       2 failed, 118 passed, 120 total 9s | 710: late thanks appears and is spoken once (arrives with a form open: false) | 710: late thanks appears and is spoken once (arrives with a form open: true)
+t2 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 710: late thanks appears and is spoken once (arrives with a form open: true)
+t3 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 710: Android fills the mounted late-thanks live line
+t4 loaded 1 exit 1 Tests:       2 failed, 118 passed, 120 total 9s | 710: late thanks appears and is spoken once (arrives with a form open: true) | 690 & 691 (048): late thanks shows once after another form closes and is live › 690 & 691: keeps late thanks
+t5 loaded 1 exit 1 Tests:       2 failed, 118 passed, 120 total 10s | 710: late thanks appears and is spoken once (arrives with a form open: true) | 690 & 691 (048): late thanks shows once after another form closes and is live › 690 & 691: keeps late thanks
+b1 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | block chat warning: gone chat
+b2 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+b3 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | block chat warning: sent message report
+b4 loaded 1 exit 0 Tests:       120 passed, 120 total 10s | 
+b5 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | an open Block question keeps the known chat warning through a failed list refresh and says it once
+b6 loaded 1 exit 0 Tests:       120 passed, 120 total 8s | 
+b7 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+b8 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+b9 loaded 1 exit 1 Tests:       4 failed, 116 passed, 120 total 9s | deletion and block copy in scrollable screens at 2x on ios in light mode | deletion and block copy in scrollable screens at 2x on ios in dark mode | deletion and block copy in scrollable screens at 2x on android in light mode | deletion and block copy in scrollable screens at 2x on android in dark mode
+n1 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+n2 loaded 1 exit 1 Tests:       4 failed, 116 passed, 120 total 9s | deletion and block copy in scrollable screens at 2x on ios in light mode | deletion and block copy in scrollable screens at 2x on ios in dark mode | deletion and block copy in scrollable screens at 2x on android in light mode | deletion and block copy in scrollable screens at 2x on android in dark mode
+n3 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
+n4 loaded 1 exit 1 Tests:       1 failed, 119 passed, 120 total 9s | 710: Android fills the mounted late-thanks live line
+n5 loaded 1 exit 0 Tests:       120 passed, 120 total 9s | 
