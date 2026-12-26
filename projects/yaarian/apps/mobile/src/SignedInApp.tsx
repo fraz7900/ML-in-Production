@@ -109,6 +109,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
   const [tab, setTab] = useState<Tab>("friends");
+  const [editingProfile, setEditingProfile] = useState(false);
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
   const bus = useMemo(() => scope?.bus ?? new EventBus(), [scope]);
@@ -348,7 +349,26 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} resyncs={resyncs} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
-        {tab === "settings" ? <SettingsHome onSignOut={onSignOut} onDelete={onDelete} practiceOwn={practice?.own ?? null} /> : null}
+        {tab === "settings" ? (
+          editingProfile ? (
+            catalog.data === null ? (
+              <WaitScreen title="Edit your profile" state={catalog} onSignOut={onSignOut} />
+            ) : (
+              <ProfileSetupScreen
+                api={api}
+                catalog={catalog.data}
+                initial={profile.data}
+                onBack={() => setEditingProfile(false)}
+                onSaved={(saved) => {
+                  profile.set(saved);
+                  setEditingProfile(false);
+                }}
+              />
+            )
+          ) : (
+            <SettingsHome onSignOut={onSignOut} onDelete={onDelete} onEditProfile={() => setEditingProfile(true)} practiceOwn={practice?.own ?? null} />
+          )
+        ) : null}
         {banner}
         {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
         {/* Under a full screen nothing is reached, the tabs neither (F-T-033-704). */}
@@ -356,6 +376,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
           {TABS.map((item) => (
             <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => {
               setChatGone(false);
+              setEditingProfile(false);
               setTab(item.key);
             }} />
           ))}

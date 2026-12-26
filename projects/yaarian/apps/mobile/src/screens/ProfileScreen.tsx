@@ -69,6 +69,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
         <SaidError text={PROFILE_GONE_REPORT_TEXT} />
       ) : (
         <>
+          {profile.bio === undefined ? null : <Text>{profile.bio}</Text>}
           <Text>{[...profile.languages, ...profile.interests].join(" · ")}</Text>
           <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.chooseIntro}</Text>
           <Row>

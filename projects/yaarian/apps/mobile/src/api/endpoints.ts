@@ -1,11 +1,15 @@
 import {
   AccountStatusReason,
   AccountStatusView,
+  Bio,
   CallConsentState,
   CallSettings,
   ChatMessage,
+  DISCOVERY_PAGE_MAX,
+  DiscoveryPage,
   FriendRequest,
   Friendship,
+  ProfileCard,
   TalkRequest,
   type FriendshipId,
 } from "@yaarian/shared";
@@ -75,5 +79,26 @@ export const AccountStatusReply: z.ZodType<AccountStatusView> = z.discriminatedU
   suspendedAccount.extend({ reason: laterReason }),
   bannedAccount.extend({ reason: laterReason }),
 ]);
+
+/**
+ * A string bio that this app's rules refuse (e.g. a later server allows more) is dropped so the card stays readable.
+ * Anything that is not a string is still refused as everywhere.
+ */
+const readableBio = z
+  .string()
+  .transform((value) => {
+    const parsed = Bio.safeParse(value);
+    return parsed.success ? parsed.data : undefined;
+  })
+  .optional();
+
+export const ProfileCardReply: z.ZodType<ProfileCard> = ProfileCard.extend({ bio: readableBio }).transform((card) => {
+  if (card.bio !== undefined) return card;
+  return { accountId: card.accountId, handle: card.handle, interests: card.interests, languages: card.languages };
+});
+
+export const DiscoveryPageReply: z.ZodType<DiscoveryPage> = DiscoveryPage.extend({
+  items: z.array(ProfileCardReply).max(DISCOVERY_PAGE_MAX),
+});
 
 export { CallConsentState, CallSettings };
