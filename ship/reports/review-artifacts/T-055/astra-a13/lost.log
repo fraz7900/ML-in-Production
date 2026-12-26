@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+stdout | data/astra-a13/review.test.ts
+A13 fault loaded lost
+
+ ✓ data/astra-a13/review.test.ts > visibility, too old, version policy, signout, block in each direction 168ms
+ × data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry 53ms
+   → expected undefined to be '🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟…' // Object.is equality
+ ✓ data/astra-a13/review.test.ts > snapshots under uncommitted edit, preservation, clear, deletion, expiry 88ms
+ ✓ data/astra-a13/review.test.ts > call and chat reports, practice request and errors contain no bio 78ms
+ ✓ data/astra-a13/review.test.ts > cross, duplicate, unknown opener, removal, hello and fresh question 229ms
+stdout | data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question
+base rollback {"pending":[500,500],"action":500,"status":"pending","accepted":[500,500]}
+
+ ✓ data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question 210ms
+ ✓ data/astra-a13/review.test.ts > unknown request in current database versus a genuinely unknown opener 116ms
+stdout | data/astra-a13/review.test.ts > new friendship past the 200-row list limit
+friendship #201 missing on recipient only
+
+ ✓ data/astra-a13/review.test.ts > new friendship past the 200-row list limit 130ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  01:12:43
+   Duration  4.33s (tests 51%, transform 39%, import 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry
+AssertionError: expected undefined to be '🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟…' // Object.is equality
+
+- Expected:
+"🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟"
+
++ Received:
+undefined
+
+ ❯ data/astra-a13/review.test.ts:66:23
+     64|  const stale='🌟'.repeat(320)
+     65|  const r=await p.whileHeld(db=>db.query('UPDATE accounts SET bio=$1 WH…
+     66|  expect(r.json().bio).toBe(stale)
+       |                       ^
+     67|  expect((await sql('SELECT bio FROM accounts WHERE id=$1',b.accountId)…
+     68|  expect((await put(b,stale)).statusCode).toBe(400)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

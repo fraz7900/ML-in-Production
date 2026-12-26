@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "6296d1a4c8401aa28d99f7b3714db00db3de20af",
+  "base": "7469e817c0dc68cab9d1cdd82861034d0537be3d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "285d3478-c111-4592-91b8-d185f73a531c"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/profiles.ts",
+    "projects/yaarian/packages/shared/src/safety.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-26T06:22:52.604063+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 b1 A13, fresh Astra round 1, 7469e817..6296d1a4, excluding packages/shared. Two MINOR findings. The bio follows card visibility for own profile, individual reads and discovery. Checked both block directions, signed out, suspended, banned, closed, undeclared adult and missing profile. Below the client minimum, individual profiles are still readable by design, discovery and edits return 403. No bio found in practice requests, calls, friend requests, friendships, observed event and push payloads, application logs or error responses, including a forced database rejection. A missing key preserved a concurrent edit after a verified lock wait, null cleared, a stored 320-code-point bio (640 UTF-16 units) read and copied correctly but was refused on write. Redis counted null and text together, 20 per hour per account. Profile reports copied the committed text visible at INSERT, including after account deletion while the row still holds it. Later edits, clearing, deletion and another report left the earlier copy intact. Expiry removed ordinary copies and kept the preserved one. Chat and call reports copied none. T-052 E6 lists all six columns. Crossed questions and concurrent accepts produced one matching opener for both, no message or warm-up. Unknown opener omitted, hello after simulated unfriend had none, block hid it, new friendship got its own. Base server preserved the bio on profile writes after 040 but fails on new request prompts. Nine touched tests and eight probes passed, including assertions reproducing both limitations. Seven in-memory faults verified loaded and caught by the probes with module caching disabled. Single worker, own database dropped. Not verified here: full suite, shared rules, mobile, staff UI, future erasure job, live push or WebSocket transport, database server logs, production telemetry or live migration contention.",
+    "findings": [
+      {
+        "id": "F-T-055-126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 430,
+        "title": "Rollback guidance misses the request lists that break after the first question",
+        "evidence": "[ordinary mistake] The new paragraph covers added columns only. Against the same migrated schema, 7469e817 returned 200 for a hello. After 6296d1a4 stored ask_song in the existing intro_prompt_id column, both people's GET /v1/friend-requests returned 500 on base, hiding even the hello. Accepting there returned 500 and rolled back. Accepting on head still left both base lists at 500. On head, seeding the retired ask_festival in a request reproduced the failure even after block. The strict requestView at friends.ts lines 208 and 291 predates this change. Unknown friendship openers are handled separately and safely. Document that a rollback needs a server that understands all stored prompts. This is a rollout caveat under the single-instance rule, with no mixed-version availability guarantee.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a13/review.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-127",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 302,
+        "title": "The person with 200 older friendships cannot retrieve the new question",
+        "evidence": "[missing context] Seed 200 older active friendships for the recipient alone, then send ask_song and accept. Acceptance succeeds and the sender sees the opener. The recipient gets exactly the older 200 with no new friendship or opener. The unchanged ascending limit is documented at README line 210. There is no page cursor or individual friendship read. The two-sided chat entry in D-534 depends on resolving this existing limit, for example with a paged list or a direct lookup.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a13/review.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

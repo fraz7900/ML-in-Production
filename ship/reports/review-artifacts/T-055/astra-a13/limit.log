@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+stdout | data/astra-a13/review.test.ts
+A13 fault loaded limit
+
+ ✓ data/astra-a13/review.test.ts > visibility, too old, version policy, signout, block in each direction 137ms
+ × data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry 121ms
+   → expected 60 to be greater than 3500
+ ✓ data/astra-a13/review.test.ts > snapshots under uncommitted edit, preservation, clear, deletion, expiry 65ms
+ ✓ data/astra-a13/review.test.ts > call and chat reports, practice request and errors contain no bio 51ms
+ ✓ data/astra-a13/review.test.ts > cross, duplicate, unknown opener, removal, hello and fresh question 145ms
+stdout | data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question
+base rollback {"pending":[500,500],"action":500,"status":"pending","accepted":[500,500]}
+
+ ✓ data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question 119ms
+ ✓ data/astra-a13/review.test.ts > unknown request in current database versus a genuinely unknown opener 64ms
+stdout | data/astra-a13/review.test.ts > new friendship past the 200-row list limit
+friendship #201 missing on recipient only
+
+ ✓ data/astra-a13/review.test.ts > new friendship past the 200-row list limit 80ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  01:12:56
+   Duration  2.65s (tests 61%, transform 25%, import 13%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry
+AssertionError: expected 60 to be greater than 3500
+ ❯ data/astra-a13/review.test.ts:80:31
+     78|  expect((await put(b)).json().bio).toBe(marker)
+     79|  const key=s.redisPrefix+':limit:bioWrites:'+createHash('sha256').upda…
+     80|  expect(await redis.ttl(key)).toBeGreaterThan(3500)
+       |                               ^
+     81| })
+     82| it('snapshots under uncommitted edit, preservation, clear, deletion, e…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

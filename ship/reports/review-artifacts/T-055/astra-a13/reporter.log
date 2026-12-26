@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+stdout | data/astra-a13/review.test.ts
+A13 fault loaded reporter
+
+ ✓ data/astra-a13/review.test.ts > visibility, too old, version policy, signout, block in each direction 231ms
+ × data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry 92ms
+   → expected 'Other text' to be '🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟…' // Object.is equality
+ × data/astra-a13/review.test.ts > snapshots under uncommitted edit, preservation, clear, deletion, expiry 40ms
+   → expected 'Other text' to be 'Bright Saffron' // Object.is equality
+ ✓ data/astra-a13/review.test.ts > call and chat reports, practice request and errors contain no bio 75ms
+ ✓ data/astra-a13/review.test.ts > cross, duplicate, unknown opener, removal, hello and fresh question 212ms
+stdout | data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question
+base rollback {"pending":[500,500],"action":500,"status":"pending","accepted":[500,500]}
+
+ ✓ data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question 207ms
+ ✓ data/astra-a13/review.test.ts > unknown request in current database versus a genuinely unknown opener 108ms
+stdout | data/astra-a13/review.test.ts > new friendship past the 200-row list limit
+friendship #201 missing on recipient only
+
+ ✓ data/astra-a13/review.test.ts > new friendship past the 200-row list limit 128ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  01:12:52
+   Duration  3.56s (tests 64%, transform 27%, import 9%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry
+AssertionError: expected 'Other text' to be '🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟…' // Object.is equality
+
+Expected: "🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟"
+Received: "Other text"
+
+ ❯ data/astra-a13/review.test.ts:71:84
+     69|  expect((await get(a,'profiles/'+b.accountId)).json().bio).toBe(stale)
+     70|  expect((await report(a,b)).statusCode).toBe(204)
+     71|  expect((await sql('SELECT bio FROM reports WHERE target=$1',b.account…
+       |                                                                                    ^
+     72|  const oldBio='🌟'.repeat(160)
+     73|  await sql('UPDATE accounts SET bio=$1 WHERE id=$2',oldBio,b.accountId)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  data/astra-a13/review.test.ts > snapshots under uncommitted edit, preservation, clear, deletion, expiry
+AssertionError: expected 'Other text' to be 'Bright Saffron' // Object.is equality
+
+Expected: "Bright Saffron"
+Received: "Other text"
+
+ ❯ data/astra-a13/review.test.ts:89:50
+     87|  finally{await client.query('ROLLBACK');client.release()}
+     88|  const rows=()=>sql('SELECT id,bio FROM reports WHERE target=$1 ORDER …
+     89|  const first=(await rows())[0];expect(first.bio).toBe(marker)
+       |                                                  ^
+     90|  expect(await preserveReport(s.pool,first.id)).toBe(true)
+     91|  expect((await report(a,b)).statusCode).toBe(204)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

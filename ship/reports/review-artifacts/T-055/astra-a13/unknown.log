@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+stdout | data/astra-a13/review.test.ts
+A13 fault loaded unknown
+
+ ✓ data/astra-a13/review.test.ts > visibility, too old, version policy, signout, block in each direction 138ms
+ ✓ data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry 124ms
+ ✓ data/astra-a13/review.test.ts > snapshots under uncommitted edit, preservation, clear, deletion, expiry 59ms
+ ✓ data/astra-a13/review.test.ts > call and chat reports, practice request and errors contain no bio 49ms
+stdout | data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question
+base rollback {"pending":[500,500],"action":500,"status":"pending","accepted":[500,500]}
+
+ × data/astra-a13/review.test.ts > cross, duplicate, unknown opener, removal, hello and fresh question 76ms
+   → Target cannot be null or undefined.
+ ✓ data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question 106ms
+ ✓ data/astra-a13/review.test.ts > unknown request in current database versus a genuinely unknown opener 62ms
+stdout | data/astra-a13/review.test.ts > new friendship past the 200-row list limit
+friendship #201 missing on recipient only
+
+ ✓ data/astra-a13/review.test.ts > new friendship past the 200-row list limit 74ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  01:13:04
+   Duration  2.39s (tests 64%, transform 25%, import 11%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/astra-a13/review.test.ts > cross, duplicate, unknown opener, removal, hello and fresh question
+AssertionError: Target cannot be null or undefined.
+ ❯ data/astra-a13/review.test.ts:127:64
+    125|  expect(await sql('SELECT warmed_up_at,(SELECT count(*)::int FROM mess…
+    126|  await sql("UPDATE friendships SET opener_prompt_id='future' WHERE id=…
+    127|  for(const x of [a,b]){const items=await list(x);expect(items).toHaveL…
+       |                                                                ^
+    128|  await sql('UPDATE friendships SET removed_at=now() WHERE id=$1',id)
+    129|  expect((await accept(a,(await ask(b,a,'new_here')).json().id)).status…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

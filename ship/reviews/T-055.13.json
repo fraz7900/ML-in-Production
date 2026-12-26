@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "da1d7c6a58ef0163f24f805beb0fb9bf3237f9b3",
+  "base": "45e9a5ed326afe9d33bdfabbee19133cdf8c2c6e",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8198b678-cd05-4414-a6ab-1c907a02aef4"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts"
+  ],
+  "written_at": "2026-12-26T06:22:52.833835+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-055 A14 app b3–b8, the T-055 commits in 33f847da..da1d7c6a judged at da1d7c6a, record base 45e9a5ed. Three new MAJOR and seven MINOR. Real React and ApiClient with simulated HTTP and socket input. All 374 tests in ten touched app suites passed. My probes had 6 passing controls and 16 failures, including the event envelope that b8's extra timestamp masked. Dropping that requirement, capturing navigation earlier and using a functional chip update in memory fixed the seven selected checks. With separate renders, a failed save kept every word, retry sent tidy text, editing interests omitted bio and emptying sent null. Every question preview matched its one outgoing request on a double click. Normal acceptance showed the sender's opener above messages. No opener is a message. The sender sees it on opening the friendship. Unknown keys dropped on the tested replies. Long and mixed-direction legacy text stayed in plain Text, including a legacy line break and direction controls. Fresh writes strip direction controls and collapse whitespace. The search limits the bio to two lines and the detail leaves it whole after the attribution. Eight faults were loaded separately. Five were caught, two new misses are in 160 and the setup miss is already known. No device layout, hardware keyboard or back button, actual screen reader, Hermes execution, live backend, database, full run or CI.",
+    "findings": [
+      {
+        "id": "F-T-055-151",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/events/serverEvents.ts",
+        "line": 27,
+        "title": "Unknown questions are still dropped from real request events",
+        "evidence": "[ordinary mistake] b5 point 2 and friends.ts lines 35–37 require unknown ids to preserve both events. The fallback demands occurredAt. Neither shared signaling.ts nor the server at 6296d1a4 (friends.ts lines 91 and 236, delivery.ts lines 175–180) sends it. b8Guards.test.ts:87 invents it. Changing only introPromptId in a valid frame gives ignored for received and updated in both v1 and v2. On the mounted Requests screen a known event arrives and the next unknown one never appears. This is the remaining event path of 31. Use the real envelope and change only the request parser. All five event checks passed with that one requirement removed in memory.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (future prompt, probe.log and fixes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-152",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 322,
+        "title": "A late acceptance read restores a friendship already removed by a newer refresh",
+        "evidence": "[ordinary mistake] b5 point 6 requires the newer friends list to win and b3 requires a gone chat to close. Hold the second GET after Accept, let the friendship end, foreground the app and return an empty full list on GET three. Release the older GET containing the friendship. The callback adds it back and opens the chat with the opener and composer. A failed history read leaves it there. The navigation counter has not changed. The shared loader already knew the friendship was gone. This differs from 32, where an older list closed another chat. Use one ordered loader for both the list and landing, and discard results superseded by a refresh. No server write after removal was demonstrated.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (late list cannot reopen, probe.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-153",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 320,
+        "title": "Accepting a question with 200 existing friends cannot open the new chat",
+        "evidence": "[missing context] D-534 36a and b3 point 4 require the recipient to land in chat. The new lookup depends on the other person being in a bounded list. At 6296d1a4 friends.ts:302 orders oldest first and http.ts caps the reply at 200. Creation and acceptance have no 200-friend limit. With 200 older valid friendships both reads succeed and omit the new one. The accepted row disappears and the app stays on empty Requests. Repeating that read cannot help. The cap predates this change. The new automatic landing needs a way to obtain the specific created friendship, such as returning it on acceptance and allowing lookup by id.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (201st accepted friend, probe.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-154",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 316,
+        "title": "Leaving Requests and returning during the acceptance POST still opens the old chat",
+        "evidence": "[ordinary mistake] The guard captures the navigation generation only after RequestsScreen.tsx:70 has awaited the action. Hold that answer, visit Settings, return to Requests, then release it. The earlier visit opens its chat on top of the new one. Doing the same during the GET is correctly fenced. Capturing the generation at render before the action made the failing probe pass.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (during the POST and during GET, fixes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-155",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 317,
+        "title": "A redundant second read can lose the landing even when Friends has the new row",
+        "evidence": "[ordinary mistake] RequestsScreen.tsx:73 already reloads the list. With a successful refresh containing the opener and a 500 on the extra GET, the accepted row vanishes, Requests stays open and Friends already offers the right chat. The extra failure alone costs the landing. Use the loader result for both, as in 152. This one needs a network or server failure and has a manual way back.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (one successful read, probe.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-156",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 68,
+        "title": "A successful profile refresh leaves a removed bio on screen",
+        "evidence": "[ordinary mistake] Open a search result whose bio was cleared before the tap, or clear it while away and return. Both successful GETs omit bio. The screen only handles failures and keeps displaying the original words from the card even after a successful foreground refresh. Apply a current successful response to the open profile, including absent fields. This is cached text that was previously available, not a new disclosure by the route.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (profile read that removes, successful foreground resync)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-157",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 180,
+        "title": "A successful Block returns to the blocked person's bio in search",
+        "evidence": "[ordinary mistake] The exact account id went to POST /v1/blocks and it answered 204. onBlocked calls onBack, so the original tile with the bio is immediately visible and tappable again. Remove the card on success and protect against stale page results. The pre-existing return path now displays the newly added bio. The route itself was not shown returning a blocked card.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (block clears, probe.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-158",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 130,
+        "title": "A final input and a tap delivered before the next render can lose the word",
+        "evidence": "[ordinary mistake] In one React batch, type Final word then press Urdu. The chip replaces the entire draft from its previous render and the eventual PUT omits the bio. A final input followed immediately by Save also sends the earlier value, and a tab before the dirty effect leaves without asking. Separate renders pass. A functional chip update fixes the chip case. Save and navigation should consult the latest input synchronously. I did not establish whether a native phone batches these callbacks this way, so this is a hardening finding.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (one React batch, fixes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-159",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/chat.ts",
+        "line": 9,
+        "title": "A friend named You produces the same opener attribution as the viewer",
+        "evidence": "[missing context] DisplayHandle accepts You. With that handle and the identical prompt, changing askedBy from the friend to the viewer produces exactly the same line. Prefixing the other person's handle with @ or naming them as a friend would distinguish the two.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/a14.test.ts (friend named You)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-160",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/walk.test.ts",
+        "line": 395,
+        "title": "The walk selects ten questions but only checks sending tea",
+        "evidence": "[ordinary mistake] The onlyTea fault makes Send a no-op for nine choices. The noCollapse fault makes the open list impossible to close by tapping Ask a question. All ten touched suites stayed green for each, with both transforms recorded. The real head sends all ten correctly. The ten-preview probe turns red against onlyTea. Assert each POST body and press the expanded button to close the list.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/faults.js (onlyTea, noCollapse), loaded.txt, more.log, ten.log and a14.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+stdout | data/astra-a13/review.test.ts
+A13 fault loaded who
+
+ ✓ data/astra-a13/review.test.ts > visibility, too old, version policy, signout, block in each direction 230ms
+ ✓ data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry 180ms
+ ✓ data/astra-a13/review.test.ts > snapshots under uncommitted edit, preservation, clear, deletion, expiry 105ms
+ ✓ data/astra-a13/review.test.ts > call and chat reports, practice request and errors contain no bio 77ms
+ × data/astra-a13/review.test.ts > cross, duplicate, unknown opener, removal, hello and fresh question 102ms
+   → expected { …(2) } to deeply equal { …(2) }
+stdout | data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question
+base rollback {"pending":[500,500],"action":500,"status":"pending","accepted":[500,500]}
+
+ ✓ data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question 191ms
+ ✓ data/astra-a13/review.test.ts > unknown request in current database versus a genuinely unknown opener 76ms
+stdout | data/astra-a13/review.test.ts > new friendship past the 200-row list limit
+friendship #201 missing on recipient only
+
+ ✓ data/astra-a13/review.test.ts > new friendship past the 200-row list limit 98ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  01:12:48
+   Duration  3.97s (tests 56%, transform 34%, import 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/astra-a13/review.test.ts > cross, duplicate, unknown opener, removal, hello and fresh question
+AssertionError: expected { …(2) } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "askedBy": "acct_SP6OIEVaBarhDFyaM2m6E-IR",
++   "askedBy": "acct_48M04UnkTZgfUuitmji1QMNL",
+    "introPromptId": "ask_food",
+  }
+
+ ❯ data/astra-a13/review.test.ts:122:36
+    120|  expect((await Promise.all([accept(recv,won.id),accept(recv,won.id)]))…
+    121|  for(const x of [a,b]){
+    122|  expect((await list(x))[0].opener).toEqual({askedBy:won.from,introProm…
+       |                                    ^
+    123|  for(const url of ['friend-requests','friendships'])expect((await get(…
+    124|  const id=(await list(a))[0].id
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

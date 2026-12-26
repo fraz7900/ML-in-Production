@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+stdout | data/astra-a13/review.test.ts
+A13 fault loaded hide
+
+ × data/astra-a13/review.test.ts > visibility, too old, version policy, signout, block in each direction 76ms
+   → expected 200 to be 404 // Object.is equality
+ ✓ data/astra-a13/review.test.ts > profile missing-key write waits behind edit, stored text and real redis expiry 126ms
+ ✓ data/astra-a13/review.test.ts > snapshots under uncommitted edit, preservation, clear, deletion, expiry 74ms
+ ✓ data/astra-a13/review.test.ts > call and chat reports, practice request and errors contain no bio 57ms
+ ✓ data/astra-a13/review.test.ts > cross, duplicate, unknown opener, removal, hello and fresh question 152ms
+stdout | data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question
+base rollback {"pending":[500,500],"action":500,"status":"pending","accepted":[500,500]}
+
+ ✓ data/astra-a13/review.test.ts > rollback on real base server with a known hello and a new question 111ms
+ ✓ data/astra-a13/review.test.ts > unknown request in current database versus a genuinely unknown opener 60ms
+stdout | data/astra-a13/review.test.ts > new friendship past the 200-row list limit
+friendship #201 missing on recipient only
+
+ ✓ data/astra-a13/review.test.ts > new friendship past the 200-row list limit 74ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  01:13:02
+   Duration  2.45s (tests 65%, transform 25%, import 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  data/astra-a13/review.test.ts > visibility, too old, version policy, signout, block in each direction
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ hidden data/astra-a13/review.test.ts:52:63
+     50|  expect((await put(b,null,low)).statusCode).toBe(403)
+     51|  expect((await get(undefined,url)).statusCode).toBe(401)
+     52|  const hidden=async()=>{expect((await get(a,url)).statusCode).toBe(404)
+       |                                                               ^
+     53|  const res=await get(a,disc);expect(res.statusCode).toBe(200)
+     54|  expect(res.json().items.map(x=>x.accountId)).not.toContain(b.accountI…
+ ❯ data/astra-a13/review.test.ts:56:69
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

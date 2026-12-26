@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "43390d9d83ccd52d0d7c681c462078ad9f8cd1ae",
+  "base": "0d21de6355b83b1acfe57878a0c30c7ad9bc1e47",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "8198b678-cd05-4414-a6ab-1c907a02aef4"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/profiles.ts",
+    "projects/yaarian/packages/shared/src/safety.ts"
+  ],
+  "written_at": "2026-12-26T06:22:52.722964+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-055 A14 contract 0d21de63..43390d9d. The shared tree is identical at da1d7c6a. Two new MAJOR, one MINOR. D-544 question 43 covers the author's own prose. I judged literal contact details against the explicit address and number checks in bio.ts as in D-536. No new claim about names or places. Both write layers accept the examples below. No timing failure in Node 24.21.0. The slowest of 100 parses per hostile case took under 1 ms in this run, including 160 and 320 units of U+FDFA, a long punctuation run and piled marks. A million ASCII letters hit the bound. All 77 decimal rows rejected the test number. The shared schema and the Expo Android transform run in Node agreed on 30,000 generated cases. Hermes compiled the transformed module and its digit table includes the two adjacent rows. I could not run a Hermes VM. All 389 tests in the two touched shared files passed. Strict extra keys were rejected, including prototype names. Old cards and earlier bios read successfully. Missing, null and new text remain distinct. Rollout matters. A pre-T-055 server rejects new fields and questions, and a pre-T-055 app can drop new fields but rejects an unfamiliar request id in its strict prompt enum. Even b1 alone at 6296d1a4 uses 78f44b52 and disagrees in both directions with this head, e.g. the teacher and asterisk cases in rules.log. Join 43390d9d on the server and update readers before enabling questions. No live server, device, full suite or CI checks.",
+    "findings": [
+      {
+        "id": "F-T-055-141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 84,
+        "title": "Literal IP addresses and email addresses with a bracketed IP pass the bio check",
+        "evidence": "[ordinary mistake] bio.ts lines 4–8 and D-544 question 43 promise to refuse openly written addresses. Both 192.0.2.1 and 2001:db8::1 pass, as do test@[192.0.2.1], test@[IPv6:2001:db8::1] and 192.0.2.1/chat. These are documentation addresses. The first has six digits, the second contains letters, @ before [ misses ADDRESS, and SITE needs a named suffix. The test verifies valid IP syntax with node:net and follows the string through Bio, ProfileUpdate and ProfileCard. Check literal address forms separately from phone length on writes. Keep StoredBio readable.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/contact.test.mjs (first five cases, contact.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-142",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 81,
+        "title": "Two currency signs turn into letters before the number check",
+        "evidence": "[ordinary mistake] Lines 4–8 and 94 explicitly include signs and currency signs between digits. Of 2,005 punctuation, math, modifier and currency signs tried in 0300<sign>123<sign>4567, only U+20A8 and U+FDFC pass. NFKD turns the rupee sign into Rs and the rial sign into ریال. Neither can match the currency class at line 96 after that. The dollar control is refused. This is the documented number rule from D-536, distinct from the pictures in 99. Preserve currency separators for the number check before compatibility decomposition, without changing stored prose.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/contact.test.mjs (rupee, rial and dollar), rules.mjs (full sweep in rules.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-143",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 76,
+        "title": "The second of two adjacent decimal alphabets turns into all nines",
+        "evidence": "[ordinary mistake] The assumption on line 72 fails for U+116D0–U+116E3. For every digit in the second row, nine preceding code points are digits. The count therefore always returns 9. The same 2010-2015 accepted in all 76 other decimal rows is rejected as contact for zero U+116DA. The existing test stops at U+FFFF. Count back to the start of the contiguous range and take the offset modulo ten.",
+        "test": "ship/reports/review-artifacts/T-055/astra-a14/contact.test.mjs (last two tests), rules.log, h.txt",
+        "decision": null
+      }
+    ]
+  }
+}
