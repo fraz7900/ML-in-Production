@@ -6754,4 +6754,4 @@ six are the recommended options"). The operator's message, quoted:
 - 56 (a), answers D-558: the folder is made first, the script is written with the file tool, and exactly `yaarian_orch_a_test`, `yaarian_orch_b_test` and `yaarian_orch_c_test` are dropped.
 - 57 (a), answers D-560: K3k also repairs F-T-053-465 together with 712; both reviewers look again.
 - 58 (a), answers D-561: one more very small repair, J3i (`T-051/j3i-brief.md`): 560 = 550, with 551, 552 = 562, 561 and 563; then a new Opus and a new Astra review of only that. F-T-051-553 is not repaired: it needs a jump of the clock between two starts.
-- Builder of J3i: Sol on codex-academic, thinking medium; the reason in D-559 still holds (Gemini closed until 11:29, the rest of its week kept for the erasing job).
+- Builders of J3i and F5 (`T-052/f5-brief.md`, app branch `agent/T-052-f5-app-sentences`): Sol on codex-academic, thinking medium; the reason in D-559 still holds (Gemini closed until 11:29, the rest of its week kept for the erasing job).
