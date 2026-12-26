@@ -18,6 +18,11 @@ describe("the bio (T-055)", () => {
     "میں اردو بولتا ہوں اور چائے پسند ہے۔", "مُحَمَّد کے گانے، ۱۹۹۰ سے", "استاد ۲۰۱۰-۲۰۱۵", "می‌خواهم فارسی یاد بگیرم",
     "मुझे पुराने गाने पसंद हैं", "ਮੈਨੂੰ ਪੁਰਾਣੇ ਗੀਤ ਪਸੰਦ ਹਨ", "আমি গান ভালোবাসি", "எனக்கு பாட்டு பிடிக்கும்", "ฉันชอบเพลงเก่า", "မြန်မာစာ ဖတ်တတ်တယ်",
     "我喜欢老歌。也喜欢茶", "Family first 👨‍👩‍👧 and football ⚽️ ❤️‍🔥", "Reads: sci-fi (old), poems - and maps", "I come in peace. Me too. Us all.",
+    "B.Com student from Lahore", "B. Com student", "B.Sc/M.Sc in physics", "B.Ed/M.Ed teacher", "M.Phil/PhD student", "F.Sc/I.Com, then M.Com",
+    "Dr.Khan/teacher", "I love tea.Coffee/chai", "I speak Eng.Urdu/Hindi", "She/her.They/them", "میں استاد ہوں.کتابیں/فلمیں", "मैं शिक्षक हूँ.किताबें/फ़िल्में",
+    "Batch 2019-23, 3 kids", "Session 2020-24, 1 brother", "2019-23, 2023-25", "بیچ ۲۰۱۹-۲۳، ۳ بچے", "Work 9-5, 24/7, 365 days", "Free 9-5, 10-12, 6-9",
+    "Born 12.05.90, 3 kids", "1,500,000 steps", "1000000 steps", "Up at 10:30, asleep at 22:15:30", "Loves: tea, code:: and cafe::bar", "Tech. AI fan. UK based",
+    "Level 1.2.3 of my game", "Rs 500 ₨ for tea, 2 cats", "I live for music.It helps. I love tea.Be kind",
   ])("takes %j", (text) => {
     expect(bioProblem(text)).toBeNull();
     expect(Bio.parse(text)).toBe(text);
@@ -33,6 +38,12 @@ describe("the bio (T-055)", () => {
     "0300 1990 2010","2010-2015 1234567", "1990 2010 300",
     "０３００１２３４５６７", "①②③④⑤⑥⑦", between("03001234567", "\u200d"), between("03001234567", "\ufe0f"), between("03001234567", "\u0301"),
     keycaps("03001234567"),
+    "192.0.2.1", "192.0.2.1/chat", "at 192.0.2.1, ask me", "192。0。2。1", "١٩٢.٠.٢.١", "2001:db8::1", "2001:DB8::1", "ip:2001:db8::1:", "fe80::1%eth0",
+    "2001:db8:0:0:0:0:2:1", "2001:db8::", "test@[192.0.2.1]", "test@[IPv6:2001:db8::1]", "test@[example]",
+    "0300₨123₨4567", "0300﷼123﷼4567", "0300●123●4567", "0300★123★4567", "0300│123│4567",
+    "chai. com", "Chai. Com", "chai. org", "chai.it", "chai.be", "chai.fm", "see chai.fm now", "Chai.Me", "CHAI.IN", "Find me: Chai.Club!", "Chai.Me/ abc", "youtu.be/ abc",
+    "chai.art/_abc", "chai.art/#abc", "chai.art/?abc", "x.com/name", "m.me/name", "b.com", "B.Sc.com", "chai.art/M.Sc", "@B.Com",
+    "2019-23 0300 1234", "03-00, 12-34, 567", "923,001,234,567", "5,551,234",
   ])("refuses %j, a way to reach the person", (text) => {
     expect(bioProblem(text)).toBe("contact");
     expect(Bio.safeParse(text).success).toBe(false);
@@ -40,12 +51,13 @@ describe("the bio (T-055)", () => {
 
   it("reads the digits of every script", () => {
     const zeros: number[] = [];
-    for (let code = 0; code <= 0xffff; code += 1) {
+    for (let code = 0; code <= 0x1ffff; code += 1) {
       if (/^\p{Nd}$/u.test(String.fromCodePoint(code)) && String.fromCodePoint(code).normalize("NFKC") === String.fromCodePoint(code)) {
         if (!zeros.some((zero) => code > zero && code < zero + 10)) zeros.push(code);
       }
     }
-    expect(zeros.length).toBeGreaterThan(30);
+    expect(zeros.length).toBeGreaterThan(60);
+    expect(zeros).toContain(0x116da); // the second of two rows that touch (F-T-055-143)
     for (const zero of zeros) {
       expect(bioProblem(inScript("03001234567", zero)), zero.toString(16)).toBe("contact");
       expect(bioProblem(inScript("1999", zero)), zero.toString(16)).toBeNull();
@@ -88,7 +100,7 @@ describe("the bio (T-055)", () => {
 
   it("answers at once, whatever is sent", () => {
     const started = performance.now();
-    for (const piece of ["1 ", "a.", " .", "-", "\u0301", "(", "1-", "a . c", "\ufdfa", "2010-", "1 000"]) {
+    for (const piece of ["1 ", "a.", " .", "-", "\u0301", "(", "1-", "a . c", "\ufdfa", "2010-", "1 000", "1:", "::", "1.1.", "B.Sc/", "a. "]) {
       bioProblem(piece.repeat(100_000));
       for (let length = 1; length * piece.length <= BIO_MAX_LENGTH * 2; length += 7) bioProblem(piece.repeat(length));
     }
