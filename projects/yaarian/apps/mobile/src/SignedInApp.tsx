@@ -64,11 +64,8 @@ export interface SignedInAppProps {
   onOnline?: () => void;
   /** Called once when an open event socket closes: the server also closes it for a suspended account (T-053). */
   onOffline?: () => void;
-  /**
-   * Called when the event socket has failed to connect three times in a row (D-351). False, or a promise of it: the
-   * question got no answer, so three further failures ask again.
-   */
-  onRefused?: () => Promise<boolean> | void;
+  /** Called when the event socket has failed to connect three times in a row (D-351); what follows is the caller's. */
+  onRefused?: () => void;
   /** A question that lies over the whole app, which stays running under it (T-048). */
   cover?: ReactNode;
   /** Whether our server has said that this app is too old (T-051 H12b). */
@@ -210,11 +207,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         onStatus: (status) => {
           setSocketStatus(status);
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
-          if (status === "closed" && !open && ++refusals === REFUSALS_BEFORE_ASKING) {
-            void onRefusedRef.current?.()?.then((answered) => {
-              if (!answered) refusals = 0;
-            });
-          }
+          if (status === "closed" && !open && ++refusals === REFUSALS_BEFORE_ASKING) onRefusedRef.current?.();
           if (status === "open") {
             refusals = 0;
             resyncRef.current();

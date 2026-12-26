@@ -18,7 +18,7 @@ import { SaidError } from "./src/ui/SaidError";
 import { useLeaveQuestion } from "./src/ui/useLeaveQuestion";
 import { GIVE_UP, MAKE_NEW_ACCOUNT, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT, TRY_AGAIN } from "./src/viewmodel/accountTexts";
 import { overlayShown } from "./src/viewmodel/callUi";
-import { DELETE_UNKNOWN_TEXT } from "./src/viewmodel/deletionTexts";
+import { DELETE_ENTRY, DELETE_UNKNOWN_TEXT } from"./src/viewmodel/deletionTexts";
 
 export interface AppRootProps {
   origins: { http: string; ws: string };
@@ -175,6 +175,16 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   const unknown = view.deletion === "unknown";
   // Both lines: what is not known about the deletion does not hide what the phone could not do (F-T-052-133).
   const notice = [unknown ? DELETE_UNKNOWN_TEXT : null, view.notice].filter((line) => line !== null).join("\n");
+  // No signed-in app without the session's live scope (F-T-048-487): only a 401 that is held while a deletion is open
+  // closes it under a sign-in, and nothing of the app may send or listen any more then.
+  if (scope === null) {
+    return over(
+      <Screen title="Yaarian">
+        <Notice text={notice === "" ? null : notice} tone="error" />
+        <Button label={DELETE_ENTRY} kind="secondary" onPress={askDelete} />
+      </Screen>,
+    );
+  }
   return over(
     <SignedInApp
       api={api}
@@ -190,9 +200,12 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       onDelete={() => {
         if (!callUp()) askDelete();
       }}
-      onOnline={() => auth.onForeground()}
+      onOnline={() => {
+        auth.connectionOpened();
+        auth.onForeground();
+      }}
       onOffline={() => void auth.checkAccount()}
-      onRefused={() => auth.renewNow(sessionToken)}
+      onRefused={() => auth.connectionRefused(sessionToken)}
       // Under the delete screen an empty cover keeps the app out of reach.
       cover={
         question === null ? null : question.kind === "delete" ? (
@@ -210,7 +223,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       update={updateState}
       follows={update}
       onUpdateNotNow={() => update.notNow()}
-      {...(scope === null ? {} : { scope })}
+      scope={scope}
     />,
   );
 }

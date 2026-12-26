@@ -44,7 +44,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   useResync(resyncs, () => {
     void api.getProfile(profile.accountId).catch((failure: unknown) => {
       if (!(failure instanceof ApiError && failure.code === "not_found")) return; // a failed read closes nothing
-      if (formOpen.current) setReportOnly(true);
+      if (formOpen.current || (outbox?.draft(profile.accountId) ?? "") !== "") setReportOnly(true); // as in a chat
       else onGone(profile.accountId);
     });
   });

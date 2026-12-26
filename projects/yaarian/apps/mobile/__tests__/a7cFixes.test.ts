@@ -22,7 +22,6 @@ jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: j
 const KEY = "yaarian.session";
 const MARK = "yaarian.cleanup";
 const quiet = () => new Promise<never>(() => undefined);
-const yearFromNow = () => ({ expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() });
 
 /** A controller over a store, with the timers it sets. */
 function controller(seed: Record<string, string>, api: object, register: (...given: unknown[]) => Promise<unknown> = quiet) {
@@ -71,20 +70,6 @@ describe("477: a registration that was given up can replace nothing", () => {
     await api.register({ installId: INSTALL_ID, clientVersion: "1.0.0", handle:"chai_lover", declaredAdult: true, acceptedTermsVersion: "2026-01-01" }, undefined, undefined, abort.signal).catch(() => undefined);
     expect(fetchImpl.mock.calls[0]?.[1].signal).toBe(abort.signal);
   });
-});
-
-it("471: a status question that is lost is asked again at the next return, and by the socket's next failures", async () => {
-  const accountStatus = jest.fn<Promise<unknown>, []>().mockRejectedValueOnce(new Error("lost")).mockResolvedValue({ status: "active" });
-  const t = controller({ [KEY]: JSON.stringify(sessionOf("A")) }, { renewSession: async () => yearFromNow(), accountStatus });
-  await t.auth.load();
-  await flush();
-  await expect(t.auth.renewNow(tokenFor("A"))).resolves.toBe(false); // the socket's counter starts again
-  t.auth.onForeground();
-  await flush();
-  expect(accountStatus).toHaveBeenCalledTimes(2);
-  t.auth.onForeground();
-  await flush();
-  expect(accountStatus).toHaveBeenCalledTimes(2); // answered: no more
 });
 
 describe("476: nothing is erased without a word", () => {

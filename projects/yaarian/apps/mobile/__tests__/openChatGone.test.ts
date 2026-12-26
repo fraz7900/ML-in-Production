@@ -14,6 +14,7 @@ import { RequestsScreen } from "../src/screens/RequestsScreen";
 import { SignedInApp } from "../src/SignedInApp";
 import { Button, Chip, Field, Notice, Screen } from "../src/ui/kit";
 import { SafetyPanel } from "../src/ui/ReportPanel";
+import { ReportWords } from "../src/ui/ReportWords";
 import { SaidError } from "../src/ui/SaidError";
 import { CHAT_GONE_REPORT_TEXT, CHAT_GONE_TEXT, PROFILE_GONE_REPORT_TEXT, PROFILE_GONE_TEXT } from "../src/viewmodel/goneTexts";
 import { FRIEND, FRIENDSHIP, ME, jsonResponse, makeMessage, makeRequest } from "../test-support/fixtures";
@@ -114,6 +115,7 @@ async function app(scoped = false) {
   const good = (line: string, body: unknown) => void answers.set(line, () => jsonResponse(body));
   const no = (line: string, status: number, error: string) => void answers.set(line, () => jsonResponse({ error }, status));
   const sent: string[] = [];
+  const done = (line: string) => void answers.set(line, () => new Response(null, { status: 204 }));
   good("GET /v1/me/profile", { accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"] });
   good("GET /v1/catalog", { interests: ["music"], languages: ["en"], introPrompts: [] });
   good(FRIENDS, { items: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: "calm_fox", since: "2026-12-01T10:00:00.000Z" }] });
@@ -167,7 +169,7 @@ async function app(scoped = false) {
     await t.settle();
   };
   const notices = () => of(Notice).map(({ props }) => props.text);
-  return { t, good, no, sent, said, press, reconnect, front, gone, type, back, notices, of };
+  return { t, good, no, done, sent,said, press, reconnect, front, gone, type, back, notices, of };
 }
 type App = Awaited<ReturnType<typeof app>>;
 
@@ -246,6 +248,60 @@ describe("an open chat", () => {
     a.gone();
     await a.front();
     expect(a.said()).not.toContain("calm_fox");
+  });
+});
+
+describe("A7d: a report with words in it, its form closed, when the person goes", () => {
+  const places = [
+    { place: "chat", open: openChat, text: CHAT_GONE_REPORT_TEXT, closed: FriendsScreen },
+    {
+      place: "profile",
+      open: async (a: App) => {
+        for (const label of ["Find friends", "music", "Browse", "calm_fox"]) await a.press(label);
+      },
+      text: PROFILE_GONE_REPORT_TEXT,
+      closed: DiscoveryScreen,
+    },
+  ];
+  const write = async (a: App, words: string) => {
+    (a.of(ReportWords)[0]!.props as unknown as { onChange: (next: string) => void }).onChange(words);
+    await a.t.settle();
+  };
+
+  describe.each(places)("on a $place", ({ open, text, closed }) => {
+    const started = async () => {
+      const a = await app(true);
+      await open(a);
+      await a.press("Report");
+      await write(a, "they insulted me");
+      return a;
+    };
+
+    it("the view stays, and the words can be opened again", async () => {
+      const a = await started();
+      await a.press("Report"); // the form is closed
+      a.gone();
+      await a.reconnect();
+      expect(a.notices()).toContain(text);
+      await a.press("Report");
+      expect((a.of(ReportWords)[0]!.props as { value?: string }).value).toBe("they insulted me");
+    });
+
+    it.each(["sent", "deleted"] as const)("once the words are %s, it closes as usual", async (how) => {
+      const a = await started();
+      if (how === "sent") {
+        a.done("POST /v1/reports");
+        await a.press("Harassment");
+        await a.press("Send report");
+      } else {
+        await write(a, "");
+        await a.press("Report");
+      }
+      a.gone();
+      await a.reconnect();
+      expect(a.of(closed)).toHaveLength(1);
+      expect(a.notices()).not.toContain(text);
+    });
   });
 });
 

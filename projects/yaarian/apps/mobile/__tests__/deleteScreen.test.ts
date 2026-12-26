@@ -19,6 +19,7 @@ import * as words from "../src/viewmodel/deletionTexts";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
+import { renewAnyway } from "../test-support/renew";
 import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
@@ -310,7 +311,8 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
     t.storage.setItem = async () => {
       throw new Error("full");
     };
-    await t.auth.renewNow(sessionOf("A").sessionToken).catch(() => undefined);
+    renewAnyway(t.auth, sessionOf("A").sessionToken);
+    await flush();
     expect(t.question()).toBeNull(); // still unknown or settled, but never over the call
     t.server.remove = () => new Promise<Response>(() => undefined);
     void t.auth.deleteAccount();

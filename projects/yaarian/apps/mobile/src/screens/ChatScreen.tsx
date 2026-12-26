@@ -58,7 +58,8 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     set([]);
     setDraft("");
     setNotice(null);
-    if (formOpen.current) setReportOnly(true);
+    // Words of a report that are not sent stay reachable, with the form open or closed (T-052 A7d).
+    if (formOpen.current || (outbox?.draft(friendship.friend) ?? "") !== "") setReportOnly(true);
     else onGone();
   }, [gone]);
 
