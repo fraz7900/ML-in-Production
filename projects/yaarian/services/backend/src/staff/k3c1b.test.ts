@@ -107,8 +107,11 @@ describe.skipIf(skipDbTests)("T-053 K3c1b: linked codes and closing during a cal
       await db.query("BEGIN");
       await lockAccountForStatus(db, holding);
       const used = use(invitation).then((out) => ({ out }), (error: unknown) => ({ error }));
-      await expect.poll(async () => (await sql(`SELECT count(*)::int AS n FROM pg_locks
-        WHERE locktype = 'advisory' AND NOT granted`))[0].n, { timeout: 4_000 }).toBeGreaterThan(0);
+      await expect.poll(async () => (await sql(`SELECT count(*)::int AS n FROM pg_locks l
+        WHERE l.locktype = 'advisory' AND NOT l.granted
+          AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+          AND l.classid = 0 AND l.objid = (SELECT lock_seq FROM accounts WHERE id = $1)`, [holding]))[0].n,
+      { timeout: 4_000 }).toBeGreaterThan(0);
       await work(db);
       await db.query("COMMIT");
       return await used;
@@ -181,8 +184,11 @@ describe.skipIf(skipDbTests)("T-053 K3c1b: linked codes and closing during a cal
       await db.query("BEGIN");
       await lockAccountForStatus(db, first.accountId);
       const both = Promise.allSettled([use(one, phone), use(two, phone)]);
-      await expect.poll(async () => (await sql(`SELECT count(*)::int AS n FROM pg_locks
-        WHERE locktype = 'advisory' AND NOT granted`))[0].n, { timeout: 4_000 }).toBe(2);
+      await expect.poll(async () => (await sql(`SELECT count(*)::int AS n FROM pg_locks l
+        WHERE l.locktype = 'advisory' AND NOT l.granted
+          AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+          AND l.classid = 0 AND l.objid = (SELECT lock_seq FROM accounts WHERE id = $1)`, [first.accountId]))[0].n,
+      { timeout: 4_000 }).toBe(2);
       await db.query("COMMIT");
       results = await both;
     } finally {
@@ -239,7 +245,8 @@ describe.skipIf(skipDbTests)("T-053 K3c1b: linked codes and closing during a cal
       try {
         await ways[way](call[leaves]);
         const [event, stored] = EXPECTED[state][leaves];
-        await expect.poll(ear.calls, { timeout: 10_000 }).toEqual([event]);
+        // Must wake the loop promptly, before a 3 s periodic pass (F-T-053-602).
+        await expect.poll(ear.calls, { timeout: MUST_END_INTERVAL_MS - 500 }).toEqual([event]);
         expect(await sql("SELECT state FROM calls WHERE id = $1", [call.id])).toEqual([{ state: stored }]);
         // One more turn of the loop that ends calls: nothing is said twice.
         await delay(MUST_END_INTERVAL_MS + 500);

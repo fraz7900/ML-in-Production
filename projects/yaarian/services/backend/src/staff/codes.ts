@@ -50,7 +50,7 @@ export async function makeInvitation(
             "SELECT status FROM accounts WHERE line_id = $1 AND status <> 'closed'", [row.line_id]);
           if (living) return { answer: living.status === "active" ? "still_living" : "barred" };
           target = (await one<{ id: string }>(db,
-            "SELECT id FROM accounts WHERE line_id = $1 AND status = 'closed' ORDER BY closed_at DESC NULLS LAST, id DESC LIMIT 1",
+            "SELECT id FROM accounts WHERE line_id = $1 AND status = 'closed' ORDER BY lock_seq DESC LIMIT 1",
             [row.line_id]))!.id;
         } else {
           target = after;
