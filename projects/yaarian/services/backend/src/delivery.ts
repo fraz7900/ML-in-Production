@@ -344,7 +344,7 @@ export async function changeWithin<T>(pool: Pool, budget: { ms: number; caps: Bu
 }
 
 export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: Delivery, rate: RateLimiter,
-  admit: AdmissionScope, v3?: V3Delivery, also?: ConstructorParameters<typeof Revocations>[1]): void {
+  admit: AdmissionScope, v3?: V3Delivery, also?: ConstructorParameters<typeof Revocations>[1]): () => Promise<void> {
   const eventProtocol = eventProtocolFor(v3 !== undefined);
   const queue = deliveryQueues.get(pools.foreground) ?? new DeliveryQueue(delivery.warnDropped);
   for (const writer of [pools.foreground, pools.maintenance]) {
@@ -355,7 +355,10 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
   // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
   const authorizations = new Admission(WORKERS);
   const recipientAuthorizations = new Admission(SOCKET_AUTHORIZATION_SLOTS);
-  app.addHook("preClose", async () => revocations.close());
+  // Start releasing the LISTEN client in preClose without blocking it (F-T-051-463); app.ts awaits it before pool.end() (F-T-051-480).
+  let revocationsClosing: Promise<void> | undefined;
+  const closeRevocations = () => (revocationsClosing ??= revocations.close());
+  app.addHook("preClose", async () => { void closeRevocations(); });
   const sessions = new WeakMap<FastifyRequest, { session: Session; token: string; protocol: EventProtocol }>();
   void app.register(websocket, {
     options: { maxPayload: 1024, handleProtocols: eventProtocol },
@@ -479,4 +482,5 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
       });
     });
   });
+  return closeRevocations;
 }
