@@ -93,15 +93,28 @@ describe.skipIf(skipDbTests)("eraseChatStep (T-052 F3)", { timeout: 60_000 }, ()
       expect((await suspend(staffServices, "s1", dSusp.accountId, { reason: "rules", until: new Date(Date.now() + 86_400_000) })).answer).toBe("done");
       expect((await ban(staffServices, "s1", dBan.accountId, { reason: "rules" })).answer).toBe("done");
 
-      // Backdate frDue's permanent end to 50 hours ago (required by F-T-052-598).
+      // Backdate frDue's permanent end AND barred_at of susp/ban to 50 hours ago (F-T-052-598 + C),
+      // so the line stands past all three and barred chats are spared only because barred_at is not "for good".
       await suite.pool.query(
         "UPDATE friendships SET removed_at = clock_timestamp() - interval '50 hours' WHERE id = $1",
         [frDue],
       );
-      // Advance line past frDue's removed_at AND past barred_at of susp/ban, while frNotDue stays after line.
+      await suite.pool.query("ALTER TABLE accounts DISABLE TRIGGER accounts_set_barred_at");
+      try {
+        await suite.pool.query(
+          "UPDATE accounts SET barred_at = clock_timestamp() - interval '50 hours' WHERE id = ANY($1)",
+          [[dSusp.accountId, dBan.accountId]],
+        );
+      } finally {
+        await suite.pool.query("ALTER TABLE accounts ENABLE TRIGGER accounts_set_barred_at");
+      }
       await suite.pool.query(
-        "UPDATE erase_line SET line = (SELECT removed_at FROM friendships WHERE id = $1) + interval '1 hour' WHERE id = 1",
-        [frDue],
+        `UPDATE erase_line SET line = GREATEST(
+           (SELECT removed_at FROM friendships WHERE id = $1),
+           (SELECT barred_at FROM accounts WHERE id = $2),
+           (SELECT barred_at FROM accounts WHERE id = $3)
+         ) + interval '1 hour' WHERE id = 1`,
+        [frDue, dSusp.accountId, dBan.accountId],
       );
       // Block frNotDue AFTER the line so it is ended-for-good but NOT yet before the line.
       expect((await people.block(l, dNotDue)).statusCode).toBe(204);

@@ -25,6 +25,8 @@ export interface EraseLoopOptions {
   pause?: (ms: number) => Promise<void>;
   tickMs?: number;
   budgetMs?: number;
+  candidateLimit?: number;
+  maxFailedTracked?: number;
 }
 
 const defaultPause = (ms: number) => new Promise<void>((resolve) => {
@@ -37,6 +39,8 @@ export function createEraseLoop(options: EraseLoopOptions) {
   const pause = options.pause ?? defaultPause;
   const tickMs = options.tickMs ?? ERASE_TICK_INTERVAL_MS;
   const budgetMs = options.budgetMs ?? ERASE_MINUTE_BUDGET_MS;
+  const candidateLimit = options.candidateLimit ?? CANDIDATE_LIMIT;
+  const maxFailedTracked = options.maxFailedTracked ?? MAX_FAILED_TRACKED;
 
   const lastWordAt = new Map<EraseLogWord, number>();
   // Insertion-ordered set of failed pairs (oldest failure first, newest last), bounded to MAX_FAILED_TRACKED.
@@ -48,7 +52,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
   const markFailed = (id: string) => {
     failedOrder.delete(id);
     failedOrder.set(id, true);
-    if (failedOrder.size > MAX_FAILED_TRACKED) {
+    if (failedOrder.size > maxFailedTracked) {
       const oldest = failedOrder.keys().next().value;
       if (oldest !== undefined) failedOrder.delete(oldest);
     }
@@ -84,7 +88,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
          AND ${dueForChatEraseSql("f")}
        ORDER BY COALESCE(fail.ord, 0) ASC, ${ended} ASC, f.id ASC
        LIMIT $2`,
-      [[...failedOrder.keys()], CANDIDATE_LIMIT],
+      [[...failedOrder.keys()], candidateLimit],
     )).rows.map((r) => r.id);
   }
 
