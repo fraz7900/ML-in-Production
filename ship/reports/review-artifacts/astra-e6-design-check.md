@@ -15,4 +15,6 @@ Read `astra-common.md` beside this file first (rules for commands; the parts abo
 6. The slices: is the order right; which two would you not build side by side; what must stand before the first person outside is let in, and is that really only E6a and E6b?
 7. Which of the four questions to the user (section 13) is asked wrongly, or hides a consequence that a person without technical knowledge should hear?
 
+**Designed but not tried by the author, so look there longest:** the rule of 28 days (can any route other than a report or a block still write something between a living person and a closed account?), the start after a restore (the order of its steps, the cases in which the start is refused), and the order of erasing in section 3 (the consents were moved before the calls to fit the lock order; the measured script did it the other way round).
+
 Short answers. Finish with the verdict, the findings in one line each, your answers, what you did not check.
