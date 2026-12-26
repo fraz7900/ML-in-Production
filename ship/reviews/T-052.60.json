@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "82e95d4d609236f394db67c0ac746d193a38fb16",
+  "base": "1155aa46e205ff3db74ffcea33e21226bc8bf068",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "37a91339-a767-46e2-9c47-bbef919a85a0"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b-hold.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c-ab.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c-d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts"
+  ],
+  "written_at": "2026-12-26T20:10:15.559489+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 82e95d4d609236f394db67c0ac746d193a38fb16 against 1155aa46. Gating MAJORs 578, 602 and 750. A second connection waited 1565 ms for a lock despite client timeout at 1022 ms. The queue cycled past a healthy pair after 5500 failures. Both built commands counted a 30-hour chat the step refused. Shared build, workspace typecheck and targeted repository tests passed. Reviewed the delta and replayed prior probes on synthetic local data, including migration 042, account and friendship transitions, concurrent loops, line races, simulated clock changes, real report INSERT waits, logger and CLI output, timeout and release paths, and individually marked faults with Vitest file caching off. No premature erasure by statement-start time or loss of accepted report evidence observed. A DELETE already waiting on a lock retained its initial time sample. Two legacy probes expected immediate deletion after line movement alone and passed after backdating the ends. The legacy injected backward timer still suppressed repeated warnings, while production monotonic timer tests passed. Not verified: full suite or CI, actual OS clock changes, separate server processes, real database restart or network outage, every prior probe or possible fault, or independent 20k/100k before-and-after benchmarks. Test database yaarian_f6rs_test was not dropped before the report-only stop.",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "id": "F-T-052-578",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 129,
+        "title": "COMMIT can retain the lock far past the shared second",
+        "evidence": "[ordinary mistake] F6c 578 requires one second including COMMIT. The client timer expires but the server still uses the cap from before the final UPDATE. With 720 ms inside UPDATE and 810 ms in a deferred trigger, a second connection had one blocker, got the lock at 1565 ms and saw the stamp committed after the client failed at 1022 ms. The old DELETE case also committed. Retry was safe. With a 430 ms delay returning the additional SET LOCAL, a second lock waiter acquired at 1434 ms. The reduced client timeout still includes 500 ms grace, and the server timeout was sampled before SET returned.",
+        "test": "data/f6r-s/holds.mts, holds.log, step.mts and step.log, timing.mts and timing.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-602",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 55,
+        "title": "Eviction puts older failures ahead of never-tried chats forever",
+        "evidence": "[ordinary mistake] F6c 602 requires failures behind ALL others across rounds. With 5500 older fast failing steps and one healthy pair, actual SQL pages of 500 recycle as soon as the oldest 500 failures leave the 5000-entry map. Ticks 12 and 23 start with identical ordered memory and select 1–500 again. Healthy 5501 stays pending, then succeeds alone. The failure and late alerts work. small.log also reproduces with real failing UPDATE triggers and a 3-row page, 2 remembered. With 5 remembered the healthy pair succeeds.",
+        "test": "data/f6r-s/overflow.mts and overflow.log (real selector, injected step checkout errors), small.mts and small.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-750",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 79,
+        "title": "Both operator commands count chats that the new age rule excludes",
+        "evidence": "[ordinary mistake] README:450 promises counts of due chats and messages. After clock correction the line was 25 h old and the sole remaining ended chat was 30 h old. With waiting_for_clock=false, check said due=1, dry-run said due_chats=1 due_messages=1, while both loops skipped it and the real step returned not_due. Both queries still use the line alone (also line 105). Use dueForChatEraseSql for due counts while keeping late independent.",
+        "test": "data/f6r-s/pairs.mts and pairs.log, timing.mts and timing.log (built commands)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-751",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 163,
+        "title": "The CLI accepts an omitted deployment ERASING setting",
+        "evidence": "[ordinary mistake] F6b 593/604 requires wrong settings to exit 1. readConfig returns erasingSettingMissing. Unlike src/index.ts the CLI never checks the flag. Built go-on --yes under simulated production with no ERASING returned 0 and moved the line 32 h. An invalid enum returned settings_invalid and did not move it. Also present in the prior readConfig path.",
+        "test": "data/f6r-s/more.mts and more.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-752",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 464,
+        "title": "The startup failure list still omits redis_unreachable",
+        "evidence": "[ordinary mistake] The two new words are present, but index.ts:30 allows redis_unreachable and app.ts:390 raises it. The settings table already lists it.",
+        "test": "data/f6r-s/services/backend/src/index.ts and app.ts (read only)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-753",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/f6c.test.ts",
+        "line": 28,
+        "title": "The selector and first count can lose the new age test unnoticed",
+        "evidence": "[ordinary mistake] F6c asks for separate faults at each use. listOnly and count survived the selected tests while del, final and countAfter were caught. Include a too-young candidate ahead of an eligible one with limit one, and a clock change between a full batch and the count. No early deletion demonstrated by these two mutants.",
+        "test": "data/f6r-s/mutate.mjs, marks.log, mut-listOnly.log and mut-count.log",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-052-586",
+        "status": "fixed",
+        "evidence": "loop.log shows all three real JSON warnings. One typed list feeds the logger."
+      },
+      {
+        "id": "F-T-052-599",
+        "status": "fixed",
+        "evidence": "loop.log shows all three real JSON warnings. One typed list feeds the logger."
+      },
+      {
+        "id": "F-T-052-587",
+        "status": "fixed",
+        "evidence": "loop.log shows late=1 oldest_hours=65.0 during a clock wait, missing_line and exit 1 in both cases (chats)."
+      },
+      {
+        "id": "F-T-052-600",
+        "status": "fixed",
+        "evidence": "loop.log shows late=1 oldest_hours=65.0 during a clock wait, missing_line and exit 1 in both cases (chats)."
+      },
+      {
+        "id": "F-T-052-601",
+        "status": "fixed",
+        "evidence": "loop.log shows a 26 h receipt alone gives old_hashes=1 and exit 1."
+      },
+      {
+        "id": "F-T-052-598",
+        "status": "fixed",
+        "evidence": "clock.log shows the second block and message survived the 49 h correction. SQL rechecks statement time."
+      },
+      {
+        "id": "F-T-052-546",
+        "status": "fixed",
+        "evidence": "f1.log preserves .123987 in SQL and allows the next 24 h."
+      },
+      {
+        "id": "F-T-052-547",
+        "status": "fixed",
+        "evidence": "Live criterion withdrawn. f1.log reproduced 40P01, retry offline succeeded. README:436 now requires stopped server."
+      },
+      {
+        "id": "F-T-052-537",
+        "status": "fixed",
+        "evidence": "f1.log confirms existing samples survive VACUUM ANALYZE, fresh schema has none. README:436."
+      },
+      {
+        "id": "F-T-052-548",
+        "status": "fixed",
+        "evidence": "f1.log confirms existing samples survive VACUUM ANALYZE, fresh schema has none. README:436."
+      },
+      {
+        "id": "F-T-052-605",
+        "status": "fixed",
+        "evidence": "loop.log close before step left 00001 alone."
+      },
+      {
+        "id": "F-T-052-603",
+        "status": "fixed",
+        "evidence": "queue.log rejected go-on --help with usage, status 1, line unchanged."
+      },
+      {
+        "id": "F-T-052-588",
+        "status": "fixed",
+        "evidence": "first.log both invitation and calls-off suites green, missing and all refused by src and built startup in both environments."
+      },
+      {
+        "id": "F-T-052-594",
+        "status": "fixed",
+        "evidence": "Production performance.now guards and f6b.test.ts green (first.log). A supplied now that runs backward still suppresses warnings, unlike the production default."
+      },
+      {
+        "id": "F-T-052-592",
+        "status": "fixed",
+        "evidence": "first.log confirms preview and separate --yes. README warns about irreversible movement."
+      },
+      {
+        "id": "F-T-052-595",
+        "status": "fixed",
+        "evidence": "README:464 includes both erasing words."
+      },
+      {
+        "id": "F-T-052-607",
+        "status": "fixed",
+        "evidence": "README:82 names residual manual work and activation gates."
+      },
+      {
+        "id": "F-T-052-578",
+        "status": "not-fixed",
+        "evidence": "step.log first 620+620 now throws, yet commits. holds.log shows real waiter blocked through 1565 ms past 1022 ms error. Retry safe. MAJOR remains."
+      },
+      {
+        "id": "F-T-052-602",
+        "status": "not-fixed",
+        "evidence": "queue.log reaches the 64th. overflow.log shows the same ordered state at ticks 12 and 23 and starvation at 5500 failures. MAJOR 602 remains."
+      },
+      {
+        "id": "F-T-052-590",
+        "status": "not-fixed",
+        "evidence": "queue.log reaches the 64th. overflow.log shows the same ordered state at ticks 12 and 23 and starvation at 5500 failures. MAJOR 602 remains."
+      },
+      {
+        "id": "F-T-052-591",
+        "status": "fixed",
+        "evidence": "One list consumed per tick. loop.log 254 completed of 3001 in 10s, 321 reads p95 1.55ms. Did not independently repeat 20k/100k builder timings."
+      },
+      {
+        "id": "F-T-052-608",
+        "status": "fixed",
+        "evidence": "One list consumed per tick. loop.log 254 completed of 3001 in 10s, 321 reads p95 1.55ms. Did not independently repeat 20k/100k builder timings."
+      },
+      {
+        "id": "F-T-052-549",
+        "status": "fixed",
+        "evidence": "Already superseded at F2, no change requested. Real held INSERT kept evidence (agedroute.log)."
+      },
+      {
+        "id": "F-T-052-593",
+        "status": "fixed",
+        "evidence": "Old stack, path and invalid value cases pass in second.log. Required but omitted ERASING still allows movement (more.log). See 751."
+      },
+      {
+        "id": "F-T-052-604",
+        "status": "fixed",
+        "evidence": "Old stack, path and invalid value cases pass in second.log. Required but omitted ERASING still allows movement (more.log). See 751."
+      },
+      {
+        "id": "F-T-052-539",
+        "status": "fixed",
+        "evidence": "Single-definition scan now tests removed_at, closed_at and asked_at with exactly staff/read.ts excepted. 539 is 536 in the original Opus file, renumbered in the ledger."
+      },
+      {
+        "id": "F-T-052-550",
+        "status": "fixed",
+        "evidence": "Single-definition scan now tests removed_at, closed_at and asked_at with exactly staff/read.ts excepted. 539 is 536 in the original Opus file, renumbered in the ledger."
+      },
+      {
+        "id": "F-T-052-556",
+        "status": "fixed",
+        "evidence": "Both report paths + step at -1,0,+1 us passed. callAfterLine and reportAfterLine each red at equality with independent runtime marks."
+      },
+      {
+        "id": "F-T-052-563",
+        "status": "fixed",
+        "evidence": "Both report paths + step at -1,0,+1 us passed. callAfterLine and reportAfterLine each red at equality with independent runtime marks."
+      },
+      {
+        "id": "F-T-052-579",
+        "status": "fixed",
+        "evidence": "stepNoRecount red on messages_remain. Real crossing in step.log."
+      },
+      {
+        "id": "F-T-052-589",
+        "status": "fixed",
+        "evidence": "Due off, start, close, oldest tests green. appNoStart and reverse individually red with markers."
+      },
+      {
+        "id": "F-T-052-606",
+        "status": "fixed",
+        "evidence": "Due off, start, close, oldest tests green. appNoStart and reverse individually red with markers."
+      },
+      {
+        "id": "F-T-052-538",
+        "status": "not-fixed",
+        "evidence": "The static scan tests three words, not the five independent operands. Both forGoodNoAskedA and forGoodNoClosedB survived the selected end and guard tests. No deterministic side coverage (marks.log, mutants.log)."
+      },
+      {
+        "id": "F-T-052-564",
+        "status": "not-fixed",
+        "evidence": "Real INSERT gate exists, but no line move, raw DELETE and stamp in f6b-hold.test.ts:161. insertAgain mutant clears evidence after a line advance and passes this test. Real code passes agedroute.log with line movement and real deletion."
+      },
+      {
+        "id": "F-T-052-570",
+        "status": "not-fixed",
+        "evidence": "Recount and DELETE boundary caught. equalOnly (<= at final UPDATE, age guard retained) and noTx (step omits transaction option) survived selected tests. marks.log, mutants.log."
+      }
+    ]
+  }
+}
