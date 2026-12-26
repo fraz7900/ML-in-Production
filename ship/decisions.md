@@ -6503,3 +6503,11 @@ six are the recommended options"). The operator's message, quoted:
 ## D-524 (2026-12-25, 19:45 EST): orchestrator: T-052 A7b1 stays whole
 
 - 578 added lines, against about 400. It repairs one finding, 312 lines are its new test file, and a cut would separate the code from its proof (as D-304). Each review stays as it is.
+
+## D-525 (2026-12-25, relayed by the operator session): agents' own temporary test data may be deleted without asking
+
+- Channel: relayed by the operator's Claude session. Its last message to the user ended: "If you want database drops to come to you as well, even a reviewer's own temporary ones, I can tell the orchestrator." The user's answer, word for word: "yes and auto approve deletions too now."
+- Applied narrowly, as the operator passed it on: without asking, an agent may drop a test database or schema that it created for its own tests, by its full name, and delete files that it created itself in its own scratch folder with `agent-scratch-clean`. This is what was done until now.
+- Every other deletion is still asked: tracked or uncommitted files, another agent's folder or data, anything outside the agent's own worktree and `/tmp`, branches, remote things, real data. A dcg block is never worked around. The operator is asking the user to confirm anything wider.
+- Questions 33 (D-508, `git rm` of `scripts/prune-runtime.mjs`) and 34 (D-511, the leftover `suite_*` schemas) stay OPEN. The operator reads the answer as a yes to both and says that this is its reading and not the user's words. The first is a tracked file and the second was made by many agents, so neither fits the limits above. Nothing waits for them; the user is asked directly.
+- `PROJECT.md` ("never approve a request to delete files") is unchanged; it changes only by a pull request that the user merges.
