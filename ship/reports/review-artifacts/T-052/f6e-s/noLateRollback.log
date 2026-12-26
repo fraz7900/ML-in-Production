@@ -1,0 +1,21 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 993ms
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing
+ ↓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 578: frees an existing row lock before 1350 ms with old value preserved, after proving waiter blocked via pg_blocking_pids
+ ↓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 782: late answer to SET LOCAL before COMMIT sends ROLLBACK and never sends COMMIT 981ms
+ ↓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 753: fresh unmarked list with only a too-young pair tries no step at all
+ ↓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 570: empty chat ending exactly at a 55h-old line returns not_due and stays unerased
+
+ Test Files  2 passed (2)
+      Tests  2 passed | 9 skipped (11)
+   Start at  18:01:30
+   Duration  3.50s (tests 61%, import 22%, transform 17%)
+
+The `runner` config loader is deprecated and will be removed in Vite 9. Use `bundle` or `native` instead.

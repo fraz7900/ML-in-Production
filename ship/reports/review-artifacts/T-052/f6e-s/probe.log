@@ -1,0 +1,267 @@
+actual wait [ { blockers: 1 } ]
+error 1025 canceling statement due to statement timeout
+lock free 1029 [ { stamped: false } ]
+retry canceling statement due to statement timeout
+{"error":"erase_late"}
+1 remembered [] page 00001 00500
+{"error":"erase_failed"}
+2 remembered [ '2026-12-24T05:59:31.857280Z', '00500' ] page 00501 01000
+3 remembered [ '2026-12-24T05:59:31.857280Z', '01000' ] page 01001 01500
+4 remembered [ '2026-12-24T05:59:31.857280Z', '01500' ] page 01501 02000
+5 remembered [ '2026-12-24T05:59:31.857280Z', '02000' ] page 02001 02500
+6 remembered [ '2026-12-24T05:59:31.857280Z', '02500' ] page 02501 03000
+7 remembered [ '2026-12-24T05:59:31.857280Z', '03000' ] page 03001 03500
+8 remembered [ '2026-12-24T05:59:31.857280Z', '03500' ] page 03501 04000
+9 remembered [ '2026-12-24T05:59:31.857280Z', '04000' ] page 04001 04500
+10 remembered [ '2026-12-24T05:59:31.857280Z', '04500' ] page 04501 05000
+11 remembered [ '2026-12-24T05:59:31.857280Z', '05000' ] page 05001 05500
+12 remembered [ '2026-12-24T05:59:31.857280Z', '05500' ] page 05501 00499
+failed IDs so far 5500 [ { stamped: true } ]
+13 remembered [ '2026-12-24T05:59:31.857280Z', '00499' ] page 00500 00999
+14 remembered [ '2026-12-24T05:59:31.857280Z', '00999' ] page 01000 01499
+15 remembered [ '2026-12-24T05:59:31.857280Z', '01499' ] page 01500 01999
+16 remembered [ '2026-12-24T05:59:31.857280Z', '01999' ] page 02000 02499
+17 remembered [ '2026-12-24T05:59:31.857280Z', '02499' ] page 02500 02999
+18 remembered [ '2026-12-24T05:59:31.857280Z', '02999' ] page 03000 03499
+19 remembered [ '2026-12-24T05:59:31.857280Z', '03499' ] page 03500 03999
+20 remembered [ '2026-12-24T05:59:31.857280Z', '03999' ] page 04000 04499
+21 remembered [ '2026-12-24T05:59:31.857280Z', '04499' ] page 04500 04999
+22 remembered [ '2026-12-24T05:59:31.857280Z', '04999' ] page 05000 05499
+23 remembered [ '2026-12-24T05:59:31.857280Z', '05499' ] page 05500 00499
+same ordered memory at rounds 12 and 23 false
+unique failures 5500 healthy pending [ { pending: false } ]
+clock=2026-12-26T22:59:36.306Z line=2026-12-24T22:59:35.211Z would_move_hours=0.0 due=5500 late=5500 old_hashes=0 waiting_for_clock=false oldest_hours=65.0
+check exit 1
+healthy control stamped [ { stamped: true } ]
+[
+  {
+    version: 'PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit'
+  }
+]
+9 BEGIN 999
+9 SET LOCAL statement_timeout = 1000 999
+10 SET LOCAL lock_timeout = 250 999
+10 SET LOCAL statement_timeout = 999 1499
+10 WITH victim AS ( 1498
+18 SET LOCAL statement_timeout = 990 1490
+19 SET CONSTRAINTS ALL IMMEDIATE 1490
+19 COMMIT 989
+release undefined
+20 BEGIN 999
+20 SET LOCAL statement_timeout = 1000 999
+20 SET LOCAL lock_timeout = 250 999
+20 SET LOCAL statement_timeout = 999 1499
+21 UPDATE friendships f 1498
+actual wait [ { blockers: 1 } ]
+746 SET LOCAL statement_timeout = 273 773
+747 SET CONSTRAINTS ALL IMMEDIATE 772
+deferred cap 273ms
+deferred cap 273ms
+1021 ROLLBACK 500
+release undefined
+error 1023 canceling statement due to statement timeout
+lock free 1025 [ { stamped: false } ]
+retry canceling statement due to statement timeout
+Asia/Shanghai SQL, MDY [
+  {
+    removed_at: '03/04/2025 09:00:00.123456 CST',
+    diff: PostgresInterval { hours: 14 }
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+mark [ '2025-03-04T01:00:00.123456Z', '4', 2 ] page [ '5', '6' ]
+mark [ '2025-03-04T01:00:00.123456Z', '6', 2 ] page [ '1', '2' ]
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+healthy [ { stamped: true } ]
+Asia/Kolkata Postgres, DMY [
+  {
+    removed_at: 'Tue 04 Mar 06:30:00.123456 2025 IST',
+    diff: PostgresInterval { hours: 3, minutes: 30 }
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+mark [ '2025-03-04T01:00:00.123456Z', '4', 2 ] page [ '5', '6' ]
+mark [ '2025-03-04T01:00:00.123456Z', '6', 2 ] page [ '1', '2' ]
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+healthy [ { stamped: true } ]
+Asia/Shanghai ISO, MDY [
+  {
+    removed_at: '2025-03-04 09:00:00.123456+08',
+    diff: PostgresInterval {}
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+mark [ '2025-03-04T01:00:00.123456Z', '4', 2 ] page [ '5', '6' ]
+mark [ '2025-03-04T01:00:00.123456Z', '6', 2 ] page [ '1', '2' ]
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+healthy [ { stamped: true } ]
+{
+  v: 1,
+  lag: 0,
+  blocked: true,
+  both: true,
+  free: 1007,
+  value: 0,
+  code: '57014',
+  original: true,
+  releases: [ 'clean' ],
+  reused: true,
+  state: { val: 0, children: 0, events: 0, cap: '15s' },
+  sqls: [
+    'BEGIN',
+    'SET LOCAL statement_timeout = 1000',
+    'SET LOCAL statement_timeout = 999',
+    'UPDATE target SET v=$1',
+    'SET LOCAL statement_timeout = 997',
+    'INSERT INTO child VALUES($1)',
+    'SET LOCAL statement_timeout = 996',
+    'SELECT pg_sleep(0.20)',
+    'SET LOCAL statement_timeout = 793',
+    'SET CONSTRAINTS ALL IMMEDIATE',
+    'ROLLBACK'
+  ]
+}
+{
+  v: 2,
+  lag: 0,
+  blocked: true,
+  both: true,
+  free: 1009,
+  value: 0,
+  code: '57014',
+  original: true,
+  releases: [ 'clean' ],
+  reused: true,
+  state: { val: 0, children: 0, events: 0, cap: '15s' },
+  sqls: [
+    'BEGIN',
+    'SET LOCAL statement_timeout = 1000',
+    'SET LOCAL statement_timeout = 999',
+    'UPDATE target SET v=$1',
+    'SET LOCAL statement_timeout = 998',
+    'SELECT pg_sleep(0.20)',
+    'SET LOCAL statement_timeout = 797',
+    'SET CONSTRAINTS ALL IMMEDIATE',
+    'ROLLBACK'
+  ]
+}
+{
+  v: 3,
+  lag: 0,
+  blocked: true,
+  both: false,
+  free: 211,
+  value: 0,
+  code: '23503',
+  original: true,
+  releases: [ 'clean' ],
+  reused: true,
+  state: { val: 0, children: 0, events: 0, cap: '15s' },
+  sqls: [
+    'BEGIN',
+    'SET LOCAL statement_timeout = 1000',
+    'SET LOCAL statement_timeout = 999',
+    'UPDATE target SET v=$1',
+    'SET LOCAL statement_timeout = 998',
+    'INSERT INTO child VALUES($1)',
+    'SET LOCAL statement_timeout = 996',
+    'SELECT pg_sleep(0.20)',
+    'SET LOCAL statement_timeout = 794',
+    'SET CONSTRAINTS ALL IMMEDIATE',
+    'ROLLBACK'
+  ]
+}
+{
+  v: 1,
+  lag: 430,
+  blocked: true,
+  both: true,
+  free: 1436,
+  value: 0,
+  code: '57014',
+  original: true,
+  releases: [ 'clean' ],
+  reused: true,
+  state: { val: 0, children: 0, events: 0, cap: '15s' },
+  sqls: [
+    'BEGIN',
+    'SET LOCAL statement_timeout = 1000',
+    'SET LOCAL statement_timeout = 999',
+    'UPDATE target SET v=$1',
+    'SET LOCAL statement_timeout = 998',
+    'INSERT INTO child VALUES($1)',
+    'SET LOCAL statement_timeout = 997',
+    'SELECT pg_sleep(0.20)',
+    'SET LOCAL statement_timeout = 794',
+    'SET CONSTRAINTS ALL IMMEDIATE',
+    'ROLLBACK'
+  ]
+}
+advanceLine ok [ 'BEGIN', 'WITH', 'COMMIT' ] [ 'clean' ]
+SQL, MDY Asia/Shanghai 1 72463157246315 [
+  { id: '7', ended: '1999-12-31T23:59:59.999998Z' },
+  { id: '2', ended: '1999-12-31T23:59:59.999999Z' },
+  { id: '4', ended: '1999-12-31T23:59:59.999999Z' },
+  { id: '6', ended: '2000-01-01T00:00:00.000000Z' },
+  { id: '3', ended: '2000-01-01T00:00:00.000001Z' },
+  { id: '1', ended: '2000-01-01T00:00:00.000010Z' },
+  { id: '5', ended: '2021-01-01T00:00:00.100000Z' }
+]
+Postgres, DMY Asia/Kolkata 2 72463157246315 [
+  { id: '7', ended: '1999-12-31T23:59:59.999998Z' },
+  { id: '2', ended: '1999-12-31T23:59:59.999999Z' },
+  { id: '4', ended: '1999-12-31T23:59:59.999999Z' },
+  { id: '6', ended: '2000-01-01T00:00:00.000000Z' },
+  { id: '3', ended: '2000-01-01T00:00:00.000001Z' },
+  { id: '1', ended: '2000-01-01T00:00:00.000010Z' },
+  { id: '5', ended: '2021-01-01T00:00:00.100000Z' }
+]
+German, DMY Pacific/Chatham 3 724631572463157 [
+  { id: '7', ended: '1999-12-31T23:59:59.999998Z' },
+  { id: '2', ended: '1999-12-31T23:59:59.999999Z' },
+  { id: '4', ended: '1999-12-31T23:59:59.999999Z' },
+  { id: '6', ended: '2000-01-01T00:00:00.000000Z' },
+  { id: '3', ended: '2000-01-01T00:00:00.000001Z' },
+  { id: '1', ended: '2000-01-01T00:00:00.000010Z' },
+  { id: '5', ended: '2021-01-01T00:00:00.100000Z' }
+]
+ISO, YMD America/New_York 4 7246315724631572 [
+  { id: '7', ended: '1999-12-31T23:59:59.999998Z' },
+  { id: '2', ended: '1999-12-31T23:59:59.999999Z' },
+  { id: '4', ended: '1999-12-31T23:59:59.999999Z' },
+  { id: '6', ended: '2000-01-01T00:00:00.000000Z' },
+  { id: '3', ended: '2000-01-01T00:00:00.000001Z' },
+  { id: '1', ended: '2000-01-01T00:00:00.000010Z' },
+  { id: '5', ended: '2021-01-01T00:00:00.100000Z' }
+]
+head plain BEGIN|SELECT 1|COMMIT [ 'clean' ] undefined 1
+previous plain BEGIN|SELECT 1|COMMIT [ 'clean' ] undefined 1
+head plainHttp BEGIN|SELECT 1|COMMIT [ 'clean' ] conflict 1
+previous plainHttp BEGIN|SELECT 1|COMMIT [ 'clean' ] conflict 1
+head plainError BEGIN|SELECT 1|ROLLBACK [ 'clean' ] original 0
+previous plainError BEGIN|SELECT 1|ROLLBACK [ 'clean' ] original 0
+head ok BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE|COMMIT [ 'clean' ] undefined 1
+head http BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE|COMMIT [ 'clean' ] conflict 1
+head httpFail BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE|ROLLBACK [ 'clean' ] original 0
+head setLate BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|ROLLBACK [ 'Query read timeout' ] Query read timeout 0
+head setError BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|ROLLBACK [ 'clean' ] original 0
+head over BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|ROLLBACK [ 'Query read timeout' ] Query read timeout 0
+head late BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE|ROLLBACK [ 'Query read timeout' ] Query read timeout 0
+head edge BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE [ 'Query read timeout' ] Query read timeout 0
+head expiry BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE [ 'Query read timeout' ] Query read timeout 0
+head lost BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE [ 'original' ] original 0
+head refused BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE|ROLLBACK [ 'clean' ] original 0
+head rbFail BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE|ROLLBACK [ 'rollback failed' ] original 0
+head rbTimeout BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|SET LOCAL statement_timeout = 600|SET CONSTRAINTS ALL IMMEDIATE|ROLLBACK [ 'Query read timeout' ] original 0
+head hook BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|ROLLBACK [ 'clean' ] original 0
+head hookFail BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|ROLLBACK [ 'clean' ] rollback failed 0
+previous hookFail BEGIN|SET LOCAL statement_timeout = 1000|SELECT 1|ROLLBACK [ 'clean' ] rollback failed 0

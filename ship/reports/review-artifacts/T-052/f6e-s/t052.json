@@ -1,0 +1,123 @@
+{
+  "head": "10feaa11241e65f13742db62d14a9427874803a7",
+  "base": "1155aa46e205ff3db74ffcea33e21226bc8bf068",
+  "delta_base": "2250a4c2df6d8f6726d46b54df65d4dc79ce2e03",
+  "verdict": "PASS",
+  "summary": "PASS at 10feaa11241e65f13742db62d14a9427874803a7. Reviewed the F6e delta only. All six prior reproductions addressed. Seven targeted tests passed. No new or regressed gating defect. The existing delayed SET reply limitation still applies.",
+  "findings": [
+    {
+      "id": "F-T-052-810",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+      "line": 309,
+      "title": "Replacement 578 test no longer checks the caller deadline or the remaining server budget",
+      "evidence": "[ordinary mistake] The waiter really blocks, but its elapsed time measures only row release. In the first 578 test, a 150 ms increase in the precommit server cap failed the prior assertion (795 > 700) and passed the replacement. The separate mock still checks a specific 600 ms SET. Delaying rejection 550 ms after rollback passed both real-wait tests. Keep the waiter and also time the transaction rejection and inspect the cap before SET CONSTRAINTS.",
+      "test": "data/f6e-s/REPLAY.md and old.log, oldPlus.log, plus.log, lateCaller.log, marks.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-811",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f6e.test.ts",
+      "line": 78,
+      "title": "Cancellation can lose its original PostgreSQL error without failing the wait tests",
+      "evidence": "[ordinary mistake] Both wait tests accepted replacing PostgreSQL 57014 with a synthetic Query read timeout. Capture the actual constraint query rejection and compare with the caller error, including the code. The unmodified implementation preserved identity in probe.log.",
+      "test": "data/f6e-s/REPLAY.md and wrongError.log, marks.log, probe.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-812",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f6e.test.ts",
+      "line": 122,
+      "title": "January 1 hides a swapped month and day in the UTC mark",
+      "evidence": "[ordinary mistake] Changing YYYY-MM-DD to YYYY-DD-MM passed 780 in both sessions. The only input is January 1 at midnight. Use a distinct month and day, such as the March 4 input in b.mts, so a shifted date changes the assertion.",
+      "test": "data/f6e-s/REPLAY.md and wrongMonth.log, marks.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-813",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f6e.test.ts",
+      "line": 187,
+      "title": "The late SET test misses a late response from the constraint check itself",
+      "evidence": "[ordinary mistake] Removing the rollback after a late successful SET CONSTRAINTS response left 782 and the F6d mocked 578 test green. Both advance time on SET LOCAL. Advance the clock on SET CONSTRAINTS too in a separate case and require ROLLBACK, no COMMIT and one discard.",
+      "test": "data/f6e-s/REPLAY.md and noLateRollback.log, marks.log, cases.mts late",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-814",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/db.ts",
+      "line": 169,
+      "title": "A failed rollback after a throwing beforeCommit can mask the hook error and release cleanly",
+      "evidence": "[ordinary mistake] At both 2250a4c2 and head, a throwing hook followed by an ordinary rollback rejection returns the rollback error and calls release without an error despite unconfirmed cleanup. This is a scripted double failure. The erase step supplies no such hook. A cleanup failure should mark the client for discard while preserving the hook error.",
+      "test": "data/f6e-s/REPLAY.md and cases.mts hookFail, probe.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-815",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f6e.test.ts",
+      "line": 306,
+      "title": "The test named 55 hours uses a fixed calendar date",
+      "evidence": "[ordinary mistake] The fixture sets both timestamps to June 1 2026, not a line 55 hours before the database clock as specified. The age condition is satisfied on this run and the equality fault was caught. Use a database-relative timestamp and copy it in SQL to preserve equality and avoid a clock-dependent test.",
+      "test": "data/f6e-s/REPLAY.md and clean.log, equal.log and source lines 306–308",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {
+      "id": "F-T-052-578",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] holds.mts confirmed a blocker and an unstamped row free at 1029 ms. traced.mts logged a 273 ms cap, rollback and release at about 1021 ms. Independent FK and nested trigger waits released at 1007 and 1009 ms. See probe.log and delayed-response qualification below."
+    },
+    {
+      "id": "F-T-052-780",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] b.mts reached 6 on page three in both formerly failing settings and ISO. Seven distinct IDs in order 7246315 twice in four non-UTC sessions, including ties and adjacent microseconds. probe.log."
+    },
+    {
+      "id": "F-T-052-781",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] New F6d test requires the writer PID among blockers, a returned old row and release under 1350 ms. It failed on prior db.ts at 1875.73 ms. Old test passed on the same code. replay.log and old.log. See 810 for separate coverage loss."
+    },
+    {
+      "id": "F-T-052-782",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] lateSet.log fails for missing ROLLBACK after late SET LOCAL. Clean case passed and also excludes COMMIT."
+    },
+    {
+      "id": "F-T-052-753",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] firstAge.log reports one DELETE attempt instead of zero when only the first-page age filter is removed."
+    },
+    {
+      "id": "F-T-052-570",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] equal.log reports erased instead of not_due when the final UPDATE alone accepts equality. See 815 for the fixture age."
+    }
+  ],
+  "checks": {
+    "ran": "PostgreSQL 16.16, actual eraseChatStep, two-sided blocking verified with pg_blocking_pids on own sessions, delayed FK and nested constraint trigger, invalid FK (23503 at 211 ms), original error objects, one clean release, restored 15s timeout, same PID usable with all three tables unchanged. Replayed holds and b including full and traced. 5500 simulated failed IDs then healthy ID 5501 stamped on tick 12. Actual advanceLine emitted BEGIN, WITH, COMMIT and released once.",
+    "timing": "Existing SET response lag from the older timing probe still matters. Delaying the pre-check SET LOCAL answer 430 ms left a 794 ms server cap and freed the row at 1436 ms. Both waits proved, 57014, no commit, no residual writes. db.ts:133–141 recomputes the client timeout only. Not a hard one-second guarantee. A remaining fraction below 1 ms at COMMIT caused discard and no COMMIT, with rollback by disconnect rather than explicit SQL (edge).",
+    "marks": "Actual DELETE attempts and UTC text checked for two trips across 1999/2000, microseconds 999998, 999999, 000000, 000001, 000010, 100000, tie across pages, page sizes 1–4. SQL MDY Shanghai, Postgres DMY Kolkata, German DMY Chatham and ISO YMD New York.",
+    "simulated": "cases.mts compared no-option success, HttpError.commit and operation error to 2250a4c2. Scripted refused and late SET, exhausted time, late constraint response, read expiry, connection loss 08006, constraint refusal, rollback failure and timeout, HttpError.commit success and failure, throwing beforeCommit. One release per case. See 814.",
+    "tests": "clean.log 7 passed. tests.log and marks.log show serial single-worker Vitest with fsModuleCache false. Five independent changes plus, lateCaller, wrongError, noLateRollback and wrongMonth survived selected tests. shortHour, firstAge, equal and lateSet caught. Prior db.ts replay failed the new first 578 test as intended. Focused batch took about 61 seconds.",
+    "read_only": "Caller inventory, branch coverage and waiter scheduling inspected. Only chat-step supplies transactionTimeoutMs in production. Polling requires this writer PID. A machine stalled through the entire wait or delayed over the 350 ms allowance could fail the real-time assertions. No artificial scheduler stall run.",
+    "cleanup": "Dropped yaarian_f6es_test by full name after each batch. Tracked diff empty. Evidence retained in data/f6e-s/."
+  },
+  "not_verified": "No full server suite, typecheck, lint, CI, actual connection outage, physical clock change, exhaustive PostgreSQL settings or uncontrolled churn. No claim to bound the last COMMIT write."
+}
