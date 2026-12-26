@@ -78,7 +78,7 @@ export interface ButtonProps {
   onPressOut?: () => void;
   /** Raw touch lifecycle passed through Pressable without being overwritten by usePressability. */
   onTouchStart?: () => void;
-  onTouchEnd?: () => void;
+  onTouchEnd?: (event?: { nativeEvent?: { touches?: readonly unknown[] } }) => void;
   onTouchCancel?: () => void;
   disabled?: boolean;
   /** Told to a screen reader only; the caller also disables the button. */

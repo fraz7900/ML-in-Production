@@ -23,6 +23,10 @@ export type Merge<T> = (loaded: T, current: T | null) => T;
 export class LoaderStore<T> {
   private snapshot: LoaderSnapshot<T> = { data: null, error: null, errorCode: null, loading: true };
   private latest = 0;
+  /** Number of the newest request that succeeded in the current epoch (F-T-052-455). */
+  private answered = 0;
+  private epoch = 0;
+  private readonly inFlight = new Set<number>();
   private readonly listeners = new Set<() => void>();
 
   constructor(
@@ -48,22 +52,33 @@ export class LoaderStore<T> {
     for (const listener of [...this.listeners]) listener();
   }
 
-  /** Starts a request; any earlier one that is still in flight is superseded. */
-  reload = (): void => {
+  /** Starts a request. A newer failing read never discards an older good answer (F-T-052-455). */
+  reload = (options?: { silent?: boolean }): void => {
     const request = ++this.latest;
+    const myEpoch = this.epoch;
+    this.inFlight.add(request);
     this.update({ loading: true });
     this.load().then(
       (value) => {
-        if (request !== this.latest) return;
+        if (myEpoch !== this.epoch) return;
+        this.inFlight.delete(request);
+        if (request <= this.answered) return;
+        this.answered = request;
         this.update({
           data: this.merge === undefined ? value : this.merge(value, this.snapshot.data),
           error: null,
           errorCode: null,
-          loading: false,
+          loading: this.inFlight.size > 0,
         });
       },
       (failure: unknown) => {
-        if (request !== this.latest) return;
+        if (myEpoch !== this.epoch) return;
+        this.inFlight.delete(request);
+        if (request <= this.answered || this.inFlight.size > 0) return;
+        if (options?.silent === true && this.snapshot.data !== null) {
+          this.update({ loading: false });
+          return;
+        }
         this.update({
           error: messageFor(failure),
           errorCode: failure instanceof ApiError ? failure.code : "internal",
@@ -85,6 +100,8 @@ export class LoaderStore<T> {
 
   /** Ignores anything still in flight (unmount). */
   dispose = (): void => {
+    this.epoch += 1;
     this.latest += 1;
+    this.inFlight.clear();
   };
 }

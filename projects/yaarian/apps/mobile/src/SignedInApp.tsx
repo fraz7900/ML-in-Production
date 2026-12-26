@@ -305,30 +305,27 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const chatWithRef = useRef(chatWith);
   const coveredRef = useRef(covered);
   const navGen = useRef(0);
+  const pendingLanding = useRef<{ from: AccountId; gen: number } | null>(null);
   if (tabRef.current !== tab || chatWithRef.current !== chatWith || coveredRef.current !== covered) {
     navGen.current += 1;
+    pendingLanding.current = null;
     tabRef.current = tab;
     chatWithRef.current = chatWith;
     coveredRef.current = covered;
   }
   const acceptedQuestion = (request: { from: AccountId }) => {
     if (tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
-    const gen = navGen.current;
-    void api.listFriends().then(
-      (list) => {
-        if (navGen.current !== gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
-        const created = list.items.find((item) => item.friend === request.from);
-        if (created === undefined) return;
-        friends.set((current) =>
-          current === null || current.items.some((item) => item.id === created.id)
-            ? current ?? list
-            : { items: [...current.items, created] },
-        );
-        openChat(created);
-      },
-      () => undefined,
-    );
+    // Reuse the single `friends` LoaderStore read triggered by `onFriendsChanged()` — zero extra GET (F-T-055-152, 155).
+    pendingLanding.current = { from: request.from, gen: navGen.current };
   };
+  useEffect(() => {
+    const target = pendingLanding.current;
+    if (target === null || friends.loading || friends.data === null) return;
+    pendingLanding.current = null;
+    if (navGen.current !== target.gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
+    const created = friends.data.items.find((item) => item.friend === target.from);
+    if (created !== undefined) openChat(created);
+  }, [friends.data, friends.loading]);
   const closeGoneChat = () => {
     const gone = chatWith?.id;
     friends.set((current) => ({ items: (current?.items ?? []).filter((item) => item.id !== gone) }));

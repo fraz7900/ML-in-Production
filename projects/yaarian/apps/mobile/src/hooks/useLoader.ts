@@ -8,7 +8,7 @@ import { LoaderStore, messageFor, type LoaderSnapshot, type Merge } from "./load
 export { messageFor };
 
 export interface Loaded<T> extends LoaderSnapshot<T> {
-  reload: () => void;
+  reload: (options?: { silent?: boolean }) => void;
   /** Replace the data locally (a live event or a saved edit). It also clears any earlier load error. */
   set: (next: T | ((current: T | null) => T)) => void;
 }
