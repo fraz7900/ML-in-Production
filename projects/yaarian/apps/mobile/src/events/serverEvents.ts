@@ -1,6 +1,7 @@
-import { ServerEvent, ServerEventV2, SIGNALING_PROTOCOL_VERSION, SIGNALING_PROTOCOL_VERSION_V2 } from "@yaarian/shared";
-import type { z } from "zod";
+import { EventId, ServerEvent, ServerEventV2, SIGNALING_PROTOCOL_VERSION, SIGNALING_PROTOCOL_VERSION_V2, UtcTimestamp } from "@yaarian/shared";
+import { z } from "zod";
 
+import { ReadableFriendRequest } from "../api/endpoints";
 import { MAX_FRAME_CHARS, parseJsonText, parseServerData } from "../serverData";
 
 export type ParsedFrame<E = ServerEvent> =
@@ -15,6 +16,21 @@ function parseFrame<E>(schema: z.ZodType<E>, expectedVersion: number, data: unkn
   if (raw === undefined) return { kind: "ignored" };
   const parsed = parseServerData(schema, raw);
   if (parsed.ok) return { kind: "event", event: parsed.data };
+  // Tolerate unknown introPromptId on friend.request.received / .updated while validating every other field strictly (F-T-055-31).
+  if (raw !== null && typeof raw === "object") {
+    const obj = raw as { v?: unknown; type?: unknown };
+    if (obj.v === expectedVersion && (obj.type === "friend.request.received" || obj.type === "friend.request.updated")) {
+      const tolerant = z.strictObject({
+        v: z.literal(expectedVersion),
+        eventId: EventId,
+        type: z.literal(obj.type),
+        occurredAt: UtcTimestamp,
+        request: ReadableFriendRequest,
+      });
+      const hit = parseServerData(tolerant, raw);
+      if (hit.ok) return { kind: "event", event: hit.data as E };
+    }
+  }
   const version = (raw as { v?: unknown } | null)?.v;
   return typeof version === "number" && version !== expectedVersion ? { kind: "update_required" } : { kind: "ignored" };
 }

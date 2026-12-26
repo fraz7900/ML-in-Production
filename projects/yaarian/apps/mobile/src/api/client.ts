@@ -15,7 +15,6 @@ import {
   EXISTING_ACCOUNT_HEADER,
   ExistingAccountValue,
   DiscoveryQuery,
-  FriendRequest,
   FriendRequestAction,
   FriendRequestCreate,
   INVITATION_HEADER,
@@ -38,7 +37,16 @@ import { z } from "zod";
 
 import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, wordOf, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
-import { AccountStatusReply, DiscoveryPageReply, FriendRequestList, FriendshipList, MessageList, PATHS, ProfileCardReply } from "./endpoints";
+import {
+  AccountStatusReply,
+  DiscoveryPageReply,
+  FriendRequestList,
+  FriendshipList,
+  MessageList,
+  PATHS,
+  ProfileCardReply,
+  ReadableFriendRequest,
+} from "./endpoints";
 import { APP_VERSION } from "../config";
 import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
 
@@ -409,12 +417,12 @@ export class ApiClient {
     });
   }
 
-  async sendFriendRequest(input: unknown): Promise<FriendRequest> {
+  async sendFriendRequest(input: unknown): Promise<ReadableFriendRequest> {
     return await this.request({
       method: "POST",
       path: PATHS.friendRequests,
       body: FriendRequestCreate.parse(input),
-      response: FriendRequest,
+      response: ReadableFriendRequest,
     });
   }
 
@@ -422,13 +430,13 @@ export class ApiClient {
     return await this.request({ method: "GET", path: PATHS.friendRequests, response: FriendRequestList });
   }
 
-  async actOnFriendRequest(input: unknown): Promise<FriendRequest> {
+  async actOnFriendRequest(input: unknown): Promise<ReadableFriendRequest> {
     const action = FriendRequestAction.parse(input);
     return await this.request({
       method: "POST",
       path: PATHS.friendRequestAction(action.requestId),
       body: action,
-      response: FriendRequest,
+      response: ReadableFriendRequest,
     });
   }
 

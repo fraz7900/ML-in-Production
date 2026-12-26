@@ -12,7 +12,8 @@ export const EMPTY_PROFILE_DRAFT: ProfileDraft = { interests: [], languages: [] 
 
 export const PROFILE_SETUP_HINT = `Pick 1 to ${MAX_LANGUAGES} languages and up to ${MAX_INTERESTS} interests. Friends and people browsing can see them.`;
 export const BIO_FIELD_LABEL = "About you";
-export const BIO_FIELD_HINT = "A few words. Everybody who finds you can read this.";
+export const BIO_FIELD_HINT =
+  "A few words. Everybody who finds you can read this. Please leave out your full name and where you live.";
 export const BIO_PROBLEM_TEXT: Readonly<Record<BioProblem, string>> = {
   too_long: "That is too long. Please make it shorter.",
   contact: "Please leave out links, addresses and phone numbers. You can share them in a chat with a friend.",
@@ -20,7 +21,7 @@ export const BIO_PROBLEM_TEXT: Readonly<Record<BioProblem, string>> = {
 };
 
 export function bioCountText(raw: string): string {
-  return `${bioLength(raw)} of ${BIO_MAX_LENGTH}`;
+  return `${bioLength(tidyBio(raw))} of ${BIO_MAX_LENGTH}`;
 }
 
 export function draftFromProfile(profile: Pick<ProfileCard, "interests" | "languages" | "bio">): ProfileDraft {
@@ -49,13 +50,13 @@ export function toggleDraftLanguage(draft: ProfileDraft, code: string, catalog: 
   return { ...draft, languages: toggled(draft.languages, code, catalog.languages, MAX_LANGUAGES) };
 }
 
-/** The request body, or null while the draft is not valid (at least one language, all from the catalog, valid bio). */
-export function buildProfileUpdate(draft: ProfileDraft, catalog: Catalog): ProfileUpdate | null {
+/** The request body, or null while the draft is not valid (at least one language, all from the catalog, valid bio when changed). */
+export function buildProfileUpdate(draft: ProfileDraft, catalog: Catalog, bioChanged = true): ProfileUpdate | null {
   const fromCatalog =
     draft.languages.every((code) => catalog.languages.includes(code)) &&
     draft.interests.every((slug) => catalog.interests.includes(slug));
   if (!fromCatalog) return null;
-  const bio = draft.bio === undefined ? undefined : validateBioDraft(draft.bio);
+  const bio = !bioChanged || draft.bio === undefined ? undefined : validateBioDraft(draft.bio);
   if (bio !== undefined && !bio.ok) return null;
   const payload = { interests: [...draft.interests], languages: [...draft.languages], ...(bio === undefined ? {} : { bio: bio.bio }) };
   const parsed = ProfileUpdate.safeParse(payload);

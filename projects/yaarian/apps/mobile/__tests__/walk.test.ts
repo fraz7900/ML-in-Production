@@ -356,7 +356,7 @@ it("writes, edits, clears, and reads a bio (two lines in search, the whole text 
   shows("Tea and books");
   const bioLine = app.drawn().find((one) => one.props.numberOfLines === 2 && one.words === "Tea and books");
   expect(bioLine).toBeDefined();
-  await press("quiet_owlYou both like MusicYou both speak EnglishEnglishMusicTea and books");
+  await press("quiet_owlYou both like MusicYou both speak EnglishEnglishMusicIn their own wordsTea and books");
   shows("Tea and books");
 });
 

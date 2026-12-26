@@ -1,4 +1,4 @@
-import type { AccountId, Friendship } from "@yaarian/shared";
+import type { AccountId, Friendship, ProfileCard } from "@yaarian/shared";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -16,6 +16,7 @@ import { useLoader, type Loaded } from "./hooks/useLoader";
 import { useResync } from "./hooks/useResync";
 import { practiceRuntimeFor } from "./practice/practiceScope";
 import { ChatScreen } from "./screens/ChatScreen";
+import { ConfirmScreen } from "./screens/ConfirmScreen";
 import { DiscoveryScreen } from "./screens/DiscoveryScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
 import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
@@ -123,6 +124,34 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
   const [tab, setTab] = useState<Tab>("friends");
   const [editingProfile, setEditingProfile] = useState(false);
+  const [editProfile, setEditProfile] = useState<
+    { kind: "loading" } | { kind: "error"; message: string } | { kind: "loaded"; profile: ProfileCard }
+  >({ kind: "loading" });
+  const editSession = useRef(0);
+  const [editDirty, setEditDirty] = useState(false);
+  const [pendingTab, setPendingTab] = useState<Tab | null>(null);
+  const loadEditProfile = () => {
+    const mine = (editSession.current += 1);
+    setEditDirty(false);
+    setEditProfile({ kind: "loading" });
+    void api.getMyProfile().then(
+      (loaded) => {
+        if (editSession.current === mine) setEditProfile({ kind: "loaded", profile: loaded });
+      },
+      (failure: unknown) => {
+        if (editSession.current === mine) setEditProfile({ kind: "error", message: failure instanceof ApiError ? failure.message : "Something went wrong. Please try again." });
+      },
+    );
+  };
+  const openEditProfile = () => {
+    setEditingProfile(true);
+    loadEditProfile();
+  };
+  const closeEditProfile = () => {
+    editSession.current += 1;
+    setEditDirty(false);
+    setEditingProfile(false);
+  };
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
   const bus = useMemo(() => scope?.bus ?? new EventBus(), [scope]);
@@ -283,10 +312,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     const gen = navGen.current;
     void api.listFriends().then(
       (list) => {
-        friends.set(list);
         if (navGen.current !== gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
         const created = list.items.find((item) => item.friend === request.from);
-        if (created !== undefined) openChat(created);
+        if (created === undefined) return;
+        friends.set((current) =>
+          current === null || current.items.some((item) => item.id === created.id)
+            ? current ?? list
+            : { items: [...current.items, created] },
+        );
+        openChat(created);
       },
       () => undefined,
     );
@@ -396,22 +430,47 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         {tab === "requests" ? <RequestsScreen api={api} resyncs={resyncs} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} onAcceptedQuestion={acceptedQuestion} scope={scope} /> : null}
         {tab === "settings" ? (
           editingProfile ? (
-            catalog.data === null ? (
+            pendingTab !== null ? (
+              <ConfirmScreen
+                title="Leave?"
+                text="Your changes are not saved."
+                keepLabel="Keep editing"
+                onKeep={() => setPendingTab(null)}
+                goLabel="Leave"
+                onGo={() => {
+                  const next = pendingTab;
+                  setPendingTab(null);
+                  closeEditProfile();
+                  setTab(next);
+                }}
+              />
+            ) : catalog.data === null ? (
               <WaitScreen title="Edit your profile" state={catalog} onSignOut={onSignOut} />
+            ) : editProfile.kind !== "loaded" ? (
+              <WaitScreen
+                title="Edit your profile"
+                state={{ error: editProfile.kind === "error" ? editProfile.message : null, reload: loadEditProfile }}
+                onSignOut={onSignOut}
+              />
             ) : (
               <ProfileSetupScreen
+                key={editSession.current}
                 api={api}
                 catalog={catalog.data}
-                initial={profile.data}
-                onBack={() => setEditingProfile(false)}
-                onSaved={(saved) => {
-                  profile.set(saved);
-                  setEditingProfile(false);
-                }}
+                initial={editProfile.profile}
+                onBack={closeEditProfile}
+                onDirtyChange={setEditDirty}
+                onSaved={(() => {
+                  const asked = editSession.current;
+                  return (saved) => {
+                    profile.set(saved);
+                    if (editSession.current === asked) closeEditProfile();
+                  };
+                })()}
               />
             )
           ) : (
-            <SettingsHome onSignOut={onSignOut} onDelete={onDelete} onEditProfile={() => setEditingProfile(true)} practiceOwn={practice?.own ?? null} />
+            <SettingsHome onSignOut={onSignOut} onDelete={onDelete} onEditProfile={openEditProfile} practiceOwn={practice?.own ?? null} />
           )
         ) : null}
         {banner}
@@ -424,8 +483,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
               label={item.label}
               selected={tab === item.key}
               onPress={() => {
+                if (editingProfile && editDirty && item.key !== tab) {
+                  setPendingTab(item.key);
+                  return;
+                }
                 setChatGone(false);
-                setEditingProfile(false);
+                closeEditProfile();
                 setTab(item.key);
               }}
             />

@@ -2,7 +2,6 @@ import {
   AccountId,
   AccountStatusReason,
   AccountStatusView,
-  Bio,
   CallConsentState,
   CallSettings,
   ChatMessage,
@@ -11,6 +10,7 @@ import {
   FriendRequestId,
   FriendRequestStatus,
   Friendship,
+  FriendshipOpener,
   INTRO_PROMPTS,
   InterestSlug,
   LanguageCode,
@@ -85,8 +85,19 @@ export type ReadableFriendRequest = z.infer<typeof ReadableFriendRequest>;
 export const FriendRequestList = z.strictObject({ items: z.array(ReadableFriendRequest).max(MAX_LIST_ITEMS) });
 export type FriendRequestList = z.infer<typeof FriendRequestList>;
 
+/** `GET /v1/friendships`: an unknown opener becomes no opener, never failing the list (F-T-055-31). */
+const readableOpener = z.strictObject({ askedBy: AccountId, introPromptId: z.string() }).optional();
+
+export const ReadableFriendship = Friendship.extend({ opener: readableOpener }).transform((item) => {
+  if (item.opener === undefined) return { id: item.id, friend: item.friend, friendHandle: item.friendHandle, since: item.since };
+  const parsed = FriendshipOpener.safeParse(item.opener);
+  return parsed.success
+    ? { id: item.id, friend: item.friend, friendHandle: item.friendHandle, since: item.since, opener: parsed.data }
+    : { id: item.id, friend: item.friend, friendHandle: item.friendHandle, since: item.since };
+});
+
 /** `GET /v1/friendships`. */
-export const FriendshipList = z.strictObject({ items: z.array(Friendship).max(MAX_LIST_ITEMS) });
+export const FriendshipList = z.strictObject({ items: z.array(ReadableFriendship).max(MAX_LIST_ITEMS) });
 export type FriendshipList = z.infer<typeof FriendshipList>;
 
 /** `GET /v1/friendships/:id/messages`, oldest first, latest 200. */
@@ -110,22 +121,7 @@ export const AccountStatusReply: z.ZodType<AccountStatusView> = z.discriminatedU
   bannedAccount.extend({ reason: laterReason }),
 ]);
 
-/**
- * A string bio that this app's rules refuse (e.g. a later server allows more) is dropped so the card stays readable.
- * Anything that is not a string is still refused as everywhere.
- */
-const readableBio = z
-  .string()
-  .transform((value) => {
-    const parsed = Bio.safeParse(value);
-    return parsed.success ? parsed.data : undefined;
-  })
-  .optional();
-
-export const ProfileCardReply: z.ZodType<ProfileCard> = ProfileCard.extend({ bio: readableBio }).transform((card) => {
-  if (card.bio !== undefined) return card;
-  return { accountId: card.accountId, handle: card.handle, interests: card.interests, languages: card.languages };
-});
+export const ProfileCardReply: z.ZodType<ProfileCard> = ProfileCard;
 
 export const DiscoveryPageReply: z.ZodType<DiscoveryPage> = DiscoveryPage.extend({
   items: z.array(ProfileCardReply).max(DISCOVERY_PAGE_MAX),

@@ -100,7 +100,12 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
               ))}
             </View>
           </View>
-          {profile.bio === undefined ? null : <Text style={look.body}>{profile.bio}</Text>}
+          {profile.bio === undefined ? null : (
+            <View style={{ gap: 2 }}>
+              <Text style={look.small}>In their own words</Text>
+              <Text style={look.body}>{profile.bio}</Text>
+            </View>
+          )}
           <Row>
             {profile.languages.map((code) => (
               <View key={`l:${code}`} style={styles.tag}>

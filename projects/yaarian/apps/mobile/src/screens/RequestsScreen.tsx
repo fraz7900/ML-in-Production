@@ -1,8 +1,9 @@
-import type { AccountId, FriendRequest, FriendRequestAction } from "@yaarian/shared";
+import type { AccountId, FriendRequestAction } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
+import type { ReadableFriendRequest } from "../api/endpoints";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import type { EventBus } from "../events/bus";
 import { useHandles } from "../hooks/useHandles";
@@ -23,7 +24,7 @@ export interface RequestsScreenProps {
   bus: EventBus;
   onFriendsChanged: () => void;
   /** Called after accepting a question request, so the app may open the new chat. */
-  onAcceptedQuestion?: (request: FriendRequest) => void;
+  onAcceptedQuestion?: (request: ReadableFriendRequest) => void;
   /** Owns the session's handle book; without one, requests show a generic name. */
   scope: SessionScope | undefined;
   /** Moves on when the requests are to be read again. */

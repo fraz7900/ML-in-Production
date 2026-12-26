@@ -44,8 +44,9 @@ describe("bio draft and validation", () => {
 
   it("uses the required label, hint, and counter", () => {
     expect(BIO_FIELD_LABEL).toBe("About you");
-    expect(BIO_FIELD_HINT).toBe("A few words. Everybody who finds you can read this.");
+    expect(BIO_FIELD_HINT).toBe("A few words. Everybody who finds you can read this. Please leave out your full name and where you live.");
     expect(bioCountText("a".repeat(43))).toBe(`43 of ${BIO_MAX_LENGTH}`);
+    expect(bioCountText("  a  b\n")).toBe(`3 of ${BIO_MAX_LENGTH}`);
     expect(bioCountText("")).toBe(`0 of ${BIO_MAX_LENGTH}`);
   });
 
@@ -66,9 +67,8 @@ describe("bio draft and validation", () => {
       message: BIO_PROBLEM_TEXT.contact,
     });
     expect(validateBioDraft("hi\u202Ebye")).toEqual({
-      ok: false,
-      problem: "characters",
-      message: BIO_PROBLEM_TEXT.characters,
+      ok: true,
+      bio: "hibye",
     });
   });
 
@@ -89,22 +89,16 @@ describe("bio draft and validation", () => {
 });
 
 describe("bio on server replies", () => {
-  it("drops a string bio that this app's rules refuse instead of failing the card", async () => {
+  it("keeps a string bio stored under an earlier rule instead of failing or erasing the card", async () => {
     const tooLong = "x".repeat(BIO_MAX_LENGTH + 10);
-    const badCard = { accountId: OTHER, handle: "quiet_owl", interests: ["music"], languages: ["en"], bio: tooLong };
+    const card = { accountId: OTHER, handle: "quiet_owl", interests: ["music"], languages: ["en"], bio: tooLong };
     const client = clientWith((url) => {
-      if (url.includes("/v1/discovery")) return jsonResponse({ items: [badCard], nextCursor: null });
-      return jsonResponse(badCard);
+      if (url.includes("/v1/discovery")) return jsonResponse({ items: [card], nextCursor: null });
+      return jsonResponse(card);
     });
     const page = await client.discover({ languages: ["en"] });
-    expect(page.items).toEqual([{ accountId: OTHER, handle: "quiet_owl", interests: ["music"], languages: ["en"] }]);
-    expect("bio" in page.items[0]!).toBe(false);
-    await expect(client.getProfile(OTHER)).resolves.toEqual({
-      accountId: OTHER,
-      handle: "quiet_owl",
-      interests: ["music"],
-      languages: ["en"],
-    });
+    expect(page.items).toEqual([card]);
+    await expect(client.getProfile(OTHER)).resolves.toEqual(card);
   });
 
   it("still refuses a non-string bio", async () => {

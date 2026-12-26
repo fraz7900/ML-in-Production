@@ -81,7 +81,8 @@ export function startApp({ signedIn = true, locked = false, offline = false, own
     }
     if (line === "GET /v1/me/profile") return server.profile === null ? no(404, "not_found") : jsonResponse(server.profile);
     if (line === "PUT /v1/me/profile") {
-      const next = { ...card(ME, "me_here"), ...body } as Record<string, unknown>;
+      const prior = server.profile as Record<string, unknown> | null;
+      const next = { ...card(ME, "me_here"), ...(prior?.bio === undefined ? {} : { bio: prior.bio }), ...body } as Record<string, unknown>;
       if (next.bio === null) delete next.bio;
       server.profile = next as ReturnType<typeof card>;
       return jsonResponse(server.profile);

@@ -7,7 +7,7 @@ import { SessionStore, type SecretStorage, type StoredSession } from "../src/ses
 import { EMPTY_REGISTER_FORM } from "../src/viewmodel/register";
 import { INSTALL_ID, ME, jsonResponse } from "../test-support/fixtures";
 
-jest.mock("react", () => ({ ...jest.requireActual<typeof React>("react"), useState: jest.fn(), useRef: jest.fn() }));
+jest.mock("react", () => ({ ...jest.requireActual<typeof React>("react"), useState: jest.fn(), useRef: jest.fn(), useContext: jest.fn(), useEffect: jest.fn() }));
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
@@ -124,6 +124,8 @@ describe("sign-out is reachable from profile setup (auth finding)", () => {
   it("offers a sign-out button wired to onSignOut", () => {
     jest.mocked(React.useState).mockImplementation(((initial: unknown) => [typeof initial === "function" ? (initial as () => unknown)() : initial, jest.fn()]) as never);
     jest.mocked(React.useRef).mockImplementation(((initial: unknown) => ({ current: initial })) as never);
+    jest.mocked(React.useContext).mockReturnValue((() => false) as never);
+    jest.mocked(React.useEffect).mockImplementation(() => undefined);
     {
       const onSignOut = jest.fn();
       const tree = ProfileSetupScreen({

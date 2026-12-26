@@ -57,7 +57,7 @@ function world(init: { profile?: Record<string, unknown>; friends?: Record<strin
     if (line === "GET /v1/friendships") return jsonResponse({ items: friends });
     if (line.endsWith("/actions")) {
       const idx = requests.findIndex((r) => r.id === body.requestId);
-      const updated = { ...requests[idx]!, status: body.action === "accept" ? "accepted" : "declined" };
+      const updated: Record<string, unknown> = { ...requests[idx]!, status: body.action === "accept" ? "accepted" : "declined" };
       requests[idx] = updated;
       if (body.action === "accept") friends = [...friends, updated.from === A ? WITH_A : WITH_B];
       return jsonResponse(updated);

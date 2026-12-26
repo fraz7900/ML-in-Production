@@ -96,6 +96,7 @@ describe("236: nothing speaks from beneath a cover", () => {
     expect(speaking).toEqual([
       "screens/ConfirmScreen.tsx", // beneath: the context; as a question of its own it lies on top
       "screens/DeleteScreen.tsx", // on top
+      "screens/ProfileSetupScreen.tsx", // inside Underneath: context keeps it silent beneath a cover
       "screens/RegisterScreen.tsx", // the whole app
       "screens/SuspendedScreen.tsx", // the whole app; not drawn under the delete screen
       "screens/UpdateCover.tsx", // on top

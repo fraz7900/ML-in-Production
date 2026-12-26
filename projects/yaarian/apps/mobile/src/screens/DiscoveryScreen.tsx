@@ -156,7 +156,12 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
                   </View>
                 ))}
               </Row>
-              {card.bio === undefined ? null : <Text style={look.body} numberOfLines={2}>{card.bio}</Text>}
+              {card.bio === undefined ? null : (
+                <View style={{ gap: 2 }}>
+                  <Text style={look.small}>In their own words</Text>
+                  <Text style={look.body} numberOfLines={2}>{card.bio}</Text>
+                </View>
+              )}
             </Pressable>
           </Tile>
         );
