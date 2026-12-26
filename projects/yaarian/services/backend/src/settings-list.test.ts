@@ -60,6 +60,20 @@ describe("the README's list of settings", () => {
     expect(startWarnings(config)).toEqual([]);
   });
 
+  // F-T-051-283: the README is public, so what it prints where a secret goes must never work as one.
+  it("refuses a placeholder where a secret or a key goes, however long it is", () => {
+    const long = "<a long random value of your own, 32 characters or more>";
+    const printed = Object.fromEntries(block.trim().split("\n").map((line) => {
+      const at = line.indexOf("=");
+      return [line.slice(0, at), line.slice(at + 1)];
+    }));
+    for (const name of ["DISCOVERY_CURSOR_SECRET", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"]) {
+      expect(() => readConfig({ ...firstTest(), [name]: printed[name] }), name).toThrow();
+      expect(() => readConfig({ ...firstTest(), [name]: long }), name).toThrow();
+      expect(() => readConfig({ DEPLOY_ENV: "development", [name]: long }), name).toThrow();
+    }
+  });
+
   it("warns of a tester's app that can never be too old, and of calls without the webhook", () => {
     const unsaid = Object.fromEntries(Object.entries(firstTest()).filter(([name]) => name !== "MIN_CLIENT_VERSION"));
     expect(startWarnings(readConfig(unsaid))).toEqual(["min_client_version_unset"]);

@@ -32,8 +32,10 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
   const database = urlWithProtocol(["postgres:", "postgresql:"]);
   const redis = urlWithProtocol(["redis:", "rediss:"]);
   const liveKit = liveKitServerUrlSchema({ allowLocalDev });
-  const key = z.string().min(1);
-  const cursorKey = z.string().min(32);
+  // `<...>` is how the README writes a value still to be filled in. It is public, so it is never a key (F-T-051-283).
+  const secret = (min: number) => z.string().min(min).refine((value) => !/^\s*<.*>\s*$/.test(value));
+  const key = secret(1);
+  const cursorKey = secret(32);
   const values = z.object({
     DATABASE_URL: allowLocalDev ? database.default("postgresql://yaarian:yaarian_dev_only@127.0.0.1:5432/yaarian") : database, // pragma: allowlist secret
     DB_MAX_CONNECTIONS: integer(1).default(100),
@@ -47,7 +49,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env, occupancyProven
     REDIS_URL: allowLocalDev ? redis.default("redis://127.0.0.1:6379") : redis,
     LIVEKIT_URL: allowLocalDev ? liveKit.prefault("ws://localhost:7880") : liveKit,
     LIVEKIT_API_KEY: allowLocalDev ? key.default("devkey") : key,
-    LIVEKIT_API_SECRET: allowLocalDev ? key.default("secret") : key.min(32), // pragma: allowlist secret
+    LIVEKIT_API_SECRET: allowLocalDev ? key.default("secret") : secret(32), // pragma: allowlist secret
     CALL_RING_TIMEOUT_SECONDS: integer(1, MAX_CALL_RING_TIMEOUT_SECONDS).default(CALL_RING_TIMEOUT_SECONDS),
     CALL_MAX_DURATION_MINUTES: integer(1, 525_600).default(120),
     LIVEKIT_TOKEN_TTL_SECONDS: integer(1, 60).default(60),
