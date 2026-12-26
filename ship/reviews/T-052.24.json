@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "70df91622cd89c2f40eb0e50719c3317d6db9811",
+  "base": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "5a540308-4246-47a3-93a3-b19b45af65cf"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T01:00:17.173204+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-052 A7b1 f6128ce2..70df9162, fresh Opus, round 1. Opening any chat, or Report on a profile, throws in React's clean-up of effects and takes the whole app off the screen (F-T-052-286); the base does not. The builder's tests cannot see it, because test-support/reactShim.ts ignores what an effect returns. With a one-line repair put in in memory, the logic for F-T-052-252 is right: 120 random orders of deletion, block, suspension, lift, unblocking, new friendship, lost socket, return, late, lost and overtaken answers closed no chat whose friend was there and left none open after a current read that said gone; a report being written is kept, reaches the right person and the right message, and a failed one is in the box under a neutral name. No sentence says which of deletion, block or suspension it was. Requests: each return and each socket opening reads friendships 1 and, with an open chat, messages 1; an open search reads all its pages again (5 pages: 5). Backoff has no spread (older code). Checks: 41 suites, 1023 passed, 10 todo; typecheck and lint clean. Own faults over openChatGone.test.ts, each proven loaded: 5 of 7 noticed. No phone, no real screen reader, no real server, no full app run. The 578 added lines are accepted (D-524). A trial join with A7b2 conflicts in SignedInApp.tsx; the joined state was not reviewed. All probes ran with the real React. Judged at the head as it stands. With the one-line repair in memory a walk through every tab, a chat, report forms, a call, a return and a sign-out throws nothing, and re-reading the requests is right. All other effects of the slice were read: none returns a value that is no function.",
+    "findings": [
+      {
+        "id": "F-T-052-252",
+        "severity": "BLOCKER",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 50,
+        "title": "An open chat survives reconnection and foreground after the other account was deleted",
+        "evidence": "[missing context] Repaired in its logic, but not usable: on the head no chat can be opened at all (F-T-052-286). With the one-line repair of 286 the original reproduction passes, and 120 random orders show no false closing and no chat left open. To be set to fixed when 286 is.",
+        "test": "data/t052-a7b-opus-r1/peer.test.ts, orders.test.ts, gone.test.ts (peer-a7b1.log, crash-fix.log, orders-gone-run2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-286",
+        "severity": "BLOCKER",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 113,
+        "title": "Opening a chat, or Report on a profile, takes the whole app off the screen",
+        "evidence": "[ordinary mistake] The effect `() => onOpenChange?.(open)` returns the callback's value. ChatScreen.tsx:117 and ProfileScreen.tsx:85 pass `(open) => (formOpen.current = open)`, which returns a boolean, so React later calls it as a clean-up: `TypeError: destroy is not a function`. There is no error boundary, so the app's root is unmounted and the screen is empty. The history's first loading is enough in a chat. Reproduced with React's own reconciler in the development and the production build, 2 of 2 each; on the base f6128ce2 both cases pass. PROJECT.md, yaarian, product rules: 'Report and block are available on profile, chat and call'. Repair: braces around the effect's body (then 2 of 2 pass). The regression test needs a real React; reactShim.ts ignores a returned value that is no function and should fail on one. At the unrepaired head a third case, a walk through every screen, ends at the opening of the chat.",
+        "test": "data/t052-a7b-opus-r1/crash.test.ts (crash-head.log, crash-prod.log, crash-base.log, crash-fix.log), rest.test.ts (rest-a7b1-run1.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-287",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 44,
+        "title": "Two readings of a profile or a search have no order: the older answer wins when it comes last",
+        "evidence": "[ordinary mistake] Two triggers close together (return, socket open) send two reads. A 404 from before a lift that arrives after the newer 200 closes a profile that is there. In DiscoveryScreen.tsx:70 `peek()` gives both re-reads the same number, so an older list that arrives last brings back the card of somebody who is gone. docs/client-sync.md section 5 asks for one refresh at a time and says that replies may arrive in any order. MINOR: only while answers overtake each other, and the next reading heals it. RequestsScreen already does it right with createLatestOnly.",
+        "test": "data/t052-a7b-opus-r1/gone.test.ts (orders-gone-run2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-288",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 86,
+        "title": "A late 404 of a profile that was already left puts its sentence on the list later",
+        "evidence": "[ordinary mistake] profileGone sets `gone` also when another profile is open or none. After leaving profile A and opening B, A's 404 arrives; on going back from B the list says 'This profile is no longer available.', as if about B, whose card is still there. Set the sentence only when the closed profile is the one on the screen.",
+        "test": "data/t052-a7b-opus-r1/gone.test.ts (orders-gone-run2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-289",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 322,
+        "title": "A chat that closes beneath a call says so aloud during the ringing, and not when it is seen",
+        "evidence": "[missing context] On iOS the sentence about the closed chat is announced while an incoming call's screen lies over it, where a screen reader cannot reach it, and it is not said again when the call's screen goes. Same kind as F-T-052-273. Not measured on a phone.",
+        "test": "data/t052-a7b-opus-r1/gone.test.ts (orders-gone-run2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-290",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 70,
+        "title": "An open search sends all its pages again at each return and each reconnection",
+        "evidence": "[missing context] With 5 pages, each trigger sends 5 discovery requests, and 10 when return and socket opening come apart. The server allows 30 a minute (limits.ts), so a few short returns use up the person's own browsing. docs/client-sync.md section 5 asks to join triggers into one refresh and one follow-up. Everything else is small: friendships 1 and messages 1 for each trigger. After a server restart all phones return without spread, which is older code, but each now asks more.",
+        "test": "data/t052-a7b-opus-r1/gone.test.ts (orders-gone-run2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-291",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/openChatGone.test.ts",
+        "line": 1,
+        "title": "Two promises of the repair have no test: the full list of 200, and the name in the report's box",
+        "evidence": "[ordinary mistake] Two faults of mine stay unnoticed by openChatGone.test.ts: a full list of 200 counted as whole, which would close the chat of a friend pushed out of the list (c5), and the friend's name kept for the box of a failed report (c6). The other five were caught. The code itself is right in both.",
+        "test": "data/t052-a7b-opus-r1/faults.js c5, c6 (faults-a7b1-run1.log)",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "b8a857b1d52b29e021cff233a59d411c8f05ac40",
+  "base": "39b4afe8c72dff2d5d80aad545d9b9d1a20de4d8",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "5a540308-4246-47a3-93a3-b19b45af65cf"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T01:00:17.283100+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 A7b2 39b4afe8..b8a857b1, fresh Opus, round 1. All ten points of T-052 are repaired, and F-T-053-441 of T-053 too (fixed: the line for the empty code is there on a form built anew, and still held back for an earlier code). Astra's probes: 23 of 24, the red one is F-T-052-252, which is A7b1's. Own probes with React's reconciler and React Native's Pressable: on the delete screen, the suspended screen, the sign-out question and a call, a tap is refused at 499 ms and taken at 500 ms with the phone's time moved by nothing, 3 seconds or a day either way; a touch begun inside and lifted after does nothing; with the elapsed clock standing still in sleep only the rest of the half second is left. One exception: F-T-052-301. The unknown end is on every tab, in a chat, after a call and on the suspended screen; after a new start only the ended sign-in is told, as the contract says. 'Not now' closes three copies of the screen. A clearing that hangs shows the date after 10 seconds and allows no registration; a failure after it replaces the sentence; the sentence is said again on the next screen when the clearing ends. A clearing that never ends leaves the spinner without a button until the app is started anew (as asked in the repair brief). The new sentences are true against deletion.ts at 0d21de63, safety/routes.ts and PROJECT.md. Older tests changed on purpose lost nothing. Checks: 62 suites, 971 passed; typecheck and lint clean. 23 own faults, each proven loaded: 16 noticed by the touched tests (F-T-052-302). A trial join with A7b1 conflicts in SignedInApp.tsx; the joined state was not reviewed. No phone, no real screen reader, no real server, no full app run. All probes ran with the real React: also a walk through every tab, a chat, report forms, a call and a sign-out, giving up an unreadable sign-in, and the form built anew. Nothing threw. All effects were read: none returns a value that is no function.",
+    "findings": [
+      {
+        "id": "F-T-052-251",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/deletionTexts.ts",
+        "line": 9,
+        "title": "The warning puts a time limit on every report, including preserved evidence",
+        "evidence": "[missing context] A sentence of its own names the reports that stay longer, and the date now speaks of profile, chats, calls and requests only. Compared with the contract, the server's clean-up of reports and PROJECT.md.",
+        "test": "read; __tests__/deleteAccount.test.ts, a7bFixes.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-253",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 653,
+        "title": "A local erase that never settles leaves only a spinner after confirmed deletion",
+        "evidence": "[ordinary mistake] The sentence with the date comes after 10 seconds, registration stays shut, and a failure or a second hanging try is told rightly.",
+        "test": "data/t052-a7b-opus-r1/doubt.test.ts, edge.test.ts (astra-a7b2.log, faults-a7b2-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-261",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/tapGuard.ts",
+        "line": 7,
+        "title": "The destructive button accepts an activation within the first 500 ms if wall time changes",
+        "evidence": "[ordinary mistake] All four places with CALL_TAP_GUARD_MS use elapsed time. Refused at 499 ms and taken at 500 ms with the phone's time moved by 0, 3 seconds and a day, both ways.",
+        "test": "data/t052-a7b-opus-r1/guards.test.ts, edge.test.ts (own-a7b2-run3.log, astra-a7b2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/tapGuard.ts",
+        "line": 16,
+        "title": "A press begun while guarded is accepted when released after the guard",
+        "evidence": "[ordinary mistake] Refused in all four places, and the next touch counts. The one-second guards of the request's card are F-T-052-303.",
+        "test": "data/t052-a7b-opus-r1/guards.test.ts, edge.test.ts (own-a7b2-run3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-263",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/deletionTexts.ts",
+        "line": 8,
+        "title": "A screen reader gets four paragraphs for nine sentences",
+        "evidence": "[missing context] Ten sentences, each an element of its own.",
+        "test": "data/t052-a7b-opus-r1/peer.test.ts (astra-a7b2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-266",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/useCallArrival.ts",
+        "line": 25,
+        "title": "A newly revealed incoming call can be declined immediately",
+        "evidence": "[missing context] After nine seconds beneath the delete screen, Decline is refused 499 ms after the failure shows the call and taken at 500 ms.",
+        "test": "data/t052-a7b-opus-r1/guards.test.ts, edge.test.ts (own-a7b2-run3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-271",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 172,
+        "title": "Suspension after a call takes over hides the unresolved deletion outcome",
+        "evidence": "[missing context] The suspended screen says it, once aloud on iOS and in one live line on Android, also after 'Check again', and until 'Not now' or a sign of life.",
+        "test": "data/t052-a7b-opus-r1/doubt.test.ts, arrows.test.ts (own-a7b2-run3.log, astra-a7b2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-272",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/useLeaveQuestion.ts",
+        "line": 19,
+        "title": "Not now in one copy leaves Delete for good armed in the other",
+        "evidence": "[ordinary mistake] With three copies of the app's screen 'Not now' in one closes all, and the question can be asked and answered again in each.",
+        "test": "data/t052-a7b-opus-r1/doubt.test.ts, edge.test.ts (own-a7b2-run3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-273",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/CallLayer.tsx",
+        "line": 58,
+        "title": "iOS announces an inaccessible call while the deletion is pending",
+        "evidence": "[ordinary mistake] Nothing is announced beneath the delete screen, also for a call that ends there. When seen it is said once. Beneath a deletion that succeeds the call is never said.",
+        "test": "data/t052-a7b-opus-r1/doubt.test.ts (own-a7b2-run3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-281",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 650,
+        "title": "The controller retains the old refused token after successful cleanup and new registration",
+        "evidence": "[ordinary mistake] After five ways out (sign-out, 401, deletion, doubt and then a 401, held 401 and 'Not now') nothing in the controller holds the old key.",
+        "test": "data/t052-a7b-opus-r1/doubt.test.ts, edge.test.ts (own-a7b2-run3.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/tapGuard.ts",
+        "line": 18,
+        "title": "A touch that was dragged away makes one later activation without a touch do nothing",
+        "evidence": "[ordinary mistake] `began` is cleared only by a tap. A finger that came down inside the half second and was drawn away (or whose touch became a scroll) leaves its time behind. A later activation without a touch is judged by that old time and refused, a minute later too, in all four places. On a call the old time is also carried to other buttons and to the next state: after a touch dragged off Decline, Close on the ended call was dead once. The second activation works, and so does every touch. In the source of React Native an activation without a touch is onClick, as from TalkBack on Android; iOS makes a touch of it here. Not tried on a phone. MINOR: it heals at the second try. Suggestion: forget the time when the touch has ended, after its tap was judged (onPressOut comes before onPress).",
+        "test": "data/t052-a7b-opus-r1/guards.test.ts (own-a7b2-run3.log, faults-a7b2-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7bFixes.test.ts",
+        "line": 53,
+        "title": "Seven breaks of the repair go unnoticed by the app's tests",
+        "evidence": "[ordinary mistake] Neither the six touched test files nor 20 neighbouring ones notice: the call's guard back on the phone's clock (g8, which is 261 for calls); the shared Button not passing onPressIn on (g13, which undoes 262 everywhere); the 10-second wait not being called off, so that the sentence about a deletion comes again later (h3); a failed clearing that still counts as good news (h4); the remaining time of a call spoken beneath the cover (g6); the old key kept after a 401 (h6); the empty-code line over a code that is being typed (h10). My probes notice g8, g13 and h4. The code is right in all seven. The tests put in their own clock and call onPressIn on the element, so the wiring is not seen. The most useful two: g8 and g13.",
+        "test": "data/t052-a7b-opus-r1/faults.js (faults-a7b2-run1.log, faults-a7b2-neigh.log, faults-a7b2-probes.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-303",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 131,
+        "title": "The one-second guards of a request's card still take a touch that began inside them",
+        "evidence": "[missing context] CARD_GUARD_MS (practiceCard.ts:116 and 131 for the answers, PracticeReport.tsx:50 for Block) runs on a timer, so the phone's clock cannot move it. But it is asked only when the finger is lifted, so a touch that began under a card that had just come counts after the second, as in F-T-052-262. The repair brief named only the places with CALL_TAP_GUARD_MS. By reading, not run.",
+        "test": "read",
+        "decision": null
+      }
+    ]
+  }
+}
