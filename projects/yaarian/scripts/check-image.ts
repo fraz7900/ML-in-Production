@@ -189,6 +189,19 @@ assert.deepEqual(wrongMigrations({ "1.sql": "a", "2.sql": "b" }, { "2.sql": "c",
 // The checkout and its own last commit, where nothing is being changed, read the same: the two ways to read agree.
 assert(Object.keys(committedMigrations("unknown")).length > 30);
 assert.deepEqual(wrongMigrations(committedMigrations("HEAD"), committedMigrations("unknown")), []);
+// F-T-051-415: an older commit must be read from git, not from the checkout.
+const olderCommit = "5973c66e";
+let hasOlderCommit = false;
+try {
+  execFileSync("git", ["cat-file", "-e", `${olderCommit}^{commit}`], { cwd: fileURLToPath(new URL("..", import.meta.url)) });
+  hasOlderCommit = true;
+} catch {
+  // Shallow clones may not have the older commit.
+}
+if (hasOlderCommit) {
+  assert(wrongMigrations(committedMigrations(olderCommit), committedMigrations("unknown"))
+    .includes("038_account_erasures.sql: only in the image"));
+}
 console.log("PASS the migration comparison names a missing, a changed and an added file");
 
 const image = process.argv[2];
