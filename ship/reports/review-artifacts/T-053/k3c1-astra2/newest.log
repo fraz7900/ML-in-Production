@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/k3c1b.test.ts
+loaded:newest!
+
+ × src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531) 230ms
+   → expected +0 to be 2 // Object.is equality
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > waits for the newest account's key, and carries what happened under it (531)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > begins again when a newer account has come and gone meanwhile (531)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is suspended (531)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is banned (531)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says barred when the newest account of the line is, whichever account is named (534)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > lets one phone join with two codes at the same moment (535 a)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > answers 403, not a taken handle, when the line already has its living account (535 b)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by the person's own app (532, 533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by the person's own app (532, 533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > gives 30 days until the contents are erased (533)
+ ↓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says unsure when the COMMIT of a closing gets no answer (533)
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  06:04:17
+   Duration  2.37s (tests 61%, transform 27%, import 12%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531)
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ src/staff/k3c1b.test.ts:96:35
+     94|     expect((await people.send("DELETE", "/v1/account", second)).status…
+     95|     const third = await join(two);
+     96|     expect(await blocksOf(third)).toBe(2);
+       |                                   ^
+     97|     expect(await sql("SELECT kind FROM call_kind_restrictions WHERE ac…
+     98|       .toEqual([{ kind: "practice" }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -6687,3 +6687,8 @@ six are the recommended options"). The operator's message, quoted:
 - All of it goes into K3h, the last narrow pass (D-269); a MAJOR left afterwards goes to the user.
 - Question 46, relayed: the user answered "Yes" to moving the reviewer's test cache out of the ledger records into a local folder. Done; nothing was deleted.
 - Question 52, relayed: after a dcg block of a long command (code 439243) the user agreed to the same text changes with the file editing tool and short separate commands.
+
+## D-553 (PENDING, 2026-12-26, 05:52 EST): orchestrator: question 53, a blocked command (dcg code 160667)
+
+- One long command was blocked by dcg (it could not read the text safely); nothing of it ran. It would have recorded the four Astra verdicts for F1, F2, F3 and F6 of the erasing job, changed the repair brief F6b and written a second repair brief F6c. It deletes nothing.
+- Question 53: may the orchestrator do the same with the file editing tool and short separate commands? (a) (recommended) yes; (b) no, the user runs the command. Until the answer the repair of the erasing job waits; the other builders start.

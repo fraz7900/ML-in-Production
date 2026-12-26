@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "8fbfe94f2f520930c10529a4381e717b518c2750",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3f3a78d1-4f8b-483b-9d3c-43e7d25711c7"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-26T11:07:17.166147+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Fresh Astra round 2, T-053 K3c1 + K3c1b at 8fbfe94f. F-T-053-531 through 536 fixed, 537 open MINOR per D-547. No new findings. Known 601–604, 661–662 remain with K3h/K3i. Workspace typecheck and all 1095 tests across 58 files green. Evidence under data/k3c1-astra2/ (first.log, suite.log, primary.log, secondary.log, mutations.log).\n1. HTTP registration with older codes preserved both block directions and practice restriction through deletion, suspension or ban and lift. Profile, discovery, friendships, request and report checks matched.\n2. Seven pairs x three rounds with both waits confirmed. At most one living account, no deadlock counter increase. Mixed code 409 as in 661. Lock scans green.\n3. Used, expired, other-schema and invented codes gave 403 invitation_required (five samples each, medians 2.84–3.23 ms). A linked code with a living successor gave the same response at 6.37 ms. Sixth same-installation attempt returned 429.\n4. Separate process. Both call roles and states, both friend-request directions and unread chat matched block controls. Staff events 30–69 ms, chat 404, no staff marker.\n5. Scanned 372 server log entries against 473 and 330 fixture values in respective runs. No matches. 161 staff rows matched actor and target shape, including 109 invites without account or code.\n6. Code stored as SHA-256 with dates and nullable link. README covers 030/038 rollback conditions. A pre-039 server lacks link semantics and no stop guidance for 039 is present (known 604). Static compatibility review only.\n7. Simulated rollback at COMMIT timeout and lost reply after successful COMMIT, both unsure. Close retry after commit answered already. Invitation retry created a second hash, returned only the retry code and yielded one living account.\n8. Ten separate in-memory faults each logged its loaded marker and failed its selected assertion with fsModuleCache false.\nLimits: no full suite, container, old binary deployment, real media, mobile/menus, natural network outage or exhaustive scheduling. Functional regression evidence only.",
+    "findings": [
+      {
+        "id": "F-T-053-531",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 147,
+        "title": "An older code of the line brings a person back past the blocks and the call restriction of their newest account",
+        "evidence": "[missing context] rejoin takes the named and newest keys in ascending lock_seq order, checks for a living account and rechecks newest before carryOver. Newest-block, restriction, deletion, intervening change and bar cases green.",
+        "test": "first.log (531), primary.log via http.mts. Both bar types, deletion while barred, lift and rejoin, both directions checked via HTTP. Mutation failures in newest.log and changed.log.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-532",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/codes.ts",
+        "line": 93,
+        "title": "closeForPerson during a call or a ring: the other person is told nothing",
+        "evidence": "[ordinary mistake] The staff path leaves calls to the server and sends a committed sayEnded notification. Both roles and both ringing and accepted calls yielded exactly one peer event in the separate-pool tests. Separate-process HTTP/WS comparisons matched a block, with events in 38–40 ms for calls and 30–69 ms for requests.",
+        "test": "first.log, k3c1b (532), secondary.log, call-event.log, call-owner.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-533",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/k3c1b.test.ts",
+        "line": 252,
+        "title": "Three things of closeForPerson are held by no test: the 30 days, the call, and unsure",
+        "evidence": "[ordinary mistake] Tests cover 30 days, the call ending and an unanswered close COMMIT. Verified both timeout with rollback and lost response after commit for both operations.",
+        "test": "src/staff/k3c1b.test.ts:252 (first.log), erasure-days.log, close-commit.log, issue-commit.log, secondary.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-534",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/codes.ts",
+        "line": 51,
+        "title": "The staff person reads still_living where the newest account of the line is suspended or banned",
+        "evidence": "[missing context] Issuance maps a suspended or banned living successor to barred for both IDs.",
+        "test": "first.log, k3c1b (534), bar-label.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-535",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 142,
+        "title": "Two linked codes at the same moment can give an answer that misleads",
+        "evidence": "[ordinary mistake] A phone with a concurrent registration restarts. The line conflict and handle conflict return distinct statuses.",
+        "test": "first.log, k3c1b (535 a,b), conflict.log, restart.log. The mixed ordinary/linked case remains the separate known 661.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-536",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 66,
+        "title": "With INVITATION_REQUIRED off, a linked code is silently ignored and nothing is carried over",
+        "evidence": "[missing context] README specifies the behavior with INVITATION_REQUIRED off as requested in D-547.",
+        "test": "README.md:66 and first.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-537",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/039_linked_invitations.sql",
+        "line": 3,
+        "title": "A code that names an account, also an expired one, stops the row of that account from being deleted",
+        "evidence": "[missing context] 039 retains an account reference until an outstanding invitation is removed. D-547 assigns expiry cleanup to the erasure job.",
+        "test": "migrations/039_linked_invitations.sql:3, D-547",
+        "decision": null
+      }
+    ],
+    "previous": []
+  }
+}

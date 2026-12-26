@@ -1,0 +1,1091 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks before it closes a used account, and closes nothing for a value that names another one 61ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in expired 56ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in ended 51ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in valid 78ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > answers a late earlier registration with 409 once the new account is used, and keeps its sign-in 46ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own profile as an ended sign-in when the account is closed under it 30ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own call settings as an ended sign-in when the account is closed under it 28ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > replaces a never-used account without a question, with the same handle, also after five lost replies 86ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks for each kind of use alone, and for nothing that somebody else did 248ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a suspended and a banned phone the same 403, used or not, with or without a value 77ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes nothing when the handle belongs to a stranger, and sends no value 47ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > shows a friend of the closed account what a block by it shows 151ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps the value out of the log and the database, and refuses a malformed one before reading either 51ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives up after its budget while somebody else replaces, writes nothing, and works the next time 337ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes one living account of two first registrations at once, and calls neither handle taken 78ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins again when a profile is saved while it waits behind an event being sent 46ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets a renewal and a sign-out wait for it, and refuses the renewal 92ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it sends a request 47ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it is banned 44ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more 69ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins a new transaction when the account is replaced under it, holding no key of the old one 129ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > carries blocks, both ways, and restrictions to the new account and to the one after it 150ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > copies a block that was under way while the phone registered 138ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps two people blocked who are replaced at the same moment 151ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes no fourth used account of a phone within thirty days, and counts no lost reply 326ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts a declined request for the living account, and not for a closed one 376ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > ends its pending requests as a block by it does, in what the other person reads and receives 669ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for the sweep that lets requests run out, and ends the rest 150ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts the wait for a slot in its time (F-T-048-161) 430ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps a phone refused that is banned by plain SQL after its account was judged (F-T-048-121) 77ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets two replacements take a connection, so that others are answered while more wait (F-T-048-122) 313ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a slot back after a refusal and after a client hangs up 595ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts its time for all attempts together (F-T-048-126) 1015ms
+ ✓ src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > keeps the mark of a running transaction to db.ts and budget.ts 9ms
+ ✓ src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > finds no such cast in any source or test 24ms
+ ✓ src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > names each file that has one, but for db.ts 2ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > registration that replaces: one act, the account and everything open ends 306ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > recovery by email: one act, the account and everything open ends 169ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > staff command: one act, the account and everything open ends 166ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > end of a suspension: one act, the account and everything open ends 157ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes a suspended account with an end and a reason, and only once, also for two at the same time 45ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > runs `between` with the row closed and nothing ended, and its error goes up and undoes all 162ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > commits nothing when `between` marks its error to commit, however it fails, in either closing 183ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > does not revive a key when the client of an ended transaction is marked as running again 10ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves the old account as it was, and sends nothing, when a replacement meets a taken handle 179ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > skips a call whose row is held, and ends the rest 155ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits for a held call, ends it, and puts the limits back as they were 207ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits 5 s of a longer limit, then answers 503 with nothing stored 5189ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits no longer than a shorter lock_timeout, then answers 503 with nothing stored 498ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits no longer than a shorter statement_timeout, then answers 503 with nothing stored 780ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits 5 s where no limit is set, then answers 503 with nothing stored 5188ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 20000 ms 20ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 5400 ms 13ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 4000 ms 12ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 600 ms 11ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to close within a budget that is not there 17ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended, its end passed 20ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended, its end to come 12ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended with no end 11ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account banned 11ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account lifted 11ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > judges the end of a suspension by the clock in the closing statement 522ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is banned while the closing waits for its row 47ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is prolonged while the closing waits for its row 29ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is closed while the closing waits for its row 30ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes nothing for a profile_set of undefined 41ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes nothing for a profile_set of null 29ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > judges a call by the time after its row is held: its planned end ran out, so this is no hang-up 1053ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > ends no request or call when no row matches 165ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes a banned account where any that is not closed is wanted 15ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > passes on unchanged an error of the wait that is no timeout 14ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key that another transaction took, before anything is done 12ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transact by commit, also in a new transaction 11ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transact by error, also in a new transaction 9ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transactWithin by commit, also in a new transaction 11ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transactWithin by error, also in a new transaction 10ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > does not hold a key on a copy of the client's properties 8ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key of a client that no transaction of the server runs on 8ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses an object made by hand 8ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses to wait on a wrapper round a budgeted client 9ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes the account of the key and no other 19ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > gives no key for an account that is not there 1ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > asks the compiler for a key: an id is none 0ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a friend request waits and finds it closed 80ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a block waits and finds it closed 102ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a ring waits and finds it closed 171ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a friend request first: the closing waits and ends what it made 104ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a block first: the closing waits and ends what it made 57ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a ring first: the closing waits and ends what it made 199ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other is suspended 318ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other is suspended 224ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other deletes 225ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other deletes 211ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: requests 474ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: ringing 677ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: accepted 631ms
+stdout | src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked
+milliseconds after a block, after a decision [ 33, 12 ]
+
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked 1344ms
+stdout | src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked
+milliseconds after a block, after a decision [ 23, 5 ]
+
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked 1220ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person asked 294ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person was asked 279ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > says more ids than one message takes in several, and nothing when rolled back 60ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > stores status, end, reason and line together, keeps the sign-in, and brings nothing back 135ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > refuses what it cannot do, stores nothing, and lets no database error out 40ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > answers busy within its budget while the account is held, with nothing stored 2089ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: decision first 334ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: other first 381ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > lets one of two bans win 66ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > meets the living account of the line, also when the phone registers again at the same moment 158ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > has the running server close the socket and end the call, within seconds 217ms
+ ✓ src/staff/decide.test.ts > staff decisions (requires compose) > keeps a report once, with its line 49ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 1. renews a session close to expiry to 365 days from database now and keeps the same token usable 62ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 1b. keeps the renewed session usable over REST after its original expiry has passed 1036ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 2. signs out only the current session and leaves a second session of the same account usable 59ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 3. rejects renewal of an expired session and leaves the row unchanged, including expiry between check and UPDATE 53ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 4. never leaves a usable session when renewal races with sign-out in either order 88ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 5. keeps an open socket alive and receiving events on renewal, and closes only the signed-out session's socket 246ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 6. limits renewal to 10 per minute per account, leaves sign-out unlimited, and renews for suspended/banned accounts 154ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 7. never writes a session token or its hash to any log line or non-registration reply 147ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 8. keeps room-token minting working for the accepting session after renewal, and refuses it after sign-out 398ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 9. leaves other sessions of the same account unchanged, shares the limit per account, and refuses 429 before updating 85ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > the real production sources pass with zero violations 1182ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > allows the reviewed own-row FOR NO KEY UPDATE, profile UPDATE, account INSERT and lockMembership 574ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects SELECT ... FOR UPDATE in a non-exempt file 561ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects SELECT ... FOR NO KEY UPDATE in a non-exempt file 561ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects SELECT ... FOR SHARE in a non-exempt file 573ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects SELECT ... FOR KEY SHARE in a non-exempt file 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects DELETE FROM accounts (2521, 2541) in a non-exempt file 575ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects DELETE FROM ONLY accounts (2541) in a non-exempt file 548ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects DELETE FROM public.accounts in a non-exempt file 564ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects LOCK TABLE accounts in a non-exempt file 544ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects LOCK TABLE calls, accounts (2521) in a non-exempt file 552ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects LOCK calls, public.accounts in a non-exempt file 549ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects unaliased first table followed by JOIN accounts (2465) in a non-exempt file 561ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects comma join with FOR UPDATE (2521) in a non-exempt file 553ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects unaliased comma join in a non-exempt file 563ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects schema-qualified public.accounts (2521) in a non-exempt file 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects quoted schema-qualified name in a non-exempt file 554ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects upsert ON CONFLICT DO UPDATE (2521) in a non-exempt file 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects comma join after a bracketed FROM item (merged table readers) 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects comma join inside a CTE (merged table readers) 549ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects starred table (F-T-029-2621) (merged table readers) 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects schema-qualified alias reused in a subquery (merged table readers) 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with control: SELECT ... FOR UPDATE 1069ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM accounts (2521, 2541) 1018ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM ONLY accounts (2541) 1016ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with LOCK TABLE calls, accounts (2521) 1016ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with comma join (2521) 1063ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with schema-qualified public.accounts (2521) 1061ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S0-9 and S5c-1 reject POST /v1/calls with upsert (2521) 1020ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > F-T-029-2601: rejects a CTE UPDATE accounts in calls/** and rooms/** 1624ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > S5b-1 catches unaliased first table followed by JOIN accounts (F-T-029-2465) 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects a new lockAccounts caller in chat.ts (F-T-029-2522) 556ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects a new lockAccounts caller in profiles.ts (F-T-029-2522) 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects a new lockAccounts caller in rooms/media.ts (F-T-029-2522) 540ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects a new lockAccounts caller in rooms/sweep.ts (F-T-029-2522) 539ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper lockAccounts anywhere, including aliased 1118ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper lockFriendship anywhere, including aliased 1105ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper lockActiveFriendship anywhere, including aliased 1114ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper activeFriendship anywhere, including aliased 1115ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects deleted helper shareAccountRows anywhere, including aliased 1114ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > follows calls inside deliver() callbacks 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > rejects shareAccountRows restored in safety/routes.ts or lockMembership 1099ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > ignores DELETE/LOCK/accounts mentioned only in comments or plain SELECTs 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): backend-wide no account row lock > F-T-029-2604: accepts ordinary text such as 'could not lock both accounts' 1131ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE 1685ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses public.accounts 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses ONLY (accounts) 561ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses comma after a subquery 553ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses comma after JOIN ... ON 552ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses comma after JOIN ... USING 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK TABLE calls, accounts 563ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses alias of a starred table 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses starred table before accounts 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses a comment inside the clause 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses a line comment inside the clause 563ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses ';' between the table and the clause 551ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK after a block comment 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK after a line comment 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK in a DO block 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK after a statement and a comment 563ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK after a placeholder 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses LOCK in a function body 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses quotes as the only separators 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses a second LOCK beside the own-row statement in the same literal 556ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > accepts a read of accounts without a lock 549ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > accepts a lock on calls that mentions account_id 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > accepts the own-row statement in its own function 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses the own-row statement in any other function (chat.ts) 551ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > S5d-2 (P-static): a lock that mentions accounts is refused > refuses the own-row statement in any other function (consent/routes.ts) 556ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects an exclusive account key in a route 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects an exclusive account key in a second helper 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the try form 562ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects casts 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects an exclusive account key beside the replacement key 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the replacement key elsewhere 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the replacement key in the one closing (T-052 E2) 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects a key passed as two values 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects two values with casts 563ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects a value and a column (F-T-048-166) 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects two columns 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects a CAST of a value 566ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects a negated value outside its helper 563ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects upper case 563ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the key ($1, $2) in the status helper (F-T-048-203) 566ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the key ($1::int, lock_seq) in the status helper (F-T-048-203) 556ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0, 0) in another file 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_ADVISORY_XACT_LOCK(0, 0) in another file 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses Pg_Advisory_Xact_Lock(0, $1) in another file 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_ADVISORY_XACT_LOCK(0, $1) in another file 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0 ::int, $1) in another file 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0:: int, $1) in another file 567ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0 :: int4, 0 ::int) in another file 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0, $1) in another file 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0, lock_seq) in another file 556ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock_shared(0, 0) in another file 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock_shared(0 ::int, 0:: int) in another file 556ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_ADVISORY_XACT_LOCK_SHARED(0, 0) in another file 567ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_try_advisory_xact_lock(0, 0) in another file 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_try_advisory_xact_lock_shared(0, 0) in another file 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_TRY_ADVISORY_XACT_LOCK(0, $1) in another file 554ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_catalog.pg_advisory_xact_lock(0, 0) in another file 562ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock($1, $2) in another file 559ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses PG_ADVISORY_XACT_LOCK($1, $2) in another file 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_try_advisory_xact_lock($1, $2) in another file 560ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(${ZERO}, 0) in another file 562ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(${a}, ${b}) in another file 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(${f(a, b)}, 0) in another file 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(a.lock_seq, b.lock_seq) in another file 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(0, a.lock_seq) in another file 557ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock($1, a.lock_seq) in another file 569ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(CAST($1 AS int), $2) in another file 550ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(least($1, $2), 5) in another file 553ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock((0), 0) in another file 564ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(/* c */ 0, 0) in another file 556ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock('0', '0') in another file 564ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock(- 0, 0) in another file 552ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses pg_advisory_xact_lock((SELECT lock_seq FROM accounts WHERE id = $1), 0) in another file 558ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses a key of two values that is written outside every function 554ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses the session form PG_ADVISORY_LOCK 555ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses the session form PG_ADVISORY_LOCK_SHARED 561ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses the session form PG_TRY_ADVISORY_LOCK 562ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > refuses the session form Pg_Advisory_Unlock_All 570ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > reads the one media send fence in any letter case too 1124ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock_shared(0, $1) 566ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock_shared(0 ::int, lock_seq) 561ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock_shared($1, $2) 556ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts PG_ADVISORY_XACT_LOCK_SHARED(0, $1) 561ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in auth/replace.ts pg_advisory_xact_lock_shared(0, 0) 550ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock(786195022) 571ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock(hashtext($1)) 554ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock(hashtextextended($1, 0)) 562ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock(($1)::bigint) 571ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > allows in chat.ts pg_advisory_xact_lock((least($1, $2))::bigint) 593ms
+ ✓ src/lock-sites.pstatic-s5d2.test.ts > T-048 S3a: the replacement key and the exclusive account key > rejects the replacement key in the status helper, and allows the shared account key anywhere 1196ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in reply.header("link", "https://example.org").code(401); 1ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in if (error.status !== 401) return reply.code(401).send(body); 0ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in throw new HttpError(HTTP_STATUS_UNAUTHORIZED, "unauthorized"); 0ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in return send("//x", 401); // why 0ms
+ ✓ src/auth/suspended.test.ts > has a case for every place that can answer 401 0ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is suspended at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is active again at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is not to be read at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is closed at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is signed out at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is suspended at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is signed out at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is suspended at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is active again at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is not to be read at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is signed out at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is suspended at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is active again at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is not to be read at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is closed at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is signed out at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is suspended at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is active again at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is not to be read at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is closed at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is suspended at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is active again at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is not to be read at the second look 3ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is closed at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is signed out at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is suspended at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is signed out at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is closed at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is suspended at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is active again at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is not to be read at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is closed at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is suspended at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is active again at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is not to be read at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is closed at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is signed out at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is suspended at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is active again at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is not to be read at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is closed at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is signed out at the second look 29ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is suspended at the second look 28ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is active again at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is not to be read at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is closed at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is signed out at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is suspended at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is active again at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is not to be read at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is closed at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is suspended at the second look 23ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is active again at the second look 21ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is not to be read at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is closed at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is signed out at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is suspended at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is signed out at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is suspended at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is active again at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is not to be read at the second look 17ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is closed at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is suspended at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is active again at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is closed at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is signed out at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is suspended at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is active again at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is not to be read at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is closed at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is signed out at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is active again at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is not to be read at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is closed at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is signed out at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is suspended at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is active again at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is not to be read at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is closed at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is signed out at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is suspended at the second look 23ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is active again at the second look 21ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is not to be read at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is closed at the second look 19ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is signed out at the second look 24ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > a suspended person > may renew and sign out, and is told nothing else than that 24ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > a banned person > may renew and sign out, and is told nothing else than that 23ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a closed account, on renewal and sign-out too 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a renewal of a suspended person when the session ends under it 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a renewal of a suspended person when the session runs out under it 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > never takes the second look for a request that did not sign in 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > refuses a new socket with 403 and closes an open one, without ending the sign-in 56ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > backfills the hash of the lower-case id and leaves no plain id 5ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > leaves no old id in the table's rows or in its planner statistics 6ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > lets an old server refuse a known and a banned phone, and store a new one only as a hash 9ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > finds every phone already there in either letter case: 409 if its account was used (S3a asks), 403 if banned 90ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > gives 365 days at registration and renewal, and 401 to a sign-in that ran out 27ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > keeps the id out of columns, logs, replies, errors and limiter keys, and its hash out of the first three 158ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > refuses a closed account that keeps a hash, and two living accounts in one line 59ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > refuses a plain id by UPDATE and by an insert without triggers, but not the old server's insert 25ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > keeps the hash index partial and has both line indexes and the one on a sign-in's account 12ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31) 992ms
+ ✓ src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash > locks accounts first and then sessions, and no other table 746ms
+ ✓ src/staff/store.test.ts > report results and the staff log > opens, closes and reopens, says what it found, and writes a line only for what happened 42ms
+ ✓ src/staff/store.test.ts > report results and the staff log > lets one of two at the same moment win, and tells the other 155ms
+ ✓ src/staff/store.test.ts > report results and the staff log > does nothing when the log line cannot be written 50ms
+ ✓ src/staff/store.test.ts > report results and the staff log > leaves retention as it was for opened, closed and preserved reports 59ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { closed_at: 'now()' } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { closed_by: ''s1'' } 17ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { outcome: ''no_breach'' } 17ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 18ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 14ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 14ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', note: ''open'' } 15ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(4) } 13ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(4) } 14ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'NULL', …(3) } 14ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { …(4) } 14ms
+ ✓ src/staff/store.test.ts > report results and the staff log > takes the ids that belong to each action 74ms
+ ✓ src/staff/store.test.ts > report results and the staff log > stores every outcome, and leaves the report check unvalidated (F-T-053-213) 60ms
+ ✓ src/staff/store.test.ts > report results and the staff log > has a type that cannot name an account and a report on one line 0ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line suspend with {} 1ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(1) } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line lift with {} 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line close_account with {} 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line open_report with {} 8ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line close_report with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line reopen_report with { …(1) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line preserve with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line list with { …(1) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line invite with { …(1) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line shout with {} 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line list with { staff: 'Sam' } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { accountId: 'a handle' } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line preserve with { reportId: 'free text' } 8ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line lift with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line close_account with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { accountId: 'acct_15551234567' } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(1) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(1) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line open_report with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line lift with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line list with { reason: 'spam' } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line list with { staff: 's1000' } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > numbers and times every line itself (F-T-053-207) 28ms
+ ✓ src/staff/store.test.ts > report results and the staff log > closes a report also when the clock stands before its opening (F-T-053-209) 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > never lets out the text of a database error (F-T-053-210) 24ms
+ ✓ src/staff/store.test.ts > report results and the staff log > has a word of its own for a note or an outcome that the database would refuse (F-T-053-228) 28ms
+ ✓ src/staff/store.test.ts > report results and the staff log > works only inside the caller's transaction (F-T-053-212) 24ms
+ ✓ src/staff/store.test.ts > report results and the staff log > has no column for free text 13ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses UPDATE staff_log SET staff = 's2' 22ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses DELETE FROM staff_log 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses TRUNCATE staff_log 17ms
+ ✓ src/auth/delete-account.test.ts > allows ten tries an hour, counted for one account 3ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > closes the account, says until when it is erased, and says it again to the same sign-in only 101ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > keeps a suspended account and its phone refused, ends what is open, and a lift closes it for good 306ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > lets the phone register as for the first time, with the old handle still taken, and keeps reports 56ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > never answers a deletion that happened with the rate limit 39ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > looks an unknown key up beside the foreground pool, which it cannot fill 15ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > gives two at the same moment one act and the same answer, also when the second is over the limit 126ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > leaves nothing open beside another act: deletion first 1118ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > leaves nothing open beside another act: other first 1095ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > waits for a held call row, and with nothing done when the time is over 5207ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > accepts the real sources 625ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects INSERT INTO calls without ON CONFLICT DO NOTHING 911ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects INSERT INTO calls outside POST /V1/CALLS 995ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects UPDATE calls SET state outside calls/ 702ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects a new UPDATE calls SET state in calls/ whose WHERE does not name a state 725ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects dropping state predicate from finishCall UPDATE 787ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects safety/routes.ts (UPDATE calls AS c SET state = 'ended' WHERE c.id = $1) 862ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects safety/routes.ts (UPDATE calls c SET state = 'ended' WHERE c.id = $1) 548ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING state) 583ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 /* state = 'accepted' */) 912ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects DO NOTHING only inside an SQL comment in POST /V1/CALLS 1001ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-406: allows a room write in rooms/ that names state only in WHERE 1008ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > ignores missing known S3b UPDATEs when the source set does not contain calls/routes.ts 802ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 826ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls c SET state = 'ended' FROM due WHERE c.id = due.id 552ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: WITH t AS (SELECT id FROM calls WHERE id = $1) UPDATE calls SET state = 'ended' FROM t WHERE calls.id = t.id 554ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 555ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE state = 'accepted') UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 554ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 559ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 560ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 556ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: WITH a AS (UPDATE calls SET room_ready_at = NULL WHERE id = $1 RETURNING id) UPDATE calls SET state = 'ended' WHERE id = $2 558ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL, state = 'ended' WHERE id = $1 566ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET state = CASE WHEN state = 'accepted' THEN 'ended' END WHERE id = $1 582ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: -- end on block
+UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' 557ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: -- old /*
+UPDATE calls SET state = 'ended' WHERE id = $1
+-- */ 563ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' -- AND state = 'accepted'
+ WHERE id = $1 558ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\t state = 'ended' WHERE id = $1 549ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\r state = 'ended' WHERE id = $1 560ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\
+  state = 'ended' WHERE id = $1 558ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted' 560ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_cleanup SET retry_at = now() WHERE state = 'x' 557ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: ${x ? "UPDATE calls SET state = 'ended' WHERE id = $1" : "UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'"} RETURNING * 554ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $$)$$), state = 'ended' WHERE id = $1 568ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $x$)$x$), state = 'ended' WHERE id = $1 551ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended', end_kind = $$it's$$ WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted' 558ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = \'ended\' WHERE id = $1) SELECT id FROM calls WHERE state = \'accepted\' 552ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $${n}) SELECT id FROM calls WHERE id = $${m} AND state = 'accepted' 562ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: -- old room \\
+UPDATE calls SET state = 'ended' WHERE id = $1 552ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: -- old room \\
+INSERT INTO calls SELECT * FROM pending_calls 553ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL -- path \\
+ , state = 'ended' WHERE id = $1 556ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- x \\\
+ AND state = 'ringing' 560ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND room_sid <> '$$') SELECT * FROM calls WHERE room_sid <> '$$' AND state = 'accepted' 559ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- a \\n AND state = 'ringing' 584ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) AND state = 'accepted' 571ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 572ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: UPDATE calls SET room_ready_at = CASE WHEN state = 'accepted' THEN clock_timestamp() END WHERE id = $1 564ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: -- never: UPDATE calls SET state = 'ended'
+UPDATE calls SET room_ready_at = NULL WHERE id = $1 562ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only
+ WHERE id = $1 AND state = 'ringing' 558ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only\n WHERE id = $1 AND state = 'ringing' 560ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'ended' -- one; call
+ WHERE id = $1 AND state = 'accepted' 553ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: UPDATE calls SET room_ready_at = CASE\t WHEN\
+ state = 'accepted' THEN clock_timestamp() END WHERE id = $1 559ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM calls WHERE id = $1) AND state = 'accepted') SELECT 1 559ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'ended', end_kind = ')' WHERE id = $1 AND state = 'accepted' 566ms
+ ✓ src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > allows a line comment before ON CONFLICT DO NOTHING in POST /V1/CALLS (621) 558ms
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > A. a renewal that waits on delivery.ts's FOR SHARE row lock does not revive a session that expired during the wait 793ms
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > B. a socket outlives its old expiry after the time moved, and closes at the new one 5507ms
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > D. observes a suspension that commits between the session check and the UPDATE
+D 200 {"expiresAt":"2027-12-26T10:58:37.289Z"} next request 403
+
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > C. a socket that is being opened while its session signs out is closed 83ms
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > D. observes a suspension that commits between the session check and the UPDATE 27ms
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > E. observes both routes while the row lock is held past the statement timeout
+E [
+  { status: 500, body: '{"error":"internal"}', ms: 12009 },
+  { status: 500, body: '{"error":"internal"}', ms: 12015 }
+] [
+  '{"method":"POST","route":"/v1/session/renew","status":500,"duration":12008.74,"error":"internal"}\n',
+  '{"method":"DELETE","route":"/v1/session","status":500,"duration":12014.7,"error":"internal"}\n'
+]
+
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > E. observes both routes while the row lock is held past the statement timeout 12046ms
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > F. a failing query puts neither token nor hash into the reply or a log line 45ms
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > G. observes ringing and accepted calls across sign-out
+G {
+  callerSignOut: 204,
+  ringAfterCallerSignOut: 'ringing',
+  accept: 200,
+  callerOtherSessionToken: 200,
+  calleeSignOut: 204,
+  callAfterCalleeSignOut: 'accepted',
+  calleeOtherSessionToken: 403,
+  calleeOtherSessionEnd: 200,
+  final: 'ended'
+}
+
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > G. observes ringing and accepted calls across sign-out 365ms
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > H. renewal leaves the other sessions of the account unchanged 22ms
+ ✓ src/auth/pr185-opus.test.ts > PR #185 Opus probes > I. two sessions of one account share the renewal limit, and a refused renewal does not move the expiry 69ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says what a suspension does, takes the typed word only, and says it is done 471ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > bans a suspended person, saying that they are suspended now, with the reason chosen 435ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for minor_safety 315ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for threats_or_violence 303ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for self_harm 347ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers adults only for danger to a child alone, and only when its setting is on 432ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > does nothing for a reason that is not offered 321ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > preserves a report after the typed word, and does not offer it again 316ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > lifts from what is in force, saying first whether a reporter has blocked the person 314ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says before a lift that a deleted account is closed for good 298ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > makes no decision about the reader's own account 275ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > decides about the newer account of the person, and says so 382ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers nothing against a person with no account 295ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what busy means 310ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_stored means 317ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what already means 307ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what banned means 290ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what no_living_account means 405ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_found means 334ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what bad_end means 320ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what call_ending means 307ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after unsure reads again and says what is true now 323ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes a report with a result and a sentence after the typed word, and does not offer it again 482ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no result of the list 333ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no sentence 341ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with a control sign 323ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with more than 500 characters 339ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing busy in words 338ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_stored in words 298ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing already_closed in words 310ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_found in words 315ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing unsure in words 308ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers busy when the report is held by another writer 2287ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers unsure, never done, when the closing gets no answer from its COMMIT 277ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after an unsure preservation says whether the report is preserved 325ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts the create: pair keys, talk keys, then the rows 1239ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a row lock 558ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a write 549ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys before the pair keys 573ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys without the pair keys 587ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for one person only, twice named 689ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for one person only 566ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys twice 745ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys beside the call key 969ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: other pair keys 875ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: an exclusive pair key 993ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: an account key 953ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: a notice key 663ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: the call and its keys 824ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for others than the pair keys 989ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after the pair keys of one 1006ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: a shared account key written out 1016ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: a shared pair key written out 977ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a table lock 730ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a merge 653ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after an insert 581ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a delete 854ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a row lock with a comment in it 935ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as members 1000ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as elements 868ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as marked as there 678ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as on lines of their own 770ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > reads a statement kept in a constant, and follows calls and other names 6508ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > keeps them out of a notice job and out of the path that ends a call 2012ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper with a second, shared call beside the right one 990ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > follows the callers of a function that takes them 1959ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses them outside talk/, and the key shape outside its helper 1806ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them descending 591ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them descending, spaced out 595ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them for the first key only 598ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them reversed 591ms
+ ✓ src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them shared 581ms
+ ✓ src/lock-sites.talk.test.ts > lockTalkKeys in the database (requires compose) > takes (lock_seq, 0) exclusive for each of the two, and nothing for an id with no account 11ms
+ ✓ src/lock-sites.talk.test.ts > lockTalkKeys in the database (requires compose) > asks for the lower key first, whichever person is named first 69ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: what the command can reach > reaches decisions and closing through decisions.ts only, and nothing that reopens a report 12ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > starts, reads and leaves with 0, clearing the screen, with no setting on it 859ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > ends with 130 on Ctrl-C and leaves the terminal usable 821ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > ends with 1 when it is told that the terminal is gone 741ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: no name 749ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: a STAFF_ACCOUNT that is no account 680ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: a database that does not answer 655ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses a reader whose phone has no living account any more 951ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > says who no longer has an account, and of a call that is not stored 303ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses a database of another version, and runs no migration 1704ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses without a terminal 350ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > says that nothing is shown when the database is lost, and can still be left 1118ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > puts every word of a person in a frame, and clears after a report and after what is in force 386ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > reads a report about somebody the reader knows only after yes, and says nothing of one about the reader 348ms
+
+[T-029 S0 scan] 67 lock sites, 0 S0 violations (enforced)
+
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [scanner] finds explicit locks, advisory forms, helper calls and implicit shared-row updates 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a complete fence 6ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a multi-line key on the transaction's own client and a plain pool read 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control) 4ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166) 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461) 8ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] ignore comments when walking a membership route (F-T-029-462) 7ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject no shared account key 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pair key skipped (Opus 323 mutation i) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject shared P removed from the pair helper (Astra 303, 323) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject exclusive P removed from the pair helper 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool across lines (Astra 303) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool in a template literal 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject P taken before A 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject account FOR UPDATE before the keys 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in block (Opus 323 mutation ii) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in a membership route 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through an alias 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through a local wrapper 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject membership with a shared pair key only 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock 0ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock in media.ts 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pg_advisory_unlock_all 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > reports the S0 rules against the backend sources (enforced once the fence lands) 904ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line 131ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails 32ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason 14ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection 61ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5104ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id 2034ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's 16ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it 73ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 726ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 915ms
+ ✓ src/staff/truth.test.ts > what staff read is true > shows the handle of the living account, never a name with an account id in it 132ms
+ ✓ src/staff/truth.test.ts > what staff read is true > says deleted by the person of the account whose status it shows 57ms
+ ✓ src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories 1739ms
+ ✓ src/staff/truth.test.ts > what staff read is true > counts the other reports apart: by other people, by this reporter, and those closed against the reporter 79ms
+ ✓ src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first 203ms
+ ✓ src/staff/truth.test.ts > what staff read is true > opens a report whose call is no longer stored 53ms
+ ✓ src/staff/truth.test.ts > what staff read is true > writes a no only for a report that is there and raises the question 49ms
+ ✓ src/staff/truth.test.ts > what staff read is true > does not ask because one of the two has blocked the reader 78ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: suspend 2053ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: ban 1982ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > looks at both accounts again under the keys 2054ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > has the call ended as soon as the server hears of the decision 1169ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a ring in its last half second as after a block, not as one that ran out 1236ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > tells the other once a busy maintenance pool is free again, and signs out meanwhile 3668ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a stored request that the contract does not know, and tells the others of theirs 361ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > does not list the friendship of a barred person, so it takes no key for it 506ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 479 quoted app texts and 491 end check order > quotes suspendedTexts.ts verbatim for every reason 2ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 479 quoted app texts and 491 end check order > 491: judges suspension end again after writeStaffLog in decide.ts 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 465: refuses to print people's words below 24 columns 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for closed account 1ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for reported account details 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for reported account age 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for no underscore in reason 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular other person 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular category person 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular reporter person 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for newer account line 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for deleted line 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for preserved tag 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 468, 484: listScreen and reportChoices hold key invariants 1ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 462: stops at the last page for open reports and in force 547ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 463: opens both reports of a flood line without closing the first 340ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 464: says reader's account is gone and to start the command again 305ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 479: ban does not offer review 345ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 483: one act writes only open_report and the act, no extra list or second open_report 312ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 484: stateNow reports the standing of the living account of the phone 248ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 470ms
+ ✓ src/staff/clean-text.test.ts > framed > marks every line, also one that imitates the command 2ms
+ ✓ src/staff/clean-text.test.ts > framed > says in an unmarked line that there is no text 0ms
+ ✓ src/staff/clean-text.test.ts > framed > removes control characters themselves and turns a tab into a space 0ms
+ ✓ src/staff/clean-text.test.ts > framed > begins a marked line at every kind of line break 0ms
+ ✓ src/staff/clean-text.test.ts > framed > keeps two empty lines and counts more of them 0ms
+ ✓ src/staff/clean-text.test.ts > framed > shows signs that turn the direction or hide something 1ms
+ ✓ src/staff/clean-text.test.ts > framed > shows lone halves, also two that a removed control kept apart 0ms
+ ✓ src/staff/clean-text.test.ts > framed > keeps Urdu with joiners, a family emoji and unnormalised letters 1ms
+ ✓ src/staff/clean-text.test.ts > framed > keeps visible Urdu format signs and the emoji variation selectors 0ms
+ ✓ src/staff/clean-text.test.ts > framed > keeps 8 combining signs on a letter and counts the rest 0ms
+ ✓ src/staff/clean-text.test.ts > framed > breaks long lines by columns 0ms
+ ✓ src/staff/clean-text.test.ts > framed > never breaks inside a pair, a letter with its signs or a joined emoji 0ms
+ ✓ src/staff/clean-text.test.ts > framed > cuts a letter wider than a line, between signs and never inside a pair 2ms
+ ✓ src/staff/clean-text.test.ts > framed > counts two columns for the first sign of every range that Unicode calls wide 7ms
+ ✓ src/staff/clean-text.test.ts > framed > counts two for every sign from U+2000 up that is not surely narrow 61ms
+ ✓ src/staff/clean-text.test.ts > framed > treats a line without any visible sign as empty 0ms
+ ✓ src/staff/clean-text.test.ts > framed > piles joined Hangul vowels and finals, and counts all that is left out 0ms
+ ✓ src/staff/clean-text.test.ts > framed > refuses a width that its own lines would not fit 0ms
+ ✓ src/staff/clean-text.test.ts > framed > takes 100,000 characters of the worst kinds quickly 2879ms
+ ✓ src/staff/clean-text.test.ts > framed > holds its statements for 2,000 random strings 730ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A1 refuses auth with 503 internal when the budget is already spent, before taking a connection 3ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A2 bounds the pool wait by the budget and releases a pool grant that arrives late 363ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A3 caps the statement at min(1.5 s, remaining budget) and the lock wait at 1 s 4ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A4 ends a lookup blocked on a table lock at the lock cap with 503 internal 1025ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A5 expires a hung auth statement client-side and discards the connection 305ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > maps a server statement timeout to 503 without an ingress budget 1ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A6 answers 503 internal on the wire when the 2 s ingress budget runs out waiting for a connection 2039ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A7 counts time spent before auth (body, earlier hooks) against the same budget 2118ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A8 keeps validation outcomes: 401 for malformed and expired, 403 for suspended; a PoolClient is reused 27ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > the real sources pass, and both judged functions exist 797ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects the restored legacy prelock (lockAccounts in place of the pair keys) 420ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with the account key share restored (shareAccountRows) 426ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with lockAccounts (account FOR UPDATE) 528ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with lockMembership (account key share) 890ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a raw FOR UPDATE 567ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a raw FOR UPDATE split over lines 452ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a FOR UPDATE split over two string literals (F-T-029-2561) 697ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a FOR NO KEY UPDATE split over two string literals (F-T-029-2561) 898ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a raw FOR NO KEY UPDATE 697ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a raw FOR SHARE 479ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a raw FOR KEY SHARE 415ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a join that locks OF the account alias 684ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with an UPDATE of accounts (an implicit row lock) 935ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock with a table lock on accounts 468ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock reaching an account lock through a callee 424ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock without the pair keys 553ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock without the call row lock 555ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock that takes P exclusive 559ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a prelock that locks the call row before the pair keys 567ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a mint whose probe runs after lockCall (an RPC under the locks) 572ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a second probe inside the locked callback while the pre-lock probe stays 567ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S0-10: join check prelock and mint probe > rejects a second probe with another argument and a catch 568ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > the real sources pass 562ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a new function with an account row lock in rooms/join-check.ts 541ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a new function with an account row lock in rooms/routes.ts 563ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a new function with an account row lock in rooms/media.ts 558ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a new function with an account row lock in rooms/mint-precheck.ts 561ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a new function with an account row lock in rooms/sweep.ts 554ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a new function with an account row lock in rooms/webhook.ts 560ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a module-level statement that locks accounts in rooms/join-check.ts 540ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a module-level statement that locks accounts in rooms/routes.ts 557ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a module-level statement that locks accounts in rooms/media.ts 544ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a module-level statement that locks accounts in rooms/mint-precheck.ts 570ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a module-level statement that locks accounts in rooms/sweep.ts 543ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a module-level statement that locks accounts in rooms/webhook.ts 563ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects an aliased import of an account-lock helper 545ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects merely naming an account-lock helper passed as a value (F-T-029-2563) 504ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > rejects a lock reached through a callee outside rooms/** 559ms
+ ✓ src/lock-sites.rooms-s4.test.ts > S5d-1 (P-static): no account row lock anywhere in rooms/** > does not reject a lock on calls or a plain read of accounts 559ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 461 terminal clear order > clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback 6ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: closed account in friendship is shown as ended with closing day 312ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account deleted by the person counts as closed with asked_at day 334ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account not deleted keeps friendship and warns that the friend cannot see them 297ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(a): pre-confirmation re-read shows the ban that happened after the list was printed 351ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing 395ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): preserve and close refuse with changed when the report changed after confirmation 394ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 477, 478, 480, 482: ban deleted, lift wording, done-then-busy, and unsure retry hint 396ms
+ ✓ src/staff/read-shape.test.ts > the shape of what staff see > gives out no value of any other column, row or account 942ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > the real sources pass 649ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > control: rejects a raw statement 477ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > control: rejects a helper under its own name 491ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > control: rejects a known helper under an alias 514ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through an aliased import 496ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through an aliased import split over lines 655ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through a local const alias 568ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through a namespace member alias 581ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through a local alias of an aliased import 709ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through an aliased re-export 595ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2641: rejects a helper called through an exported const alias 482ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with ONLY 772ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with a comma list, OF the account alias 789ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with a comma list, no OF 786ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with a comma list with ONLY 724ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > F-T-029-2642: rejects a lock written with a JOIN after a table without an alias 527ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: an account row lock is found however it is named or written > misses a statement split over two literals (D-207) 786ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > through every alias form: a plain account read 5174ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > through every alias form: a lock on calls only 6390ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read FROM ONLY accounts 567ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read in a comma list 750ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a plain read joined to a table without an alias 706ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > allows a lock FROM ONLY calls 892ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > leaves to S5d-2 alone a comma list locking OF calls only 773ms
+ ✓ src/lock-sites.aliases.test.ts > S0-10 and S5d-1: the new forms still allow a plain account read and a lock on calls only > leaves to S5d-2 alone a JOIN locking OF calls only 582ms
+ ✓ src/lock-sites.aliases.test.ts > S0-9 and S0-7: an aliased key function is still a key > S0-9 rejects it in calls/routes.ts 589ms
+ ✓ src/lock-sites.aliases.test.ts > S0-9 and S0-7: an aliased key function is still a key > S0-7 rejects it in consent/notice.ts 574ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists minor_safety before an older report 256ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists threats_or_violence before an older report 314ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists self_harm before an older report 251ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > says of a line how many are unopened and whether any is preserved, over a person's accounts 247ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > says of the reports about the reader until when the longest is kept, and counts no closed one 288ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > refuses a reader's account with no living account on its phone 261ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block 365ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people within half a second 3233ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found 322ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > shows what a fair decision needs, over all accounts of a phone 335ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > shows the reported message and a friendship that is over, and nothing where there is no call or block 495ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > never opens a report about the reader, nor counts it, over all accounts of the reader 380ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is a friend now 303ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is a friend earlier 240ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is blocked by the reader 252ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > asks first about a report by the reader, and writes down a no 186ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > gives no text when the log line is not committed 222ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > says busy when the report is held 2199ms
+ ✓ src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose) > F-T-030-121a a stalled BEGIN on the auth connection ends at the 2 s budget with 503 internal 1763ms
+ ✓ src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose) > F-T-030-121b a hung ROLLBACK after the lookup still ends at the budget with 503 internal 508ms
+ ✓ src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose) > F-T-030-122 a late but clean auth returns its connection to the pool instead of destroying it 9ms
+ ✓ src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose) > F-T-030-123 a block whose body arrives slowly is still applied (no consent-path budget on safety routes) 2153ms
+ ✓ src/lock-sites.alias-sides.test.ts > control: the real sources pass 1048ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a local function and an aliased import elsewhere > control: both are rejected while no other file has the alias 1463ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a local function and an aliased import elsewhere > S0-6: lockCallKey without the pair keys 1014ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a local function and an aliased import elsewhere > S0-2: block without the exclusive pair key 704ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a member call and an aliased export elsewhere > control: both are rejected while no other file has the alias 1107ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a member call and an aliased export elsewhere > S0-6: lockCallKey without the pair keys 571ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys > a member call and an aliased export elsewhere > S0-2: block without the exclusive pair key 548ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2681: a member call is not the function another file exports under its name > S0-6, with and without the export elsewhere 1108ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2681: a member call is not the function another file exports under its name > S0-2, with and without the export elsewhere 1094ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > control: a different inner alias is rejected 410ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias reused by the inner list friendships f, blocks a 410ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias reused by the inner list ONLY blocks a 426ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias reused by the inner list friendships JOIN blocks a ON true 418ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias that a later table is named after, OF 420ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects a table name reused as an inner alias, no OF 416ms
+ ✓ src/lock-sites.alias-sides.test.ts > F-T-029-2661 and 2682: one name may stand for several tables > rejects an alias later used as a table name, OF 410ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > the real sources pass, and every function the rule judges exists 616ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall that takes the pair through lockAccounts (the account FOR UPDATE helper) 443ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall that takes no pair keys 602ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall with an account FOR UPDATE (S0-1 judges it) 438ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall that takes P exclusive 585ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall that locks the call row before the keys 581ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall with the account key share restored (S5c) 444ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall with the account key share restored after the call row (S5c) 440ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects GET call taking lockCall 600ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a projection with a row lock 536ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a terminal path that takes a key 578ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a lockCall with no call-row FOR UPDATE at all 578ms
+ ✓ src/lock-sites.calls-lockcall.test.ts > S0-9: call mutation, read and terminal classes > rejects a call-row FOR UPDATE written with other whitespace before the keys 577ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > the real sources pass, and the judged route and function exist 1143ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with the account key share restored (shareAccountRows) 532ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with lockAccounts (account FOR UPDATE) 524ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with lockMembership (account key share) 538ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR KEY SHARE 530ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR SHARE 533ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR NO KEY UPDATE 532ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR UPDATE split over lines 549ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a join that locks OF the account alias 529ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with an UPDATE of accounts (an implicit row lock) 535ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a table lock on accounts 504ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a quoted accounts name 533ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with the account key share restored (shareAccountRows) 429ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with lockAccounts (account FOR UPDATE) 420ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with lockMembership (account key share) 520ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR KEY SHARE 420ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR SHARE 421ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR NO KEY UPDATE 415ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR UPDATE split over lines 417ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a join that locks OF the account alias 418ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with an UPDATE of accounts (an implicit row lock) 512ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a table lock on accounts 416ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a quoted accounts name 417ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST reaching an account lock through a callee 551ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall reaching an account lock through a callee 421ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/routes.ts 558ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/terminal.ts 548ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/accept-session.ts 550ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/routes.ts 510ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/terminal.ts 564ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/accept-session.ts 558ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects an aliased import of an account-lock helper 554ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a lock reached through a callee outside calls/** 549ms
+ ✓ src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > does not reject a lock on calls or a plain read of accounts 555ms
+ ✓ src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > lets a suspended person into renewal, sign-out and the own status, and nowhere else 4106ms
+ ✓ src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > lets a banned person into renewal, sign-out and the own status, and nowhere else 4108ms
+ ✓ src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > gives the second look one second and no more (F-T-053-125) 23ms
+ ✓ src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > gives a v3 route the word too, though its time is spent when the second look comes 2175ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a active person, until null, why null 92ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until 2027-01-02T03:04:05.000Z, why review 19ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why adults_only 13ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why harassment 14ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why null 12ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why null 12ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > answers 401 without a sign-in and to a closed account, also one closed while it was asking 18ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > limits how often it is asked, each account for itself 103ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 2020-01-01T00:00:00.000Z, the edge of what is stored 17ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 9999-12-31T23:59:59.999Z, the edge of what is stored 14ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > gives no statement that bars or lifts by hand, in the README (D-494, F-T-053-241) 1ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > keeps in the database only what fits the status 120ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > astra body-POST 47ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > astra body-DELETE 14ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses an object with a key and leaves the session row unchanged and usable 41ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses JSON null and leaves the session row unchanged and usable 22ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses an empty object and leaves the session row unchanged and usable 19ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses an empty array and leaves the session row unchanged and usable 21ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses a text body and leaves the session row unchanged and usable 20ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses no body with a JSON content type and leaves the session row unchanged and usable 25ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > POST /v1/session/renew > refuses a body before looking up the session 1ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses an object with a key and leaves the session row unchanged and usable 24ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses JSON null and leaves the session row unchanged and usable 21ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses an empty object and leaves the session row unchanged and usable 23ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses an empty array and leaves the session row unchanged and usable 27ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses a text body and leaves the session row unchanged and usable 20ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses no body with a JSON content type and leaves the session row unchanged and usable 17ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > DELETE /v1/session > refuses a body before looking up the session 0ms
+ ✓ src/auth/F-T-033-81.test.ts > F-T-033-81 bodyless requests (requires compose; YAARIAN_DB_TESTS=0 skips) > does not spend the renewal budget on refused renewals 78ms
+ ✓ src/lock-sites.c-key.test.ts > C key space (requires compose) > takes (lo, -hi) in the two-int space, and never blocks or is blocked by A or P for the same pair 31ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > accepts the real sources and a keyed caller 1630ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects F-T-030-1204 only exclusive C collides with P 850ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects a C key whose object is not negated (collides with P) 619ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects a negated key outside lockCallKey 597ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey taking the A key too 715ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey called before the pair keys 571ms
+ ✓ src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey called with no pair keys 571ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > the real sources pass, and no consent file names a legacy account-lock helper 943ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects the restored activeFriendship in the legacy GET 799ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects the restored lockAccounts in the warm-up sweep 1086ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects an account FOR UPDATE statement anywhere in consent/** 1022ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects an account FOR UPDATE through a join, with the alias lock clause 981ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects a callee that takes the helper (confirmOffer in consent/confirmation.ts) 981ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects a callee outside consent/** that reaches an account FOR UPDATE (friends.ts helper called from a route) 608ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects shareAccountRows under consent/** 565ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects an account FOR SHARE under consent/** 950ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects an account FOR KEY SHARE under consent/** 955ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects LOCK TABLE accounts under consent/** 972ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > rejects the helper inside an inline authorizer of a deliver() callback 706ms
+ ✓ src/lock-sites.consent-s5b.test.ts > S5b-1: consent/** takes no account row lock > accepts the own-row FOR NO KEY UPDATE of the settings PUT and the key-share FK checks 727ms
+ ✓ src/staff/read.test.ts > the lists staff see > lists urgent first and then the oldest, one line for one person about one other, in pages 389ms
+ ✓ src/staff/read.test.ts > the lists staff see > never lists a report about the reader, nor counts it, over all accounts of the reader 285ms
+ ✓ src/staff/read.test.ts > the lists staff see > refuses a reader's account that does not exist, so that the protection is never silently off 250ms
+ ✓ src/staff/read.test.ts > the lists staff see > lists every suspension and ban that is in force, also when no report is left 286ms
+ ✓ src/staff/read.test.ts > the lists staff see > gives no list when the log line is not committed 294ms
+ ✓ src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > lifts no suspend while a call of the person is live, and after it is ended 406ms
+ ✓ src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > lifts no ban while a call of the person is live, and after it is ended 353ms
+ ✓ src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > refuses for a ringing call of the person, called or calling 254ms
+ ✓ src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > answers bad_end, and stores nothing, when the end passes while the suspension waits 954ms
+ ✓ src/staff/tell.test.ts > the listener for what a decision ended > tries three times with pauses, warns once, and goes on to the next message 1211ms
+ ✓ src/staff/tell.test.ts > the listener for what a decision ended > acts on a decision only after what was said ahead of it is told 2ms
+ ✓ src/staff/tell.test.ts > the listener for what a decision ended > says nothing of a read that a later try got 1203ms
+ ✓ src/staff/tell.test.ts > a pass of the must-end loop on a heard decision > runs at once, and once more after a running one, never on top of it 5ms
+ ✓ src/staff/tell.test.ts > a pass of the must-end loop on a heard decision > starts nothing once it is closing 1ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > accepts the real sources and a job that takes only R 2039ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a shared R 1053ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects an R whose first int is not negated (collides with P) 603ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey taking the A key too 833ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking A and P (lockPairKeys) 582ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking C (lockCallKey) 610ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking an old account helper (lockAccounts) 567ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects R taken outside lockNoticeKey 622ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes the pair keys 677ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes the pair keys and the call key 626ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that takes the call key alone 588ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects R written with swapped placeholders (-$2, $1) outside lockNoticeKey 597ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes an old account helper 890ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > the real sources pass, and the judged route exists 1343ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects the restored legacy helper (lockAccounts, the account FOR UPDATE helper) 853ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects the restored account key share (shareAccountRows, S5d-2) 627ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that adds an account FOR UPDATE statement after the keys 611ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route without the pair keys 577ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that takes P exclusive 604ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that reads the accounts before the keys 991ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK TABLE calls IN ROW SHARE MODE after the keys 915ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK calls IN ACCESS SHARE MODE (no TABLE keyword) after the keys 832ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK TABLE ONLY calls IN SHARE MODE after the keys 1048ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a multi-line LOCK TABLE after the keys 921ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > passes the real sources, and the file it judges locks a report 607ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses a report lock elsewhere: await db.query("SELECT 1 FROM reports WHERE id = $1 FOR UPDATE", [1]); 756ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses a report lock elsewhere: await db.query("SELECT 1 FROM reports r JOIN accounts a ON a.id = r.target FOR SHARE OF r"); 886ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses a report lock elsewhere: await db.query("LOCK TABLE reports"); 716ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses a report lock elsewhere: await db.query("LOCK TABLE calls, reports"); 833ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]); 1835ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await db.query("SELECT pg_advisory_xact_lock($1)", [1]); 1120ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await lockPairKeys(db, ["a"], "shared"); 1114ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]); 558ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("UPDATE accounts SET status = status"); 552ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("SELECT pg_advisory_xact_lock($1)", [1]); 551ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await lockPairKeys(db, ["a"], "shared"); 550ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("TRUNCATE reports CASCADE"); 546ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("ALTER TABLE staff_log DISABLE TRIGGER ALL"); 559ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("UPDATE reports SET preserved = false"); 559ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await preserveReport(db, "x"); 563ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("UPDATE reports SET note = pg_advisory_xact_lock(1)::text WHERE id = $1"); 553ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("/* k */ SELECT pg_advisory_xact_lock($1)", [1]); 548ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("/* x */ UPDATE accounts SET status = status"); 551ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("UPDATE reports SET note = a.handle FROM accounts a WHERE id = $1"); 547ms
+ ✓ src/lock-sites.staff.test.ts > T-053: the staff store's locks > refuses another lock in the store: await db.query("INSERT INTO staff_log (staff) VALUES ($1) ON CONFLICT DO NOTHING"); 551ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > sanity: the real sources pass 588ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > F-T-029-1021: rejects an account FOR UPDATE placed after the own-row NKU in the settings handler 563ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > F-T-029-1022: rejects a FOR NO KEY UPDATE on the friend's account row after the keys 575ms
+ ✓ src/auth/pr116-astra.test.ts > F-T-030-101 discards a client stuck in BEGIN 5ms
+ ✓ src/auth/pr116-astra.test.ts > F-T-030-101 discards a client stuck in ROLLBACK 3ms
+ ✓ src/auth/pr116-astra.test.ts > F-T-030-102 never starts SELECT after setup spent the remaining budget 1ms
+ ✓ src/auth/pr116-astra.test.ts > F-T-030-102 bounds a stalled SELECT by the time left after setup 1ms
+ ✓ src/auth/pr116-astra.test.ts > F-T-030-102 never adds the client margin to the remaining request time 0ms
+ ✓ src/auth/pr116-astra.test.ts > F-T-030-103 a caller-owned lookup crossing its deadline reports expiry before interpreting a missing row 0ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > the real sources pass: grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE 633ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR SHARE on calls (the live-call lock back to FOR SHARE would wait for cleanRoom again) 605ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR SHARE on calls anywhere else too 616ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR NO KEY UPDATE on calls outside lockCleanup (a grant that took NKU would not wait for cleanRoom) 607ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR KEY SHARE on calls outside lockLiveCalls (a grant that took KEY SHARE would not exclude an OFF) 604ms
+ ✓ src/staff/store-migration.test.ts > report results migration > leaves every stored report as it was, preserved ones too 1734ms
+ ✓ src/lock-sites.round2-astra.test.ts > unmodified fence 26ms
+ ✓ src/lock-sites.round2-astra.test.ts > missing A 15ms
+ ✓ src/lock-sites.round2-astra.test.ts > alias both routes 12ms
+ ✓ src/lock-sites.round2-astra.test.ts > late pool key 13ms
+ ✓ src/lock-sites.round2-astra.test.ts > second media lock 12ms
+ ✓ src/lock-sites.round2-astra.test.ts > spaced session lock 13ms
+ ✓ src/lock-sites.round2-astra.test.ts > direct account FU 12ms
+ ✓ src/lock-sites.round2-astra.test.ts > skip P shared 12ms
+ ✓ src/lock-sites.round2-astra.test.ts > block requests shared P 11ms
+ ✓ src/lock-sites.round2-astra.test.ts > multiline pool key 13ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects explicit non-owner binding 41ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects both accounts via a loop after real pair keys 15ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU after own NKU 25ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU with SQL line break 24ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR SHARE after quoted SQL identifier 70ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR KEY SHARE after quoted SQL identifier 72ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR NO KEY UPDATE after quoted SQL identifier 67ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects join lock on calls 67ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects missing A(me) despite an empty key request 25ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU on joined accounts 25ms
+ ✓ src/pr162-opus-2322-s011-gaps.test.ts > S0-11 rejects an extra P exclusive after the keys 810ms
+ ✓ src/pr162-opus-2322-s011-gaps.test.ts > S0-11 rejects lockMembership (A S, P X) after the keys 933ms
+ ✓ src/pr162-opus-2322-s011-gaps.test.ts > S0-11 rejects a call row FOR UPDATE after the keys 878ms
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > accepts the real sources 830ms
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > rejects the own row taken FOR UPDATE 991ms
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > rejects the own row locked before the keys 672ms
+ ✓ src/pr145-r2-opus-scan.test.ts > F-T-029-1202: rejects FOR SHARE on a quoted "calls" identifier 965ms
+ ✓ src/pr145-r2-opus-scan.test.ts > F-T-029-1202: rejects FOR KEY SHARE on a quoted "calls" identifier 902ms
+ ✓ src/pr145-r2-opus-scan.test.ts > F-T-029-1202: rejects FOR NO KEY UPDATE on a quoted "calls" identifier 728ms
+ ✓ src/pr145-astra-scan.test.ts > rejects non-owner NKU 16ms
+ ✓ src/pr145-astra-scan.test.ts > rejects FU following allowed own NKU 7ms
+ ✓ src/pr145-astra-scan.test.ts > rejects FU alone (control) 7ms
+ ✓ src/pr145-astra-scan.test.ts > rejects unkeyed own NKU (control) 6ms
+ ✓ src/pr162-r2-astra-ids.test.ts > S0-11 requires the target in lockPairKeys 591ms
+ ✓ src/pr159-astra-scan.test.ts > 1786 a friendship FOR UPDATE cannot substitute for the call-row lock 125ms
+ ✓ src/pr162-astra-scan.test.ts > S0-11 requires the target in lockPairKeys 597ms
+
+ Test Files  55 passed (55)
+      Tests  1035 passed (1035)
+   Start at  05:55:30
+   Duration  516.19s (tests 98%, import 1%)
+

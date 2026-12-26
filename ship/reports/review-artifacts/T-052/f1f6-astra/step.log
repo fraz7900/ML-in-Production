@@ -1,0 +1,38 @@
+crossing { status: 'messages_remain', deleted: 0, remaining: 1 }
+f3 { status: 'deleted_batch', deleted: 1, remaining: 0 }
+ms 1251
+f4 57014
+ms 1005
+f5 P0001
+ms 5
+[
+  { id: 'f2', pending: true, message: true },
+  { id: 'f3', pending: true, message: false },
+  { id: 'f4', pending: true, message: true },
+  { id: 'f5', pending: true, message: true }
+]
+retry { status: 'deleted_batch', deleted: 1, remaining: 0 } { status: 'erased', deleted: 0, remaining: 0 }
+100k { status: 'deleted_batch', deleted: 500, remaining: 99501 } 14
+[
+  {
+    schemaname: 'sground',
+    relname: 'accounts',
+    last_autoanalyze: null
+  },
+  {
+    schemaname: 'sground',
+    relname: 'messages',
+    last_autoanalyze: null
+  },
+  { schemaname: 'sfresh', relname: 'accounts', last_autoanalyze: null },
+  { schemaname: 'sfresh', relname: 'messages', last_autoanalyze: null }
+]
+[
+  { schemaname: 'sground', tablename: 'messages', attname: 'text' },
+  {
+    schemaname: 'sground',
+    tablename: 'accounts_handle',
+    attname: 'lower'
+  },
+  { schemaname: 'sground', tablename: 'accounts', attname: 'handle' }
+]

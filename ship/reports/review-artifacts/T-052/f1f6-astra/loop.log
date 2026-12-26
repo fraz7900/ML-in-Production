@@ -1,0 +1,15 @@
+stalled with late chat
+due=0 late=0 waiting_for_clock=true oldest_hours=none
+exit 0
+missing
+due=0 late=0 waiting_for_clock=true oldest_hours=none
+exit 0
+off [ { count: '1', moved: true } ]
+words vs logs [ 'erase_waits_for_clock', 'erase_failed', 'erase_late' ] []
+26h receipt alone
+due=0 late=0 waiting_for_clock=false oldest_hours=none
+exit 0
+attempts per 10s tick with 1s charged per attempt 60 51 true
+close requested before step { id: '00001' }
+after stop [ { id: '00051' }, { id: '00001' } ]
+load ms 10055 live reads 323 p95 ms 1.4039799999991374 finished [ { count: '70' } ]
