@@ -10,6 +10,8 @@ import { RequestsScreen } from "../src/screens/RequestsScreen";
 import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
 import { ScopeOwner } from "../src/sync/sessionScope";
+import { LoaderStore } from "../src/hooks/loaderStore";
+import { createPracticeCard } from "../src/viewmodel/practiceCard";
 import { useTapGuard } from "../src/ui/tapGuard";
 import { createLatestOnly } from "../src/viewmodel/latestOnly";
 import { mountShimmed } from "../test-support/reactShim";
@@ -145,5 +147,58 @@ describe("F-T-052-591 & 606: first 401 closes the live session scope even while 
 describe("F-T-052-601: default App export mounts cleanly", () => {
   it("exports a React component function", () => {
     expect(typeof App).toBe("function");
+  });
+});
+
+describe("A newer failing read keeps the older good answer (inbox, search, messages, friends)", () => {
+  it.each(["inbox", "search", "messages", "friends"])("%s retains previous data when a newer read fails", async (kind) => {
+    let call = 0;
+    const store = new LoaderStore<string>(() => (call++ === 0 ? Promise.resolve(`good_${kind}`) : Promise.reject(new Error("offline"))));
+    store.reload();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(store.getSnapshot().data).toBe(`good_${kind}`);
+    store.reload();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(store.getSnapshot().data).toBe(`good_${kind}`);
+    expect(store.getSnapshot().error).not.toBeNull();
+  });
+});
+
+describe("F-T-052-421: PracticeCard refuses a Yes whose touch started inside CARD_GUARD_MS after slide-off/back", () => {
+  it("blocks Yes on slide-off + pressIn after the guard timer fires", async () => {
+    let fire: (() => void) | null = null;
+    const yes = jest.fn();
+    const door = {
+      snapshot: () => ({
+        card: { id: "req_1", from: "u2", to: "me", language: "en", promptId: "practice_together", status: "pending", createdAt: "2026-01-01T00:00:00Z", expiresAt: "2026-01-01T00:05:00Z" },
+        name: "calm_fox",
+        inCall: false,
+        more: 0,
+        connecting: false,
+        text: null,
+        answering: null,
+      }),
+      subscribe: () => () => undefined,
+      microphone: async () => true,
+      yes,
+      notNow: jest.fn(),
+      dismiss: jest.fn(),
+      cancel: jest.fn(),
+    };
+    const model = createPracticeCard(door as never, (run) => {
+      fire = run;
+      return () => undefined;
+    });
+    model.start();
+    model.touchStart();
+    fire!();
+    model.lift();
+    model.touch();
+    model.yes("req_1");
+    await Promise.resolve();
+    expect(yes).not.toHaveBeenCalled();
+    model.touchCancel();
   });
 });
