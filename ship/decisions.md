@@ -6621,3 +6621,7 @@ six are the recommended options"). The operator's message, quoted:
 - Second reviewer, group A10: A7c, A7d, A7f, A7e and A7g2 passed; A7b1, A7b2, A7f2 and A7g failed (F-T-052-401, 402, 406, 421, F-T-048-606). Most of it is of two kinds, and each kind gets one rule instead of one repair for each place: an old answer never undoes a newer one, and a touch that began too early never counts (slice A7m).
 - T-055, round 2: b6 passed; the contract (F-T-055-51) and b5 (61, 62) failed. The contract is repaired by the orchestrator (`43390d9d`), b5 in the narrow last pass b7. If a MAJOR of these stays open after it, it goes to the user.
 - Built: T-055 b2 (`01803ec2`, staff see and empty the bio, migration 041).
+
+## D-543 (2026-12-26, relayed by the operator session): human: two more features for the first update during the test
+
+- The answer to the operator's question was "yes". The features, the words and the sizes are in the local plan, as before (D-531). The first outside test does not move for them. Nothing of it is built now; the design of the erasing job keeps the way open for files outside the database.
