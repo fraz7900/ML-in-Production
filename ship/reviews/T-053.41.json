@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "0283bfdd562ae58371e131a3c6139dd813a770e1",
+  "base": "0e4f515510b1c44423667747a5307e60954cf4f4",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "66b9e99e-3394-4981-953b-793a00bf0d9b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:54:14.693737+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K3b1, 0e4f5155..0283bfdd with bdffb3e1, round 1, fresh Opus, run at 0283bfdd (reading only) and at 3471d419. One MAJOR (F-T-053-461): leaving at a report with Ctrl-C or Ctrl-D leaves its words in the scrollback of tmux. Seven MINOR. The friendship sentence printed here is untrue by K3a3 (F-T-053-442). What holds: at 0283bfdd 60 sittings of 40 random answers, with all five decision words and odd input among them, changed no table but the reading lines of staff_log and opened_at; the same at 3471d419 without the words. People's text that imitates the command (its headings, its bar, colours, cursor moves, direction marks, wide and right-to-left signs) stayed behind the bar at 24 and 40 columns. Lines pasted before their question was shown answered nothing. A lost database gives fixed words and the command can still be left. A block against the reader is told nowhere, and reports about the reader only as a number. Own faults: of 10 in screens.ts, 5 more in a second run, and 6 in menu.ts, see F-T-053-468; 10 in terminal.ts and main.ts could not be planted, because their tests start the command as a process of its own, so nothing is said of them. Checks: 57 files, 1171 tests pass; typecheck and eslint clean. Not verified: terminals other than tmux 3.6 and util-linux script; the start inside the server's image (it does not hold the command yet); a terminal that orders right-to-left text itself.",
+    "findings": [
+      {
+        "id": "F-T-053-461",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+        "line": 45,
+        "title": "After Ctrl-C or Ctrl-D at a report its words stay in the terminal's scrollback",
+        "evidence": "[missing context] clear() writes ESC[3J (scrollback) before ESC[2J (screen). A terminal that moves the screen into the scrollback on 2J, as tmux does by default, so empties the scrollback first and fills it afterwards. The real command in tmux 3.6: open a report, Ctrl-C (130) or Ctrl-D (1): the visible screen is empty, and capture-pane -S - shows the whole report, the reporter's words and both handles. Leaving with b, b, q is clean, because the next clear removes it; while the list is shown, the last report stands above it. The brief asks for a screen cleared at the end of a report and at leaving, with no history (K3b point 5), and the comment above the line promises it. The existing test only compares the string. Write 2J first and 3J last: tried in the same tmux, nothing is left. A test in a terminal with a scrollback would hold it.",
+        "test": "data/t053-k3-opus-r1/terminal.probe.test.ts (what stays in the terminal: ...), project probe-terminal, needs tmux",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 49,
+        "title": "n goes on from the last page to empty ones",
+        "evidence": "[ordinary mistake] The test multiplies the page by the length of the page shown, not by PAGE_SIZE. With 11 lines: page 2 has one, then page 3, 4 and so on are empty. The same for what is in force (line 103).",
+        "test": "data/t053-k3-opus-r1/sentences.probe.test.ts (PAGES)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-463",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 51,
+        "title": "The other reports of a flood line cannot be read before the first one is closed",
+        "evidence": "[missing context] A line of several reports by one person about one other opens only the most urgent or oldest. The others, which may hold different words, can be read only after the first has been given a result, which this command cannot undo. The line goes on saying '1 not opened', and nothing says why.",
+        "test": "data/t053-k3-opus-r1/sentences.probe.test.ts (FLOOD)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-464",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 9,
+        "title": "'The database did not answer' is also said when it did",
+        "evidence": "[ordinary mistake] not_shown covers every failure. When the reader's own account is deleted while the command runs, each reading says that the database did not answer, and the reader will wait for it. Say that it could not be read, and to start the command again.",
+        "test": "data/t053-k3-opus-r1/sentences.probe.test.ts (READER GONE)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-465",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/screens.ts",
+        "line": 18,
+        "title": "In a window under 24 columns a person's words can begin a line without the bar",
+        "evidence": "[missing context] Texts are framed for at least 24 columns, so a narrower terminal breaks them itself: at 18 columns 'Now: banned, reason: rules' of a reporter went on as 'son: r' on an unmarked line. Refuse to show people's words below 24 columns, or say so at the top.",
+        "test": "data/t053-k3-opus-r1/terminal.probe.test.ts (18 columns)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-466",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/screens.ts",
+        "line": 9,
+        "title": "'The person no longer has an account' is more than is known",
+        "evidence": "[missing context] An account deleted while active is cut from its phone, so the same person may have registered again and nothing links the two (as F-T-053-324 says of the reader). The reader may close the report because the person is gone. Say that this account is closed, and that a new one would not be seen here. Run: reported, deleted, registered again with the same installation: the new account is active, and the report says 'The person no longer has an account.'",
+        "test": "data/t053-k3-opus-r1/anew.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-467",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/screens.ts",
+        "line": 76,
+        "title": "Interests, languages and age are those of the old account under the name of the new one",
+        "evidence": "[missing context] After a new registration the handle and the status are those of the living account, the three facts below it those of the account in the report. The age of the old account then stands beside a new name. Say 'the reported account'. Small: 'reason: adults_only' keeps its underscore in the report (line 81), and '1 by 1 people'.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-468",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/main.test.ts",
+        "line": 126,
+        "title": "Almost no sentence of the screens is held by a test",
+        "evidence": "[ordinary mistake] Fifteen faults in screens.ts, each proven loaded, and every test green: no line for a newer account; none for a deleted one, in the report and in force; answered and not answered swapped; the end of a friendship hidden or put the wrong way; a flood hidden; no report kept told as a number; not known told as no; the own account not named; the status always active; the decisions left out; and the reporter's handle, the interests, the reported message and the note printed raw. Also green in menu.ts: any answer but no opens a report about somebody the reader knows, where yes is asked for. The functions underneath are well held; what the reader sees is not.",
+        "test": "data/t053-k3-opus-r1/faults.mjs, logs/faults.log, logs/faults2.log",
+        "decision": null
+      }
+    ]
+  }
+}

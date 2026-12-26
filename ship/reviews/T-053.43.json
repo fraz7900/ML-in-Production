@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "032823a16098a982c1bc31681251460bc04e0374",
+  "base": "34376f07f075793e042f5913a250c86f22a63d20",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "66b9e99e-3394-4981-953b-793a00bf0d9b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:54:14.844108+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K2f, 34376f07..032823a1, round 2, fresh Opus, run at 3471d419. F-T-053-401 (BLOCKER) and F-T-053-402 (MAJOR) are fixed; one MINOR about a test. 401: the scene of the second reviewer (an accepted practice call whose row is held, a suspension, a pass, a quick lift), for the caller and for the callee: the lift answers call_ending, the person stays suspended, one line in the log; the next pass ends the call, then the lift is done. 40 rounds of accepting, suspending, passes and lifts at once: no call that a suspension met was left ringing or accepted. The server off and an old ring that nobody ended: the lift is refused until a pass has run, then done. A banned person who deletes the account while the call's row is held: the deletion answers 503 and nothing is done; once it goes through, the call is ended and the lift closes the account. 402: the end passes while the suspension waits for the account's row, or for the log: bad_end, active, no line. What is left is the time from the last look at the clock to the end of COMMIT and the way back: 400 suspensions that ended 5 to 29 ms ahead gave 201 done and 199 bad_end; in 42 of the 201 the end was over when the answer had come, by 76 ms at most, measured with one more query and on a busy machine. The command offers no end on a date, so nobody can reach it today. The scenes were rebuilt on the kit of this review, not run from the second reviewer's own files, which are tied to another database. Own faults: 8, each proven loaded, 6 noticed (F-T-053-491; the eighth, the clock of node in place of the database's, cannot be told apart on one machine). Checks: 57 files, 1171 tests pass (src/staff, src/auth, src/safety, calls' end and closing, lock scans, reports); typecheck and eslint clean. Not verified: LiveKit and a running server beside the command; the full suite.",
+    "findings": [
+      {
+        "id": "F-T-053-401",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 157,
+        "title": "A lift before the cleanup retry lets a live practice call survive suspension",
+        "evidence": "[missing context] The lift is refused with call_ending while a call of the person is ringing or accepted, under the account's key, which every act that begins or accepts a call takes shared.",
+        "test": "data/t053-k3-opus-r1/calls.probe.test.ts (401 ...)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 132,
+        "title": "A suspension can start after its specified end has passed",
+        "evidence": "[ordinary mistake] The end is judged again by the database's clock after the last write, and the whole decision is rolled back.",
+        "test": "data/t053-k3-opus-r1/calls.probe.test.ts (402 ...)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-491",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/lift-and-end.test.ts",
+        "line": 1,
+        "title": "No test sees the end judged before the log line is written",
+        "evidence": "[ordinary mistake] With the second look at the clock moved before writeStaffLog every test stays green, although a wait for staff_log is one of the waits it is for. My scene with that table held is one that would show it; I did not run the two together.",
+        "test": "data/t053-k3-opus-r1/faults.mjs (end-judged-before-log); the scene: calls.probe.test.ts (402 ... staff_log)",
+        "decision": null
+      }
+    ]
+  }
+}

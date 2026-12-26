@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "34376f07f075793e042f5913a250c86f22a63d20",
+  "base": "0283bfdd562ae58371e131a3c6139dd813a770e1",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "66b9e99e-3394-4981-953b-793a00bf0d9b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:54:14.769218+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K3b2, 0283bfdd..34376f07, round 1, fresh Opus, run at 3471d419. One MAJOR (F-T-053-476): the screen before a decision is made from what was read earlier, so a lift takes away a ban that the reader never saw, and closes a deleted account for good while it says that it can be used again. Eight MINOR. What holds: the connection cut at 17 places of suspend, ban, lift and preserve in four ways each (68 cases) through the whole menu: never 'Done.' for what was not stored, never 'Nothing was done.' for what was, one log line for each act and none otherwise; after unsure the state read again was the true one each time. An account replaced between screen and word: the decision meets the new one and says so. Only the word shown is taken. Grave cases offer only our rules, adults only behind its setting. Only 'until lifted' is offered. The words for not done are right. Own faults in decisions.ts: 15 for this slice, 13 noticed (F-T-053-484). Checks: 57 files, 1171 tests pass; typecheck and eslint clean. Not verified: the app's screens as such (their words were read from the source); a running server beside the command.",
+    "findings": [
+      {
+        "id": "F-T-053-476",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 194,
+        "title": "The confirmation says what was true when the list was read, and the decision is done on what is true now",
+        "evidence": "[missing context] liftFrom and decideOnReport build their screen from the line or view shown before, and nothing is read again before the word is typed or compared when it is done. (1) In force now shows a suspended person; a second reader bans them; the first types the number: 'The person is suspended now.', then lift: 'Done.' The ban is gone (log: s1 suspend, s2 ban, s1 lift). A new suspension for another reason goes the same way. (2) With one reader only: the suspended person deletes the account while the list stands on the screen. The confirmation says 'Lift. The account can be used again.', then 'Done.', and the account is closed for good. D-521 says that the command must say before any of these acts that the person has deleted the account, and D-503 that a ban is softened only by a lift, which this reader did not mean. (3) From a report: 'The person is active now.' while a second reader has suspended for harassment: 'Done.', and the reason is now our rules; a ban after a deletion that came later never tells of it. The list may stand for hours. Read the person again before the confirmation is printed, and give the decision the status and reason that were shown, so that it refuses with a word of its own when they have changed in between.",
+        "test": "data/t053-k3-opus-r1/stale.probe.test.ts, project probe-stale (4 of 8 fail)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-477",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 188,
+        "title": "The confirmation of a ban does not say that the person has deleted the account",
+        "evidence": "[missing context] It stands in the report above, which is still in the window, but not on the screen that is confirmed, as D-521 asks for each act. The lift has it.",
+        "test": "data/t053-k3-opus-r1/sentences.probe.test.ts (BAN DELETED)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-478",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 199,
+        "title": "'Nothing that ended comes back' hides that the friendships do",
+        "evidence": "[missing context] The suspension said that to friends it looks like a block. After the lift the reporter's app shows the friend again, and the lifted person's first message to the reporter is taken (201). That is accepted (D-523), but a reader who lifts should know it, most of all where the reporter was a friend and has not blocked. Say: friends see the person again and can be written to; ended calls and requests do not come back.",
+        "test": "data/t053-k3-opus-r1/sentences.probe.test.ts (LIFT)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-479",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 82,
+        "title": "A ban is offered with the reason review, and the person then reads that they broke the rules",
+        "evidence": "[missing context] For a suspension the four reasons fit the words of the app. For a ban the app has one sentence for all but adults only: the account can no longer be used because it broke our rules. For review that is untrue, and harassment and spam are never told. Offer review for a suspension only, and say to the reader what the person will read.",
+        "test": "data/t053-k3-opus-r1/sentences.probe.test.ts (BAN FOR REVIEW); app words: apps/mobile/src/viewmodel/suspendedTexts.ts at f6128ce2",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-480",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 70,
+        "title": "'Done. Busy. Try again.' after a decision that was done",
+        "evidence": "[ordinary mistake] When the reading after a decision is busy, its words follow those of the decision, and the reader is told to try again what was done. Say that the decision is done and only the report could not be shown.",
+        "test": "data/t053-k3-opus-r1/sentences.probe.test.ts (DONE THEN BUSY)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-481",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/main.ts",
+        "line": 62,
+        "title": "Ctrl-C while a decision runs: it is done, and nothing says so",
+        "evidence": "[missing context] suspend typed, the account's row held elsewhere, Ctrl-C, the row let go: the suspension and its line are stored, the command ends with 130 and an empty screen. No half decision, but the reader takes Ctrl-C for a stop. Print after the last clear whether the decision that was running was done.",
+        "test": "data/t053-k3-opus-r1/terminal.probe.test.ts (Ctrl-C while a decision runs)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-482",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 106,
+        "title": "After unsure the screen gives the state as final, and only the README says to look once more",
+        "evidence": "[missing context] 'Now the person is active.' may change a moment later, when the write arrives. The advice belongs beside the sentence.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-483",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 136,
+        "title": "The log says that lists were read when only one state was asked",
+        "evidence": "[ordinary mistake] stateNow writes the action list, and every reading of a report after a decision writes another open_report. No act has two lines, but the lines for reading say more than what happened, in a log that is never corrected.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-484",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.test.ts",
+        "line": 158,
+        "title": "Three faults of the decisions that no test notices",
+        "evidence": "[ordinary mistake] Loaded and green: a ban offered for a banned person; a suspension offered for a suspended one; after unsure the state of the account named in the report, not of the living one of the phone.",
+        "test": "data/t053-k3-opus-r1/faults.mjs (ban-offered-for-banned, suspend-for-suspended, state-of-named-2)",
+        "decision": null
+      }
+    ]
+  }
+}

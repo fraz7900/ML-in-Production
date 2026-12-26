@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "0e4f515510b1c44423667747a5307e60954cf4f4",
+  "base": "6b9ad9ccff5436f10b07e62712a03b5cf020f93f",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "66b9e99e-3394-4981-953b-793a00bf0d9b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:54:14.617812+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-053 K3a4, 6b9ad9cc..0e4f5155, round 1, fresh Opus, read and run at 3471d419. No new finding. 321, 322, 323, 324, 325, 327 and 341 are fixed. The faults that the K3a review named (urgent words, opened, preserved, closed reports about the reader, a flood by account, the first page only, one account only, anybody's block, never deleted, the question, the call, the block the other way, people by account, the reporter's numbers, bans and lifts, the end, the result, preserved) were planted anew, each proven loaded with fsModuleCache off, and each turns a test red; the line id given out turns the marker test red. The check that a page of 800 barred people answers within half a second is a test by the clock: it took 4.6 s in one run on this busy machine (with a fault planted that has nothing to do with speed), and passed in the ordinary run. Checks: 57 files, 1171 tests pass (src/staff, src/auth, src/safety, calls' end and closing, lock scans, reports); typecheck and eslint clean. Not verified: the full suite.",
+    "findings": [
+      {
+        "id": "F-T-053-321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 112,
+        "title": "Opened and preserved on a flood line are those of one report only",
+        "evidence": "[ordinary mistake] One opened and one preserved report of a pair: count 2, unopened 1, preserved true.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-322",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read-shape.test.ts",
+        "line": 1,
+        "title": "The marker test cannot see the line id come out",
+        "evidence": "[ordinary mistake] With the line id given out in place of the handle the marker test is red.",
+        "test": "data/t053-k3-opus-r1/faults.mjs, line-id-as-handle",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-323",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/rest.test.ts",
+        "line": 1,
+        "title": "Eleven more faults of the lists that no test notices",
+        "evidence": "[ordinary mistake] All of them turn a test red now.",
+        "test": "data/t053-k3-opus-r1/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-324",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 93,
+        "title": "A reader's account that was deleted still passes the check, and the protection is off without a word",
+        "evidence": "[missing context] account_gone at the start; and every reading asks again, so an account deleted while the command runs gives nothing out (its words there: F-T-053-464).",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-325",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 24,
+        "title": "Nothing in the code says that text and handles come out raw",
+        "evidence": "[missing context] They have the type Theirs. A deliberate .unframed still prints raw, and no test sees it for four of the seven places (F-T-053-468).",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-053-327",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 122,
+        "title": "How long the reports about the reader are kept is not in the answer",
+        "evidence": "[missing context] keptUntil is that of the longest one.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-341",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/rest.test.ts",
+        "line": 1,
+        "title": "Ten faults of one report that no test notices",
+        "evidence": "[ordinary mistake] All of them turn a test red now.",
+        "test": "data/t053-k3-opus-r1/faults.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

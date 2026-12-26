@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "9c3f2cbf193fbe212c6959bfbc7b5a7cc9c6cb01",
+  "base": "333bda0ecf6c3970add4c201dd0fb8e56bb5dc0e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "f03e147b-379c-474b-af94-1fe077fa201b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:53:59.072226+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-055 b4, the question in the app (333bda0e..9c3f2cbf), round 1, read and tried at this head in the real app root with React's own effects. No BLOCKER, 1 MAJOR (31), 2 MINOR (32, 33). What holds: 'You asked' and '<name> asked' stand for the right person, above the messages, as plain text without time or report, also after a re-read; the one who asked finds it; two taps send one request and one acceptance; a hello stays on Requests as before; `voice_later` is not offered while calls are off; an unknown question in the list of requests reads 'Would like to connect'. Whoever accepts lands in the right chat, and in none when another tab, a tab and back, another chat or a cover came between: the code is right, but only my tests show it (33). 11 faults of my own, each loaded: 6 noticed by the builder's tests, 5 not (33). 25 test files with 602 tests of both app slices and their neighbours pass; typecheck clean, lint clean on the tracked folders. Repairs for the lists of 31 and for 32 were tried in memory and turn their probes green. The slice has 522 added lines, above the 450 of the brief. Not verified: a real phone, the real server (two phones and crossing requests only by reading), the events of 31 only by reading, a full app run, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-055-31",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/endpoints.ts",
+        "line": 89,
+        "title": "One friendship with a question this app does not know takes the whole list of friends away; accepting such a request says 'Something went wrong' although it was accepted",
+        "evidence": "[ordinary mistake] Broken: the b3 brief, 'Rules that stand' ('an unknown prompt id shows no error'), and point 8 of the review brief. Only the list of requests was made tolerant. Reproduced: (a) `GET /v1/friendships` with one unknown opener among several friends: the tab says 'Something went wrong' and 'No friends yet', so all chats are out of reach until the app is updated; (b) the answer to Accept is read with the strict `FriendRequest` (api/client.ts line 431): the server has made the friendship, the app shows an error and the row stays. By reading only: `friend.request.received` and `.updated` (shared signaling.ts lines 55 and 56) are strict too, so such an event is thrown away and the request comes only with the next reading. Any eleventh question sets this off for everybody with an older app. Fix: an opener that cannot be read becomes 'no opener' (`.catch(undefined)`, tried in memory, green for (a)); `ReadableFriendRequest` for the answers to sending and acting; the same tolerance for the two events, on the app's side.",
+        "test": "data/t055-opus-r1/probe.test.ts (the three of 'an unknown question of a later server'); the repair for (a): FAULTS=fixes",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-32",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 264,
+        "title": "A late list of friends closes a living chat with 'This chat is no longer available' and the typed words are gone",
+        "evidence": "[ordinary mistake] `acceptedQuestion` reads the friends itself and puts the answer in without the loader's rule that only the newest reading counts. Reproduced: accept the question of A, then of B, B's chat opens, the person types; now the older list, from before B, arrives: B is not in it, so the app closes the chat as gone. It needs two answers in the wrong order, therefore MINOR. Fix: let the loader read and use its result, or do not put a list in when something newer was read; leaving the line out turns the probe green, because `onFriendsChanged` reads the friends anyway.",
+        "test": "data/t055-opus-r1/late.test.ts ('two questions accepted one after the other'); the repair: FAULTS=fixes",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-33",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/questionGuards.test.ts",
+        "line": 120,
+        "title": "Three guard tests prove nothing, and five faults stay unnoticed, among them 'Send' that sends a hello instead of the question",
+        "evidence": "[ordinary mistake] Tests only; the code is right. The tests from lines 111, 127 and 144 give one `Response` object to two readers of the friends; a body can be read once, so the reading that would open the chat fails, and 'does not open chat' is true for the wrong reason. With all guards after the reading taken out (noNavGuard), or the one for the cover (noCoverGuard), everything stays green; with an answer for each reader my copies turn red (4 and 2) and are green at head. Also unnoticed: sendsHello (the question's 'Send' sends the first hello; the simulated server answers every sending with `hi_connect`, and no test looks at what was sent), helloLandsToo (a hello opens the chat too), placeholderUnchecked. Fix: a new `jsonResponse` for each reader; look at the sent `introPromptId`; one case 'a hello stays on Requests'; one request with a value too many.",
+        "test": "data/t055-opus-r1/late.test.ts ('the builder's three guards again'), faults.js, faults-b4.log, probe2.log",
+        "decision": null
+      }
+    ]
+  }
+}

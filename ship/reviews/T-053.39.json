@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "6b9ad9ccff5436f10b07e62712a03b5cf020f93f",
+  "base": "3e2a2b422f7b9bc9c49b2db009ef3150ad348ce7",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "66b9e99e-3394-4981-953b-793a00bf0d9b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:54:14.538860+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K3a3, 3e2a2b42..6b9ad9cc, round 2, fresh Opus, read and run at 3471d419. One new MAJOR (F-T-053-442): the report says that two people 'are friends' although one of the two accounts is closed. The two old MAJOR are fixed: 336 and 337 held through the real routes and in 60 random histories of 10 steps (reported, registered anew, suspended, banned, deleted, lifted, blocked, befriended, several reports, the reporter reported; about 7,300 comparisons of the printed report, and of 'in force now', with a model that uses no SQL). In them the friendship line was the only sentence that was ever untrue. Also fixed: 326 (800 barred people, first and last page 44 to 60 ms), 328, 338, 340, 342. 339 is fixed in its two named cases (a friendship that ended has its end; the one with the living account comes first); what is left of it is 442. Own faults in read.ts and report.ts for K3a3 and K3a4 together: 42 planted, each proven loaded with fsModuleCache off, 41 noticed; the one not noticed is in a function of K3b2 (F-T-053-484). Checks: src/staff, src/auth, src/safety, calls' end and closing, lock scans, reports: 57 files, 1171 tests pass; typecheck and eslint clean. Not verified: the full suite; real data of a running server.",
+    "findings": [
+      {
+        "id": "F-T-053-442",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 47,
+        "title": "The report says that the two are friends when one of the accounts is closed and the friendship is gone",
+        "evidence": "[missing context] Closing an account leaves the row in friendships with removed_at empty. viewOf gives until: null for it, and the screen prints 'The two are friends since ...'. Through the real routes: friends, reported, then (a) the reported person registers again, (b) the reported person deletes the account, (c) the reporter registers again. In (a) and (b) the reporter's app no longer lists the friendship and the report still says 'are friends since'; (c) prints the same. In (b) this stands on the same screen as 'The person no longer has an account.' The point of the brief is that what staff read is true (K3a3, title and point 4), and deleting or reinstalling after a report is ordinary. Give the friendship as present only when both accounts of the row are living; otherwise say that they were friends since that time and that one of the accounts was closed (the closing time is not in this row).",
+        "test": "data/t053-k3-opus-r1/sentences.probe.test.ts (friends: ..., three cases) and histories.probe.test.ts; run: YAARIAN_TEST_DATABASE=<own> projects/yaarian/node_modules/.bin/vitest run --config data/t053-k3-opus-r1/vitest.config.mjs --project probe-sentences",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-326",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 161,
+        "title": "Later pages of in force now are busy for good when many people are barred",
+        "evidence": "[ordinary mistake] The ten are chosen first. 20,000 people, 10,000 reports, 60,000 blocks, 800 barred: first and last page 44 to 60 ms.",
+        "test": "data/t053-k3-opus-r1/load.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-328",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 145,
+        "title": "No reporter has blocked them is also said when the reports are gone",
+        "evidence": "[missing context] null with no report left; the screens say 'No report about this person is kept any more.' and 'not known'.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-336",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 69,
+        "title": "After a reinstallation under the same name the report shows closed.acct_... instead of the handle",
+        "evidence": "[missing context] standing() gives a handle only for a living account. No printed screen of the histories holds an account id or a name that begins with closed.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts, histories.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-337",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 73,
+        "title": "Deleted by the person is false when the newer account of the phone was the one deleted",
+        "evidence": "[missing context] Asked for the account whose status is shown, by one function for the report and for what is in force. They never differed in the histories.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts, histories.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-338",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 66,
+        "title": "Earlier reports count this reporter's own again as one person",
+        "evidence": "[ordinary mistake] Other people, this reporter, no breach and false are counted apart.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-339",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 47,
+        "title": "Friends since: nothing after a block, and an old friendship with a closed account counts as one now",
+        "evidence": "[missing context] An ended friendship now has its end, and the order is fixed with the living account first. A friendship whose account was closed is still told as present when there is no other: see F-T-053-442.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-340",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 58,
+        "title": "A report whose call row is gone can never be opened",
+        "evidence": "[missing context] The report opens and the call is not_stored.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-342",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 127,
+        "title": "A no is written down for a report that does not exist",
+        "evidence": "[ordinary mistake] not_found, about_you and not_asked, and no line for any of them.",
+        "test": "data/t053-k3-opus-r1/old.probe.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

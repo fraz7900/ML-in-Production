@@ -6580,3 +6580,10 @@ six are the recommended options"). The operator's message, quoted:
 - From now on new slices and fix passes go to Antigravity Helium again (`antigravity/gemini-helium`, never the provider's default), critical paths included, with the same Opus and Astra reviews (D-234, D-237). Measured at 22:27: 98 % of the Gemini week left, new on Dec 28 at 22:00.
 - Correction: since Dec 24 new slices went to Claude Sonnet on claude2 without a new reason being written for each; the last written reason was the low Gemini quota of Dec 24, and that had ended.
 - First: T-055 slice 3 (bio and question in the app); then T-054 L2 and L3 (the look) once L1 is pushed, and the slices of the erasing job after the design check. Agents that are already building finish their slice: A7h, J4a, T-055 slices 1 and 2, T-054 L1.
+
+## D-536 (2026-12-25, 23:00 EST): orchestrator: the staff command and the bio after their reviews
+
+- Staff command (T-053): K3a4, K2f and K3b3 passed; K3a3, K3b1 and K3b2 failed with one MAJOR each: "are friends since" after an account was closed (F-T-053-442), the report's text that stays in the terminal's memory after Ctrl-C (461), and a decision that is done on another state than the one on the screen (476: a ban that nobody saw could be lifted). Repaired in K3d before anybody uses the command: a decision carries what the reader saw, and stores nothing if that has changed.
+- Bio and question (T-055): contract, b3 and b4 failed (F-T-055-1, 16, 17, 31). The contract was the orchestrator's own work: it let openly written numbers through in some scripts and with emoji, and it read old bios with the rules of today, which would have broken whole pages. Repaired (`78f44b52`); the app follows in b5. No bio was stored anywhere yet.
+- Four of the ten questions got other words, because they took a home far away, a faith or the English language for granted.
+- F-T-055-8 is a question for the user: 43, the line of `PROJECT.md` about privacy does not know a bio.

@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "333bda0ecf6c3970add4c201dd0fb8e56bb5dc0e",
+  "base": "33f847da0446dbb943928b0242646f22dd54e792",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "f03e147b-379c-474b-af94-1fe077fa201b"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/profiles.ts",
+    "projects/yaarian/packages/shared/src/safety.ts"
+  ],
+  "written_at": "2026-12-26T03:53:58.975205+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-055 b3, the bio in the app (33f847da..333bda0e with the merge of cbc54ab7), round 1, read and tried at head 9c3f2cbf in the real app root with React's own effects. No BLOCKER, 2 MAJOR (16, 17), 6 MINOR (18 to 23). What holds: the tidy text is sent and `null` for an empty field; the right sentence for each problem; two taps send one saving; a failed saving keeps every word; words stay while the app goes away, loses its connection and comes back, and beneath 'Please update'; the bio is one plain text, never a link, two lines in the search and whole on the profile, after the name; the edit form opens only from a profile that was really read. 10 faults of my own, each loaded: 8 noticed by the builder's tests, 2 not (saveStaysLocked, see 23; editNotClosedByTab, which costs a person nothing). 25 test files with 602 tests of both app slices and their neighbours pass; typecheck clean, lint clean on the tracked folders. A repair for 16 and 17 was tried in memory and turns their three probes green. Not verified: a real phone, twice the letter size, right-to-left lines on a device, the real server, a full app run, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-055-16",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 383,
+        "title": "'Edit your profile' starts from what was read when the app started and always sends the bio: a bio that staff emptied comes back when the person only adds a language",
+        "evidence": "[missing context] Broken: the b3 brief, point 1 ('the same screen, filled with what is saved'), and tasks/T-055.md, slice 2 (staff can empty the bio). Reproduced: the app reads the profile, the bio is emptied on the server, the person opens Edit, taps a language and saves; the request carries the old text, and strangers read again what staff took away. The person did nothing wrong and nobody told them about the emptying. The same way a bio, languages or interests written on the other phone are overwritten. Fix: (a) send the key `bio` only when the person changed that field; the contract has the missing key for exactly this; tried in memory, green; (b) read the profile when Edit opens, and show the form only after it came.",
+        "test": "data/t055-opus-r1/probe.test.ts ('a new language does not bring back an old bio that was emptied meanwhile', 'a new language does not undo a bio that was written on the other phone'); the repair: FAULTS=fixes",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-17",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/endpoints.ts",
+        "line": 121,
+        "title": "A saved bio that this app's rules refuse is shown as empty and is erased for good by the next change of an interest, without a word",
+        "evidence": "[missing context] Broken: profiles.ts lines 42 and 43 and the acceptance test 'an app that sends no `bio` never erases one', in their sense, and the brief's point 5 ('Edit your profile never erases the bio'). `readableBio` drops such a text (right for a stranger's card), the form opens with an empty field, and saving sends `bio: null`. The person never sees that they had a bio, nor that it is gone. It happens with every app that is older than a change of the rules, and F-T-055-1 asks for such a change. Fix: 16 (a) already stops the erasing, tried in memory, green. Better also: for the own profile keep the text and show it in the field, so that the person can repair it; the sentence of the problem then comes at saving.",
+        "test": "data/t055-opus-r1/probe.test.ts ('a bio that this app's rules refuse is not erased by a change of an interest'); the repair: FAULTS=fixes",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-18",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 387,
+        "title": "The answer to a saving throws away words that were typed after the tap, and closes a form that was opened after it",
+        "evidence": "[missing context] (1) Save, go on typing while it is slow: the answer closes the form and the new words are gone. (2) Save, Back, open Edit again, type: the answer of the first saving closes the second form, words gone. The brief's point 5 asks that no word is ever lost; the builder's brief promises it only for a failed saving, therefore MINOR. The app knows the pattern already (the chat keeps what was typed while a message is on its way). 'Back' and another tab also drop the words without asking; that may be meant, but nobody wrote it down. Fix: fields closed while the saving runs, and `onSaved` closes only the form that asked.",
+        "test": "data/t055-opus-r1/late.test.ts (the first two)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-19",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 56,
+        "title": "With a saved language or interest that the catalog no longer has, 'Save profile' does nothing and says nothing",
+        "evidence": "[ordinary mistake] `buildProfileUpdate` gives null and the screen returns without a word. The old value has no chip, so the person can neither see it nor take it away: the profile can never be changed again on this app. Before T-055 this could not happen, because the form always began empty. Fix: begin the form only with what the catalog has, and never return in silence.",
+        "test": "data/t055-opus-r1/probe.test.ts ('a saved language that the catalog has no more')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-20",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 91,
+        "title": "On an iPhone nobody hears that the bio is wrong or that the saving failed",
+        "evidence": "[missing context] The line is `live`, which only Android reads out; the other screens add `useSpoken` for iOS and this one does not. A person who does not see the screen taps Save and nothing seems to happen. Fix: `useSpoken(error)`, silent beneath a cover as elsewhere.",
+        "test": "data/t055-opus-r1/probe.test.ts ('a wrong text is said aloud on an iPhone, as on the registration')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/profileSetup.ts",
+        "line": 23,
+        "title": "The counter counts other letters than the rule",
+        "evidence": "[ordinary mistake] It counts the text as typed, the rule counts the tidy one. With spaces at the end or line breaks it says '165 of 160' or '200 of 160', and saving works all the same. The other way round, a count of 160 or less that is then too long, I found nowhere. Fix: `bioLength(tidyBio(raw))`; only the count, not the field.",
+        "test": "data/t055-opus-r1/rules.mjs (part on the counter)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 85,
+        "title": "The bio looks like the app's own words",
+        "evidence": "[missing context] On the profile and in the search it stands as plain text between the name and the languages, in the same letters as everything the app says. 'Verified by Yaarian' or 'en, ur, music' there reads as ours. The builder was told to add no styles, so this is for the new look (T-054): a small line 'About' or 'In their own words' before it, on the profile at least, which a screen reader reads too.",
+        "test": "data/t055-opus-r1/rules.mjs (part on the app's own words)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-23",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/questionGuards.test.ts",
+        "line": 192,
+        "title": "Tests: nobody presses Save a second time after a failure, and the simulated server breaks the promise about the bio",
+        "evidence": "[ordinary mistake] (1) With the fault saveStaysLocked (the lock is not opened again) a failed saving can never be repeated, and every test stays green: the test looks at the words, not at a second saving. (2) test-support/realApp/world.ts (from line 75 on) takes the bio away when the key is missing; the contract says it stays. A right repair of 16 would look wrong there. Fix: press Save again after the 500 and see the second request; keep the bio in world.ts when the key is missing.",
+        "test": "data/t055-opus-r1/faults.js (saveStaysLocked), faults-b3.log",
+        "decision": null
+      }
+    ]
+  }
+}
