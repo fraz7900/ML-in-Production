@@ -186,7 +186,7 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
   return `${first} ${second}${hint}`;
 }
 
-async function track<T extends { answer: string }>(deciding: Deciding, doneWord: string, run: () => Promise<T>): Promise<T> {
+export async function track<T extends { answer: string }>(deciding: Deciding, doneWord: string, run: () => Promise<T>): Promise<T> {
   deciding.onDecision?.("running");
   try {
     const result = await run();

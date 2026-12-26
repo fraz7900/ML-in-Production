@@ -56,12 +56,18 @@ async function staffCommand(): Promise<number> {
     const terminal = terminals.openTerminal(process.stdin, process.stdout);
     let decisionState: "idle" | "running" | "done" | "not_done" | "not_known" = "idle";
     let endedBySignal = false;
+    let interrupted = false;
+    const onStop = () => { interrupted = true; };
+    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, onStop);
     try {
       await runMenu({ terminal, pool, reader: { staff: staff!, ...account && { account } },
-        retentionDays: config.REPORT_RETENTION_DAYS, adultsOnly: adults === "on", act: decisionsOn(pool, staff!),
+        retentionDays: config.REPORT_RETENTION_DAYS, adultsOnly: adults === "on",
+        invitationRequired: config.INVITATION_REQUIRED, isInterrupted: () => interrupted,
+        act: decisionsOn(pool, staff!),
         onDecision: (state) => { decisionState = state; } });
       return 0;
     } catch (error) {
+      interrupted = true;
       if (error instanceof terminals.Left) {
         endedBySignal = true;
         return error.why === "interrupted" ? 130 : 1;
@@ -69,6 +75,7 @@ async function staffCommand(): Promise<number> {
       endedBySignal = true;
       throw error;
     } finally {
+      for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.off(signal, onStop);
       terminal.clear();
       if (endedBySignal && decisionState !== "idle") {
         const line = decisionState === "done" ? "The last decision was done."

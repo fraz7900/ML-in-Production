@@ -253,26 +253,31 @@ export function readReportConfirm(pool: Pool, reader: Reader, reportId: string):
 }
 
 // Exact handle lookup for "Somebody lost their phone" (no search, no list of similar names; T-053 K3c2).
-export interface FoundByHandle {
-  accountId: string; handle: string; status: string; createdAt: Date | null;
-  lastSignIn: Date | null; own: boolean; hasLivingOnLine: boolean; deletedByPerson: boolean;
-}
-export function findByHandle(pool: Pool, reader: Reader, handle: string):
+// Parsed by a strict shape, handle wrapped as Theirs, and writes a list log line unless log: false (F-T-053-677, 684).
+const FoundByHandle = z.strictObject({
+  accountId: z.string(), handle: theirs, status: z.string(), createdAt: until, closedAt: until,
+  lastSignIn: until, own: z.boolean(), newerStatus: z.string().nullable(), deletedByPerson: z.boolean(),
+});
+export type FoundByHandle = z.infer<typeof FoundByHandle>;
+export function findByHandle(pool: Pool, reader: Reader, handle: string, { log = true } = {}):
   Promise<Shown<FoundByHandle> | { answer: "not_found" }> {
   return logged(pool, async (db) => {
     const mine = await ownIds(db, reader);
+    if (log) await writeStaffLog(db, { staff: reader.staff, action: "list" });
     const row = await one<{
-      accountId: string; handle: string; status: string; createdAt: Date | null;
-      lastSignIn: Date | null; hasLivingOnLine: boolean; deletedByPerson: boolean;
-    }>(db, `SELECT a.id AS "accountId", a.handle, a.status, a.created_at AS "createdAt",
+      accountId: string; handle: string; status: string; createdAt: Date | null; closedAt: Date | null;
+      lastSignIn: Date | null; newerStatus: string | null; deletedByPerson: boolean;
+    }>(db, `SELECT a.id AS "accountId", a.handle, a.status, a.created_at AS "createdAt", a.closed_at AS "closedAt",
         (SELECT max(s.expires_at) - make_interval(secs => $2) FROM sessions s WHERE s.account_id = a.id) AS "lastSignIn",
-        (a.line_id IS NOT NULL AND EXISTS (SELECT 1 FROM accounts b
-          WHERE b.line_id = a.line_id AND b.status <> 'closed')) AS "hasLivingOnLine",
+        CASE WHEN a.line_id IS NOT NULL THEN (SELECT b.status FROM accounts b
+          WHERE b.line_id = a.line_id AND b.status <> 'closed' ORDER BY b.lock_seq DESC LIMIT 1) END AS "newerStatus",
         EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson"
       FROM accounts a WHERE lower(a.handle) = lower($1)
       ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`, [handle, SESSION_TTL_SECONDS]);
     if (!row) return { answer: "not_found" as const };
-    return { answer: "shown" as const, view: { ...row, own: mine.includes(row.accountId) } };
+    return { answer: "shown" as const, view: FoundByHandle.parse({
+      ...row, handle: wrap(row.handle), own: mine.includes(row.accountId),
+    }) };
   });
 }
 

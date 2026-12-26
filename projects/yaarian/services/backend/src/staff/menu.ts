@@ -1,6 +1,6 @@
 // T-053 K3b: the menu. It reads; what changes something is in decisions.ts (a test holds that nothing else reaches it).
 import { framed, MIN_WIDTH } from "./clean-text.js";
-import { decideOnReport, liftFrom, reportChoices, type Deciding } from "./decisions.js";
+import { decideOnReport, liftFrom, reportChoices, track, type Deciding } from "./decisions.js";
 import { findByHandle, inForce, listReports, PAGE_SIZE, stateNow } from "./read.js";
 import { declineReport, livePairOf, readReport } from "./report.js";
 import { inForceScreen, listScreen, reportScreen, TOO_NARROW, tooNarrow } from "./screens.js";
@@ -28,36 +28,63 @@ const INVITE_ERRORS = {
   not_found: "That account is not there any more. No code was made.",
   busy: "Busy. No code was made. Try again.",
   not_stored: "It did not work. No code was made.",
-  unsure: "It is not known whether a code was made. Look again in a minute.",
+  unsure: "It is not known whether a code was made; nobody can see it. Make a new one.",
 };
 
-async function inviteCode(session: Session): Promise<string> {
+async function askConfirmedWord(session: Session, lines: string[], word: string): Promise<"ok" | "narrow" | "cancelled"> {
   const { terminal } = session;
-  if (terminal.width() < MIN_WIDTH) return TOO_NARROW;
-  const before = await terminal.ask("Did this person have an account before? (yes/no) ");
-  if (before === "yes") return lostPhone(session);
-  if (before !== "no") return "";
-  const result = await session.act.invite("nobody", INVITE_DAYS);
+  if (tooNarrow(terminal.width())) return "narrow";
+  terminal.print(["", ...lines]);
+  const typed = await terminal.ask(`Type ${word} to do it, or anything else to go back: `);
+  if (tooNarrow(terminal.width())) return "narrow";
+  return typed === word ? "ok" : "cancelled";
+}
+
+async function inviteCode(session: Session): Promise<string> {
+  session.onDecision?.("idle");
+  const { terminal } = session;
+  if (tooNarrow(terminal.width())) return TOO_NARROW;
+  for (;;) {
+    const before = (await terminal.ask("Did this person have an account before? (yes/no) ")).toLowerCase();
+    if (before === "y" || before === "yes") return lostPhone(session);
+    if (before === "n" || before === "no") break;
+  }
+  const confirmed = await askConfirmedWord(session, [
+    "A plain code brings no blocks along. If they had an account before, go back and answer yes.",
+  ], "new");
+  if (confirmed === "narrow") return TOO_NARROW;
+  if (confirmed !== "ok") return "Nothing was done.";
+  const result = await track(session, "done", () => session.act.invite("nobody", INVITE_DAYS));
   if (result.answer !== "done") return INVITE_ERRORS[result.answer];
   return showCodeOnce(session, result.code);
 }
 
 async function issueLinkedCode(session: Session, accountId: string, afterClose: boolean): Promise<string> {
-  const result = await session.act.invite(accountId, INVITE_DAYS);
+  if (session.isInterrupted?.()) {
+    return afterClose
+      ? "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle."
+      : "No code was made.";
+  }
+  const result = await track(session, "done", () => session.act.invite(accountId, INVITE_DAYS));
   if (result.answer === "done") return showCodeOnce(session, result.code);
   if (afterClose && result.answer === "unsure") {
     return "The old account is closed. It is not known whether a code was made; nobody can see it. "
       + "Make a new one from Somebody lost their phone.";
   }
-  if (afterClose) {
+  if (afterClose && (result.answer === "busy" || result.answer === "not_stored")) {
     return "The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.";
   }
+  if (afterClose) return `The old account is closed. ${INVITE_ERRORS[result.answer]}`;
   return INVITE_ERRORS[result.answer];
 }
 
 async function lostPhone(session: Session): Promise<string> {
+  session.onDecision?.("idle");
   const { terminal, pool, reader } = session;
-  if (terminal.width() < MIN_WIDTH) return TOO_NARROW;
+  if (tooNarrow(terminal.width())) return TOO_NARROW;
+  if (session.invitationRequired === false) {
+    return "INVITATION_REQUIRED is off, so linked codes are not read and blocks would not carry over. Nothing was done.";
+  }
   const handle = await terminal.ask("Type the exact handle: ");
   if (!handle) return "";
   const found = await findByHandle(pool, reader, handle);
@@ -68,34 +95,50 @@ async function lostPhone(session: Session): Promise<string> {
   if (person.status === "suspended") return "That account is suspended. A lost phone cannot be closed this way.";
   if (person.status === "banned") return "That account is banned. A lost phone cannot be closed this way.";
   if (person.status === "closed") {
-    if (person.hasLivingOnLine) return "That account is closed, and this person already has a newer living account.";
-    const yes = await terminal.ask("That account is already closed. Make a linked invitation code now? Type yes: ");
-    return yes === "yes" ? issueLinkedCode(session, person.accountId, false) : "";
+    if (person.newerStatus !== null) {
+      return person.newerStatus === "suspended"
+        ? "That account is closed, and this person has a newer account that is suspended."
+        : person.newerStatus === "banned"
+          ? "That account is closed, and this person has a newer account that is banned."
+          : "That account is closed, and this person already has a newer living account.";
+    }
+    const confirmed = await askConfirmedWord(session, [
+      "This account is already closed. Make a linked invitation code for it.",
+      ...framed(person.handle, Math.max(terminal.width(), MIN_WIDTH)),
+      `Account since: ${day(person.createdAt)}.`,
+      `Closed: ${day(person.closedAt)}${person.deletedByPerson ? " (by the person)." : "."}`,
+      "Only go on if you know this person and they asked you themselves.",
+      "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+    ], "code");
+    if (confirmed === "narrow") return TOO_NARROW;
+    return confirmed === "ok" ? issueLinkedCode(session, person.accountId, false) : "Nothing was done.";
   }
-  if (terminal.width() < MIN_WIDTH) return TOO_NARROW;
-  terminal.print([
-    "",
+  const confirmed = await askConfirmedWord(session, [
     "Close this account because the person lost their phone.",
-    ...framed({ unframed: person.handle }, Math.max(terminal.width(), MIN_WIDTH)),
+    ...framed(person.handle, Math.max(terminal.width(), MIN_WIDTH)),
     `Account since: ${day(person.createdAt)}.`,
     `Last used on this phone: about ${day(person.lastSignIn)}.`,
     "Only go on if you know this person and they asked you themselves.",
     "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
-  ]);
-  const typed = await terminal.ask("Type close to do it, or anything else to go back: ");
-  if (typed !== "close") return "Nothing was done.";
-  // Re-check before closing: refuse if deleted, suspended, banned or replaced after the screen was shown.
-  const again = await findByHandle(pool, reader, handle);
+  ], "close");
+  if (confirmed === "narrow") return TOO_NARROW;
+  if (confirmed !== "ok") return "Nothing was done.";
+  // Re-check before closing without writing a second list line (F-T-053-677).
+  const again = await findByHandle(pool, reader, handle, { log: false });
   if (again.answer === "not_found") return "That account is not there any more. Nothing was done.";
   if (again.answer !== "shown") return WORDS[again.answer];
   if (again.view.accountId !== person.accountId) return "That account changed meanwhile. Nothing was done.";
   if (again.view.deletedByPerson) return "The person has deleted this account. Nothing was done.";
   if (again.view.status === "closed") return "That account is already closed. Nothing was done.";
   if (again.view.status !== "active") return "That account is suspended or banned. Nothing was done.";
-  const closed = await session.act.closeAccount(person.accountId);
+  const closed = await track(session, "done", () => session.act.closeAccount(person.accountId));
   if (closed.answer === "done") return issueLinkedCode(session, person.accountId, true);
   if (closed.answer === "unsure") {
     const now = await stateNow(pool, reader, { accountId: person.accountId });
+    if (now.answer === "shown" && "status" in now.view && now.view.status === "closed") {
+      return "It is not known whether it was closed. Now the person is closed; no code was made. "
+        + "Make one from Somebody lost their phone with the same handle.";
+    }
     const state = now.answer === "shown" && "status" in now.view ? ` Now the person is ${now.view.status}.` : "";
     return `It is not known whether it was closed.${state} Look again in a minute.`;
   }
@@ -115,7 +158,11 @@ const WORDS = {
   not_asked: "Not read.",
 };
 
-export interface Session extends Deciding { retentionDays: number }
+export interface Session extends Deciding {
+  retentionDays: number;
+  invitationRequired?: boolean;
+  isInterrupted?: () => boolean;
+}
 
 // Internal session state so the last known decision outcome survives every failed reading as a value (F-T-053-573).
 interface MenuState {

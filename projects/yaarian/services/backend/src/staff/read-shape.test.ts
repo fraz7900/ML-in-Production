@@ -4,7 +4,7 @@ import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
-import { inForce, listReports } from "./read.js";
+import { findByHandle, inForce, listReports } from "./read.js";
 import { readReport } from "./report.js";
 
 const KEPT: Record<string, string> = {
@@ -109,8 +109,8 @@ describe.skipIf(skipDbTests)("the shape of what staff see", () => {
     await sql("ALTER TABLE staff_log ENABLE ALWAYS TRIGGER staff_log_stamp");
     const reader = { staff: "s1", account: me! };
     const answers = [await listReports(db.pool, reader), await readReport(db.pool, reader, report),
-      await inForce(db.pool, reader)];
-    expect(answers.map((a) => a.answer)).toEqual(["shown", "shown", "shown"]);
+      await inForce(db.pool, reader), await findByHandle(db.pool, reader, "the_reported")];
+    expect(answers.map((a) => a.answer)).toEqual(["shown", "shown", "shown", "shown"]);
     const out = JSON.stringify(answers);
     expect(out.match(MARKER)?.[0]).toBeUndefined();
     expect(out).not.toContain("bbbbbbbb-0000");

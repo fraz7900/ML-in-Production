@@ -39,7 +39,7 @@ describe.skipIf(skipDbTests)("T-053 K3i (K3c2 repair): red reproductions", { tim
   }
 
   it("676: closeAccount and invite report decision state through onDecision", async () => {
-    const a = await t.account();
+    const a = await t.account("11111111-1111-4111-8111-111111111111");
     const states: string[] = [];
     await play(["4", a.handle, "close", "", "q"], { onDecision: (s) => states.push(s) });
     expect(states[0]).toBe("idle");
@@ -51,7 +51,7 @@ describe.skipIf(skipDbTests)("T-053 K3i (K3c2 repair): red reproductions", { tim
     await findByHandle(t.pool, staff, "no_such_handle_ever");
     const lines = await t.lines();
     expect(lines.filter((l) => l.action === "list")).toHaveLength(1);
-    const a = await t.account();
+    const a = await t.account("11111111-1111-4111-8111-111111111111");
     await findByHandle(t.pool, staff, a.handle);
     expect((await t.lines()).filter((l) => l.action === "list")).toHaveLength(2);
   });
@@ -87,7 +87,7 @@ describe.skipIf(skipDbTests)("T-053 K3i (K3c2 repair): red reproductions", { tim
     });
     expect(plain).toContain("nobody can see it");
 
-    const a = await t.account();
+    const a = await t.account("11111111-1111-4111-8111-111111111111");
     const unknownClose = await play(["4", a.handle, "close", "q"], {
       act: {
         closeAccount: async () => {
@@ -107,7 +107,7 @@ describe.skipIf(skipDbTests)("T-053 K3i (K3c2 repair): red reproductions", { tim
   });
 
   it("684: findByHandle wraps handle as Theirs", async () => {
-    const a = await t.account();
+    const a = await t.account("11111111-1111-4111-8111-111111111111");
     const found = await findByHandle(t.pool, staff, a.handle);
     if (found.answer !== "shown") throw new Error("expected shown");
     expect(found.view.handle).toEqual({ unframed: a.handle });
@@ -120,7 +120,7 @@ describe.skipIf(skipDbTests)("T-053 K3i (K3c2 repair): red reproductions", { tim
   });
 
   it("465: shrinking window while close is asked refuses closing", async () => {
-    const a = await t.account();
+    const a = await t.account("11111111-1111-4111-8111-111111111111");
     await play([
       "4", a.handle,
       (p, setW) => { expect(p).toContain("Type close"); setW(18); return "close"; },
