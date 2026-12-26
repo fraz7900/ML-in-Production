@@ -81,7 +81,8 @@ const findByPhone = (db: PoolClient, installHash: string) =>
   one<Living>(db, "SELECT id, status, profile_set FROM accounts WHERE install_hash = $1", [installHash]);
 
 // Key order (replacement): (0, 0), then the old account's key, then its sign-ins, then account rows.
-// Key order (linked code, phone without an account): code row, then linked account's key (exclusive), then rows; no (0, 0).
+// Key order (linked code, phone without an account): code row, then the named account's key, then that of the newest
+// account of its line (both exclusive, ascending by lock_seq), then rows; no (0, 0).
 // Nobody takes an account key and then waits on a code row: makeInvitation inserts a new row under the key, which waits for nobody.
 async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
   const { db, services: { config } } = tx;
@@ -100,19 +101,7 @@ async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
     linkedTo = result.afterAccountId;
   }
   if (!found) {
-    if (linkedTo !== null) {
-      const key = await lockAccountForStatus(db, linkedTo);
-      if (!key) throw new HttpError(403, "invitation_required");
-      const old = await one<{ status: string; line_id: string | null }>(db,
-        "SELECT status, line_id FROM accounts WHERE id = $1", [linkedTo]);
-      if (old?.status !== "closed") throw new HttpError(403, "invitation_required");
-      const lineId = old.line_id ?? (await one<{ line_id: string }>(db,
-        "UPDATE accounts SET line_id = COALESCE(line_id, gen_random_uuid()) WHERE id = $1 RETURNING line_id", [linkedTo]))!.line_id;
-      if (await one(db, "SELECT 1 FROM accounts WHERE line_id = $1 AND status <> 'closed'", [lineId])) {
-        throw new HttpError(403, "invitation_required");
-      }
-      return { kind: "created", response: await succeed(db, input, linkedTo, lineId) };
-    }
+    if (linkedTo !== null) return { kind: "created", response: await rejoin(db, input, linkedTo) };
     const response = await insertAccount(db, input, null);
     if (response) return { kind: "created", response };
     // Two first registrations at once: the account that appeared meanwhile is the old one. Otherwise the handle is taken.
@@ -128,6 +117,34 @@ async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
   const old = await findByPhone(db, input.installHash);
   if (!key || old?.id !== found.id) throw new Restart();
   return replaceAccount(tx, input, old, key);
+}
+
+const nobodyLiving = (db: PoolClient, lineId: string) =>
+  one(db, "SELECT 1 FROM accounts WHERE line_id = $1 AND status <> 'closed'", [lineId]).then((row) => !row);
+
+// The registration with a linked code. The code names the newest closed account of the time it was made, so the line is
+// looked at again here: a new account never knows fewer blocks and restrictions than the newest closed account of its
+// line (F-T-053-531). Suspended or banned is not closed, and is refused as a living one is; the code stays.
+async function rejoin(db: PoolClient, input: Registration, linkedTo: string): Promise<RegisterResponse> {
+  const refused = () => new HttpError(403, "invitation_required");
+  if (!await lockAccountForStatus(db, linkedTo)) throw refused();
+  const old = await one<{ status: string; line_id: string | null }>(db,
+    "SELECT status, line_id FROM accounts WHERE id = $1", [linkedTo]);
+  if (old?.status !== "closed") throw refused();
+  const lineId = old.line_id ?? (await one<{ line_id: string }>(db,
+    "UPDATE accounts SET line_id = COALESCE(line_id, gen_random_uuid()) WHERE id = $1 RETURNING line_id", [linkedTo]))!.line_id;
+  const newest = async () => (await one<{ id: string }>(db,
+    "SELECT id FROM accounts WHERE line_id = $1 ORDER BY lock_seq DESC LIMIT 1", [lineId]))!.id;
+  const seen = await newest();
+  if (seen !== linkedTo && !await lockAccountForStatus(db, seen)) throw new Restart();
+  if (!await nobodyLiving(db, lineId)) {
+    // Another code of this line, sent by the same phone, got there first: begin again, the phone has its account.
+    if (await findByPhone(db, input.installHash)) throw new Restart();
+    throw refused();
+  }
+  // A newer one has come and gone while the key was waited for.
+  if (await newest() !== seen) throw new Restart();
+  return succeed(db, input, seen, lineId);
 }
 
 async function replaceAccount(tx: Attempt, input: Registration, old: Living, key: AccountKey): Promise<Outcome> {
@@ -160,7 +177,10 @@ async function succeed(db: PoolClient, input: Registration, oldId: string, lineI
   `, [lineId, input.handle]);
   const response = await insertAccount(db, input, lineId);
   // A stranger's handle: nothing is closed, and no value goes out, so the app says the handle is taken.
-  if (!response) throw new HttpError(409, "conflict");
+  // The line's own index refuses a second living account: that is no taken handle (F-T-053-535).
+  if (!response) {
+    throw await nobodyLiving(db, lineId) ? new HttpError(409, "conflict") : new HttpError(403, "invitation_required");
+  }
   await carryOver(db, oldId, response.accountId);
   return response;
 }
