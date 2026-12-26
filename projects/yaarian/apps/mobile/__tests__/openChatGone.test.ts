@@ -498,6 +498,8 @@ describe("A7f: the order of readings, one refresh, and two promises of A7b1", ()
   });
 
   it("533: with the connection open a return reads them once, and what can wait 2 s later", async () => {
+    // The phone's clock in these tests is the simulated one: React Native's stand-in keeps the real one.
+    jest.spyOn(performance, "now").mockImplementation(() => Date.now());
     const a = await app();
     await search(a);
     await a.press("calm_fox");
@@ -508,6 +510,7 @@ describe("A7f: the order of readings, one refresh, and two promises of A7b1", ()
     await active(a);
     expect(since()).toEqual([1, 0]);
     await later(JOINED);
+    await a.t.settle();
     expect(since()).toEqual([1, 1]);
   });
 
@@ -518,6 +521,29 @@ describe("A7f: the order of readings, one refresh, and two promises of A7b1", ()
     await a.press("calm_fox");
     expect(a.of(ProfileScreen)).toEqual([]);
     expect(a.notices()).toContain(PROFILE_GONE_TEXT);
+    expect(a.said()).not.toContain("calm_fox");
+  });
+
+  it("287: a reading that a next page has overtaken takes nothing away", async () => {
+    const a = await app();
+    a.good(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await search(a);
+    const reading = a.held(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await a.reconnect();
+    a.good(DISCOVERY, { items: [{ ...CARD, accountId: ME, handle: "second_page" }], nextCursor: null });
+    await a.press("Show more");
+    await reading();
+    expect(a.said()).toContain("second_page");
+  });
+
+  it("336: a next page that failed holds no later reading back", async () => {
+    const a = await app();
+    a.good(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await search(a);
+    a.no(DISCOVERY, 503, "internal");
+    await a.press("Show more");
+    a.gone();
+    await a.reconnect();
     expect(a.said()).not.toContain("calm_fox");
   });
 

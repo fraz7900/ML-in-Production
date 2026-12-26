@@ -83,7 +83,7 @@ function world() {
       sent.push({ kind, input, reply });
       return reply.promise;
     });
-  const api = { block: request("block"), report: request("report") };
+  const api = { block: request("block"), report: request("report"), getProfile: () => new Promise<never>(() => undefined) };
   const scope = new SessionScope({ api: api as never, bus: new EventBus() });
   const outbox = safetyOutboxFor(scope)!;
   const fail = async (index: number) => {

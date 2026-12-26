@@ -177,7 +177,7 @@ describe("screens pass the controller's block and the optional Call button", () 
 
   test("profile: blockPeer reaches the safety panel", () => {
     const blockPeer = jest.fn();
-    const tree = mountShimmed(ProfileScreen, { api: {}, profile: { accountId: FRIEND, handle: "sana", languages: [], interests: [] }, own: null, onBack: jest.fn(), blockPeer } as never).render();
+    const tree = mountShimmed(ProfileScreen, { api: { getProfile: () => new Promise(() => undefined) }, profile: { accountId: FRIEND, handle: "sana", languages: [], interests: [] }, own: null, onBack: jest.fn(), blockPeer } as never).render();
     expect((findElement(tree, (_p, type) => type === SafetyPanel)!.props as { blockPeer: unknown }).blockPeer).toBe(blockPeer);
   });
 });

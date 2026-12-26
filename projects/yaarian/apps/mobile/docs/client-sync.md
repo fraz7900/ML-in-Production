@@ -156,6 +156,17 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   `uncertain`; call settings, followed by one quiet-hours resync (`QuietHoursSync.resync`).
 - **Coalescing:** one refresh at a time; triggers during a run queue exactly one follow-up. Refresh reads obey rule 3:
   the initial load and every refresh read take a `seq`, so their replies may arrive in any order (F-T-018-12).
+- **Waits, for friendships, the open chat and what else is shown of other people** (`sync/joinedRefresh.ts`, D-533):
+  - A return reads friendships and the open chat at once. A socket `open` reads them too, so they are read again when
+    the connection opens after a return.
+  - The rest (an open profile, the name on a report panel, requests, a search of one page) is read at a socket `open`.
+    A return joins it with an `open` that comes within 2 s, and without a connection waits up to 5 s more. A return
+    within 2 s after an `open` does not read the rest again.
+  - A search list of more than one page, or with its next page under way, is left as it is until the next search.
+  - A profile is also read when it is opened.
+- **Waits of the connection** (`events/eventSocket.ts`): the first reconnection after a connection comes after 0.5 to
+  6 s, later ones after waits that double from 2 s to 30 s (each between half and all of it). A connection counts as
+  stood after 10 s; one that closes sooner does not start the waits again.
 
 ## 6. Session generation, sign-out drain and storage lifecycle
 

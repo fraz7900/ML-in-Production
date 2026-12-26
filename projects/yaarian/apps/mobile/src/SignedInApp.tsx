@@ -117,16 +117,21 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const catalog = useLoader(() => (follows === null ? api.getCatalog() : follows.counting(() => api.getCatalog())), { follows });
   const profile = useLoader(() => api.getMyProfile(), { follows });
   const { reload: reloadFriends } = friends;
-  // Each time the socket opens or the app comes back, what is shown of other people is read again (F-T-052-252).
+  // Each time the socket opens or the app comes back, what is shown of other people is read again (F-T-052-252): the
+  // friends and the open chat at once, the rest joined into one reading (joinedRefresh).
+  const [catchUps, setCatchUps] = useState(0);
   const [resyncs, setResyncs] = useState(0);
-  const resync = () => {
-    setResyncs((count) => count + 1);
+  const catchUp = () => {
+    setCatchUps((count) => count + 1);
     reloadFriends();
   };
-  const resyncRef = useRef(resync);
-  resyncRef.current = resync;
+  const catchUpRef = useRef(catchUp);
+  catchUpRef.current = catchUp;
   const socketOpen = useRef(false);
-  const joined = useMemo(() => createJoinedRefresh(() => resyncRef.current(), () => socketOpen.current), []);
+  const joined = useMemo(
+    () => createJoinedRefresh(() => catchUpRef.current(), () => setResyncs((count) => count + 1), () => socketOpen.current),
+    [],
+  );
   useEffect(() => joined.stop, [joined]);
   useEffect(
     () =>
@@ -318,7 +323,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
             friendship={chatWith}
             bus={bus}
             onBack={leaveChat}
-            resyncs={resyncs}
+            resyncs={catchUps}
             unlisted={unlisted}
             onGone={closeGoneChat}
             onBlocked={leaveChat}
