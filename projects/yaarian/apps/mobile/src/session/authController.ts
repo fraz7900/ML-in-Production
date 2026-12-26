@@ -326,7 +326,12 @@ export class AuthController {
     if (this.view.barred !== null && !this.keyDead()) void this.checkAccount();
     const { watch } = this;
     const past = (from: number, now: number) => now - from > WATCH_ON_RETURN_MS; // either clock: one may stand in sleep
-    if (watch !== null && (past(watch.elapsedMs, this.monotonicNow()) || past(watch.dateMs, this.now().getTime()))) void this.askWhileRefused();
+    const since = (from: number, now: number) => now - from >= WATCH_ON_RETURN_MS;
+    const floor = this.lastAsked;
+    const cooled = floor === null || since(floor.elapsedMs, this.monotonicNow()) || since(floor.dateMs, this.now().getTime());
+    if (watch !== null && cooled && (past(watch.elapsedMs, this.monotonicNow()) || past(watch.dateMs, this.now().getTime()))) {
+      void this.askWhileRefused();
+    }
     void this.maybeRenew(false);
   }
 
@@ -408,12 +413,19 @@ export class AuthController {
     }
   }
 
+  /** Current question number, so a slow request refused later can be ignored once a newer state holds (F-T-048-565). */
+  currentAsked(): number {
+    return this.asked;
+  }
+
   /**
    * Our server answered 403 `suspended` to a request that carried `token` (T-053). The key stays. Everything that runs is
-   * closed before this returns, and the server is asked for more.
+   * closed before this returns, and the server is asked for more. A refusal from a request sent before `countsFrom`
+   * (e.g. before a lift or an accepted connection) does not bar again (F-T-048-565).
    */
-  suspended(token: string): void {
+  suspended(token: string, asked?: number): void {
     if (this.token() !== token || this.view.barred !== null) return;
+    if (asked !== undefined && asked < this.countsFrom) return;
     this.countsFrom = this.asked + 1; // what was asked before this refusal opens nothing
     this.bar(null);
     void this.checkAccount();

@@ -262,6 +262,7 @@ describe("an open chat", () => {
     expect(a.said()).toContain("hello abc");
     a.good("POST /v1/reports", {});
     await a.press("Harassment");
+    await jest.advanceTimersByTimeAsync(600);
     await a.press("Send report");
     expect(a.sent).toContain("POST /v1/reports");
     await a.back();
@@ -299,17 +300,20 @@ describe("A7d: a report with words in it, its form closed, when the person goes"
       const a = await app(true);
       await open(a);
       await a.press("Report");
+    await jest.advanceTimersByTimeAsync(600);
       await write(a, "they insulted me");
       return a;
     };
 
     it("the view stays, and the words can be opened again", async () => {
       const a = await started();
-      await a.press("Report"); // the form is closed
+      await a.press("Report");
+    await jest.advanceTimersByTimeAsync(600); // the form is closed
       a.gone();
       await a.reconnect();
       expect(a.notices()).toContain(text);
       await a.press("Report");
+    await jest.advanceTimersByTimeAsync(600);
       expect((a.of(ReportWords)[0]!.props as { value?: string }).value).toBe("they insulted me");
     });
 
@@ -322,6 +326,7 @@ describe("A7d: a report with words in it, its form closed, when the person goes"
       } else {
         await write(a, "");
         await a.press("Report");
+    await jest.advanceTimersByTimeAsync(600);
       }
       a.gone();
       await a.reconnect();
@@ -422,12 +427,14 @@ describe("the other screens with another person on them", () => {
     const a = await app();
     await openProfile(a);
     await a.press("Report");
+    await jest.advanceTimersByTimeAsync(600);
     a.gone();
     await a.reconnect();
     expect(a.notices()).toContain(PROFILE_GONE_REPORT_TEXT);
     expect(a.said()).not.toContain("calm_fox");
     a.good("POST /v1/reports", {});
     await a.press("Harassment");
+    await jest.advanceTimersByTimeAsync(600);
     await a.press("Send report");
     expect(a.sent).toContain("POST /v1/reports");
     await a.back();
@@ -617,6 +624,7 @@ describe("A7f: the order of readings, one refresh, and two promises of A7b1", ()
     const a = await app();
     await openChat(a);
     await a.press("Report");
+    await jest.advanceTimersByTimeAsync(600);
     a.gone();
     await a.reconnect();
     expect(a.of(SafetyPanel).map(({ props }) => (props as { name?: string | null }).name)).toEqual([null]);

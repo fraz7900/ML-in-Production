@@ -314,13 +314,22 @@ describe("61, seen from the app: an app that is started anew while too old", () 
     await running.press("Friends");
     const friends = of(await running.tree(), FriendsScreen)[0]!.props as unknown as React.ComponentProps<typeof FriendsScreen>;
     friends.onOpen(friends.friends.data!.items[0]!);
-    await running.press("Report");
-    await running.press("Harassment", Chip);
-    await running.press("Send report");
-    expect(running.count("POST /v1/reports")).toBe(1);
-    await running.press("Block");
-    expect(running.count("POST /v1/blocks")).toBe(1);
-    expect(running.auth.getView().state.kind).toBe("signedIn");
+    let clock = 0;
+    const clockSpy = jest.spyOn(performance, "now").mockImplementation(() => clock);
+    try {
+      await running.press("Report");
+      await running.press("Harassment", Chip);
+      clock += 600;
+      await running.press("Send report");
+      expect(running.count("POST /v1/reports")).toBe(1);
+      await running.press("Block");
+      clock += 600;
+      await running.press("Block");
+      expect(running.count("POST /v1/blocks")).toBe(1);
+      expect(running.auth.getView().state.kind).toBe("signedIn");
+    } finally {
+      clockSpy.mockRestore();
+    }
   });
 });
 

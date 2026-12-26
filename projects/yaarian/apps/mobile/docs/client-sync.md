@@ -57,7 +57,7 @@ switched on.
 `ApiClient`, before the caller hears anything; the key stays. `AuthController` then suspends the scope: every owned object
 is closed but those with `hold` (the box of reports), nothing new is made, and `App` shows one screen instead of
 `SignedInApp`, which closes the socket. `GET /v1/account/status` alone says how the account stands: asked after the 403, on "Check again", at a return to the
-app (while barred, or after 60 s during a watch), after a renewal (while barred), after an accepted events connection
+app (while barred, or once per watch after 60 s, also after refusals, D-540), after a renewal (while barred), after an accepted events connection
 is lost (0 to 10 s, never less than 60 s after the last question on this sign-in, either clock; a watch waiting longer
 is put forward), or after the third refused connection (0 to 10 s, then every 5 to 7 minutes; a watch question that gets
 no answer is retried once after 60 s before the 5 to 7 minutes). Never two watch questions
@@ -169,8 +169,11 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   - A search list of more than one page, or with its next page under way, is left as it is until the next search.
   - A profile is also read when it is opened.
 - **Waits of the connection** (`events/eventSocket.ts`): the first reconnection after a connection comes after 0.5 to
-  6 s, later ones after waits that double from 2 s to 30 s (each between half and all of it). A connection counts as
-  stood after 10 s; one that closes sooner does not start the waits again.
+  6 s, later ones after waits that double from 2 s to 30 s (each between half and all of it), with an extra 0 to 5 s
+  up to the third wait (1, 2, 4 s). A connection counts as stood after 10 s; one that closes sooner does not start the
+  waits again. A return to the app starts the waits anew and shortens a longer wait to 0.5 to 6 s from the loss of an
+  accepted connection (or from the last attempt if none was accepted), never below it, measured by the elapsed clock
+  (`performance.now()`).
 
 ## 6. Session generation, sign-out drain and storage lifecycle
 

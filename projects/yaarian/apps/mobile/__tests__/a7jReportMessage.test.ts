@@ -84,6 +84,7 @@ it("opens the report screen for that message, hides chat, keeps draft & Block, a
   expect(c.app.drawn().some(({ props }) => props.value === "half typed")).toBe(true);
   await c.press("Report");
   await c.press("Harassment");
+  await jest.advanceTimersByTimeAsync(600);
   await c.press("Send report");
   expect(c.reports).toHaveLength(1);
   expect(c.reports[0]).not.toHaveProperty("messageId");
@@ -97,6 +98,7 @@ it("carries visible per-person draft words into message report and sends that me
   await c.press("Report message", 0);
   expect(c.app.drawn().some(({ props }) => props.value === "they were rude")).toBe(true);
   await c.press("Harassment");
+  await jest.advanceTimersByTimeAsync(600);
   await c.press("Send report");
   expect(c.reports).toEqual([{ targetAccountId: THEM, context: "chat", category: "harassment", text: "they were rude", messageId: M1.id }]);
   expect(c.app.text()).toContain(REPORT_THANKS_TEXT);
@@ -113,6 +115,7 @@ it("keeps quoted message and id if chat re-reads without it or goes away", async
   expect(c.app.text()).toContain(CHAT_GONE_REPORT_TEXT);
   expect(c.app.text()).toContain(M1.text);
   await c.press("Harassment");
+  await jest.advanceTimersByTimeAsync(600);
   await c.press("Send report");
   expect(c.reports).toEqual([{ targetAccountId: THEM, context: "chat", category: "harassment", messageId: M1.id }]);
   c.app.unmount();

@@ -12,7 +12,17 @@ import {
 import { Button, Chip, Notice, Row } from "./kit";
 import { useText } from "./useStyles";
 import { ReportWords } from "./ReportWords";
+import { elapsed, useTapGuard } from "./tapGuard";
 import { CoveredContext } from "./Underneath";
+import { useBackButton } from "./useBackButton";
+import { CALL_TAP_GUARD_MS } from "./useCallArrival";
+
+export const BLOCK_CONFIRM_TEXT = "You won't see or reach each other any more. You can't undo this.";
+
+function BlockBack({ onKeep }: { onKeep: () => void }) {
+  useBackButton(onKeep);
+  return null;
+}
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
   { value: "harassment", label: "Harassment" },
@@ -86,6 +96,7 @@ export function SafetyPanel({
   place,
   onOpenChange,
   openOnly = false,
+  now = elapsed,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -110,10 +121,22 @@ export function SafetyPanel({
   onOpenChange?: (open: boolean) => void;
   /** Shows the report form open without a "Report" toggle button; "Block" stays offered. */
   openOnly?: boolean;
+  /** Monotonic clock for double-tap guards. */
+  now?: () => number;
 }) {
   const look = useText();
+  const inCall = target.context === "call" || onBlockStart !== undefined || blockFailureSeen !== undefined;
   const [open, setOpen] = useState(false);
+  const [confirmingBlock, setConfirmingBlock] = useState(false);
+  const blockCame = useRef(Number.NEGATIVE_INFINITY);
+  const confirmGuard = useTapGuard(now, blockCame, CALL_TAP_GUARD_MS);
+  const [sentSnapshot, setSentSnapshot] = useState<string | null>(null);
   const isOpen = openOnly || open;
+  const formOpenedAt = useRef(isOpen ? now() : Number.NEGATIVE_INFINITY);
+  const wasOpen = useRef(isOpen);
+  if (isOpen && !wasOpen.current) formOpenedAt.current = now();
+  wasOpen.current = isOpen;
+  const formGuard = useTapGuard(now, formOpenedAt, CALL_TAP_GUARD_MS);
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [lines, setLines] = useState<Lines>(NO_LINES);
   // In braces: React would call whatever an effect returns, and `onOpenChange` may return anything.
@@ -175,10 +198,10 @@ export function SafetyPanel({
    * A success is acted on here only while the person it is about is shown (F-T-033-586). Otherwise whoever shows them
    * now is told; a call (`blockFailureSeen`) has nothing to leave.
    */
-  const succeeded = (request: SafetyRequest, done: string, after?: () => void) => {
+  const succeeded = (request: SafetyRequest, done: string, after?: () => void, onlyIfSameForm = false) => {
     const seen = shownFor(personOf(request));
     outbox?.sent(request, !seen && blockFailureSeen === undefined);
-    say(request, done);
+    if (!onlyIfSameForm) say(request, done);
     if (seen) after?.();
   };
 
@@ -188,7 +211,7 @@ export function SafetyPanel({
   /** A new attempt empties the line of its own kind, so that the same words are news again (F-T-033-702). */
   const attempting = (kind: SafetyRequest["kind"]) => put(kind, NO_LINE);
 
-  const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void) => {
+  const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void, silentUnlessSameForm = false) => {
     attempting(request.kind);
     const since = outbox?.started(request) ?? 0;
     try {
@@ -203,7 +226,7 @@ export function SafetyPanel({
     } finally {
       outbox?.settled(since);
     }
-    succeeded(request, done, after);
+    succeeded(request, done, after, silentUnlessSameForm);
   };
 
   const blockThroughController = async (block: BlockPeer) => {
@@ -242,18 +265,16 @@ export function SafetyPanel({
     if (chosen.current === lastSent.current && outbox?.draft(personOf(request)) === "") setOpen(false);
   };
 
+  const currentSnapshot = `${category} ${target.messageId} ${words.trim()}`;
+  const alreadySent = sentSnapshot !== null && sentSnapshot === currentSnapshot;
+
   const submitReport = () => {
+    if (isOpen && !formGuard()) return Promise.resolve();
     const tapped = chosen.current;
+    const snap = currentSnapshot;
     lastSent.current = tapped;
     const text = words.trim();
-    const close = () => {
-      // Words typed since the tap stay, and the form with them.
-      const now = (outbox === null ? latestWords.current : outbox.draft(target.accountId)).trim();
-      if (chosen.current !== tapped || (now !== "" && now !== text)) return;
-      setOwn("");
-      setOpen(false);
-    };
-    if (category === null || outbox?.reportUnderWay(true) === false) return Promise.resolve();
+    if (category === null || alreadySent || outbox?.reportUnderWay(true) === false) return Promise.resolve();
     const report = {
       targetAccountId: target.accountId,
       context: target.context,
@@ -262,8 +283,54 @@ export function SafetyPanel({
       ...(target.messageId === undefined ? {} : { messageId: target.messageId }),
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
-    return run({ kind: "report", report }, () => api.report(report), REPORT_THANKS_TEXT, close).finally(() => outbox?.reportUnderWay(false));
+    const request: SafetyRequest = { kind: "report", report };
+    const finish = () => {
+      // Only the form that sent this report says thanks or changes its words (579).
+      if (chosen.current !== tapped) return;
+      say(request, REPORT_THANKS_TEXT);
+      setSentSnapshot(snap);
+      const nowWords = (outbox === null ? latestWords.current : outbox.draft(target.accountId)).trim();
+      if (nowWords !== "" && nowWords !== text) return;
+      setOwn("");
+      setOpen(false);
+    };
+    return run(request, () => api.report(report), REPORT_THANKS_TEXT, finish, true).finally(() => outbox?.reportUnderWay(false));
   };
+
+  const performBlock = () => {
+    if (blockPeer !== undefined) return void blockThroughController(blockPeer);
+    void run(
+      { kind: "block", accountId: target.accountId },
+      () => runBlock({ ...(onBlockStart === undefined ? {} : { onBlockStart }), block: () => api.block({ accountId: target.accountId }).catch((failure: unknown) => {
+          onBlockFailed?.();
+          throw failure;
+        }), onBlocked: () => undefined }),
+      onBlockStart === undefined ? BLOCKED_TEXT : "Blocked. The call was ended.",
+      onBlocked,
+    );
+  };
+
+  if (confirmingBlock) {
+    return (
+      <View style={{ gap: 8 }}>
+        <BlockBack onKeep={() => setConfirmingBlock(false)} />
+        <Text accessibilityRole="header" style={look.strong}>{name === null ? "Block this person?" : `Block ${name}?`}</Text>
+        <Text style={look.body}>{BLOCK_CONFIRM_TEXT}</Text>
+        <Button label="Go back" kind="link" onPress={() => setConfirmingBlock(false)} />
+        <Button
+          label="Block"
+          kind="danger"
+          onPressIn={confirmGuard.pressIn}
+          onPressOut={confirmGuard.pressOut}
+          onPress={() => {
+            if (!confirmGuard()) return;
+            setConfirmingBlock(false);
+            performBlock();
+          }}
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={{ gap: 8 }}>
@@ -272,20 +339,20 @@ export function SafetyPanel({
         <Button
           label="Block"
           kind="link"
-          {...(blockReady?.pressIn === undefined ? {} : { onPressIn: blockReady.pressIn })}
-          {...(blockReady?.pressOut === undefined ? {} : { onPressOut: blockReady.pressOut })}
+          onPressIn={isOpen ? () => {
+            blockReady?.pressIn?.();
+            formGuard.pressIn();
+          } : blockReady?.pressIn}
+          onPressOut={isOpen ? () => {
+            blockReady?.pressOut?.();
+            formGuard.pressOut();
+          } : blockReady?.pressOut}
           onPress={() => {
             if (blockReady?.() === false) return;
-            if (blockPeer !== undefined) return void blockThroughController(blockPeer);
-            void run(
-              { kind: "block", accountId: target.accountId },
-              () => runBlock({ ...(onBlockStart === undefined ? {} : { onBlockStart }), block: () => api.block({ accountId: target.accountId }).catch((failure: unknown) => {
-                  onBlockFailed?.();
-                  throw failure;
-                }), onBlocked: () => undefined }),
-              onBlockStart === undefined ? BLOCKED_TEXT : "Blocked. The call was ended.",
-              onBlocked,
-            );
+            if (isOpen && !formGuard()) return;
+            if (inCall) return performBlock();
+            blockCame.current = now();
+            setConfirmingBlock(true);
           }}
         />
       </Row>
@@ -298,7 +365,14 @@ export function SafetyPanel({
             ))}
           </Row>
           <ReportWords value={words} onChange={setWords} />
-          <Button label={reportOnWay ? "Sending…" : "Send report"} busy={reportOnWay} disabled={reportOnWay || category === null} onPress={() => void submitReport()} />
+          <Button
+            label={reportOnWay ? "Sending…" : "Send report"}
+            busy={reportOnWay}
+            disabled={reportOnWay || category === null || alreadySent}
+            onPressIn={formGuard.pressIn}
+            onPressOut={formGuard.pressOut}
+            onPress={() => void submitReport()}
+          />
         </View>
       ) : null}
       <Notice text={lines.block.text} live />

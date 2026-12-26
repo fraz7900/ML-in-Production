@@ -11,6 +11,7 @@ import { ApiError } from "../src/api/errors";
 import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
 import { Button, Notice } from "../src/ui/kit";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
 import { errorText } from "../src/viewmodel/errorText";
@@ -53,8 +54,9 @@ function world(client?: ApiClient) {
   const scope = new SessionScope({ api, bus: new EventBus() });
   const outbox = safetyOutboxFor(scope)!;
   const panel = (context: "chat" | "profile" = "chat", messageId?: string) => {
+    const clock = makeGuardClock();
     const target = { accountId: SAM, context, ...(messageId === undefined ? {} : { messageId: messageId as MessageId }) };
-    const props = { api, target, name: "Sam", outbox, onBlocked: jest.fn() };
+    const props = { api, target, name: "Sam", outbox, onBlocked: jest.fn(), now: clock.now };
     const mounted = mountShimmed(SafetyPanel, props);
     const render = () => mounted.render();
     const send = () => byLabel(render(), "Send report", "Sending…");
@@ -64,11 +66,21 @@ function world(client?: ApiClient) {
       render,
       send,
       report: (category = "Harassment") => {
-        if (send() === undefined) press(render(), "Report");
+        if (send() === undefined) {
+          press(render(), "Report");
+          render();
+          clock.pass();
+        }
         press(render(), category);
         (send()!.props.onPress as () => void)();
       },
       lines: () => find(render(), (element) => element.type === Notice).map((element) => element.props.text),
+      block: () => {
+        press(render(), "Block");
+        render();
+        clock.pass();
+        press(render(), "Block");
+      },
       leave: mounted.unmount,
     };
   };
@@ -98,7 +110,7 @@ test("chat, then profile: while a report is on its way every button says Sending
   const profile = w.panel("profile");
   profile.report("Hate");
   expect(profile.send()!.props).toMatchObject({ label: "Sending…", disabled: true });
-  press(profile.render(), "Block");
+  profile.block();
   expect(w.sent).toHaveLength(2); // the report and the Block
   press(profile.render(), "Report"); // the form can still be closed
   expect(profile.send()).toBeUndefined();
@@ -230,7 +242,8 @@ test.each(["reason", "message"])("862 another %s picked while sending: the thank
   else chat.pickMessage("msg_BBBBBBBBBBBBBBBBBBBBBB");
   chat.render();
   await w.succeed(0);
-  expect(chat.lines()).toEqual([null, THANKS]);
+  // 579: another reason or message picked while sending gets no thanks for the earlier report.
+  expect(chat.lines()).toEqual([null, null]);
   expect(chat.send()!.props).toMatchObject({ label: "Send report", disabled: false });
 });
 

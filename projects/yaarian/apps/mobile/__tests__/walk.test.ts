@@ -202,8 +202,13 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await type("What happened? (optional)", "they were rude");
   await pressAll("SafetyPanel", ["Report", "Send report", "Block"]);
   await press("Harassment");
+  await wait();
   await press("Send report");
   shows("Thanks, we received your report.");
+  await press("Block");
+  await press("Go back");
+  await press("Block");
+  await wait();
   await press("Block");
   shows("No friends yet.");
 });

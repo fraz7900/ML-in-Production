@@ -12,6 +12,7 @@ import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
 import { Screen } from "../src/ui/kit";
 import { PracticeReport } from "../src/ui/PracticeReport";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { REPORT_WORDS_LONG_TEXT, REPORT_WORDS_REFUSED_TEXT, SafetyPanel } from "../src/ui/ReportPanel";
 import { ReportWords } from "../src/ui/ReportWords";
 import { errorText } from "../src/viewmodel/errorText";
@@ -52,13 +53,14 @@ function elements(node: unknown): Element[] {
 }
 
 function form(api: unknown, outbox: SafetyOutbox | null, context: "profile" | "chat" = "chat", accountId: string = FRIEND) {
+  const clock = makeGuardClock();
   const target = { accountId: accountId as AccountId, context };
-  const mount = mountShimmed(SafetyPanel, { api: api as never, target, onBlocked: jest.fn(), outbox });
+  const mount = mountShimmed(SafetyPanel, { api: api as never, target, onBlocked: jest.fn(), outbox, now: clock.now });
   const tree = () => elements(mount.render());
   const press = (label: string) => tree().find(({ props }) => props.label === label)!.props.onPress!();
   return {
     press,
-    open: () => (press("Report"), press("Harassment")),
+    open: () => (press("Report"), tree(), clock.pass(), press("Harassment")),
     type: (text: string) => tree().find(({ type }) => type === TextInput)!.props.onChangeText!(text),
     field: () => tree().find(({ type }) => type === TextInput)?.props.value,
     notices: () => tree().flatMap(({ props }) => (typeof props.text === "string" ? [props.text] : [])),

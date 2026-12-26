@@ -83,8 +83,10 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
     return INITIAL_BACKOFF_MS - Math.floor(draw() * INITIAL_BACKOFF_MS * BACKOFF_SPREAD_SHARE) + Math.floor(draw() * RECONNECT_SCATTER_MS);
   };
 
+  const elapsed = () => performance.now();
+
   const scheduleOpen = (delayMs: number) => {
-    timerDueAt = Date.now() + delayMs;
+    timerDueAt = elapsed() + delayMs;
     timer = setTimeout(() => {
       timer = null;
       timerDueAt = null;
@@ -94,7 +96,8 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
 
   const open = () => {
     inFlight = true;
-    lastAttemptAt = Date.now();
+    let wasAccepted = false;
+    lastAttemptAt = elapsed();
     options.onStatus("connecting");
     const current = create(options.url, [subprotocol, token]);
     socket = current;
@@ -105,6 +108,7 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
         current.close();
         return;
       }
+      wasAccepted = true;
       standing = setTimeout(() => {
         backoff = INITIAL_BACKOFF_MS;
         options.onStood?.();
@@ -128,6 +132,8 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
       inFlight = false;
       clearTimeout(standing);
       if (stopped) return;
+      // Wait floor after a loss counts from the loss of an accepted connection, never its old start (F-T-048-617).
+      if (wasAccepted) lastAttemptAt = elapsed();
       options.onStatus("closed");
       const draw = options.chance ?? chance;
       // Extra wait by chance up to the third wait (1, 2, 4 s) so a second restart is not followed by a rush (F-T-048-538).
@@ -142,10 +148,10 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
     if (stopped) return;
     backoff = INITIAL_BACKOFF_MS;
     if (inFlight || timer === null || timerDueAt === null) return;
-    const targetAt = Math.max(Date.now(), lastAttemptAt + firstWait());
+    const targetAt = Math.max(elapsed(), lastAttemptAt + firstWait());
     if (targetAt >= timerDueAt) return;
     clearTimeout(timer);
-    scheduleOpen(Math.max(0, targetAt - Date.now()));
+    scheduleOpen(Math.max(0, targetAt - elapsed()));
   });
 
   open();
