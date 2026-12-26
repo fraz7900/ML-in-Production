@@ -23,9 +23,9 @@ export type DecisionProgress = "idle" | "running" | "done" | "not_done" | "not_k
   | "already_closed"
   | "closed_no_code" | "closed_code_unknown" | "closed_code_unavailable" | "closed_code_lookup"
   | "code_unseen" | "linked_code_unseen" | "closed_code_unseen";
-export interface DecisionOutcome { happened: string[]; found: string[] }
-const outcomeOf = (happened: string[], found: string[] = []): DecisionOutcome => ({ happened, found });
-const flattenOutcome = (outcome: DecisionOutcome): string[] => [...outcome.happened, ...outcome.found];
+export interface DecisionOutcome { shown: string[]; kept: string[] }
+const outcomeOf = (shown: string[], kept: string[] = shown): DecisionOutcome => ({ shown, kept });
+const flattenOutcome = (outcome: DecisionOutcome): string[] => outcome.shown;
 export interface ExpectedReport { preserved: boolean; closed: boolean }
 
 export interface Decisions {
@@ -100,6 +100,14 @@ const ANSWERS: Record<Decision["answer"], string> = {
   unsure: "It is not known whether it was done.",
 };
 const NOTHING = ["Nothing was done."];
+const ANSWER_KEPT: Partial<Record<Decision["answer"], string[]>> = {
+  not_found: NOTHING,
+  no_living_account: NOTHING,
+  already: NOTHING,
+  banned: NOTHING,
+  bad_end: NOTHING,
+  call_ending: NOTHING,
+};
 
 // What the person reads in the app, quoted from apps/mobile/src/viewmodel/suspendedTexts.ts (T-053 K3d2 / 479).
 export const PERSON_READS: Record<"suspend" | "ban", Partial<Record<AccountStatusReason, string>>> = {
@@ -210,8 +218,8 @@ export async function track<T extends { answer: string }>(deciding: Deciding, do
 }
 
 export async function uncertainOutcomeParts(deciding: Deciding, about: About): Promise<DecisionOutcome> {
-  const heading = "accountId" in about && about.lostPhone ? "It is not known whether it was closed." : ANSWERS.unsure;
-  return outcomeOf([`${heading} Look again in a minute.`], [await stateLine(deciding, about)]);
+  const heading = `${"accountId" in about && about.lostPhone ? "It is not known whether it was closed." : ANSWERS.unsure} Look again in a minute.`;
+  return outcomeOf([heading, await stateLine(deciding, about)], [heading]);
 }
 
 export async function uncertainOutcome(deciding: Deciding, about: About): Promise<string[]> {
@@ -222,8 +230,8 @@ async function answeredParts(deciding: Deciding, about: About, decision: Decisio
   if (decision.answer === "unsure") return uncertainOutcomeParts(deciding, about);
   const lines = [ANSWERS[decision.answer]];
   if (decision.answer === "done" && decision.successor !== undefined) lines.push("The decision is about the newer account of the person.");
-  if (decision.answer === "changed") return outcomeOf(lines, [await stateLine(deciding, about)]);
-  return outcomeOf(lines);
+  if (decision.answer === "changed") return outcomeOf([...lines, await stateLine(deciding, about)], lines);
+  return outcomeOf(lines, ANSWER_KEPT[decision.answer] ?? lines);
 }
 
 const CLOSINGS: Record<Exclude<Closing["answer"], "unsure">, string> = {
@@ -237,11 +245,16 @@ const CLOSINGS: Record<Exclude<Closing["answer"], "unsure">, string> = {
   busy: ANSWERS.busy,
   not_stored: ANSWERS.not_stored,
 };
+const CLOSING_KEPT: Partial<Record<Exclude<Closing["answer"], "unsure">, string[]>> = {
+  not_found: NOTHING,
+  already_closed: NOTHING,
+  not_opened: NOTHING,
+};
 const said = (word: string) => word.replaceAll("_", " ");
 
 async function freshReport(deciding: Deciding, reportId: string) {
   const fresh = await readReportConfirm(deciding.pool, deciding.reader, reportId);
-  if (fresh.answer === "not_found") return { error: [ANSWERS.not_found] };
+  if (fresh.answer === "not_found") return { error: [ANSWERS.not_found], kept: NOTHING };
   if (fresh.answer !== "shown") return { error: [ANSWERS[fresh.answer === "busy" ? "busy" : "not_stored"]] };
   return { fresh: fresh.view };
 }
@@ -270,11 +283,11 @@ async function closeFromOutcome(deciding: Deciding, view: ReportView): Promise<D
   // Compare against the rendered view's flags before asking; never adopt changed flags silently (F-T-053-571).
   const rendered: ExpectedReport = { preserved: view.preserved, closed: view.result !== null };
   const checked = await freshReport(deciding, view.reportId);
-  if ("error" in checked) return outcomeOf(checked.error);
+  if ("error" in checked) return outcomeOf(checked.error, checked.kept);
   if (checked.fresh.closed !== rendered.closed || checked.fresh.preserved !== rendered.preserved) {
-    return outcomeOf([CLOSINGS.changed],
-      [`Now the report is ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
-        + `${checked.fresh.closed ? "closed" : "not closed"}.`]);
+    return outcomeOf([CLOSINGS.changed,
+      `Now the report is ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
+        + `${checked.fresh.closed ? "closed" : "not closed"}.`], [CLOSINGS.changed]);
   }
   const sure = await typed(deciding, ["Close this report. It leaves the list of open reports. This command cannot open it again.",
     "It is deleted when its time is over unless it is preserved.", `Result: ${said(outcome)}.`, "Sentence:",
@@ -283,8 +296,8 @@ async function closeFromOutcome(deciding: Deciding, view: ReportView): Promise<D
   const { answer } = await track(deciding, "closed", () =>
     deciding.act.close(view.reportId, outcome, note, rendered));
   if (answer === "unsure") return uncertainOutcomeParts(deciding, { reportId: view.reportId, told: "closed" });
-  if (answer === "changed") return outcomeOf([CLOSINGS.changed], [await stateLine(deciding, { reportId: view.reportId, told: "closed" })]);
-  return outcomeOf([CLOSINGS[answer]]);
+  if (answer === "changed") return outcomeOf([CLOSINGS.changed, await stateLine(deciding, { reportId: view.reportId, told: "closed" })], [CLOSINGS.changed]);
+  return outcomeOf([CLOSINGS[answer]], CLOSING_KEPT[answer]);
 }
 
 const BARS: Record<"suspend" | "ban", string[]> = {
@@ -315,11 +328,11 @@ async function preserveFromOutcome(deciding: Deciding, view: ReportView): Promis
   // Compare against the rendered view's flags before asking; never adopt changed flags silently (F-T-053-571).
   const rendered: ExpectedReport = { preserved: view.preserved, closed: view.result !== null };
   const checked = await freshReport(deciding, view.reportId);
-  if ("error" in checked) return outcomeOf(checked.error);
+  if ("error" in checked) return outcomeOf(checked.error, checked.kept);
   if (checked.fresh.closed !== rendered.closed || checked.fresh.preserved !== rendered.preserved) {
-    return outcomeOf([ANSWERS.changed],
-      [`Now the report is ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
-        + `${checked.fresh.closed ? "closed" : "not closed"}.`]);
+    return outcomeOf([ANSWERS.changed,
+      `Now the report is ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
+        + `${checked.fresh.closed ? "closed" : "not closed"}.`], [ANSWERS.changed]);
   }
   const sure = await typed(deciding, ["Preserve this report. It is kept at least 365 days and is not deleted on its own.",
     "This cannot be undone."], "preserve");
@@ -338,9 +351,9 @@ async function emptyFromOutcome(deciding: Deciding, view: ReportView): Promise<D
   const current = await readAccountConfirm(deciding.pool, deciding.reader, accountId);
   if (current.answer !== "shown") return outcomeOf([ANSWERS[current.answer === "busy" ? "busy" : "not_stored"]]);
   const fresh = current.view;
-  if (fresh.status === "closed" || fresh.deletedByPerson) return outcomeOf([ANSWERS.no_living_account]);
+  if (fresh.status === "closed" || fresh.deletedByPerson) return outcomeOf([ANSWERS.no_living_account], NOTHING);
   if (fresh.bio !== bio.unframed) {
-    return outcomeOf([ANSWERS.changed], [`Now the bio ${fresh.bio === "" ? "is empty" : "has other text"}.`]);
+    return outcomeOf([ANSWERS.changed, `Now the bio ${fresh.bio === "" ? "is empty" : "has other text"}.`], [ANSWERS.changed]);
   }
   const sure = await typed(deciding, [
     "Empty the bio of this person. It is not brought back. The person can write a new one.",
@@ -365,7 +378,7 @@ export async function decideOnReportOutcome(deciding: Deciding, view: ReportView
   const current = await readAccountConfirm(deciding.pool, deciding.reader, accountId);
   if (current.answer !== "shown") return outcomeOf([ANSWERS[current.answer === "busy" ? "busy" : "not_stored"]]);
   const fresh = current.view;
-  if (fresh.status === "closed") return outcomeOf([ANSWERS.no_living_account]);
+  if (fresh.status === "closed") return outcomeOf([ANSWERS.no_living_account], NOTHING);
   const lines = [
     ...BARS[word], ...BOTH,
     ...fresh.newerAccount ? ["This is a newer account of the same phone."] : [],
@@ -392,7 +405,7 @@ export async function liftFromOutcome(deciding: Deciding, line: InForce["list"][
   const current = await readAccountConfirm(deciding.pool, deciding.reader, line.accountId);
   if (current.answer !== "shown") return outcomeOf([ANSWERS[current.answer === "busy" ? "busy" : "not_stored"]]);
   const fresh = current.view;
-  if (fresh.status === "closed") return outcomeOf([ANSWERS.no_living_account]);
+  if (fresh.status === "closed") return outcomeOf([ANSWERS.no_living_account], NOTHING);
   const blocked = fresh.reporterBlocked === null ? "not known" : fresh.reporterBlocked ? "yes" : "no";
   const sure = await typed(deciding, [
     fresh.deletedByPerson ? "The person has deleted this account. Lifting closes it for good."
