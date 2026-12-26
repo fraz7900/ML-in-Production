@@ -174,8 +174,9 @@ it("says please update, loses the socket, goes away and comes back", async () =>
   await look();
   expect(app.drawn().some((one) => one.props.value === "half a sentence")).toBe(true);
   app.server.friends = [];
+  await look(3_000); // later than "just opened", which a return reads nothing for (T-052 A7f)
   await app.away();
-  await look();
+  await look(2_000); // a return waits this long for a connection's opening
   shows(CHAT_GONE_TEXT);
   app.server.refusal = "client_too_old";
   await press("Requests");

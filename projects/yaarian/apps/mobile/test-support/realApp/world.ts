@@ -138,7 +138,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
   /** The socket is lost, and after the app's wait a new one opens. */
   const reconnect = async () => {
     socket().onclose!();
-    await app.pass(2_000);
+    await app.pass(6_000); // the longest first wait (T-052 A7f)
     await online();
   };
   const unmount = () => {
