@@ -103,4 +103,75 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
     expect(out).not.toContain("account before");
     expect(out).not.toContain("exact handle");
   });
+
+  it("closing 1: unsure after close says nobody can see it, and retry works even when an unseen linked code exists", async () => {
+    const person = await t.account();
+    const real = decisionsOn(t.pool, "s1");
+    let first = true;
+    const out = await play(["4", person.handle, "close", "q"], {
+      act: {
+        invite: async (after, days) => {
+          if (first) {
+            first = false;
+            await real.invite(after, days);
+            return { answer: "unsure" };
+          }
+          return real.invite(after, days);
+        },
+      },
+    });
+    expect(out).toContain("It is not known whether a code was made; nobody can see it.");
+    expect(out).not.toContain("No code could be made now.");
+    const retry = await play(["4", person.handle, "yes", "", "q"]);
+    expect(retry).toContain("Write it down or send it now.");
+  });
+
+  it("closing 2: shows 'Last used on this phone: about <day>' derived from SESSION_TTL_SECONDS and moves on renewal", async () => {
+    const person = await t.account();
+    await t.sql("INSERT INTO sessions (token_hash, account_id, expires_at) VALUES ('h1', $1, $2)",
+      [person.id, new Date("2027-06-01T00:00:00Z")]);
+    const before = await play(["4", person.handle, "no", "q"]);
+    expect(before).toContain("Last used on this phone: about 2026-06-01 UTC");
+    await t.sql("UPDATE sessions SET expires_at = $1 WHERE token_hash = 'h1'",
+      [new Date("2027-12-01T00:00:00Z")]);
+    const after = await play(["4", person.handle, "no", "q"]);
+    expect(after).toContain("Last used on this phone: about 2026-12-01 UTC");
+  });
+
+  it("closing 3: shown code (groups of 4 with spaces) works via readInvitationCode for spaces, hyphens, plain, lowercase", async () => {
+    const { readInvitationCode, InvitationCode } = await import("@yaarian/shared");
+    const out = await play(["3", "no", "", "q"]);
+    const lines = out.split("\n");
+    const idx = lines.findIndex((l) => l.startsWith("Invitation code (valid 14 days):"));
+    const shown = lines[idx + 1]!;
+    for (const variant of [shown, shown.replaceAll(" ", "-"), shown.replaceAll(" ", ""), shown.toLowerCase()]) {
+      const parsed = readInvitationCode(variant);
+      expect(InvitationCode.safeParse(parsed).success).toBe(true);
+    }
+  });
+
+  it("closing 4: refuses close if account was deleted, suspended or replaced after screen was shown", async () => {
+    const [del, susp, repl] = [await t.account(), await t.account(), await t.account()];
+    const phone = "66666666-6666-4666-8666-666666666666";
+    await t.sql("UPDATE accounts SET line_id = $2 WHERE id = $1", [repl.id, phone]);
+    const outDel = await play(["4", del.handle, async () => {
+      await t.sql("INSERT INTO account_erasures (account_id, asked_at, due_at) VALUES ($1, now(), now() + interval '30 days')",
+        [del.id]);
+      return "close";
+    }, "q"]);
+    expect(outDel).toContain("deleted");
+    const outSusp = await play(["4", susp.handle, async () => {
+      await t.sql("UPDATE accounts SET status = 'suspended', status_reason = 'rules' WHERE id = $1", [susp.id]);
+      return "close";
+    }, "q"]);
+    expect(outSusp).toContain("suspended or banned");
+    const outRepl = await play(["4", repl.handle, async () => {
+      await t.sql("UPDATE accounts SET status = 'closed', closed_at = now(), install_hash = NULL WHERE id = $1", [repl.id]);
+      await t.account(phone);
+      return "close";
+    }, "q"]);
+    expect(outRepl).toContain("already closed");
+    expect((await t.sql("SELECT status FROM accounts WHERE id = $1", [del.id]))[0].status).toBe("active");
+    expect((await t.sql("SELECT status FROM accounts WHERE id = $1", [susp.id]))[0].status).toBe("suspended");
+  });
 });

@@ -5,6 +5,7 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 
+import { SESSION_TTL_SECONDS } from "../auth/replace.js";
 import { transactWithin } from "../budget.js";
 import { one } from "../db.js";
 import { HttpError } from "../http.js";
@@ -233,7 +234,7 @@ export function readReportConfirm(pool: Pool, reader: Reader, reportId: string):
 // Exact handle lookup for "Somebody lost their phone" (no search, no list of similar names; T-053 K3c2).
 export interface FoundByHandle {
   accountId: string; handle: string; status: string; createdAt: Date | null;
-  lastSignIn: Date | null; own: boolean; hasLivingOnLine: boolean;
+  lastSignIn: Date | null; own: boolean; hasLivingOnLine: boolean; deletedByPerson: boolean;
 }
 export function findByHandle(pool: Pool, reader: Reader, handle: string):
   Promise<Shown<FoundByHandle> | { answer: "not_found" }> {
@@ -241,13 +242,14 @@ export function findByHandle(pool: Pool, reader: Reader, handle: string):
     const mine = await ownIds(db, reader);
     const row = await one<{
       accountId: string; handle: string; status: string; createdAt: Date | null;
-      lastSignIn: Date | null; hasLivingOnLine: boolean;
+      lastSignIn: Date | null; hasLivingOnLine: boolean; deletedByPerson: boolean;
     }>(db, `SELECT a.id AS "accountId", a.handle, a.status, a.created_at AS "createdAt",
-        (SELECT max(s.expires_at) - interval '365 days' FROM sessions s WHERE s.account_id = a.id) AS "lastSignIn",
+        (SELECT max(s.expires_at) - make_interval(secs => $2) FROM sessions s WHERE s.account_id = a.id) AS "lastSignIn",
         (a.line_id IS NOT NULL AND EXISTS (SELECT 1 FROM accounts b
-          WHERE b.line_id = a.line_id AND b.status <> 'closed')) AS "hasLivingOnLine"
+          WHERE b.line_id = a.line_id AND b.status <> 'closed')) AS "hasLivingOnLine",
+        EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson"
       FROM accounts a WHERE lower(a.handle) = lower($1)
-      ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`, [handle]);
+      ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`, [handle, SESSION_TTL_SECONDS]);
     if (!row) return { answer: "not_found" as const };
     return { answer: "shown" as const, view: { ...row, own: mine.includes(row.accountId) } };
   });

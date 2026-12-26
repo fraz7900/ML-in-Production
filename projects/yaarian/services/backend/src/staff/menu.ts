@@ -45,6 +45,10 @@ async function inviteCode(session: Session): Promise<string> {
 async function issueLinkedCode(session: Session, accountId: string, afterClose: boolean): Promise<string> {
   const result = await session.act.invite(accountId, INVITE_DAYS);
   if (result.answer === "done") return showCodeOnce(session, result.code);
+  if (afterClose && result.answer === "unsure") {
+    return "The old account is closed. It is not known whether a code was made; nobody can see it. "
+      + "Make a new one from Somebody lost their phone.";
+  }
   if (afterClose) {
     return "The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.";
   }
@@ -74,12 +78,20 @@ async function lostPhone(session: Session): Promise<string> {
     "Close this account because the person lost their phone.",
     ...framed({ unframed: person.handle }, Math.max(terminal.width(), MIN_WIDTH)),
     `Account since: ${day(person.createdAt)}.`,
-    `Last sign-in: ${day(person.lastSignIn)}.`,
+    `Last used on this phone: about ${day(person.lastSignIn)}.`,
     "Only go on if you know this person and they asked you themselves.",
     "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
   ]);
   const typed = await terminal.ask("Type close to do it, or anything else to go back: ");
   if (typed !== "close") return "Nothing was done.";
+  // Re-check before closing: refuse if deleted, suspended, banned or replaced after the screen was shown.
+  const again = await findByHandle(pool, reader, handle);
+  if (again.answer === "not_found") return "That account is not there any more. Nothing was done.";
+  if (again.answer !== "shown") return WORDS[again.answer];
+  if (again.view.accountId !== person.accountId) return "That account changed meanwhile. Nothing was done.";
+  if (again.view.deletedByPerson) return "The person has deleted this account. Nothing was done.";
+  if (again.view.status === "closed") return "That account is already closed. Nothing was done.";
+  if (again.view.status !== "active") return "That account is suspended or banned. Nothing was done.";
   const closed = await session.act.closeAccount(person.accountId);
   if (closed.answer === "done") return issueLinkedCode(session, person.accountId, true);
   if (closed.answer === "unsure") {
