@@ -96,6 +96,7 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
 
   const open = () => {
     inFlight = true;
+    let wasAccepted = false;
     lastAttemptAt = elapsed();
     options.onStatus("connecting");
     const current = create(options.url, [subprotocol, token]);
@@ -107,6 +108,7 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
         current.close();
         return;
       }
+      wasAccepted = true;
       standing = setTimeout(() => {
         backoff = INITIAL_BACKOFF_MS;
         options.onStood?.();
@@ -130,6 +132,8 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
       inFlight = false;
       clearTimeout(standing);
       if (stopped) return;
+      // Wait floor after a loss counts from the loss of an accepted connection, never its old start (F-T-048-617).
+      if (wasAccepted) lastAttemptAt = elapsed();
       options.onStatus("closed");
       const draw = options.chance ?? chance;
       // Extra wait by chance up to the third wait (1, 2, 4 s) so a second restart is not followed by a rush (F-T-048-538).

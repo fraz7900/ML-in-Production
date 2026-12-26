@@ -112,4 +112,42 @@ describe("T-048 A7k2: clock, return floor, late suspended, and App.tsx:208", () 
     expect(app.problems).toEqual([]);
     app.unmount();
   });
+
+  it("617: returning right after a long accepted connection closes keeps the random wait from the loss", async () => {
+    const sockets: { onopen?: () => void; onclose?: () => void; protocol: string; close: () => void }[] = [];
+    const orig = (globalThis as { WebSocket: unknown }).WebSocket;
+    (globalThis as { WebSocket: unknown }).WebSocket = class {
+      onopen?: () => void;
+      onclose?: () => void;
+      protocol = "yaarian.v1";
+      constructor() { sockets.push(this); }
+      close() {}
+    };
+    let onFg: (() => void) | undefined;
+    jest.spyOn(Math, "random").mockReturnValue(0); // firstWait = 1000 ms
+    try {
+      const stop = connectEvents({
+        url: "wss://api.example.test/v1/events",
+        token: "yr1_" + "a".repeat(43),
+        onEvent: jest.fn(),
+        onStatus: jest.fn(),
+        onForeground: (cb) => {
+          onFg = cb;
+          return () => undefined;
+        },
+      });
+      sockets[0]!.onopen?.();
+      await jest.advanceTimersByTimeAsync(120_000);
+      sockets[0]!.onclose?.();
+      onFg?.(); // returns in the same moment as the loss
+      await jest.advanceTimersByTimeAsync(100);
+      // Must NOT reconnect immediately after 100 ms; the wait counts from the loss (1000 ms here).
+      expect(sockets).toHaveLength(1);
+      await jest.advanceTimersByTimeAsync(1_000);
+      expect(sockets).toHaveLength(2);
+      stop();
+    } finally {
+      (globalThis as { WebSocket: unknown }).WebSocket = orig;
+    }
+  });
 });
