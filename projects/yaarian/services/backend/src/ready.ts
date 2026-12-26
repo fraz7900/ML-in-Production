@@ -1,6 +1,8 @@
 // GET /readyz (T-051 H2): can this instance serve now? Postgres and Redis must both answer, after the migrations.
 import { Pool } from "pg";
 
+import { READY_POOL_SIZE } from "./config.js";
+
 // Far above a healthy answer on one machine (milliseconds), and below the 1.5 s and 2.5 s that people's own requests
 // wait for Redis and for a connection, so a probe learns of the trouble before they do.
 export const READY_LIMIT_MS = 1_000;
@@ -9,7 +11,7 @@ export const READY_RESULT_MS = 1_000;
 // One connection of its own, so that a slow database never costs the pools that serve people one.
 export function createReadyPool(connectionString: string): Pool {
   const pool = new Pool({
-    connectionString, max: 1, application_name: "yaarian_ready", connectionTimeoutMillis: READY_LIMIT_MS,
+    connectionString, max: READY_POOL_SIZE, application_name: "yaarian_ready", connectionTimeoutMillis: READY_LIMIT_MS,
     statement_timeout: READY_LIMIT_MS, query_timeout: READY_LIMIT_MS,
   });
   pool.on("error", () => undefined); // the next look reports it

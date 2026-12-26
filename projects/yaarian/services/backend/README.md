@@ -115,7 +115,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `DISCOVERY_CURSOR_SECRET` | staging | local only | under 32 characters or a `<...>` placeholder: no start; changed: cursors in use stop working, and a person at the step that asks about replacing an account is asked again | `startup_failed` |
 | `CONSENT_ERA` | staging | `1` in development | lower than the database's: no start (see "Restoring from a backup"); higher: every consent goes off, for good, so raise it only after a restore | `consent_era_behind`, `consent_era_blocked`, `startup_failed` |
 | `INVITATION_REQUIRED` | staging | `false` in development | `true` or `false` | `invitation_setting_required`, `startup_failed` |
-| `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false` | `friend_calls_setting_required`, `startup_failed` |
+| `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false`; `true` in staging with a `.invalid` LiveKit host: no start | `friend_calls_setting_required`, `friend_calls_need_livekit`, `startup_failed` |
 | `MIN_CLIENT_VERSION` | optional | none | not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | `startup_failed`, `min_client_version_unset` |
 | `LIVEKIT_URL` | staging | `ws://localhost:7880` | must be `wss://` with a DNS name; a host that does not exist: the start is good, calls answer 503 | `startup_failed` |
 | `LIVEKIT_API_KEY` | staging | `devkey` | wrong: calls fail at LiveKit | `startup_failed` |
@@ -134,7 +134,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `ROOM_CLEANUP_ALERT_ATTEMPTS` | optional | `5` | at least 1 | `startup_failed` |
 | `ROOM_CLEANUP_ALERT_AGE_SECONDS` | optional | `60` | at least 1 | `startup_failed` |
 | `PORT` | optional | `3000` | taken or out of range: no start | `startup_failed` |
-| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools must leave 10 of it free | `startup_failed` |
+| `DB_MAX_CONNECTIONS` | optional | `100` | the four pools and the readiness check's one connection must leave 10 of it free | `startup_failed` |
 | `DB_FOREGROUND_POOL_SIZE` | optional | `10` | must hold the viewer slots, the pre-auth pool and 3 more | `startup_failed` |
 | `DB_MAINTENANCE_POOL_SIZE` | optional | `3` | at least 1 | `startup_failed` |
 | `DB_DELIVERY_POOL_SIZE` | optional | `6` | at least 1 | `startup_failed` |

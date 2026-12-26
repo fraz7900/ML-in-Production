@@ -11,11 +11,18 @@ import { Revocations } from "./auth/revocations.js";
 import { RateLimiter } from "./limits.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
+// A promise and the hand that resolves it.
+function deferred<T = void>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => { resolve = done; });
+  return { promise, resolve };
+}
+
 describe("the subscriptions while they close", () => {
   // A pool that hands out its one client when the test says so.
   function slowPool() {
     const client = { query: vi.fn(async () => ({})), release: vi.fn(), on: vi.fn() };
-    const granted = Promise.withResolvers<PoolClient>();
+    const granted = deferred<PoolClient>();
     const connect = vi.fn(() => granted.promise);
     return { client, connect, pool: { connect } as unknown as Pool, grant: () => granted.resolve(client as unknown as PoolClient) };
   }
@@ -48,8 +55,8 @@ describe.skipIf(skipDbTests)("a sign-in to /v1/events that is on its way when th
 
   it("leaves no connection leased", async () => {
     const app = buildApp(db);
-    const entered = Promise.withResolvers<void>();
-    const resume = Promise.withResolvers<void>();
+    const entered = deferred();
+    const resume = deferred();
     const check = RateLimiter.prototype.check;
     vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, ...args) {
       await check.apply(this, args);

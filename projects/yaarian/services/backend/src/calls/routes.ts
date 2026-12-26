@@ -300,6 +300,10 @@ export async function prepareRoom(services: Services, id: string): Promise<CallR
     if (fresh.state !== "accepted" || fresh.room_ready_at) return { call: fresh };
     // No room for a friend call while they are off: the loop ends it (calls/must-end.ts).
     if (fresh.kind === "friend" && !services.config.FRIEND_CALLS_ENABLED) return { call: fresh };
+    // Nor for a practice call while practice is switched off (F-T-051-384).
+    if (fresh.kind === "practice" && !await one(db, "SELECT 1 FROM call_kind_switches WHERE kind = $1 AND enabled", [fresh.kind])) {
+      return { call: fresh };
+    }
     const pending = await pendingProvisioning(db, id);
     if (pending) {
       await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
