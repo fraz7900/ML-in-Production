@@ -4,8 +4,8 @@ import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 
 import { one } from "../db.js";
-import { between, count, lineOf, logged, ownIds, PERSON, reason, standing, theirs, until, wrap, type Reader,
-  type Shown } from "./read.js";
+import { between, count, Friendship, friendshipOf, lineOf, logged, ownIds, PERSON, reason, standing, theirs, until, wrap,
+  type Reader, type Shown } from "./read.js";
 import { openReport, writeStaffLog } from "./store.js";
 
 const ReportView = z.strictObject({
@@ -17,7 +17,7 @@ const ReportView = z.strictObject({
   // "not_stored": the report names a call of which nothing is stored any more.
   call: z.union([z.literal("not_stored"), z.strictObject({ kind: z.string(), at: z.date(), answered: z.boolean(),
     by: z.enum(["reporter", "reported"]) })]).nullable(),
-  friendship: z.strictObject({ since: z.date(), until }).nullable(), reporterBlocked: z.boolean(),
+  friendship: Friendship.nullable(), reporterBlocked: z.boolean(),
   reported: z.strictObject({ accountId: z.string(), handle: theirs.nullable(), interests: z.array(theirs),
     languages: z.array(theirs),createdAt: z.date().nullable(), status: z.string(), until, reason,
     newerAccount: z.boolean(), deletedByPerson: z.boolean() }),
@@ -27,6 +27,8 @@ const ReportView = z.strictObject({
   decisions: z.array(z.strictObject({ at: z.date(), action: z.string(), reason, until })),
   reporter: z.strictObject({ handle: theirs.nullable(), reports: count, people: count, noBreach: count,
     falseReports: count }),
+  // Other open reports by the same reporter line about the same reported line, so every report of a flood line can be opened.
+  samePair: z.array(z.string()),
 });
 export type ReportView = z.infer<typeof ReportView>;
 
@@ -43,11 +45,8 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
      FROM calls WHERE id = $1`, [found.callId]);
   // The status is that of the living account of the phone, which a decision would meet.
   const [sender, person] = [await standing(db, found.reporter), await standing(db, found.target)];
-  // The one with the living accounts first, then the one that is not over.
-  const friendship = await one(db, `SELECT since, removed_at AS until FROM friendships
-    WHERE ${between("account_a", "account_b")}
-    ORDER BY (account_a = ANY($3))::int + (account_b = ANY($3))::int DESC, removed_at DESC NULLS FIRST, since DESC LIMIT 1`,
-  [by, about, [sender.id, person.id]]);
+  // The one with the living accounts first, then the one that is not over (read.ts friendshipOf).
+  const friendship = await friendshipOf(db, by, about, [sender.id, person.id]);
   const blocked = await one(db, "SELECT 1 FROM blocks WHERE blocker = ANY($1) AND target = ANY($2)", [by, about]);
   const profile = (await one<{ interests: string[]; languages: string[]; createdAt: Date | null }>(db,
     `SELECT interests, languages, created_at AS "createdAt" FROM accounts WHERE id = $1`, [found.target]))!;
@@ -81,6 +80,9 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
         count(*) FILTER (WHERE r.outcome = 'false_report')::int AS "falseReports"
       FROM reports r JOIN accounts b ON b.id = r.target WHERE r.reporter = ANY($1) AND r.target <> ALL($2)`,
     [by, mine]) },
+    samePair: (await db.query<{ id: string }>(`SELECT id FROM reports
+      WHERE closed_at IS NULL AND reporter = ANY($1) AND target = ANY($2) AND id <> $3
+      ORDER BY created_at, id`, [by, about, found.id])).rows.map((row) => row.id),
   };
 }
 
@@ -97,7 +99,9 @@ async function raisesQuestion(db: PoolClient, mine: string[], seen: { reporter: 
 type ReadAnswer = Shown<ReportView> | { answer: "not_found" | "about_you" | "you_know_them" };
 
 // `confirmed`: the reader has said yes to the question after `you_know_them`.
-export function readReport(pool: Pool, reader: Reader, id: string, { confirmed = false } = {}): Promise<ReadAnswer> {
+// `logOpen`: false when re-reading the same open report after a decision by the same reader (T-053 K3d2 / 483).
+export function readReport(pool: Pool, reader: Reader, id: string, { confirmed = false, logOpen = true } = {}):
+  Promise<ReadAnswer> {
   return logged<ReadAnswer>(pool, async (db) => {
     const mine = await ownIds(db, reader);
     const select = () => one<Found & { openedBefore: boolean }>(db, `SELECT id, reporter, target, category,
@@ -109,7 +113,7 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
     if (mine.includes(seen.target)) return { answer: "about_you" };
     const youKnowThem = await raisesQuestion(db, mine, seen);
     if (youKnowThem && !confirmed) return { answer: "you_know_them" };
-    if (await openReport(db, reader.staff, id) === "not_found") return { answer: "not_found" };
+    if (logOpen && await openReport(db, reader.staff, id) === "not_found") return { answer: "not_found" };
     // Read again under the report's lock.
     const found = (await select())!;
     const result = found.outcome === null ? null
@@ -120,7 +124,7 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
   });
 }
 
-type DeclineAnswer = { answer: "noted" | "not_found" | "about_you" | "not_asked" | "busy" | "not_shown" };
+type DeclineAnswer = { answer: "noted" | "not_found" | "about_you" | "not_asked" | "busy" | "not_shown" | "reader_gone" };
 
 // The reader said no to the question. A line is written only for a report that is there and raises it: the log cannot be
 // changed, and nothing is written for what did not happen.

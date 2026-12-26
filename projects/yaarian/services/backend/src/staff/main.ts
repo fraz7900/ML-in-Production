@@ -54,15 +54,28 @@ async function staffCommand(): Promise<number> {
     if (known !== "ok") throw new Refused(known === "no_account" ? "unknown_account" : "account_gone");
 
     const terminal = terminals.openTerminal(process.stdin, process.stdout);
+    let decisionState: "idle" | "running" | "done" | "not_done" | "not_known" = "idle";
+    let endedBySignal = false;
     try {
       await runMenu({ terminal, pool, reader: { staff: staff!, ...account && { account } },
-        retentionDays: config.REPORT_RETENTION_DAYS, adultsOnly: adults === "on", act: decisionsOn(pool, staff!) });
+        retentionDays: config.REPORT_RETENTION_DAYS, adultsOnly: adults === "on", act: decisionsOn(pool, staff!),
+        onDecision: (state) => { decisionState = state; } });
       return 0;
     } catch (error) {
-      if (error instanceof terminals.Left) return error.why === "interrupted" ? 130 : 1;
+      if (error instanceof terminals.Left) {
+        endedBySignal = true;
+        return error.why === "interrupted" ? 130 : 1;
+      }
+      endedBySignal = true;
       throw error;
     } finally {
       terminal.clear();
+      if (endedBySignal && decisionState !== "idle") {
+        const line = decisionState === "done" ? "The last decision was done."
+          : decisionState === "not_done" ? "The last decision was not done."
+            : "It is not known whether the last decision was done. Look again in a minute.";
+        terminal.print([line]);
+      }
       terminal.close();
     }
   } finally {

@@ -104,7 +104,7 @@ describe.skipIf(skipDbTests)("T-053 K3b2: the decisions of the command", { timeo
     // The confirmation alone: the list above it says the same about the block.
     const before = screen.slice(screen.indexOf("Lift. The account"), screen.indexOf("Type lift"));
     expect(before).toContain("A reporter has blocked this person: yes.");
-    expect(before).toContain("Nothing that ended comes back.");
+    expect(before).toContain("Friends see this person again and can write to them. Ended calls and requests do not come back.");
     expect(await row(b)).toMatchObject({ status: "active" });
     expect(screen).toContain("Done.");
   });
