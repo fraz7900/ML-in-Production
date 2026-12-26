@@ -1,0 +1,66 @@
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
+
+import { skipDbTests } from "../test-db.js";
+import { readFixtures } from "./test-read-fixtures.js";
+
+const backend = new URL("../../", import.meta.url).pathname;
+
+describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeout: 30_000 }, () => {
+  const t = readFixtures();
+
+  it.each([
+    { finding: 465, width: 18 },
+    { finding: 712, width: 80 },
+    { finding: "unchanged", width: 160 },
+  ])("$finding: resumes a close question at $width columns", async ({ width }) => {
+    const person = await t.account();
+    const socket = `k3k_resize_${randomUUID()}`;
+    const tmux = (...args: string[]) => execFileSync("tmux", ["-L", socket, "-f", "/dev/null", ...args], { encoding: "utf8" });
+    const send = (...args: string[]) => tmux("send-keys", "-t", "t", ...args);
+    const type = (line: string) => { send("-l", line); send("Enter"); };
+    const pane = () => tmux("capture-pane", "-pJ", "-t", "t");
+    const waitFor = (line: string) => expect.poll(pane, { timeout: 5_000 }).toContain(line);
+    const actions = async () => (await t.lines()).map((line) => line.action);
+    tmux("new-session", "-d", "-s", "t", "-x", "160", "-y", "30", "-c", backend, "env", "-i",
+      `PATH=${process.env.PATH}`, "TERM=tmux-256color", "DEPLOY_ENV=test", `DATABASE_URL=${t.url}`,
+      "INVITATION_REQUIRED=true", "STAFF_NAME=s1", "PS1=K3K$ ", "bash", "--norc", "--noprofile");
+    try {
+      await waitFor("K3K$");
+      type("node --import tsx src/staff/main.ts; echo staff-exit=$?");
+      await waitFor("1 open reports");
+      type("4");
+      await waitFor("Type the exact handle");
+      type(person.handle);
+      await waitFor("Type close");
+      send("C-z");
+      await waitFor("Stopped");
+      if (width !== 160) tmux("resize-window", "-t", "t", "-x", String(width));
+      expect(tmux("display-message", "-p", "-t", "t", "#{pane_width}").trim()).toBe(String(width));
+      type("fg");
+      await expect.poll(() => /Press Enter|Type close|Window is too narrow/.test(pane())).toBe(true);
+      const resumed = pane();
+      if (width === 160) {
+        expect(resumed).toContain("Type close");
+        expect(resumed).toContain(person.handle);
+        type("close");
+        await waitFor("Press Enter when you have written it down");
+        expect(await actions()).toContain("close_account");
+      } else {
+        expect.soft(resumed).toContain("Press Enter to go back");
+        expect.soft(resumed).not.toContain(person.handle);
+        expect.soft(resumed).not.toContain("Type close");
+        // The old question must stay cancelled even after returning to its original width.
+        if (width === 18) tmux("resize-window", "-t", "t", "-x", "160");
+        type("close");
+        await expect.poll(() => /Nothing was done|written it down/.test(pane())).toBe(true);
+        expect.soft(await actions()).not.toContain("close_account");
+        expect.soft(await actions()).not.toContain("invite");
+        expect(pane()).toContain("Nothing was done.");
+      }
+    } finally {
+      tmux("kill-server");
+    }
+  });
+});
