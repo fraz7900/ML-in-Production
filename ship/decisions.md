@@ -6833,3 +6833,12 @@ six are the recommended options"). The operator's message, quoted:
 - Older and serious, not caused by K3m: F-T-055-435 (a page can say "Now the bio has other text." beside an empty bio, if a colleague empties it in the same moment). MINOR: 781 to 785.
 - K3m was the last pass the user had allowed (D-568), so this goes to the user (`docs/review-protocol.md` section 4). Question 68: may there be one more small repair (K3n, brief `T-053/k3n-brief.md`), started only after the Opus review of the whole staff command at `27db3829`, so that one pass repairs both lists? (a) (recommended) yes, 780, 435, 781, 785, two test gaps and what Opus confirms, then a fresh Opus and a fresh Astra review of only that; (b) no: it stays as a known point, and the staff command waits, because the rule that both newest records are PASS before a merge into main holds in both cases.
 - The Opus review does not wait for the answer. It has never been finished for the whole staff command, and it is needed in both cases.
+
+## D-574 (2026-12-26, 17:32 EST): the user: questions 63 and 64, both (a); the OpenCode trial waits
+
+- Channel: relayed by the operator session. It showed the user questions 63 and 64 with their options and its recommendation of (a), then questions 65, 66 and 67 with the advice to wait on all three until the Gemini comparison on the same old cases is in. It asked: "Do you want to build both fixes and hold off on OpenCode? Reply "63 a, 64 a, wait on OpenCode" if so." The user answered: "Yes".
+- 63 (a), answers D-569: F5f as in `T-052/f5f-brief.md`; then a fresh Opus and a fresh Astra review of only that.
+- 64 (a), answers D-570: F6e as in `T-052/f6e-brief.md`, with the four tests and the proof with a second connection that really waits; then a fresh Opus and a fresh Astra review.
+- 65, 66, 67: not refused, they wait. No purchase, no account, no code to a new model host, no installation or configuration. First Gemini Neon reads five of the same old cases (advisory, D-234), in the new Gemini week from Dec 28.
+- Builders: Gemini Helium (D-237, D-281), the two that built F5e and F6d, each in its own folder.
+- Correction: D-573 is headed 16:54 EST; it was written at 16:52 EST.
