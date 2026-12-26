@@ -41,10 +41,10 @@ describe.skipIf(skipDbTests)("F6d guards: 753, 538, 564, 570", { timeout: 30_000
       const frDue = await getFriendshipId(suite.pool, l, dDue);
       await people.block(l, dDue);
 
-      // Too-young pair is 47.5h old (< 48h); due pair is 50h old; line is 47h ago (ahead of both, valid clock).
+      // Too-young pair is 47.5h old (< 48h); due pair is 50h old; line is 46h ago (ahead of both, valid clock).
       await suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '47.5 hours' WHERE id = $1", [frYoung]);
       await suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '50 hours' WHERE id = $1", [frDue]);
-      await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '47 hours' WHERE id = 1");
+      await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '46 hours' WHERE id = 1");
 
       const loop = createEraseLoop({
         pool: suite.pool,
@@ -65,11 +65,9 @@ describe.skipIf(skipDbTests)("F6d guards: 753, 538, 564, 570", { timeout: 30_000
       await people.send("POST", `/v1/friend-requests/${rB.id}/actions`, dBatch, { requestId: rB.id, action: "accept" });
       const frBatch = await getFriendshipId(suite.pool, l, dBatch);
       await suite.pool.query(
-        "INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ('msg_f6d_1', $1, $2, 'm1', clock_timestamp() - interval '50 hours')",
-        [frBatch, l.accountId],
-      );
-      await suite.pool.query(
-        "INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ('msg_f6d_2', $1, $2, 'm2', clock_timestamp() - interval '50 hours')",
+        `INSERT INTO messages (id, friendship_id, sender, text, sent_at)
+         SELECT 'msg_f6d_' || g, $1, $2, 'm' || g, clock_timestamp() - interval '50 hours'
+         FROM generate_series(1, 501) AS g`,
         [frBatch, l.accountId],
       );
       await people.block(l, dBatch);
@@ -105,10 +103,10 @@ describe.skipIf(skipDbTests)("F6d guards: 753, 538, 564, 570", { timeout: 30_000
           return typeof v === "function" ? v.bind(target) : v;
         },
       });
-      // With batch deleted = 2, count sees age 47h (< 48h) so remaining MUST be 0 (not due).
+      // With batch deleted = 500 and 1 message left, count sees age 47h (< 48h) so remaining MUST be 0 (not due).
       const stepRes = await eraseChatStep(wrappedPool, frBatch);
       expect(stepRes.status).toBe("deleted_batch");
-      expect(stepRes.deleted).toBe(2);
+      expect(stepRes.deleted).toBe(500);
       expect(stepRes.remaining).toBe(0);
     } finally {
       await app.close();
@@ -306,8 +304,9 @@ describe.skipIf(skipDbTests)("F6d guards: 753, 538, 564, 570", { timeout: 30_000
 
       const res = await eraseChatStep(wrappedPool, fr);
       expect(res.status).toBe("erased");
-      // Without transactionTimeoutMs, transact sends NO SET LOCAL statement_timeout per statement.
-      expect(caps.length).toBeGreaterThanOrEqual(2);
+      // Without transactionTimeoutMs, transact only emits 1 SET LOCAL per transaction (2 total).
+      // With transactionTimeoutMs, each query also gets a per-statement SET LOCAL statement_timeout (>= 4 total).
+      expect(caps.length).toBeGreaterThanOrEqual(4);
       expect(Math.min(...caps)).toBeLessThanOrEqual(1_000);
     } finally {
       await app.close();

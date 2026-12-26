@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 
 import { buildApp } from "../../app.js";
-import { one, transact } from "../../db.js";
+import { transact } from "../../db.js";
 import { orderedPair } from "../../friends.js";
 import { RateLimiter } from "../../limits.js";
 import { idleMedia } from "../../pair-lock-harness.js";
