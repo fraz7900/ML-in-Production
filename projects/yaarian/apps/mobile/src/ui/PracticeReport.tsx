@@ -3,7 +3,7 @@
  * so that no answer can be tapped and no other card comes while it is open. It stays when the request ends.
  */
 import type { AccountId } from "@yaarian/shared";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -13,6 +13,7 @@ import { CLOSE, SOMEONE } from "../viewmodel/practiceTexts";
 import { cardPlace, type BlockPeer, type SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { Button } from "./kit";
 import { SafetyPanel } from "./ReportPanel";
+import { elapsed, useTapGuard } from "./tapGuard";
 import { CoveredContext } from "./Underneath";
 
 /** Whom the panel is about, kept from the tap: the request may be gone before the panel is. */
@@ -45,11 +46,8 @@ export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, rep
     close();
   };
   // The panel comes where "Report or block" was: the second tap of a double tap blocks nobody (F-T-041-2599).
-  const blockReady = useRef(false);
-  useEffect(() => {
-    const timer = setTimeout(() => (blockReady.current = true), CARD_GUARD_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  // A touch that began inside the second does not count after it (F-T-052-303).
+  const blockReady = useTapGuard(elapsed, useRef(elapsed()), CARD_GUARD_MS);
   return (
     <CoveredContext.Provider value={covered}>
       <SafeAreaView style={styles.all}>
@@ -67,7 +65,7 @@ export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, rep
               outbox={outbox}
               place={cardPlace(requestId)}
               onBlocked={close}
-              blockReady={() => blockReady.current}
+              blockReady={blockReady}
             />
           </ScrollView>
           <View style={styles.buttons}>

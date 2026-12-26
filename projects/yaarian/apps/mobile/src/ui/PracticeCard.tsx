@@ -27,9 +27,15 @@ export interface PracticeCardProps {
 
 const silent = (): void => undefined;
 
-function CardButton({ label, onPress, quiet = false }: { label: string; onPress: () => void; quiet?: boolean }) {
+/** `guarded`: told when a touch begins and ends, for the buttons that wait out the card's first second. */
+function CardButton({ label, onPress, quiet = false, guarded }: { label: string; onPress: () => void; quiet?: boolean; guarded?: { touch: () => void; lift: () => void } }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.button, quiet ? styles.quiet : styles.loud]}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      {...(guarded === undefined ? {} : { onPressIn: guarded.touch, onPressOut: guarded.lift })}
+      style={[styles.button, quiet ? styles.quiet : styles.loud]}
+    >
       <Text style={quiet ? styles.quietText : styles.loudText}>{label}</Text>
     </Pressable>
   );
@@ -76,6 +82,7 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
             <CardButton
               label={REPORT_OR_BLOCK}
               quiet
+              guarded={model}
               onPress={() => {
                 const request = model.reported(requestId);
                 if (request !== null) onReport(request);
@@ -91,8 +98,8 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
       ) : (
         // One below the other, so that the largest type has room; outside the scrolling part, so that both stay in sight.
         <View style={styles.buttons}>
-          <CardButton label={YES_BUTTON} onPress={() => model.yes(requestId)} />
-          <CardButton label={NOT_NOW_BUTTON} onPress={() => model.notNow(requestId)} quiet />
+          <CardButton label={YES_BUTTON} onPress={() => model.yes(requestId)} guarded={model} />
+          <CardButton label={NOT_NOW_BUTTON} onPress={() => model.notNow(requestId)} quiet guarded={model} />
           {/* Below the answers, and its line is kept also when empty: nothing moves them (F-T-041-2479). */}
           <Text numberOfLines={1} accessible={view.more !== null}>
             {view.more ?? " "}

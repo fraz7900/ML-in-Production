@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { Keyboard, StyleSheet, View } from "react-native";
 
 import type { CallController } from "../calls/CallController";
@@ -43,8 +43,10 @@ export function Underneath({ calls, practice = null, panel = false, children }: 
     if (gone) Keyboard.dismiss();
   }, [gone]); // for a call's screen the call layer closes it, over whatever it comes (F-T-053-96)
   const hidden = under || gone;
+  // A new function when that changes, so that what waits beneath to be seen is drawn again (F-T-052-289).
+  const told = useMemo(() => () => covered(), [covered, hidden]);
   return (
-    <CoveredContext.Provider value={covered}>
+    <CoveredContext.Provider value={told}>
       <View style={gone ? styles.gone : styles.all} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}>
         {children}
       </View>

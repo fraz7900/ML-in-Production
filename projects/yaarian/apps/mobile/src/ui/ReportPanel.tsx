@@ -101,7 +101,7 @@ export function SafetyPanel({
   /** Given where the caller itself decides whether a failed Block is seen (a call, whose screen changes as it stops). */
   blockFailureSeen?: () => boolean;
   /** While this says no, "Block" does nothing: a panel that came under the finger. */
-  blockReady?: () => boolean;
+  blockReady?: (() => boolean) & { pressIn?: () => void; pressOut?: () => void };
   /** Given where a "Close" around the panel gives words up: only those typed or shown here (F-T-053-41). */
   place?: string;
   /** Told whether the report form is open. */
@@ -266,6 +266,8 @@ export function SafetyPanel({
         <Button
           label="Block"
           kind="danger"
+          {...(blockReady?.pressIn === undefined ? {} : { onPressIn: blockReady.pressIn })}
+          {...(blockReady?.pressOut === undefined ? {} : { onPressOut: blockReady.pressOut })}
           onPress={() => {
             if (blockReady?.() === false) return;
             if (blockPeer !== undefined) return void blockThroughController(blockPeer);
