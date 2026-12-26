@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { Bio } from "./bio.js";
+import { Bio, StoredBio } from "./bio.js";
 import { AccountId, Cursor, DisplayHandle } from "./common.js";
 
 /**
@@ -33,14 +33,15 @@ export const ProfileCard = z.strictObject({
   handle: DisplayHandle,
   interests: z.array(InterestSlug).max(MAX_INTERESTS),
   languages: z.array(LanguageCode).min(1).max(MAX_LANGUAGES),
-  /** Left out when the person has written none. */
-  bio: Bio.optional(),
+  /** Left out when the person has written none. Shown as plain text and as the person's own words, never as the app's. */
+  bio: StoredBio.optional(),
 });
 export type ProfileCard = z.infer<typeof ProfileCard>;
 
 /**
  * `PUT /v1/me/profile`; the answer is the new ProfileCard. `bio`: a text replaces the old one, `null` takes it away, and
- * without the key it stays as it is, so that an app that knows no bio does not erase one.
+ * without the key it stays as it is. An app sends the key ONLY if the person changed the bio in this form: what was read
+ * earlier may be out of date (staff can empty a bio), or stored under an earlier rule that this app would refuse.
  */
 export const ProfileUpdate = z.strictObject({
   interests: z.array(InterestSlug).max(MAX_INTERESTS),
