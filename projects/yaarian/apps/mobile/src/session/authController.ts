@@ -191,7 +191,7 @@ export class AuthController {
   /** A trigger arrived while an attempt was running: check once more when it ends (F-T-033-364). */
   private returnedDuringAttempt = false;
   /** Set while the events connection is refused or lost: the sign-in's status is asked again and again (D-351). */
-  private watch: { token: string; cancel: () => void; elapsedMs: number; dateMs: number; dueMs: number } | null = null;
+  private watch: { token: string; cancel: () => void; elapsedMs: number; dateMs: number; dueMs: number; retriedNoAnswer: boolean } | null = null;
   /** When the last status question went out (both clocks); belongs to the current sign-in (F-T-048-536, 539). */
   private lastAsked: { elapsedMs: number; dateMs: number } | null = null;
   /** The status questions that have no answer yet, whoever asked. */
@@ -356,7 +356,7 @@ export class AuthController {
       return;
     }
     const wait = accepted ? this.acceptedLossWait() : Math.floor(this.chance() * WATCH_FIRST_SPREAD_MS);
-    this.watch = { token, cancel: () => undefined, elapsedMs: 0, dateMs: 0, dueMs: 0 };
+    this.watch = { token, cancel: () => undefined, elapsedMs: 0, dateMs: 0, dueMs: 0, retriedNoAnswer: false };
     this.scheduleWatch(this.watch, wait);
   }
 
@@ -397,7 +397,15 @@ export class AuthController {
     watch.elapsedMs = this.monotonicNow();
     watch.dateMs = this.now().getTime();
     this.scheduleWatch(watch, WATCH_EVERY_MS + Math.floor(this.chance() * WATCH_SPREAD_MS));
-    await this.checkAccount();
+    const answered = await this.askAccount();
+    // A watch question with no answer is retried once after 60 s; if that fails too, the 5..7 min wait holds (A7i).
+    if (!answered && !watch.retriedNoAnswer && this.watch === watch && this.view.barred === null && !this.keyDead()) {
+      watch.retriedNoAnswer = true;
+      watch.cancel();
+      this.scheduleWatch(watch, WATCH_ON_RETURN_MS);
+    } else if (answered && this.watch === watch) {
+      watch.retriedNoAnswer = false;
+    }
   }
 
   /**
@@ -420,9 +428,13 @@ export class AuthController {
    * server without this route, changes nothing about that.
    */
   async checkAccount(): Promise<void> {
+    await this.askAccount();
+  }
+
+  private async askAccount(): Promise<boolean> {
     const token = this.token();
     const read = this.sessionApi?.accountStatus?.bind(this.sessionApi);
-    if (token === null || read === undefined) return;
+    if (token === null || read === undefined) return false;
     const asked = (this.asked += 1);
     this.lastAsked = { elapsedMs: this.monotonicNow(), dateMs: this.now().getTime() };
     const era = this.eraOfLife();
@@ -431,13 +443,16 @@ export class AuthController {
     try {
       answer = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => read(token, signal));
     } catch (failure) {
-      if (isServerUnauthorized(failure)) return this.sessionRejected(token);
+      if (isServerUnauthorized(failure)) {
+        await this.sessionRejected(token);
+        return false;
+      }
       answer = TIMEOUT; // no answer, whatever the reason
     } finally {
       this.questionsOut -= 1;
     }
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
-    if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return;
+    if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return answer !== TIMEOUT;
     if (answer !== TIMEOUT) this.countsFrom = asked;
     if (answer !== TIMEOUT && answer.status === "active") this.accountAlive(era);
     const { barred } = this.view;
@@ -449,6 +464,7 @@ export class AuthController {
       this.hooks.suspend?.(false);
       this.update({ barred: null });
     }
+    return answer !== TIMEOUT;
   }
 
   private bar(status: BarredStatus | null): void {

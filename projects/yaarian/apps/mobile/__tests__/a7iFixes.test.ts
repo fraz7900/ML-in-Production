@@ -142,6 +142,21 @@ describe("F-T-048-536 & 539: accepted loss within 0..10 s, floored at 60 s after
     await flush();
     expect(t.status).toHaveBeenCalledTimes(1);
   });
+  it("retries a watch question with no answer once after 60 s, then waits 5..7 min", async () => {
+    const t = await makeController();
+    t.status.mockRejectedValueOnce(new Error("503")).mockRejectedValueOnce(new Error("503"));
+    t.auth.connectionRefused(tokenFor("A"), true);
+    await flush();
+    expect(t.status).toHaveBeenCalledTimes(1);
+    await t.advance(59 * SEC);
+    expect(t.status).toHaveBeenCalledTimes(1);
+    await t.advance(1 * SEC);
+    expect(t.status).toHaveBeenCalledTimes(2);
+    await t.advance(4 * MIN + 59 * SEC);
+    expect(t.status).toHaveBeenCalledTimes(2);
+    await t.advance(1 * SEC);
+    expect(t.status).toHaveBeenCalledTimes(3);
+  });
 });
 
 it("F-T-048-538: adds scatter at 1000, 2000, 4000 ms, and none at 8000 ms", () => {
