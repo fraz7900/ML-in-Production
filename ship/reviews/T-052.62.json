@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "bc70285ab964994adf1fca5b07679b69b3bb9b79",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ac8ee74a-b53e-4539-bc73-d348ac28cd52"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T21:00:33.592192+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "bc70285ab964994adf1fca5b07679b69b3bb9b79",
+    "verdict": "PASS",
+    "summary": "PASS. Astra S, 74e78f36..bc70285ab964994adf1fca5b07679b69b3bb9b79. 671 and 662, 672 and 660, 661, 663 and 670, 700 stay fixed. R1, T4, T5, P6 and P8 confirm friend memory, warning and per-message advice through timeout, retry, successful send and later failure. See data/f5e-s/. Simulated app only. No device, real speech, live services or full suite.",
+    "findings": [
+      {
+        "id": "F-T-052-671",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 372,
+        "title": "Returning to a known friend silently drops the chat-loss warning",
+        "evidence": "[ordinary mistake] R1 retained both warnings on held and failed revisits.",
+        "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-662",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 372,
+        "title": "At the next visit to a friend's profile the Block question does not say that the chat is lost, until the list answers again",
+        "evidence": "[ordinary mistake] R1 blocked once with both warnings in either request direction.",
+        "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-672",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 168,
+        "title": "The report-first hint follows unrelated sends and forgets a completed report",
+        "evidence": "[ordinary mistake] P8 tracked the message through failure, retry, late success and another failed send.",
+        "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-660",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 419,
+        "title": "'If you want to report a message, do that first.' follows the open form, not the message",
+        "evidence": "[ordinary mistake] T4 kept advice on the other message and hid it on the reported one across edits and reopening.",
+        "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-661",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 23,
+        "title": "On Android the chat warning that joins an open Block question comes in a live line that is already filled",
+        "evidence": "[missing context] T5 and the Android joining-line case passed.",
+        "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 504,
+        "title": "Breaks of the new Block question and of the farewell go unnoticed",
+        "evidence": "[ordinary mistake] The Block and farewell tests passed. Neither component changed.",
+        "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-670",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 504,
+        "title": "Tests miss in-flight advice and live-line mounting",
+        "evidence": "[ordinary mistake] The in-flight and split notice cases passed.",
+        "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-700",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5dApp.test.ts",
+        "line": 318,
+        "title": "The original m11 fault still passes the app tests for report memory",
+        "evidence": "[ordinary mistake] P8 and the committed F5d case retained late success across reopening.",
+        "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5d-s/.",
+        "decision": null
+      }
+    ]
+  }
+}

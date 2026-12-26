@@ -1,0 +1,175 @@
+  console.log
+    ios failed { said: 1, visible: true } undefined YaarianSomething went wrong. Please try again.Try againSign out on this phoneThanks, we received your report.
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:44:14)
+
+  console.log
+    ios failed resolved 1 false undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:48:14)
+
+  console.log
+    ios held { said: 1, visible: true } undefined YaarianLoading…Sign out on this phoneThanks, we received your report.
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:44:14)
+
+  console.log
+    ios held resolved 1 false undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:48:14)
+
+  console.log
+    ios cover [ true ] 1 true 12 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    ios overlap [ true ] 0 false 18 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    ios replace [ true, true ] 1 true 24 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    ios navigate [ true ] 1 true 12 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    ios form [ true ] 1 true 18 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    ios gap [ true ] 0 false undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:54:14)
+
+  console.log
+    ios late403 { said: 1, visible: true } undefined YaarianSomething went wrong. Please try again.Try againSign out on this phoneThanks, we received your report.
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:44:14)
+
+  console.log
+    ios late403 resolved 1 false undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:48:14)
+
+  console.log
+    ios sameTick [ true, true ] 1 true undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:76:34)
+
+  console.log
+    android failed { said: 1, visible: true } undefined YaarianSomething went wrong. Please try again.Try againSign out on this phoneThanks, we received your report.
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:44:14)
+
+  console.log
+    android failed resolved 1 false undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:48:14)
+
+  console.log
+    android held { said: 1, visible: true } undefined YaarianLoading…Sign out on this phoneThanks, we received your report.
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:44:14)
+
+  console.log
+    android held resolved 1 false undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:48:14)
+
+  console.log
+    android cover [ true ] 1 true 12 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    android overlap [ true ] 0 false 18 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    android replace [ true, true ] 1 true 24 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    android navigate [ true ] 1 true 12 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    android form [ true ] 1 true 18 undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:82:12)
+
+  console.log
+    android gap [ true ] 0 false undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:54:14)
+
+  console.log
+    android late403 { said: 1, visible: true } undefined YaarianSomething went wrong. Please try again.Try againSign out on this phoneThanks, we received your report.
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:44:14)
+
+  console.log
+    android late403 resolved 1 false undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:48:14)
+
+  console.log
+    android sameTick [ true, true ] 1 true undefined
+
+      at Object.log (../../../../data/f5e-s/check.test.ts:76:34)
+
+FAIL ../../../../data/f5e-s/check.test.ts (7.895 s)
+  ● ios overlap
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      81 |    if(mode==="form"||mode==="replace")await press(app,"Back");
+      82 |    console.log(os,mode,seen,said(),show(),calls,snap());
+    > 83 |    expect(said()).toBe(1);expect(show()).toBe(true);
+         |                   ^
+      84 |    if(mode==="form"){
+      85 |      await press(app,"Report message",1);await press(app,"Back");expect(show()).toBe(false)
+      86 |    }
+
+      at Object.toBe (../../../../data/f5e-s/check.test.ts:83:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android overlap
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      81 |    if(mode==="form"||mode==="replace")await press(app,"Back");
+      82 |    console.log(os,mode,seen,said(),show(),calls,snap());
+    > 83 |    expect(said()).toBe(1);expect(show()).toBe(true);
+         |                   ^
+      84 |    if(mode==="form"){
+      85 |      await press(app,"Report message",1);await press(app,"Back");expect(show()).toBe(false)
+      86 |    }
+
+      at Object.toBe (../../../../data/f5e-s/check.test.ts:83:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 20 passed, 22 total
+Snapshots:   0 total
+Time:        8.019 s
+Ran all test suites matching f5e-s/check\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

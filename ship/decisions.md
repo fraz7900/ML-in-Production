@@ -6796,3 +6796,19 @@ six are the recommended options"). The operator's message, quoted:
 - 61 (a), answers D-566: F5e as in `T-052/f5e-brief.md`; then a fresh Opus and a fresh Astra review of only that.
 - 62 (a), answers D-567: K3m as in `T-053/k3m-brief.md`, new and older points together; then a fresh Opus and a fresh Astra review.
 - Builders: Gemini Helium (D-237, D-281), the two that built F5d and K3l, each in its own folder.
+
+## D-569 (PENDING, 2026-12-26, 16:05 EST): orchestrator: the app repair after F5e; question 63
+
+- Head `bc70285a` (F5e). Astra (ac8ee74a): T-052, T-054, T-055 PASS; T-048 FAIL on one new point (F-T-048-790, MAJOR, class regression). 780 is repaired.
+- 790: the waiting "Thanks, we received your report." is drawn only when the own profile is there. If the screen is built anew and the profile cannot be loaded, or its answer never comes, the thanks is never said. The report itself is not lost. The orchestrator has read it in the code: true, and it had allowed that condition when it read F5e.
+- F5e was the last pass the user had allowed (D-568), so this goes to the user (`docs/review-protocol.md` section 4). Question 63: may F5f (brief `T-052/f5f-brief.md`) take the condition away and let the line keep its place when the screen under it changes? (a) (recommended) yes: about five lines, then a fresh Opus and a fresh Astra review of only that; (b) no: it stays as a known point, and T-048 waits, because the rule that both newest records are PASS before a merge into main holds in both cases.
+- Until the answer nothing is built on this part of the app; the Opus review on claude5 waits too.
+
+## D-570 (PENDING, 2026-12-26, 16:05 EST): orchestrator: the erasing job after F6d; question 64
+
+- Head `2250a4c2` (F6d). Astra (afd2c0e8): T-052 FAIL. Repaired: 602, 590 (their old form), 750, 751, 752, 538, 564. Two MAJOR points are open.
+- 578, not repaired: work that the database puts off until COMMIT can hold a chat's row for about 1.5 seconds instead of 1. PostgreSQL switches its time limit off before COMMIT, so the limit that F6d sets there does nothing. The F6d brief of the orchestrator had ordered this means; the mistake is the orchestrator's. Our own database schema has no such put-off work today.
+- 780, new: the place in the queue is kept as a time in words. With a date setting of the database other than the usual one it can be read back as another time, and the queue then tries the same failing chats again and again. With the usual setting it is right.
+- Four MINOR points, tests only: 781, 782, the rest of 753 and of 570.
+- Erasing is switched off and stays off until the independent test (F7) has passed; no real data is touched. F6d was the one narrow pass after round 2 (D-269), so this goes to the user. Question 64: may F6e (brief `T-052/f6e-brief.md`) repair both, with the four tests, and prove the new means first by a test in which a second connection really waits? (a) (recommended) yes, then a fresh Opus and a fresh Astra review; (b) no: they stay as known points and the erasing job waits, because the rule that both newest records are PASS before a merge into main holds in both cases.
+- Until the answer nothing is built on the erasing job; the Opus review on claude5 and F7 wait for the last version.

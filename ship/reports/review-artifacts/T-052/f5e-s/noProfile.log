@@ -1,0 +1,235 @@
+FAIL __tests__/f5eApp.test.ts
+  ● F-T-048-780: waiting thanks survives ios rebuild retry=500 in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives ios rebuild retry=timeout in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives ios rebuild retry=none in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives ios 403 retry=500 in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives ios 403 retry=timeout in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives ios 403 retry=none in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives android rebuild retry=500 in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives android rebuild retry=timeout in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives android rebuild retry=none in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives android 403 retry=500 in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives android 403 retry=timeout in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: waiting thanks survives android 403 retry=none in same sign-in
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      198 |     await app.pass(1000);
+      199 |     expect(said()).toBe(1);
+    > 200 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      201 |   } finally {
+      202 |     app.unmount();
+      203 |   }
+
+      at toBe (__tests__/f5eApp.test.ts:200:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       12 failed, 86 passed, 98 total
+Snapshots:   0 total
+Time:        11.713 s
+Ran all test suites matching __tests__/f5[bcde]?App\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

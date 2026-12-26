@@ -1,0 +1,64 @@
+FAIL __tests__/f5eApp.test.ts (9.905 s)
+  ● F-T-048-780: rebuilt screen after thanks was said draws and says nothing (ios)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      225 |     expect(liveThanksVisible(app)).toBe(false);
+      226 |     await app.pass();
+    > 227 |     expect(said()).toBe(1);
+          |                    ^
+      228 |     expect(liveThanksVisible(app)).toBe(false);
+      229 |   } finally {
+      230 |     app.unmount();
+
+      at toBe (__tests__/f5eApp.test.ts:227:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: rebuilt screen after thanks was said draws and says nothing (android)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      225 |     expect(liveThanksVisible(app)).toBe(false);
+      226 |     await app.pass();
+    > 227 |     expect(said()).toBe(1);
+          |                    ^
+      228 |     expect(liveThanksVisible(app)).toBe(false);
+      229 |   } finally {
+      230 |     app.unmount();
+
+      at toBe (__tests__/f5eApp.test.ts:227:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-780: two mounted screens of the same sign-in say a thanks once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      317 |     await q.app.pass();
+      318 |     await second.pass();
+    > 319 |     expect(said()).toBe(1);
+          |                    ^
+      320 |   } finally {
+      321 |     second?.unmount();
+      322 |     q.app.unmount();
+
+      at Object.toBe (__tests__/f5eApp.test.ts:319:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 14 passed, 17 total
+Snapshots:   0 total
+Time:        10.011 s
+Ran all test suites matching __tests__/f5eApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

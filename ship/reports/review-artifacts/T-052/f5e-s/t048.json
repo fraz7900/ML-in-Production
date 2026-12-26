@@ -1,0 +1,163 @@
+{
+  "head": "bc70285ab964994adf1fca5b07679b69b3bb9b79",
+  "verdict": "FAIL",
+  "summary": "FAIL. Astra S, 74e78f36..bc70285ab964994adf1fca5b07679b69b3bb9b79. 780 fixed. All 17 committed F5e cases pass. 790 gates. A report accepted after rebuild is never acknowledged on an uncovered profile error or indefinitely loading screen. Six head failures pass on base. The two overlapping-screen controls fail only on base. See data/f5e-s/. Simulated app only. No device, real speech, live services or full suite.",
+  "findings": [
+    {
+      "id": "F-T-048-741",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 398,
+      "title": "One report is thanked aloud twice when its own form also handles the late answer",
+      "evidence": "[ordinary mistake] The 30 s and reopened form cases each thanked once through Back.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-742",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 277,
+      "title": "Two distinct late successes share one banner and one announcement",
+      "evidence": "[ordinary mistake] T3 and the two-acceptance test counted one then two.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-730",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 89,
+      "title": "A late thanks that arrives under a cover is never said on iOS",
+      "evidence": "[missing context] T1 and the update cover checks deferred until uncover.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-731",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 254,
+      "title": "A thanks that waits beside an open form is lost when the form is left by a tab",
+      "evidence": "[missing context] T2 presented on leaving by tab. Removing tab cleanup failed the committed test.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-733",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 562,
+      "title": "Breaks of the new tie between a place and its draft go unnoticed",
+      "evidence": "[ordinary mistake] The draft identity tests passed. Neither draft comparison changed.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-740",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 562,
+      "title": "The erased-card test does not require a draft identity check",
+      "evidence": "[ordinary mistake] The collapsed-card Close case passed with the identical replacement intact.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-750",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 235,
+      "title": "A late thanks that comes to an open report form under a cover is said by nobody",
+      "evidence": "[ordinary mistake] Late under-cover acknowledgements passed the F5c form cases.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-751",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 433,
+      "title": "A thanks that was already said is said again on iOS when the person leaves the chat or opens one",
+      "evidence": "[ordinary mistake] Changing chats after presentation did not repeat the announcement.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-753",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 436,
+      "title": "Chat closes under a cover before the waiting thanks can be said (first half only)",
+      "evidence": "[ordinary mistake] P5 announced once after the covered chat disappeared. First half only.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-760",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 469,
+      "title": "A failed Try again replays the one successful report receipt",
+      "evidence": "[ordinary mistake] Failed retries kept a single announcement on both platforms.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5d-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-762",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5dApp.test.ts",
+      "line": 280,
+      "title": "Covered profile test misses unconditional close and lost sent snapshot",
+      "evidence": "[ordinary mistake] The edited and unchanged covered profile cases passed.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5d-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-780",
+      "severity": "MAJOR",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 174,
+      "title": "Waiting receipt lost on same-session rebuild",
+      "evidence": "[ordinary mistake] Both AppRoot rebuild and lifted 403 retain the receipt through the same outbox. The unchanged eight cases show one iOS announcement or one Android live fill with the line visible after retry failure or timeout. The four no-retry cases also pass.",
+      "test": "receipt.test.ts, remount.ts, receipt.log, near.log",
+      "decision": null,
+      "class": "regression"
+    },
+    {
+      "id": "F-T-048-790",
+      "severity": "MAJOR",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 431,
+      "title": "A failed or stalled profile read suppresses an accepted report's thanks on the uncovered screen",
+      "evidence": "[ordinary mistake] F5e Said and F5c 750 require the app to draw and announce once when the form and cover are gone. Send m1, Back, rebuild AppRoot with the same store or lift suspension. Fail GET /v1/me/profile with 500 or leave it pending. Return 204 for the report while the rebuilt app is listening. Both platforms get unseen=true. Base shows and announces once on the wait screen. Head has id 1 still unsaid, zero announcements or live fills and no visible thanks even 120 simulated seconds later. The error screen is idle and uncovered. Only a successful profile read releases it, which may never happen. Allow the existing banner to present a waiting receipt independently of profile availability and retain the once-only guard across the transition. The 403 control retries the failed profile and signs out with zero thanks at head versus one on base. Removing only the profile condition fails 12 visibility checks after a fast load. Preserve the banner across that transition.",
+      "test": "data/f5e-s/wait.test.ts, wait.log, waitbase.log, data/f5e-s/check.test.ts, remount.ts, check.log, checkbase.log, run.py, marks.txt",
+      "decision": null,
+      "class": "regression"
+    }
+  ]
+}

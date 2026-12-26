@@ -1,0 +1,26 @@
+FAIL __tests__/f5bApp.test.ts (7.162 s)
+  ● F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Thanks, we received your report."
+    Received string:        "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my accountThanks, we received your report.FriendsFind friendsRequestsSettings"
+
+      495 |     expect(q.app.text()).toContain(REPORT_THANKS_TEXT);
+      496 |     await press(q.app, "Settings");
+    > 497 |     expect(q.app.text()).not.toContain(REPORT_THANKS_TEXT);
+          |                              ^
+      498 |   } finally {
+      499 |     q.app.unmount();
+      500 |   }
+
+      at Object.toContain (__tests__/f5bApp.test.ts:497:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 97 passed, 98 total
+Snapshots:   0 total
+Time:        11.323 s
+Ran all test suites matching __tests__/f5[bcde]?App\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

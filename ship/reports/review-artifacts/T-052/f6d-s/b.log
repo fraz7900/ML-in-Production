@@ -1,0 +1,100 @@
+{"error":"erase_late"}
+1 remembered [] page 00001 00500
+{"error":"erase_failed"}
+2 remembered [ '2026-12-24 03:53:19.645801+00', '00500' ] page 00501 01000
+3 remembered [ '2026-12-24 03:53:19.645801+00', '01000' ] page 01001 01500
+4 remembered [ '2026-12-24 03:53:19.645801+00', '01500' ] page 01501 02000
+5 remembered [ '2026-12-24 03:53:19.645801+00', '02000' ] page 02001 02500
+6 remembered [ '2026-12-24 03:53:19.645801+00', '02500' ] page 02501 03000
+7 remembered [ '2026-12-24 03:53:19.645801+00', '03000' ] page 03001 03500
+8 remembered [ '2026-12-24 03:53:19.645801+00', '03500' ] page 03501 04000
+9 remembered [ '2026-12-24 03:53:19.645801+00', '04000' ] page 04001 04500
+10 remembered [ '2026-12-24 03:53:19.645801+00', '04500' ] page 04501 05000
+11 remembered [ '2026-12-24 03:53:19.645801+00', '05000' ] page 05001 05500
+12 remembered [ '2026-12-24 03:53:19.645801+00', '05500' ] page 05501 00499
+failed IDs so far 5500 [ { stamped: true } ]
+13 remembered [ '2026-12-24 03:53:19.645801+00', '00499' ] page 00500 00999
+14 remembered [ '2026-12-24 03:53:19.645801+00', '00999' ] page 01000 01499
+15 remembered [ '2026-12-24 03:53:19.645801+00', '01499' ] page 01500 01999
+16 remembered [ '2026-12-24 03:53:19.645801+00', '01999' ] page 02000 02499
+17 remembered [ '2026-12-24 03:53:19.645801+00', '02499' ] page 02500 02999
+18 remembered [ '2026-12-24 03:53:19.645801+00', '02999' ] page 03000 03499
+19 remembered [ '2026-12-24 03:53:19.645801+00', '03499' ] page 03500 03999
+20 remembered [ '2026-12-24 03:53:19.645801+00', '03999' ] page 04000 04499
+21 remembered [ '2026-12-24 03:53:19.645801+00', '04499' ] page 04500 04999
+22 remembered [ '2026-12-24 03:53:19.645801+00', '04999' ] page 05000 05499
+23 remembered [ '2026-12-24 03:53:19.645801+00', '05499' ] page 05500 00499
+same ordered memory at rounds 12 and 23 false
+unique failures 5500 healthy pending [ { pending: false } ]
+clock=2026-12-26T20:53:23.925Z line=2026-12-24T20:53:23.221Z would_move_hours=0.0 due=5500 late=5500 old_hashes=0 waiting_for_clock=false oldest_hours=65.0
+check exit 1
+healthy control stamped [ { stamped: true } ]
+[
+  {
+    version: 'PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit'
+  }
+]
+12 BEGIN 999
+13 SET LOCAL statement_timeout = 1000 999
+13 SET LOCAL lock_timeout = 250 998
+13 SET LOCAL statement_timeout = 998 1498
+14 WITH victim AS ( 1497
+24 SET LOCAL statement_timeout = 987 1487
+25 COMMIT 987
+release undefined
+25 BEGIN 999
+26 SET LOCAL statement_timeout = 1000 999
+27 SET LOCAL lock_timeout = 250 998
+27 SET LOCAL statement_timeout = 998 1498
+27 UPDATE friendships f 1498
+actual wait [ { blockers: 1 } ]
+753 SET LOCAL statement_timeout = 272 772
+753 COMMIT 271
+deferred cap 272ms
+deferred cap 272ms
+release Query read timeout
+error 1026 Query read timeout
+lock free 1572 [ { stamped: true } ]
+retry { status: 'not_due', deleted: 0, remaining: 0 }
+Asia/Shanghai SQL, MDY [
+  {
+    removed_at: '03/04/2025 09:00:00.123456 CST',
+    diff: PostgresInterval { hours: 14 }
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ '03/04/2025 09:00:00.123456 CST', '2', 2 ] page [ '1', '2' ]
+mark [ '03/04/2025 09:00:00.123456 CST', '2', 2 ] page [ '1', '2' ]
+mark [ '03/04/2025 09:00:00.123456 CST', '2', 2 ] page [ '1', '2' ]
+mark [ '03/04/2025 09:00:00.123456 CST', '2', 2 ] page [ '1', '2' ]
+healthy [ { stamped: false } ]
+Asia/Kolkata Postgres, DMY [
+  {
+    removed_at: 'Tue 04 Mar 06:30:00.123456 2025 IST',
+    diff: PostgresInterval { hours: 3, minutes: 30 }
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ 'Tue 04 Mar 06:30:00.123456 2025 IST', '2', 2 ] page [ '1', '2' ]
+mark [ 'Tue 04 Mar 06:30:00.123456 2025 IST', '2', 2 ] page [ '1', '2' ]
+mark [ 'Tue 04 Mar 06:30:00.123456 2025 IST', '2', 2 ] page [ '1', '2' ]
+mark [ 'Tue 04 Mar 06:30:00.123456 2025 IST', '2', 2 ] page [ '1', '2' ]
+healthy [ { stamped: false } ]
+Asia/Shanghai ISO, MDY [
+  {
+    removed_at: '2025-03-04 09:00:00.123456+08',
+    diff: PostgresInterval {}
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ '2025-03-04 09:00:00.123456+08', '2', 2 ] page [ '3', '4' ]
+mark [ '2025-03-04 09:00:00.123456+08', '4', 2 ] page [ '5', '6' ]
+mark [ '2025-03-04 09:00:00.123456+08', '6', 2 ] page [ '1', '2' ]
+mark [ '2025-03-04 09:00:00.123456+08', '2', 2 ] page [ '3', '4' ]
+healthy [ { stamped: true } ]

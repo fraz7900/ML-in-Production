@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/services/backend
+
+ ✓ src/safety/erase/f6d.test.ts (6 tests) 9642ms
+   ✓ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     ✓ 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 3325ms
+     ✓ 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 1296ms
+     ✓ 578: sends SET LOCAL statement_timeout before COMMIT and bounds work inside COMMIT; sends nothing extra without option 2899ms
+     ✓ 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 1002ms
+     ✓ 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 1002ms
+ ✓ src/safety/erase/f6d-guards.test.ts (4 tests) 4686ms
+   ✓ F6d guards: 753, 538, 564, 570 (4)
+     ✓ 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 1385ms
+     ✓ 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 1255ms
+     ✓ 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 1040ms
+     ✓ 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 1004ms
+ ✓ src/join-db-expiry.test.ts (3 tests) 33823ms
+   ✓ join database expiry and retention (3)
+     ✓ AT-silent-call: ten silent U calls expire, discard their clients and retain the targets 2569ms
+     ✓ AT-silent-call: the server ends a held idle intake and lets the next U commit 30036ms
+ ✓ src/safety/erase/f6c-d.test.ts (1 test) 5320ms
+   ✓ F6c D: pre-LIMIT ranking and bounded failure map (1)
+     ✓ ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 5319ms
+
+ Test Files  4 passed (4)
+      Tests  14 passed (14)
+   Start at  15:57:11
+   Duration  56.21s (tests 96%, import 2%, transform 2%)
+

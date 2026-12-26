@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/services/backend
+
+ ❯ src/safety/erase/f6d-guards.test.ts (4 tests | 1 failed | 3 skipped) 1160ms
+   ❯ F6d guards: 753, 538, 564, 570 (4)
+     × 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 1159ms
+     ↓ 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at
+     ↓ 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message
+     ↓ 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  16:00:57
+   Duration  2.27s (tests 54%, transform 31%, import 15%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/f6d-guards.test.ts:144:33
+    142|       expect(stepRes.status).toBe("deleted_batch");
+    143|       expect(stepRes.deleted).toBe(500);
+    144|       expect(stepRes.remaining).toBe(0);
+       |                                 ^
+    145|     } finally {
+    146|       await app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

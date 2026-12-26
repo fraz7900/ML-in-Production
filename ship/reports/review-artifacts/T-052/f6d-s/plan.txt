@@ -1,0 +1,104 @@
+Limit  (cost=7320153.17..7369548.17 rows=500 width=70) (actual time=1357.702..1358.931 rows=500 loops=1)
+  Buffers: shared hit=1096434
+  InitPlan 17 (returns $16)
+    ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual time=0.028..0.029 rows=1 loops=1)
+          Index Cond: (id = 1)
+          Buffers: shared hit=2
+  ->  Result  (cost=7320145.00..8417800.69 rows=11111 width=70) (actual time=388.612..389.815 rows=500 loops=1)
+        Buffers: shared hit=1096434
+        ->  Sort  (cost=7320145.00..7320172.78 rows=11111 width=56) (actual time=388.438..388.468 rows=500 loops=1)
+              Sort Key: (CASE WHEN (ROW(LEAST(f.removed_at, (SubPlan 5), (SubPlan 6), (SubPlan 7), (SubPlan 8)), f.id) > ROW('2026-12-24 03:59:52.401597+00'::timestamp with time zone, '0000000000000000000000500'::text)) THEN 0 ELSE 1 END), (LEAST(f.removed_at, (SubPlan 9), (SubPlan 10), (SubPlan 11), (SubPlan 12))), f.id
+              Sort Method: top-N heapsort  Memory: 157kB
+              Buffers: shared hit=1091434
+              ->  Seq Scan on friendships f  (cost=0.00..7319591.35 rows=11111 width=56) (actual time=0.526..385.749 rows=3000 loops=1)
+                    Filter: ((chat_erased_at IS NULL) AND (LEAST(removed_at, (SubPlan 13), (SubPlan 14), (SubPlan 15), (SubPlan 16)) < $16) AND (LEAST(removed_at, (SubPlan 18), (SubPlan 19), (SubPlan 20), (SubPlan 21)) <= (statement_timestamp() - '48:00:00'::interval)))
+                    Rows Removed by Filter: 97000
+                    Buffers: shared hit=1091434
+                    SubPlan 5
+                      ->  Index Scan using accounts_pkey on accounts a_2  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.002 rows=1 loops=3000)
+                            Index Cond: (id = f.account_a)
+                            Buffers: shared hit=9000
+                    SubPlan 6
+                      ->  Index Scan using accounts_pkey on accounts a_3  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=3000)
+                            Index Cond: (id = f.account_b)
+                            Buffers: shared hit=9000
+                    SubPlan 7
+                      ->  Index Scan using account_erasures_pkey on account_erasures e_2  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=3000)
+                            Index Cond: (account_id = f.account_a)
+                            Buffers: shared hit=6000
+                    SubPlan 8
+                      ->  Index Scan using account_erasures_pkey on account_erasures e_3  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=3000)
+                            Index Cond: (account_id = f.account_b)
+                            Buffers: shared hit=6000
+                    SubPlan 9
+                      ->  Index Scan using accounts_pkey on accounts a_4  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=3000)
+                            Index Cond: (id = f.account_a)
+                            Buffers: shared hit=9000
+                    SubPlan 10
+                      ->  Index Scan using accounts_pkey on accounts a_5  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=3000)
+                            Index Cond: (id = f.account_b)
+                            Buffers: shared hit=9000
+                    SubPlan 11
+                      ->  Index Scan using account_erasures_pkey on account_erasures e_4  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=3000)
+                            Index Cond: (account_id = f.account_a)
+                            Buffers: shared hit=6000
+                    SubPlan 12
+                      ->  Index Scan using account_erasures_pkey on account_erasures e_5  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=3000)
+                            Index Cond: (account_id = f.account_b)
+                            Buffers: shared hit=6000
+                    SubPlan 13
+                      ->  Index Scan using accounts_pkey on accounts a_6  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=100000)
+                            Index Cond: (id = f.account_a)
+                            Buffers: shared hit=300000
+                    SubPlan 14
+                      ->  Index Scan using accounts_pkey on accounts a_7  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=100000)
+                            Index Cond: (id = f.account_b)
+                            Buffers: shared hit=300000
+                    SubPlan 15
+                      ->  Index Scan using account_erasures_pkey on account_erasures e_6  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=100000)
+                            Index Cond: (account_id = f.account_a)
+                            Buffers: shared hit=200000
+                    SubPlan 16
+                      ->  Index Scan using account_erasures_pkey on account_erasures e_7  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=100000)
+                            Index Cond: (account_id = f.account_b)
+                            Buffers: shared hit=200000
+                    SubPlan 18
+                      ->  Index Scan using accounts_pkey on accounts a_8  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=3000)
+                            Index Cond: (id = f.account_a)
+                            Buffers: shared hit=9000
+                    SubPlan 19
+                      ->  Index Scan using accounts_pkey on accounts a_9  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=3000)
+                            Index Cond: (id = f.account_b)
+                            Buffers: shared hit=9000
+                    SubPlan 20
+                      ->  Index Scan using account_erasures_pkey on account_erasures e_8  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=3000)
+                            Index Cond: (account_id = f.account_a)
+                            Buffers: shared hit=6000
+                    SubPlan 21
+                      ->  Index Scan using account_erasures_pkey on account_erasures e_9  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=3000)
+                            Index Cond: (account_id = f.account_b)
+                            Buffers: shared hit=6000
+        SubPlan 1
+          ->  Index Scan using accounts_pkey on accounts a  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=500)
+                Index Cond: (id = f.account_a)
+                Buffers: shared hit=1500
+        SubPlan 2
+          ->  Index Scan using accounts_pkey on accounts a_1  (cost=0.28..8.29 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=500)
+                Index Cond: (id = f.account_b)
+                Buffers: shared hit=1500
+        SubPlan 3
+          ->  Index Scan using account_erasures_pkey on account_erasures e  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=500)
+                Index Cond: (account_id = f.account_a)
+                Buffers: shared hit=1000
+        SubPlan 4
+          ->  Index Scan using account_erasures_pkey on account_erasures e_1  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=500)
+                Index Cond: (account_id = f.account_b)
+                Buffers: shared hit=1000
+Planning:
+  Buffers: shared hit=40
+Planning Time: 1.211 ms
+JIT:
+  Functions: 151
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 11.477 ms, Inlining 30.695 ms, Optimization 591.658 ms, Emission 346.916 ms, Total 980.745 ms
+Execution Time: 1371.203 ms

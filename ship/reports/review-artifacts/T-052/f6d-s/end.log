@@ -1,0 +1,61 @@
+erase_late
+erase_failed
+[
+  '        ->  Sort  (cost=7320145.00..7320172.78 rows=11111 width=56) (actual time=388.438..388.468 rows=500 loops=1)',
+  '              Sort Method: top-N heapsort  Memory: 157kB',
+  '              ->  Seq Scan on friendships f  (cost=0.00..7319591.35 rows=11111 width=56) (actual time=0.526..385.749 rows=3000 loops=1)',
+  'Execution Time: 1371.203 ms'
+]
+page [ '1', '2' ]
+remaining [ { count: '701' } ]
+page [ '1', '2' ]
+remaining [ { count: '201' } ]
+page [ '1', '2' ]
+remaining [ { count: '0' } ]
+page [ '1', '2' ]
+remaining [ { count: '0' } ]
+page [ '5', '6' ]
+page [ '7', '4' ]
+pending []
+page [ '1', '2' ]
+page [ '4', '3' ]
+page [ '3', '5' ]
+page [ '6', '7' ]
+page [ '6', '7' ]
+page []
+page []
+page []
+page []
+page []
+page []
+restart pending []
+caller 1009 Query read timeout
+checker selected [] 1012
+writer [ { state: 'active', query: 'COMMIT', wait_event: 'PgSleep' } ] 1015
+committed [ { id: 1 } ] 2068
+control at line { status: 'not_due', deleted: 0, remaining: 0 }
+equalOnly at line { status: 'erased', deleted: 0, remaining: 0 }
+equalOnly 0 [ '      Tests  5 passed | 13 skipped (18)' ]
+noTx 1 [
+  '      Tests  1 failed | 3 skipped (4)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements',
+  'AssertionError: expected 2 to be greater than or equal to 4'
+]
+insertAgain 1 [
+  '      Tests  1 failed | 3 skipped (4)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message',
+  'AssertionError: expected 500 to be 204 // Object.is equality'
+]
+count 1 [
+  '      Tests  no tests',
+  ' FAIL  src/safety/erase/f6d-guards.test.ts [ src/safety/erase/f6d-guards.test.ts ]',
+  'Error: bad replacement count'
+]
+old Error: no mark
+    at <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/old.mts:16:86)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/end.mts:3:48)

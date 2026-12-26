@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/services/backend
+
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 2 failed | 4 skipped) 3239ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     ↓ 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+     ↓ 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair
+     × 578: sends SET LOCAL statement_timeout before COMMIT and bounds work inside COMMIT; sends nothing extra without option 2607ms
+     × 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 631ms
+     ↓ 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+     ↓ 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 skipped (6)
+   Start at  15:58:30
+   Duration  4.04s (tests 82%, transform 12%, import 6%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: sends SET LOCAL statement_timeout before COMMIT and bounds work inside COMMIT; sends nothing extra without option
+AssertionError: expected 796 to be less than or equal to 700
+ ❯ src/safety/erase/f6d.test.ts:310:42
+    308|       expect(elapsed).toBeLessThan(1_350);
+    309|       expect(seenTimeoutBeforeCommit).toHaveLength(1);
+    310|       expect(seenTimeoutBeforeCommit[0]).toBeLessThanOrEqual(700);
+       |                                          ^
+    311|       // Confirm on a second connection that the server cancelled COMM…
+    312|       const checker = await suite.pool.connect();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ src/safety/erase/f6d.test.ts:407:8
+    405|       await expect(
+    406|         transact(pool1, async (db) => { await db.query("SELECT 1"); },…
+    407|       ).rejects.toThrow("boom before commit");
+       |        ^
+    408|       expect(released1).toHaveLength(1);
+    409|       expect(sentSql1).toContain("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

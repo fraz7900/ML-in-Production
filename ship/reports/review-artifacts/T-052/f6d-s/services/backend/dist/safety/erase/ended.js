@@ -1,0 +1,33 @@
+// T-052 F1: the single SQL definitions of `ended` and "ended for good" (e6-design section 2).
+// Every later slice uses these expressions inside its SQL statement; nobody writes the condition twice.
+/**
+ * Earliest time the chat has ended for the viewer looking at `other` (SQL expressions: a friendship table alias and
+ * the other person's account id). NULL means the chat is open. The viewer's own suspension does not count.
+ */
+export const endedAtSql = (friendship, other) => `LEAST(
+  ${friendship}.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = ${other}),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${other}),
+  (SELECT a.barred_at FROM accounts a WHERE a.id = ${other})
+)`;
+/**
+ * Earliest time the chat has ended permanently for either side (never includes `barred_at`). NULL means the chat has
+ * not ended for good. Only this allows erasing.
+ */
+export const endedForGoodAtSql = (friendship) => `LEAST(
+  ${friendship}.removed_at,
+  (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_a),
+  (SELECT a.closed_at FROM accounts a WHERE a.id = ${friendship}.account_b),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_a),
+  (SELECT e.asked_at FROM account_erasures e WHERE e.account_id = ${friendship}.account_b)
+)`;
+/** Scalar subquery reading the single stored cutoff line. */
+export const eraseLineSql = "(SELECT line FROM erase_line WHERE id = 1)";
+/**
+ * True only when the pair ended for good before `erase_line` AND at least 48 hours before the database clock
+ * at that statement (T-052 F6c, F-T-052-598). Uses `statement_timestamp()` (STABLE). Reports stay `ended < line`.
+ */
+export const dueForChatEraseSql = (friendship) => {
+    const ended = endedForGoodAtSql(friendship);
+    return `(${ended} < ${eraseLineSql} AND ${ended} <= statement_timestamp() - interval '48 hours')`;
+};

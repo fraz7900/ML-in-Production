@@ -1,0 +1,100 @@
+probe overflow
+{"error":"erase_late"}
+1 remembered [] page 00001 00500
+{"error":"erase_failed"}
+2 remembered [ '2026-12-24 03:51:21.352425+00', '00500' ] page 00501 01000
+3 remembered [ '2026-12-24 03:51:21.352425+00', '01000' ] page 01001 01500
+4 remembered [ '2026-12-24 03:51:21.352425+00', '01500' ] page 01501 02000
+5 remembered [ '2026-12-24 03:51:21.352425+00', '02000' ] page 02001 02500
+6 remembered [ '2026-12-24 03:51:21.352425+00', '02500' ] page 02501 03000
+7 remembered [ '2026-12-24 03:51:21.352425+00', '03000' ] page 03001 03500
+8 remembered [ '2026-12-24 03:51:21.352425+00', '03500' ] page 03501 04000
+9 remembered [ '2026-12-24 03:51:21.352425+00', '04000' ] page 04001 04500
+10 remembered [ '2026-12-24 03:51:21.352425+00', '04500' ] page 04501 05000
+11 remembered [ '2026-12-24 03:51:21.352425+00', '05000' ] page 05001 05500
+12 remembered [ '2026-12-24 03:51:21.352425+00', '05500' ] page 05501 00499
+failed IDs so far 5501
+13 remembered [ '2026-12-24 03:51:21.352425+00', '00499' ] page 00500 00999
+14 remembered [ '2026-12-24 03:51:21.352425+00', '00999' ] page 01000 01499
+15 remembered [ '2026-12-24 03:51:21.352425+00', '01499' ] page 01500 01999
+16 remembered [ '2026-12-24 03:51:21.352425+00', '01999' ] page 02000 02499
+17 remembered [ '2026-12-24 03:51:21.352425+00', '02499' ] page 02500 02999
+18 remembered [ '2026-12-24 03:51:21.352425+00', '02999' ] page 03000 03499
+19 remembered [ '2026-12-24 03:51:21.352425+00', '03499' ] page 03500 03999
+20 remembered [ '2026-12-24 03:51:21.352425+00', '03999' ] page 04000 04499
+21 remembered [ '2026-12-24 03:51:21.352425+00', '04499' ] page 04500 04999
+22 remembered [ '2026-12-24 03:51:21.352425+00', '04999' ] page 05000 05499
+23 remembered [ '2026-12-24 03:51:21.352425+00', '05499' ] page 05500 00498
+same ordered memory at rounds 12 and 23 true
+unique failures 5501 healthy pending [ { pending: true } ]
+clock=2026-12-26T20:51:25.625Z line=2026-12-24T20:51:24.896Z would_move_hours=0.0 due=5501 late=5501 old_hashes=0 waiting_for_clock=false oldest_hours=65.0
+check exit 1
+healthy control stamped [ { stamped: true } ]
+probe small
+erase_late
+erase_failed
+2 [ { healthy_erased: true } ]
+erase_late
+erase_failed
+5 [ { healthy_erased: true } ]
+probe holds
+actual wait [ { blockers: 1 } ]
+error 1012 Query read timeout
+lock free 1556 [ { stamped: true } ]
+retry { status: 'not_due', deleted: 0, remaining: 0 }
+probe pairs
+due_chats=3 due_messages=1603
+clock=2026-12-26T20:51:29.971Z line=2026-12-25T19:51:29.933Z would_move_hours=0.0 due=3 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=99.0
+erase_late
+erase_late
+[
+  { id: 'f2', stamped: true, messages: '0' },
+  { id: 'f3', stamped: false, messages: '1' },
+  { id: 'f4', stamped: false, messages: '1' },
+  { id: 'f5', stamped: false, messages: '1' },
+  { id: 'f6', stamped: false, messages: '1' },
+  { id: 'f7', stamped: false, messages: '1' },
+  { id: 'f8', stamped: false, messages: '1' },
+  { id: 'f9', stamped: true, messages: '0' },
+  { id: 'old', stamped: true, messages: '0' }
+]
+due_chats=0 due_messages=0
+clock=2026-12-26T20:51:30.016Z line=2026-12-25T19:51:29.933Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+30h actual { status: 'not_due', deleted: 0, remaining: 0 }
+status=erase_waits_for_clock reason=missing_line due=0 late=0 old_hashes=0 oldest_hours=none
+[ 'check' ] 1
+status=erase_waits_for_clock reason=missing_line
+[ 'go-on' ] 1
+status=erase_waits_for_clock reason=missing_line
+[ 'go-on', '--yes' ] 1
+due_chats=0 due_messages=0
+[ 'dry-run' ] 0
+probe timing
+check 0 clock=2026-12-26T20:51:30.749Z line=2026-12-25T19:51:30.640Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+ 
+dry-run 0 due_chats=0 due_messages=0
+ 
+step { status: 'not_due', deleted: 0, remaining: 0 }
+delete waiting true
+back during lock wait { status: 'deleted_batch', deleted: 1, remaining: 0 } { status: 'not_due', deleted: 0, remaining: 0 } [ { chat_erased_at: null } ]
+lost reply Query read timeout [ 'Query read timeout' ]
+after lost [ { count: '0' } ] retry { status: 'erased', deleted: 0, remaining: 0 }
+SET delayed 1432 canceling statement due to statement timeout
+second connection got row lock 1435
+probe more
+race 4 3 [ 'ok', 'ok' ] [ { line: '2026-01-02 00:00:00.123456+00' } ]
+race 5 4 [ 'clock_ahead', 'ok' ] [ { line: '2026-01-02 00:00:00.123456+00' } ]
+race 4 10 [ 'ok', 'ok' ] [ { line: '2026-01-08 00:00:00.123456+00' } ]
+race 10 4 [ 'ok', 'clock_behind' ] [ { line: '2026-01-08 00:00:00.123456+00' } ]
+race 4 5 [ 'ok', 'ok' ] [ { line: '2026-01-03 00:00:00.123456+00' } ]
+{"error":"erase_failed"}
+{"error":"erase_late"}
+back [ { count: '0' } ]
+back between delete and count { status: 'deleted_batch', deleted: 1, remaining: 0 }
+back before final update { status: 'not_due', deleted: 0, remaining: 0 } [ { chat_erased_at: null } ]
+production simulation { ERASING: 'invalid' } 1  settings_invalid
+ [ { line: '2026-12-23 12:51:34.368018+00' } ]
+production simulation {} 1  erasing_setting_required
+ [ { line: '2026-12-23 12:51:34.368018+00' } ]
+production simulation { ERASING: 'off' } 0 status=ok before=2026-12-23T12:51:34.368Z after=2026-12-24T20:51:34.681Z would_move_hours=32.0
+  [ { line: '2026-12-24 20:51:34.68198+00' } ]

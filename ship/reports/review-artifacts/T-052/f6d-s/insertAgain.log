@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/services/backend
+
+ ❯ src/safety/erase/f6d-guards.test.ts (4 tests | 1 failed | 3 skipped) 1547ms
+   ❯ F6d guards: 753, 538, 564, 570 (4)
+     ↓ 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch
+     ↓ 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at
+     × 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 1545ms
+     ↓ 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  16:00:15
+   Duration  2.94s (tests 55%, transform 31%, import 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message
+AssertionError: expected 500 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 500
+
+ ❯ src/safety/erase/f6d-guards.test.ts:281:36
+    279|       releaseInsert();
+    280|       const reportRes = await reportPromise;
+    281|       expect(reportRes.statusCode).toBe(204);
+       |                                    ^
+    282|       const saved = (await one<{ evidence_text: string | null; evidenc…
+    283|         suite.pool,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

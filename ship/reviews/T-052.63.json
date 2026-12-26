@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "2250a4c2df6d8f6726d46b54df65d4dc79ce2e03",
+  "base": "1155aa46e205ff3db74ffcea33e21226bc8bf068",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "afd2c0e8-081b-444b-b976-6894bd2d85f6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b-hold.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c-ab.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c-d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d-guards.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts"
+  ],
+  "written_at": "2026-12-26T21:01:47.449297+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "head": "2250a4c2df6d8f6726d46b54df65d4dc79ce2e03",
+    "summary": "FAIL at 2250a4c2df6d8f6726d46b54df65d4dc79ce2e03 vs 82e95d4d609236f394db67c0ac746d193a38fb16. 578 persists in PostgreSQL 16.16 and new 780 can starve due chats. 14 targeted tests passed. Operator counts and setting checks passed. 570 and 753 partially repaired.",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "id": "F-T-052-578",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/db.ts",
+        "line": 185,
+        "title": "The pre-COMMIT timeout still leaves the row locked past one second",
+        "evidence": "[ordinary mistake] F6d 578 requires work inside COMMIT bounded at the server. Unchanged holds.mts shows one blocker, Query read timeout at 1012 ms and the lock free only at 1556 ms with stamp committed. No delayed SET in this run. traced.mts on PostgreSQL 16.16: SET 272 ms at 753 ms, COMMIT then, deferred trigger itself reports 272ms but waiter sees committed stamp only at 1572ms. Retry not_due.",
+        "test": "data/f6d-s/holds.mts, a.log, traced.mts and b.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-780",
+        "class": "new",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 77,
+        "title": "DateStyle-dependent timestamp text can keep a healthy pair out of every page",
+        "evidence": "[ordinary mistake] F6d 602/590 and B require one turn per trip and exact comparison. In a single session SQL, MDY and Asia/Shanghai, ::text emits CST and ::timestamptz reads it 14 hours later. Postgres, DMY with Asia/Kolkata shifts IST by 3h30. With five failing updates and six equal end times the two-row page repeats 1,2 for five ticks. Pair 6 stays pending. ISO on the same data visits 3,4 then 5,6 and stamps 6. Use a zone-independent UTC representation with explicit offset and six fractional digits.",
+        "test": "data/f6d-s/b.mts, b.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-781",
+        "class": "new",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+        "line": 316,
+        "title": "The lock test can pass while COMMIT is still running",
+        "evidence": "[ordinary mistake] SELECT FOR UPDATE cannot see the uncommitted INSERT. It need not wait for this writer and no row or blocker is asserted. The test passed in clean.log despite holds.mts. Use an existing committed row and prove the second connection blocks before timing its release. oracle.mts copied the checker. It saw [] at 1012 ms, pg_stat_activity still showed COMMIT in PgSleep at 1015 ms, and the inserted row appeared by 2068 ms.",
+        "test": "data/f6d-s/clean.log, holds.mts, a.log, oracle.mts and end.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-753",
+        "class": "new",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/f6d-guards.test.ts",
+        "line": 87,
+        "title": "The first list can still lose its age filter unnoticed",
+        "evidence": "[ordinary mistake] The older 50h pair sorts before the 47.5h pair on page one. Tick two uses different SQL because it has a mark. Removing the age test only from the unmarked query left 13 tests green.",
+        "test": "data/f6d-s/vitest.config.mjs firstOnly, firstOnly.log, marks.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-782",
+        "class": "new",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+        "line": 453,
+        "title": "The late SET test does not require ROLLBACK",
+        "evidence": "[ordinary mistake] Removing rollbackBeforeCommit only when SET returns late leaves both selected 578 tests green. They observe discard but never require the rollback or exclude COMMIT on this path.",
+        "test": "data/f6d-s/vitest.config.mjs lateRollback, lateRollback.log, marks.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-570",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/f6d-guards.test.ts",
+        "line": 347,
+        "title": "The final UPDATE can still accept equality with the stored line unnoticed",
+        "evidence": "[ordinary mistake] The new exact-age test queries the helper outside the UPDATE and checks the other comparison. Changing only the final UPDATE from ended < line to ended <= line left five selected tests green. At a 55h-old line and an empty chat ending exactly there, the control returned not_due and the mutant erased. Production behavior was correct.",
+        "test": "data/f6d-s/old.config.mjs equalOnly, equalOnly.log, marks.log, oracle.mts, end.log",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-052-538",
+        "status": "fixed",
+        "evidence": "All five single-operand omissions failed on the expected assertion. last.log, marks.log."
+      },
+      {
+        "id": "F-T-052-564",
+        "status": "fixed",
+        "evidence": "Real route held before INSERT, line updated, step deletes, persisted text and time checked to JS millisecond precision. insertAgain killed, insertAgain.log."
+      },
+      {
+        "id": "F-T-052-570",
+        "status": "not-fixed",
+        "evidence": "noTx killed. equalOnly survived five selected tests. finalOnly also survived 13 selected tests."
+      },
+      {
+        "id": "F-T-052-578",
+        "status": "not-fixed",
+        "evidence": "Unchanged holds.mts, a.log. Lock held 1556 ms."
+      },
+      {
+        "id": "F-T-052-590",
+        "status": "fixed",
+        "evidence": "Original eviction gone. small.mts succeeds and full.mts reaches 5501 at tick 12. Initial overflow.mts hook also failed the second checkout needed for the healthy UPDATE. full.mts allows both. Separate new mark issue 780."
+      },
+      {
+        "id": "F-T-052-602",
+        "status": "fixed",
+        "evidence": "Original eviction gone. small.mts succeeds and full.mts reaches 5501 at tick 12. Initial overflow.mts hook also failed the second checkout needed for the healthy UPDATE. full.mts allows both. Separate new mark issue 780."
+      },
+      {
+        "id": "F-T-052-750",
+        "status": "fixed",
+        "evidence": "pairs and timing in a.log: counts 3/1603 then 0/0. Built commands exclude the 30h chat, oldest none, step not_due."
+      },
+      {
+        "id": "F-T-052-751",
+        "status": "fixed",
+        "evidence": "more in a.log: missing ERASING in production refused, status 1 erasing_setting_required, line unchanged. Explicit off moved it. cd.log: every valid invocation refused with no Pool.connect in staging and production. Both local environments connected."
+      },
+      {
+        "id": "F-T-052-752",
+        "status": "fixed",
+        "evidence": "README:464 includes redis_unreachable from index.ts:30 and app.ts:390."
+      },
+      {
+        "id": "F-T-052-753",
+        "status": "not-fixed",
+        "evidence": "First-page-only omission survived all 13 selected tests (firstOnly.log, marks.log). The 50h pair sorts first, and only the marked second query has to exclude the 47.5h pair. Exercise a fresh loop with only the young pair, or force a wrap with the young pair after the mark. Marked list and first count omissions both caught in last.log."
+      }
+    ],
+    "checks": {
+      "C": "cd.mts and cd.log: option absent sent only BEGIN, SELECT 1, COMMIT. Before-commit exhaustion, late and expired SET, refused SET with good, failed or timed out rollback, lost connection and HttpError.commit all released once, with discard on uncertain state and correct original errors. Lost COMMIT response in a.log left deleted messages and retry stamped safely. See 578.",
+      "D": "a.log and cd.log, counts and missing-setting checks passed. Initial 100k seed failed on ID order then timeout, retried separately.",
+      "tests": "clean.log, 14 passed in three changed files and join-db-expiry.test.ts. f6c-d.test.ts first half unchanged. Second part replaces obsolete map-length check with six held locks and a seventh healthy row stamped within four ticks of two slots. Stronger observable progress assertion, constant memory by inspection. The file's older title still refers to the removed map.",
+      "B": "In ISO, equal timestamps and id ordering, 5500 failures, pages 1/2/3/500, two concurrent loops and a fresh loop exercised. 1201 messages went to 701, 201, 0 then the pair was stamped. Removal, insertion and a time change behind the mark produced pages 5/6 then 7/4, no pending rows. New arrivals behind the mark wait for wrap. A restart resets to oldest. No fixed bound under endless churn or repeated restarts. See 780 for a finite failure. Marked query over 100000 friendships, 3000 due, LIMIT 500, indexed LIKE INCLUDING ALL copy without write triggers: sequential scan, 157 kB top-N sort, 1371.203 ms total including 980.745 ms JIT. plan.mts, plan.txt, churn.mts, end.log.",
+      "E": "One worker and fsModuleCache:false. marks.log records module execution. Of 10 independent mutations 7 caught (reverseGroup, wrongId, reverseTie, afterSet, wrongCap, dryMessages, dueAdd). Three survived (lateRollback, firstOnly, finalOnly). The latter changes the age comparison only in the UPDATE. See *.log and vitest.config.mjs. Ten additional prior fault replays, nine caught. equalOnly survived. First count transform failed to load in old.config.mjs, corrected and rerun with last.config.mjs. last.log confirms DROP DATABASE yaarian_f6ds_test and zero remaining entries.",
+      "A": "See previous and findings. Original probes run via a.mts and corrected full.mts via b.mts. Database and scratch paths adjusted. No tracked files edited."
+    },
+    "not_verified": "No full suite, typecheck, lint, CI, real OS clock adjustment, independent server processes, production outage or unbounded churn. Used independent loops, statement-time offsets, a paused socket and injected client errors. Some grouped runs exceeded one minute, including the 30s idle-expiry test. Scratch retained as requested."
+  }
+}

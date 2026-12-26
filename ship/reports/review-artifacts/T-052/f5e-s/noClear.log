@@ -1,0 +1,25 @@
+FAIL __tests__/f5eApp.test.ts (9.126 s)
+  ● F-T-048-780: sign-out clears waiting thanks and new sign-in says its own first thanks
+
+    expect(received).toBeNull()
+
+    Received: {"id": 1, "said": false}
+
+      279 |     await q.owner.auth.signOut();
+      280 |     await q.app.pass();
+    > 281 |     expect(oldBox.getWaitingThanks()).toBeNull();
+          |                                       ^
+      282 |     await q.owner.auth.register({ handle: "nice_owl", declaredAdult: true, acceptedTerms: true });
+      283 |     await q.app.pass();
+      284 |     expect(said()).toBe(0);
+
+      at Object.toBeNull (__tests__/f5eApp.test.ts:281:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 16 passed, 17 total
+Snapshots:   0 total
+Time:        9.218 s
+Ran all test suites matching __tests__/f5eApp\.test with tests matching ".".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

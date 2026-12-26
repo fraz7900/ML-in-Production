@@ -1,0 +1,60 @@
+plain BEGIN,SELECT 1,COMMIT undefined [ 'clean' ] 1
+ok BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600,COMMIT undefined [ 'clean' ] 1
+over BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,ROLLBACK Query read timeout [ 'Query read timeout' ] 0
+late BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600,ROLLBACK Query read timeout [ 'Query read timeout' ] 0
+error BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600,ROLLBACK refused [ 'clean' ] 0
+lost BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600 lost [ 'lost' ] 0
+rbFail BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600,ROLLBACK refused [ 'rb broken' ] 0
+rbLate BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600,ROLLBACK refused [ 'Query read timeout' ] 0
+expire BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600 Query read timeout [ 'Query read timeout' ] 0
+http BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600,COMMIT conflict [ 'clean' ] 1
+httpError BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600,ROLLBACK refused [ 'clean' ] 0
+httpLost BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,SET LOCAL statement_timeout = 600 lost [ 'lost' ] 0
+httpOver BEGIN,SET LOCAL statement_timeout = 1000,SELECT 1,ROLLBACK Query read timeout [ 'Query read timeout' ] 0
+plainHTTP BEGIN,SELECT 1,COMMIT conflict [ 'clean' ] 1
+production check 1 erasing_setting_required 
+production dry-run 1 erasing_setting_required 
+production go-on 1 erasing_setting_required 
+production go-on --yes 1 erasing_setting_required 
+staging check 1 erasing_setting_required 
+staging dry-run 1 erasing_setting_required 
+staging go-on 1 erasing_setting_required 
+staging go-on --yes 1 erasing_setting_required 
+test check 0 DB_CONNECT clock=2026-12-26T20:55:52.636Z line=2026-12-24T20:55:51.163Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+test dry-run 0 DB_CONNECT due_chats=0 due_messages=0
+test go-on 0 DB_CONNECT status=preview clock=2026-12-26T20:55:52.863Z line=2026-12-24T20:55:51.163Z would_move_hours=0.0 hint=pass --yes to move
+test go-on --yes 0 DB_CONNECT
+DB_CONNECT status=ok before=2026-12-24T20:55:51.163Z after=2026-12-24T20:55:52.973Z would_move_hours=0.0
+development check 0 DB_CONNECT clock=2026-12-26T20:55:53.083Z line=2026-12-24T20:55:52.973Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+development dry-run 0 DB_CONNECT due_chats=0 due_messages=0
+development go-on 0 DB_CONNECT status=preview clock=2026-12-26T20:55:53.392Z line=2026-12-24T20:55:52.973Z would_move_hours=0.0 hint=pass --yes to move
+development go-on --yes 0 DB_CONNECT
+DB_CONNECT status=ok before=2026-12-24T20:55:52.973Z after=2026-12-24T20:55:53.565Z would_move_hours=0.0
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:45
+    Error.captureStackTrace(err)
+          ^
+
+error: new row for relation "friendships" violates check constraint "friendships_check"
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/cd.mts:37:1) {
+  length: 373,
+  severity: 'ERROR',
+  code: '23514',
+  detail: 'Failing row contains (0000000000000000000000006, 6, 500, 2026-12-21 20:55:53.580893+00, null, 2026-12-24 03:55:53.580893+00, null, null, null, null, 0, 0, 0, 0, null, null, null, null, null).',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'scd',
+  table: 'friendships',
+  column: undefined,
+  dataType: undefined,
+  constraint: 'friendships_check',
+  file: 'execMain.c',
+  line: '2125',
+  routine: 'ExecConstraints'
+}
+
+Node.js v24.21.0

@@ -1,0 +1,69 @@
+error: canceling statement due to statement timeout
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/perf.mts:9:1) {
+  length: 276,
+  severity: 'ERROR',
+  code: '57014',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'SQL statement "INSERT INTO pair_notice (friendship_id) VALUES (NEW.id) ON CONFLICT DO NOTHING"\n' +
+    'PL/pgSQL function pair_notice_for_friendship() line 3 at SQL statement',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '3394',
+  routine: 'ProcessInterrupts'
+}
+clean 0 [ '      Tests  14 passed (14)' ]
+reverseGroup 1 [
+  '      Tests  2 failed | 4 skipped (6)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound',
+  'AssertionError: expected 2 to be 6 // Object.is equality'
+]
+wrongId 1 [
+  '      Tests  2 failed | 4 skipped (6)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound',
+  'AssertionError: expected 2 to be 6 // Object.is equality'
+]
+reverseTie 1 [
+  '      Tests  1 failed | 1 passed | 4 skipped (6)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound',
+  'AssertionError: expected 4 to be 6 // Object.is equality'
+]
+lateRollback 0 [ '      Tests  2 passed | 4 skipped (6)' ]
+afterSet 1 [
+  '      Tests  1 failed | 1 passed | 4 skipped (6)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late',
+  "AssertionError: expected [ 'BEGIN', …(4) ] to include 'ROLLBACK'"
+]
+wrongCap 1 [
+  '      Tests  2 failed | 4 skipped (6)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: sends SET LOCAL statement_timeout before COMMIT and bounds work inside COMMIT; sends nothing extra without option',
+  'AssertionError: expected 796 to be less than or equal to 700'
+]
+dryMessages 1 [
+  '      Tests  1 failed | 5 skipped (6)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)',
+  "AssertionError: expected 'due_chats=0 due_messages=1' to be 'due_chats=0 due_messages=0' // Object.is equality"
+]
+dueAdd 1 [
+  '      Tests  1 failed | 5 skipped (6)',
+  '⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯',
+  ' FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)',
+  "AssertionError: expected 'clock=2026-12-26T20:58:38.538Z line=2…' to match /due=0/"
+]
+firstOnly 0 [ '      Tests  13 passed (13)' ]
+finalOnly 0 [ '      Tests  13 passed (13)' ]

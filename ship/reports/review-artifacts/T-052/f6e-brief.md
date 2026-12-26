@@ -1,0 +1,22 @@
+# F6e: two exact repairs after F6d (T-052 E6, CRITICAL)
+
+**Starts only after the user's yes to question 64 (D-570).** Part of: the erasing of old chats for the first small test (`docs/project-map.md`). Branch `agent/T-052-f6e-two-points` from `2250a4c2df6d8f6726d46b54df65d4dc79ce2e03` (your F6d). Findings: `data/reviews/t052-f6d-astra.json`; reproductions `f6d-s/` beside this file; the main checkout is read only.
+
+| Point | Repair |
+|---|---|
+| 578 (MAJOR) | **The means in the F6d brief was wrong; that was the orchestrator's mistake, not yours.** PostgreSQL switches `statement_timeout` off before it carries out COMMIT, so a `SET LOCAL` before it limits nothing inside COMMIT (`holds.mts`: lock free only at 1,556 ms, and the change is saved although the client saw an error). Put the waiting work in front of COMMIT: with `transactionTimeoutMs`, `commit()` first sends `SET CONSTRAINTS ALL IMMEDIATE` as an ordinary statement through the capped `query()` of `transact`. It carries out everything that would otherwise run inside COMMIT, and the server's limit holds for it. `query()` sends its own `SET LOCAL` with the time left, so the separate block with the second `SET LOCAL` can go away. If the statement fails or the server cancels it: ROLLBACK, the original error, the client released exactly once. No time left: roll back, COMMIT is never sent. Without the option: not one statement more. One comment line: the last write of COMMIT itself cannot be limited by the server |
+| 780 (MAJOR) | The mark keeps the time as `::text`. With a `DateStyle` other than ISO the text can be read back as another moment, and the queue stands still (`b.mts`). Write it so that no setting matters: `to_char(<ended> AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`, in one place for both queries |
+| 782 (MINOR, test) | The late answer before COMMIT: the test also asks that ROLLBACK is sent and COMMIT is not |
+| 753 (MINOR, test) | The FIRST list (without a mark): with only a pair that is too young, no step is tried at all |
+| 570 (MINOR, test) | The last UPDATE: an empty chat that ended exactly at the stored line (line 55 hours old) gives `not_due`; with `<=` against the line it goes red |
+
+**Prove the means first.** Before you change `db.ts`: a red test in the new file `src/safety/erase/f6e.test.ts` with a SECOND connection that really waits for the row. It updates an EXISTING row in the step's transaction, a deferred trigger sleeps at COMMIT, the second connection asks for the same row `FOR UPDATE`, and `pg_blocking_pids` shows that it waits. Expected: the row is free before 1,350 ms and still has its OLD value. If it stays red with the repair above, stop and tell me; do not look for another means yourself.
+
+**Older tests (781):** only the first part of the test "578: sends SET LOCAL statement_timeout before COMMIT …" in `f6d.test.ts` may change. It proves nothing: its second connection asks for a row that was never saved, so it never waits. Replace it by the test above. The other parts (nothing extra without the option; released once; the original error) keep their expectations; if one goes red, stop and tell me.
+
+**Nothing else.** `line.ts`, `ended.ts`, `chat-step.ts`, `main.ts` and `safety/routes.ts` keep their product lines.
+
+**Order.** First commit: the red tests for 578 and 780 (780: at least `SQL, MDY` with `Asia/Shanghai` and `Postgres, DMY` with `Asia/Kolkata`, page of two, five failing pairs with one `ended`, a healthy sixth: it gets its turn within one trip around; and a time with microseconds comes back exactly). Then the repair. Then your faults one by one, `fsModuleCache: false`, each proven loaded by a mark: the statement left out; the statement also without the option; the statement sent without the server's limit; no ROLLBACK after its failure; the `::text` back; the microseconds cut off; the `Z` left out; the age test missing in the first list only; `<=` against the line in the last UPDATE only; no ROLLBACK after a late answer. Table in `data/f6e/pr-body.md`.
+**Checks:** all of `src/safety/erase`, `src/db*.test.ts`, `src/join-db-expiry.test.ts`, typecheck, lint. NOT the full run: I do that, and only after you have reported. Own test database `yaarian_f6e_test`, 127.0.0.1 only, dropped by its full name; one test run at a time, one worker; scripts within about a minute each.
+**Rules and trailer:** as in `f6c-brief.md`. The repository is public: no personal, cost, tester or legal details.
+**Final answer, few lines:** the head, the diff, red-then-green, the fault table, what was not run.

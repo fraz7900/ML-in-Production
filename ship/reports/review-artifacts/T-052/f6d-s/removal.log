@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/services/backend
+
+ ❯ src/safety/erase/f6d-guards.test.ts (4 tests | 1 failed | 3 skipped) 1017ms
+   ❯ F6d guards: 753, 538, 564, 570 (4)
+     ↓ 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch
+     × 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 1015ms
+     ↓ 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message
+     ↓ 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  16:01:11
+   Duration  1.92s (tests 55%, transform 33%, import 12%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at
+AssertionError: expected null to be an instance of Date
+ ❯ src/safety/erase/f6d-guards.test.ts:178:38
+    176|       expect(await readEnded(p1.fr)).toBeNull();
+    177|       await suite.pool.query("UPDATE friendships SET removed_at = '202…
+    178|       expect(await readEnded(p1.fr)).toBeInstanceOf(Date);
+       |                                      ^
+    179|
+    180|       // 2. account_a.closed_at
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

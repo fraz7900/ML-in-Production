@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/services/backend
+
+ ❯ src/safety/erase/f6d-guards.test.ts (4 tests | 1 failed | 3 skipped) 1455ms
+   ❯ F6d guards: 753, 538, 564, 570 (4)
+     ↓ 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch
+     ↓ 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at
+     ↓ 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message
+     × 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 1452ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  16:00:12
+   Duration  2.83s (tests 53%, transform 32%, import 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements
+AssertionError: expected 2 to be greater than or equal to 4
+ ❯ src/safety/erase/f6d-guards.test.ts:343:27
+    341|       // Without transactionTimeoutMs, transact only emits 1 SET LOCAL…
+    342|       // With transactionTimeoutMs, each query also gets a per-stateme…
+    343|       expect(caps.length).toBeGreaterThanOrEqual(4);
+       |                           ^
+    344|       expect(Math.min(...caps)).toBeLessThanOrEqual(1_000);
+    345|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

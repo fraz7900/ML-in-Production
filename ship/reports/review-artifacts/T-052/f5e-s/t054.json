@@ -1,0 +1,55 @@
+{
+  "head": "bc70285ab964994adf1fca5b07679b69b3bb9b79",
+  "verdict": "PASS",
+  "summary": "PASS. Astra S, 74e78f36..bc70285ab964994adf1fca5b07679b69b3bb9b79. 190, 191, 192 and 201 stay fixed. A1 retains their request on failure. R1 sees the warning without a false pending message in either direction even with held or failed reads. P6 and P7 exercise session and list changes. See data/f5e-s/. Simulated app only. No device, real speech, live services or full suite.",
+  "findings": [
+    {
+      "id": "F-T-054-190",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 243,
+      "title": "Their request is named while mine is out, mine fails: 'They've already asked you.' is replaced by a network error with no button",
+      "evidence": "[ordinary mistake] A1 retained the incoming request after send failure.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-191",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 284,
+      "title": "A friend's profile says 'You've sent a request. You'll be friends when they accept.' until the list answers",
+      "evidence": "[ordinary mistake] R1 showed no false pending line on any of four revisits.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-192",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 590,
+      "title": "Two breaks of the new lines at a failed send go unnoticed",
+      "evidence": "[ordinary mistake] The failed-send tests passed. The relevant guards are unchanged.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 153,
+      "title": "An accepted request still tells the viewer to answer it",
+      "evidence": "[ordinary mistake] The incoming-to-accepted probe and F5b case kept the neutral line.",
+      "test": "data/f5e-s/near.log, old.log, saved.log. Earlier evidence in data/f5c-s/.",
+      "decision": null
+    }
+  ]
+}

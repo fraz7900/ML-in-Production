@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6d-s/services/backend
+
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 1 failed | 4 skipped) 3619ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 2667ms
+     ✓ 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 952ms
+     ↓ 578: sends SET LOCAL statement_timeout before COMMIT and bounds work inside COMMIT; sends nothing extra without option
+     ↓ 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late
+     ↓ 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+     ↓ 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 4 skipped (6)
+   Start at  15:58:16
+   Duration  4.42s (tests 83%, transform 12%, import 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+AssertionError: expected 4 to be 6 // Object.is equality
+
+- Expected
++ Received
+
+- 6
++ 4
+
+ ❯ src/safety/erase/f6d.test.ts:106:44
+    104|         await loop.close();
+    105|         expect(attemptedIds).toHaveLength(6);
+    106|         expect(new Set(attemptedIds).size).toBe(6);
+       |                                            ^
+    107|         expect(attemptedIds.sort()).toEqual([...frs].sort());
+    108|       } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
