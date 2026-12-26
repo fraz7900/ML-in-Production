@@ -1,0 +1,193 @@
+164e7f7276f6b396a029cbc737d23fa5
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+Object.defineProperty(exports, "AppOwnership", {
+  enumerable: true,
+  get: function () {
+    return _Constants.AppOwnership;
+  }
+});
+Object.defineProperty(exports, "ExecutionEnvironment", {
+  enumerable: true,
+  get: function () {
+    return _Constants.ExecutionEnvironment;
+  }
+});
+Object.defineProperty(exports, "UserInterfaceIdiom", {
+  enumerable: true,
+  get: function () {
+    return _Constants.UserInterfaceIdiom;
+  }
+});
+exports.default = void 0;
+var _objectWithoutProperties2 = _interopRequireDefault(require("@babel/runtime/helpers/objectWithoutProperties"));
+var _expoModulesCore = require("expo-modules-core");
+var _reactNative = require("react-native");
+var _Constants = require("./Constants.types");
+var _ExponentConstants = _interopRequireDefault(require("./ExponentConstants"));
+if (!_ExponentConstants.default) {
+  console.warn("No native ExponentConstants module found, are you sure the expo-constants's module is linked properly?");
+}
+var ExpoUpdates = (0, _expoModulesCore.requireOptionalNativeModule)('ExpoUpdates');
+var rawUpdatesManifest = null;
+if (ExpoUpdates) {
+  var updatesManifest;
+  if (ExpoUpdates.manifest) {
+    updatesManifest = ExpoUpdates.manifest;
+  } else if (ExpoUpdates.manifestString) {
+    updatesManifest = JSON.parse(ExpoUpdates.manifestString);
+  }
+  if (updatesManifest && Object.keys(updatesManifest).length > 0) {
+    rawUpdatesManifest = updatesManifest;
+  }
+}
+var rawDevLauncherManifest = null;
+if (_reactNative.NativeModules.EXDevLauncher) {
+  var devLauncherManifest;
+  if (_reactNative.NativeModules.EXDevLauncher.manifestString) {
+    devLauncherManifest = JSON.parse(_reactNative.NativeModules.EXDevLauncher.manifestString);
+  }
+  if (devLauncherManifest && Object.keys(devLauncherManifest).length > 0) {
+    rawDevLauncherManifest = devLauncherManifest;
+  }
+}
+var rawAppConfig = null;
+if (_ExponentConstants.default && _ExponentConstants.default.manifest) {
+  var appConfig = _ExponentConstants.default.manifest;
+  if (typeof appConfig === 'string') {
+    rawAppConfig = JSON.parse(appConfig);
+  } else {
+    rawAppConfig = appConfig;
+  }
+}
+var rawManifest = rawUpdatesManifest ?? rawDevLauncherManifest ?? rawAppConfig;
+var _ref = _ExponentConstants.default || {},
+  name = _ref.name,
+  appOwnership = _ref.appOwnership,
+  nativeConstants = (0, _objectWithoutProperties2.default)(_ref, ["name", "appOwnership"]);
+var constants = Object.assign({}, nativeConstants, {
+  appOwnership: appOwnership ?? null
+});
+Object.defineProperties(constants, {
+  __unsafeNoWarnManifest: {
+    get() {
+      var maybeManifest = getManifest(true);
+      if (!maybeManifest || !isEmbeddedManifest(maybeManifest)) {
+        return null;
+      }
+      return maybeManifest;
+    },
+    enumerable: false
+  },
+  __unsafeNoWarnManifest2: {
+    get() {
+      var maybeManifest = getManifest(true);
+      if (!maybeManifest || !isExpoUpdatesManifest(maybeManifest)) {
+        return null;
+      }
+      return maybeManifest;
+    },
+    enumerable: false
+  },
+  manifest: {
+    get() {
+      var maybeManifest = getManifest();
+      if (!maybeManifest || !isEmbeddedManifest(maybeManifest)) {
+        return null;
+      }
+      return maybeManifest;
+    },
+    enumerable: true
+  },
+  manifest2: {
+    get() {
+      var maybeManifest = getManifest();
+      if (!maybeManifest || !isExpoUpdatesManifest(maybeManifest)) {
+        return null;
+      }
+      return maybeManifest;
+    },
+    enumerable: true
+  },
+  expoConfig: {
+    get() {
+      var maybeManifest = getManifest(true);
+      if (!maybeManifest) {
+        return null;
+      }
+      if (ExpoUpdates && ExpoUpdates.isEmbeddedLaunch) {
+        return rawAppConfig;
+      }
+      if (isExpoUpdatesManifest(maybeManifest)) {
+        return maybeManifest.extra?.expoClient ?? null;
+      } else if (isEmbeddedManifest(maybeManifest)) {
+        return maybeManifest;
+      }
+      return null;
+    },
+    enumerable: true
+  },
+  expoGoConfig: {
+    get() {
+      var maybeManifest = getManifest(true);
+      if (!maybeManifest) {
+        return null;
+      }
+      if (isExpoUpdatesManifest(maybeManifest)) {
+        return maybeManifest.extra?.expoGo ?? null;
+      } else if (isEmbeddedManifest(maybeManifest)) {
+        return maybeManifest;
+      }
+      return null;
+    },
+    enumerable: true
+  },
+  easConfig: {
+    get() {
+      var maybeManifest = getManifest(true);
+      if (!maybeManifest) {
+        return null;
+      }
+      if (isExpoUpdatesManifest(maybeManifest)) {
+        return maybeManifest.extra?.eas ?? null;
+      } else if (isEmbeddedManifest(maybeManifest)) {
+        return maybeManifest;
+      }
+      return null;
+    },
+    enumerable: true
+  },
+  __rawManifest_TEST: {
+    get() {
+      return rawManifest;
+    },
+    set(value) {
+      rawManifest = value;
+    },
+    enumerable: false
+  }
+});
+function isEmbeddedManifest(manifest) {
+  return !isExpoUpdatesManifest(manifest);
+}
+function isExpoUpdatesManifest(manifest) {
+  return 'metadata' in manifest;
+}
+function getManifest() {
+  var suppressWarning = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+  if (!rawManifest) {
+    var invalidManifestType = rawManifest === null ? 'null' : 'undefined';
+    if (nativeConstants.executionEnvironment === _Constants.ExecutionEnvironment.Bare && _reactNative.Platform.OS !== 'web') {
+      if (!suppressWarning) {
+        console.warn(`Constants.manifest is ${invalidManifestType} because the embedded app.config could not be read. Ensure that you have installed the expo-constants build scripts if you need to read from Constants.manifest.`);
+      }
+    } else if (nativeConstants.executionEnvironment === _Constants.ExecutionEnvironment.StoreClient || nativeConstants.executionEnvironment === _Constants.ExecutionEnvironment.Standalone) {
+      throw new _expoModulesCore.CodedError('ERR_CONSTANTS_MANIFEST_UNAVAILABLE', `Constants.manifest is ${invalidManifestType}, must be an object.`);
+    }
+  }
+  return rawManifest;
+}
+var _default = exports.default = constants;
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfZXhwb01vZHVsZXNDb3JlIiwicmVxdWlyZSIsIl9yZWFjdE5hdGl2ZSIsIl9Db25zdGFudHMiLCJfRXhwb25lbnRDb25zdGFudHMiLCJfaW50ZXJvcFJlcXVpcmVEZWZhdWx0IiwiRXhwb25lbnRDb25zdGFudHMiLCJjb25zb2xlIiwid2FybiIsIkV4cG9VcGRhdGVzIiwicmVxdWlyZU9wdGlvbmFsTmF0aXZlTW9kdWxlIiwicmF3VXBkYXRlc01hbmlmZXN0IiwidXBkYXRlc01hbmlmZXN0IiwibWFuaWZlc3QiLCJtYW5pZmVzdFN0cmluZyIsIkpTT04iLCJwYXJzZSIsIk9iamVjdCIsImtleXMiLCJsZW5ndGgiLCJyYXdEZXZMYXVuY2hlck1hbmlmZXN0IiwiTmF0aXZlTW9kdWxlcyIsIkVYRGV2TGF1bmNoZXIiLCJkZXZMYXVuY2hlck1hbmlmZXN0IiwicmF3QXBwQ29uZmlnIiwiYXBwQ29uZmlnIiwicmF3TWFuaWZlc3QiLCJfcmVmIiwibmFtZSIsImFwcE93bmVyc2hpcCIsIm5hdGl2ZUNvbnN0YW50cyIsIl9vYmplY3RXaXRob3V0UHJvcGVydGllczIiLCJkZWZhdWx0IiwiY29uc3RhbnRzIiwiYXNzaWduIiwiZGVmaW5lUHJvcGVydGllcyIsIl9fdW5zYWZlTm9XYXJuTWFuaWZlc3QiLCJnZXQiLCJtYXliZU1hbmlmZXN0IiwiZ2V0TWFuaWZlc3QiLCJpc0VtYmVkZGVkTWFuaWZlc3QiLCJlbnVtZXJhYmxlIiwiX191bnNhZmVOb1dhcm5NYW5pZmVzdDIiLCJpc0V4cG9VcGRhdGVzTWFuaWZlc3QiLCJtYW5pZmVzdDIiLCJleHBvQ29uZmlnIiwiaXNFbWJlZGRlZExhdW5jaCIsImV4dHJhIiwiZXhwb0NsaWVudCIsImV4cG9Hb0NvbmZpZyIsImV4cG9HbyIsImVhc0NvbmZpZyIsImVhcyIsIl9fcmF3TWFuaWZlc3RfVEVTVCIsInNldCIsInZhbHVlIiwic3VwcHJlc3NXYXJuaW5nIiwiYXJndW1lbnRzIiwidW5kZWZpbmVkIiwiaW52YWxpZE1hbmlmZXN0VHlwZSIsImV4ZWN1dGlvbkVudmlyb25tZW50IiwiRXhlY3V0aW9uRW52aXJvbm1lbnQiLCJCYXJlIiwiUGxhdGZvcm0iLCJPUyIsIlN0b3JlQ2xpZW50IiwiU3RhbmRhbG9uZSIsIkNvZGVkRXJyb3IiLCJfZGVmYXVsdCIsImV4cG9ydHMiXSwic291cmNlcyI6WyJDb25zdGFudHMudHMiXSwic291cmNlc0NvbnRlbnQiOltudWxsXSwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztBQVVBLElBQUFBLGdCQUFBLEdBQUFDLE9BQUE7QUFJQSxJQUFBQyxZQUFBLEdBQUFELE9BQUE7QUFFQSxJQUFBRSxVQUFBLEdBQUFGLE9BQUE7QUFDQSxJQUFBRyxrQkFBQSxHQUFBQyxzQkFBQSxDQUFBSixPQUFBO0FBZUEsSUFBSSxDQUFDSywwQkFBQSxFQUFtQjtFQUN0QkMsT0FBQSxDQUFRQyxJQUFJLENBQ1Y7QUFFSjtBQUVBLElBQU1DLFdBQUEsR0FBYyxJQUFBQyw0Q0FBQSxFQUErQztBQUVuRSxJQUFJQyxrQkFBQSxHQUE2QztBQUVqRCxJQUFJRixXQUFBLEVBQWE7RUFDZixJQUFJRyxlQUFBO0VBQ0osSUFBSUgsV0FBQSxDQUFZSSxRQUFRLEVBQUU7SUFDeEJELGVBQUEsR0FBa0JILFdBQUEsQ0FBWUksUUFBUTtFQUN4QyxPQUFPLElBQUlKLFdBQUEsQ0FBWUssY0FBYyxFQUFFO0lBQ3JDRixlQUFBLEdBQWtCRyxJQUFBLENBQUtDLEtBQUssQ0FBQ1AsV0FBQSxDQUFZSyxjQUFjO0VBQ3pEO0VBQ0EsSUFBSUYsZUFBQSxJQUFtQkssTUFBQSxDQUFPQyxJQUFJLENBQUNOLGVBQUEsRUFBaUJPLE1BQU0sR0FBRyxHQUFHO0lBQzlEUixrQkFBQSxHQUFxQkMsZUFBQTtFQUN2QjtBQUNGO0FBR0EsSUFBSVEsc0JBQUEsR0FBcUQ7QUFDekQsSUFBSUMsMEJBQUEsQ0FBY0MsYUFBYSxFQUFFO0VBQy9CLElBQUlDLG1CQUFBO0VBQ0osSUFBSUYsMEJBQUEsQ0FBY0MsYUFBYSxDQUFDUixjQUFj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

@@ -1,0 +1,107 @@
+e993c89410bcd51f910774508ea579ec
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+var _exportNames = {
+  AESEncryptionKey: true,
+  AESSealedData: true,
+  aesEncryptAsync: true,
+  aesDecryptAsync: true
+};
+exports.AESSealedData = exports.AESEncryptionKey = void 0;
+exports.aesDecryptAsync = aesDecryptAsync;
+exports.aesEncryptAsync = aesEncryptAsync;
+var _objectWithoutProperties2 = _interopRequireDefault(require("@babel/runtime/helpers/objectWithoutProperties"));
+var _createClass2 = _interopRequireDefault(require("@babel/runtime/helpers/createClass"));
+var _classCallCheck2 = _interopRequireDefault(require("@babel/runtime/helpers/classCallCheck"));
+var _callSuper2 = _interopRequireDefault(require("@babel/runtime/helpers/callSuper"));
+var _inherits2 = _interopRequireDefault(require("@babel/runtime/helpers/inherits"));
+var _ExpoCryptoAES = _interopRequireDefault(require("./ExpoCryptoAES"));
+var _webUtils = require("./web-utils");
+var _aes = require("./aes.types");
+Object.keys(_aes).forEach(function (key) {
+  if (key === "default" || key === "__esModule") return;
+  if (Object.prototype.hasOwnProperty.call(_exportNames, key)) return;
+  if (key in exports && exports[key] === _aes[key]) return;
+  Object.defineProperty(exports, key, {
+    enumerable: true,
+    get: function () {
+      return _aes[key];
+    }
+  });
+});
+var _excluded = ["nonce", "additionalData"],
+  _excluded2 = ["additionalData"];
+var AESEncryptionKey = exports.AESEncryptionKey = function (_AesCryptoModule$Encr) {
+  function AESEncryptionKey() {
+    (0, _classCallCheck2.default)(this, AESEncryptionKey);
+    return (0, _callSuper2.default)(this, AESEncryptionKey, arguments);
+  }
+  (0, _inherits2.default)(AESEncryptionKey, _AesCryptoModule$Encr);
+  return (0, _createClass2.default)(AESEncryptionKey);
+}(_ExpoCryptoAES.default.EncryptionKey);
+var AESSealedData = exports.AESSealedData = function (_AesCryptoModule$Seal) {
+  function AESSealedData() {
+    (0, _classCallCheck2.default)(this, AESSealedData);
+    return (0, _callSuper2.default)(this, AESSealedData, arguments);
+  }
+  (0, _inherits2.default)(AESSealedData, _AesCryptoModule$Seal);
+  return (0, _createClass2.default)(AESSealedData, null, [{
+    key: "fromParts",
+    value: function fromParts(iv, ciphertext, tag) {
+      var processedIV = convertBinaryInput(iv);
+      var processedCiphertext = convertBinaryInput(ciphertext);
+      if (!tag || typeof tag === 'number') {
+        return _ExpoCryptoAES.default.SealedData.fromParts(processedIV, processedCiphertext, tag);
+      } else {
+        var processedTag = convertBinaryInput(tag);
+        return _ExpoCryptoAES.default.SealedData.fromParts(processedIV, processedCiphertext, processedTag);
+      }
+    }
+  }, {
+    key: "fromCombined",
+    value: function fromCombined(combined, config) {
+      var processedInput = convertBinaryInput(combined);
+      return _ExpoCryptoAES.default.SealedData.fromCombined(processedInput, config);
+    }
+  }]);
+}(_ExpoCryptoAES.default.SealedData);
+function aesEncryptAsync(plaintext, key) {
+  var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+  var iv = options.nonce,
+    aad = options.additionalData,
+    rest = (0, _objectWithoutProperties2.default)(options, _excluded);
+  var nativeOptions = Object.assign({}, rest);
+  if (iv) {
+    var nonce = 'bytes' in iv ? convertBinaryInput(iv.bytes, true) : iv?.length;
+    nativeOptions = Object.assign({}, nativeOptions, {
+      nonce
+    });
+  }
+  if (aad) {
+    var additionalData = convertBinaryInput(aad, true);
+    nativeOptions = Object.assign({}, nativeOptions, {
+      additionalData
+    });
+  }
+  return _ExpoCryptoAES.default.encryptAsync(convertBinaryInput(plaintext), key, nativeOptions);
+}
+function aesDecryptAsync(sealedData, key) {
+  var options = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+  var additionalData = options.additionalData,
+    rest = (0, _objectWithoutProperties2.default)(options, _excluded2);
+  var nativeOptions = Object.assign({}, rest, {
+    additionalData: additionalData ? convertBinaryInput(additionalData, true) : undefined
+  });
+  return _ExpoCryptoAES.default.decryptAsync(sealedData, key, nativeOptions);
+}
+function convertBinaryInput(input) {
+  var useBase64 = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+  var bytes = input instanceof ArrayBuffer ? new Uint8Array(input) : input;
+  if (typeof bytes !== 'string' && useBase64) {
+    return (0, _webUtils.uint8ArrayToBase64)(bytes);
+  }
+  return bytes;
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfRXhwb0NyeXB0b0FFUyIsIl9pbnRlcm9wUmVxdWlyZURlZmF1bHQiLCJyZXF1aXJlIiwiX3dlYlV0aWxzIiwiX2FlcyIsIk9iamVjdCIsImtleXMiLCJmb3JFYWNoIiwia2V5IiwicHJvdG90eXBlIiwiaGFzT3duUHJvcGVydHkiLCJjYWxsIiwiX2V4cG9ydE5hbWVzIiwiZXhwb3J0cyIsImRlZmluZVByb3BlcnR5IiwiZW51bWVyYWJsZSIsImdldCIsIl9leGNsdWRlZCIsIl9leGNsdWRlZDIiLCJBRVNFbmNyeXB0aW9uS2V5IiwiX0Flc0NyeXB0b01vZHVsZSRFbmNyIiwiX2NsYXNzQ2FsbENoZWNrMiIsImRlZmF1bHQiLCJfY2FsbFN1cGVyMiIsImFyZ3VtZW50cyIsIl9pbmhlcml0czIiLCJfY3JlYXRlQ2xhc3MyIiwiQWVzQ3J5cHRvTW9kdWxlIiwiRW5jcnlwdGlvbktleSIsIkFFU1NlYWxlZERhdGEiLCJfQWVzQ3J5cHRvTW9kdWxlJFNlYWwiLCJ2YWx1ZSIsImZyb21QYXJ0cyIsIml2IiwiY2lwaGVydGV4dCIsInRhZyIsInByb2Nlc3NlZElWIiwiY29udmVydEJpbmFyeUlucHV0IiwicHJvY2Vzc2VkQ2lwaGVydGV4dCIsIlNlYWxlZERhdGEiLCJwcm9jZXNzZWRUYWciLCJmcm9tQ29tYmluZWQiLCJjb21iaW5lZCIsImNvbmZpZyIsInByb2Nlc3NlZElucHV0IiwiYWVzRW5jcnlwdEFzeW5jIiwicGxhaW50ZXh0Iiwib3B0aW9ucyIsImxlbmd0aCIsInVuZGVmaW5lZCIsIm5vbmNlIiwiYWFkIiwiYWRkaXRpb25hbERhdGEiLCJyZXN0IiwiX29iamVjdFdpdGhvdXRQcm9wZXJ0aWVzMiIsIm5hdGl2ZU9wdGlvbnMiLCJhc3NpZ24iLCJieXRlcyIsImVuY3J5cHRBc3luYyIsImFlc0RlY3J5cHRBc3luYyIsInNlYWxlZERhdGEiLCJkZWNyeXB0QXN5bmMiLCJpbnB1dCIsInVzZUJhc2U2NCIsIkFycmF5QnVmZmVyIiwiVWludDhBcnJheSIsInVpbnQ4QXJyYXlUb0Jhc2U2NCJdLCJzb3VyY2VzIjpbImFlcy9pbmRleC50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7Ozs7Ozs7Ozs7Ozs7O0FBQUEsSUFBQUEsY0FBQSxHQUFBQyxzQkFBQSxDQUFBQyxPQUFBO0FBU0EsSUFBQUMsU0FBQSxHQUFBRCxPQUFBO0FBRUEsSUFBQUUsSUFBQSxHQUFBRixPQUFBO0FBQUFHLE1BQUEsQ0FBQUMsSUFBQSxDQUFBRixJQUFBLEVBQUFHLE9BQUEsV0FBQUMsR0FBQTtFQUFBLElBQUFBLEdBQUEsa0JBQUFBLEdBQUE7RUFBQSxJQUFBSCxNQUFBLENBQUFJLFNBQUEsQ0FBQUMsY0FBQSxDQUFBQyxJQUFBLENBQUFDLFlBQUEsRUFBQUosR0FBQTtFQUFBLElBQUFBLEdBQUEsSUFBQUssT0FBQSxJQUFBQSxPQUFBLENBQUFMLEdBQUEsTUFBQUosSUFBQSxDQUFBSSxHQUFBO0VBQUFILE1BQUEsQ0FBQVMsY0FBQSxDQUFBRCxPQUFBLEVBQUFMLEdBQUE7SUFBQU8sVUFBQTtJQUFBQyxHQUFBLFdBQUFBLENBQUE7TUFBQSxPQUFBWixJQUFBLENBQUFJLEdBQUE7SUFBQTtFQUFBO0FBQUE7QUFBNEIsSUFBQVMsU0FBQTtFQUFBQyxVQUFBO0FBQUEsSUFNZkMsZ0JBQUEsR0FBQU4sT0FBQSxDQUFBTSxnQkFBQSxhQUFBQyxxQkFBQTtFQUFBLFNBQUFELGlCQUFBO0lBQUEsSUFBQUUsZ0JBQUEsQ0FBQUMsT0FBQSxRQUFBSCxnQkFBQTtJQUFBLFdBQUFJLFdBQUEsQ0FBQUQsT0FBQSxRQUFBSCxnQkFBQSxFQUFBSyxTQUFBO0VBQUE7RUFBQSxJQUFBQyxVQUFBLENBQUFILE9BQUEsRUFBQUgsZ0JBQUEsRUFBQUMscUJBQUE7RUFBQSxXQUFBTSxhQUFBLENBQUFKLE9BQUEsRUFBQUgsZ0JBQUE7QUFBQSxFQUF5QlEsc0JBQUEsQ0FBZ0JDLGFBQWE7QUFBQSxJQU10REMsYUFBQSxHQUFBaEIsT0FBQSxDQUFBZ0IsYUFBQSxhQUFBQyxxQkFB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

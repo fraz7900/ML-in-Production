@@ -1,0 +1,26 @@
+bdfdf1914283ee5565fd1f74c0c184bd
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.buildUrlForBundle = buildUrlForBundle;
+var _getDevServer2 = _interopRequireDefault(require("../utils/getDevServer"));
+function buildUrlForBundle(bundlePath) {
+  if (bundlePath.match(/^https?:\/\//)) {
+    return bundlePath;
+  }
+  if (typeof location !== 'undefined') {
+    return joinComponents(location.origin, bundlePath);
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Unable to determine the production URL where additional JavaScript chunks are hosted because the global "location" variable is not defined.');
+  } else {
+    var _getDevServer = (0, _getDevServer2.default)(),
+      serverUrl = _getDevServer.url;
+    return joinComponents(serverUrl, bundlePath);
+  }
+}
+function joinComponents(prefix, suffix) {
+  return prefix.replace(/\/+$/, '') + '/' + suffix.replace(/^\/+/, '');
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfZ2V0RGV2U2VydmVyMiIsIl9pbnRlcm9wUmVxdWlyZURlZmF1bHQiLCJyZXF1aXJlIiwiYnVpbGRVcmxGb3JCdW5kbGUiLCJidW5kbGVQYXRoIiwibWF0Y2giLCJsb2NhdGlvbiIsImpvaW5Db21wb25lbnRzIiwib3JpZ2luIiwicHJvY2VzcyIsImVudiIsIk5PREVfRU5WIiwiRXJyb3IiLCJfZ2V0RGV2U2VydmVyIiwiZ2V0RGV2U2VydmVyIiwic2VydmVyVXJsIiwidXJsIiwicHJlZml4Iiwic3VmZml4IiwicmVwbGFjZSJdLCJzb3VyY2VzIjpbImFzeW5jLXJlcXVpcmUvYnVpbGRVcmxGb3JCdW5kbGUubmF0aXZlLnRzIl0sInNvdXJjZXNDb250ZW50IjpbbnVsbF0sIm1hcHBpbmdzIjoiOzs7OztBQU9BLElBQUFBLGNBQUEsR0FBQUMsc0JBQUEsQ0FBQUMsT0FBQTtBQUVPLFNBQVNDLGtCQUFrQkMsVUFBa0I7RUFDbEQsSUFBSUEsVUFBQSxDQUFXQyxLQUFLLENBQUMsaUJBQWlCO0lBQ3BDLE9BQU9ELFVBQUE7RUFDVDtFQUVBLElBQUksT0FBT0UsUUFBQSxLQUFhLGFBQWE7SUFDbkMsT0FBT0MsY0FBQSxDQUFlRCxRQUFBLENBQVNFLE1BQU0sRUFBRUosVUFBQTtFQUN6QztFQUNBLElBQUlLLE9BQUEsQ0FBUUMsR0FBRyxDQUFDQyxRQUFRLEtBQUssY0FBYztJQUN6QyxNQUFNLElBQUlDLEtBQUEsQ0FDUjtFQUVKLE9BQU87SUFDTCxJQUFBQyxhQUFBLEdBQTJCLElBQUFDLHNCQUFBO01BQWRDLFNBQVMsR0FBQUYsYUFBQSxDQUFkRyxHQUFBO0lBRVIsT0FBT1QsY0FBQSxDQUFlUSxTQUFBLEVBQVdYLFVBQUE7RUFDbkM7QUFDRjtBQUVBLFNBQVNHLGVBQWVVLE1BQWMsRUFBRUMsTUFBYztFQUNwRCxPQUFPRCxNQUFBLENBQU9FLE9BQU8sQ0FBQyxRQUFRLE1BQU0sTUFBTUQsTUFBQSxDQUFPQyxPQUFPLENBQUMsUUFBUTtBQUNuRSIsImlnbm9yZUxpc3QiOltdfQ==

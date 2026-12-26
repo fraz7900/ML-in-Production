@@ -1,0 +1,61 @@
+c7d94e6cd669b726d37bc7467763db68
+'use client';
+
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.createPermissionHook = createPermissionHook;
+var _asyncToGenerator2 = _interopRequireDefault(require("@babel/runtime/helpers/asyncToGenerator"));
+var _objectWithoutProperties2 = _interopRequireDefault(require("@babel/runtime/helpers/objectWithoutProperties"));
+var _slicedToArray2 = _interopRequireDefault(require("@babel/runtime/helpers/slicedToArray"));
+var _react = require("react");
+var _excluded = ["get", "request"];
+function usePermission(methods, options) {
+  var isMounted = (0, _react.useRef)(true);
+  var _useState = (0, _react.useState)(null),
+    _useState2 = (0, _slicedToArray2.default)(_useState, 2),
+    status = _useState2[0],
+    setStatus = _useState2[1];
+  var _ref = options || {},
+    _ref$get = _ref.get,
+    get = _ref$get === void 0 ? true : _ref$get,
+    _ref$request = _ref.request,
+    request = _ref$request === void 0 ? false : _ref$request,
+    permissionOptions = (0, _objectWithoutProperties2.default)(_ref, _excluded);
+  var getPermission = (0, _react.useCallback)((0, _asyncToGenerator2.default)(function* () {
+    var response;
+    if (Object.keys(permissionOptions).length > 0) {
+      response = yield methods.getMethod(permissionOptions);
+    } else {
+      response = yield methods.getMethod();
+    }
+    if (isMounted.current) setStatus(response);
+    return response;
+  }), [methods.getMethod]);
+  var requestPermission = (0, _react.useCallback)((0, _asyncToGenerator2.default)(function* () {
+    var response;
+    if (Object.keys(permissionOptions).length > 0) {
+      response = yield methods.requestMethod(permissionOptions);
+    } else {
+      response = yield methods.requestMethod();
+    }
+    if (isMounted.current) setStatus(response);
+    return response;
+  }), [methods.requestMethod]);
+  (0, _react.useEffect)(function runMethods() {
+    if (request) requestPermission();
+    if (!request && get) getPermission();
+  }, [get, request, requestPermission, getPermission]);
+  (0, _react.useEffect)(function didMount() {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+  return [status, requestPermission, getPermission];
+}
+function createPermissionHook(methods) {
+  return options => usePermission(methods, options);
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfaW50ZXJvcFJlcXVpcmVEZWZhdWx0IiwicmVxdWlyZSIsImRlZmF1bHQiLCJPYmplY3QiLCJkZWZpbmVQcm9wZXJ0eSIsImV4cG9ydHMiLCJ2YWx1ZSIsImNyZWF0ZVBlcm1pc3Npb25Ib29rIiwiX2FzeW5jVG9HZW5lcmF0b3IyIiwiX29iamVjdFdpdGhvdXRQcm9wZXJ0aWVzMiIsIl9zbGljZWRUb0FycmF5MiIsIl9yZWFjdCIsIl9leGNsdWRlZCIsInVzZVBlcm1pc3Npb24iLCJtZXRob2RzIiwib3B0aW9ucyIsImlzTW91bnRlZCIsInVzZVJlZiIsIl91c2VTdGF0ZSIsInVzZVN0YXRlIiwiX3VzZVN0YXRlMiIsInN0YXR1cyIsInNldFN0YXR1cyIsIl9yZWYiLCJfcmVmJGdldCIsImdldCIsIl9yZWYkcmVxdWVzdCIsInJlcXVlc3QiLCJwZXJtaXNzaW9uT3B0aW9ucyIsImdldFBlcm1pc3Npb24iLCJ1c2VDYWxsYmFjayIsInJlc3BvbnNlIiwia2V5cyIsImxlbmd0aCIsImdldE1ldGhvZCIsImN1cnJlbnQiLCJyZXF1ZXN0UGVybWlzc2lvbiIsInJlcXVlc3RNZXRob2QiLCJ1c2VFZmZlY3QiLCJydW5NZXRob2RzIiwiZGlkTW91bnQiXSwic291cmNlcyI6WyJQZXJtaXNzaW9uc0hvb2sudHMiXSwic291cmNlc0NvbnRlbnQiOltudWxsXSwibWFwcGluZ3MiOiJBQUVBOztBQUFBLElBQUFBLHNCQUFBLEdBQUFDLE9BQUEsaURBQUFDLE9BQUE7QUFBQUMsTUFBQSxDQUFBQyxjQUFBLENBQUFDLE9BQUE7RUFBQUMsS0FBQTtBQUFBO0FBQUFELE9BQUEsQ0FBQUUsb0JBQUEsR0FBQUEsb0JBQUE7QUFBQSxJQUFBQyxrQkFBQSxHQUFBUixzQkFBQSxDQUFBQyxPQUFBO0FBQUEsSUFBQVEseUJBQUEsR0FBQVQsc0JBQUEsQ0FBQUMsT0FBQTtBQUFBLElBQUFTLGVBQUEsR0FBQVYsc0JBQUEsQ0FBQUMsT0FBQTtBQUVBLElBQUFVLE1BQUEsR0FBQVYsT0FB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

@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "FAIL",
+  "reviewed_head": "45e9a5ed326afe9d33bdfabbee19133cdf8c2c6e",
+  "base": "5bc63404c60c450cc01fde1a3f8222a59468dbbb",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "cc3d7bdd-bf1d-48aa-8427-be538cb93e4c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T06:51:41.042310+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Astra A15, T-054 L3 (218e808e), L3b (5c41c198) and L4 (base 5bc63404), judged at 45e9a5ed. One MAJOR regression, four MINOR, no BLOCKER. All 35 hellos with five languages and eight interests and all ten questions matched the preview and exact payload on ordinary taps. F-T-054-91 changes the offer during a press. Friend and search tiles retained the intended person across reordering, with one button per tile, hidden initial and padding inside the target. Both index-key mutations failed the probes. Back and tab changes cleared the open choices. The update cover hid them and dismissal restored the selection. Real React theme changes and the 320-wide HTML model at twice the letter size showed wrapping without horizontal overflow or broken tab words. Sampled contrast minima were 4.57 light and 5.62 dark. Existing 71–75 and 36 excluded. Shared build passed. 272/272 focused tests in 17 suites including both walks passed with delayed Jest exit warning and exit 0. 22/22 earlier probes passed. New probes and loaded mutations in data/astra-a15, reproductions in ship/reports/review-artifacts/T-054/astra-a15/. No device, native hit testing, keyboard, screen reader, live service, full suite or repository gate.",
+    "findings": [
+      {
+        "id": "F-T-054-91",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 52,
+        "title": "A delayed profile save can substitute the default hello under a held Send button",
+        "evidence": "[ordinary mistake] L4 items 1 and 4 require the person to see the words they send. With English and Urdu, remove English, hold the save reply, go Back and browse. Choose “We both speak English!”, close the list and put a finger down on Send friend request. Finish the save before release. The preview changes to “Hi! I'd like to connect” and releasing that same touch now sends hi_connect. No second tap is needed. The same Pressable reads the latest callback at release (line 146). Only the preview at release matches, and the person never started a press on that offer. The signed-in React test sent nothing with 5bc63404 ProfileScreen. Keying Send by the effective choice in memory cancelled the stale touch and kept fallback visible. T-055-67 supplies the pending-save path at this head. Later navigation changes may remove that route. Keep the component test too.",
+        "test": "ship/reports/review-artifacts/T-054/astra-a15/check/sendRace.test.ts (a15.log, base.log, keyed.log), check/a15.test.ts “fallback while send held”",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-92",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 131,
+        "title": "Closing an empty question list puts Send friend request under the same finger",
+        "evidence": "[ordinary mistake] With no question selected, the preview disappears. At 360 wide and normal text the expanded Ask a question spans y=319–367. Closing restores the preview and places the enabled Send friend request at y=307–355. A second tap at the old centre (180,343) 100 ms later produced a friend-request POST. At 320 and twice the size the centre also overlaps. This is a modelled double tap with the same scroll offset, not a native hit test. The second tap is on the newly visible action, so I rate this a risk. Keep the toggle in a stable position or briefly guard the newly exposed send action.",
+        "test": "ship/reports/review-artifacts/T-054/astra-a15/check/a15.test.ts “second tap”, steps.log and check/pages/steps.html",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-93",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 149,
+        "title": "Ask a question loses its original focus target when the list opens",
+        "evidence": "[ordinary mistake] The collapsed button inside Row is removed and a separate button directly inside the fragment takes its place on line 131. Real React gives it a different responder. Both expanded values are correct, but the focused control does not itself change state. There is no explicit focus transfer or announcement. Previously the button remained in its row. Keep a single mounted toggle so a reader can follow the change. Native speech and focus recovery were not measured.",
+        "test": "ship/reports/review-artifacts/T-054/astra-a15/check/a15.test.ts “question disclosure”",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-94",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/test-support/lookWalk.ts",
+        "line": 49,
+        "title": "The contrast walk misses invisible text in a filled input",
+        "evidence": "[ordinary mistake] L4 item 7. The contrast check requires nonempty child words. A controlled TextInput holds its draft in props.value. Setting Field text to c.field on c.field in memory left both theme walks and lookWalkFaults green at 1:1. The control fault making the hello preview invisible failed the dark walk as expected. Check the value and, when empty, the visible placeholder with its own colour. No invisible draft was observed in production styles.",
+        "test": "ship/reports/review-artifacts/T-054/astra-a15/check/a15.test.ts “invisible typed draft”, check/faults.js draftBlank and lowPreview, mutations.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-95",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 170,
+        "title": "An open report leaves two enabled filled actions on the profile",
+        "evidence": "[missing context] Choose a question, open Report and pick Spam or scam. The profile now has two action-coloured buttons, Send this question and Send report. L4 item 1 literally says one on the profile, while L3 item 8 separately asks for a primary report action. There is still just one friend-request action and the report has its own purpose. The inline report already had its own filled button before L3. Clarify that the rule is per form or isolate the report while it is open.",
+        "test": "ship/reports/review-artifacts/T-054/astra-a15/check/a15.test.ts “one filled action”",
+        "decision": null
+      }
+    ]
+  }
+}

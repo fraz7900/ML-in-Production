@@ -1,0 +1,21 @@
+c32e0ed29e24a7f0fa0dca8a8b6b8801
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.getExpoGoProjectConfig = getExpoGoProjectConfig;
+exports.isRunningInExpoGo = isRunningInExpoGo;
+var _expoModulesCore = require("expo-modules-core");
+var NativeExpoGoModule = (() => {
+  try {
+    return (0, _expoModulesCore.requireNativeModule)('ExpoGo');
+  } catch {
+    return null;
+  }
+})();
+function isRunningInExpoGo() {
+  return NativeExpoGoModule != null;
+}
+function getExpoGoProjectConfig() {
+  return NativeExpoGoModule?.projectConfig ?? null;
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfZXhwb01vZHVsZXNDb3JlIiwicmVxdWlyZSIsIk5hdGl2ZUV4cG9Hb01vZHVsZSIsInJlcXVpcmVOYXRpdmVNb2R1bGUiLCJpc1J1bm5pbmdJbkV4cG9HbyIsImdldEV4cG9Hb1Byb2plY3RDb25maWciLCJwcm9qZWN0Q29uZmlnIl0sInNvdXJjZXMiOlsiZW52aXJvbm1lbnQvRXhwb0dvLnRzIl0sInNvdXJjZXNDb250ZW50IjpbbnVsbF0sIm1hcHBpbmdzIjoiOzs7OztBQUFBLElBQUFBLGdCQUFBLEdBQUFDLE9BQUE7QUErQkEsSUFBTUMsa0JBQUEsR0FBcUIsQ0FBQztFQUMxQixJQUFJO0lBQ0YsT0FBTyxJQUFBQyxvQ0FBQSxFQUFvQjtFQUM3QixFQUFFLE1BQU07SUFDTixPQUFPO0VBQ1Q7QUFDRjtBQUtPLFNBQVNDLGtCQUFBO0VBQ2QsT0FBT0Ysa0JBQUEsSUFBc0I7QUFDL0I7QUFNTyxTQUFTRyx1QkFBQTtFQUNkLE9BQU9ILGtCQUFBLEVBQW9CSSxhQUFBLElBQWlCO0FBQzlDIiwiaWdub3JlTGlzdCI6W119

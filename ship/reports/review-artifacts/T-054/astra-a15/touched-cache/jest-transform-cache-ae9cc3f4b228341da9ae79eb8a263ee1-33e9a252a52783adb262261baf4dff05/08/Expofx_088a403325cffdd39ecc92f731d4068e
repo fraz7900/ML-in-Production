@@ -1,0 +1,24 @@
+81282d8e75007a41875e9746c63bc5c0
+require("./winter");
+require("./async-require");
+require("expo-asset");
+require("expo/virtual/rsc");
+var _reactNative = require("react-native");
+var _ExpoGo = require("./environment/ExpoGo");
+var _AppEntryNotFound = require("./errors/AppEntryNotFound");
+var _ExpoErrorManager = require("./errors/ExpoErrorManager");
+if (__DEV__ && typeof globalThis.expo !== 'undefined') {
+  require('./async-require/messageSocket');
+}
+if ((0, _ExpoGo.isRunningInExpoGo)()) {
+  var globalHandler = ErrorUtils.getGlobalHandler();
+  ErrorUtils.setGlobalHandler((0, _ExpoErrorManager.createErrorHandler)(globalHandler));
+}
+var IS_RUNNING_IN_DEV_CLIENT = !!_reactNative.NativeModules.EXDevLauncher;
+if (__DEV__ && _reactNative.LogBox?.ignoreLogs && ((0, _ExpoGo.isRunningInExpoGo)() || IS_RUNNING_IN_DEV_CLIENT)) {
+  _reactNative.LogBox.ignoreLogs([/Open debugger to view warnings/]);
+}
+if (process.env.NODE_ENV !== 'production') {
+  _reactNative.AppRegistry.registerComponent('main', () => _AppEntryNotFound.AppEntryNotFound);
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJyZXF1aXJlIiwiX3JlYWN0TmF0aXZlIiwiX0V4cG9HbyIsIl9BcHBFbnRyeU5vdEZvdW5kIiwiX0V4cG9FcnJvck1hbmFnZXIiLCJfX0RFVl9fIiwiZ2xvYmFsVGhpcyIsImV4cG8iLCJpc1J1bm5pbmdJbkV4cG9HbyIsImdsb2JhbEhhbmRsZXIiLCJFcnJvclV0aWxzIiwiZ2V0R2xvYmFsSGFuZGxlciIsInNldEdsb2JhbEhhbmRsZXIiLCJjcmVhdGVFcnJvckhhbmRsZXIiLCJJU19SVU5OSU5HX0lOX0RFVl9DTElFTlQiLCJOYXRpdmVNb2R1bGVzIiwiRVhEZXZMYXVuY2hlciIsIkxvZ0JveCIsImlnbm9yZUxvZ3MiLCJwcm9jZXNzIiwiZW52IiwiTk9ERV9FTlYiLCJBcHBSZWdpc3RyeSIsInJlZ2lzdGVyQ29tcG9uZW50IiwiQXBwRW50cnlOb3RGb3VuZCJdLCJzb3VyY2VzIjpbIkV4cG8uZngudHN4Il0sInNvdXJjZXNDb250ZW50IjpbbnVsbF0sIm1hcHBpbmdzIjoiQUFDQUEsT0FBQTtBQUNBQSxPQUFBO0FBQ0FBLE9BQUE7QUFDQUEsT0FBQTtBQUNBLElBQUFDLFlBQUEsR0FBQUQsT0FBQTtBQUVBLElBQUFFLE9BQUEsR0FBQUYsT0FBQTtBQUNBLElBQUFHLGlCQUFBLEdBQUFILE9BQUE7QUFDQSxJQUFBSSxpQkFBQSxHQUFBSixPQUFBO0FBR0EsSUFDRUssT0FBQSxJQUVBLE9BQU9DLFVBQUEsQ0FBV0MsSUFBSSxLQUFLLGFBQzNCO0VBQ0FQLE9BQUEsQ0FBUTtBQUNWO0FBRUEsSUFBSSxJQUFBUSx5QkFBQSxLQUFxQjtFQUV2QixJQUFNQyxhQUFBLEdBQWdCQyxVQUFBLENBQVdDLGdCQUFnQjtFQUNqREQsVUFBQSxDQUFXRSxnQkFBZ0IsQ0FBQyxJQUFBQyxvQ0FBQSxFQUFtQkosYUFBQTtBQUNqRDtBQUtBLElBQU1LLHdCQUFBLEdBQTJCLENBQUMsQ0FBQ0MsMEJBQUEsQ0FBY0MsYUFBYTtBQUM5RCxJQUFJWCxPQUFBLElBQVdZLG1CQUFBLEVBQVFDLFVBQUEsS0FBZSxJQUFBVix5QkFBQSxPQUF1Qk0sd0JBQXVCLEdBQUk7RUFDdEZHLG1CQUFBLENBQU9DLFVBQVUsQ0FBQyxDQUFDLGlDQUFpQztBQUN0RDtBQUVBLElBQUlDLE9BQUEsQ0FBUUMsR0FBRyxDQUFDQyxRQUFRLEtBQUssY0FBYztFQUV6Q0Msd0JBQUEsQ0FBWUMsaUJBQWlCLENBQUMsUUFBUSxNQUFNQyxrQ0FBQTtBQUM5QyIsImlnbm9yZUxpc3QiOltdfQ==

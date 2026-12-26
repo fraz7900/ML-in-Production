@@ -1,0 +1,26 @@
+354ca71f2695a8da18bd4f892dc4758c
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.createTurboModuleToExpoProxy = createTurboModuleToExpoProxy;
+function createTurboModuleToExpoProxy(turboModule, name) {
+  if (!turboModule) return null;
+  var expoModuleProxy = {
+    __turboModule: turboModule
+  };
+  Object.keys(Object.getPrototypeOf(turboModule)).forEach(prop => {
+    expoModuleProxy[prop] = turboModule[prop];
+  });
+  if (turboModule.getConstants) {
+    var constants = turboModule.getConstants();
+    Object.keys(constants).forEach(prop => {
+      expoModuleProxy[prop] = constants[prop];
+    });
+  }
+  expoModuleProxy.addListener = (eventName, listener) => {
+    var eventEmitter = turboModule[eventName];
+    return eventEmitter(listener);
+  };
+  return expoModuleProxy;
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJjcmVhdGVUdXJib01vZHVsZVRvRXhwb1Byb3h5IiwidHVyYm9Nb2R1bGUiLCJuYW1lIiwiZXhwb01vZHVsZVByb3h5IiwiX190dXJib01vZHVsZSIsIk9iamVjdCIsImtleXMiLCJnZXRQcm90b3R5cGVPZiIsImZvckVhY2giLCJwcm9wIiwiZ2V0Q29uc3RhbnRzIiwiY29uc3RhbnRzIiwiYWRkTGlzdGVuZXIiLCJldmVudE5hbWUiLCJsaXN0ZW5lciIsImV2ZW50RW1pdHRlciJdLCJzb3VyY2VzIjpbIlR1cmJvTW9kdWxlVG9FeHBvTW9kdWxlUHJveHkubmF0aXZlLnRzIl0sInNvdXJjZXNDb250ZW50IjpbbnVsbF0sIm1hcHBpbmdzIjoiOzs7O0FBR08sU0FBU0EsNkJBQTZCQyxXQUErQixFQUFFQyxJQUFZO0VBQ3hGLElBQUksQ0FBQ0QsV0FBQSxFQUFhLE9BQU87RUFFekIsSUFBTUUsZUFBQSxHQUF1QjtJQUMzQkMsYUFBQSxFQUFlSDtFQUNqQjtFQUVBSSxNQUFBLENBQU9DLElBQUksQ0FBQ0QsTUFBQSxDQUFPRSxjQUFjLENBQUNOLFdBQUEsR0FBY08sT0FBTyxDQUFFQyxJQUFBO0lBQ3ZETixlQUFlLENBQUNNLElBQUEsQ0FBSyxHQUFHUixXQUFvQixDQUFDUSxJQUFBLENBQUs7RUFDcEQ7RUFFQSxJQUFJUixXQUFBLENBQVlTLFlBQVksRUFBRTtJQUM1QixJQUFNQyxTQUFBLEdBQVlWLFdBQUEsQ0FBWVMsWUFBWTtJQUMxQ0wsTUFBQSxDQUFPQyxJQUFJLENBQUNLLFNBQUEsRUFBV0gsT0FBTyxDQUFFQyxJQUFBO01BQzlCTixlQUFlLENBQUNNLElBQUEsQ0FBSyxHQUFHRSxTQUFrQixDQUFDRixJQUFBLENBQUs7SUFDbEQ7RUFDRjtFQUVBTixlQUFBLENBQWdCUyxXQUFXLEdBQUcsQ0FDNUJDLFNBQUEsRUFDQUMsUUFBQTtJQUVBLElBQU1DLFlBQUEsR0FBZWQsV0FBb0IsQ0FBQ1ksU0FBQSxDQUFVO0lBQ3BELE9BQU9FLFlBQUEsQ0FBYUQsUUFBQTtFQUN0QjtFQUVBLE9BQU9YLGVBQUE7QUFDVCIsImlnbm9yZUxpc3QiOltdfQ==

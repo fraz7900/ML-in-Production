@@ -1,0 +1,33 @@
+709e36b1b9b49941766202c4b220e40a
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = void 0;
+var _bytesToUuid = _interopRequireDefault(require("./lib/bytesToUuid"));
+var _uuid = require("./uuid.types");
+function uuidv4() {
+  var nativeUuidv4 = globalThis?.expo?.uuidv4;
+  if (!nativeUuidv4) {
+    throw Error("Native UUID version 4 generator implementation wasn't found in `expo-modules-core`");
+  }
+  return nativeUuidv4();
+}
+function uuidv5(name, namespace) {
+  var parsedNamespace = Array.isArray(namespace) && namespace.length === 16 ? (0, _bytesToUuid.default)(namespace) : namespace;
+  if (Array.isArray(parsedNamespace)) {
+    throw new Error('`namespace` must be a valid UUID string or an Array of 16 byte values');
+  }
+  var nativeUuidv5 = globalThis?.expo?.uuidv5;
+  if (!nativeUuidv5) {
+    throw Error("Native UUID type 5 generator implementation wasn't found in `expo-modules-core`");
+  }
+  return nativeUuidv5(name, parsedNamespace);
+}
+var uuid = {
+  v4: uuidv4,
+  v5: uuidv5,
+  namespace: _uuid.Uuidv5Namespace
+};
+var _default = exports.default = uuid;
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfYnl0ZXNUb1V1aWQiLCJfaW50ZXJvcFJlcXVpcmVEZWZhdWx0IiwicmVxdWlyZSIsIl91dWlkIiwidXVpZHY0IiwibmF0aXZlVXVpZHY0IiwiZ2xvYmFsVGhpcyIsImV4cG8iLCJFcnJvciIsInV1aWR2NSIsIm5hbWUiLCJuYW1lc3BhY2UiLCJwYXJzZWROYW1lc3BhY2UiLCJBcnJheSIsImlzQXJyYXkiLCJsZW5ndGgiLCJieXRlc1RvVXVpZCIsIm5hdGl2ZVV1aWR2NSIsInV1aWQiLCJ2NCIsInY1IiwiVXVpZHY1TmFtZXNwYWNlIiwiX2RlZmF1bHQiLCJleHBvcnRzIiwiZGVmYXVsdCJdLCJzb3VyY2VzIjpbInV1aWQvdXVpZC50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7QUFBQSxJQUFBQSxZQUFBLEdBQUFDLHNCQUFBLENBQUFDLE9BQUE7QUFFQSxJQUFBQyxLQUFBLEdBQUFELE9BQUE7QUFFQSxTQUFTRSxPQUFBO0VBQ1AsSUFBTUMsWUFBQSxHQUFlQyxVQUFBLEVBQVlDLElBQUEsRUFBTUgsTUFBQTtFQUV2QyxJQUFJLENBQUNDLFlBQUEsRUFBYztJQUNqQixNQUFNRyxLQUFBLENBQ0o7RUFFSjtFQUVBLE9BQU9ILFlBQUE7QUFDVDtBQUVBLFNBQVNJLE9BQU9DLElBQVksRUFBRUMsU0FBNEI7RUFDeEQsSUFBTUMsZUFBQSxHQUNKQyxLQUFBLENBQU1DLE9BQU8sQ0FBQ0gsU0FBQSxLQUFjQSxTQUFBLENBQVVJLE1BQU0sS0FBSyxLQUFLLElBQUFDLG9CQUFBLEVBQVlMLFNBQUEsSUFBYUEsU0FBQTtFQUdqRixJQUFJRSxLQUFBLENBQU1DLE9BQU8sQ0FBQ0YsZUFBQSxHQUFrQjtJQUNsQyxNQUFNLElBQUlKLEtBQUEsQ0FBTTtFQUNsQjtFQUVBLElBQU1TLFlBQUEsR0FBZVgsVUFBQSxFQUFZQyxJQUFBLEVBQU1FLE1BQUE7RUFFdkMsSUFBSSxDQUFDUSxZQUFBLEVBQWM7SUFDakIsTUFBTVQsS0FBQSxDQUFNO0VBQ2Q7RUFFQSxPQUFPUyxZQUFBLENBQWFQLElBQUEsRUFBTUUsZUFBQTtBQUM1QjtBQUVBLElBQU1NLElBQUEsR0FBYTtFQUNqQkMsRUFBQSxFQUFJZixNQUFBO0VBQ0pnQixFQUFBLEVBQUlYLE1BQUE7RUFDSkUsU0FBQSxFQUFXVTtBQUNiO0FBQUEsSUFBQUMsUUFBQSxHQUFBQyxPQUFBLENBQUFDLE9BQUEsR0FDZU4sSUFBQSIsImlnbm9yZUxpc3QiOltdfQ==

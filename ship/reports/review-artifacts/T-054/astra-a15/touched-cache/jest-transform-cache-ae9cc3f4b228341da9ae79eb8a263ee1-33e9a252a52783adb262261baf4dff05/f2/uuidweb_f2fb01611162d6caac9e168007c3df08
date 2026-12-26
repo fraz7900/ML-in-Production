@@ -1,0 +1,22 @@
+099e41dfa19414682c6eccedb3571a22
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.default = void 0;
+var _sha = _interopRequireDefault(require("./lib/sha1"));
+var _v = _interopRequireDefault(require("./lib/v35"));
+var _uuid = require("./uuid.types");
+function uuidv4() {
+  if (process.env.NODE_ENV === 'test' || typeof crypto === 'undefined' && typeof window === 'undefined') {
+    return eval('require')('node:crypto').randomUUID();
+  }
+  return crypto.randomUUID();
+}
+var uuid = {
+  v4: uuidv4,
+  v5: (0, _v.default)('v5', 0x50, _sha.default),
+  namespace: _uuid.Uuidv5Namespace
+};
+var _default = exports.default = uuid;
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfc2hhIiwiX2ludGVyb3BSZXF1aXJlRGVmYXVsdCIsInJlcXVpcmUiLCJfdiIsIl91dWlkIiwidXVpZHY0IiwicHJvY2VzcyIsImVudiIsIk5PREVfRU5WIiwiY3J5cHRvIiwid2luZG93IiwiZXZhbCIsInJhbmRvbVVVSUQiLCJ1dWlkIiwidjQiLCJ2NSIsInYzNSIsInNoYTEiLCJuYW1lc3BhY2UiLCJVdWlkdjVOYW1lc3BhY2UiLCJfZGVmYXVsdCIsImV4cG9ydHMiLCJkZWZhdWx0Il0sInNvdXJjZXMiOlsidXVpZC91dWlkLndlYi50cyJdLCJzb3VyY2VzQ29udGVudCI6W251bGxdLCJtYXBwaW5ncyI6Ijs7Ozs7QUFBQSxJQUFBQSxJQUFBLEdBQUFDLHNCQUFBLENBQUFDLE9BQUE7QUFDQSxJQUFBQyxFQUFBLEdBQUFGLHNCQUFBLENBQUFDLE9BQUE7QUFFQSxJQUFBRSxLQUFBLEdBQUFGLE9BQUE7QUFFQSxTQUFTRyxPQUFBO0VBQ1AsSUFFRUMsT0FBQSxDQUFRQyxHQUFHLENBQUNDLFFBQVEsS0FBSyxVQUV4QixPQUFPQyxNQUFBLEtBQVcsZUFFakIsT0FBT0MsTUFBQSxLQUFXLGFBQ3BCO0lBTUEsT0FBT0MsSUFBQSxDQUFLLFdBQVcsZUFBZUMsVUFBVTtFQUNsRDtFQUVBLE9BQU9ILE1BQUEsQ0FBT0csVUFBVTtBQUMxQjtBQUVBLElBQU1DLElBQUEsR0FBYTtFQUNqQkMsRUFBQSxFQUFJVCxNQUFBO0VBQ0pVLEVBQUEsRUFBSSxJQUFBQyxVQUFBLEVBQUksTUFBTSxNQUFNQyxZQUFBO0VBQ3BCQyxTQUFBLEVBQVdDO0FBQ2I7QUFBQSxJQUFBQyxRQUFBLEdBQUFDLE9BQUEsQ0FBQUMsT0FBQSxHQUVlVCxJQUFBIiwiaWdub3JlTGlzdCI6W119

@@ -1,0 +1,59 @@
+54a87feb8bfb6bc8ddb4c96f38698f35
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.buildAsyncRequire = buildAsyncRequire;
+var _asyncToGenerator2 = _interopRequireDefault(require("@babel/runtime/helpers/asyncToGenerator"));
+var _buildUrlForBundle = require("./buildUrlForBundle");
+var _loadBundle = require("./loadBundle");
+function buildAsyncRequire() {
+  var cache = new Map();
+  var runtime = globalThis;
+  var registryKey = `${runtime.__METRO_GLOBAL_PREFIX__ ?? ''}__expo_chunk_completion__`;
+  var completedUrls = false && process.env.NODE_ENV === 'production' ? runtime[registryKey] ??= new Set() : undefined;
+  var getCacheKey = path => {
+    if (!completedUrls) return path;
+    var url = (0, _buildUrlForBundle.buildUrlForBundle)(path);
+    return typeof document === 'undefined' ? url : new URL(url, document.baseURI).href;
+  };
+  function loadFileAsync(_x) {
+    return _loadFileAsync.apply(this, arguments);
+  }
+  function _loadFileAsync() {
+    _loadFileAsync = (0, _asyncToGenerator2.default)(function (path) {
+      var requireCompletion = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+      return function* () {
+        var cacheKey = getCacheKey(path);
+        if (completedUrls?.has(cacheKey)) return;
+        var promise = cache.get(cacheKey);
+        if (!promise) {
+          promise = (0, _loadBundle.loadBundleAsync)(path).catch(error => {
+            if (cache.get(cacheKey) === promise) cache.delete(cacheKey);
+            throw error;
+          });
+          cache.set(cacheKey, promise);
+        }
+        yield promise;
+        if (requireCompletion && completedUrls && !completedUrls.has(cacheKey)) {
+          if (cache.get(cacheKey) === promise) cache.delete(cacheKey);
+          throw new Error(`Chunk ${cacheKey} did not finish registering its modules. ` + 'Check the console for an earlier script error. ' + 'If none is present, report this as an Expo bug.');
+        }
+      }();
+    });
+    return _loadFileAsync.apply(this, arguments);
+  }
+  var load = function () {
+    var _universal_loadBundleAsync = (0, _asyncToGenerator2.default)(function* (path) {
+      if (typeof path === 'string') return loadFileAsync(path);
+      yield Promise.all(path.map(file => loadFileAsync(file, true)));
+    });
+    function universal_loadBundleAsync(_x2) {
+      return _universal_loadBundleAsync.apply(this, arguments);
+    }
+    return universal_loadBundleAsync;
+  }();
+  if (completedUrls) load.isReady = paths => paths.every(path => completedUrls.has(getCacheKey(path)));
+  return load;
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfYnVpbGRVcmxGb3JCdW5kbGUiLCJyZXF1aXJlIiwiX2xvYWRCdW5kbGUiLCJidWlsZEFzeW5jUmVxdWlyZSIsImNhY2hlIiwiTWFwIiwicnVudGltZSIsImdsb2JhbFRoaXMiLCJyZWdpc3RyeUtleSIsIl9fTUVUUk9fR0xPQkFMX1BSRUZJWF9fIiwiY29tcGxldGVkVXJscyIsInByb2Nlc3MiLCJlbnYiLCJOT0RFX0VOViIsIlNldCIsInVuZGVmaW5lZCIsImdldENhY2hlS2V5IiwicGF0aCIsInVybCIsImJ1aWxkVXJsRm9yQnVuZGxlIiwiZG9jdW1lbnQiLCJVUkwiLCJiYXNlVVJJIiwiaHJlZiIsImxvYWRGaWxlQXN5bmMiLCJfeCIsIl9sb2FkRmlsZUFzeW5jIiwiYXBwbHkiLCJhcmd1bWVudHMiLCJfYXN5bmNUb0dlbmVyYXRvcjIiLCJkZWZhdWx0IiwicmVxdWlyZUNvbXBsZXRpb24iLCJsZW5ndGgiLCJjYWNoZUtleSIsImhhcyIsInByb21pc2UiLCJnZXQiLCJsb2FkQnVuZGxlQXN5bmMiLCJjYXRjaCIsImVycm9yIiwiZGVsZXRlIiwic2V0IiwiRXJyb3IiLCJsb2FkIiwiX3VuaXZlcnNhbF9sb2FkQnVuZGxlQXN5bmMiLCJQcm9taXNlIiwiYWxsIiwibWFwIiwiZmlsZSIsInVuaXZlcnNhbF9sb2FkQnVuZGxlQXN5bmMiLCJfeDIiLCJpc1JlYWR5IiwicGF0aHMiLCJldmVyeSJdLCJzb3VyY2VzIjpbImFzeW5jLXJlcXVpcmUvYnVpbGRBc3luY1JlcXVpcmUudHMiXSwic291cmNlc0NvbnRlbnQiOltudWxsXSwibWFwcGluZ3MiOiI7Ozs7OztBQU9BLElBQUFBLGtCQUFBLEdBQUFDLE9BQUE7QUFDQSxJQUFBQyxXQUFBLEdBQUFELE9BQUE7QUFXTyxTQUFTRSxrQkFBQTtFQUNkLElBQU1DLEtBQUEsR0FBUSxJQUFJQyxHQUFBO0VBQ2xCLElBQU1DLE9BQUEsR0FBVUMsVUFBQTtFQUVoQixJQUFNQyxXQUFBLEdBQWMsR0FBR0YsT0FBQSxDQUFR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

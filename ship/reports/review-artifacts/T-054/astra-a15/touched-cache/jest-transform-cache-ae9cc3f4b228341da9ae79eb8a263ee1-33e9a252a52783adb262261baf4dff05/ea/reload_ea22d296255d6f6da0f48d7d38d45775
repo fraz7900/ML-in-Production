@@ -1,0 +1,20 @@
+f99de7ec9e083f843ea624fafabc548d
+var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault").default;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.reloadAppAsync = reloadAppAsync;
+var _asyncToGenerator2 = _interopRequireDefault(require("@babel/runtime/helpers/asyncToGenerator"));
+function reloadAppAsync() {
+  return _reloadAppAsync.apply(this, arguments);
+}
+function _reloadAppAsync() {
+  _reloadAppAsync = (0, _asyncToGenerator2.default)(function () {
+    var reason = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 'Reloaded from JS call';
+    return function* () {
+      yield globalThis.expo?.reloadAppAsync(reason);
+    }();
+  });
+  return _reloadAppAsync.apply(this, arguments);
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJyZWxvYWRBcHBBc3luYyIsIl9yZWxvYWRBcHBBc3luYyIsImFwcGx5IiwiYXJndW1lbnRzIiwiX2FzeW5jVG9HZW5lcmF0b3IyIiwiZGVmYXVsdCIsInJlYXNvbiIsImxlbmd0aCIsInVuZGVmaW5lZCIsImdsb2JhbFRoaXMiLCJleHBvIl0sInNvdXJjZXMiOlsicmVsb2FkLnRzIl0sInNvdXJjZXNDb250ZW50IjpbbnVsbF0sIm1hcHBpbmdzIjoiOzs7Ozs7U0FRc0JBLGVBQUE7RUFBQSxPQUFBQyxlQUFBLENBQUFDLEtBQUEsT0FBQUMsU0FBQTtBQUFBO0FBQUEsU0FBQUYsZ0JBQUE7RUFBQUEsZUFBQSxPQUFBRyxrQkFBQSxDQUFBQyxPQUFBLEVBQWY7SUFBQSxJQUE4QkMsTUFBQSxHQUFBSCxTQUFBLENBQUFJLE1BQUEsUUFBQUosU0FBQSxRQUFBSyxTQUFBLEdBQUFMLFNBQUEsTUFBaUIsdUJBQXVCO0lBQUE7TUFDM0UsTUFBTU0sVUFBQSxDQUFXQyxJQUFJLEVBQUVWLGNBQUEsQ0FBZU0sTUFBQTtJQUN4QztFQUFBO0VBQUEsT0FBQUwsZUFBQSxDQUFBQyxLQUFBLE9BQUFDLFNBQUE7QUFBQSIsImlnbm9yZUxpc3QiOltdfQ==

@@ -1,0 +1,17 @@
+58684ced78d6370c79f48b26af0b6067
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.ensureNativeModulesAreInstalled = ensureNativeModulesAreInstalled;
+var _reactNative = require("react-native");
+function ensureNativeModulesAreInstalled() {
+  if (globalThis.expo || typeof window === 'undefined') {
+    return;
+  }
+  try {
+    _reactNative.TurboModuleRegistry.get('ExpoModulesCore')?.installModules();
+  } catch (error) {
+    console.error(`Unable to install Expo modules: ${error}`);
+  }
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJfcmVhY3ROYXRpdmUiLCJyZXF1aXJlIiwiZW5zdXJlTmF0aXZlTW9kdWxlc0FyZUluc3RhbGxlZCIsImdsb2JhbFRoaXMiLCJleHBvIiwid2luZG93IiwiVHVyYm9Nb2R1bGVSZWdpc3RyeSIsImdldCIsImluc3RhbGxNb2R1bGVzIiwiZXJyb3IiLCJjb25zb2xlIl0sInNvdXJjZXMiOlsiZW5zdXJlTmF0aXZlTW9kdWxlc0FyZUluc3RhbGxlZC5uYXRpdmUudHMiXSwic291cmNlc0NvbnRlbnQiOltudWxsXSwibWFwcGluZ3MiOiI7Ozs7QUFBQSxJQUFBQSxZQUFBLEdBQUFDLE9BQUE7QUFNTyxTQUFTQyxnQ0FBQTtFQUNkLElBQUlDLFVBQUEsQ0FBV0MsSUFBSSxJQUFJLE9BQU9DLE1BQUEsS0FBVyxhQUFhO0lBQ3BEO0VBQ0Y7RUFFQSxJQUFJO0lBS0FDLGdDQUFBLENBQW9CQyxHQUFHLENBQUMsb0JBQ3ZCQyxjQUFBO0VBQ0wsRUFBRSxPQUFPQyxLQUFBLEVBQU87SUFDZEMsT0FBQSxDQUFRRCxLQUFLLENBQUMsbUNBQW1DQSxLQUFBLEVBQU87RUFDMUQ7QUFDRiIsImlnbm9yZUxpc3QiOltdfQ==
