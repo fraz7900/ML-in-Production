@@ -86,9 +86,10 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
         count(*) FILTER (WHERE r.outcome = 'false_report')::int AS "falseReports"
       FROM reports r JOIN accounts b ON b.id = r.target WHERE r.reporter = ANY($1) AND r.target <> ALL($2)`,
     [by, mine]) },
+    // All open reports by the same reporter line about the same reported line in time order (T-053 K3e / 556).
     samePair: (await db.query<{ id: string }>(`SELECT id FROM reports
-      WHERE closed_at IS NULL AND reporter = ANY($1) AND target = ANY($2) AND id <> $3
-      ORDER BY created_at, id`, [by, about, found.id])).rows.map((row) => row.id),
+      WHERE closed_at IS NULL AND reporter = ANY($1) AND target = ANY($2)
+      ORDER BY created_at, id`, [by, about])).rows.map((row) => row.id),
   };
 }
 

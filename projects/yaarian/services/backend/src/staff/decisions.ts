@@ -7,6 +7,7 @@ import { transactWithin } from "../budget.js";
 import { Delivery } from "../delivery.js";
 import { HttpError } from "../http.js";
 import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
+import { TOO_NARROW } from "./screens.js";
 import { ban, DECISION_BUDGET_MS, emptyBio, lift, preserve, suspend,type Decision, type ExpectedAccount } from "./decide.js";
 import { readAccountConfirm, readReportConfirm, stateNow, type InForce, type Reader } from "./read.js";
 import type { ReportView } from "./report.js";
@@ -123,6 +124,10 @@ async function chooseReason({ terminal, adultsOnly }: Deciding, category: string
 }
 
 const typed = async ({ terminal }: Deciding, lines: string[], word: string) => {
+  if (terminal.width() < MIN_WIDTH) {
+    terminal.print([TOO_NARROW]);
+    return false;
+  }
   terminal.print(["", ...lines]);
   return await terminal.ask(`Type ${word} to do it, or anything else to go back: `) === word;
 };

@@ -56,6 +56,7 @@ describe.skipIf(skipDbTests)("T-053 K3e: red reproductions", { timeout: 60_000 }
     const out = await play([
       "1", "1",
       async () => {
+        await t.sql("UPDATE reports SET opened_at = now() WHERE id = $1", [ids[1]!]);
         expect(await decisionsOn(t.pool, "s2").close(ids[1]!, "no_breach", "Done.")).toEqual({ answer: "closed" });
         await t.report(a, b, { text: "delta", created_at: ago(1) });
         return "m";
@@ -81,8 +82,8 @@ describe.skipIf(skipDbTests)("T-053 K3e: red reproductions", { timeout: 60_000 }
     const [a, b] = [await t.account(), await t.account()];
     await t.report(a, b, { text: "only one" });
     const out = await play(["1", "1", "m", "b", "b", "q"]);
-    const afterM = out.slice(out.indexOf("b back:"));
-    expect(afterM).toContain("b back: \nb back:");
+    const prompt = "p preserve, s suspend, x ban, c close, b back: ";
+    expect(out).toContain(`${prompt}\n${prompt}`);
   });
 
   it("559: closing the only line on the last page moves back to the last page that exists", async () => {

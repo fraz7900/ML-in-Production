@@ -1,4 +1,5 @@
 // T-053 K3b: the menu. It reads; what changes something is in decisions.ts (a test holds that nothing else reaches it).
+import { MIN_WIDTH } from "./clean-text.js";
 import { decideOnReport, liftFrom, reportChoices, type Deciding } from "./decisions.js";
 import { inForce, listReports, PAGE_SIZE } from "./read.js";
 import { declineReport, readReport } from "./report.js";
@@ -34,14 +35,26 @@ export async function runMenu(session: Session): Promise<void> {
   }
 }
 
+// Clamp to the last existing page when the current page vanishes (T-053 K3e / 559).
+function clampPage(page: number, total: number): number {
+  const last = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
+  return Math.min(page, last);
+}
+
 // Each returns what the main menu is to say.
 async function reports(session: Session): Promise<string> {
   const { terminal, pool, reader } = session;
   let page = 0;
   let notice = "";
   for (;;) {
-    const answer = await listReports(pool, reader, page);
-    if (answer.answer !== "shown") return WORDS[answer.answer];
+    let answer = await listReports(pool, reader, page);
+    if (answer.answer !== "shown") return [...notice ? [notice] : [], WORDS[answer.answer]].join(" ");
+    const clamped = clampPage(page, answer.view.lines);
+    if (clamped !== page) {
+      page = clamped;
+      answer = await listReports(pool, reader, page);
+      if (answer.answer !== "shown") return [...notice ? [notice] : [], WORDS[answer.answer]].join(" ");
+    }
     terminal.clear();
     terminal.print([...notice ? [notice] : [], ...listScreen(answer.view, session.retentionDays)]);
     const choice = await terminal.ask("Number to open, n next, p previous, b back: ");
@@ -54,39 +67,62 @@ async function reports(session: Session): Promise<string> {
   }
 }
 
+async function openWithQuestion(session: Session, id: string) {
+  const { terminal, pool, reader } = session;
+  const first = await readReport(pool, reader, id);
+  if (first.answer !== "you_know_them") return { answer: first };
+  if (await terminal.ask("You know one of these two people. Read it anyway? Type yes: ") !== "yes") {
+    const declined = await declineReport(pool, reader, id);
+    return { declined: declined.answer === "noted" ? "Not read." : WORDS[declined.answer] };
+  }
+  return { answer: await readReport(pool, reader, id, { confirmed: true }) };
+}
+
+function nextInPair(pair: string[], currentId: string, seen: Set<string>): string {
+  const idx = pair.indexOf(currentId);
+  if (idx !== -1) return pair[(idx + 1) % pair.length]!;
+  const unseen = pair.find((other) => !seen.has(other));
+  if (unseen) return unseen;
+  seen.clear();
+  return pair[0]!;
+}
+
 async function report(session: Session, id: string): Promise<string> {
   const { terminal, pool, reader } = session;
-  let answer = await readReport(pool, reader, id);
-  if (answer.answer === "you_know_them") {
-    if (await terminal.ask("You know one of these two people. Read it anyway? Type yes: ") !== "yes") {
-      const declined = await declineReport(pool, reader, id);
-      return declined.answer === "noted" ? "Not read." : WORDS[declined.answer];
-    }
-    answer = await readReport(pool, reader, id, { confirmed: true });
-  }
+  const opened = await openWithQuestion(session, id);
+  if ("declined" in opened) return opened.declined;
+  let answer = opened.answer;
   let notice: string[] = [];
+  const seen = new Set<string>([id]);
   // Every screen that follows clears first, and so does leaving.
   for (;;) {
     if (answer.answer !== "shown") {
-      const done = notice[0] === "Done." || notice[0] === "Closed.";
-      if (done) return [...notice, "Only the report could not be shown."].join(" ");
+      const keep = notice[0] === "Done." || notice[0] === "Closed." || notice[0] === "It is not known whether it was done.";
+      if (keep) return [...notice, "Only the report could not be shown."].join(" ");
       return [...notice, answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer]].join(" ");
     }
     const { view } = answer;
-    const choices = reportChoices(view);
+    const narrow = terminal.width() < MIN_WIDTH;
+    const choices = narrow ? [] : reportChoices(view);
+    const others = narrow ? [] : view.samePair.filter((other) => other !== id);
     terminal.clear();
     terminal.print([...reportScreen(view, terminal.width()), ...notice.length ? ["", ...notice] : []]);
     const offered = choices.map((choice) => `${choice.letter} ${choice.word === "empty" ? "empty bio" : choice.word}, `).join("")
-      + (view.samePair.length > 0 ? `m more reports (${view.samePair.length}), ` : "");
+      + (others.length > 0 ? `m more reports (${others.length}), ` : "");
     let typed: string;
     let chosen;
     do {
       typed = await terminal.ask(`${offered}b back: `);
       chosen = choices.find((choice) => choice.letter === typed);
-    } while (typed !== "b" && typed !== "m" && !chosen);
-    if (typed === "m" && view.samePair.length > 0) {
-      id = view.samePair[0]!;
-      answer = await readReport(pool, reader, id, { confirmed: true });
+    } while (typed !== "b" && !(typed === "m" && others.length > 0) && !chosen);
+    if (typed === "m" && others.length > 0) {
+      // Clear the previous report's notice and route the next report through the same question (557, 577).
+      notice = [];
+      id = nextInPair(view.samePair, id, seen);
+      seen.add(id);
+      const nextOpened = await openWithQuestion(session, id);
+      if ("declined" in nextOpened) return nextOpened.declined;
+      answer = nextOpened.answer;
       continue;
     }
     if (!chosen) return "";
@@ -101,8 +137,14 @@ async function bars(session: Session): Promise<string> {
   let page = 0;
   let notice: string[] = [];
   for (;;) {
-    const answer = await inForce(pool, reader, page);
+    let answer = await inForce(pool, reader, page);
     if (answer.answer !== "shown") return [...notice, WORDS[answer.answer]].join(" ");
+    const clamped = clampPage(page, answer.view.total);
+    if (clamped !== page) {
+      page = clamped;
+      answer = await inForce(pool, reader, page);
+      if (answer.answer !== "shown") return [...notice, WORDS[answer.answer]].join(" ");
+    }
     terminal.clear();
     terminal.print([...inForceScreen(answer.view, terminal.width()), "Type the number of a line to lift it.",
       ...notice.length ? ["", ...notice] : []]);

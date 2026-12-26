@@ -7,7 +7,7 @@ import type { InForce, ReportList } from "./read.js";
 import type { ReportView } from "./report.js";
 
 const GONE = "This account is closed. If the person has registered again, that is not seen here.";
-const TOO_NARROW = "Window is too narrow (under 24 columns). Make it wider to read reports.";
+export const TOO_NARROW = "Window is too narrow (under 24 columns). Make it wider to read reports.";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const said = (word: string) => word.replaceAll("_", " ");
 const known = (list: { options: string[] }, word: string): string =>
@@ -118,9 +118,11 @@ export function reportScreen(view: ReportView, width: number): string[] {
   if (width < MIN_WIDTH) return [TOO_NARROW];
   const theirs = framer(width);
   const { reporter, message, result } = view;
+  const pos = view.samePair.indexOf(view.reportId);
+  const pairNote = view.samePair.length > 1 && pos >= 0 ? ` (${pos + 1} of ${view.samePair.length})` : "";
   return [
     `Report: ${category(view.category)}, from a ${context(view.context)}, ${time(view.at)}`
-      + `${view.preserved ? ", preserved" : ""}`,
+      + `${view.preserved ? ", preserved" : ""}${pairNote}`,
     ...result ? [`Closed by ${result.by} on ${time(result.at)}: ${result.outcome.replaceAll("_", " ")}`] : [],
     ...result?.note ? ["Note on the result:", ...theirs(result.note)] : [],
     "Words of the reporter:", ...theirs(view.words),
