@@ -21,6 +21,7 @@ import { roomDecision } from "./rooms/eligibility.js";
 import type { Services } from "./services.js";
 import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { seedPracticeCall } from "./test-practice-call.js";
 
 const routes: Array<{ method: HTTPMethods; url: string }> = [];
 vi.mock("fastify", async (original) => {
@@ -184,6 +185,19 @@ describe.skipIf(skipDbTests)("T-051 J2a friend calls switched off (requires comp
     await reconcileAcceptedCalls(services(false));
     expect(made).toEqual([]);
     expect((await suite.pool.query("SELECT 1 FROM room_provisioning WHERE call_id = $1", [call.id])).rowCount).toBe(0);
+  });
+
+  // F-T-051-384: the same pass, for the other kind and its own switch.
+  it("opens no room for an accepted practice call while practice is switched off", async () => {
+    const pair = [await people.person(), await people.person()] as const;
+    const { callId } = await seedPracticeCall(suite.pool, pair[0].accountId, pair[1].accountId);
+    made.length = 0;
+    await reconcileAcceptedCalls(services(false));
+    expect(made).toEqual([]);
+    await practiceSwitch(true);
+    await reconcileAcceptedCalls(services(false));
+    expect(made).toEqual(["room"]);
+    expect((await suite.pool.query("SELECT room_ready_at FROM calls WHERE id = $1", [callId])).rows[0]!.room_ready_at).not.toBeNull();
   });
 
   it.each([
@@ -420,5 +434,10 @@ describe("T-051 J2a: the friend-calls setting", () => {
     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "friend_calls_setting_required\n" });
     // Said, it gets past this rule and fails at the database, which is not there.
     expect(start({ FRIEND_CALLS_ENABLED: "false" }).stderr).toBe("startup_failed\n");
-  }, 45_000);
+    // F-T-051-391: the README's stand-in host can never carry a call, so calls may not be on with it.
+    const nowhere = { LIVEKIT_URL: "wss://livekit.example.invalid" };
+    expect(start({ ...nowhere, FRIEND_CALLS_ENABLED: "true" }))
+      .toMatchObject({ status: 1, stdout: "", stderr: "friend_calls_need_livekit\n" });
+    expect(start({ ...nowhere, FRIEND_CALLS_ENABLED: "false" }).stderr).toBe("startup_failed\n");
+  }, 90_000);
 });
