@@ -1,5 +1,5 @@
 import type { AccountId, Friendship, ProfileCard } from "@yaarian/shared";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
@@ -426,9 +426,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
 
   // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
   const banner = (
-    <>
+    <Fragment key="banner">
       <Notice text={notice} tone={noticeTone} />
-      {profile.data === null || visibleThanks === null || outbox === null ? null : (
+      {visibleThanks === null || outbox === null ? null : (
         <LateReportThanks
           key={`${outboxKey}-${visibleThanks.id}`}
           id={visibleThanks.id}
@@ -440,7 +440,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
           }}
         />
       )}
-    </>
+    </Fragment>
   );
 
   // Drawn last, over everything; what is underneath stays mounted and takes `covered` from its `Underneath`.

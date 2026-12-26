@@ -189,7 +189,7 @@ test.each([
     expect(liveThanksVisible(app)).toBe(true);
     expect(box.getWaitingThanks()?.said).toBe(true);
     if (mode === "held") {
-      profileWait.resolve(originalProfile());
+      profileWait.resolve(await originalProfile());
     } else {
       q.answers.set(PROFILE, originalProfile);
       await press(app, "Try again");
