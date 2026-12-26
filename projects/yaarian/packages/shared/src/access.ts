@@ -37,7 +37,7 @@ export const InvitationCode = z
 export type InvitationCode = z.infer<typeof InvitationCode>;
 
 // Blanks, hyphens, dashes and the minus sign; then the invisible marks that a chat may put into or around a text.
-const NOT_OF_THE_CODE = /[\s\-\u2010-\u2015\u2212\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+const NOT_OF_THE_CODE = /[\s\-\u2010-\u2015\u2212\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
 
 /**
  * What a person typed or pasted, as a code: blanks, dashes, invisible marks, small letters and look-alikes do not matter.
@@ -62,8 +62,9 @@ export function readInvitationCode(typed: string): InvitationCode | null {
  * the friends with their chats and consents, the requests of both kinds, and the profile of one person. An app that is too old
  * must still be able to do these, and tries them although it has had this answer.
  *
- * Refused is what begins something new: a registration, a change of the profile, discovery, a friend request, a message, a
- * call, a talk request. `GET /v1/catalog` is refused too, and needs no sign-in, for good: it is how an app asks whether it is
+ * Refused is what begins something new: a registration, a change of the profile, discovery, a new friend request, a message, a
+ * new call, a new talk request. An act on a request or call that is already there stays open whole, accepting it too: the
+ * server does not look into it, because a refused "decline" or "end" would be worse. `GET /v1/catalog` is refused too, and needs no sign-in, for good: it is how an app asks whether it is
  * still too old.
  *
  * The version is used for this comparison only. It is not logged with an account, and says nothing about the phone.
