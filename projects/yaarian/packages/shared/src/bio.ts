@@ -69,43 +69,77 @@ function plainCharacters(text: string): boolean {
 }
 
 const DIGIT = /^\p{Nd}$/u;
-/** The digits of one script stand in a row from 0 to 9, and no row touches another one from below. */
+/** The digits of one script stand in a row from 0 to 9. Rows may touch (U+116D0 and U+116DA); the first begins with a 0. */
 function plainDigit(letter: string): string {
   const code = letter.codePointAt(0)!;
-  let value = 0;
-  while (value < 9 && DIGIT.test(String.fromCodePoint(code - value - 1))) value += 1;
-  return String(value);
+  let before = 0;
+  while (DIGIT.test(String.fromCodePoint(code - before - 1))) before += 1;
+  return String(before % 10);
 }
 
-/** The text as an eye reads it: wide, ringed and accented letters plain, no marks (an emoji digit is a digit and marks). */
-const asRead = (text: string): string => text.normalize("NFKD").replace(/[\p{M}\u200c\u200d]/gu, "").replace(/\p{Nd}/gu, plainDigit);
+/**
+ * The text as an eye reads it: wide, ringed and accented letters plain, no marks (an emoji digit is a digit and marks).
+ * Every currency sign becomes one and the same before NFKD makes letters of some of them (the rupee sign: "Rs").
+ */
+const asRead = (text: string): string =>
+  text.replace(/\p{Sc}/gu, "$").normalize("NFKD").replace(/[\p{M}\u200c\u200d]/gu, "").replace(/\p{Nd}/gu, plainDigit);
 
-// "tea @ 5 pm" is no address: the sign counts only right before a letter or digit.
-const ADDRESS = /@[\p{L}\p{N}_]|:\/\/|\bwww\b/iu;
-// People forget the space after a full stop ("music.In my free time"), so not every "word.word" is a site. Endings that are
-// no English word count in any letters, also with spaces round the point if one stands before it ("example . com"), and so
-// does any ending with something behind a stroke ("youtu.be/abc") ...
-const SITE =
-  /[\p{L}\p{N}](?:[.\u3002]|\s[.\u3002]\s?)(?:com|net|org|info|biz|app|dev|io|co|tv|gg|ly|xyz|ee|ai|pk|uk|ru|ir|sa|ae|gov|edu|fr|nl|eu|jp|cn|nz|bd|lk|np|qa|kw)(?![\p{L}\p{N}])|(?:^|[^\p{L}\p{N}])t\.me(?![\p{L}\p{N}])|[\p{L}\p{N}]\.\p{L}{2,}\/[\p{L}\p{N}@]/iu;
-// ... and those that are one count only in small letters, right behind the point.
-const SITE_IN_SMALL_LETTERS =
-  /[\p{L}\p{N}]{2}[.\u3002](?:in|me|us|de|ca|es|se|ch|br|au|pl|tr|online|chat|link|site|page|bio|club|live|shop|store|blog|world)(?![\p{L}\p{N}])/u;
+// "tea @ 5 pm" is no address: the sign counts only right before a letter or digit, also with a bracket between them.
+const ADDRESS = /@\[?[\p{L}\p{N}_]|:\/\/|\bwww\b/iu;
+const OCTET = "(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)";
+/** 192.0.2.1, but not four numbers of a longer row (1.2.3.4.5). */
+const IP_V4 = new RegExp(`(?:^|[^\\d.\\u3002])${OCTET}(?:[.\\u3002]${OCTET}){3}(?!\\d|[.\\u3002]\\d)`, "u");
+const HEX_GROUP = /^[\da-f]{1,4}$/iu;
+/** 2001:db8::1, in full or with "::" for the zeros, also behind a word ("ip:"). A time (10:30:15) has too few groups. */
+function ipV6(word: string): boolean {
+  const sides = word.replace(/^[^:]*[^\da-f:][^:]*:/iu, "").replace(/([^:]):$/u, "$1").split("::");
+  const groups = sides.flatMap((side) => (side === "" ? [] : side.split(":")));
+  if (!/\d/u.test(word) || !groups.every((group) => HEX_GROUP.test(group))) return false;
+  return sides.length === 1 ? groups.length === 8 : sides.length === 2 && groups.length >= 2 && groups.length < 8;
+}
+const ipAddress = (read: string): boolean => IP_V4.test(read) || read.split(/[^\p{L}\p{N}:]+/u).some(ipV6);
 
-// Any sign may stand between the digits of a number: spaces, stops, commas of every script, stars, strokes, currency signs.
-// Not pictures, because "2 cats, 3 dogs" is written with emoji too.
-const LONG_NUMBER = new RegExp(`\\d(?:[\\s\\p{P}\\p{Sm}\\p{Sc}\\p{Sk}]*\\d){${PHONE_DIGITS - 1},}`, "gu");
-// What people write about themselves with many digits: years, dates, hours, a round number.
+// Degrees look like sites ("B.Com", "B.Sc/M.Sc"), so each counts as one plain letter. "b.com" and "B.Sc.com" are none.
+const DEGREE =
+  /(^|[^\p{L}\p{N}.\u3002])[BDFIM]\.\s?(?:Sc|Ed|Tech|Phil|Com|Pharm|Arch|Eng|Des|Voc|Lib|Litt|Plan)(?![\p{L}\p{N}]|[.\u3002][\p{L}\p{N}])/gu;
+const WORDS = "in|me|us|de|ca|es|se|ch|br|au|pl|tr|fm|mx|online|chat|link|site|page|bio|club|live|shop|store|blog|world";
+// People forget the space after a full stop ("music.In my free time"), so not every "word.word" is a site.
+const SITES = [
+  // Endings that are no English word: in any letters, also with spaces round the point if one stands before it ("example . com").
+  /[\p{L}\p{N}](?:[.\u3002]|\s[.\u3002]\s?)(?:com|net|org|info|biz|app|dev|io|co|tv|gg|ly|xyz|ee|ai|pk|uk|ru|ir|sa|ae|gov|edu|fr|nl|eu|jp|cn|nz|bd|lk|np|qa|kw)(?![\p{L}\p{N}])|(?:^|[^\p{L}\p{N}])t\.me(?![\p{L}\p{N}])/iu,
+  // With a space only behind the point: just the three that begin no sentence ("Tech. AI fan. UK based" is honest).
+  /[\p{L}\p{N}][.\u3002]\s(?:[Cc]om|COM|net|org)(?![\p{L}\p{N}])/u,
+  // Any ending with something behind a stroke ("youtu.be/abc"), but not a word that begins a sentence ("tea.Coffee/chai").
+  /[\p{L}\p{N}]\.(?:[a-z]{2,}|[A-Z]{2,})\/[\p{L}\p{N}@_#?~]/u,
+  // Endings that are an English word, or look like one: in small letters, right behind the point ...
+  new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS})(?![\\p{L}\\p{N}])`, "u"),
+  // ... and in any letters where the text ends or a stroke follows: phones write "Chai.Me", and no sentence is one word.
+  new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS}|it|be|id)(?:\\/|[^\\p{L}\\p{N}]*$)`, "iu"),
+];
+
+// Any sign may stand between the digits of a number: spaces, stops, commas of every script, stars, strokes, currency signs,
+// drawn lines, dots and boxes. Not pictures, because "2 cats, 3 dogs" is written with emoji too.
+const LONG_NUMBER = new RegExp(
+  `\\d(?:[\\s\\p{P}\\p{Sm}\\p{Sc}\\p{Sk}\\u2500-\\u25ff\\u2605\\u2606]*\\d){${PHONE_DIGITS - 1},}`, "gu");
+// What people write about themselves with many digits: years, a session ("2019-23"), dates, hours, a round number.
 const YEAR = "(?:19|20)\\d\\d";
 const DAY = "(?:0?[1-9]|[12]\\d|3[01])";
 const MONTH = "(?:0?[1-9]|1[0-2])";
 const HOUR = "(?:[01]?\\d|2[0-4])[.:][0-5]\\d";
+const FULL_HOUR = "(?:1?\\d|2[0-4])";
 const HONEST = [
   `${YEAR}(?:[\\s,/\\-\\u2010-\\u2015]+${YEAR})*`,
+  `${YEAR}[/\\-\\u2010-\\u2015]\\d\\d`,
   `${DAY}([./\\-])${MONTH}\\1${YEAR}`,
+  `${DAY}([./])${MONTH}\\1\\d\\d`,
   `${MONTH}([./\\-])${DAY}\\1${YEAR}`,
   `${YEAR}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])`,
   `${HOUR}\\s?[\\-\\u2010-\\u2015]\\s?${HOUR}`,
+  `${FULL_HOUR}\\s?[\\-\\u2010-\\u2015]\\s?${FULL_HOUR}`,
+  "24/7",
   "\\d{1,3}(?:[\\s,.]000)+",
+  "[1-9],\\d{3},\\d00",
+  "[1-9]\\d?0{5,}",
 ].map((one) => new RegExp(`^${one}$`, "u"));
 /** Between the things of a list or sentence: a sign that ends or parts something, and a space after it. */
 const NEXT_THING = /[,;:.!?()\u060c\u061b\u06d4\u0964\u3001\u3002]+\s+/u;
@@ -122,7 +156,8 @@ export function bioProblem(text: string): BioProblem | null {
   if (text.length > MAX_UNITS) return "too_long";
   if (!plainCharacters(text)) return "characters";
   const read = asRead(text);
-  if (ADDRESS.test(read) || SITE.test(read) || SITE_IN_SMALL_LETTERS.test(read) || phoneNumber(read)) return "contact";
+  const sentence = read.replace(DEGREE, "$1x");
+  if (ADDRESS.test(sentence) || SITES.some((site) => site.test(sentence)) || ipAddress(read) || phoneNumber(read)) return "contact";
   return bioLength(text) > BIO_MAX_LENGTH ? "too_long" : null;
 }
 
