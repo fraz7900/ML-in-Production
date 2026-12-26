@@ -9,6 +9,7 @@ import { SESSION_ENDED_TEXT } from "../src/viewmodel/accountTexts";
 import * as words from "../src/viewmodel/deletionTexts";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
+import { renewAnyway } from "../test-support/renew";
 import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
@@ -331,7 +332,7 @@ describe("our 401 to another request while the deletion is out", () => {
     ["nothing was asked", () => undefined],
     ["`Keep my account` took the wish back", async (t) => (await unanswered(t), t.auth.forgetDeletion())],
     ["the account answered `active` since", async (t) => (await unanswered(t), later(30_000), t.auth.checkAccount())],
-    ["the sign-in was renewed since", async (t) => (await unanswered(t), later(30_000), t.auth.renewNow(sessionOf("A").sessionToken))],
+    ["the sign-in was renewed since", async (t) => (await unanswered(t), later(30_000), renewAnyway(t.auth, sessionOf("A").sessionToken))],
   ])("without a wish to delete a 401 never asks for a deletion: %s", async (_name, before) => {
     const t = await phone();
     await before(t);
@@ -351,7 +352,7 @@ describe("our 401 to another request while the deletion is out", () => {
 
   it.each<[string, (t: Awaited<ReturnType<typeof phone>>) => unknown]>([
     ["a status `active`", (t) => t.auth.checkAccount()],
-    ["a renewal", (t) => t.auth.renewNow(sessionOf("A").sessionToken)],
+    ["a renewal", (t) => renewAnyway(t.auth, sessionOf("A").sessionToken)],
   ])("143: %s ends the doubt only when asked 30 seconds after the request was given up", async (_name, ask) => {
     jest.spyOn(performance, "now").mockReturnValue(1_000);
     const t = await phone();

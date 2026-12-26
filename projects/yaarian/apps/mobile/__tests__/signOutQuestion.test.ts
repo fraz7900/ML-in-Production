@@ -18,7 +18,7 @@ import * as words from "../src/viewmodel/accountTexts";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
-import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
+import { memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
   (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
@@ -218,7 +218,7 @@ interface Root {
     children?: unknown;
     cover?: React.ReactElement<SignOutQuestionProps> | null;
     onSignOut?: () => void;
-    onRefused?: () => Promise<boolean>;
+    onRefused?: () => void;
     keepLabel?: string;
     onKeep?: () => void;
     goLabel?: string;
@@ -411,7 +411,7 @@ describe("what lies under the question", () => {
   });
 });
 
-describe("D-351: an event connection that fails three times asks for one renewal", () => {
+describe("D-351: an event connection that fails three times tells so, once", () => {
   const mounted = () => {
     const onRefused = jest.fn();
     const api = { forSession: () => api } as never;
@@ -441,78 +441,14 @@ describe("D-351: an event connection that fails three times asks for one renewal
     expect(t.onRefused).toHaveBeenCalledTimes(1);
   });
 
-  it("asks once more after three further failures when the renewal got no answer", async () => {
-    const t = mounted();
-    t.onRefused.mockResolvedValue(false);
-    t.fail(3);
-    t.fail(2); // while the renewal is still out
-    await flush();
-    t.fail(2);
-    expect(t.onRefused).toHaveBeenCalledTimes(1);
-    t.fail(1);
-    expect(t.onRefused).toHaveBeenCalledTimes(2);
-  });
-
-  it("asks no more when the renewal was answered", async () => {
-    const t = mounted();
-    t.onRefused.mockResolvedValue(true);
-    t.fail(3);
-    await flush();
-    t.fail(6);
-    expect(t.onRefused).toHaveBeenCalledTimes(1);
-  });
-
-  it.each<[string, boolean, () => Response]>([
-    ["a success", true, () => jsonResponse({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() })],
-    ["our 401", true, () => jsonResponse({ error: "unauthorized" }, 401)],
-    ["a server error", false, () => new Response(null, { status: 503 })],
-    ["a 401 that is not ours", false, () => new Response("<html/>", { status: 401 })],
-  ])("tells whether the renewal was answered: %s", async (_name, answered, reply) => {
+  // The rule that follows the third failure is the controller's (T-048 A7d, a7dFixes); here, that the app reaches it.
+  it("the app's third failure asks how the account stands, and our 401 ends the sign-in", async () => {
     const t = await phone();
-    t.server.renewal = reply;
-    await expect(t.show().props.onRefused!()).resolves.toBe(answered);
-  });
-
-  it("while a renewal is out one more follows it, never two at once, and a success keeps the hour", async () => {
-    const t = await phone();
-    const reply = deferred<Response>();
-    t.server.renewal = () => reply.promise;
-    const first = t.show().props.onRefused!();
-    const second = t.show().props.onRefused!();
-    expect(t.count(RENEW)).toBe(2);
-    reply.resolve(new Response(null, { status: 503 }));
-    await expect(Promise.all([first, second])).resolves.toEqual([false, false]);
-    expect(t.count(RENEW)).toBe(3); // the second call's own, sent after the first had ended (F-T-048-441)
-
-    const late = deferred<Response>();
-    t.server.renewal = () => late.promise;
-    const third = t.show().props.onRefused!();
-    late.resolve(jsonResponse({ expiresAt: new Date(Date.now() + 5 * DAY).toISOString() }));
-    await expect(third).resolves.toBe(true);
-    await flush();
-    t.auth.onForeground(); // due, but the hour applies after a success
-    await flush();
-    expect(t.count(RENEW)).toBe(4);
-  });
-
-  it("renews also within the hour, and our 401 ends the sign-in", async () => {
-    const t = await phone();
-    t.server.lifted = true; // an account in good standing: the check also asks for the status (F-T-053-352)
-    expect(t.count(RENEW)).toBe(1); // the start's
-    t.show().props.onRefused!();
-    await flush();
-    expect(t.count(RENEW)).toBe(2);
     t.server.revoked = true;
     t.show().props.onRefused!();
     await flush();
+    expect(t.count("GET /v1/account/status")).toBe(1);
     expect([t.auth.getView().state.kind, t.auth.getView().error, t.storage.data.has(KEY)]).toEqual(["signedOut", words.SESSION_ENDED_TEXT, false]);
-  });
-
-  it("an earlier account's socket asks nothing", async () => {
-    const t = await phone();
-    t.auth.renewNow("s".repeat(43));
-    await flush();
-    expect(t.count(RENEW)).toBe(1);
   });
 });
 

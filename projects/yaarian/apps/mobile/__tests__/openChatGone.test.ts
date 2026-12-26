@@ -264,7 +264,7 @@ describe("A7d: a report with words in it, its form closed, when the person goes"
     },
   ];
   const write = async (a: App, words: string) => {
-    a.of(ReportWords)[0]!.props.onChange!(words as never);
+    (a.of(ReportWords)[0]!.props as unknown as { onChange: (next: string) => void }).onChange(words);
     await a.t.settle();
   };
 

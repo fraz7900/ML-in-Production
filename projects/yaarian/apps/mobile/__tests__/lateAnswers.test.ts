@@ -12,6 +12,7 @@ import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { FRIEND, INSTALL_ID, ME, jsonResponse, makeRequest } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
+import { renewAnyway } from "../test-support/renew";
 import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
@@ -191,7 +192,7 @@ it("the question how the account stands, the renewal, the deletion and the sign-
   await t.suspend();
   const at = t.sent.length;
   await t.auth.checkAccount();
-  await t.auth.renewNow(sessionOf("A").sessionToken);
+  renewAnyway(t.auth, sessionOf("A").sessionToken);
   await flush();
   await t.auth.signOut();
   expect(t.sent.slice(at)).toEqual(expect.arrayContaining(["GET /v1/account/status", "POST /v1/session/renew", "DELETE /v1/session"]));
