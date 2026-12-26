@@ -84,12 +84,15 @@ describe("T-048 A7k2: clock, return floor, late suspended, and App.tsx:208", () 
     expect(accountStatus).toHaveBeenCalledTimes(2);
   });
 
-  it("565: a slow 403 suspended from before connectionAccepted() does not bar an active person", async () => {
+  it("565: a slow 403 suspended from before a lift does not bar an active person again", async () => {
     const { auth, accountStatus, token } = makeAuth();
     await auth.load();
     expect(auth.getView().state.kind).toBe("signedIn");
     const sentBefore = auth.currentAsked();
-    auth.connectionAccepted();
+    // Bar, then lift via active status reply; a stale refusal from before the lift must not re-bar.
+    auth.suspended(token, sentBefore);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(auth.getView().barred).toBeNull();
     auth.suspended(token, sentBefore);
     expect(auth.getView().barred).toBeNull();
 

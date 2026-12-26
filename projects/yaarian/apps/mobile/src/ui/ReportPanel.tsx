@@ -296,7 +296,7 @@ export function SafetyPanel({
       const afterWords = cleared ? "" : latestWords.current.trim();
       setSentSnapshot(`${request.report.category} ${request.report.messageId} ${afterWords}`);
     }
-    if (formKeyRef.current === reportFormKey(request) && cleared) setOpen(false);
+    if (chosen.current === lastSent.current && formKeyRef.current === reportFormKey(request) && cleared) setOpen(false);
   };
 
   const currentSnapshot = `${category} ${target.messageId} ${words.trim()}`;

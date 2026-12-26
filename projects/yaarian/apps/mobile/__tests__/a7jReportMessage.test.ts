@@ -80,6 +80,8 @@ it("opens the report screen for that message, hides chat, keeps draft & Block, a
   const hidden = c.app.drawn(true).find(({ props }) => props.accessibilityElementsHidden === true && props.importantForAccessibility === "no-hide-descendants");
   expect(hidden).toBeDefined();
   expect(StyleSheet.flatten(hidden!.props.style as never)).toMatchObject({ display: "none" });
+  // Wait past the 500 ms Back tap guard added for F-T-048-577 before closing the report screen.
+  await jest.advanceTimersByTimeAsync(600);
   await c.press("Back");
   expect(c.app.drawn().some(({ props }) => props.value === "half typed")).toBe(true);
   await c.press("Report");

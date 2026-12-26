@@ -207,6 +207,7 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   shows("see you");
   await press("Report message");
   shows("About this message:");
+  await wait(); // past the 500 ms Back tap guard added for F-T-048-577
   await press("Back");
   await press("Report");
   await press("Report");

@@ -340,7 +340,8 @@ export class AuthController {
   /** The events connection was accepted: the server is in reach, so a renewal that is due may go, and what was asked before this opens or bars nothing (F-T-048-492). */
   connectionAccepted(): void {
     this.countsFrom = this.asked + 1;
-    this.liftMark += 1;
+    // Only lifting an active bar invalidates in-flight 403 suspended replies; otherwise open-triggered refreshes would drop their own 403.
+    if (this.view.barred !== null) this.liftMark += 1;
     void this.maybeRenew(false);
   }
 

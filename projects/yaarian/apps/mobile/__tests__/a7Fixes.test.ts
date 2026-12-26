@@ -104,6 +104,7 @@ describe("236: nothing speaks from beneath a cover", () => {
       "ui/PracticeCard.tsx", // given the layer's hook, which is told `covered`
       "ui/PracticeLayer.tsx", // the same hook, with `underCall`
       "ui/PracticeWait.tsx", // passes `covered` itself
+      "ui/ReportPanel.tsx", // inside Underneath: context keeps it silent beneath a cover
       "ui/SaidError.tsx", // the context; outside every `Underneath` it is the screen on top
     ]);
   });
