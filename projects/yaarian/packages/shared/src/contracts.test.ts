@@ -288,6 +288,14 @@ describe("friend requests and chat", () => {
     }
     expect(FriendRequestAnswer.safeParse({ ...friendRequest, introInterest: undefined }).success).toBe(false);
     expect(FriendRequestAnswer.safeParse({ ...friendRequest, to: alice }).success).toBe(false);
+    expect(FriendRequest.safeParse({ ...friendRequest, to: alice }).success).toBe(false);
+    expect(FriendRequestAnswer.safeParse({ ...friendRequest, note: "hello" }).success).toBe(false);
+    // The question on top of the chat is the one that the request carried, asked by its sender (F-T-055-236).
+    const asked = { ...accepted, introPromptId: "ask_tea", introInterest: undefined };
+    expect(FriendRequestAnswer.safeParse({ ...asked, friendship }).success).toBe(true);
+    expect(FriendRequestAnswer.safeParse({ ...asked, friendship: { ...friendship, opener: undefined } }).success).toBe(true);
+    expect(FriendRequestAnswer.safeParse({ ...asked, friendship: { ...friendship, opener: { askedBy: alice, introPromptId: "ask_song" } } }).success).toBe(false);
+    expect(FriendRequestAnswer.safeParse({ ...asked, friendship: { ...friendship, opener: { askedBy: bob, introPromptId: "ask_tea" } } }).success).toBe(false);
     // The request itself, in lists and events, stays without it.
     expect(FriendRequest.safeParse({ ...accepted, friendship }).success).toBe(false);
   });

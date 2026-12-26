@@ -23,6 +23,9 @@ describe("the bio (T-055)", () => {
     "Batch 2019-23, 3 kids", "Session 2020-24, 1 brother", "2019-23, 2023-25", "بیچ ۲۰۱۹-۲۳، ۳ بچے", "Work 9-5, 24/7, 365 days", "Free 9-5, 10-12, 6-9",
     "Born 12.05.90, 3 kids", "1,500,000 steps", "1000000 steps", "Up at 10:30, asleep at 22:15:30", "Loves: tea, code:: and cafe::bar", "Tech. AI fan. UK based",
     "Level 1.2.3 of my game", "Rs 500 ₨ for tea, 2 cats", "I live for music.It helps. I love tea.Be kind",
+    "Free 09-17, 20-22, 7 days", "Tennis 6-4, 6-7", "9-5, 5-9, 24/7", "I study B.Sc.IT", "B.Tech.IT, B.COM", "B.Pharm student, M.Arch, D.Litt", "1990 ★ 2010 ★ 2020",
+    "Eat.Sleep.Live", "Love.Laugh.Live!", "Family.Friends.Me", "Dad::2 kids", "10,00,000 steps", "۱۰،۰۰،۰۰۰ قدم", "١٬٠٠٠٬٠٠٠ خطوة", "12,500,000 steps", "1250000 steps",
+    "Quran 2:255-257", "Surah 55:13, 94:5", "Psalm 23:1-4, 91:1-2", "Level 1.2.3.4.5", "Level 300.1.2.3", "2019/23, 3 kids", "12.05/90 is not a date",
   ])("takes %j", (text) => {
     expect(bioProblem(text)).toBeNull();
     expect(Bio.parse(text)).toBe(text);
@@ -44,9 +47,21 @@ describe("the bio (T-055)", () => {
     "chai. com", "Chai. Com", "chai. org", "chai.it", "chai.be", "chai.fm", "see chai.fm now", "Chai.Me", "CHAI.IN", "Find me: Chai.Club!", "Chai.Me/ abc", "youtu.be/ abc",
     "chai.art/_abc", "chai.art/#abc", "chai.art/?abc", "x.com/name", "m.me/name", "b.com", "B.Sc.com", "chai.art/M.Sc", "@B.Com",
     "2019-23 0300 1234", "03-00, 12-34, 567", "923,001,234,567", "5,551,234",
+    "0-3, 0-0, 1-2, 3-4, 5-6, 7-8", "0300 12, 3-4, 5-6, 7-8", "0300, 12-3, 4-5, 6-7", "+92, 3-0, 0-1, 2-3, 4-5, 6-7", "۰-۳، ۰-۰، ۱-۲، ۳-۴، ۵-۶، ۷-۸",
+    "0-3. 0-0. 1-2. 3-4. 5-6. 7", "03.01.23, 4.5.67", "2:125-55, 51:23, 4", "12.05/90, 34",
+    "ip.192.0.2.1", "Server.192.0.2.1", "my ip…192.0.2.1", "249.200.10.99", "2001:db8::1:port", "ip::2001:db8::1", "a1b2:c:d:e:f:a:b:c", "2001:a:b:c:d:e::f",
+    "chai.mx", "Chai.Id", "chai. net", "CHAI.ART/ABC", "chai.art/~abc", "chai.art/M.Com/abc",
   ])("refuses %j, a way to reach the person", (text) => {
     expect(bioProblem(text)).toBe("contact");
     expect(Bio.safeParse(text).success).toBe(false);
+  });
+
+  it("refuses a mobile number in pairs that look like hours, whatever its digits (F-T-055-231)", () => {
+    for (let one = 0; one < 2000; one += 1) {
+      const digits = `03${String((one * 499_979) % 1_000_000_000).padStart(9, "0")}`;
+      const pairs = `${(digits.slice(0, 10).match(/../gu) ?? []).map((two) => between(two, "-")).join(", ")}, ${digits[10]}`;
+      expect(bioProblem(pairs), pairs).toBe("contact");
+    }
   });
 
   it("reads the digits of every script", () => {
