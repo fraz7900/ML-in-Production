@@ -35,7 +35,7 @@ const press = async (app: ReturnType<typeof mount>, label: string) => {
   await app.pass(50);
 };
 
-it("F-T-054-73: outgoing pending request hides offers, ending restores them, and conflict shows the sent sentence", async () => {
+it("F-T-054-73: outgoing pending request hides offers, ending restores them, and conflict after decline shows the neutral sentence", async () => {
   let status: "pending" | "declined" | null = "pending";
   const api = {
     getProfile: async () => OWL,
@@ -66,9 +66,9 @@ it("F-T-054-73: outgoing pending request hides offers, ending restores them, and
   expect(app.text()).not.toContain(SENT_TEXT);
   expect(rawButton(app, "Send friend request")).toBeDefined();
 
-  // Server answers conflict -> shows the sent sentence, never "Something went wrong".
+  // Server answers conflict after decline -> shows the neutral sentence, never "Something went wrong".
   await press(app, "Send friend request");
-  expect(app.text()).toContain(SENT_TEXT);
+  expect(app.text()).toContain("You're already connected, or a request is open. Look under Requests and Chats.");
   expect(app.text()).not.toContain("Something went wrong");
   expect(rawButton(app, "Send friend request")).toBeUndefined();
   app.unmount();

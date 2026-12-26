@@ -125,7 +125,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
           forgetAsked(api, profile.accountId);
           setSent(true);
           setAsking(false);
-          setNotice((currentNotice) => currentNotice ?? SENT_REQUEST_TEXT);
+          setNotice((currentNotice) => (currentNotice === null || currentNotice === SENT_REQUEST_TEXT || currentNotice === "Friend request sent." ? CONFLICT_NEUTRAL_TEXT : currentNotice));
           return;
         }
         forgetAsked(api, profile.accountId);

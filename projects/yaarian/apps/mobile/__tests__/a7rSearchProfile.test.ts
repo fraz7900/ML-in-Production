@@ -184,11 +184,14 @@ it("F-T-054-137, 138, p6, p11: error replaced on standing request, accepted stay
   setR138(1);
   await app138.pass(50);
   expect(rawButton(app138, "Send friend request")).toBeUndefined();
+  expect(app138.text()).toContain(CONFLICT_NEUTRAL_TEXT);
+  expect(app138.text()).not.toContain(SENT_TEXT);
+  expect(app138.text()).not.toContain("Friend request sent.");
   app138.unmount();
 
   reqs = [];
   let setR6!: (n: number) => void;
-  const api6 = { ...api137 };
+  const api6 = { ...api137 } as unknown as ApiClient;
   const Host6 = () => {
     const [r, set] = React.useState(0);
     setR6 = set;
@@ -269,7 +272,7 @@ it("F-T-054-73 (p2, p7, p8): an old list that resolves after send or conflict do
   app.unmount();
 
   conflict = true;
-  const apiConflict = { ...api };
+  const apiConflict = { ...api } as unknown as ApiClient;
   const app2 = mount(React.createElement(ProfileScreen, { api: apiConflict, profile: OWL, own: CATALOG, onBack: jest.fn() }));
   await app2.pass(50);
   await press(app2, "Send friend request");
