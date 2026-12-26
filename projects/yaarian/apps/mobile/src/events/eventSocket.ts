@@ -36,6 +36,11 @@ const INITIAL_BACKOFF_MS = 1000;
 const MAX_BACKOFF_MS = 30_000;
 /** Up to this share of a wait is taken off by chance, so that phones do not all reconnect at once (F-T-048-442). */
 const BACKOFF_SPREAD_SHARE = 0.5;
+/**
+ * The first wait after a connection also gets up to this much more, so that the phones that a restarting server lets go
+ * at once do not come back in one second (F-T-052-290).
+ */
+const RECONNECT_SCATTER_MS = 5_000;
 
 /**
  * Authenticated event stream (`GET /v1/events`). The session token travels in the
@@ -88,7 +93,9 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
     current.onclose = () => {
       if (stopped) return;
       options.onStatus("closed");
-      timer = setTimeout(open, backoff - Math.floor((options.chance ?? chance)() * backoff * BACKOFF_SPREAD_SHARE));
+      const draw = options.chance ?? chance;
+      const scatter = backoff === INITIAL_BACKOFF_MS ? Math.floor(draw() * RECONNECT_SCATTER_MS) : 0;
+      timer = setTimeout(open, backoff - Math.floor(draw() * backoff * BACKOFF_SPREAD_SHARE) + scatter);
       backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
     };
     current.onerror = () => current.close();

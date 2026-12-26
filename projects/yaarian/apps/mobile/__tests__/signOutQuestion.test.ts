@@ -443,6 +443,7 @@ describe("D-351: an event connection that fails three times tells so, once", () 
 
   // The rule that follows the third failure is the controller's (T-048 A7d, a7dFixes); here, that the app reaches it.
   it("the app's third failure asks how the account stands, and our 401 ends the sign-in", async () => {
+    jest.spyOn(Math, "random").mockReturnValue(0); // the first question goes at once (A7f: it waits up to 10 s)
     const t = await phone();
     t.server.revoked = true;
     t.show().props.onRefused!();

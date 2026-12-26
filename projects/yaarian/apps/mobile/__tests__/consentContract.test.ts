@@ -140,7 +140,7 @@ describe("a wrong version fails closed; a revision on an offer is dropped (D-260
       const statuses: SocketStatus[] = [];
       const stop = connectEventsV2({ url: "wss://x.test/v1/events", token: TOKEN, onEvent: jest.fn(), onStatus: (s) => statuses.push(s), createSocket: create });
       sockets[0]!.onclose!();
-      jest.advanceTimersByTime(1000);
+      jest.advanceTimersByTime(6_000); // the first wait, with what chance adds to it (T-052 A7f)
       expect(sockets.map((socket) => socket.protocols[0])).toEqual(["yaarian.v2", "yaarian.v2"]);
       sockets[1]!.onopen!();
       sockets[1]!.onmessage!({ data: JSON.stringify({ v: 1, eventId: fixtures.consentUpdatedEvent.eventId, type: "error", code: "internal" }) });

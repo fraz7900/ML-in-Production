@@ -202,7 +202,7 @@ describe("event socket", () => {
     });
     expect(events).toHaveLength(1);
     sockets[0]!.onclose!();
-    jest.advanceTimersByTime(1000);
+    jest.advanceTimersByTime(6_000); // the first wait, with what chance adds to it (T-052 A7f)
     expect(sockets).toHaveLength(2);
     stop();
     sockets[1]!.onclose!();

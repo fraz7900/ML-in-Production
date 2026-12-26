@@ -241,13 +241,16 @@ describe("A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #
       return { remove: () => undefined } as ReturnType<typeof AppState.addEventListener>;
     });
     try {
+      jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] });
       const { friends } = mountApp();
       const beforeActive = friends.reload.mock.calls.length;
       for (const listener of listeners) listener("active");
+      await jest.advanceTimersByTimeAsync(7_000); // A7f: a return waits for the connection, then reads without it
       await settle();
       expect(spy).toHaveBeenCalledWith("change", expect.any(Function));
       expect(friends.reload.mock.calls.length).toBeGreaterThan(beforeActive);
     } finally {
+      jest.useRealTimers();
       spy.mockRestore();
     }
   });

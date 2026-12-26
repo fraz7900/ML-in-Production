@@ -24,6 +24,7 @@ import { SettingsHome } from "./screens/NotYet";
 import { UpdateCover, useFullScreenUp } from "./screens/UpdateCover";
 import type { StoredSession } from "./session/sessionStore";
 import type { UpdateNotice, UpdateState } from "./session/updateNotice";
+import { createJoinedRefresh } from "./sync/joinedRefresh";
 import type { SessionScope } from "./sync/sessionScope";
 import { CallLayer } from "./ui/CallLayer";
 import { PracticeLayer } from "./ui/PracticeLayer";
@@ -33,6 +34,7 @@ import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
 import { UpdateContext } from "./ui/updateContext";
 import { CHAT_GONE_TEXT } from "./viewmodel/goneTexts";
+import { createLatestOnly } from "./viewmodel/latestOnly";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
 
@@ -120,13 +122,16 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   };
   const resyncRef = useRef(resync);
   resyncRef.current = resync;
+  const socketOpen = useRef(false);
+  const joined = useMemo(() => createJoinedRefresh(() => resyncRef.current(), () => socketOpen.current), []);
+  useEffect(() => joined.stop, [joined]);
   useEffect(
     () =>
       watchForeground(AppState, () => {
         practiceRef.current?.foreground();
-        resyncRef.current();
+        joined.returned();
       }),
-    [],
+    [joined],
   );
   /** The open chat closed because its person is not there any more; said on "Friends" until the person moves on. */
   const [chatGone, setChatGone] = useState(false);
@@ -167,11 +172,13 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // The card's "Report or block". `of`: a panel never outlives the session it was opened in.
   const [panelFor, setPanelFor] = useState<(Reported & { of: unknown }) | null>(null);
   const reported = panelFor !== null && panelFor.of === practice ? panelFor : null;
+  const nameReads = useRef(createLatestOnly());
   useResync(resyncs, () => {
     if (reported === null) return;
     // The card's panel stays for its report; only the name of a person who is gone leaves it.
+    const mine = nameReads.current.begin();
     void api.getProfile(reported.accountId).catch((failure: unknown) => {
-      if (!(failure instanceof ApiError && failure.code === "not_found")) return;
+      if (!nameReads.current.isCurrent(mine) || !(failure instanceof ApiError && failure.code === "not_found")) return;
       setPanelFor((now) => (now?.requestId === reported.requestId ? { ...now, name: null } : now));
     });
   });
@@ -206,11 +213,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         },
         onStatus: (status) => {
           setSocketStatus(status);
+          socketOpen.current = status === "open";
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
           if (status === "closed" && !open && ++refusals === REFUSALS_BEFORE_ASKING) onRefusedRef.current?.();
           if (status === "open") {
             refusals = 0;
-            resyncRef.current();
+            joined.opened();
             practiceRef.current?.online();
             onOnlineRef.current?.();
           }
@@ -219,7 +227,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         },
       });
     },
-    [bus, session.sessionToken, wsOrigin, reloadFriends],
+    [bus, session.sessionToken, wsOrigin, reloadFriends, joined],
   );
 
   const leaveChat = () => {

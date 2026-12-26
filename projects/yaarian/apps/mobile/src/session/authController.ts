@@ -106,6 +106,8 @@ const DELETION_DOUBT_MS = 30_000;
 const WATCH_EVERY_MS = 5 * 60 * 1000;
 const WATCH_SPREAD_MS = 2 * 60 * 1000;
 const WATCH_ON_RETURN_MS = 60 * 1000;
+/** The first question waits up to this long, so that phones refused at once do not all ask in one second (F-T-052-290). */
+const WATCH_FIRST_SPREAD_MS = 10 * 1000;
 
 /** A 401 with our server's own body. The client reports any other 401 as an unreachable server (F-T-033-384). */
 const isServerUnauthorized = (failure: unknown): boolean =>
@@ -322,7 +324,9 @@ export class AuthController {
   connectionRefused(token: string): void {
     if (this.token() !== token || this.view.barred !== null || this.watch !== null) return;
     this.watch = { token, cancel: () => undefined, elapsedMs: 0, dateMs: 0, asking: false };
-    void this.askWhileRefused();
+    const wait = Math.floor(this.chance() * WATCH_FIRST_SPREAD_MS);
+    if (wait === 0) void this.askWhileRefused();
+    else this.watch.cancel = this.schedule(() => void this.askWhileRefused(), wait);
   }
 
   /** The connection is open: the watch ends, and what was asked before this opens or bars nothing (F-T-048-492). */

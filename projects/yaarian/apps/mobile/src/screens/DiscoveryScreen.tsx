@@ -66,23 +66,29 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     }
   };
 
-  // Read again: the same number of pages, from the start. A read that fails changes nothing.
+  // Read again: only the first page, which takes the list's place; "Show more" brings the others anew (F-T-052-290). A
+  // read that fails changes nothing, nor does one that a newer read or the person's own browsing has overtaken (287).
+  const rereads = useRef(createLatestOnly());
   const reread = async () => {
+    const had = pages.current;
+    const query = discoveryQuery(filters);
+    if (had === 0 || query === null) return;
     const at = latest.current.peek();
-    let next = EMPTY_DISCOVERY;
-    for (let page = 0; page < pages.current; page += 1) {
-      const query = discoveryQuery(filters, next.nextCursor ?? undefined);
-      if (query === null) return;
-      next = appendPage(next, await api.discover(query));
-      if (next.nextCursor === null) break;
-    }
-    if (pages.current > 0 && latest.current.isCurrent(at)) setList(next);
+    const mine = rereads.current.begin();
+    const page = await api.discover(query);
+    if (!rereads.current.isCurrent(mine) || !latest.current.isCurrent(at) || pages.current !== had) return;
+    pages.current = 1;
+    setList(appendPage(EMPTY_DISCOVERY, page));
   };
   useResync(resyncs, () => void reread().catch(() => undefined));
 
+  const shown = useRef(selected);
+  shown.current = selected;
   const profileGone = (accountId: AccountId) => {
     setList((current) => ({ ...current, items: current.items.filter((card) => card.accountId !== accountId) }));
-    setSelected((current) => (current?.accountId === accountId ? null : current));
+    // The sentence is only about the profile on the screen, not about one that was left (F-T-052-288).
+    if (shown.current?.accountId !== accountId) return;
+    setSelected(null);
     setGone(true);
   };
 

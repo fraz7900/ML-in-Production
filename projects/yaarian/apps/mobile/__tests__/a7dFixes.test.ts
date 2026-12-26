@@ -70,7 +70,11 @@ describe("the one rule while the events connection is refused", () => {
       auth.onForeground();
       await flush();
     };
-    return { auth, token, status, renew, storage, waiting, next, refused, front };
+    const first = async () => {
+      timers.find((timer) => timer.ms === Math.floor(chance() * 10_000))!.run();
+      await flush();
+    };
+    return { auth, token, status, renew, storage, waiting, next, refused, front, first };
   }
 
   it("asks at once, then again and again, 5 to 7 minutes apart, with one question out at most", async () => {
@@ -78,6 +82,7 @@ describe("the one rule while the events connection is refused", () => {
       const t = await signedIn(() => chance);
       await t.refused();
       await t.refused(); // a second streak of the same watch asks nothing more
+      if (chance > 0) await t.first(); // A7f: the first question waits a random part
       expect(t.status).toHaveBeenCalledTimes(1);
       expect(t.waiting().map((timer) => timer.ms)).toEqual([ms]);
       await t.next();

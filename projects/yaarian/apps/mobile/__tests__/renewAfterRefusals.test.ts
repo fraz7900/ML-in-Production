@@ -59,7 +59,7 @@ describe("442: phones that lost the server together do not ask again together", 
 
   it("the socket's waits are shortened by a random part, never lengthened past the cap", () => {
     expect(socketDelays(() => 0)).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000]);
-    expect(socketDelays(() => 0.999)).toEqual([501, 1001, 2002, 4004, 8008, 15015, 15015]);
+    expect(socketDelays(() => 0.999)).toEqual([501 + 4995, 1001, 2002, 4004, 8008, 15015, 15015]); // the first: A7f
   });
 
   it.each([

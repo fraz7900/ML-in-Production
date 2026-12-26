@@ -15,6 +15,7 @@ import type { PracticeDoor } from "../viewmodel/practiceAsk";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { introChoices } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
+import { createLatestOnly } from "../viewmodel/latestOnly";
 
 export interface ProfileScreenProps {
   api: ApiClient;
@@ -41,9 +42,12 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   /** Only the report form is left (F-T-052-252): the profile is gone, and the server still takes the report. */
   const [reportOnly, setReportOnly] = useState(false);
   const formOpen = useRef(false);
+  const reads = useRef(createLatestOnly());
   useResync(resyncs, () => {
+    const mine = reads.current.begin();
     void api.getProfile(profile.accountId).catch((failure: unknown) => {
-      if (!(failure instanceof ApiError && failure.code === "not_found")) return; // a failed read closes nothing
+      // A failed read closes nothing, and neither does an answer that a newer one has overtaken (F-T-052-287).
+      if (!reads.current.isCurrent(mine) || !(failure instanceof ApiError && failure.code === "not_found")) return;
       if (formOpen.current || (outbox?.draft(profile.accountId) ?? "") !== "") setReportOnly(true); // as in a chat
       else onGone(profile.accountId);
     });
