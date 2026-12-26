@@ -67,6 +67,13 @@ export const REPORT_WORDS_REFUSED_TEXT =
 export const REPORT_WORDS_LONG_TEXT = "Your report was not sent: your words are too long. Please shorten them.";
 export const REPORT_THANKS_TEXT = "Thanks, we received your report.";
 
+export function LateReportThanks({ text }: { text: string }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => setShown(true), []);
+  useSpoken(text);
+  return <Notice text={shown ? text : null} live />;
+}
+
 /** A request that is refused as it is, with words in it, is taken to be about the words: nothing else in it is typed. */
 function reportFailureText(request: SafetyRequest, error: unknown): string {
   if (!(error instanceof ApiError)) return wordsTooLong(request) ? REPORT_WORDS_LONG_TEXT : errorText("internal");

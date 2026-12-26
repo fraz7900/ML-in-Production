@@ -30,7 +30,7 @@ import { CallLayer } from "./ui/CallLayer";
 import { PracticeLayer } from "./ui/PracticeLayer";
 import type { Reported } from "./ui/PracticeReport";
 import { Button, Notice, Screen } from "./ui/kit";
-import { REPORT_THANKS_TEXT } from "./ui/ReportPanel";
+import { LateReportThanks, REPORT_THANKS_TEXT } from "./ui/ReportPanel";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
 import { UpdateContext } from "./ui/updateContext";
@@ -41,7 +41,6 @@ import { createLatestOnly } from "./viewmodel/latestOnly";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
 import { cancelSendingAsked, clearAskedRequests } from "./viewmodel/askedRequests";
-import { useSpoken } from "./ui/useSpoken";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -116,11 +115,6 @@ function WaitScreen({ title, state, onSignOut, onBack }: { title: string; state:
       {onSignOut === undefined ? null : <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />}
     </Screen>
   );
-}
-
-function LateReportThanks({ text }: { text: string | null }) {
-  useSpoken(text);
-  return text === null ? null : <Notice text={text} live />;
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
@@ -421,7 +415,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const banner = (
     <>
       <Notice text={notice} tone={noticeTone} />
-      <LateReportThanks text={visibleThanks} />
+      {visibleThanks === null ? null : <LateReportThanks text={visibleThanks} />}
     </>
   );
 

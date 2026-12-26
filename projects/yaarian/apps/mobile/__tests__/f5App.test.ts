@@ -7,7 +7,7 @@ import { EventBus } from "../src/events/bus";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
 import { PracticeReport } from "../src/ui/PracticeReport";
-import { REPORT_THANKS_TEXT, SafetyPanel } from "../src/ui/ReportPanel";
+import { LateReportThanks, REPORT_THANKS_TEXT, SafetyPanel } from "../src/ui/ReportPanel";
 import { colours } from "../src/ui/theme";
 import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 import { wasAsked } from "../src/viewmodel/askedRequests";
@@ -311,6 +311,22 @@ test.each([false, true])("710: late thanks appears and is spoken once (arrives w
   }
 });
 
+test("710: Android fills the mounted late-thanks live line", async () => {
+  const app = mount(React.createElement(LateReportThanks, { text: REPORT_THANKS_TEXT }));
+  const liveWords = () => app.drawn(true)
+    .filter((line) => line.type === Text && line.props.accessibilityLiveRegion === "polite")
+    .map((line) => line.words);
+  try {
+    expect(liveWords()).toEqual([""]);
+    await app.pass();
+    expect(liveWords()).toEqual([REPORT_THANKS_TEXT]);
+    await app.pass();
+    expect(liveWords()).toEqual([REPORT_THANKS_TEXT]);
+  } finally {
+    app.unmount();
+  }
+});
+
 test.each(["chat", "unsent message report", "sent message report", "gone chat"] as const)("block chat warning: %s", async (where) => {
   const q = await phoneApp();
   try {
@@ -349,6 +365,33 @@ test.each(["incoming", "outgoing", "non-friend", "loading", "failed"] as const)(
     await press(q.app, "Block");
     expect(q.app.text()).toContain("You won't see or reach each other any more.");
     expect(q.app.text().includes(CHAT_WARNING)).toBe(status === "incoming" || status === "outgoing");
+  } finally {
+    q.app.unmount();
+  }
+});
+
+test("an open Block question keeps the known chat warning through a failed list refresh and says it once", async () => {
+  jest.replaceProperty(Platform, "OS", "ios");
+  const spoken = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
+  const q = await phoneApp();
+  const refresh = deferred<Response>();
+  try {
+    q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
+    await q.browse();
+    await q.visit();
+    await press(q.app, "Block");
+    expect(q.app.text()).toContain(CHAT_WARNING);
+    const readsBefore = q.sent.filter((key) => key === LIST).length;
+    q.answers.set(LIST, () => refresh.promise);
+    await q.online();
+    expect(q.sent.filter((key) => key === LIST).length).toBeGreaterThan(readsBefore);
+    const whileWaiting = q.app.text().includes(CHAT_WARNING);
+    refresh.resolve(jsonResponse({ error: "internal" }, 500));
+    await q.app.pass();
+    const afterFailure = q.app.text().includes(CHAT_WARNING);
+    const blockAnnouncements = spoken.mock.calls.filter(([line]) => line.includes("You won't see or reach each other"));
+    expect([whileWaiting, afterFailure, blockAnnouncements.length]).toEqual([true, true, 1]);
+    expect(blockAnnouncements[0]?.[0]).toContain(CHAT_WARNING);
   } finally {
     q.app.unmount();
   }

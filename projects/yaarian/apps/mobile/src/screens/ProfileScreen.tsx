@@ -116,7 +116,6 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       return;
     }
     const mine = outgoingReads.current.begin();
-    setLosesChat(false);
     const readSeq = nextAskedReadSeq(askedKey);
     void api
       .listFriendRequests()
