@@ -7,7 +7,7 @@ import { join } from "path";
 import { mount, type Drawn } from "../test-support/realApp/mount"; // first: it settles which React the rest gets
 import * as React from "react";
 import { useContext } from "react";
-import { startApp, GOOD_CODE, USED_CODE, type App } from "../test-support/realApp/world";
+import { startApp, GOOD_CODE, OTHER, USED_CODE, type App } from "../test-support/realApp/world";
 import { CoveredContext, Underneath } from "../src/ui/Underneath";
 import { ADULT_DECLARATION, TERMS_ACCEPTANCE } from "../src/viewmodel/register";
 import { CLOSE_AND_MAKE, GIVE_UP, GO_BACK, MAKE_NEW_ACCOUNT, SESSION_ENDED_TEXT, SIGN_OUT_FOR_GOOD, SIGN_OUT_TITLE, STAY_SIGNED_IN, STORAGE_READ_TEXT, TRY_AGAIN } from "../src/viewmodel/accountTexts";
@@ -396,7 +396,7 @@ it("writes, edits, clears, and reads a bio (two lines in search, the whole text 
   await type("About you", "");
   await press("Save profile");
   expect("bio" in app.server.profile!).toBe(false);
-  app.server.bios[app.server.requests[0]!.from] = "Tea and books";
+  app.server.bios[OTHER] = "Tea and books";
   await press("Find friends");
   await press("Music");
   await press("Browse");
@@ -428,7 +428,7 @@ it("asks a question, hides voice_later, and lands in chat with the opener on top
   shows("Thanks, we received your report.");
   await blockOnProfile();
 
-  const questionReq = { ...app.server.requests[0]!, introPromptId: "ask_tea" as const };
+  const questionReq = { ...app.server.requests[0]!, from: OTHER, introPromptId: "ask_tea" as const };
   app.server.requests = [questionReq];
   app.server.friends = [
     {

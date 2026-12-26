@@ -42,7 +42,7 @@ export function startApp({ signedIn = true, locked = false, offline = false, own
     profile: signedIn ? card(ME, "me_here") : null,
     friends: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: "calm_fox", since: "2026-12-01T10:00:00.000Z" }],
     requests: [
-      makeRequest({ from: OTHER, expiresAt: in30Days() }),
+      makeRequest({ from: accountFor("L"), expiresAt: in30Days() }),
       makeRequest({ id: "freq_GGGGGGGGGGGGGGGGGGGGGG", from: "acct_HHHHHHHHHHHHHHHHHHHHHH", expiresAt: in30Days() }),
     ],
     messages: [makeMessage("abc", "2026-12-24T00:00:00.000Z", FRIEND)],

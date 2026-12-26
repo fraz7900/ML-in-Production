@@ -86,10 +86,15 @@ describe("2. 73=146: every open profile observes failure of an in-flight hello",
       (sendBtn.props.onClick as (e: object) => void)(clickEvent);
       await s1.pass();
       await s2.pass();
+      // (a) While s1 is sending: s1 stays on the disabled/busy offer (not "sent"); s2 offers nothing.
+      expect(s1.text()).not.toContain("You've sent a request.");
+      expect(s1.drawn().some((one) => one.props.accessibilityState?.busy === true || one.props.busy === true)).toBe(true);
       expect(s2.text()).not.toContain("Ask a question");
+      // (b) After a non-conflict failure, both offer the hello again.
       send.reject(new ApiError("internal", 500));
       await s1.pass();
       await s2.pass();
+      expect(s1.text()).toContain("Ask a question");
       expect(s2.text()).toContain("Ask a question");
     } finally {
       s1.unmount();
