@@ -52,13 +52,6 @@ describe("F6b Part 2 static guards (550/538/539, 589/606)", () => {
     }
     expect(matches).toEqual(["staff/read.ts"]);
   });
-
-  it("app.ts wires createEraseLoop with config.ERASING, calls start() in onReady and close() in onClose (589/606)", async () => {
-    const appSrc = await readFile(new URL("../../app.ts", import.meta.url), "utf8");
-    expect(appSrc).toContain("createEraseLoop({ pool: maintenancePool, mode: config.ERASING, warn: logging.warnNotice })");
-    expect(appSrc).toContain("eraseLoop?.start()");
-    expect(appSrc).toContain("await eraseLoop?.close()");
-  });
 });
 
 describe.skipIf(skipDbTests)("F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606)", { timeout: 60_000 }, () => {

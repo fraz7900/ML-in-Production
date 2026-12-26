@@ -1,6 +1,6 @@
 // T-052 F6b Part 1: red tests for F-T-052-586/599, 587/600, 601, 588, 592, 603, 593/604, 594, 605, 548.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, symlinkSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -212,15 +212,19 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
 
     // Through a symlink: must NOT silently exit 0!
     const dir = mkdtempSync(join(tmpdir(), "yaarian-erase-link-"));
-    const link = join(dir, "main.js");
-    symlinkSync(CLI_PATH, link);
-    const viaLink = spawnSync(process.execPath, [link, "bogus"], {
-      env: { PATH: process.env.PATH, DEPLOY_ENV: "test" },
-      encoding: "utf8",
-      timeout: 10_000,
-    });
-    expect(viaLink.status).toBe(1);
-    expect(viaLink.stdout).toMatch(/usage:/);
+    try {
+      const link = join(dir, "main.js");
+      symlinkSync(CLI_PATH, link);
+      const viaLink = spawnSync(process.execPath, [link, "bogus"], {
+        env: { PATH: process.env.PATH, DEPLOY_ENV: "test" },
+        encoding: "utf8",
+        timeout: 10_000,
+      });
+      expect(viaLink.status).toBe(1);
+      expect(viaLink.stdout).toMatch(/usage:/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("does not start a step if closed while dueCandidates is in flight (605)", async () => {
@@ -270,13 +274,39 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
     }
   });
 
-  it("leaves nothing changed when migration 042 fails on a lock timeout, and succeeds once released (548)", async () => {
+  it("createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594)", async () => {
+    const suite = await isolatedDatabase();
+    const words: string[] = [];
+    let mono = 10_000;
+    const realDateNow = Date.now;
+    const perfSpy = vi.spyOn(performance, "now").mockImplementation(() => mono);
+    vi.spyOn(Date, "now").mockImplementation(() => realDateNow());
+    try {
+      await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '73 hours' WHERE id = 1");
+      const loop = createEraseLoop({ pool: suite.pool, mode: "off", warn: (w) => words.push(w), pause: async () => undefined });
+      await loop.tick();
+      vi.spyOn(Date, "now").mockImplementation(() => realDateNow() - 30 * 3600_000);
+      mono += 70_000;
+      await loop.tick();
+      await loop.close();
+      expect(words).toEqual(["erase_waits_for_clock", "erase_waits_for_clock"]);
+    } finally {
+      perfSpy.mockRestore();
+      vi.restoreAllMocks();
+      await suite.close();
+    }
+  });
+
+  it("leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548)", async () => {
     const url = await testDatabaseUrl();
     const schema = newOpaqueId("suite").toLowerCase().replaceAll("-", "_");
     const owner = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
     await owner.query(`CREATE SCHEMA ${schema}`);
     url.searchParams.set("options", `-c search_path=${schema}`);
     const pool = new Pool({ connectionString: url.href, connectionTimeoutMillis: 2500 });
+    const migUrl = new URL(url.href);
+    migUrl.searchParams.set("options", `-c search_path=${schema} -c lock_timeout=100`);
+    const migPool = new Pool({ connectionString: migUrl.href, connectionTimeoutMillis: 2500 });
     const holder = await pool.connect();
     try {
       const files = (await migrationFiles(MIGRATIONS_DIR)).filter((f) => Number(f.slice(0, 3)) <= 41);
@@ -288,24 +318,19 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
 
       await holder.query("BEGIN");
       await holder.query("LOCK TABLE accounts IN ACCESS SHARE MODE");
-      const mig = await pool.connect();
-      try {
-        await mig.query("BEGIN");
-        await mig.query("SET LOCAL lock_timeout = 100");
-        await expect(mig.query(readFileSync(new URL("042_erase_ground.sql", MIGRATIONS_DIR), "utf8"))).rejects.toThrow(/lock timeout/i);
-        await mig.query("ROLLBACK");
-      } finally {
-        mig.release();
-      }
+      await expect(migrate(migPool, MIGRATIONS_DIR)).rejects.toThrow(/lock timeout/i);
       await holder.query("COMMIT");
 
-      // Nothing from 042 was left behind.
+      // Nothing from 042 was left behind and 042 is not recorded in schema_migrations.
       expect(await one(pool, "SELECT 1 FROM information_schema.tables WHERE table_schema = $1 AND table_name = 'erase_line'", [schema])).toBeUndefined();
+      expect(await one(pool, "SELECT 1 FROM schema_migrations WHERE filename = '042_erase_ground.sql'")).toBeUndefined();
       // Now succeeds cleanly with server stopped.
       await migrate(pool, MIGRATIONS_DIR);
       expect(await one(pool, "SELECT 1 FROM erase_line WHERE id = 1")).toBeTruthy();
+      expect(await one(pool, "SELECT 1 FROM schema_migrations WHERE filename = '042_erase_ground.sql'")).toBeTruthy();
     } finally {
       holder.release();
+      await migPool.end();
       await pool.end();
       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
       await owner.end();

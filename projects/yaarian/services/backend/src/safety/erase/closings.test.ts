@@ -152,9 +152,9 @@ describe.skipIf(skipDbTests)("F6 closings", { timeout: 60_000 }, () => {
     const suite = await isolatedDatabase();
     const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia });
     const people = callPeople(app, suite.pool);
-    const run = (arg: string, dbUrl = suite.config.DATABASE_URL) => spawnSync(
+    const run = (args: string | string[], dbUrl = suite.config.DATABASE_URL) => spawnSync(
       process.execPath,
-      [CLI_PATH, arg],
+      [CLI_PATH, ...(Array.isArray(args) ? args : [args])],
       { env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: dbUrl }, encoding: "utf8", timeout: 10_000 },
     );
     try {
@@ -181,9 +181,18 @@ describe.skipIf(skipDbTests)("F6 closings", { timeout: 60_000 }, () => {
       expect(chk.stdout).not.toContain(d.handle);
 
       await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '73 hours' WHERE id = 1");
+      const beforeMove = (await one<{ line: Date }>(suite.pool, "SELECT line FROM erase_line WHERE id = 1"))!.line;
       const go = run("go-on", suite.config.DATABASE_URL);
       expect(go.status).toBe(0);
       expect(go.stdout.trim()).toMatch(/^status=preview /);
+      const afterPreview = (await one<{ line: Date }>(suite.pool, "SELECT line FROM erase_line WHERE id = 1"))!.line;
+      expect(afterPreview.getTime()).toBe(beforeMove.getTime());
+
+      const goYes = run(["go-on", "--yes"], suite.config.DATABASE_URL);
+      expect(goYes.status).toBe(0);
+      expect(goYes.stdout.trim()).toMatch(/^status=ok /);
+      const afterYes = (await one<{ line: Date }>(suite.pool, "SELECT line FROM erase_line WHERE id = 1"))!.line;
+      expect(afterYes.getTime()).toBeGreaterThan(beforeMove.getTime() + 24 * 3600_000 - 5000);
 
       const bad = run("bogus");
       expect(bad.status).toBe(1);
