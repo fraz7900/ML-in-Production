@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { request as httpRequest } from "node:http";
+import { createServer, type AddressInfo, type Socket } from "node:net";
 import { fileURLToPath } from "node:url";
 
 import { CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, INVITATION_HEADER, InvitationCode } from "@yaarian/shared";
@@ -369,20 +370,32 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
   });
 
   // F-T-052-227: no free connection in time is "too busy", on every route, not a fault of the server.
-  it("answers 503 when the pool has no connection to give", async () => {
-    const full = new pg.Pool({ connectionString: db.config.DATABASE_URL, max: 1, connectionTimeoutMillis: 100 });
-    const busy = buildApp({ config: db.config, pool: full, redisPrefix: db.redisPrefix, log: () => undefined });
+  // F-T-051-348: the answer is the same, and the log tells the two apart.
+  it.each(["database_pool_full", "database_no_answer"])("answers 503 when there is no connection, and logs %s", async (word) => {
     const signedIn = (await register(randomUUID(), await code())).json<{ sessionToken: string }>().sessionToken;
-    const held = await full.connect();
+    // A database that takes the connection and then says nothing.
+    const sockets: Socket[] = [];
+    const silent = createServer((socket) => { sockets.push(socket); });
+    await new Promise<void>((resolve) => { silent.listen(0, "127.0.0.1", resolve); });
+    const url = new URL(db.config.DATABASE_URL);
+    if (word === "database_no_answer") url.port = String((silent.address() as AddressInfo).port);
+    const none = new pg.Pool({ connectionString: url.href, max: 1, connectionTimeoutMillis: 100 });
+    const lines: string[] = [];
+    const busy = buildApp({ config: db.config, pool: none, redisPrefix: db.redisPrefix, log: (line) => lines.push(line) });
+    const held = word === "database_pool_full" ? await none.connect() : undefined;
     try {
       for (const reply of [await register(randomUUID(), undefined, handle(), busy),
         await busy.inject({ method: "GET", url: "/v1/me/profile", headers: { authorization: `Bearer ${signedIn}` } })]) {
         expect([reply.statusCode, reply.json()]).toEqual([503, { error: "internal" }]);
       }
+      expect(lines.map((line) => JSON.parse(line) as { route?: string; error?: string }).filter((line) => line.route)
+        .map((line) => [line.route, line.error])).toEqual([["/v1/accounts", word], ["/v1/me/profile", word]]);
     } finally {
-      held.release();
+      held?.release();
       await busy.close();
-      await full.end();
+      await none.end();
+      for (const socket of sockets) socket.destroy();
+      silent.close();
     }
   });
 

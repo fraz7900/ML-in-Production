@@ -72,13 +72,25 @@ const WEBHOOK_HOST = "127.0.0.1";
 // test 13 measured three as enough beside the two loops; the pool is measured once more before calls are switched on (D-422).
 const RING_SWEEP_INTERVAL_MS = 1_000;
 
-// What pg and pg-pool say when no connection was to be had in time. Nothing has begun then: too busy, not a fault.
-const NO_CONNECTION = new Set(["timeout exceeded when trying to connect", "Connection terminated due to connection timeout"]);
+// What pg and pg-pool say when no connection was to be had in time, with the word the log gets for each (F-T-051-348).
+// Nothing has begun then, so the client is told 503: the pool was full, or the database did not complete a connection.
+const NO_CONNECTION = new Map([
+  ["timeout exceeded when trying to connect", "database_pool_full"],
+  ["Connection terminated due to connection timeout", "database_no_answer"],
+]);
+
+function noConnectionWord(error: unknown): string | undefined {
+  try {
+    return error instanceof Error ? NO_CONNECTION.get(error.message) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function safeStatusCode(error: unknown): number {
   try {
     if (typeof error !== "object" || error === null) return 500;
-    if (error instanceof Error && NO_CONNECTION.has(error.message)) return 503;
+    if (noConnectionWord(error) !== undefined) return 503;
     const value: unknown = (error as { statusCode?: unknown }).statusCode;
     return typeof value === "number" && Number.isInteger(value) && value >= 400 && value < 500 ? value : 500;
   } catch {
@@ -239,7 +251,7 @@ export function buildApp(options: Options = {}) {
     const error = await secondLook(pool, request, thrown);
     const statusCode = error instanceof HttpError ? error.status : safeStatusCode(error);
     const code = error instanceof HttpError ? error.code : statusCode < 500 ? "bad_request" : "internal";
-    errorCodes.set(request, (error instanceof HttpError ? error.logCode : undefined) ?? code);
+    errorCodes.set(request, (error instanceof HttpError ? error.logCode : noConnectionWord(error)) ?? code);
     return reply.code(statusCode).send({ error: code });
   });
 
