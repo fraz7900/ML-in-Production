@@ -140,7 +140,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     setEditSaving(saving);
   };
   useEffect(() => {
-    scope?.owned("askedRequests", () => ({ close: () => clearAskedRequests(api) }));
+    scope?.owned("askedRequests", () => ({ close: () => clearAskedRequests(api), finish: () => Promise.resolve() }));
   }, [scope, api]);
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
   const loadEditProfile = () => {
