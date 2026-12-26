@@ -6730,3 +6730,11 @@ six are the recommended options"). The operator's message, quoted:
 - One last narrow repair, J3h (D-269), brief `T-051/j3h-brief.md`: one product line and tests, with the MINOR test points 471, 500, 501, 502, 531 and 542. Then a fresh Opus and a fresh Astra review of only this change. A MAJOR left after that goes to the user.
 - Exception to "Helium builds first" (D-237, D-281), with the reason: the Gemini limit is reached until 11:29 and the rest of its week is kept for the erasing job; the Copilot quota of the month is used up. Builder: Sol (`gpt-6.2-sol`) on codex-work, thinking medium (D-456).
 - Not repaired on purpose: a plain `INSERT` in `auth/small-clean.ts` and the lock words inside a quoted value; neither happens by accident.
+
+## D-560 (PENDING, 2026-12-26, 10:03 EST): orchestrator: the staff command after the Astra review; question 57
+
+- Head `2d69468e` (K3h, K3i with K3c2, K3j). Astra: T-053 FAIL (F-T-053-465, 710, 711), T-055 FAIL (F-T-055-330). The Opus reviewer stopped at its weekly limit without a verdict; its saved findings 690 and 691 are true (read in the code by the orchestrator).
+- 690, 691, 710, 711 and 330 come after a FIRST repair of the codes (K3i) and of the bio (K3j), so they get their second, narrow one: K3k, brief `T-053/k3k-brief.md`. In 711 one check is added right before the COMMIT of `makeInvitation`: a command that was left makes no code.
+- F-T-053-465 is different: its last planned repair was K3h (D-269, D-552), so the user decides. What it is: a staff member stops the command with Ctrl-Z in the middle of closing an account, makes the window very narrow, brings the command back and types the word `close`. The account is closed although the narrow screen no longer shows the question in its safe form. It takes this unusual order of steps, and the person typing has seen the question before.
+- Question 57: may K3k also repair 465? (a) (recommended) yes: a few lines, together with an older fault of the same kind (F-T-053-712), and both reviewers look at it again; (b) no: it stays as a known point, and the staff guide says not to resize a stopped window. Until the answer K3k does everything else.
+- Builder of K3k: Sol on codex-work, thinking medium, a fresh agent after J3h, for the reason in D-559.

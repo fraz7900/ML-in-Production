@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 181: deletion between standing and bio query must not print present bio 230ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 181: deletion before pressing e does not reprint cached present bio 249ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 182: replacement account with identical bio after confirmation is refused 241ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 172: confirmation names the newer account when person registered anew before e 216ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 171: suspended then deleted while confirmation is open says no account, not other text 240ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 550: empty bio after a done preserve resets onDecision to idle before asking 229ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ 231ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > says that they are the same, or that there is none 232ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows the present bio on a report of another kind, with nothing kept 198ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account 218ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account 260ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen 239ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line 230ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio of the newer account of the phone, and says so 236ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > answers busy, unsure and not_stored, and keeps the bio when nothing was done 2242ms
+ ✓ src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 183: narrow window hides e and prints no bio or handle; shrinking before word refuses 284ms
+ ✓ src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 184: confirmation screen between e and Type empty frames the bio 227ms
+ ✓ src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 173: newer account bio is shown, named in confirmation, shown as text, and logged by newer id 215ms
+
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Start at  07:43:08
+   Duration  9.40s (tests 89%, import 7%, transform 4%)
+
+stderr | src/staff/k3j-repro.test.ts
+LOADED noRecheck
+
+stderr | src/staff/bio.test.ts
+LOADED noRecheck
+
+stderr | src/staff/k3j-missing.test.ts
+LOADED noRecheck
+

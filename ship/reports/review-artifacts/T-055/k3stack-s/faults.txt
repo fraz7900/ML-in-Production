@@ -1,0 +1,37 @@
+barred LOADED 24 passed (24)
+evenDeleted LOADED 1 failed | 17 passed (18)
+  FAIL  src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account
+falseOwner LOADED 24 passed (24)
+lostResult LOADED 4 failed | 34 passed (38)
+  FAIL  src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads
+  FAIL  src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps unsure notice across failed report and list reads
+  FAIL  src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps done outcome
+  FAIL  src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps unsure outcome
+noClosed LOADED 38 passed (38)
+noIdle LOADED 1 failed | 17 passed (18)
+  FAIL  src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 550: empty bio after a done preserve resets onDecision to idle before asking
+noLog LOADED 2 failed | 22 passed (24)
+  FAIL  src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: closes active account, prints linked code once, clears scrollback
+  FAIL  src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 677: findByHandle writes one list log line even when not found
+noPlainTrack LOADED 24 passed (24)
+noRecheck LOADED 18 passed (18)
+noStop LOADED 1 failed | 23 passed (24)
+  FAIL  src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: if interrupted during closeAccount, does not issue a code and tells the reader
+phone LOADED 10 passed (10)
+phone2 LOADED 1 failed | 9 skipped (10)
+  FAIL  src/staff/k3h-missing.test.ts > T-053 K3h: 661 linked code racing ordinary code on same phone > 661: never answers 409 handle taken when ordinary code wins on the same phone
+promptWidth LOADED 1 failed | 23 passed (24)
+  FAIL  src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 465: shrinking window while close is asked refuses closing
+raw LOADED 2 failed | 16 passed (18)
+  FAIL  src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 184: confirmation screen between e and Type empty frames the bio
+  FAIL  src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 173: newer account bio is shown, named in confirmation, shown as text, and logged by newer id
+stalePair LOADED 1 failed | 37 passed (38)
+  FAIL  src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 556: arrival while on last report is shown before wrapping to first
+unbound LOADED 1 failed | 17 passed (18)
+  FAIL  src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 182: replacement account with identical bio after confirmation is refused
+unmarked LOADED 18 passed (18)
+wrongDate LOADED 1 failed | 23 passed (24)
+  FAIL  src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 2: shows 'Last used on this phone: about <day>' derived from SESSION_TTL_SECONDS and moves on renewal
+wrongLink LOADED 1 failed | 23 passed (24)
+  FAIL  src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code
+wrongTotal LOADED 38 passed (38)

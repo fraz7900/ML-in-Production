@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "2d69468e1d1dd6972adc231274f542b9ff562692",
+  "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ed2cb8d7-ec03-498d-850f-f698e1c86d08"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T15:02:05.366303+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Astra S at 2d69468e1d1dd6972adc231274f542b9ff562692. Typecheck and 958 scoped Vitest tests passed, one worker. K3j and its integration. One new MAJOR, 330. An actual empty_bio commit followed by deletion is reported as undone after loss of the acknowledgement. All eight old open b2 IDs fixed for their original cases. Shared redraw limitation in F-T-053-712. Six individual loaded faults, four caught. Full suite, every interruption order and the five out-of-diff opener mutations not verified.",
+    "findings": [
+      {
+        "id": "F-T-055-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/bio-opener-missing.test.ts",
+        "line": 43,
+        "title": "Five faults that no test notices",
+        "evidence": "[ordinary mistake] Tests now check null edits and hour limit, call without bio, unknown prompt and language parameter. Inspected these tests, did not replant five faults outside the product diff.",
+        "test": "data/k3stack-s/ prior.log, width.log, current.log, suite.log and faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-171",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 168,
+        "title": "Suspended, then deleted by the person: 'Now the bio has other text.', which is not true",
+        "evidence": "[ordinary mistake] Suspension then deletion during confirmation now gives no account. The original changed outcome no longer claims different text.",
+        "test": "data/k3stack-s/ prior.log, width.log, current.log, suite.log and faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-172",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 330,
+        "title": "The question before a bio is emptied can name the old account, while the newer one is emptied",
+        "evidence": "[ordinary mistake] When replacement precedes e, the confirmation shows the new handle and newer-account warning.",
+        "test": "data/k3stack-s/ prior.log, width.log, current.log, suite.log and faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-173",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/k3j-missing.test.ts",
+        "line": 67,
+        "title": "Four faults of `empty bio` that no test notices, three of them about a newer account",
+        "evidence": "[ordinary mistake] The newer-account test checks the confirmation text, newer notice, present bio and account id in staff_log.",
+        "test": "data/k3stack-s/ prior.log, width.log, current.log, suite.log and faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-181",
+        "severity": "MAJOR",
+        "title": "The current bio can still be printed after the account was deleted",
+        "decision": null,
+        "class": "new",
+        "status": "fixed",
+        "line": 77,
+        "evidence": "[ordinary mistake] One standing statement reads erasure, status and bio. The old trigger on a separate SELECT now has zero hits. Deletion before e no longer repeats the present text.",
+        "test": "data/k3stack-s/ prior.log, width.log, current.log, suite.log and faults.mjs",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts"
+      },
+      {
+        "id": "F-T-055-182",
+        "severity": "MAJOR",
+        "title": "An empty confirmation can clear a replacement account the reader never saw",
+        "decision": null,
+        "class": "new",
+        "status": "fixed",
+        "line": 216,
+        "evidence": "[ordinary mistake] After confirmation, reinstalling with identical text leaves the replacement untouched and writes no empty_bio line. See also 331 for the notice.",
+        "test": "data/k3stack-s/ prior.log, width.log, current.log, suite.log and faults.mjs",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts"
+      },
+      {
+        "id": "F-T-055-183",
+        "severity": "MAJOR",
+        "title": "A narrow confirmation can wrap a bio onto an unmarked command line",
+        "decision": null,
+        "class": "new",
+        "status": "fixed",
+        "line": 139,
+        "evidence": "[ordinary mistake] 18 columns suppress e and the confirmation, and shrinking to 18 at submission refuses the write. The 24-column resume case is separate.",
+        "test": "data/k3stack-s/ prior.log, width.log, current.log, suite.log and faults.mjs",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts"
+      },
+      {
+        "id": "F-T-055-184",
+        "severity": "MINOR",
+        "title": "The tests miss raw bio output at confirmation",
+        "decision": null,
+        "class": "new",
+        "status": "fixed",
+        "line": 55,
+        "evidence": "[ordinary mistake] The confirmation after e has its own check for framed text and escapes.",
+        "test": "data/k3stack-s/ prior.log, width.log, current.log, suite.log and faults.mjs",
+        "file": "projects/yaarian/services/backend/src/staff/k3j-missing.test.ts"
+      },
+      {
+        "id": "F-T-055-330",
+        "class": "new",
+        "status": "open",
+        "severity": "MAJOR",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 169,
+        "title": "After a lost COMMIT reply the screen can deny a committed bio removal",
+        "evidence": "[ordinary mistake] K3b §4 and b2 §2 require truthful unsure handling. The test lets COMMIT succeed, deletes the account through the route and throws away the reply. Despite s1 empty_bio in staff_log, the screen says “It is not known whether it was done” then “Nothing was done.” This rare race needs a lost reply and deletion before rereading. Give the current account state without a verdict on the past write.",
+        "test": "ship/reports/review-artifacts/T-055/k3stack-s/confirm.probe.test.ts (lose real COMMIT reply empty), confirmed.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-331",
+        "class": "new",
+        "status": "open",
+        "severity": "MINOR",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 171,
+        "title": "Identical text on a replacement is described as different",
+        "evidence": "[ordinary mistake] Replace after the question with equal text. The refusal is correct but the screen says “Now the bio has other text.” Name the changed account and avoid inferring a text change from nonempty text.",
+        "test": "ship/reports/review-artifacts/T-055/k3stack-s/fresh.probe.test.ts (same bio replacement after word)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-332",
+        "class": "new",
+        "status": "open",
+        "severity": "MINOR",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 323,
+        "title": "Two confirmation faults survived the focused bio tests",
+        "evidence": "[ordinary mistake] Disabling the changed-text comparison or printing the handle without the frame left 18/18 green in each run, including K3j and bio tests. Assert the exact question and edit between report and e.",
+        "test": "ship/reports/review-artifacts/T-055/k3stack-s/faults.mjs (unmarked, noRecheck)",
+        "decision": null
+      }
+    ]
+  }
+}

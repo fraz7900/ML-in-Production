@@ -1,0 +1,440 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3stack-s/c/updated.probe.test.ts > LAST DECISION: Ctrl-C at the code screen after a closing that was done, with a refused decision before 1654ms
+ × ../../../../data/k3stack-s/c/updated.probe.test.ts > CTRL-C WHILE CLOSING: the key of the account is held for a moment 2213ms
+   → expected 'The old account is closed. No code wa…' to match /The last decision|not known/
+ ✓ ../../../../data/k3stack-s/c/updated.probe.test.ts > CODE LEFT BEHIND: after Enter, Ctrl-C, SIGTERM, Ctrl-Z and fg 5801ms
+ ✓ ../../../../data/k3stack-s/c/updated.probe.test.ts > TYPED AHEAD: the word pasted with the handle, and in the pause after it 4816ms
+ ✓ ../../../../data/k3stack-s/c/updated.probe.test.ts > NARROW: the window shrinks before the word, and at the code 2932ms
+ ✓ ../../../../data/k3stack-s/c/updated.probe.test.ts > CLOSED TERMINAL while closing 3928ms
+ × ../../../../data/k3stack-s/c/hold.probe.test.ts > interrupt while writing invitation plain 1007ms
+   → expected 1 to be +0 // Object.is equality
+ × ../../../../data/k3stack-s/c/hold.probe.test.ts > interrupt while writing invitation linked 1131ms
+   → expected 1 to be +0 // Object.is equality
+ × ../../../../data/k3stack-s/c/hold.probe.test.ts > interrupt while writing invitation term 1019ms
+   → expected 1 to be +0 // Object.is equality
+ × ../../../../data/k3stack-s/c/hold.probe.test.ts > resize narrow then fg then widen at close 3863ms
+   → expected 'closed' to be 'active' // Object.is equality
+ × ../../../../data/k3stack-s/c/hold.probe.test.ts > resize to 24 before fg at bio 3128ms
+   → expected [ '', …(50) ] to not include 'Done.'
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop before at pg_advisory_xact_lock 441ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop after at pg_advisory_xact_lock 575ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop before at DELETE FROM sessions 360ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop after at DELETE FROM sessions 609ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop before at UPDATE accounts SET status 389ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop after at UPDATE accounts SET status 581ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop before at INSERT INTO account_erasures 393ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop after at INSERT INTO account_erasures 573ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop before at INSERT INTO staff_log 376ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop after at INSERT INTO staff_log 590ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop before at pg_notify 392ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop after at pg_notify 577ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop before at COMMIT 407ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: drop after at COMMIT 589ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > code: drop before at INSERT INTO invitations 384ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > code: drop after at INSERT INTO invitations 545ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > code: drop before at INSERT INTO staff_log 365ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > code: drop after at INSERT INTO staff_log 575ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > code: drop before at COMMIT 369ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > code: drop after at COMMIT 562ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > closing: no answer to COMMIT 12922ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > code: no answer to COMMIT 2887ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > plain code: lost at COMMIT 843ms
+ ✓ ../../../../data/k3stack-s/c/updatedCuts.probe.test.ts > the second look is lost 40ms
+stdout | ../../../../data/k3stack-s/fresh.probe.test.ts > unknown empty followed by deletion
+[
+  'Now: closed',
+  'The person has deleted this account.',
+  'Other reports about this person: 0, by 0 other people; 0 by this reporter.',
+  'Of the other reports, closed as no breach: 0, as false: 0.',
+  'Earlier decisions: 1',
+  '  2026-12-26 12:33 UTC: empty bio',
+  '',
+  'Reporter:',
+  '│ end_1',
+  'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.',
+  '',
+  'It is not known whether it was done.',
+  'The person no longer has an account. Nothing was done. Look again in a minute.',
+  'p preserve, c close, b back: [b]',
+  '<clear>',
+  'Open reports: 1 in 1 lines. Page 1.',
+  '1. other, profile, 0 h old, opened',
+  'Number to open, n next, p previous, b back: [b]',
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [q]'
+] [ 's1 empty_bio' ]
+
+ × ../../../../data/k3stack-s/fresh.probe.test.ts > unknown empty followed by deletion 1353ms
+   → expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain 'Nothing was done.'
+stdout | ../../../../data/k3stack-s/fresh.probe.test.ts > same bio replacement after word
+[
+  'Reported account made: 0 h ago',
+  'Now: active',
+  'This person has a newer account.',
+  'Other reports about this person: 0, by 0 other people; 0 by this reporter.',
+  'Of the other reports, closed as no breach: 0, as false: 0.',
+  'Earlier decisions: none',
+  '',
+  'Reporter:',
+  '│ end_3',
+  'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.',
+  '',
+  'It changed meanwhile. Nothing was done.',
+  'The decision is about the newer account of the person.',
+  'Now the bio has other text.',
+  'p preserve, s suspend, x ban, e empty bio, c close, b back: [b]',
+  '<clear>',
+  'Open reports: 1 in 1 lines. Page 1.',
+  '1. other, profile, 0 h old, opened',
+  'Number to open, n next, p previous, b back: [b]',
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [q]'
+] []
+
+ × ../../../../data/k3stack-s/fresh.probe.test.ts > same bio replacement after word 1093ms
+   → expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain 'has other text'
+stdout | ../../../../data/k3stack-s/fresh.probe.test.ts > staff closing identified
+[
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [4]',
+  'Type the exact handle: [end_6]',
+  '',
+  'This account is already closed. Make a linked invitation code for it.',
+  '│ end_6',
+  'Account since: 2026-12-26 UTC.',
+  'Closed: 2026-12-26 UTC (by the person).',
+  'Only go on if you know this person and they asked you themselves.',
+  'Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.',
+  'Type code to do it, or anything else to go back: [cancel]',
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  'Nothing was done.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [q]'
+] [ 's1 close_account' ]
+
+ × ../../../../data/k3stack-s/fresh.probe.test.ts > staff closing identified 1026ms
+   → expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain '(by the person)'
+stdout | ../../../../data/k3stack-s/fresh.probe.test.ts > linked code unknown after closing survives failed list
+[
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  'The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [1]',
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  'It could not be read. Nothing is shown.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [q]'
+]
+
+ × ../../../../data/k3stack-s/fresh.probe.test.ts > linked code unknown after closing survives failed list 945ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'not known'
+stdout | ../../../../data/k3stack-s/fresh.probe.test.ts > a changed handle before the word on a closed account
+[ 's1 close_account', 's1 invite' ]
+
+ × ../../../../data/k3stack-s/fresh.probe.test.ts > a changed handle before the word on a closed account 1001ms
+   → expected [ 's1 close_account', 's1 invite' ] to not include 's1 invite'
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  11 failed | 29 passed (40)
+   Start at  07:32:27
+   Duration  67.81s (tests 98%, import 2%, transform 1%)
+
+LAST DECISION {
+ "end": [
+  "The last decision was done.",
+  "code 130",
+  "shell$"
+ ],
+ "account": "closed"
+}
+CTRL-C WHILE CLOSING {
+ "waiting": [
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> 4",
+  "Type the exact handle: end_4",
+  "Close this account because the person lost their phone.",
+  "│ end_4",
+  "Account since: 2026-12-26 UTC.",
+  "Last used on this phone: about 2026-12-26 UTC.",
+  "Only go on if you know this person and they asked you themselves.",
+  "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+  "Type close to do it, or anything else to go back: close"
+ ],
+ "end": [
+  "The old account is closed. No code was made. Make one from Somebody lost their phone with the same h",
+  "andle.",
+  "code 130",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 0
+}
+CODE LEFT BEHIND {
+ "stopped": false,
+ "back": true,
+ "entered": false,
+ "cut": false,
+ "ended": false,
+ "shellHistory": false
+}
+PASTED WITH LF {
+ "end": [
+  "Only go on if you know this person and they asked you themselves.",
+  "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+  "Type close to do it, or anything else to go back:"
+ ],
+ "account": "active"
+}
+PASTED WITH CR {
+ "end": [
+  "Only go on if you know this person and they asked you themselves.",
+  "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+  "Type close to do it, or anything else to go back:"
+ ],
+ "account": "active"
+}
+NARROW {
+ "screen": [
+  "Protection off: ST",
+  "AFF_ACCOUNT is not",
+  " set, so reports a",
+  "bout you are not h",
+  "idden.",
+  "Window is too narr",
+  "ow (under 24 colum",
+  "ns). Make it wider",
+  " to read reports.",
+  "1 open reports   2",
+  " in force now   3",
+  "Make an invitation",
+  " code   4 Somebody",
+  " lost their phone",
+  "  q leave",
+  ">"
+ ],
+ "account": "active"
+}
+CLOSED TERMINAL {
+ "alive": false,
+ "account": "closed",
+ "codes": 0
+}
+no server running on /tmp/tmux-1000/yaarian_k3ss
+interrupt {
+ "mode": "plain",
+ "end": "The last decision was done. code 130 shell$",
+ "made": 1,
+ "status": "active"
+}
+interrupt {
+ "mode": "linked",
+ "end": "The last decision was done. code 130 shell$",
+ "made": 1,
+ "status": "closed"
+}
+interrupt {
+ "mode": "term",
+ "end": "The last decision was done. code 1 shell$",
+ "made": 1,
+ "status": "active"
+}
+resize {
+ "narrow": "\nClose this account\n because the perso\nn lost their phone\n.\n│ end_4\nAccount since: 202\n6-12-26 UTC.\nLast used on this\nphone: about 2026-\n12-26 UTC.\nOnly go on if you\nknow this person a\nnd they asked you\nthemselves.\nFriends and chats\ndo not come back.\nBlocks and call re\nstrictions carry o\nver with the linke\nd code.\nType close to do i\nt, or anything els\ne to go back:\n\n\n\n\n\n\n",
+ "wide": "\nClose this account because the person lost their phone.\n│ end_4\nAccount since: 2026-12-26 UTC.\nLast used on this phone: about 2026-12-26 UTC.\nOnly go on if you know this person and they asked you themselves.\nFriends and chats do not come back. Blocks and call restrictions carry over with the linke\nd code.\nType close to do it, or anything else to go back:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "status": "closed"
+}
+24 fg {
+ "back": "\nEmpty the bio of this pe\nrson. It is not brought\nback. The person can wri\nte a new one.\nA copy kept with a repor\nt stays with the report.\nAbout:\n│ end_6\nThe bio that is emptied:\n│ abcdefghijklmnopqrstuv\nDone.\nType empty to do it, or\nanything else to go back\n:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+}
+CUT close | drop before | pg_advisory_xact_lock | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | pg_advisory_xact_lock | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | DELETE FROM sessions | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | DELETE FROM sessions | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | UPDATE accounts SET status | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | UPDATE accounts SET status | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | INSERT INTO account_erasures | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | INSERT INTO account_erasures | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | INSERT INTO staff_log | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | INSERT INTO staff_log | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | pg_notify | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | pg_notify | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | COMMIT | hit true | closed false code 0 | It is not known whether it was closed. Now the person is active. Look again in a minute.
+CUT close | drop after | COMMIT | hit true | closed true code 0 | It is not known whether it was closed. Now the person is closed; no code was made. Make one from Somebody lost their phone with the same handle.
+CUT code | drop before | INSERT INTO invitations | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop after | INSERT INTO invitations | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop before | INSERT INTO staff_log | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop after | INSERT INTO staff_log | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop before | COMMIT | hit true | closed true code 0 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT code | drop after | COMMIT | hit true | closed true code 1 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT close | answer never | COMMIT | hit true | closed true code 0 | It is not known whether it was closed. Now the person is closed; no code was made. Make one from Somebody lost their phone with the same handle.
+CUT code | answer never | COMMIT | hit true | closed true code 1 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT plain | drop before | COMMIT | hit true | code 0 | A plain code brings no blocks along. If they had an account before, go back and answer yes. / It is not known whether a code was made; nobody can see it. Make a new one.
+CUT plain | drop after | COMMIT | hit true | code 1 | A plain code brings no blocks along. If they had an account before, go back and answer yes. / It is not known whether a code was made; nobody can see it. Make a new one.
+CUT second look | hit true | active | It could not be read. Nothing is shown. / 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave / > [q]
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3stack-s/fresh.probe.test.ts > unknown empty followed by deletion
+AssertionError: expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain 'Nothing was done.'
+
+Expected: "Nothing was done."
+Received: "<clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [1] <clear> Open reports: 1 in 1 lines. Page 1. 1. other, profile, 0 h old, not opened Number to open, n next, p previous, b back: [1] <clear> Report: other, from a profile, 2026-12-26 12:33 UTC Words of the reporter: (no text) No friendship between the two is stored. The reporter has blocked the reported person: no.  Reported person: │ end_2 Interests and languages of the reported account: │  │ en Bio kept with this report: │ equal text Bio now: │ equal text The bio now is the one that was reported. Reported account made: 0 h ago Now: active Other reports about this person: 0, by 0 other people; 0 by this reporter. Of the other reports, closed as no breach: 0, as false: 0. Earlier decisions: none  Reporter: │ end_1 Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0. p preserve, s suspend, x ban, e empty bio, c close, b back: [e]  Empty the bio of this person. It is not brought back. The person can write a new one. A copy kept with a report stays with the report. About: │ end_2 The bio that is emptied: │ equal text Type empty to do it, or anything else to go back: [empty] <clear> Report: other, from a profile, 2026-12-26 12:33 UTC Words of the reporter: (no text) No friendship between the two is stored. The reporter has blocked the reported person: no.  Reported person: This account is closed. If the person has registered again, that is not seen here. Interests and languages of the reported account: │  │ en Bio kept with this report: │ equal text Bio now: not shown. Reported account made: 0 h ago Now: closed The person has deleted this account. Other reports about this person: 0, by 0 other people; 0 by this reporter. Of the other reports, closed as no breach: 0, as false: 0. Earlier decisions: 1   2026-12-26 12:33 UTC: empty bio  Reporter: │ end_1 Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.  It is not known whether it was done. The person no longer has an account. Nothing was done. Look again in a minute. p preserve, c close, b back: [b] <clear> Open reports: 1 in 1 lines. Page 1. 1. other, profile, 0 h old, opened Number to open, n next, p previous, b back: [b] <clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [q]"
+
+ ❯ ../../../../data/k3stack-s/fresh.probe.test.ts:20:28
+     18|  }}})
+     19|  console.log(out.slice(-22),await k.decided())
+     20|  expect(out.join(" ")).not.toContain("Nothing was done.")
+       |                            ^
+     21| }))
+     22| it("same bio replacement after word",()=>run(async(k,a,b,put)=>{
+ ❯ run ../../../../data/k3stack-s/fresh.probe.test.ts:10:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  ../../../../data/k3stack-s/fresh.probe.test.ts > same bio replacement after word
+AssertionError: expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain 'has other text'
+
+Expected: "has other text"
+Received: "<clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [1] <clear> Open reports: 1 in 1 lines. Page 1. 1. other, profile, 0 h old, not opened Number to open, n next, p previous, b back: [1] <clear> Report: other, from a profile, 2026-12-26 12:33 UTC Words of the reporter: (no text) No friendship between the two is stored. The reporter has blocked the reported person: no.  Reported person: │ end_4 Interests and languages of the reported account: │  │ en Bio kept with this report: │ equal text Bio now: │ equal text The bio now is the one that was reported. Reported account made: 0 h ago Now: active Other reports about this person: 0, by 0 other people; 0 by this reporter. Of the other reports, closed as no breach: 0, as false: 0. Earlier decisions: none  Reporter: │ end_3 Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0. p preserve, s suspend, x ban, e empty bio, c close, b back: [e]  Empty the bio of this person. It is not brought back. The person can write a new one. A copy kept with a report stays with the report. About: │ end_4 The bio that is emptied: │ equal text Type empty to do it, or anything else to go back: [empty] <clear> Report: other, from a profile, 2026-12-26 12:33 UTC Words of the reporter: (no text) No friendship between the two is stored. The reporter has blocked the reported person: no.  Reported person: │ newname Interests and languages of the reported account: │  │ en Bio kept with this report: │ equal text Bio now: │ equal text The bio now is the one that was reported. Reported account made: 0 h ago Now: active This person has a newer account. Other reports about this person: 0, by 0 other people; 0 by this reporter. Of the other reports, closed as no breach: 0, as false: 0. Earlier decisions: none  Reporter: │ end_3 Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.  It changed meanwhile. Nothing was done. The decision is about the newer account of the person. Now the bio has other text. p preserve, s suspend, x ban, e empty bio, c close, b back: [b] <clear> Open reports: 1 in 1 lines. Page 1. 1. other, profile, 0 h old, opened Number to open, n next, p previous, b back: [b] <clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [q]"
+
+ ❯ ../../../../data/k3stack-s/fresh.probe.test.ts:25:28
+     23|  const out=await k.stand(["1","1","e",async()=>{await put(await k.rein…
+     24|  console.log(out.slice(-23),await k.decided())
+     25|  expect(out.join(" ")).not.toContain("has other text")
+       |                            ^
+     26| }))
+     27| it("staff closing identified",()=>run(async(k,a,b,put,act)=>{
+ ❯ run ../../../../data/k3stack-s/fresh.probe.test.ts:10:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  ../../../../data/k3stack-s/fresh.probe.test.ts > staff closing identified
+AssertionError: expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain '(by the person)'
+
+Expected: "(by the person)"
+Received: "<clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [4] Type the exact handle: [end_6]  This account is already closed. Make a linked invitation code for it. │ end_6 Account since: 2026-12-26 UTC. Closed: 2026-12-26 UTC (by the person). Only go on if you know this person and they asked you themselves. Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. Type code to do it, or anything else to go back: [cancel] <clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. Nothing was done. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [q]"
+
+ ❯ ../../../../data/k3stack-s/fresh.probe.test.ts:31:28
+     29|  const out=await k.stand(["4",b.handle,"cancel","q"])
+     30|  console.log(out,await k.decided())
+     31|  expect(out.join(" ")).not.toContain("(by the person)")
+       |                            ^
+     32| }))
+     33| it("linked code unknown after closing survives failed list",()=>run(as…
+ ❯ run ../../../../data/k3stack-s/fresh.probe.test.ts:10:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  ../../../../data/k3stack-s/fresh.probe.test.ts > linked code unknown after closing survives failed list
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'not known'
+
+Expected: "not known"
+Received: "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. It could not be read. Nothing is shown. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [q]"
+
+ ❯ ../../../../data/k3stack-s/fresh.probe.test.ts:38:34
+     36|  const out=await k.stand(["4",b.handle,"close","1","q"],{pool,act:{inv…
+     37|  console.log(out.slice(-10))
+     38|  expect(out.slice(-4).join(" ")).toContain("not known")
+       |                                  ^
+     39| }))
+     40| it("a changed handle before the word on a closed account",()=>run(asyn…
+ ❯ run ../../../../data/k3stack-s/fresh.probe.test.ts:10:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  ../../../../data/k3stack-s/fresh.probe.test.ts > a changed handle before the word on a closed account
+AssertionError: expected [ 's1 close_account', 's1 invite' ] to not include 's1 invite'
+ ❯ ../../../../data/k3stack-s/fresh.probe.test.ts:44:32
+     42|  const out=await k.stand(["4",b.handle,async()=>{await k.sql("UPDATE a…
+     43|  console.log(await k.decided())
+     44|  expect(await k.decided()).not.toContain("s1 invite")
+       |                                ^
+     45| }))
+     46|
+ ❯ run ../../../../data/k3stack-s/fresh.probe.test.ts:10:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  ../../../../data/k3stack-s/c/hold.probe.test.ts > interrupt while writing invitation plain
+ FAIL  ../../../../data/k3stack-s/c/hold.probe.test.ts > interrupt while writing invitation linked
+ FAIL  ../../../../data/k3stack-s/c/hold.probe.test.ts > interrupt while writing invitation term
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ ../../../../data/k3stack-s/c/hold.probe.test.ts:66:16
+     64|   const end=left().join(" "),made=await count()-before
+     65|   say("interrupt",{mode,end,made,status:await k.status(p.accountId)})
+     66|   expect(made).toBe(0)
+       |                ^
+     67|  }finally{await db.query("ROLLBACK");db.release()}
+     68| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  ../../../../data/k3stack-s/c/hold.probe.test.ts > resize narrow then fg then widen at close
+AssertionError: expected 'closed' to be 'active' // Object.is equality
+
+Expected: "active"
+Received: "closed"
+
+ ❯ ../../../../data/k3stack-s/c/hold.probe.test.ts:80:38
+     78|  type("close");await delay(750)
+     79|  say("resize",{narrow,wide,status:await k.status(p.accountId)})
+     80|  expect(await k.status(p.accountId)).toBe("active")
+       |                                      ^
+     81| })
+     82| it("resize to 24 before fg at bio",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  ../../../../data/k3stack-s/c/hold.probe.test.ts > resize to 24 before fg at bio
+AssertionError: expected [ '', …(50) ] to not include 'Done.'
+ ❯ ../../../../data/k3stack-s/c/hold.probe.test.ts:88:70
+     86|  await start(100,50);type("1");await until("Number to open");type("1")…
+     87|  key("C-z");await delay(850);tmux("resize-window","-t","t","-x","24");…
+     88|  const back=shown();say("24 fg",{back});expect(back.split("\n")).not.t…
+       |                                                                      ^
+     89| })
+     90|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  ../../../../data/k3stack-s/c/updated.probe.test.ts > CTRL-C WHILE CLOSING: the key of the account is held for a moment
+AssertionError: expected 'The old account is closed. No code wa…' to match /The last decision|not known/
+
+- Expected:
+/The last decision|not known/
+
++ Received:
+"The old account is closed. No code was made. Make one from Somebody lost their phone with the same h
+andle.
+code 130
+shell$"
+
+ ❯ ../../../../data/k3stack-s/c/updated.probe.test.ts:92:98
+     90|     say("CTRL-C WHILE CLOSING", { waiting, end, account: await k.statu…
+     91|       codes: (await k.sql("SELECT count(*)::int AS n FROM invitations …
+     92|     expect(await k.status(person.accountId) === "closed" ? end.join("\…
+       |                                                                                                  ^
+     93|   } finally {
+     94|     await db.query("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
