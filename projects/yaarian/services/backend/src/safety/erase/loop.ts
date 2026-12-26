@@ -6,7 +6,7 @@ import type { Pool } from "pg";
 import { one } from "../../db.js";
 import type { EraseLogWord } from "../../logging.js";
 import { CHAT_ERASE_PAUSE_MS, eraseChatStep } from "./chat-step.js";
-import { endedForGoodAtSql, eraseLineSql } from "./ended.js";
+import { dueForChatEraseSql, endedForGoodAtSql } from "./ended.js";
 import { advanceLine } from "./line.js";
 
 export type { EraseLogWord };
@@ -68,7 +68,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
       `SELECT f.id
        FROM friendships f
        WHERE f.chat_erased_at IS NULL
-         AND ${ended} < ${eraseLineSql}
+         AND ${dueForChatEraseSql("f")}
          AND NOT (f.id = ANY($1::text[]))
        ORDER BY ${ended} ASC, f.id ASC
        LIMIT $2`,

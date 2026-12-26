@@ -6,7 +6,7 @@
 import type { Pool } from "pg";
 
 import { one, transact } from "../../db.js";
-import { endedForGoodAtSql, eraseLineSql } from "./ended.js";
+import { dueForChatEraseSql } from "./ended.js";
 
 export const CHAT_ERASE_BATCH_SIZE = 500;
 export const CHAT_ERASE_BUDGET_MS = 1_000;
@@ -35,7 +35,7 @@ export async function eraseChatStep(pool: Pool, friendshipId: string): Promise<C
          JOIN friendships f ON f.id = m.friendship_id
          WHERE m.friendship_id = $1
            AND f.chat_erased_at IS NULL
-           AND ${endedForGoodAtSql("f")} < ${eraseLineSql}
+           AND ${dueForChatEraseSql("f")}
          ORDER BY m.sent_at, m.id
          LIMIT $2
        )
@@ -77,7 +77,7 @@ export async function eraseChatStep(pool: Pool, friendshipId: string): Promise<C
            chat_erased_at = clock_timestamp()
        WHERE f.id = $1
          AND f.chat_erased_at IS NULL
-         AND ${endedForGoodAtSql("f")} < ${eraseLineSql}
+         AND ${dueForChatEraseSql("f")}
          AND NOT EXISTS (SELECT 1 FROM messages m WHERE m.friendship_id = f.id)
        RETURNING f.id`,
       [friendshipId],
