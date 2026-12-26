@@ -6812,3 +6812,16 @@ six are the recommended options"). The operator's message, quoted:
 - Four MINOR points, tests only: 781, 782, the rest of 753 and of 570.
 - Erasing is switched off and stays off until the independent test (F7) has passed; no real data is touched. F6d was the one narrow pass after round 2 (D-269), so this goes to the user. Question 64: may F6e (brief `T-052/f6e-brief.md`) repair both, with the four tests, and prove the new means first by a test in which a second connection really waits? (a) (recommended) yes, then a fresh Opus and a fresh Astra review; (b) no: they stay as known points and the erasing job waits, because the rule that both newest records are PASS before a merge into main holds in both cases.
 - Until the answer nothing is built on the erasing job; the Opus review on claude5 and F7 wait for the last version.
+
+## D-571 (2026-12-26, 16:50 EST): the user: the repository is private again
+
+- Channel: relayed by the operator session. It asked: "Do you want me to make the Yaarian repository private now?" The user answered: "yes". The operator session changed it; the account is on GitHub Pro. The orchestrator checked: visibility PRIVATE, ruleset protect-main active.
+- What changes: CI minutes are limited again, so agents push when a slice is ready plus the 30-minute save (D-262). GitHub enforces the rules for main; the sentences in `PROJECT.md` that say it does not are out of date and are corrected with the next `PROJECT.md` PR, which the user merges.
+- What does not change: costs, legal and tester details stay out of the ledger, commits and PR text.
+- Correction: D-569 and D-570 are headed 16:05 EST; they were written at 16:02 EST.
+
+## D-572 (2026-12-26, 16:50 EST): the user: plan a small OpenCode trial, planning only
+
+- Channel: relayed by the operator session. The user answered "do both" to: install the command guard for the three Codex accounts and prove that it blocks (the operator session does this), and ask the orchestrator to plan the OpenCode trial without buying anything yet.
+- Not covered by this answer: buying, signing up, installing, changing configuration, changing `PROJECT.md`. Each of these is asked separately (questions 65 to 67).
+- The plan is a local file. An OpenCode model would only be an advisory first reader; it never counts as the Opus or the Astra review.
