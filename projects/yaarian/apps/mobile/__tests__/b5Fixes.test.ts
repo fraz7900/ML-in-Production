@@ -149,12 +149,13 @@ it("18: saving disables fields and its late reply does not close a newer edit fo
   const bioWhileSaving = w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you");
   expect(bioWhileSaving?.props.editable).toBe(false);
   await w.press("Back");
-  if (w.app.text().includes("Leave")) await w.press("Leave");
-  await w.press("Edit your profile");
-  await w.type("About you", "quite another text");
+  // F-T-055-67: Back and tabs wait while saving runs.
+  expect(w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("second words");
+  await w.press("Friends");
+  expect(w.app.text()).toContain("Edit your profile");
   w.held[0]!.give({ accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"], bio: "second words" });
   await w.app.pass(50);
-  expect(w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("quite another text");
+  expect(w.app.text()).not.toContain("About you");
   w.app.unmount();
 });
 

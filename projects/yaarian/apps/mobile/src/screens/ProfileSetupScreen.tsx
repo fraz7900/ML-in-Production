@@ -1,6 +1,6 @@
 import type { ProfileCard } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
 import type { Catalog } from "../catalog";
@@ -36,6 +36,10 @@ export function ProfileSetupScreen({
   onBack,
   onSignOut,
   onDirtyChange,
+  pendingLeave = false,
+  onCancelLeave,
+  onConfirmLeave,
+  onSavingChange,
 }: {
   api: ApiClient;
   catalog: Catalog;
@@ -47,11 +51,15 @@ export function ProfileSetupScreen({
   onSignOut?: () => void;
   /** Told whether the person has unsaved changes (for tab switches). */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Parent requested leaving (e.g. tab tap) while dirty; confirmation renders over the kept form (F-T-055-61). */
+  pendingLeave?: boolean;
+  onCancelLeave?: () => void;
+  onConfirmLeave?: () => void;
+  onSavingChange?: (saving: boolean) => void;
 }) {
   const look = useText();
   const [start] = useState<ProfileDraft>(() => (initial === undefined ? EMPTY_PROFILE_DRAFT : draftFromProfile(initial)));
   const [draft, setDraft] = useState<ProfileDraft>(start);
-  const [bioChanged, setBioChanged] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -59,6 +67,8 @@ export function ProfileSetupScreen({
   useSpoken(error);
 
   const bio = draft.bio ?? "";
+  // Derived so changing and changing back counts as unchanged (F-T-055-65).
+  const bioChanged = bio !== (start.bio ?? "");
   const dirty = bioChanged || !sameSet(draft.languages, start.languages) || !sameSet(draft.interests, start.interests);
   useEffect(() => {
     onDirtyChange?.(dirty);
@@ -84,6 +94,7 @@ export function ProfileSetupScreen({
     }
     saving.current = true;
     setBusy(true);
+    onSavingChange?.(true);
     setError(null);
     try {
       onSaved(await api.saveMyProfile(update));
@@ -92,71 +103,83 @@ export function ProfileSetupScreen({
     } finally {
       saving.current = false;
       setBusy(false);
+      onSavingChange?.(false);
     }
   };
 
-  if (confirmLeave && onBack !== undefined) {
-    return (
-      <ConfirmScreen
-        title="Leave?"
-        text="Your changes are not saved."
-        keepLabel="Keep editing"
-        onKeep={() => setConfirmLeave(false)}
-        goLabel="Leave"
-        onGo={() => {
-          setConfirmLeave(false);
-          onBack();
-        }}
-      />
-    );
-  }
-
-  const handleBack = onBack === undefined ? undefined : () => (dirty && !busy ? setConfirmLeave(true) : onBack());
+  const askingLeave = (confirmLeave && onBack !== undefined) || pendingLeave;
+  const handleBack = onBack === undefined ? undefined : () => (busy ? undefined : dirty ? setConfirmLeave(true) : onBack());
 
   return (
-    <Screen title={initial === undefined ? "Set up your profile" : "Edit your profile"} {...(handleBack === undefined ? {} : { onBack: handleBack })}>
-      <Notice text={PROFILE_SETUP_HINT} />
-      <Text style={look.strong}>Languages (pick at least one)</Text>
-      <Row>
-        {languages.map((code) => (
-          <Chip
-            key={code}
-            label={languageName(code)}
-            selected={draft.languages.includes(code)}
-            disabled={busy}
-            onPress={() => setDraft(toggleDraftLanguage(draft, code, catalog))}
+    <View style={styles.root}>
+      <View
+        style={askingLeave ? styles.hidden : styles.root}
+        accessibilityElementsHidden={askingLeave}
+        importantForAccessibility={askingLeave ? "no-hide-descendants" : "auto"}
+      >
+        <Screen title={initial === undefined ? "Set up your profile" : "Edit your profile"} {...(handleBack === undefined ? {} : { onBack: handleBack })}>
+          <Notice text={PROFILE_SETUP_HINT} />
+          <Text style={look.strong}>Languages (pick at least one)</Text>
+          <Row>
+            {languages.map((code) => (
+              <Chip
+                key={code}
+                label={languageName(code)}
+                selected={draft.languages.includes(code)}
+                disabled={busy}
+                onPress={() => setDraft(toggleDraftLanguage(draft, code, catalog))}
+              />
+            ))}
+          </Row>
+          <Text style={look.strong}>Interests</Text>
+          <Row>
+            {interests.map((slug) => (
+              <Chip
+                key={slug}
+                label={interestName(slug)}
+                selected={draft.interests.includes(slug)}
+                disabled={busy}
+                onPress={() => setDraft(toggleDraftInterest(draft, slug, catalog))}
+              />
+            ))}
+          </Row>
+          <Field
+            label={BIO_FIELD_LABEL}
+            value={bio}
+            editable={!busy}
+            onChangeText={(text) => {
+              setError(null);
+              setDraft((current) => ({ ...current, bio: text }));
+            }}
+            multiline
+            autoCapitalize="sentences"
           />
-        ))}
-      </Row>
-      <Text style={look.strong}>Interests</Text>
-      <Row>
-        {interests.map((slug) => (
-          <Chip
-            key={slug}
-            label={interestName(slug)}
-            selected={draft.interests.includes(slug)}
-            disabled={busy}
-            onPress={() => setDraft(toggleDraftInterest(draft, slug, catalog))}
-          />
-        ))}
-      </Row>
-      <Field
-        label={BIO_FIELD_LABEL}
-        value={bio}
-        editable={!busy}
-        onChangeText={(text) => {
-          setError(null);
-          setBioChanged(true);
-          setDraft((current) => ({ ...current, bio: text }));
-        }}
-        multiline
-        autoCapitalize="sentences"
-      />
-      <Notice text={BIO_FIELD_HINT} />
-      <Text style={look.small}>{bioCountText(bio)}</Text>
-      <Notice text={error} tone="error" live />
-      <Button label="Save profile" disabled={!canSubmit} busy={busy} onPress={() => void save()} />
-      {onSignOut === undefined ? null : <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />}
-    </Screen>
+          <Notice text={BIO_FIELD_HINT} />
+          <Text style={look.small}>{bioCountText(bio)}</Text>
+          <Notice text={error} tone="error" live />
+          <Button label="Save profile" disabled={!canSubmit} busy={busy} onPress={() => void save()} />
+          {onSignOut === undefined ? null : <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />}
+        </Screen>
+      </View>
+      {askingLeave ? (
+        <ConfirmScreen
+          title="Leave?"
+          text="Your changes are not saved."
+          keepLabel="Keep editing"
+          onKeep={() => {
+            setConfirmLeave(false);
+            onCancelLeave?.();
+          }}
+          goLabel="Leave"
+          onGo={() => {
+            setConfirmLeave(false);
+            if (pendingLeave && onConfirmLeave !== undefined) onConfirmLeave();
+            else onBack?.();
+          }}
+        />
+      ) : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 }, hidden: { display: "none" } });

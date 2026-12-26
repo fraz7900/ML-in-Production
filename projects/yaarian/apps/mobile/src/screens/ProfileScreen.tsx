@@ -55,12 +55,19 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   /** Only the report form is left (F-T-052-252): the profile is gone, and the server still takes the report. */
   const [reportOnly, setReportOnly] = useState(false);
   const formOpen = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const reads = useRef(createLatestOnly());
   const check = () => {
     const mine = reads.current.begin();
     void api.getProfile(profile.accountId).catch((failure: unknown) => {
-      // A failed read closes nothing, and neither does an answer that a newer one has overtaken (F-T-052-287).
-      if (!reads.current.isCurrent(mine) || !(failure instanceof ApiError && failure.code === "not_found")) return;
+      // A failed read closes nothing, and neither does an answer that a newer one or unmount has overtaken (F-T-052-287, 446).
+      if (!mounted.current || !reads.current.isCurrent(mine) || !(failure instanceof ApiError && failure.code === "not_found")) return;
       if (formOpen.current || (outbox?.draft(profile.accountId) ?? "") !== "") setReportOnly(true); // as in a chat
       else onGone(profile.accountId);
     });

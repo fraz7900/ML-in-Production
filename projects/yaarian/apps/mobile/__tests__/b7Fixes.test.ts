@@ -5,6 +5,9 @@ import * as React from "react";
 
 import { ApiClient } from "../src/api/client";
 import { ApiError } from "../src/api/errors";
+import { openerLine } from "../src/viewmodel/chat";
+import { RequestsScreen } from "../src/screens/RequestsScreen";
+import { EventBus } from "../src/events/bus";
 import { SignedInApp } from "../src/SignedInApp";
 import { FRIEND, FRIENDSHIP, ME, TOKEN, jsonResponse } from "../test-support/fixtures";
 import { sessionOf } from "../test-support/storageFakes";
@@ -156,4 +159,47 @@ it("F-T-052-446: a stale 404 from an earlier profile visit does not close a reop
   expect(w.app.text()).toContain("Ask a question");
   expect(w.app.text()).not.toContain("no longer available");
   w.app.unmount();
+});
+
+it("64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty", async () => {
+  // 68: opener by a third person returns null
+  const third = { ...FOX, opener: { askedBy: OTHER, introPromptId: "ask_tea" } } as never;
+  expect(openerLine(third, ME as never)).toBeNull();
+
+  // 66: Back on Edit your profile WaitScreen, no Sign out on this phone
+  const w = world({ bio: "old words" });
+  await w.app.pass(50);
+  await w.press("Settings");
+  w.setFailMyProfile(new ApiError("network", 0));
+  await w.press("Edit your profile");
+  expect(w.app.text()).toContain("Back");
+  expect(w.app.text()).not.toContain("Sign out on this phone");
+  await w.press("Back");
+
+  // 64: earlier form's pending tab does not reappear on next open
+  w.setFailMyProfile(null);
+  await w.press("Edit your profile");
+  await w.type("About you", "new words");
+  await w.press("Friends");
+  await w.app.pass(1_000);
+  await w.press("Leave");
+  await w.press("Settings");
+  await w.press("Edit your profile");
+  expect(w.app.text()).not.toContain("Your changes are not saved.");
+  w.app.unmount();
+
+  // F-T-048-618: unread inbox during network loss never claims empty
+  const reqApp = mount(
+    React.createElement(RequestsScreen, {
+      api: { listFriendRequests: async () => Promise.reject(new ApiError("network", 0)) } as unknown as ApiClient,
+      me: ME as never,
+      bus: new EventBus(),
+      onFriendsChanged: jest.fn(),
+      scope: undefined,
+    }),
+  );
+  await reqApp.pass(50);
+  expect(reqApp.text()).not.toContain("No requests waiting.");
+  expect(reqApp.text()).not.toContain("No pending requests.");
+  reqApp.unmount();
 });

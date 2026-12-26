@@ -12,11 +12,10 @@ import type { AppEnvironment } from "./config";
 import { EventBus } from "./events/bus";
 import { connectEvents, type SocketStatus } from "./events/eventSocket";
 import { eventsUrl } from "./events/serverEvents";
-import { useLoader, type Loaded } from "./hooks/useLoader";
+import { messageFor, useLoader, type Loaded } from "./hooks/useLoader";
 import { useResync } from "./hooks/useResync";
 import { practiceRuntimeFor } from "./practice/practiceScope";
 import { ChatScreen } from "./screens/ChatScreen";
-import { ConfirmScreen } from "./screens/ConfirmScreen";
 import { DiscoveryScreen } from "./screens/DiscoveryScreen";
 import { FriendsScreen } from "./screens/FriendsScreen";
 import { ProfileSetupScreen } from "./screens/ProfileSetupScreen";
@@ -106,12 +105,12 @@ function TabButton({ label, selected, onPress }: { label: string; selected: bool
   );
 }
 
-function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut: () => void }) {
+function WaitScreen({ title, state, onSignOut, onBack }: { title: string; state: Pick<Loaded<unknown>, "error" | "reload">; onSignOut?: () => void; onBack?: () => void }) {
   return (
-    <Screen title={title}>
+    <Screen title={title} {...(onBack === undefined ? {} : { onBack })}>
       <Notice text={state.error ?? "Loading…"} tone={state.error === null ? "info" : "error"} />
       {state.error === null ? null : <Button label="Try again" onPress={state.reload} />}
-      <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />
+      {onSignOut === undefined ? null : <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />}
     </Screen>
   );
 }
@@ -129,17 +128,20 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   >({ kind: "loading" });
   const editSession = useRef(0);
   const [editDirty, setEditDirty] = useState(false);
+  const [editSaving, setEditSaving] = useState(false);
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
   const loadEditProfile = () => {
     const mine = (editSession.current += 1);
     setEditDirty(false);
+    setEditSaving(false);
+    setPendingTab(null);
     setEditProfile({ kind: "loading" });
     void api.getMyProfile().then(
       (loaded) => {
         if (editSession.current === mine) setEditProfile({ kind: "loaded", profile: loaded });
       },
       (failure: unknown) => {
-        if (editSession.current === mine) setEditProfile({ kind: "error", message: failure instanceof ApiError ? failure.message : "Something went wrong. Please try again." });
+        if (editSession.current === mine) setEditProfile({ kind: "error", message: messageFor(failure) });
       },
     );
   };
@@ -150,6 +152,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const closeEditProfile = () => {
     editSession.current += 1;
     setEditDirty(false);
+    setEditSaving(false);
+    setPendingTab(null);
     setEditingProfile(false);
   };
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
@@ -419,6 +423,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   return (
     <Root follows={follows}>
       <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
+        {updateLine}
         {tab === "friends" ? <FriendsScreen friends={friends} onOpen={openChat} gone={chatGone ? CHAT_GONE_TEXT : null} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
@@ -430,27 +435,13 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         {tab === "requests" ? <RequestsScreen api={api} resyncs={resyncs} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} onAcceptedQuestion={acceptedQuestion} scope={scope} /> : null}
         {tab === "settings" ? (
           editingProfile ? (
-            pendingTab !== null ? (
-              <ConfirmScreen
-                title="Leave?"
-                text="Your changes are not saved."
-                keepLabel="Keep editing"
-                onKeep={() => setPendingTab(null)}
-                goLabel="Leave"
-                onGo={() => {
-                  const next = pendingTab;
-                  setPendingTab(null);
-                  closeEditProfile();
-                  setTab(next);
-                }}
-              />
-            ) : catalog.data === null ? (
-              <WaitScreen title="Edit your profile" state={catalog} onSignOut={onSignOut} />
+            catalog.data === null ? (
+              <WaitScreen title="Edit your profile" state={catalog} onBack={closeEditProfile} />
             ) : editProfile.kind !== "loaded" ? (
               <WaitScreen
                 title="Edit your profile"
                 state={{ error: editProfile.kind === "error" ? editProfile.message : null, reload: loadEditProfile }}
-                onSignOut={onSignOut}
+                onBack={closeEditProfile}
               />
             ) : (
               <ProfileSetupScreen
@@ -460,6 +451,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
                 initial={editProfile.profile}
                 onBack={closeEditProfile}
                 onDirtyChange={setEditDirty}
+                onSavingChange={setEditSaving}
+                pendingLeave={pendingTab !== null}
+                onCancelLeave={() => setPendingTab(null)}
+                onConfirmLeave={() => {
+                  const next = pendingTab;
+                  setPendingTab(null);
+                  closeEditProfile();
+                  if (next !== null) setTab(next);
+                }}
                 onSaved={(() => {
                   const asked = editSession.current;
                   return (saved) => {
@@ -483,7 +483,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
               label={item.label}
               selected={tab === item.key}
               onPress={() => {
-                if (editingProfile && editDirty && item.key !== tab) {
+                if (editingProfile && editSaving) return;
+                if (editingProfile && editDirty) {
                   setPendingTab(item.key);
                   return;
                 }
@@ -494,7 +495,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
             />
           ))}
         </View>
-        {updateLine}
       </Underneath>
       {practiceLayer}
       {callLayer}
@@ -505,7 +505,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
 
 const useStyles = themed((c) => ({
   root: { flex: 1, backgroundColor: c.page },
-  updateLine: { position: "absolute", top: 36, left: 16, right: 16, alignItems: "center" },
+  updateLine: { paddingTop: 36, paddingHorizontal: 16, paddingBottom: 4, alignItems: "center" },
   tabs: { flexDirection: "row", backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.divider },
   tab: { flex: 1, minHeight: TOUCH_HEIGHT, justifyContent: "center", alignItems: "center", paddingHorizontal: 4, paddingVertical: space.small, borderTopWidth: 2, borderTopColor: "transparent" },
   tabActive: { borderTopColor: c.action },

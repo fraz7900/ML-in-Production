@@ -159,7 +159,7 @@ export function Chip({ label, selected, onPress, disabled = false }: { label: st
   const styles = useStyles();
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress} style={[styles.chip, selected && styles.chipOn, disabled && styles.disabledFilled]}>
-      <Text style={[styles.chipText, selected && styles.chipTextOn]}>{label}</Text>
+      <Text style={[styles.chipText, selected && styles.chipTextOn, disabled && styles.disabledText]}>{label}</Text>
     </Pressable>
   );
 }
@@ -203,7 +203,7 @@ const useStyles = themed((c) => ({
   danger: { backgroundColor: c.danger },
   link: { backgroundColor: "transparent", paddingHorizontal: 0 },
   disabledFilled: { backgroundColor: c.tint, borderWidth: 1, borderColor: c.fieldEdge },
-  disabledPlain: { backgroundColor: "transparent" },
+  disabledPlain: { backgroundColor: "transparent", borderWidth: 1, borderStyle: "dashed", borderColor: c.fieldEdge },
   buttonText: { color: c.onAction, fontSize: type.body, fontWeight: "600" },
   plainText: { color: c.action },
   dangerText: { color: c.onDanger },

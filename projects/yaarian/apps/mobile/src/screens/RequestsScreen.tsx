@@ -110,9 +110,9 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
     <Screen title="Requests">
       <Notice text={inbox.error ?? notice} tone="error" />
       <Text style={look.strong}>Received</Text>
-      {rows.incoming.length === 0 ? <Notice text="No requests waiting." /> : renderRows(rows.incoming)}
+      {inbox.data === null ? null : rows.incoming.length === 0 ? <Notice text="No requests waiting." /> : renderRows(rows.incoming)}
       <Text style={look.strong}>Sent</Text>
-      {rows.outgoing.length === 0 ? <Notice text="No pending requests." /> : renderRows(rows.outgoing)}
+      {inbox.data === null ? null : rows.outgoing.length === 0 ? <Notice text="No pending requests." /> : renderRows(rows.outgoing)}
     </Screen>
   );
 }

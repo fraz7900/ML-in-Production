@@ -95,16 +95,30 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
 
   const shown = useRef(selected);
   shown.current = selected;
-  const profileGone = (accountId: AccountId) => {
+  const visitSeq = useRef(0);
+  const openProfile = (card: ProfileCard) => {
+    visitSeq.current += 1;
+    setGone(false);
+    setSelected(card);
+  };
+  const closeProfile = () => {
+    visitSeq.current += 1;
+    setSelected(null);
+  };
+  const profileGone = (accountId: AccountId, visit?: number) => {
+    // A stale 404 from an earlier visit neither closes a reopened profile nor removes it from the list (F-T-052-446).
+    if (visit !== undefined && visit !== visitSeq.current) return;
     setList((current) => ({ ...current, items: current.items.filter((card) => card.accountId !== accountId) }));
     // The sentence is only about the profile on the screen, not about one that was left (F-T-052-288).
     if (shown.current?.accountId !== accountId) return;
+    visitSeq.current += 1;
     setSelected(null);
     setGone(true);
   };
 
   if (selected !== null) {
-    return <ProfileScreen api={api} resyncs={resyncs} onGone={profileGone} profile={selected} own={own} onBack={() => setSelected(null)} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+    const visit = visitSeq.current;
+    return <ProfileScreen key={visit} api={api} resyncs={resyncs} onGone={(accountId) => profileGone(accountId, visit)} profile={selected} own={own} onBack={closeProfile} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   }
 
   return (
@@ -130,10 +144,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
       {list.items.map((card) => {
         const shared = commonLines(own, card);
         return (
-          <Pressable key={card.accountId} accessibilityRole="button" onPress={() => {
-            setGone(false);
-            setSelected(card);
-          }} style={styles.card}>
+          <Pressable key={card.accountId} accessibilityRole="button" onPress={() => openProfile(card)} style={styles.card}>
             <View style={styles.head}>
               <PersonCircle name={card.handle} />
               <View style={styles.meta}>
