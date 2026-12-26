@@ -14,7 +14,6 @@ export type { EraseLogWord };
 export const ERASE_TICK_INTERVAL_MS = 60_000;
 export const ERASE_MINUTE_BUDGET_MS = 10_000;
 export const ERASE_LATE_HOURS = 60;
-export const MAX_FAILED_TRACKED = 5_000;
 const CANDIDATE_LIMIT = 500;
 
 export interface EraseLoopOptions {
@@ -26,7 +25,6 @@ export interface EraseLoopOptions {
   tickMs?: number;
   budgetMs?: number;
   candidateLimit?: number;
-  maxFailedTracked?: number;
 }
 
 const defaultPause = (ms: number) => new Promise<void>((resolve) => {
@@ -40,23 +38,13 @@ export function createEraseLoop(options: EraseLoopOptions) {
   const tickMs = options.tickMs ?? ERASE_TICK_INTERVAL_MS;
   const budgetMs = options.budgetMs ?? ERASE_MINUTE_BUDGET_MS;
   const candidateLimit = options.candidateLimit ?? CANDIDATE_LIMIT;
-  const maxFailedTracked = options.maxFailedTracked ?? MAX_FAILED_TRACKED;
 
   const lastWordAt = new Map<EraseLogWord, number>();
-  // Insertion-ordered set of failed pairs (oldest failure first, newest last), bounded to MAX_FAILED_TRACKED.
-  const failedOrder = new Map<string, true>();
+  // Place (microsecond-exact ended timestamp as text, and id) of the last pair finished; survives any number of failures.
+  let mark: { ended: string; id: string } | undefined;
   let timer: NodeJS.Timeout | undefined;
   let inFlight: Promise<void> | undefined;
   let stopped = false;
-
-  const markFailed = (id: string) => {
-    failedOrder.delete(id);
-    failedOrder.set(id, true);
-    if (failedOrder.size > maxFailedTracked) {
-      const oldest = failedOrder.keys().next().value;
-      if (oldest !== undefined) failedOrder.delete(oldest);
-    }
-  };
 
   const emit = (word: EraseLogWord) => {
     const t = now();
@@ -77,19 +65,29 @@ export function createEraseLoop(options: EraseLoopOptions) {
     return Boolean(row);
   }
 
-  async function dueCandidates(): Promise<string[]> {
+  async function dueCandidates(): Promise<Array<{ id: string; ended: string }>> {
     const ended = endedForGoodAtSql("f");
-    // Rank failed pairs behind ALL never-failed pairs BEFORE LIMIT (F-T-052-602/590).
-    return (await options.pool.query<{ id: string }>(
-      `SELECT f.id
+    if (mark) {
+      // Same (${ended}, f.id) comparison and ORDER BY collation so pairs sharing ended are never skipped or repeated (F-T-052-602/590).
+      return (await options.pool.query<{ id: string; ended: string }>(
+        `SELECT f.id, ${ended}::text AS ended
+         FROM friendships f
+         WHERE f.chat_erased_at IS NULL
+           AND ${dueForChatEraseSql("f")}
+         ORDER BY CASE WHEN (${ended}, f.id) > ($1::timestamptz, $2::text) THEN 0 ELSE 1 END ASC, ${ended} ASC, f.id ASC
+         LIMIT $3`,
+        [mark.ended, mark.id, candidateLimit],
+      )).rows;
+    }
+    return (await options.pool.query<{ id: string; ended: string }>(
+      `SELECT f.id, ${ended}::text AS ended
        FROM friendships f
-       LEFT JOIN UNNEST($1::text[]) WITH ORDINALITY AS fail(id, ord) ON fail.id = f.id
        WHERE f.chat_erased_at IS NULL
          AND ${dueForChatEraseSql("f")}
-       ORDER BY COALESCE(fail.ord, 0) ASC, ${ended} ASC, f.id ASC
-       LIMIT $2`,
-      [[...failedOrder.keys()], candidateLimit],
-    )).rows.map((r) => r.id);
+       ORDER BY ${ended} ASC, f.id ASC
+       LIMIT $1`,
+      [candidateLimit],
+    )).rows;
   }
 
   async function tick(): Promise<void> {
@@ -117,7 +115,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
     }
 
     const started = now();
-    let candidates: string[];
+    let candidates: Array<{ id: string; ended: string }>;
     try {
       candidates = await dueCandidates();
     } catch {
@@ -127,12 +125,12 @@ export function createEraseLoop(options: EraseLoopOptions) {
     if (stopped || now() - started >= budgetMs) return;
 
     // Consume the one list for this minute pair by pair; each step rechecks eligibility itself (F-T-052-591/608).
-    for (const id of candidates) {
+    for (const candidate of candidates) {
       while (!stopped && now() - started < budgetMs) {
         try {
-          const result = await eraseChatStep(options.pool, id);
+          const result = await eraseChatStep(options.pool, candidate.id);
           if (result.status === "erased" || result.status === "not_due") {
-            failedOrder.delete(id);
+            mark = { ended: candidate.ended, id: candidate.id };
             break;
           }
           if (!stopped && now() - started < budgetMs) {
@@ -140,7 +138,8 @@ export function createEraseLoop(options: EraseLoopOptions) {
           }
         } catch {
           emit("erase_failed");
-          markFailed(id);
+          // A step that throws after the budget expires has still failed: move the mark so it does not stall the queue.
+          mark = { ended: candidate.ended, id: candidate.id };
           break;
         }
       }

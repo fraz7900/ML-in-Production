@@ -64,38 +64,35 @@ describe.skipIf(skipDbTests)("F6c D: pre-LIMIT ranking and bounded failure map",
         await loop.close();
         expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "SELECT chat_erased_at FROM friendships WHERE id = $1", [frFree]))?.chat_erased_at).toBeInstanceOf(Date);
 
-        // Test bounded memory with maxFailedTracked = 2 across 3 failing pairs.
-        const seenFailedLengths: number[] = [];
-        const origQuery = suite.pool.query.bind(suite.pool);
-        const wrappedPool = new Proxy(suite.pool, {
-          get(target, prop) {
-            if (prop === "query") {
-              return (...args: Parameters<typeof origQuery>) => {
-                const sql = typeof args[0] === "string" ? args[0] : (args[0] as { text?: string })?.text ?? "";
-                if (sql.includes("UNNEST($1::text[])") && Array.isArray(args[1]?.[0])) {
-                  seenFailedLengths.push((args[1]![0] as unknown[]).length);
-                }
-                return origQuery(...args);
-              };
-            }
-            const v = Reflect.get(target, prop, target);
-            return typeof v === "function" ? v.bind(target) : v;
-          },
-        });
-        const boundedLoop = createEraseLoop({
-          pool: wrappedPool,
+        // Six or more failing pairs ahead of a healthy pair, page size 2: mark walks past all failures in one trip around.
+        const extraHealthy = await people.person();
+        const extraReq = await people.askFriend(l, extraHealthy);
+        await people.send("POST", `/v1/friend-requests/${extraReq.id}/actions`, extraHealthy, { requestId: extraReq.id, action: "accept" });
+        const frExtra = await getFriendshipId(suite.pool, l, extraHealthy);
+        await people.block(l, extraHealthy);
+        await suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '55 hours' WHERE id = $1", [frExtra]);
+        const sixthFail = await people.person();
+        const sixthReq = await people.askFriend(l, sixthFail);
+        await people.send("POST", `/v1/friend-requests/${sixthReq.id}/actions`, sixthFail, { requestId: sixthReq.id, action: "accept" });
+        const frSixth = await getFriendshipId(suite.pool, l, sixthFail);
+        await people.block(l, sixthFail);
+        await suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '90 hours' WHERE id = $1", [frSixth]);
+        await holder.query("SELECT 1 FROM friendships WHERE id = $1 FOR UPDATE", [frSixth]);
+
+        const markLoop = createEraseLoop({
+          pool: suite.pool,
           mode: "chats",
           warn: () => undefined,
           pause: async () => undefined,
-          candidateLimit: 3,
-          maxFailedTracked: 2,
+          candidateLimit: 2,
           budgetMs: 10_000,
         });
-        await boundedLoop.tick();
-        await boundedLoop.tick();
-        await boundedLoop.close();
-        expect(seenFailedLengths.length).toBeGreaterThanOrEqual(2);
-        expect(Math.max(...seenFailedLengths)).toBeLessThanOrEqual(2);
+        await markLoop.tick();
+        await markLoop.tick();
+        await markLoop.tick();
+        await markLoop.tick();
+        await markLoop.close();
+        expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "SELECT chat_erased_at FROM friendships WHERE id = $1", [frExtra]))?.chat_erased_at).toBeInstanceOf(Date);
       } finally {
         await holder.query("ROLLBACK");
         holder.release();

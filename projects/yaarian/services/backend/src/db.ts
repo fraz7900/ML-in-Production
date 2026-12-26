@@ -147,6 +147,13 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
   }
   const db: PoolClient = Object.assign(Object.create(client) as PoolClient, { query });
   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, hooks.statementTimeoutMs);
+  async function rollbackBeforeCommit() {
+    try {
+      await runRaw({ text: "ROLLBACK" }, CLIENT_EXPIRY_MARGIN_MS);
+    } catch (rbError) {
+      markDiscard(rbError);
+    }
+  }
   async function commit(result?: T) {
     if (expiry) throw expiry;
     try {
@@ -154,6 +161,26 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     } catch (error) {
       await query("ROLLBACK");
       throw error;
+    }
+    if (deadline !== undefined) {
+      const rem = remainingMs()!;
+      if (rem <= 0) {
+        await rollbackBeforeCommit();
+        expireNow();
+      }
+      // A slow answer to this SET itself (timing.mts) is known and not repaired here.
+      try {
+        await runRaw({ text: `SET LOCAL statement_timeout = ${rem}` }, rem + CLIENT_EXPIRY_MARGIN_MS);
+      } catch (error) {
+        if (isQueryExpiry(error)) expireNow(error);
+        if (isConnectionLost(error)) markDiscard(error);
+        else await rollbackBeforeCommit();
+        throw error;
+      }
+      if (performance.now() > deadline) {
+        await rollbackBeforeCommit();
+        expireNow();
+      }
     }
     await query("COMMIT");
     hooks?.afterCommit?.(result);

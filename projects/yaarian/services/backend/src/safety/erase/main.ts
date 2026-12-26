@@ -6,7 +6,7 @@ import { Pool } from "pg";
 
 import { readConfig } from "../../config.js";
 import { one } from "../../db.js";
-import { endedForGoodAtSql, eraseLineSql } from "./ended.js";
+import { dueForChatEraseSql, endedForGoodAtSql } from "./ended.js";
 import { goOnLine } from "./line.js";
 import { ERASE_LATE_HOURS } from "./loop.js";
 
@@ -66,7 +66,7 @@ export async function runEraseCommand(
        ),
        clock_now AS (SELECT clock_timestamp() AS now),
        pending AS (
-         SELECT ${ended} AS ended_at
+         SELECT ${ended} AS ended_at, ${dueForChatEraseSql("f")} AS is_due
          FROM friendships f
          WHERE f.chat_erased_at IS NULL
            AND ${ended} IS NOT NULL
@@ -76,11 +76,11 @@ export async function runEraseCommand(
          (SELECT line FROM state) AS line,
          COALESCE((SELECT line > (now - interval '24 hours') OR (now - interval '48 hours') - line > interval '24 hours' FROM state), true) AS waiting_for_clock,
          (SELECT GREATEST(0, EXTRACT(EPOCH FROM ((now - interval '48 hours') - line)) / 3600.0)::float FROM state) AS would_move_hours,
-         (SELECT count(*)::int FROM pending WHERE ended_at < ${eraseLineSql}) AS due,
+         (SELECT count(*)::int FROM pending WHERE is_due) AS due,
          (SELECT count(*)::int FROM pending WHERE ended_at < (SELECT now FROM clock_now) - interval '${ERASE_LATE_HOURS} hours') AS late,
          (SELECT count(*)::int FROM account_erasures WHERE sign_in_hash IS NOT NULL AND sign_in_kept_until < (SELECT now FROM clock_now) - interval '1 hour') AS old_hashes,
          (SELECT (EXTRACT(EPOCH FROM ((SELECT now FROM clock_now) - min(ended_at))) / 3600.0)::float
-          FROM pending WHERE ended_at < ${eraseLineSql} OR ended_at < (SELECT now FROM clock_now) - interval '${ERASE_LATE_HOURS} hours') AS oldest_hours`,
+          FROM pending WHERE is_due OR ended_at < (SELECT now FROM clock_now) - interval '${ERASE_LATE_HOURS} hours') AS oldest_hours`,
     );
     const due = row?.due ?? 0;
     const late = row?.late ?? 0;
@@ -102,7 +102,7 @@ export async function runEraseCommand(
          SELECT f.id
          FROM friendships f
          WHERE f.chat_erased_at IS NULL
-           AND ${ended} < ${eraseLineSql}
+           AND ${dueForChatEraseSql("f")}
        )
        SELECT
          (SELECT count(*)::int FROM due_pairs) AS due_chats,
@@ -162,6 +162,7 @@ if (isMainModule()) {
       throw Object.assign(new Error(), { startupCode: "deploy_env_required" });
     }
     config = readConfig();
+    if (config.erasingSettingMissing) throw Object.assign(new Error(), { startupCode: "erasing_setting_required" });
   } catch (error) {
     process.stderr.write(`${configErrorWord(error)}\n`);
     process.exit(1);

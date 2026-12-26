@@ -207,15 +207,60 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
           DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION f6d_defer_sleep();
       `);
 
+      const seenTimeoutBeforeCommit: number[] = [];
+      const origConnectCommit = suite.pool.connect.bind(suite.pool);
+      const commitPool = new Proxy(suite.pool, {
+        get(target, prop) {
+          if (prop === "connect") {
+            return async () => {
+              const client = await origConnectCommit();
+              const cQuery = client.query.bind(client);
+              let lastSetTimeout: number | undefined;
+              return new Proxy(client, {
+                get(c, cp) {
+                  if (cp === "query") {
+                    return (req: unknown, vals?: unknown[]) => {
+                      const sql = typeof req === "string" ? req : (req as { text?: string })?.text ?? "";
+                      const m = sql.match(/^SET LOCAL statement_timeout = (\d+)$/);
+                      if (m) lastSetTimeout = Number(m[1]);
+                      if (sql === "COMMIT" && lastSetTimeout !== undefined) {
+                        seenTimeoutBeforeCommit.push(lastSetTimeout);
+                      }
+                      return vals !== undefined ? cQuery(req as string, vals) : cQuery(req as string);
+                    };
+                  }
+                  const v = Reflect.get(c, cp, c);
+                  return typeof v === "function" ? v.bind(c) : v;
+                },
+              });
+            };
+          }
+          const v = Reflect.get(target, prop, target);
+          return typeof v === "function" ? v.bind(target) : v;
+        },
+      });
       const start = performance.now();
       await expect(
-        transact(suite.pool, async (db) => {
+        transact(commitPool, async (db) => {
           await db.query("INSERT INTO f6d_defer_tbl VALUES (1)");
           await db.query("SELECT pg_sleep(0.35)");
         }, { statementTimeoutMs: 1_000, transactionTimeoutMs: 1_000 }),
-      ).rejects.toThrow(/statement timeout/i);
+      ).rejects.toThrow(/statement timeout|Query read timeout/i);
       const elapsed = performance.now() - start;
       expect(elapsed).toBeLessThan(1_350);
+      expect(seenTimeoutBeforeCommit).toHaveLength(1);
+      expect(seenTimeoutBeforeCommit[0]).toBeLessThanOrEqual(700);
+      // Confirm on a second connection that the server cancelled COMMIT and freed the lock before 1.5s.
+      const checker = await suite.pool.connect();
+      try {
+        await checker.query("BEGIN");
+        await checker.query("SET LOCAL lock_timeout = 500");
+        await checker.query("SELECT id FROM f6d_defer_tbl WHERE id = 1 FOR UPDATE");
+        await checker.query("ROLLBACK");
+      } finally {
+        checker.release();
+      }
+      expect(performance.now() - start).toBeLessThan(1_350);
 
       // Without transactionTimeoutMs: zero SET LOCAL before COMMIT.
       const seenSql: string[] = [];
@@ -366,7 +411,10 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
       const req = await people.askFriend(l, d);
       await people.send("POST", `/v1/friend-requests/${req.id}/actions`, d, { requestId: req.id, action: "accept" });
       const fr = await getFriendshipId(suite.pool, l, d);
-      await people.send("POST", `/v1/friendships/${fr}/messages`, l, { text: "hello" });
+      await suite.pool.query(
+        "INSERT INTO messages (id, friendship_id, sender, text, sent_at) VALUES ('msg_f6d_750', $1, $2, 'hello', clock_timestamp() - interval '10 hours')",
+        [fr, l.accountId],
+      );
       await people.block(l, d);
       // Pair ended only 10 hours ago, but line is pushed ahead to now.
       await suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '10 hours' WHERE id = $1", [fr]);
