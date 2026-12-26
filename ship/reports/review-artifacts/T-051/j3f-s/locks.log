@@ -1,0 +1,20 @@
+UPDATE T SET x=1 account_erasures 1
+UPDATE T SET x=1 invitations 1
+UPDATE T AS e SET x=1 account_erasures 1
+UPDATE T AS e SET x=1 invitations 1
+DELETE FROM ONLY T account_erasures 0
+DELETE FROM ONLY T invitations 1
+UPDATE ONLY T SET x=1 account_erasures 0
+UPDATE ONLY T SET x=1 invitations 1
+UPDATE "T" SET x=1 account_erasures 1
+UPDATE "T" SET x=1 invitations 1
+UPDATE public.T SET x=1 account_erasures 0
+UPDATE public.T SET x=1 invitations 1
+UPDATE /* note */ T SET x=1 account_erasures 0
+UPDATE /* note */ T SET x=1 invitations 1
+INSERT INTO T DEFAULT VALUES account_erasures 0
+INSERT INTO T DEFAULT VALUES invitations 1
+SELECT * FROM T FOR UPDATE account_erasures 0
+SELECT * FROM T FOR UPDATE invitations 1
+DELETE FROM T account_erasures 1
+DELETE FROM T invitations 1

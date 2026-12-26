@@ -1,0 +1,16 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/auth/small-clean.test.ts > small cleaning (T-052 F4) > keeps sign_in_hash until exactly 24 h (DELETE /v1/account retry still 200), then empties only hash and kept_until while keeping the row
+ ↓ src/auth/small-clean.test.ts > small cleaning (T-052 F4) > deletes invitations only once a full day past expires_at (including linked codes) and never changes expired reply
+ ↓ src/auth/small-clean.test.ts > small cleaning (T-052 F4) > handles concurrent claimInvitation and deleteExpiredInvitations cleanly, and rolled-back claim keeps the row
+ ↓ src/auth/small-clean.test.ts > small cleaning (T-052 F4) > logs small_clean_failed through the server's own createLogging logger, isolates failures, handles two runners, and delays first run
+ ↓ src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error
+ ✓ src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 611/620: repeats after success and after failure, and close() waits for a pass under way 9ms
+ ↓ src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 611/620: buildApp starts small cleaning only when maintenance is true
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+   Start at  09:09:29
+   Duration  756ms (transform 67%, import 32%, tests 1%)
+

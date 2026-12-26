@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | src/auth/small-clean.test.ts
+LOADED-full
+
+ ❯ src/auth/small-clean.test.ts (7 tests | 1 failed | 6 skipped) 849ms
+   ❯ small cleaning (T-052 F4) (7)
+     × 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error 848ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/auth/small-clean.test.ts:267:28
+    265|       } as unknown as typeof suite.pool;
+    266|       await runSmallCleanOnce(fullPool, (code) => warnings.push(code));
+    267|       expect(connectCalls).toBe(1);
+       |                            ^
+    268|       expect(warnings).toEqual(["small_clean_failed"]);
+    269|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  09:07:14
+   Duration  1.81s (tests 50%, transform 31%, import 19%)
+

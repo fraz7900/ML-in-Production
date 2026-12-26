@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | src/auth/small-clean.test.ts
+LOADED-noAwait
+
+ ❯ src/auth/small-clean.test.ts (7 tests | 1 failed | 6 skipped) 783ms
+   ❯ small cleaning (T-052 F4) (7)
+     × 611/620: repeats after success and after failure, and close() waits for a pass under way 781ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 611/620: repeats after success and after failure, and close() waits for a pass under way
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/auth/small-clean.test.ts:339:22
+    337|       const closing = handle.close().then(() => { closed = true; });
+    338|       await Promise.resolve();
+    339|       expect(closed).toBe(false);
+       |                      ^
+    340|       releasePass();
+    341|       await closing;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  09:06:59
+   Duration  1.61s (tests 51%, transform 35%, import 14%)
+

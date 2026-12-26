@@ -1,0 +1,9 @@
+{"mode":"throw","calls":2,"releases":[],"queries":[],"warnings":["small_clean_failed","small_clean_failed"]}
+{"mode":"reject","calls":1,"releases":[],"queries":[],"warnings":["small_clean_failed"]}
+{"mode":"lost","calls":2,"releases":[[1,true],[2,false]],"queries":["1BEGIN","2BEGIN","2SET","2SET","2WITH","2COMMIT"],"warnings":["small_clean_failed"]}
+{"mode":"expiry","calls":2,"releases":[[1,true],[2,false]],"queries":["1BEGIN","2BEGIN","2SET","2SET","2WITH","2COMMIT"],"warnings":["small_clean_failed"]}
+{"mode":"set","calls":2,"releases":[[1,false],[2,false]],"queries":["1BEGIN","1SET","1ROLLBACK","2BEGIN","2SET","2SET","2WITH","2COMMIT"],"warnings":["small_clean_failed"]}
+{"mode":"statement","calls":2,"releases":[[1,false],[2,false]],"queries":["1BEGIN","1SET","1SET","1WITH","1ROLLBACK","2BEGIN","2SET","2SET","2WITH","2COMMIT"],"warnings":["small_clean_failed"]}
+{"mode":"rollback","calls":2,"releases":[[1,false],[2,false]],"queries":["1BEGIN","1SET","1SET","1WITH","1ROLLBACK","2BEGIN","2SET","2SET","2WITH","2COMMIT"],"warnings":["small_clean_failed"]}
+{"mode":"commit","calls":2,"releases":[[1,false],[2,false]],"queries":["1BEGIN","1SET","1SET","1WITH","1COMMIT","2BEGIN","2SET","2SET","2WITH","2COMMIT"],"warnings":["small_clean_failed"]}
+{"mode":"normal","calls":2,"releases":[[1,false],[2,false]],"queries":["1BEGIN","1SET","1SET","1WITH","1COMMIT","2BEGIN","2SET","2SET","2WITH","2COMMIT"],"warnings":[]}

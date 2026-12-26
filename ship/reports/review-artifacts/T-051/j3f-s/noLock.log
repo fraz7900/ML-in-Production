@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+
+[T-029 S0 scan] 68 lock sites, 1 S0 violations (enforced)
+T-052 account_erasures update without FOR UPDATE SKIP LOCKED: auth/small-clean.ts:0
+stdout | src/lock-sites.test.ts
+LOADED-noLock
+
+ ❯ src/lock-sites.test.ts (26 tests | 1 failed) 747ms
+   ❯ T-029 S0a static lock-site scan (P-static) (26)
+     × reports the S0 rules against the backend sources (enforced once the fence lands) 669ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > reports the S0 rules against the backend sources (enforced once the fence lands)
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "T-052 account_erasures update without FOR UPDATE SKIP LOCKED: auth/small-clean.ts:0",
++ ]
+
+ ❯ src/lock-sites.test.ts:176:37
+    174|       `${FENCE_LANDED ? "enforced" : "report only"})\n${lines.join("\n…
+    175|       `${process.env.YAARIAN_LOCK_SCAN_REPORT === "1" ? `${sites.map((…
+    176|     if (FENCE_LANDED) expect(lines).toEqual([]);
+       |                                     ^
+    177|   });
+    178|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  09:07:22
+   Duration  1.58s (tests 50%, transform 33%, import 17%)
+

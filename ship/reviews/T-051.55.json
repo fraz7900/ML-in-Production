@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "b151fff248032f316ab2b7821192fe48ffe79ed0",
+  "base": "192a3a5aa806f507d59da4331613a1fabec3b3ee",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4c6c13a6-e899-47cd-b23a-7a998869569a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-26T14:10:52.754847+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at b151fff248032f316ab2b7821192fe48ffe79ed0. Three unmet J3f test and scan criteria. Shared build, workspace typecheck and 491 tests passed. F-T-052-610, F-T-052-621, F-T-052-622, F-T-055-280 and F-T-055-290 fixed. F-T-052-611 and F-T-052-620 partly covered. Full pool 5001 ms before and 2500 ms after. No full suite.",
+    "findings": [
+      {
+        "id": "F-T-051-520",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+        "line": 333,
+        "title": "The repeat test permits the cleaner to stop after its first success",
+        "evidence": "[ordinary mistake] F-T-052-611 and F-T-052-620 require a second pass and another after failure. The first checkout rejects. The test holds the next checkout and closes before a successful pass can trigger another interval. Replacing setInterval with a one-shot setTimeout passed all seven tests. Count completed passes separately from checkouts and observe success, failure and another start before stopping. Removing the repeat entirely fails only by the 60 s timeout at await started.",
+        "test": "ship/reports/review-artifacts/T-051/j3f-s/mutations.py (twoOnly), twoOnly.log, loaded.log, twoOnly-proof.log, noRepeat.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-521",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+        "line": 338,
+        "title": "The shutdown test accepts a stop that leaves a pass running",
+        "evidence": "[ordinary mistake] F-T-052-611 requires the server to wait for the active pass. Replacing await inFlight with await Promise.resolve() or separately dropping the await on smallClean?.close() in app.ts passed all seven tests. A single microtask checks only immediate completion. The app closes before its first timer fires. Hold a pass through app.close(), observe that shutdown is pending across an event loop turn, then verify completion order after releasing it.",
+        "test": "ship/reports/review-artifacts/T-051/j3f-s/mutations.py (yieldOnce, appNoWait), loaded.log, yieldOnce.log, appNoWait.log, yieldOnce-proof.log, appNoWait-proof.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-522",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 671,
+        "title": "The lock rule accepts unlocked writes to account_erasures",
+        "evidence": "[ordinary mistake] The J3f lock criterion requires an unlocked write to fail the scan. UPDATE ONLY outside the cleaner and a second plain UPDATE in the cleaner each passed 26 tests with zero violations. The first bypasses the narrow match, the second borrows the lock from another statement. The invitation rule catches ONLY. Check each normalized statement independently and accommodate the existing inserts in auth/delete-account.ts and staff/codes.ts. Aliases and quoted names work. Schema qualification, SQL comments and escaped whitespace can hide writes. A comment inside the lock clause also rejects a valid lock.",
+        "test": "ship/reports/review-artifacts/T-051/j3f-s/checks.mjs (tests 2 and 3), checks.log, locks.mjs, scan.log, second-proof.log, only-proof.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-523",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.ts",
+        "line": 50,
+        "title": "Synchronous checkout errors trigger a second checkout",
+        "evidence": "[ordinary mistake] F-T-052-622 is fixed for pool saturation. A synchronous throw from connect() occurs before .catch is installed and leaves connectFailed false. A throwing pool received two calls and two warnings. Real pg saturation and an ended pool rejected normally and stopped after one attempt. Use try/catch around await pool.connect() in the wrapper.",
+        "test": "ship/reports/review-artifacts/T-051/j3f-s/checks.mjs (test 1), errors.log, after.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-524",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 84,
+        "title": "The hand-erasure note promises two points and gives one",
+        "evidence": "[ordinary mistake] F-T-052-610 and F-T-052-621 are substantively fixed. Removing the stale hash sentence left the opening count at two. Remove the count.",
+        "test": "Compare README.md lines 82–84 with the base.",
+        "decision": null
+      }
+    ]
+  }
+}
