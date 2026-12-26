@@ -99,19 +99,37 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     client.release(error);
     throw error;
   };
+  const CONTROL_SQL = /^\s*(?:BEGIN|COMMIT|ROLLBACK|SET\s+LOCAL)\b/i;
+  const runRaw = (config: QueryConfig, timeoutMs: number) =>
+    isPgClient ? client.query({ ...config, query_timeout: timeoutMs })
+      : expireAfter(client.query(config.text, config.values), timeoutMs);
   async function query(request: string | QueryConfig, values?: unknown[]) {
     if (expiry) throw expiry;
-    const rem = remainingMs();
+    let rem = remainingMs();
     if (rem !== undefined && rem <= 0) expireNow();
     const cap = statementCaps.get(db) ?? DEFAULT_STATEMENT_TIMEOUT_MS;
     const config = typeof request === "string" ? { text: request, ...(values && { values }) } : request;
-    const bounded = { ...config, query_timeout: rem !== undefined ? Math.min(cap, rem) : cap + CLIENT_EXPIRY_MARGIN_MS };
+    const isControl = CONTROL_SQL.test(config.text);
+    let effectiveCap = cap;
+    if (rem !== undefined && !isControl) {
+      effectiveCap = Math.min(cap, rem);
+      try {
+        await runRaw({ text: `SET LOCAL statement_timeout = ${effectiveCap}` }, rem + CLIENT_EXPIRY_MARGIN_MS);
+      } catch (error) {
+        if (isQueryExpiry(error)) expireNow(error);
+        if (isConnectionLost(error)) markDiscard(error);
+        throw error;
+      }
+      rem = remainingMs();
+      if (rem !== undefined && rem <= 0) expireNow();
+      effectiveCap = Math.min(effectiveCap, rem!);
+    }
+    const queryTimeout = rem === undefined ? cap + CLIENT_EXPIRY_MARGIN_MS
+      : isControl ? rem : effectiveCap + CLIENT_EXPIRY_MARGIN_MS;
+    let res;
     try {
       // The verbatim schedule reproductions inject SQL-string-only clients, which cannot take a query config.
-      const res = await (isPgClient ? client.query(bounded)
-        : expireAfter(client.query(config.text, config.values), bounded.query_timeout));
-      if (deadline !== undefined && performance.now() > deadline) expireNow();
-      return res;
+      res = await runRaw(config, queryTimeout);
     } catch (error) {
       // pg reports read expiry without cancelling the server statement or confirming its outcome.
       if (isQueryExpiry(error)) {
@@ -121,6 +139,9 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
       }
       throw error;
     }
+    // Check deadline OUTSIDE try/catch so a late answer releases the client exactly once (F-T-052 F6c A).
+    if (deadline !== undefined && performance.now() > deadline) expireNow();
+    return res;
   }
   const db: PoolClient = Object.assign(Object.create(client) as PoolClient, { query });
   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, hooks.statementTimeoutMs);
@@ -144,7 +165,15 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     } catch (error) {
       if (expiry) throw expiry;
       if (error instanceof HttpError && error.commit) await commit();
-      else await query("ROLLBACK");
+      else if (deadline !== undefined) {
+        // Give ROLLBACK a bounded grace window so a server-side cancel (57014) rolls back cleanly
+        // and preserves its original error instead of masking it with Query read timeout.
+        try {
+          await runRaw({ text: "ROLLBACK" }, CLIENT_EXPIRY_MARGIN_MS);
+        } catch (rbError) {
+          markDiscard(rbError);
+        }
+      } else await query("ROLLBACK");
       throw error;
     }
     await commit(result);
