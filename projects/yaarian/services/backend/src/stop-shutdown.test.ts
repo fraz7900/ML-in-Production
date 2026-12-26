@@ -1,0 +1,162 @@
+// T-051 J3e (F-T-051-480, 463, 481): shutdown with the server's OWN pools (no pool/pools handed in).
+import { randomUUID } from "node:crypto";
+import { connect, type Socket } from "node:net";
+
+import { RegisterResponse } from "@yaarian/shared";
+import type { FastifyInstance } from "fastify";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+
+import { buildApp, startServer } from "./app.js";
+import { Revocations } from "./auth/revocations.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const upgradeRequest = (path: string) => [
+  `GET ${path} HTTP/1.1`,
+  "Host: x",
+  "Connection: Upgrade",
+  "Upgrade: websocket",
+  "Sec-WebSocket-Version: 13",
+  `Sec-WebSocket-Key: ${Buffer.alloc(16).toString("base64")}`,
+  "",
+  "",
+].join("\r\n");
+
+describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compose)", { timeout: 60_000 }, () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  const clients: Socket[] = [];
+  const unhandled: string[] = [];
+  const onUnhandled = (error: unknown) => { unhandled.push(String(error)); };
+
+  beforeAll(async () => {
+    suite = await isolatedDatabase();
+    process.on("unhandledRejection", onUnhandled);
+  }, 15_000);
+  afterEach(() => {
+    for (const client of clients.splice(0)) client.destroy();
+    unhandled.length = 0;
+  });
+  afterAll(async () => {
+    process.off("unhandledRejection", onUnhandled);
+    await suite?.close();
+  }, 15_000);
+
+  async function makeToken(app: FastifyInstance, handle: string): Promise<string> {
+    const made = await app.inject({
+      method: "POST",
+      url: "/v1/accounts",
+      payload: {
+        installId: randomUUID(),
+        handle,
+        clientVersion: "2.0.0",
+        acceptedTermsVersion: "2026-12-16",
+        declaredAdult: true,
+      },
+    });
+    expect(made.statusCode).toBe(201);
+    return RegisterResponse.parse(made.json()).sessionToken;
+  }
+
+  it("480: stops in under 2 s after a healthy events socket using its own pools", async () => {
+    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, maintenance: true });
+    let captured: Revocations | undefined;
+    const origListen = Revocations.prototype.listen;
+    Revocations.prototype.listen = async function (this: Revocations) {
+      captured = this;
+      return origListen.call(this);
+    };
+    try {
+      const port = await startServer(app, 0);
+      const token = await makeToken(app, "j3e_healthy");
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", token]);
+      await new Promise<void>((resolve, reject) => {
+        ws.onopen = () => resolve();
+        ws.onerror = () => reject(new Error("ws failed to open"));
+      });
+      const start = performance.now();
+      const outcome = await Promise.race([
+        app.close().then(() => "stopped" as const, (err: unknown) => `error:${String(err)}`),
+        pause(2_000).then(() => "timeout" as const),
+      ]);
+      const elapsed = performance.now() - start;
+      // Release if timed out so the pool doesn't hang vitest teardown.
+      if (outcome !== "stopped") await captured?.close();
+      expect(outcome).toBe("stopped");
+      expect(elapsed).toBeLessThan(2_000);
+      expect(unhandled).toEqual([]);
+    } finally {
+      Revocations.prototype.listen = origListen;
+    }
+  });
+
+  it("463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)", async () => {
+    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, maintenance: true });
+    const origListen = Revocations.prototype.listen;
+    const ready = Promise.withResolvers<void>();
+    let captured: Revocations | undefined;
+    let listens = 0;
+    Revocations.prototype.listen = async function (this: Revocations) {
+      captured = this;
+      const pool = (this as unknown as { pool: { connect: () => Promise<{ query: (...args: unknown[]) => Promise<unknown> }> } }).pool;
+      const connectOrig = pool.connect.bind(pool);
+      pool.connect = async () => {
+        const client = await connectOrig();
+        const queryOrig = client.query.bind(client);
+        client.query = async (...args: unknown[]) => {
+          const result = await queryOrig(...args);
+          if (String(args[0]).startsWith("LISTEN")) {
+            listens += 1;
+            ready.resolve();
+            await pause(5_500);
+          }
+          return result;
+        };
+        return client;
+      };
+      return origListen.call(this);
+    };
+    try {
+      const port = await startServer(app, 0);
+      const token = await makeToken(app, "j3e_slow");
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", token]);
+      ws.onerror = () => undefined;
+      await Promise.race([ready.promise, pause(5_000).then(() => { throw new Error("LISTEN never started"); })]);
+      const start = performance.now();
+      const outcome = await Promise.race([
+        app.close().then(() => "stopped" as const, (err: unknown) => `error:${String(err)}`),
+        pause(20_000).then(() => "timeout" as const),
+      ]);
+      const elapsed = performance.now() - start;
+      if (outcome !== "stopped") await captured?.close();
+      expect(listens).toBeGreaterThanOrEqual(1);
+      expect(outcome).toBe("stopped");
+      expect(elapsed).toBeLessThan(20_000);
+      expect(unhandled).toEqual([]);
+    } finally {
+      Revocations.prototype.listen = origListen;
+    }
+  });
+
+  it("481/451: cuts an unread long upgrade response at requestTimeout when stopping", async () => {
+    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, maintenance: true, upgradeLimitMs: 15_000 });
+    app.get("/v1/j3e-unread", async () => "x".repeat(4 * 1024 * 1024));
+    app.server.requestTimeout = 2_000;
+    const port = await startServer(app, 0);
+    const socket = connect({ port, host: "127.0.0.1", allowHalfOpen: true }, () => {
+      socket.write(upgradeRequest("/v1/j3e-unread"));
+    });
+    socket.on("error", () => undefined);
+    socket.pause();
+    clients.push(socket);
+    await pause(300);
+    const start = performance.now();
+    const outcome = await Promise.race([
+      app.close().then(() => "stopped" as const, (err: unknown) => `error:${String(err)}`),
+      pause(5_000).then(() => "timeout" as const),
+    ]);
+    const elapsed = performance.now() - start;
+    expect(outcome).toBe("stopped");
+    expect(elapsed).toBeLessThan(4_000);
+    expect(unhandled).toEqual([]);
+  });
+});
