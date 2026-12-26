@@ -62,7 +62,12 @@ export class LoaderStore<T> {
       (value) => {
         if (myEpoch !== this.epoch) return;
         this.inFlight.delete(request);
-        if (request <= this.answered) return;
+        if (request <= this.answered) {
+          // Keep `loading` true iff a read is still out, even after an overtaken answer (F-T-052-498).
+          const stillLoading = this.inFlight.size > 0;
+          if (this.snapshot.loading !== stillLoading) this.update({ loading: stillLoading });
+          return;
+        }
         this.answered = request;
         this.update({
           data: this.merge === undefined ? value : this.merge(value, this.snapshot.data),
@@ -74,7 +79,11 @@ export class LoaderStore<T> {
       (failure: unknown) => {
         if (myEpoch !== this.epoch) return;
         this.inFlight.delete(request);
-        if (request <= this.answered || this.inFlight.size > 0) return;
+        if (request <= this.answered || this.inFlight.size > 0) {
+          const stillLoading = this.inFlight.size > 0;
+          if (this.snapshot.loading !== stillLoading) this.update({ loading: stillLoading });
+          return;
+        }
         if (options?.silent === true && this.snapshot.data !== null) {
           this.update({ loading: false });
           return;
