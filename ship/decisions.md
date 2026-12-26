@@ -6848,3 +6848,12 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: relayed by the operator session. It showed the user question 68 (D-573) with both options and the recommendation of (a), then asked: "Should the orchestrator build it? Reply "68 a" for yes." The user answered: "yes, build the staff command repair".
 - 68 (a), answers D-573: K3n as in `T-053/k3n-brief.md`. It starts only after the Opus review of the whole staff command at `27db3829`, so that one pass repairs both lists (780, 435, 781, 785, 782, the two test gaps and what Opus confirms). Then a fresh Opus and a fresh Astra review of only that.
 - Unchanged: the rule that both newest records are PASS before a merge into main, and no suspension before the staff command and its fixes are in (D-491).
+
+## D-576 (2026-12-26, 18:09 EST): the user: buys the OpenCode plan (65); wants routing rules; wish for later maintenance
+
+- Channel: relayed by the operator session. The user, verbatim: "I already downloaded opencode cli. I am going to purchase the opengo. Give me the routing rules; ultimately after building this product we can shift to opencode open weight models for maintenance".
+- Question 65 is answered: the user buys the plan themself. No agent opens an account, pays or enters a login.
+- Questions 66 (may private code go to these model hosts) and 67 (may the operator session install and configure it as in the plan) are NOT answered. Until then no project code goes to a model host and no agent uses OpenCode.
+- Routing rules: the orchestrator has written a draft (local). It is not a rule. A change of who builds or reviews needs a PROJECT.md PR that the user merges.
+- Wish, not a decision yet: once the product is built, open-weight models through OpenCode take over maintenance. The draft has a stage for it, with conditions.
+- Unchanged from D-574: Gemini Neon reads five of the old cases first (new Gemini week from Dec 28).
