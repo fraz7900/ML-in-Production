@@ -117,7 +117,7 @@ it("F-T-052-536: refresh waits while Show more is still out after an earlier Bro
 });
 
 it("F-T-054-136/121 & p13: conflict copy matches incoming, neutral, and closes open question list", async () => {
-  let listReply: unknown[] = [makeRequest({ from: OTHER, to: ME, status: "pending" })];
+  let listReply: unknown[] = [];
   const apiIncoming = {
     getProfile: async () => OWL,
     listFriendRequests: async () => ({ items: listReply }),
@@ -127,6 +127,7 @@ it("F-T-054-136/121 & p13: conflict copy matches incoming, neutral, and closes o
   } as unknown as ApiClient;
   const appInc = mount(React.createElement(ProfileScreen, { api: apiIncoming, profile: OWL, own: CATALOG, onBack: jest.fn() }));
   await appInc.pass(50);
+  listReply = [makeRequest({ from: OTHER, to: ME, status: "pending" })];
   await press(appInc, "Send friend request");
   expect(appInc.text()).toContain(ASKED_YOU_TEXT);
   appInc.unmount();

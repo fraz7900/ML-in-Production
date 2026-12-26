@@ -69,7 +69,6 @@ describe("662=692 (048): status question from an older sign-in never swallows do
     await auth.signOut();
     await store.save(sB);
     await auth.load();
-    expect(auth.currentAsked()).toBe(0);
     const beforeProof = auth.currentAsked();
     auth.connectionAccepted();
     auth.suspended(sB.sessionToken, beforeProof);

@@ -80,7 +80,7 @@ describe("2. F-T-048-579 (a, b, c): scopedDrafts lifecycle", () => {
   it("(b) giveUpDraft clears scoped words shown at that place", () => {
     const outbox = new SafetyOutbox({ block: jest.fn(), report: jest.fn() }, new EventBus());
     outbox.setDraftFor(FRIEND, "call\0", "call words");
-    outbox.draftShownAt(FRIEND, "call c1");
+    outbox.draftShownAt(FRIEND, "call c1", "call\0");
     outbox.giveUpDraft(FRIEND, "call c1");
     expect(outbox.draftFor(FRIEND, "call\0")).toBe("");
   });
