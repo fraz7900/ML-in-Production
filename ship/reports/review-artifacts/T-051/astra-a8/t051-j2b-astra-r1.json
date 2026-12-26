@@ -1,0 +1,17 @@
+{
+  "summary": "PASS. f06bb521..819bb174. The settings-list and name tests passed. check-image.ts passed its five self-checks without a tag, including missing entries and commit checks. No container, actual image or stop test run. The filled staging example parsed with no warnings. A webhook port equal to the API port was rejected and missing minimum version warned. The example minimum equals the mobile app version. The capacity case in J1 was confirmed by data/astra-a8/settings.mts. No severity changes to earlier findings.",
+  "findings": [
+    {
+      "id": "F-T-051-391",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/config.ts",
+      "line": 153,
+      "title": "Enabling friend calls with the first-test placeholder LiveKit host gives no warning",
+      "evidence": "[missing context] Starting with the staging example, changing only FRIEND_CALLS_ENABLED to true passes readConfig and startWarnings returns an empty list. The mandatory webhook setting is true but the example's .invalid host cannot support a call. This is an operator configuration error. Reject this combination in staging and production and check the independent database practice switch before launch.",
+      "test": "From projects/yaarian run timeout 10s node --import tsx ../../data/astra-a8/settings.mts at 819bb174. This tests configuration, without network requests.",
+      "decision": null
+    }
+  ]
+}

@@ -9,4 +9,6 @@ Server only. **Branch:** `agent/T-051-j3b-ready-and-stop` from the head of J3a. 
 5. **336:** `check:image` compares names and contents of the migrations in the image with those of the commit.
 6. `scripts/prune-runtime.mjs` is used by nothing any more: `git rm` it on this branch, with what names it (D-526; it stays in git's history). Check first that nothing calls it; if something does, leave it and tell me.
 
+7. From Astra's group A8 (`data/reviews/t051-j1-astra-r1.json`, `t051-j2a-`, `t051-j2b-astra-r1.json`; scripts `T-051/astra-a8/`): **F-T-051-391:** friend calls switched on with the placeholder LiveKit host (`.invalid`) is refused at the start in staging and production, with a word of its own. **371:** the connection of the readiness check is counted in the sum of the pools. **384:** the pass that prepares rooms opens none for a practice call while practice is switched off; clean-up goes on (CRITICAL `calls/**`: smallest change, own test).
+
 At most 300 lines with tests; past 400 stop with the cut. No new image now. Own test database `yaarian_j3_test`; the full backend suite once at the end. Rules for commands and the way to finish as in `j1-brief.md`. Text `data/pr-t051-j3b-body.md`. Open cases: stop once with options and your recommendation.

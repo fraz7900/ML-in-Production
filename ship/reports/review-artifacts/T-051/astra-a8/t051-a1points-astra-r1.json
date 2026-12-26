@@ -1,0 +1,17 @@
+{
+  "summary": "FAIL. f6128ce2..ea314bd8 including contract 0d21de63. I would raise existing F-T-051-346 to MAJOR under item 4 of the A1 fix brief. No new ID. The new rollback guarantee is explicitly required of the function itself. Both production callers currently use async functions, so I found no failing user journey. The shared access tests passed 10/10. The combined backend run hit its 160-second limit, then passed 603/603 in 23 files alone in 237 seconds, covering invitation waits and rollback, closure, budgets, database isolation, lock scans, version headers and call markers. The separate PostgreSQL reproduction failed four synchronous cases. No real proxy, phone or forced disconnection tests.",
+  "findings": [
+    {
+      "id": "F-T-051-346",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+      "line": 66,
+      "title": "The new rollback guarantee misses errors thrown before the callback returns its promise",
+      "evidence": "[ordinary mistake] A1 fix brief item 4 requires the function itself to prevent a partial commit on any between error. Both closeAccount and endForBarred evaluate between before uncommitted enters its try. A valid callback throwing a commit-marked conflict synchronously left the active account closed with zero sessions, and the suspended account with zero sessions, both with and without a budget. All four rejected-promise controls kept the original status and session. Pass a thunk and invoke it inside the guard. This regrades the existing finding against the new acceptance requirement.",
+      "test": "data/astra-a8/closing.mts at ea314bd8. From projects/yaarian run YAARIAN_TEST_DATABASE=yaarian_astra_a8_test DEPLOY_ENV=test timeout 45s node --import tsx ../../data/astra-a8/closing.mts",
+      "decision": null
+    }
+  ]
+}

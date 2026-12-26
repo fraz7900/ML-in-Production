@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "f06bb521082e47c93b1c5f84cdb420832d6dfc67",
+  "base": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b78e42a5-09b5-49d2-8e58-0c14bf32f13f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts"
+  ],
+  "written_at": "2026-12-26T00:59:50.061476+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. f6128ce2..f06bb521 exercised at 819bb174. Calls-off tests passed with PostgreSQL, Redis and fake media. Friend creation, acceptance, room preparation, token and join decisions are covered, protective actions continue. The pre-existing practice retry below requires an old accepted call and is independent of the new switch. A clean first-test database has no such call. No real media, push delivery, phone or shutdown test. No severity change to the listed MINORs.",
+    "findings": [
+      {
+        "id": "F-T-051-384",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 302,
+        "title": "A practice room can still be opened by maintenance after both call kinds are off",
+        "evidence": "[missing context] Start with a practice call accepted while enabled, due for room preparation. Disable practice with friend calls already off. The one-second reconciliation pass calls prepareRoom before the three-second must-end pass. Only the friend branch checks its switch. Observed one media.open and room_ready_at set while still accepted, followed by ended on the must-end pass. This is a background retry, with no new user request or token. The old practice path is unchanged from f6128ce2. Skip new practice reservations while disabled and keep cleanup active.",
+        "test": "data/astra-a8/join.mts at 819bb174. From projects/yaarian run YAARIAN_TEST_DATABASE=yaarian_astra_a8_test DEPLOY_ENV=test timeout 75s node_modules/.bin/tsx ../../data/astra-a8/join.mts. Uses PostgreSQL and fake media, invokes the two actual passes in order.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-385",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 112,
+        "title": "Registration implies that mutual interest unlocks calls during the chat-only test",
+        "evidence": "[missing context] Registration says voice calls unlock between willing friends. Chat and Settings say coming soon. With both switches off even fully eligible friends cannot call. State that this test has friends and chat only.",
+        "test": "Read the welcome line and screens/NotYet.tsx:8-9 together with the passing calls-off.test.ts case for a warmed pair.",
+        "decision": null
+      }
+    ]
+  }
+}

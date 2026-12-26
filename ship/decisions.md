@@ -6536,3 +6536,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - T-052 A7b1 (`70df9162`, also in A7c `eea56886`) would blank the app as soon as a chat or a profile is opened: an effect returns a value that the real React calls as a clean-up. The builder's tests, 3,574 of them, passed, because the stand-in for React ignores such a return. The builder of A7d found it with the second reviewer's harness, before any review verdict and before anything went to `main`.
 - The repair comes with A7d; A7b1 and A7c do not go further without it. From now on a walk through all screens with the real React is part of our own tests (slice A7e), and it must be green before a version is joined for the first test.
+
+## D-530 (2026-12-25, 20:30 EST): orchestrator (owner of T-051): Astra's group A8, the joined version for the first test
+
+- J1, J1b, J2a and J2b passed: the joining lost nothing, all 37 migrations run on an empty database and on two older filled ones, and friend calls are off at the server. The A1 points failed on a known point that Opus had held for MINOR: a function that throws at once can leave half a closing (F-T-051-346). Astra holds it for MAJOR, because the brief asked for "every error"; that is followed. No caller of today does this. It is already in J3a.
+- F-T-051-371, 384, 391 (MINOR) go into J3b, 385 (the registration screen speaks of calls that this test does not have) into the app's slice A7d.
+- For the start of the first test (T-051 H14): invitations stay required (D-509); the switch for practice in the database is looked at separately; a server version from before J2a must not be started again, because it does not know the switch and would have friend calls on.
+- Known and open by the plan: a person who loses the phone loses the account in the first test (recovery by email comes later, D-505).

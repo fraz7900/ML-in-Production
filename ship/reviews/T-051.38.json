@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "base": "7d1b7def6545eeb74a134ff4b12861aa181730ea",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b78e42a5-09b5-49d2-8e58-0c14bf32f13f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/end.ts"
+  ],
+  "written_at": "2026-12-26T00:59:49.954890+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. 7d1b7def..f6128ce2. Both delivery error paths supply the intended kind and the logger accepts both words. The staff command uses createAppPool with its idle listener. The name restriction was tightened again in ecfd1355. The joined test run covered test-db-name and staff/tell. The staff idle-loss test and the socket termination cases were read only under D-518. No new finding.",
+    "findings": []
+  }
+}

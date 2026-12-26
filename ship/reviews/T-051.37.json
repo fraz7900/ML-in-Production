@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "7d1b7def6545eeb74a134ff4b12861aa181730ea",
+  "base": "d5fb3285462eb5ad41b217e193c561102bb7cc6e",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b78e42a5-09b5-49d2-8e58-0c14bf32f13f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/barred-routes.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/delete-account.ts",
+    "projects/yaarian/services/backend/src/rooms/media.ts"
+  ],
+  "written_at": "2026-12-26T00:59:49.858549+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. 0a823f97..7d1b7def reviewed, exercised at 819bb174. The 83 app and contract changes do not overlap the server changes in the first merge. The second kept both settings and both error words. All 17 image-line paths came through, with differences against the source line confined to package.json, README, app, index and logging. No migration changed in this join. PostgreSQL ran 37 files (011 intentionally absent) from empty and from populated local main through 019 and origin/main through 028. Running migrate again retained the 20 accounts with hashes and no plain install IDs, message, report and two consent owners in each fixture. No live upgrade or old executable run. The joined run passed 74 backend tests in 7 files including deletion, End and client version, with listener warnings, and 235 mobile tests in 7 suites. No stop or disconnect experiments. D-509 and the pending erasure job remain operational constraints.",
+    "findings": [
+      {
+        "id": "F-T-051-371",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 270,
+        "title": "The separate readiness pool spends one of the ten connections reserved by the existing sizing rule",
+        "evidence": "[missing context] The joined server adds createReadyPool(max 1) outside the four pools in config.ts. The boundary accepted by pool-isolation.test.ts is 76 + 5 + 5 + 4 out of 100. A readiness check adds one, making the configured peak 91 and the remaining margin 9. The first-test defaults have ample room. Include the additional slot in the sizing calculation or document that it comes out of the reserve.",
+        "test": "Compare services/backend/src/pool-isolation.test.ts:96-104 with src/ready.ts:10-15 and src/app.ts:155-161,270. Capacity arithmetic only, no saturation run.",
+        "decision": null
+      }
+    ]
+  }
+}
