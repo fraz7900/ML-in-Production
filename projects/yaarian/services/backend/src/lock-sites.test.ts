@@ -193,4 +193,19 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     const mutated = fenced({ [file]: code });
     expect(s0Violations(mutated).some((v) => v.rule.includes("account_erasures"))).toBe(true);
   });
+
+  describe.each([
+    ["invitations", "calls/routes.ts", "T-051 the invitations table outside auth/invitations.ts and the registration"],
+    ["account_erasures", "auth/small-clean.ts", "T-052 account_erasures update without FOR UPDATE SKIP LOCKED"],
+  ])("530: SQL line comments in %s", (table, file, rule) => {
+    it.each([
+      ["real line break before DELETE", `-- comment\nDELETE FROM ${table}`],
+      ["real line break before table", `DELETE FROM -- comment\n${table}`],
+      ["escaped line break before DELETE", `-- comment\\nDELETE FROM ${table}`],
+      ["escaped line break before table", `DELETE FROM -- comment\\n${table}`],
+    ])("rejects a forbidden write with a %s", (_name, sql) => {
+      const mutated = fenced({ [file]: `await db.query(\`${sql}\`);` });
+      expect(s0Violations(mutated)).toContainEqual(expect.objectContaining({ file, rule }));
+    });
+  });
 });

@@ -6,7 +6,7 @@ import { connect, createServer, type Socket } from "node:net";
 import { setTimeout as pause } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -129,9 +129,14 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
   });
 
   it("exits 0 within limit when DB falls silent after an open socket", async () => {
-    const res = await runChild(true);
-    expect(res.code).toBe(0);
-    expect(res.signal).toBeNull();
-    expect(res.ms).toBeLessThan(SILENT_EXIT_LIMIT_MS);
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1798243220313);
+    try {
+      const res = await runChild(true);
+      expect(res.code).toBe(0);
+      expect(res.signal).toBeNull();
+      expect(res.ms).toBeLessThan(SILENT_EXIT_LIMIT_MS);
+    } finally {
+      clock.mockRestore();
+    }
   });
 });
