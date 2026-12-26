@@ -130,4 +130,51 @@ describe.skipIf(skipDbTests)("711: leaving while the invitation write waits in a
       await t.sql("DROP TRIGGER hold_invitation_commit ON invitations; DROP FUNCTION hold_invitation_commit()");
     }
   });
+
+  it.each(["gate off", "normal exit", "uncertain linked code"] as const)("696: staff command final screen (%s)", async (scenario) => {
+    const person = scenario === "uncertain linked code" ? await t.account() : undefined;
+    if (person) {
+      await t.sql(`CREATE FUNCTION reject_test_invitation() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+        RAISE EXCEPTION 'test invitation commit failed'; END $$;
+        CREATE CONSTRAINT TRIGGER reject_test_invitation AFTER INSERT ON invitations DEFERRABLE INITIALLY DEFERRED
+        FOR EACH ROW EXECUTE FUNCTION reject_test_invitation()`);
+    }
+    const socket = `k3k_final_${randomUUID()}`;
+    const tmux = (...args: string[]) => execFileSync("tmux", ["-L", socket, "-f", "/dev/null", ...args], { encoding: "utf8" });
+    const send = (...args: string[]) => tmux("send-keys", "-t", "t", ...args);
+    const type = (line: string) => { send("-l", line); send("Enter"); };
+    const pane = () => tmux("capture-pane", "-p", "-t", "t");
+    const waitFor = async (line: string) => expect.poll(pane, { timeout: 5_000 }).toContain(line);
+    tmux("new-session", "-d", "-s", "t", "-x", "160", "-y", "30", "-c", backend, "env", "-i",
+      `PATH=${process.env.PATH}`, "TERM=tmux-256color", "DEPLOY_ENV=test", `DATABASE_URL=${t.url}`,
+      `INVITATION_REQUIRED=${scenario !== "gate off"}`, "STAFF_NAME=s1", "PS1=K3K$ ", "bash", "--norc", "--noprofile");
+    try {
+      await waitFor("K3K$");
+      type("node --import tsx src/staff/main.ts; echo staff-exit=$?");
+      await waitFor("1 open reports");
+      if (scenario === "gate off") {
+        type("4");
+        await waitFor("INVITATION_REQUIRED is off");
+        expect(pane()).not.toContain("Type the exact handle");
+      } else if (person) {
+        type("4"); await waitFor("Type the exact handle");
+        type(person.handle); await waitFor("Type close");
+        type("close"); await waitFor("It is not known whether a code was made");
+        send("C-c"); await waitFor("staff-exit=130");
+        expect(pane()).toContain("The old account is closed. It is not known whether a code was made");
+        expect((await t.lines()).map((line) => line.action)).toContain("close_account");
+      } else {
+        type("3"); await waitFor("Did this person have an account before?");
+        type("no"); await waitFor("Type new");
+        type("new"); await waitFor("Press Enter when you have written it down");
+        send("Enter"); await waitFor("A code was made.");
+        type("q"); await waitFor("staff-exit=0");
+        expect(pane()).not.toContain("The last decision was done.");
+        expect((await t.lines()).map((line) => line.action)).toContain("invite");
+      }
+    } finally {
+      tmux("kill-server");
+      if (person) await t.sql("DROP TRIGGER reject_test_invitation ON invitations; DROP FUNCTION reject_test_invitation()");
+    }
+  });
 });
