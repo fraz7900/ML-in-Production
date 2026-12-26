@@ -76,7 +76,7 @@ async function report(session: Session, id: string): Promise<string> {
     const choices = reportChoices(view);
     terminal.clear();
     terminal.print([...reportScreen(view, terminal.width()), ...notice.length ? ["", ...notice] : []]);
-    const offered = choices.map((choice) => `${choice.letter} ${choice.word}, `).join("")
+    const offered = choices.map((choice) => `${choice.letter} ${choice.word === "empty" ? "empty bio" : choice.word}, `).join("")
       + (view.samePair.length > 0 ? `m more reports (${view.samePair.length}), ` : "");
     let typed: string;
     let chosen;

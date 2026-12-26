@@ -69,7 +69,7 @@ describe.skipIf(skipDbTests)("T-055: the bio in the staff command", { timeout: 6
   it("shows only the kept copy of a person who deleted the account", async () => {
     const { b } = await reported("Present secret.", "Kept words.");
     await t.sql("UPDATE accounts SET status = 'suspended', status_reason = 'rules' WHERE id = $1", [b.id]);
-    await t.sql("INSERT INTO account_erasures (account_id, asked_at) VALUES ($1, $2)", [b.id, ago(1)]);
+    await t.sql("INSERT INTO account_erasures (account_id, asked_at, due_at) VALUES ($1, $2, $2)", [b.id, ago(1)]);
     const screen = await stand([...open, ...leave]);
     expect(screen).toContain("\u2502 Kept words.");
     expect(screen).toContain("Bio now: not shown.");
@@ -108,13 +108,14 @@ describe.skipIf(skipDbTests)("T-055: the bio in the staff command", { timeout: 6
   });
 
   it("answers already, changed, not_found and no_living_account with no line", async () => {
-    const [empty, full, closed] = [await t.account(), await t.account(), await t.account(null, "closed")];
+    const closed = await t.account("44444444-4444-4444-8444-444444444444", "closed");
+    const [empty, full] = [await t.account(), await t.account()];
     await write(full, "Words.");
     expect(await run(empty.id, "Words.")).toEqual({ answer: "already" });
     expect(await run(full.id, "Other words.")).toEqual({ answer: "changed" });
     expect(await run(`acct_${"z".repeat(24)}`, "Words.")).toEqual({ answer: "not_found" });
     expect(await run(closed.id, "Words.")).toEqual({ answer: "no_living_account" });
-    await t.sql("INSERT INTO account_erasures (account_id, asked_at) VALUES ($1, now())", [full.id]);
+    await t.sql("INSERT INTO account_erasures (account_id, asked_at, due_at) VALUES ($1, now(), now())", [full.id]);
     expect(await run(full.id, "Words.")).toEqual({ answer: "changed" });
     expect(await bioOf(full)).toBe("Words.");
     expect(await emptied()).toEqual([]);

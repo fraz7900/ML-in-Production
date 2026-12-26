@@ -156,16 +156,18 @@ export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown
 }
 
 const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ preserved: z.boolean(), closed: z.boolean() }),
-  z.strictObject({ gone: z.literal(true) })]);
+  z.strictObject({ bioEmpty: z.boolean() }), z.strictObject({ gone: z.literal(true) })]);
 export type Now = z.infer<typeof Now>;
 
 // What is true now, for after a decision whose outcome is not known or changed: of a person by any account, or of a report.
 // Writes no log line (T-053 K3d2 / 483): nothing is shown that the reader did not already have on screen.
-export function stateNow(pool: Pool, reader: Reader, about: { accountId: string } | { reportId: string }):
-  Promise<Shown<Now>> {
+export function stateNow(pool: Pool, reader: Reader,
+  about: { accountId: string } | { bioOf: string } | { reportId: string }): Promise<Shown<Now>> {
   return logged(pool, async (db) => {
     await ownIds(db, reader);
     const found = "accountId" in about ? { status: (await standing(db, about.accountId)).status }
+      : "bioOf" in about ? await one(db, "SELECT bio = '' AS \"bioEmpty\" FROM accounts WHERE id = $1",
+        [(await standing(db, about.bioOf)).id])
       : await one(db, "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [about.reportId]);
     return { answer: "shown" as const, view: Now.parse(found ?? { gone: true }) };
   });
