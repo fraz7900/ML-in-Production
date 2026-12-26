@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (7 tests | 2 failed) 5817ms
+   ❯ small cleaning (T-052 F4) (7)
+     × 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error 936ms
+     × 611/620: repeats after success and after failure, and close() waits for a pass under way 785ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  08:54:46
+   Duration  6.46s (tests 91%, transform 6%, import 3%)
+
+ DEPRECATED  `experimental.fsModuleCache` is deprecated. Use the top-level `fsModuleCache` option instead.
+LOADED fullPoolSilent
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error
+AssertionError: expected [] to deeply equal [ 'small_clean_failed' ]
+
+- Expected
++ Received
+
+- [
+-   "small_clean_failed",
+- ]
++ []
+
+ ❯ src/auth/small-clean.test.ts:268:24
+    266|       await runSmallCleanOnce(fullPool, (code) => warnings.push(code));
+    267|       expect(connectCalls).toBe(1);
+    268|       expect(warnings).toEqual(["small_clean_failed"]);
+       |                        ^
+    269|
+    270|       // Case B: step 1 gets a connection and its statement fails -> s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 611/620: repeats after success and after failure, and close() waits for a pass under way
+AssertionError: expected [] to deeply equal [ 'small_clean_failed' ]
+
+- Expected
++ Received
+
+- [
+-   "small_clean_failed",
+- ]
++ []
+
+ ❯ src/auth/small-clean.test.ts:329:24
+    327|       await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS);
+    328|       expect(passes).toBe(1);
+    329|       expect(warnings).toEqual(["small_clean_failed"]);
+       |                        ^
+    330|       // Next interval (5 min): repeats after failure and runs pass 2.
+    331|       holdPass = true;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

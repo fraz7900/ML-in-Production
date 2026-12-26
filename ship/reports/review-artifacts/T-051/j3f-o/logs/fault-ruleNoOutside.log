@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+
+[T-029 S0 scan] 69 lock sites, 0 S0 violations (enforced)
+
+ ❯ src/lock-sites.test.ts (26 tests | 1 failed) 752ms
+   ❯ T-029 S0a static lock-site scan (P-static) (26)
+     × rejects updating account_erasures outside auth/small-clean.ts or without FOR UPDATE SKIP LOCKED 4ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  08:56:08
+   Duration  1.42s (tests 56%, transform 28%, import 16%)
+
+ DEPRECATED  `experimental.fsModuleCache` is deprecated. Use the top-level `fsModuleCache` option instead.
+LOADED ruleNoOutside
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > rejects updating account_erasures outside auth/small-clean.ts or without FOR UPDATE SKIP LOCKED
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lock-sites.test.ts:181:84
+    179|   it("rejects updating account_erasures outside auth/small-clean.ts or…
+    180|     const outside = fenced({ "calls/routes.ts": 'await db.query("UPDAT…
+    181|     expect(s0Violations(outside).some((v) => v.rule.includes("account_…
+       |                                                                                    ^
+    182|     const unlocked = fenced({ "auth/small-clean.ts": 'await db.query("…
+    183|     expect(s0Violations(unlocked).some((v) => v.rule.includes("account…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

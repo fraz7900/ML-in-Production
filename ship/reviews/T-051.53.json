@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "b151fff248032f316ab2b7821192fe48ffe79ed0",
+  "base": "192a3a5aa806f507d59da4331613a1fabec3b3ee",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "a7a73211-cb04-4241-97e2-61a8eaaf4fa8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-26T14:02:50.947096+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J3f, round 1, fresh Opus, slice 192a3a5a..b151fff2. No BLOCKER, no MAJOR; three new MINORs, all about tests, the scan rule and one word of the README. The product change is right: with a real pool of one that is full, a pass takes 2500 ms (one word in the log, nobody left waiting); a connection lost right after it was given, or a connect that throws at once, still lets the second step run; an ended pool gives one word in 0 ms; the connection is given back in every case. Six of the seven old points are fixed, 611 is open in a narrower form. The lock rule for account_erasures exists and turns red, but is weaker than the one for invitations. Touched tests 40 of 40, all 17 lock-sites files 468 of 468, backend typecheck and eslint clean. 25 faults, each proven loaded with vitest's file cache off: 15 red, 10 green. No full run, no container.",
+    "findings": [
+      {
+        "id": "F-T-051-510",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+        "line": 302,
+        "title": "The test called 'repeats after success and after failure' does not hold the repeat after a success",
+        "evidence": "[ordinary mistake] The first pass fails, the second is the held one, and then close() comes: no pass is ever expected after one that succeeded. A loop that ends itself after the first success (endsAfterSuccess) stays green in all 7 tests, one that ends after a failure is red. Two more stay green there: close() that leaves both timers running (closeLeavesTimers: no pass is looked for after the stop) and a second pass beside one still under way (overlap). close() that waits two microtasks and not for the pass (closeWaitsOneTick) is green too, because the test looks only one microtask later. And where the repeat is missing the test does not fail at its assertion but waits at `await started` until its 60 s limit (noRepeat, onePassOnly, endsAfterFailure: 66 s each). The code is right today. No green run failed by chance in 10 runs, two lanes beside each other.",
+        "test": "data/j3f-o/faults.mjs with run.mjs and vitest.config.mjs, logs/fault-<name>.log. Proposal: let pass 2 succeed, go on 5 minutes and expect a pass 3 as the held one; expect(passes) before `await started`; after close() go on 5 minutes and expect no further pass.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-511",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 671,
+        "title": "The rule for account_erasures misses writes that the rule for invitations beside it finds",
+        "evidence": "[ordinary mistake] The rule for invitations counts any text that names the table; this one only `UPDATE account_erasures` and `DELETE FROM account_erasures` as neighbours. In a file other than small-clean.ts these eight give no violation here, and one each for invitations: UPDATE ONLY, DELETE FROM ONLY, public.account_erasures, a comment between the words, an escaped line break just before UPDATE (F-T-051-227), TRUNCATE, MERGE, INSERT ... ON CONFLICT DO UPDATE. An alias, a quoted name and a real line break are found; the plain INSERTs of delete-account.ts and staff/codes.ts and all reads are rightly left alone. In small-clean.ts one `FOR UPDATE SKIP LOCKED` anywhere in the file is enough, so a second UPDATE without a lock passes; a lock only in a comment does not. The half for DELETE has no test (ruleNoDelete stays green). No such write exists in the code today, so nothing is wrong at run time.",
+        "test": "data/j3f-o/j3f.probe.test.ts, test 'lock rule' (logs/probe.log); fault ruleNoDelete. Proposal: outside small-clean.ts count any text that names the table except in the few files that read or insert it, with the same `unescaped` helper; inside, ask for the lock in the statement itself.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-512",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 82,
+        "title": "The README says 'With `maintenance` on', but there is no such setting",
+        "evidence": "[ordinary mistake] `maintenance` is an argument of buildApp that index.ts line 52 always gives as true; the README's table of settings has no such name, so whoever runs the server looks for a switch that does not exist and may doubt that the cleaning runs. Also, `one of those steps failed` is not quite true for a full pool: since this slice neither step runs then. Everything else in the paragraph holds against the code: 60 s, 5 minutes, 24 hours, a full day after expires_at, the row kept, the exact log line, the next pass trying again, the 30-day erasing not built.",
+        "test": "Read: src/index.ts:52, src/app.ts:385, README table from line 108. Proposal: 'The running server cleans two things by itself', and 'a step failed, or no connection was free and neither ran'.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-052-610",
+        "status": "fixed",
+        "note": "README line 82 names both cleanings, the log word and what to do, and that the 30-day erasing does not run; the sentence that the hash stays stored is gone. One word: F-T-051-512."
+      },
+      {
+        "id": "F-T-052-611",
+        "status": "open",
+        "note": "Narrower. Now red: notWired, wiredAlways, noRepeat, onePassOnly, endsAfterFailure, closeDoesNotWait. Still green of its list: the stop in app.ts that does not wait for the pass (appStopDoesNotWait) or never closes the cleaning (appStopDoesNotClose), secondFailureSilent, hashNoSkip, hashOneSecondEarly. MINOR; the rest of the loop is F-T-051-510."
+      },
+      {
+        "id": "F-T-052-620",
+        "status": "fixed",
+        "note": "Start left out and repeat left out are both red."
+      },
+      {
+        "id": "F-T-052-621",
+        "status": "fixed",
+        "note": "As 610; linked codes and the day after the end are named, and what must still be done by hand."
+      },
+      {
+        "id": "F-T-052-622",
+        "status": "fixed",
+        "note": "Full pool: 2500 ms measured with a real pool of one (5003 ms before, the orchestrator's measurement). secondAfterFullPool and anyFailureEndsPass are red. A pool that fills only between the steps costs 2502 ms once."
+      },
+      {
+        "id": "F-T-055-280",
+        "status": "fixed",
+        "note": "sinceNoMillis, sinceEpoch and sinceFromClock are red against the column."
+      },
+      {
+        "id": "F-T-055-290",
+        "status": "fixed",
+        "note": "As 280."
+      },
+      {
+        "id": "T-052 lock rule for account_erasures",
+        "status": "fixed",
+        "note": "ruleGone, ruleNoOutside and ruleNoLock are red; the rule passes over the real code. Weaker than the one for invitations: F-T-051-511."
+      }
+    ]
+  }
+}

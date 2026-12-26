@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (7 tests | 2 failed) 5558ms
+   ❯ small cleaning (T-052 F4) (7)
+     × logs small_clean_failed through the server's own createLogging logger, isolates failures, handles two runners, and delays first run 814ms
+     × 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error 786ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  08:54:39
+   Duration  6.50s (tests 87%, transform 8%, import 5%)
+
+ DEPRECATED  `experimental.fsModuleCache` is deprecated. Use the top-level `fsModuleCache` option instead.
+LOADED anyFailureEndsPass
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > logs small_clean_failed through the server's own createLogging logger, isolates failures, handles two runners, and delays first run
+AssertionError: expected { '?column?': 1 } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "?column?": 1,
+}
+
+ ❯ src/auth/small-clean.test.ts:225:106
+    223|       expect(lines).toEqual(['{"error":"small_clean_failed"}\n']);
+    224|       // Failure in hash step MUST NOT stop the invitations step.
+    225|       expect(await one(suite.pool, "SELECT 1 FROM invitations WHERE co…
+       |                                                                                                          ^
+    226|
+    227|       // Two runners at once do no harm.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/auth/small-clean.test.ts:294:25
+    292|       } as unknown as typeof suite.pool;
+    293|       await runSmallCleanOnce(stmtFailPool, (code) => warnings2.push(c…
+    294|       expect(stmtCalls).toBe(2);
+       |                         ^
+    295|       expect(warnings2).toEqual(["small_clean_failed"]);
+    296|       expect(await one(suite.pool, "SELECT 1 FROM invitations WHERE co…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

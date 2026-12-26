@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (7 tests | 2 failed) 6648ms
+   ❯ small cleaning (T-052 F4) (7)
+     × 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error 946ms
+     × 611/620: repeats after success and after failure, and close() waits for a pass under way 1020ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  08:55:46
+   Duration  7.30s (tests 92%, transform 5%, import 3%)
+
+ DEPRECATED  `experimental.fsModuleCache` is deprecated. Use the top-level `fsModuleCache` option instead.
+LOADED secondAfterFullPool
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/auth/small-clean.test.ts:267:28
+    265|       } as unknown as typeof suite.pool;
+    266|       await runSmallCleanOnce(fullPool, (code) => warnings.push(code));
+    267|       expect(connectCalls).toBe(1);
+       |                            ^
+    268|       expect(warnings).toEqual(["small_clean_failed"]);
+    269|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 611/620: repeats after success and after failure, and close() waits for a pass under way
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/auth/small-clean.test.ts:328:22
+    326|       // First delay (60 s): runs pass 1 (fails, logs once).
+    327|       await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS);
+    328|       expect(passes).toBe(1);
+       |                      ^
+    329|       expect(warnings).toEqual(["small_clean_failed"]);
+    330|       // Next interval (5 min): repeats after failure and runs pass 2.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

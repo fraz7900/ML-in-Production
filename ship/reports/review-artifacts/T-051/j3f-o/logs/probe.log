@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+PROBE healthy {"ms":13,"words":0,"threw":false,"codeGone":true,"total":1,"idle":1,"waiting":0}
+PROBE full {"ms":2500,"words":1,"threw":false,"codeGone":false,"total":1,"idle":0,"waiting":0}
+PROBE after full {"ms":3,"words":0,"threw":false,"codeGone":true,"total":1,"idle":1,"waiting":0}
+PROBE lost right after it was given {"ms":9,"words":1,"threw":false,"codeGone":true,"total":1,"idle":1,"waiting":0}
+PROBE after lost {"ms":4,"words":0,"threw":false,"codeGone":true,"total":1,"idle":1,"waiting":0}
+PROBE connect throws at once, first time only {"ms":2,"words":1,"threw":false,"codeGone":true,"total":1,"idle":1,"waiting":0}
+PROBE full only before the second step {"ms":2501,"words":1,"threw":false,"codeGone":false,"total":1,"idle":0,"waiting":0}
+PROBE after {"ms":11,"words":0,"threw":false,"codeGone":true,"total":1,"idle":1,"waiting":0}
+PROBE ended {"ms":0,"words":1,"threw":false,"codeGone":false,"total":0,"idle":0,"waiting":0}
+PROBE rule plain {"erasures":true,"invitations":true}
+PROBE rule delete {"erasures":true,"invitations":true}
+PROBE rule alias {"erasures":true,"invitations":true}
+PROBE rule quoted {"erasures":true,"invitations":true}
+PROBE rule only {"erasures":false,"invitations":true}
+PROBE rule deleteOnly {"erasures":false,"invitations":true}
+PROBE rule schema {"erasures":false,"invitations":true}
+PROBE rule comment {"erasures":false,"invitations":true}
+PROBE rule escapedBreakBefore {"erasures":false,"invitations":true}
+PROBE rule escapedBreakInside {"erasures":false,"invitations":false}
+PROBE rule lineBreak {"erasures":true,"invitations":true}
+PROBE rule truncate {"erasures":false,"invitations":true}
+PROBE rule merge {"erasures":false,"invitations":true}
+PROBE rule upsert {"erasures":false,"invitations":true}
+PROBE rule forUpdate {"erasures":false,"invitations":true}
+PROBE rule insertOk {"erasures":false,"invitations":true}
+PROBE rule selectOk {"erasures":false,"invitations":true}
+PROBE second statement without the lock in small-clean.ts false
+PROBE lock only in a comment of small-clean.ts true
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  08:56:35
+   Duration  6.51s (tests 91%, transform 6%, import 3%)
+
+ DEPRECATED  `experimental.fsModuleCache` is deprecated. Use the top-level `fsModuleCache` option instead.
