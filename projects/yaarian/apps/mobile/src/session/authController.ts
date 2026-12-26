@@ -177,6 +177,8 @@ export class AuthController {
   private asked = 0;
   /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
   private countsFrom = 0;
+  /** Advances on every accepted connection or active status answer; ignores older 403 suspended replies (F-T-048-565). */
+  private liftMark = 0;
   /** Identifies the latest registration save: a completion of an earlier one changes nothing. */
   private saveGeneration = 0;
   private readonly listeners = new Set<Listener>();
@@ -338,6 +340,7 @@ export class AuthController {
   /** The events connection was accepted: the server is in reach, so a renewal that is due may go, and what was asked before this opens or bars nothing (F-T-048-492). */
   connectionAccepted(): void {
     this.countsFrom = this.asked + 1;
+    this.liftMark += 1;
     void this.maybeRenew(false);
   }
 
@@ -413,19 +416,19 @@ export class AuthController {
     }
   }
 
-  /** Current question number, so a slow request refused later can be ignored once a newer state holds (F-T-048-565). */
+  /** Current lift mark, so a slow request refused later can be ignored once a newer active state holds (F-T-048-565). */
   currentAsked(): number {
-    return this.asked;
+    return this.liftMark;
   }
 
   /**
    * Our server answered 403 `suspended` to a request that carried `token` (T-053). The key stays. Everything that runs is
-   * closed before this returns, and the server is asked for more. A refusal from a request sent before `countsFrom`
+   * closed before this returns, and the server is asked for more. A refusal from a request sent before `liftMark`
    * (e.g. before a lift or an accepted connection) does not bar again (F-T-048-565).
    */
   suspended(token: string, asked?: number): void {
     if (this.token() !== token || this.view.barred !== null) return;
-    if (asked !== undefined && asked < this.countsFrom) return;
+    if (asked !== undefined && asked < this.liftMark) return;
     this.countsFrom = this.asked + 1; // what was asked before this refusal opens nothing
     this.bar(null);
     void this.checkAccount();
@@ -466,7 +469,10 @@ export class AuthController {
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
     if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return answer !== TIMEOUT;
     if (answer !== TIMEOUT) this.countsFrom = asked;
-    if (answer !== TIMEOUT && answer.status === "active") this.accountAlive(era);
+    if (answer !== TIMEOUT && answer.status === "active") {
+      this.liftMark += 1;
+      this.accountAlive(era);
+    }
     const { barred } = this.view;
     if (answer === TIMEOUT) {
       if (barred !== null) this.update({ barred: { ...barred, unanswered: true } });

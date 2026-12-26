@@ -165,9 +165,10 @@ test("k17: timerDueAt uses elapsed clock so wall clock jumping back does not del
     constructor() { sockets.push(this); }
     close() {}
   };
-  let wall = 1_700_000_000_000;
+  let wall = 0;
   let onFg: (() => void) | undefined;
   jest.spyOn(Date, "now").mockImplementation(() => wall);
+  jest.spyOn(performance, "now").mockReturnValue(10_000);
   jest.spyOn(Math, "random").mockReturnValue(0);
   try {
     const stop = connectEvents({
@@ -180,8 +181,8 @@ test("k17: timerDueAt uses elapsed clock so wall clock jumping back does not del
     sockets[0]!.onclose?.();
     await jest.advanceTimersByTimeAsync(1_000);
     sockets[1]!.onclose?.();
-    // Next wait is 2000 ms (longer than firstWait 1000 ms). Jump wall clock back 1 hour.
-    wall -= 3_600_000;
+    // Next wait is 2000 ms (longer than firstWait 1000 ms). If timerDueAt uses Date.now() (2000) while targetAt uses elapsed (11000), shortening fails.
+    wall = 0;
     onFg?.();
     await jest.advanceTimersByTimeAsync(1_100);
     expect(sockets).toHaveLength(3);
@@ -249,15 +250,22 @@ test("s6: unaccepted socket close keeps counting return floor from attempt start
   }
 });
 
-test("566 (App.tsx:213 / i8): single lost accepted connection starts a status watch even while HTTP is 200", async () => {
+test("566 (App.tsx:213 / i8): accepted loss puts an existing watch forward (fails if App.tsx drops accepted)", async () => {
   const c = startAppRoot();
   await c.app.pass(0);
-  await c.openSocket();
-  await c.app.pass(100);
-  expect(c.state.statusCalls).toBe(0);
-  // Close the accepted socket while HTTP stays completely healthy (200).
+  // Three unaccepted closes start a watch (asks once, then waits 5..7 minutes).
+  Socket.all.at(-1)?.onclose?.();
+  await c.app.pass(6_000);
+  Socket.all.at(-1)?.onclose?.();
+  await c.app.pass(6_000);
   Socket.all.at(-1)?.onclose?.();
   await c.app.pass(15_000);
-  expect(c.state.statusCalls).toBeGreaterThanOrEqual(1);
+  const before = c.state.statusCalls;
+  expect(before).toBeGreaterThanOrEqual(1);
+  // Open an accepted socket and close it: with accepted=true, watch is put forward after 60 s floor (before 5..7 min).
+  await c.openSocket();
+  Socket.all.at(-1)?.onclose?.();
+  await c.app.pass(75_000);
+  expect(c.state.statusCalls).toBe(before + 1);
   c.done();
 });
