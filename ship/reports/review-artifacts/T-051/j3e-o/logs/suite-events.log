@@ -1,0 +1,288 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > keeps the mark of a running transaction to db.ts and budget.ts 4ms
+ ✓ src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > finds no such cast in any source or test 13ms
+ ✓ src/auth/close-account.test.ts > T-052 E2b: no account key but from db.ts > names each file that has one, but for db.ts 1ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > registration that replaces: one act, the account and everything open ends 156ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > recovery by email: one act, the account and everything open ends 97ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > staff command: one act, the account and everything open ends 89ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > end of a suspension: one act, the account and everything open ends 89ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes a suspended account with an end and a reason, and only once, also for two at the same time 25ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > runs `between` with the row closed and nothing ended, and its error goes up and undoes all 103ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > commits nothing when `between` marks its error to commit, however it fails, in either closing 107ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > does not revive a key when the client of an ended transaction is marked as running again 6ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves the old account as it was, and sends nothing, when a replacement meets a taken handle 99ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > skips a call whose row is held, and ends the rest 88ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits for a held call, ends it, and puts the limits back as they were 155ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits 5 s of a longer limit, then answers 503 with nothing stored 5151ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits no longer than a shorter lock_timeout, then answers 503 with nothing stored 411ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits no longer than a shorter statement_timeout, then answers 503 with nothing stored 703ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > waits 5 s where no limit is set, then answers 503 with nothing stored 5114ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 20000 ms 9ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 5400 ms 6ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 4000 ms 6ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to wait under a lock budget of 600 ms 6ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses at once to close within a budget that is not there 5ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended, its end passed 9ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended, its end to come 7ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account suspended with no end 8ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account banned 7ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > at the end of a suspension, an account lifted 7ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > judges the end of a suspension by the clock in the closing statement 515ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is banned while the closing waits for its row 22ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is prolonged while the closing waits for its row 24ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > leaves alone an account that is closed while the closing waits for its row 20ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes nothing for a profile_set of undefined 24ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes nothing for a profile_set of null 25ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > judges a call by the time after its row is held: its planned end ran out, so this is no hang-up 1028ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > ends no request or call when no row matches 90ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes a banned account where any that is not closed is wanted 9ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > passes on unchanged an error of the wait that is no timeout 8ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key that another transaction took, before anything is done 8ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transact by commit, also in a new transaction 5ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transact by error, also in a new transaction 6ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transactWithin by commit, also in a new transaction 6ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key and client kept past the end of transactWithin by error, also in a new transaction 6ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > does not hold a key on a copy of the client's properties 5ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key of a client that no transaction of the server runs on 4ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses an object made by hand 4ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses to wait on a wrapper round a budgeted client 5ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > closes the account of the key and no other 12ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > gives no key for an account that is not there 1ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > asks the compiler for a key: an id is none 0ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a friend request waits and finds it closed 67ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a block waits and finds it closed 79ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > the closing first: a ring waits and finds it closed 126ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a friend request first: the closing waits and ends what it made 29ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a block first: the closing waits and ends what it made 89ms
+ ✓ src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > a ring first: the closing waits and ends what it made 76ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 1. renews a session close to expiry to 365 days from database now and keeps the same token usable 38ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 1b. keeps the renewed session usable over REST after its original expiry has passed 1023ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 2. signs out only the current session and leaves a second session of the same account usable 37ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 3. rejects renewal of an expired session and leaves the row unchanged, including expiry between check and UPDATE 44ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 4. never leaves a usable session when renewal races with sign-out in either order 81ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 5. keeps an open socket alive and receiving events on renewal, and closes only the signed-out session's socket 236ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 6. limits renewal to 10 per minute per account, leaves sign-out unlimited, and renews for suspended/banned accounts 98ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 7. never writes a session token or its hash to any log line or non-registration reply 110ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 8. keeps room-token minting working for the accepting session after renewal, and refuses it after sign-out 242ms
+ ✓ src/auth/session-routes.test.ts > T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) > 9. leaves other sessions of the same account unchanged, shares the limit per account, and refuses 429 before updating 42ms
+ ✓ src/lost-connection.test.ts > lost in-use database connection (T-048 S7) > keeps index.ts alive when Postgres terminates a connection that is in use 1124ms
+ ✓ src/lost-connection.test.ts > lost in-use database connection (T-048 S7) > guards pre-warmed clients, logs once per loss, and keeps Revocations working 664ms
+ ✓ src/lost-connection.test.ts > lost in-use database connection (T-048 S7) > discards a dying COMMIT connection before a queued request acquires it (F-T-048-301) 127ms
+ ✓ src/lost-connection.test.ts > lost in-use database connection (T-048 S7) > isolates a queued request when one of six production foreground slots dies in COMMIT (F-T-048-301) 216ms
+ ✓ src/lost-connection.test.ts > isConnectionLost and discard rules (T-048 S7) > classifies only PostgreSQL fatal connection states (57P01-03, class 08) as lost 1ms
+ ✓ src/lost-connection.test.ts > isConnectionLost and discard rules (T-048 S7) > discards on 57P01, preserves ordinary COMMIT SQLSTATE without discarding, and never double-releases on expiry 4ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in reply.header("link", "https://example.org").code(401); 2ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in if (error.status !== 401) return reply.code(401).send(body); 0ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in throw new HttpError(HTTP_STATUS_UNAUTHORIZED, "unauthorized"); 0ms
+ ✓ src/auth/suspended.test.ts > finds the 401 in return send("//x", 401); // why 0ms
+ ✓ src/auth/suspended.test.ts > has a case for every place that can answer 401 1ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is suspended at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is active again at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is not to be read at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is closed at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#1 > answers for an account that is signed out at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is suspended at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is active again at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is not to be read at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is closed at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#2 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is suspended at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is active again at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is not to be read at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is closed at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#3 > answers for an account that is signed out at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is suspended at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is active again at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is not to be read at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is closed at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > friends.ts#4 > answers for an account that is signed out at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is active again at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is not to be read at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is closed at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#1 > answers for an account that is signed out at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is suspended at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is active again at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is not to be read at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is closed at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > safety/routes.ts#2 > answers for an account that is signed out at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is suspended at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#1 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > profiles.ts#2 > answers for an account that is signed out at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#1 > answers for an account that is signed out at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is active again at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is not to be read at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is closed at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > consent/routes.ts#2 > answers for an account that is signed out at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is closed at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#1 > answers for an account that is signed out at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is suspended at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is active again at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is not to be read at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is closed at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#2 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is suspended at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is active again at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is not to be read at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is closed at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/routes.ts#3 > answers for an account that is signed out at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is suspended at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is active again at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is not to be read at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is closed at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/terminal.ts#1 > answers for an account that is signed out at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is suspended at the second look 25ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is active again at the second look 20ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is not to be read at the second look 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is closed at the second look 18ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > rooms/routes.ts#1 > answers for an account that is signed out at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is suspended at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is active again at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/reads.ts#1 > answers for an account that is signed out at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is suspended at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is active again at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is not to be read at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is closed at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#1 > answers for an account that is signed out at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is suspended at the second look 7ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is active again at the second look 5ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is not to be read at the second look 4ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is closed at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/routes.ts#2 > answers for an account that is signed out at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is suspended at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is active again at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is not to be read at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is closed at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#1 > answers for an account that is signed out at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is suspended at the second look 13ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is active again at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is not to be read at the second look 6ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is closed at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/end.ts#1 > answers for an account that is signed out at the second look 9ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is suspended at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is active again at the second look 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is not to be read at the second look 8ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is closed at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > talk/accept.ts#2 > answers for an account that is signed out at the second look 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is suspended at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is active again at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is not to be read at the second look 12ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is closed at the second look 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > calls/practice-start.ts#1 > answers for an account that is signed out at the second look 15ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > a suspended person > may renew and sign out, and is told nothing else than that 16ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > a banned person > may renew and sign out, and is told nothing else than that 14ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a closed account, on renewal and sign-out too 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a renewal of a suspended person when the session ends under it 10ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > answers 401 to a renewal of a suspended person when the session runs out under it 11ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > never takes the second look for a request that did not sign in 3ms
+ ✓ src/auth/suspended.test.ts > T-053 S1a a suspended person keeps the sign-in (requires compose) > refuses a new socket with 403 and closes an open one, without ending the sign-in 34ms
+ ✓ src/client-version.test.ts > T-051 H12a the lowest version > compares as numbers, part by part 2ms
+ ✓ src/client-version.test.ts > T-051 H12a the lowest version > counts a missing, malformed or doubled header as too old 0ms
+ ✓ src/client-version.test.ts > T-051 H12a the lowest version > is absent or has the form of a version, and anything else stops the start 11ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > marks every answer of a route that an old app is refused, and no other 12ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > refuses every route of the server but the listed ones 6024ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > refuses a route that nobody has thought about, of any version, and leaves an unknown path as it was 13ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > lets the lowest version and a newer one in 1ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > refuses a header that is sent twice over the network 29ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > reads and writes nothing, and takes nothing from a rate limit 77ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > logs the word and the route, and never the version 2ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > without the setting does not look at the header 12046ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > still tells a suspended person with an old app so 64ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > lets an old app delete its own account 38ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > lets an old app take a consent back in v1 174ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > lets an old app take a consent back in v2, with no read before it, and confirm 132ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > lets an old app take a consent back in v3: the read it needs, the write and the confirm 6101ms
+ ✓ src/client-version.test.ts > T-051 H12a an app that is too old (requires compose) > lets an old app, started anew, read its way to a block, a report, a decline and every switch 2388ms
+ ✓ src/occupancy-start.test.ts > occupancy start rule > staging: refused while unproven, required once proven 16ms
+ ✓ src/occupancy-start.test.ts > occupancy start rule > production: refused while unproven, required once proven 6ms
+ ✓ src/occupancy-start.test.ts > occupancy start rule > development: off by default and free to switch on 9ms
+ ✓ src/occupancy-start.test.ts > occupancy start rule > test: off by default and free to switch on 3ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > an ordinary start: the first look comes 3 s after it, not at it 269ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > the app asks LiveKit about accepted calls when the flag is on, and nothing once it is closed 459ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > with the flag off LiveKit is never asked 410ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close waits for the pass of the loop that is under way 463ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop at once, not only after the sweep has finished 555ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop before the server drains its open requests 507ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > closing stops the loop although an older preClose hook is still waiting 147ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close called while onReady waits for Redis: the loop asks nothing 70ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a close called before the onReady hook has run: the loop asks nothing 61ms
+ ✓ src/occupancy-start.test.ts > occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) > a loop that a late onReady hook reaches after the close does not start 375ms
+ ✓ src/app.test.ts > buildApp > fails startup with a fixed code when DEPLOY_ENV is missing outside tests 547ms
+ ✓ src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing 492ms
+ ✓ src/app.test.ts > buildApp > serves /healthz 77ms
+ ✓ src/app.test.ts > buildApp > answers a malformed URL with a generic 400 12ms
+ ✓ src/app.test.ts > buildApp > answers an unknown route with a generic 404 9ms
+ ✓ src/app.test.ts > buildApp > answers a thrown error with a generic 500 10ms
+ ✓ src/app.test.ts > buildApp > answers hostile thrown values with a generic 500 11ms
+ ✓ src/app.test.ts > buildApp > answers a thrown 4xx error with a generic 400 7ms
+ ✓ src/app.test.ts > buildApp > filters child bindings, request paths and errors thrown after reply 11ms
+ ✓ src/app.test.ts > buildApp > registers health and no random pairing route 13ms
+ ✓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > prints only startup_failed when the port is taken 549ms
+ ✓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > filters stdout, stderr and process warnings through startup, requests and shutdown 542ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A1 refuses auth with 503 internal when the budget is already spent, before taking a connection 4ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A2 bounds the pool wait by the budget and releases a pool grant that arrives late 360ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A3 caps the statement at min(1.5 s, remaining budget) and the lock wait at 1 s 2ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A4 ends a lookup blocked on a table lock at the lock cap with 503 internal 1017ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A5 expires a hung auth statement client-side and discards the connection 305ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > maps a server statement timeout to 503 without an ingress budget 1ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A6 answers 503 internal on the wire when the 2 s ingress budget runs out waiting for a connection 2036ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A7 counts time spent before auth (body, earlier hooks) against the same budget 2114ms
+ ✓ src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose) > A8 keeps validation outcomes: 401 for malformed and expired, 403 for suspended; a PoolClient is reused 25ms
+ ✓ src/admission.test.ts > P1 a friend with both slots occupied cannot consume the viewer's capacity 3522ms
+ ✓ src/admission.test.ts > P4 one viewer can repeatedly reacquire their slot after each exit 5325ms
+ ✓ src/admission.test.ts > P4 (F-T-030-902) a slot is released after an admitted handler throws 503 664ms
+ ✓ src/build.test.ts > the built server > holds no test, test helper or seed file 4ms
+ ✓ src/build.test.ts > the built server > starts with node alone in an empty folder, applies every migration and closes on SIGTERM 961ms
+ ✓ src/build.test.ts > the built server > still answers a request that is open at the SIGTERM 531ms
+ ✓ src/build.test.ts > the built server > ends soon on SIGTERM while it starts 255ms
+ ✓ src/build.test.ts > the built server > ends soon on SIGTERM while it starts, also as process 1 256ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > the app's own loop ends a call, and logs failing passes without an id, at most once a minute 12133ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > no pass at start; a tick asks, and after a close no tick asks, also while a hanging connection holds the close 184ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > a close of the app waits for the loop's pass that is under way 1089ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > with Redis not answering, a close before the answer leaves the loop unstarted 107ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-10: shares one outstanding-provider budget across standard and VoIP pushes until promises settle 2763ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects on timeout does not drop the next push to the same recipient 1518ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves on timeout does not drop the next push to the same recipient 1513ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that rejects-late on timeout does not drop the next push to the same recipient 1563ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: an abort-honouring provider that resolves-late on timeout does not drop the next push to the same recipient 1571ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-3: a stalled chat push does not drop the next incoming-call VoIP push for that recipient 1528ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated standard timeouts from an abort-honouring provider never stop later pushes 3077ms
+ ✓ src/delivery.test.ts > provider call budget (T-016 fix pass 1) > F-T-016-4: conformance, repeated voip timeouts from an abort-honouring provider never stop later pushes 3075ms
+ ✓ src/delivery.test.ts > socket authorization gate (T-016 fix pass 1, F-T-016-9) > never runs more than its limit at once and still completes every task 31ms
+ ✓ src/delivery.test.ts > socket authorization gate (T-016 fix pass 1, F-T-016-9) > releases a slot when a task throws 1ms
+ ✓ src/pool-isolation.test.ts > P2 foreground consent and socket authorization stay within budget while maintenance has no connection to grant 1047ms
+ ✓ src/pool-isolation.test.ts > P2 foreground consent and socket authorization stay within budget while delivery has no connection to grant 978ms
+ ✓ src/pool-isolation.test.ts > P3 releases a connection granted after the budget without issuing a statement 739ms
+ ✓ src/pool-isolation.test.ts > P5 rejects partition sizes that would use the Postgres reserve 4ms
+
+ Test Files  13 passed (13)
+      Tests  272 passed (272)
+   Start at  08:01:26
+   Duration  123.66s (tests 97%, import 2%)
+
+
+(node:3666250) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3666250) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3666250) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3666250) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3666250) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit

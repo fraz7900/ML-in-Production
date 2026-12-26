@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "383cd2bc64b24b389560bf4fc634542415a01866",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "9425038b-d9cb-4bd0-bd39-f6f40b50b170"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T13:48:28.457302+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J3d with J3e, round 2, fresh Opus, slice d4c1ef37..383cd2bc (repair 4b9f3e6e..383cd2bc). No open BLOCKER or MAJOR. 470/480, 463, 451, 452, 461, 462 and 481 are fixed; 471 (narrower) and 472 stay open, both MINOR. One new MINOR, pre-existing: with a database that falls silent the real program does not end by itself, at the base too. The old reproductions run unchanged: healthy 16 ms, two LISTEN of 11.6 s 23.2 s, unread answer 4.0 s with a limit of 4 s. The real program after a socket: SIGTERM, exit 0 after 27 ms; with ten open sockets 38 ms. Tests: stop-shutdown and events-stop 7 of 7, upgrade 35 of 35, 13 files of events, delivery and sign-in 272 of 272, lock scans and pair lock 476 of 476; backend typecheck and eslint of the changed files clean; self-check of check:image passes. 18 faults, each proven loaded: 13 red, 5 green. No full run, no container.",
+    "findings": [
+      {
+        "id": "F-T-051-490",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index.ts",
+        "line": 62,
+        "title": "With a database that has fallen silent the program never ends by itself, although app.close() is done",
+        "evidence": "[missing context] README line 190 allows 60 s and names 18 s for a database that hangs. pg ends an idle connection by saying goodbye and then waits for the other side to close; pool.end() does not wait for that, but the open connection keeps the program alive, and index.ts only calls app.close(). Real program behind a proxy that swallows every byte and closes nothing, SIGTERM: still running after 40 s at the head AND at d4c1ef37 without any events socket, and with one; only ended database connections were left (DIAG lines), so the cause is not in this slice. One case looks different since the slice: a sign-in in a LISTEN when the database falls silent ended at the base after 18.4 s with exit 1, because the preClose hook ran into its time limit and the rejection ended the process; now the stop itself succeeds and the same leftover connection keeps the program alive (still running after 75 s). I count that as the old fault becoming visible, not as a new one: the base ended there only by failing. A peer frozen with SIGSTOP behaves like the proxy: our socket was still open 30 s after we had ended it. A database that is gone, or a LISTEN alone that never answers (12.5 s), does not do this.",
+        "test": "data/j3e-o/silent.mjs (logs/silent.log, 8 stops, head and base), orders.probe.test.ts cases `program ...: database silent` (75 s), frozen-peer.mjs. Proposal, not tried: end the process once app.close() is done (`app.close().then(() => process.exit(0), runtimeFailed)`), and correct the 18 s in the README.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-471",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 141,
+        "title": "Two things of the upgrade limit are still held by no test",
+        "evidence": "[ordinary mistake] The two gaps about the cut are closed: without the destroying, and without remembering the sockets, the new unread-answer test is red. Still green in stop-shutdown.test.ts and in upgrade.test.ts: sockets are never forgotten again, so the set grows as long as the server runs (setNeverEmptied); and a server built without the test option uses 5 s instead of UPGRADE_LIMIT_MS (defaultIs5s), which would cut slow permitted sign-ins in production. The code is right today.",
+        "test": "data/j3e-o/faults.mjs, logs/fault-setNeverEmptied.log, fault-defaultIs5s.log. Proposal: one look at the timeout of a waiting upgrade of a server built without the option.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-472",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 311,
+        "title": "Two comments still say that the preClose hook of registerEvents can wait for a database connection",
+        "evidence": "[ordinary mistake] Lines 311 and 318 are unchanged. Since J3e that hook starts the giving back and waits for nothing; the waiting is in the onClose of app.ts. The order of the hooks is still harmless.",
+        "test": "Read.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-051-470",
+        "status": "fixed",
+        "evidence": "Same defect as 480. stop.probe.test.ts unchanged, 5 of 5: own pools 1 to 12 ms with no, a closed and an open socket; the real program exit 0 after 19 ms without and 27 ms after a socket. events-stop.test.ts is green, 3 of 3. With the giving back moved to onClose again, or left out, four tests are red."
+      },
+      {
+        "id": "F-T-051-480",
+        "status": "fixed",
+        "evidence": "stop.mts unchanged: healthy ok after 16 ms, client not held, nothing unhandled."
+      },
+      {
+        "id": "F-T-051-463",
+        "status": "fixed",
+        "evidence": "stop.mts unchanged: two LISTEN of 11.6 s, ok after 23205 ms, nothing unhandled. The real program: exit 0 after 23.2 s, where d4c1ef37 ends with exit 1. Waiting in preClose again makes the new test red."
+      },
+      {
+        "id": "F-T-051-481",
+        "status": "fixed",
+        "evidence": "Both are held now: own pools with an open socket, and the unread answer. Each goes red without its product line."
+      },
+      {
+        "id": "F-T-051-451",
+        "status": "fixed",
+        "evidence": "The stop with 16 MiB that nobody reads ends after 4.0 s with own and with given pools, and now a test holds it."
+      },
+      {
+        "id": "F-T-051-452",
+        "status": "fixed",
+        "evidence": "upgrade.test.ts 35 of 35 in 77 s; without the timer, with 20 s, and with an option that is ignored it is red."
+      },
+      {
+        "id": "F-T-051-461",
+        "status": "fixed",
+        "evidence": "The comment is as in round 1."
+      },
+      {
+        "id": "F-T-051-462",
+        "status": "fixed",
+        "evidence": "check-image.ts is unchanged since round 1; its self-check passes."
+      },
+      {
+        "id": "F-T-051-471",
+        "status": "open",
+        "evidence": "Narrower: two of the four gaps are closed, see the finding."
+      },
+      {
+        "id": "F-T-051-472",
+        "status": "open",
+        "evidence": "The two comments are unchanged."
+      }
+    ]
+  }
+}

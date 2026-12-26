@@ -1,0 +1,106 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/stop-shutdown.test.ts (4 tests | 1 failed) 74390ms
+   ❯ T-051 J3e shutdown with own pools (requires compose) (4)
+     × J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection 60018ms
+ ❯ src/events-stop.test.ts (3 tests | 3 failed) 31031ms
+   ❯ the subscriptions while they close (2)
+     × takes no connection once the closing has begun, and refuses 15012ms
+     × gives back a connection that was just being made, and refuses whoever waited for it 3ms
+   ❯ a sign-in to /v1/events that is on its way when the server stops (1)
+     × leaves no connection leased 305ms
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 3 passed (7)
+   Start at  07:54:52
+   Duration  106.46s (tests 99%)
+
+
+APPLIED closedNotMarked auth/revocations.ts
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/events-stop.test.ts > a sign-in to /v1/events that is on its way when the server stops
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/events-stop.test.ts:54:3
+     52|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+     53|   beforeAll(async () => { db = await isolatedDatabase(); });
+     54|   afterAll(async () => { vi.restoreAllMocks(); await db.close(); });
+       |   ^
+     55|
+     56|   it("leaves no connection leased", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/events-stop.test.ts > the subscriptions while they close > takes no connection once the closing has begun, and refuses
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/events-stop.test.ts:30:3
+     28|   }
+     29|
+     30|   it("takes no connection once the closing has begun, and refuses", as…
+       |   ^
+     31|     const { pool, connect } = slowPool();
+     32|     const revocations = new Revocations(pool);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/events-stop.test.ts > the subscriptions while they close > gives back a connection that was just being made, and refuses whoever waited for it
+AssertionError: expected 'listening' to be 503 // Object.is equality
+
+- Expected:
+503
+
++ Received:
+"listening"
+
+ ❯ src/events-stop.test.ts:45:27
+     43|     grant();
+     44|     await closed;
+     45|     expect(await waiting).toBe(503);
+       |                           ^
+     46|     expect(client.release).toHaveBeenCalledTimes(1);
+     47|     expect(client.query).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/events-stop.test.ts > a sign-in to /v1/events that is on its way when the server stops > leaves no connection leased
+AssertionError: expected [ 1, false ] to deeply equal [ +0, false ]
+
+- Expected
++ Received
+
+  [
+-   0,
++   1,
+    false,
+  ]
+
+ ❯ src/events-stop.test.ts:81:62
+     79|     await app.close();
+     80|     await delay(200);
+     81|     expect([db.pool.totalCount - db.pool.idleCount, opened]).toEqual([…
+       |                                                              ^
+     82|   }, 20_000);
+     83| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/stop-shutdown.test.ts:164:3
+    162|   });
+    163|
+    164|   it("J3e-3: after preClose starts (while close waits on an open reque…
+       |   ^
+    165|     const app = buildApp({ config: suite.config, redisPrefix: suite.re…
+    166|     let releaseRequest!: () => void;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/stop-shutdown.test.ts (4 tests | 3 failed) 85681ms
+   ❯ T-051 J3e shutdown with own pools (requires compose) (4)
+     × 480: stops in under 2 s after a healthy events socket using its own pools 2202ms
+     × 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout) 20160ms
+     × J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection 60024ms
+ ❯ src/events-stop.test.ts (3 tests | 1 failed) 20692ms
+   ❯ a sign-in to /v1/events that is on its way when the server stops (1)
+     × leaves no connection leased 20006ms
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 3 passed (7)
+   Start at  07:49:27
+   Duration  107.37s (tests 99%)
+
+
+APPLIED backToOnClose app.ts
+APPLIED backToOnClose delivery.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/events-stop.test.ts > a sign-in to /v1/events that is on its way when the server stops > leaves no connection leased
+TestTimeoutError: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/events-stop.test.ts:56:3
+     54|   afterAll(async () => { vi.restoreAllMocks(); await db.close(); });
+     55|
+     56|   it("leaves no connection leased", async () => {
+       |   ^
+     57|     const app = buildApp(db);
+     58|     const entered = deferred();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 480: stops in under 2 s after a healthy events socket using its own pools
+AssertionError: expected 'timeout' to be 'stopped' // Object.is equality
+
+Expected: "stopped"
+Received: "timeout"
+
+ ❯ src/stop-shutdown.test.ts:84:23
+     82|       // Release if timed out so the pool doesn't hang vitest teardown.
+     83|       if (outcome !== "stopped") await captured[0]?.close();
+     84|       expect(outcome).toBe("stopped");
+       |                       ^
+     85|       expect(elapsed).toBeLessThan(2_000);
+     86|       expect(unhandled).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)
+AssertionError: expected 'timeout' to be 'stopped' // Object.is equality
+
+Expected: "stopped"
+Received: "timeout"
+
+ ❯ src/stop-shutdown.test.ts:133:23
+    131|       if (outcome !== "stopped") await captured[0]?.close();
+    132|       expect(listens).toBeGreaterThanOrEqual(1);
+    133|       expect(outcome).toBe("stopped");
+       |                       ^
+    134|       expect(elapsed).toBeLessThan(20_000);
+    135|       expect(unhandled).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection
+TestTimeoutError: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/stop-shutdown.test.ts:164:3
+    162|   });
+    163|
+    164|   it("J3e-3: after preClose starts (while close waits on an open reque…
+       |   ^
+    165|     const app = buildApp({ config: suite.config, redisPrefix: suite.re…
+    166|     let releaseRequest!: () => void;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

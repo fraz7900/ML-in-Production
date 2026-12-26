@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+STOP own   no socket: stopped after 8 ms
+STOP given no socket: stopped after 0 ms, leased 0
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > own: no socket 93ms
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > given: no socket 4ms
+STOP own   three healthy sockets: stopped after 4 ms
+CODES own 1005,1005,1005
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > own: three healthy sockets 437ms
+STOP given three healthy sockets: stopped after 1 ms, leased 1
+STOP given one socket, closed before: stopped after 0 ms, leased 0
+STOP own   one socket, closed before: stopped after 0 ms
+ × ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > given: three healthy sockets 54ms
+   → expected 'stopped, leased 1' to be 'stopped, leased 0' // Object.is equality
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > given: one socket, closed before 400ms
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > own: one socket, closed before 500ms
+STOP given beside another server: stopped after 1 ms, leased 0
+STOP given the other one: stopped after 1 ms, leased 0
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > another server beside it keeps its socket 586ms
+EXECUTABLE after one socket: exit 0 after 28 ms
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > the executable, SIGTERM after one socket 773ms
+STOP own   a socket that reads nothing: stopped after 4001 ms
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > own: a socket that reads nothing 4588ms
+STOP given a socket that reads nothing: stopped after 4001 ms, leased 0
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > given: a socket that reads nothing 4504ms
+STOP own   a sign-in in a slow LISTEN: stopped after 11025 ms
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > own: a sign-in in a slow LISTEN 12202ms
+STOP given a sign-in in a slow LISTEN: stopped after 11008 ms, leased 0
+ ✓ ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > given: a sign-in in a slow LISTEN 12078ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  07:44:20
+   Duration  14.06s (tests 95%, transform 4%, import 2%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/j3e-o/stops.probe.test.ts > J3d every stop > given: three healthy sockets
+AssertionError: expected 'stopped, leased 1' to be 'stopped, leased 0' // Object.is equality
+
+Expected: "stopped, leased 0"
+Received: "stopped, leased 1"
+
+ ❯ ../../../../data/j3e-o/stops.probe.test.ts:79:51
+     77|       const codes: number[] = [];
+     78|       for (let i = 0; i < 3; i++) (await open(port, await person())).o…
+     79|       expect(await stop("three healthy sockets")).toBe(good(own));
+       |                                                   ^
+     80|       await pause(200);
+     81|       console.log(`CODES ${own ? "own" : "given"} ${codes.join(",")}`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

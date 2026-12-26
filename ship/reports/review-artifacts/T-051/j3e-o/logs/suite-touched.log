@@ -1,0 +1,17 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 480: stops in under 2 s after a healthy events socket using its own pools 188ms
+ ✓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout) 11102ms
+ ✓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 481/451: cuts an unread long upgrade response at requestTimeout when stopping 2387ms
+ ✓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection 1629ms
+ ✓ src/events-stop.test.ts > the subscriptions while they close > takes no connection once the closing has begun, and refuses 2ms
+ ✓ src/events-stop.test.ts > the subscriptions while they close > gives back a connection that was just being made, and refuses whoever waited for it 1ms
+ ✓ src/events-stop.test.ts > a sign-in to /v1/events that is on its way when the server stops > leaves no connection leased 297ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  07:49:03
+   Duration  18.03s (tests 96%, import 2%, transform 2%)
+
+

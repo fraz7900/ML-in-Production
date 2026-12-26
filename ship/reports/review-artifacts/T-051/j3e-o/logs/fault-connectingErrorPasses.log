@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/events-stop.test.ts (3 tests | 1 failed) 1014ms
+   ❯ the subscriptions while they close (2)
+     × gives back a connection that was just being made, and refuses whoever waited for it 2ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 6 passed (7)
+   Start at  07:57:07
+   Duration  18.52s (tests 95%, import 3%, transform 3%)
+
+
+APPLIED connectingErrorPasses auth/revocations.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/events-stop.test.ts > the subscriptions while they close > gives back a connection that was just being made, and refuses whoever waited for it
+Error: internal
+ ❯ Revocations.refuseIfClosed src/auth/revocations.ts:26:28
+     24|   // (F-T-051-326). A sign-in that is on its way ends with the 503 of …
+     25|   private refuseIfClosed(): void {
+     26|     if (this.closed) throw new HttpError(503, "internal");
+       |                            ^
+     27|   }
+     28|
+ ❯ Revocations.connect src/auth/revocations.ts:33:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

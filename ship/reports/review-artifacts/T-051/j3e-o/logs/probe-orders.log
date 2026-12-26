@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+STOP no socket ever: stopped after 2 ms; LISTEN 0; never taken
+STOP never made ready: stopped
+STOP during ready: stopped
+ ↓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > program head: ten open sockets
+ ↓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > program head: two slow LISTEN
+ ↓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > program head: database silent, socket open
+ ↓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > program head: database silent in a LISTEN
+ ↓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > program d4c1ef37: ten open sockets
+ ↓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > program d4c1ef37: two slow LISTEN
+ ↓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > program d4c1ef37: database silent, socket open
+ ↓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > program d4c1ef37: database silent in a LISTEN
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > before the first socket, before ready, during ready 110ms
+STOP a step before it fails: REJECTED step after 1 ms; LISTEN 2; taken 1, given back 1
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > a step of the onClose before it that fails 279ms
+STOP 15 sockets, close() three times: stopped after 8 ms; LISTEN 2; taken 1, given back 1
+CODES open sockets 1005
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > codes: 15 open sockets of three people, and a second and third close() 355ms
+STOP database gone 0.3 s before, socket open: stopped after 0 ms; LISTEN 2; taken 1, given back 1
+CODES database gone 1008
+STOP database gone at the same moment: stopped after 1 ms; LISTEN 2; taken 1, given back 1
+STOP given pool: leased 0 at once, 0 after 500 ms
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > given pool: what is still leased after a stop 699ms
+STOP database gone in a LISTEN, after the stop began: stopped after 303 ms; LISTEN 1; taken 1, given back 1
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > the database gone: with an open socket, and in a LISTEN 1024ms
+STOP sign-in waits in the first LISTEN (1 s): stopped after 1003 ms; LISTEN 2; taken 1, given back 1
+CODES waiting sign-in HTTP/1.1 503 Service Unavailable
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > codes: what a waiting sign-in is told, LISTEN 1 s late 1276ms
+STOP while the connection is being taken: stopped after 1493 ms; LISTEN 0; taken 1, given back 1
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > while the connection is being taken 1778ms
+STOP a new sign-in after the stop began: stopped after 3003 ms; LISTEN 2; taken 1, given back 1
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > a new sign-in after the stop began, while an old request is still open 3277ms
+STOP a step before it hangs: HANGS after 3000 ms; LISTEN 2; taken 1, given back 1
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > a step of the onClose before it that hangs 3284ms
+STOP in the second LISTEN, 20 sign-ins: stopped after 3998 ms; LISTEN 2; taken 1, given back 1
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > between the two LISTEN, twenty people waiting 4308ms
+STOP a LISTEN that never answers: stopped after 12501 ms; LISTEN 1; taken 1, given back 1
+ ✓ ../../../../data/j3e-o/orders.probe.test.ts > J3e every order of a stop > a LISTEN that never answers 12770ms
+J3E unhandled in the whole run: 0 
+
+ Test Files  1 passed (1)
+      Tests  11 passed | 8 skipped (19)
+   Start at  07:48:46
+   Duration  13.99s (tests 96%, transform 2%, import 1%)
+
+

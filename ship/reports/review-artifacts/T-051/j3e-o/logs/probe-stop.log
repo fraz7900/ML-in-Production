@@ -1,0 +1,20 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+OWN no socket: stopped after 1 ms
+ ✓ ../../../../data/j3e-o/stop.probe.test.ts > J3d stop with own pools > OWN POOLS, no socket 100ms
+OWN socket closed before the stop: stopped after 1 ms
+ ✓ ../../../../data/j3e-o/stop.probe.test.ts > J3d stop with own pools > OWN POOLS, socket closed before the stop 346ms
+OWN socket open at the stop: stopped after 12 ms
+ ✓ ../../../../data/j3e-o/stop.probe.test.ts > J3d stop with own pools > OWN POOLS, socket open at the stop 53ms
+EXECUTABLE used=false: exit 0 after 19 ms; log: {"commit":"unknown"} {"error":"friend_calls_without_webhook"} {"method":"POST","route":"/v1/accounts","status":201,"duration":21.16} 
+ ✓ ../../../../data/j3e-o/stop.probe.test.ts > J3d stop with own pools > EXECUTABLE, SIGTERM, events socket used: false 752ms
+EXECUTABLE used=true: exit 0 after 27 ms; log: {"commit":"unknown"} {"error":"friend_calls_without_webhook"} {"method":"POST","route":"/v1/accounts","status":201,"duration":27.67} 
+ ✓ ../../../../data/j3e-o/stop.probe.test.ts > J3d stop with own pools > EXECUTABLE, SIGTERM, events socket used: true 787ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  07:44:15
+   Duration  3.79s (tests 77%, transform 16%, import 7%)
+
+

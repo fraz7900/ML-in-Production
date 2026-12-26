@@ -1,0 +1,31 @@
+d4c1ef37 in a LISTEN, silent: exit 1 after 18434 ms; base files 3
+      DIAG +1s sockets {"6379":1,"54642":1,"54646":1,"db":4} all ["PipeWrap","TCPSocketWrap","TCPServerWrap","Timeout"]
+head     no socket, silent at once: STILL RUNNING after 40001 ms; base files 0
+      DIAG +1s sockets {"db:ended by us":2} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +20s sockets {"db:ended by us":2} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +35s sockets {"db:ended by us":2} all ["PipeWrap","TCPSocketWrap"]
+d4c1ef37 no socket, silent at once: STILL RUNNING after 40001 ms; base files 3
+      DIAG +1s sockets {"db:ended by us":2} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +20s sockets {"db:ended by us":2} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +35s sockets {"db:ended by us":2} all ["PipeWrap","TCPSocketWrap"]
+head     in a LISTEN, silent: STILL RUNNING after 40000 ms; base files 0
+      DIAG +1s sockets {"6379":1,"55000":1,"db":4} all ["PipeWrap","TCPSocketWrap","Timeout"]
+      DIAG +20s sockets {"db:ended by us":1} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +35s sockets {"db:ended by us":1} all ["PipeWrap","TCPSocketWrap"]
+head     socket open, silent 0.3 s before: STILL RUNNING after 40000 ms; base files 0
+      DIAG +1s sockets {"db:ended by us":4} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +20s sockets {"db:ended by us":4} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +35s sockets {"db:ended by us":4} all ["PipeWrap","TCPSocketWrap"]
+d4c1ef37 socket open, silent 0.3 s before: STILL RUNNING after 40000 ms; base files 3
+      DIAG +1s sockets {"db:ended by us":4} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +20s sockets {"db:ended by us":4} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +35s sockets {"db:ended by us":4} all ["PipeWrap","TCPSocketWrap"]
+head     no socket, silent 12 s before: STILL RUNNING after 40003 ms; base files 0
+      DIAG +1s sockets {"6379":1,"db":3,"db:ended by us":1} all ["PipeWrap","TCPSocketWrap","Timeout"]
+      DIAG +20s sockets {"db:ended by us":1} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +35s sockets {"db:ended by us":1} all ["PipeWrap","TCPSocketWrap"]
+d4c1ef37 no socket, silent 12 s before: STILL RUNNING after 40001 ms; base files 3
+      DIAG +1s sockets {"6379":1,"db":3,"db:ended by us":1} all ["PipeWrap","TCPSocketWrap","Timeout"]
+      DIAG +20s sockets {"db:ended by us":1} all ["PipeWrap","TCPSocketWrap"]
+      DIAG +35s sockets {"db:ended by us":1} all ["PipeWrap","TCPSocketWrap"]
+
