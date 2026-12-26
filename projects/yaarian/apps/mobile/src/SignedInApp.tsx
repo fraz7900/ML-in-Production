@@ -320,11 +320,18 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   };
   useEffect(() => {
     const target = pendingLanding.current;
-    if (target === null || friends.loading || friends.data === null) return;
-    pendingLanding.current = null;
-    if (navGen.current !== target.gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
+    if (target === null || friends.data === null) return;
+    if (navGen.current !== target.gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) {
+      pendingLanding.current = null;
+      return;
+    }
     const created = friends.data.items.find((item) => item.friend === target.from);
-    if (created !== undefined) openChat(created);
+    if (created !== undefined) {
+      pendingLanding.current = null;
+      openChat(created);
+      return;
+    }
+    if (!friends.loading) pendingLanding.current = null;
   }, [friends.data, friends.loading]);
   const closeGoneChat = () => {
     const gone = chatWith?.id;
