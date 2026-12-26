@@ -35,6 +35,7 @@ import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
 import { createOccupancy, startOccupancy } from "./rooms/occupancy.js";
 import { registerRooms } from "./rooms/routes.js";
 import { startSweep } from "./rooms/sweep.js";
+import { startSmallClean } from "./auth/small-clean.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
@@ -380,6 +381,7 @@ export function buildApp(options: Options = {}) {
   let noticeTimer: NodeJS.Timeout | undefined;
   let ringTimer: NodeJS.Timeout | undefined;
   let ringSweep: Promise<void> | undefined;
+  let smallClean: ReturnType<typeof startSmallClean> | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await redis.ping().catch(() => {
@@ -420,7 +422,10 @@ export function buildApp(options: Options = {}) {
         occupancyLoop = startOccupancy(maintenanceServices, maintenanceServices.occupancy);
       }
       // A late onReady hook can run after the close began (F-T-041-1082).
-      if (!closeRequested) mustEnd = startMustEnd(maintenanceServices, () => logging.warnNotice("call_must_end_failed"));
+      if (!closeRequested) {
+        mustEnd = startMustEnd(maintenanceServices, () => logging.warnNotice("call_must_end_failed"));
+        smallClean = startSmallClean(maintenancePool, logging.warnNotice);
+      }
     });
   }
   app.addHook("onClose", async () => {
@@ -435,6 +440,7 @@ export function buildApp(options: Options = {}) {
     await sweep?.close();
     await occupancyClosed;
     await mustEndClosed;
+    await smallClean?.close();
     await webhook?.close();
     await removals.close();
     redis.disconnect();

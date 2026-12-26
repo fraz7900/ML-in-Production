@@ -4,7 +4,8 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { InvitationCode } from "@yaarian/shared";
 
-import { one, type Db } from "../db.js";
+import { one, transact, type Db } from "../db.js";
+import type { Pool } from "pg";
 
 // The alphabet of the contract. It has 32 characters, so the low five bits of a random byte choose without a skew.
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // pragma: allowlist secret
@@ -39,4 +40,33 @@ export async function claimInvitation(db: Db, header: unknown): Promise<ClaimedI
     [hashOf(code.data)]);
   if (claimed?.good !== true) return { ok: false };
   return { ok: true, afterAccountId: claimed.after_account_id };
+}
+
+/**
+ * Deletes up to `limit` invitation codes (including linked `after_account_id` ones) that expired at least 24 hours ago
+ * by the database clock. Uses FOR UPDATE SKIP LOCKED so a concurrent claim is never harmed or delayed.
+ */
+export async function deleteExpiredInvitations(
+  pool: Pool,
+  limit = 500,
+  lockTimeoutMs = 250,
+  budgetMs = 1_000,
+): Promise<number> {
+  return transact(pool, async (db) => {
+    await db.query(`SET LOCAL lock_timeout = ${lockTimeoutMs}`);
+    const deleted = await db.query(
+      `WITH victim AS (
+         SELECT code_hash
+         FROM invitations
+         WHERE expires_at <= clock_timestamp() - interval '24 hours'
+         LIMIT $1
+         FOR UPDATE SKIP LOCKED
+       )
+       DELETE FROM invitations i
+       USING victim
+       WHERE i.code_hash = victim.code_hash`,
+      [limit],
+    );
+    return deleted.rowCount ?? 0;
+  }, { statementTimeoutMs: budgetMs });
 }
