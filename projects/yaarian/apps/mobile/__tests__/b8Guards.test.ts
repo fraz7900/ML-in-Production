@@ -79,12 +79,11 @@ it("69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is 
   app.unmount();
 });
 
-it("69: tolerates unknown introPromptId on friend.request.received event", () => {
+it("69: tolerates unknown introPromptId on friend.request.received event (real server frame, no occurredAt)", () => {
   const frame = {
     v: 1,
     eventId: "evt_AAAAAAAAAAAAAAAAAAAAAA",
     type: "friend.request.received",
-    occurredAt: "2026-12-25T10:00:00.000Z",
     request: { ...makeRequest({ from: OTHER }), introPromptId: "ask_dream" },
   };
   const parsed = parseServerFrame(JSON.stringify(frame));
