@@ -132,8 +132,8 @@ describe.skipIf(skipDbTests)("a report keeps the reported message", () => {
     ]);
   });
 
-  // F-T-036-2: the message read takes no row lock. Another connection holds the strongest one. Only the INSERT, whose
-  // foreign-key check needs the row, may wait for it; a read with any row lock would wait first.
+  // F-T-036-2 (updated for T-052 F1/F2): neither the message read nor the INSERT takes a row lock on the reported
+  // message now that migration 042 dropped reports_message_id_fkey; the report completes while FOR UPDATE is still held.
   it("takes no row lock on the reported message", async () => {
     const { reporter, target, friendshipId } = await pair();
     const message = await chat(target, friendshipId, "held words");
@@ -142,16 +142,11 @@ describe.skipIf(skipDbTests)("a report keeps the reported message", () => {
       await holder.query("BEGIN");
       const { rows } = await holder.query<{ pid: number }>(
         "SELECT pg_backend_pid() AS pid FROM messages WHERE id = $1 FOR UPDATE", [message.id]);
-      const reply = report(reporter, target, { context: "chat", messageId: message.id }).then((response) => response);
-      const waiting = await vi.waitFor(async () => {
-        const blocked = await db.pool.query<{ query: string }>(
-          "SELECT query FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [rows[0]!.pid]);
-        expect(blocked.rows).toHaveLength(1);
-        return blocked.rows[0]!.query;
-      }, 5_000);
-      expect(waiting.trim()).toMatch(/^INSERT INTO reports/);
+      expect((await report(reporter, target, { context: "chat", messageId: message.id })).statusCode).toBe(204);
+      const blocked = await db.pool.query(
+        "SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [rows[0]!.pid]);
+      expect(blocked.rows).toHaveLength(0);
       await holder.query("COMMIT");
-      expect((await reply).statusCode).toBe(204);
     } finally {
       await holder.query("ROLLBACK");
       holder.release();

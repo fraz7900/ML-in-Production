@@ -16,7 +16,7 @@ import { callPeople, type Person } from "../../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 
 async function setLineRelativeTo(pool: { query: (sql: string, args?: unknown[]) => Promise<unknown> }, refSql: string, args: unknown[], offset: string) {
-  await pool.query(`UPDATE erase_line SET line = (${refSql}) + (${offset})::interval WHERE id = 1`, args);
+  await pool.query(`UPDATE erase_line SET line = (${refSql}) + '${offset}'::interval WHERE id = 1`, args);
 }
 
 async function seedMessageAndCall(
@@ -216,8 +216,12 @@ describe.skipIf(skipDbTests)("POST /v1/reports by erase_line (T-052 F2)", { time
       // Advance line to 1 hour past bar -> 404.
       await setLineRelativeTo(suite.pool, "SELECT barred_at FROM accounts WHERE id = $1", [d476.accountId], "+1 hour");
       expect((await reportMsg(l, d476, data476.msgId)).statusCode).toBe(404);
-      // Now L blocks D (removed_at is ~now, which is newer than line).
+      // Now L blocks D at simulated hour 49 (after line = bar + 1h).
       expect((await people.block(l, d476)).statusCode).toBe(204);
+      await suite.pool.query(
+        "UPDATE friendships SET removed_at = (SELECT line FROM erase_line WHERE id = 1) + interval '48 hours' WHERE id = $1",
+        [data476.fr],
+      );
       // Lift D -> barred_at cleared, ended is now removed_at (> line) -> 204 again.
       expect((await lift(staffServices, "s1", d476.accountId)).answer).toBe("done");
       expect((await reportMsg(l, d476, data476.msgId)).statusCode).toBe(204);
