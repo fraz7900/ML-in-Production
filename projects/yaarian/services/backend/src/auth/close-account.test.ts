@@ -217,13 +217,16 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
     // One account for every case: nothing is stored, so each finds it as the first did.
     const of = await busy();
     for (const [what, run] of closings) {
+      // Each with the status its caller meets: `endForBarred` is for a suspended or banned account.
+      const status = run === closings[1][1] ? "suspended" : "active";
+      await suite.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [of.id, status]);
       for (const [how, between] of failing) {
         for (const budget of [undefined, 5_000]) {
           const which = `${what}, ${how}, budget ${budget}`;
           await expect(change(suite.pool, async (db, deliver) => { await run(db, deliver, await keyOf(db, of.id), between); }, budget),
             which).rejects.toMatchObject({ status: 409, code: "conflict", commit: false });
           expect([(await account(of.id)).status, (await account(of.id)).sessions, await states(of), sent], which)
-            .toEqual(["active", 1, untouched, []]);
+            .toEqual([status, 1, untouched, []]);
         }
       }
     }
