@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "c3ab5a87a93369f7db19febfd2b4097c1e49df14",
+  "base": "33f847da0446dbb943928b0242646f22dd54e792",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6b6477cb-fef8-4769-b0b8-fb75c5fbba53"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:00:16.665131+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. A7i 33f847da..c3ab5a87 joined in 60b801db, probes at 5bc63404. Third unaccepted close since a 10 s standing connection starts a watch. Loss of an accepted socket starts or advances one with 0–10 s scatter and a 60 s floor by either clock. It normally repeats at 5–7 min, plus one 60 s retry per unanswered streak. A watch defers 5 s when busy. Acceptance invalidates earlier status answers but only standing ends the watch, so a check can run while connected. Foreground before a watch need not check, during one checks after >60 s by either clock (zero timestamps in known 563). Barred foreground, manual checks, 403 and renewal while barred can ask separately. Section 1 largely agrees, section 5 still has 564, section 6 misses the idle watch. D-528 omits the accepted-loss rule, 10 s overlap, foreground qualification and unanswered retry. With 1 ms refusals, midpoint draws and immediate network errors for an awake day, 3844 socket attempts and 241 checks including the early retry, excluding renewal and UI traffic. Event-only updates wait for fresh reads, a stale open socket has no app heartbeat here. No real power or network measurement. A7k known items unchanged.",
+    "findings": [
+      {
+        "id": "F-T-048-616",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 402,
+        "title": "Refusals alone can trigger two automatic checks in one minute",
+        "evidence": "[missing context] D-528 caps checks after the third refused connection at one in five minutes absent a return. With no acceptance, return or user action and a lost answer, checks start 5 and 65 seconds after the third refusal. The retry added in c3ab5a87 and client-sync section 1 agree with each other, but extend even to refusals. Reconcile the exception with D-528 or restrict the fast retry to accepted loss.",
+        "test": "data/astra-a11/check.test.ts (D-528)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-617",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 145,
+        "title": "Returning right after a long connection closes removes all reconnect spread",
+        "evidence": "[ordinary mistake] D-533 preserves 0.5–6 s spread. With normal clocks, open for 120 s, close, then foreground in the same turn. At midpoint draws the pending 3250 ms becomes zero and the second attempt exists at 1 ms. lastAttemptAt dates the old connection start. Base had no foreground override. Anchor the first retry to loss and preserve the minimum delay.",
+        "test": "data/astra-a11/check.test.ts (D-533)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-618",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx",
+        "line": 87,
+        "title": "An unread inbox is described as empty during network loss",
+        "evidence": "[ordinary mistake] Start with two incoming requests, lose network, then open Requests for the first time. Both the connection error and No requests waiting appear, along with No pending requests. Only show empty results after a successful load. Present at 33f847da and still at 5bc63404 line 113.",
+        "test": "data/astra-a11/offline.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

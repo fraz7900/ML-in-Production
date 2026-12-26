@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "be1b36c783e1e42d4f136574903ea5a0b8a9337d",
+  "base": "3c08c71290ba7103265c75c56b87d662e7b17af6",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6b6477cb-fef8-4769-b0b8-fb75c5fbba53"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:00:16.563163+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. A7h2 3c08c712..be1b36c7, real React at 5bc63404. The walk exercises the four requested failure states and the call cover. It misses a dead button on a screen it visits. The known missing states of F-T-052-391 remain for A7k. The fault changes only the in-memory test transform.",
+    "findings": [
+      {
+        "id": "F-T-052-451",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/walk.test.ts",
+        "line": 47,
+        "title": "Pressing Block in chat satisfies coverage for an inert Block on a profile",
+        "evidence": "[ordinary mistake] A7h brief item 4 requires pressing every drawn button and failing when nothing happens. Both buttons are counted as SafetyPanel: Block. The walk visits two profiles but only blocks in chat. With an early return only for the profile context in ReportPanel, the transform confirmed insertion and all 11 tests still passed. Include the screen and target context in the coverage key and check the effect for each context.",
+        "test": "data/astra-a11/fault.js (run with DEAD_PROFILE=1 and jest.config.js, --runTestsByPath __tests__/walk.test.ts)",
+        "decision": null
+      }
+    ]
+  }
+}

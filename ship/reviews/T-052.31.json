@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "3c08c71290ba7103265c75c56b87d662e7b17af6",
+  "base": "33f847da0446dbb943928b0242646f22dd54e792",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "6b6477cb-fef8-4769-b0b8-fb75c5fbba53"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:00:16.444308+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. A7h 33f847da..3c08c712, tested at 5bc63404. Foreground and open both refresh friends and the open chat. The deferred reads leave a longer list alone, including during pagination. The new tap check creates a second route for stale replies across visits. Simulated API with real React, no phone. Known A7i timing and documentation work remains with A7k.",
+    "findings": [
+      {
+        "id": "F-T-052-446",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 56,
+        "title": "An earlier tap's late 404 closes a verified profile and its open report",
+        "evidence": "[ordinary mistake] A7f item 1 (287) requires an older reply arriving last to change nothing. Open from two pages while the person is temporarily unavailable, hold that tap's 404, go Back, reopen after availability returns, verify 200 and open Report. Deliver the first reply. The current form disappears, the app says the profile is unavailable and removes the card. Each mount owns a separate reads counter and formOpen flag. DiscoveryScreen compares only the account id. Carry a visit generation across mounts and reject stale removals before changing the list.",
+        "test": "data/astra-a11/return.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

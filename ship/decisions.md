@@ -6605,3 +6605,8 @@ six are the recommended options"). The operator's message, quoted:
 - Second reviewer (A9): J3a, J3b and K2f passed. F-T-051-384 stays open as an older MAJOR: if practice calls are switched off at the very moment in which a room is being prepared, the room is still opened, and the call ends a moment later. No practice call exists in the first test; it is repaired before practice calls are switched on (T-041).
 - App: A7h, A7h2 and A7i passed, A7j failed (576). The look: L1, L2 and the joining passed, L3 failed (F-T-054-33 to 36). Repairs: T-048 A7k and T-054 L4, both on the joined app `5bc63404`.
 - Built and in review: K3c1 `43c8b1d5`, J3c `5053212d`, K3d1 `546a5a90`, K3d2 `181c69bc`, T-055 b1 `6296d1a4`. The design of the erasing job, revision 2, is with the second reviewer again.
+
+## D-540 (2026-12-26, 00:05 EST): orchestrator: one early question after a lost one, and the second reviewer's group A11
+
+- D-528 is made more exact: while the connection for events is not open, the account's status is asked after the third failure and then every 5 to 7 minutes; and if a question gets NO answer, it is asked once more after 60 seconds, once for each watch, also after refused connections. The orchestrator had ordered this for A7i without writing it down here (F-T-048-616). For a server that is down it is one more question for each phone.
+- A11: the look L1, L2 and the joining passed. A7h, A7h2 and A7i failed with one MAJOR each that no Opus review had seen: an old answer closes a profile that was opened again (F-T-052-446), the walk does not notice a dead Block button on a profile (F-T-052-451), and coming back at the moment of a loss takes the random wait away (F-T-048-617). All are repaired before the app for the first test is joined.
