@@ -6625,3 +6625,12 @@ six are the recommended options"). The operator's message, quoted:
 ## D-543 (2026-12-26, relayed by the operator session): human: two more features for the first update during the test
 
 - The answer to the operator's question was "yes". The features, the words and the sizes are in the local plan, as before (D-531). The first outside test does not move for them. Nothing of it is built now; the design of the erasing job keeps the way open for files outside the database.
+
+## D-544 (2026-12-26, relayed by the operator session): human: questions 40 to 43
+
+- Channel: relayed by the operator's Claude session, which had put the questions 40, 41, 42, 43 and 44 to the user in that order. The answer, complete and word for word: "erased within 3 days; go with a; a; a". Four answers came for five questions; the operator reads them in order, and 44 stays open and is asked again.
+- 40: when one person blocks the other, their old chat is erased within 3 days after the block. (Neither of the offered options.) Reports already made keep their copy.
+- 41: (a), the app says everything at once about what is erased and what stays.
+- 42: (a), the first outside test has no backups; if the server breaks for good, the test begins anew with new invitations, and everybody is told before joining. D-541 is no longer pending.
+- 43: (a), as the operator worded it: "add one sentence saying the bio is the person's own words, while the app still refuses links, phone numbers and addresses. You'd merge that change." The pull request is prepared by the orchestrator.
+- What follows from 40, orchestrator: the time in which an old message can be reported becomes 3 days after the chat has ended, the same for a block, a deletion, an unfriending and a suspension, because otherwise the difference would tell which of them it was. The person can still be reported at any time. The erasing of such chats must run from the first day of the test.
