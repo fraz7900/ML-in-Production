@@ -39,6 +39,7 @@ interface Props {
   text?: string | null;
   title?: string;
   value?: string;
+  accessibilityLabel?: string;
   accessibilityRole?: string;
   onPress?: () => void;
   onBack?: () => void;
@@ -373,10 +374,10 @@ describe("the other screens with another person on them", () => {
     a.good(REQUESTS, { items: [makeRequest()] });
     await a.press("Requests");
     expect(a.of(RequestsScreen)).toHaveLength(1);
-    expect(a.said()).toContain("From ");
+    expect(a.t.all().some((el) => typeof el.props.accessibilityLabel === "string" && el.props.accessibilityLabel.startsWith("From "))).toBe(true);
     a.gone();
     await a.reconnect();
-    expect(a.said()).not.toContain("From ");
+    expect(a.t.all().some((el) => typeof el.props.accessibilityLabel === "string" && el.props.accessibilityLabel.startsWith("From "))).toBe(false);
   });
 
   const openProfile = async (a: App) => {

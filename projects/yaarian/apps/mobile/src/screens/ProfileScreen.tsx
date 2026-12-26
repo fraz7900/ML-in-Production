@@ -42,7 +42,8 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const styles = useStyles();
   const choices = helloChoices(own, CALL_START_ENABLED);
   const questions = questionChoices();
-  const [choiceKey, setChoiceKey] = useState<string | null>(null);
+  const [choiceKey, setChoiceKey] = useState<string | null>(() => choices[0]?.key ?? null);
+  const [choosingHello, setChoosingHello] = useState(false);
   const [asking, setAsking] = useState(false);
   const [questionKey, setQuestionKey] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -118,14 +119,17 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
               </View>
             ))}
           </Row>
-          <Text style={look.strong}>{DISCOVERY_LABELS.chooseIntro}</Text>
+          {choice === null ? null : <Text style={look.body}>{choice.label}</Text>}
+          {choosingHello ? (
+            <Row>
+              {choices.map((item) => (
+                <Chip key={item.key} label={item.label} selected={choiceKey === item.key} onPress={() => setChoiceKey(item.key)} />
+              ))}
+            </Row>
+          ) : null}
+          <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null || sending} busy={sending} onPress={() => void send(choice)} />
           <Row>
-            {choices.map((item) => (
-              <Chip key={item.key} label={item.label} selected={choiceKey === item.key} onPress={() => setChoiceKey(item.key)} />
-            ))}
-          </Row>
-          <Row>
-            <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null || sending} busy={sending} onPress={() => void send(choice)} />
+            <Button label="Choose other words" kind="link" disabled={sending} onPress={() => setChoosingHello((open) => !open)} />
             <Button label="Ask a question" kind="secondary" disabled={sending} onPress={() => setAsking((open) => !open)} />
           </Row>
           {asking ? (

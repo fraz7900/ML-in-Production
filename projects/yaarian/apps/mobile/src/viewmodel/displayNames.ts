@@ -23,22 +23,27 @@ export function interestName(slug: string): string {
   return words === "" ? slug : words[0]!.toUpperCase() + words.slice(1);
 }
 
+/** Lowercase interest slug for use inside a sentence: "old_film_songs" -> "old film songs". */
+export function interestInSentence(slug: string): string {
+  return slug.replace(/[_-]+/g, " ").trim().toLowerCase() || slug;
+}
+
 function joinList(items: readonly string[]): string {
   if (items.length <= 1) return items[0] ?? "";
   if (items.length === 2) return `${items[0]} and ${items[1]}`;
   return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
 }
 
-/** Shared-interest and shared-language lines for search results and profiles. Empty when nothing is shared. */
+/** One shared line (up to 2 interests, 1 language) for search results and profiles. Empty when nothing is shared. */
 export function commonLines(
   own: Pick<ProfileCard, "languages" | "interests"> | null,
   other: Pick<ProfileCard, "languages" | "interests">,
 ): string[] {
   if (own === null) return [];
-  const lines: string[] = [];
-  const sharedInterests = other.interests.filter((slug) => own.interests.includes(slug)).map(interestName);
-  const sharedLanguages = other.languages.filter((code) => own.languages.includes(code)).map(languageName);
-  if (sharedInterests.length > 0) lines.push(`You both like ${joinList(sharedInterests)}`);
-  if (sharedLanguages.length > 0) lines.push(`You both speak ${joinList(sharedLanguages)}`);
-  return lines;
+  const sharedInterests = other.interests.filter((slug) => own.interests.includes(slug)).slice(0, 2).map(interestInSentence);
+  const sharedLanguage = other.languages.find((code) => own.languages.includes(code));
+  const parts: string[] = [];
+  if (sharedInterests.length > 0) parts.push(`like ${joinList(sharedInterests)}`);
+  if (sharedLanguage !== undefined) parts.push(`speak ${languageName(sharedLanguage)}`);
+  return parts.length === 0 ? [] : [`You both ${parts.join(" and ")}`];
 }

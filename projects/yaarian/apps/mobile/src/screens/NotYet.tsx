@@ -5,7 +5,7 @@ import type { PracticeSession } from "../practice/meeting";
 import { DELETE_ENTRY } from "../viewmodel/deletionTexts";
 
 /** Consent, call settings and quiet hours return with the client state-sync work (T-018); calling with T-015. */
-export const FRIEND_CALLS_NOT_YET_TEXT = "Call settings for this friend aren't available yet. Voice calls are coming soon.";
+export const FRIEND_CALLS_NOT_YET_TEXT = "Voice calls are coming soon.";
 export const CALL_SETTINGS_NOT_YET_TEXT = "Call settings and quiet hours aren't available yet. Voice calls are coming soon.";
 
 /** The Settings tab for now: edit profile and practice switch; signing out stays reachable. */

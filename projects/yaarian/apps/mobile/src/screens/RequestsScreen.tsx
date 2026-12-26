@@ -92,7 +92,9 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
         <Tile key={row.id}>
           <View style={styles.head}>
             <PersonCircle name={handle} />
-            <Text style={[sent ? look.body : look.strong, styles.name]}>{row.direction === "incoming" ? `From ${handle}` : `To ${handle}`}</Text>
+            <Text accessibilityLabel={sent ? `To ${handle}` : `From ${handle}`} style={[sent ? look.body : look.strong, styles.name]}>
+              {sent ? `To ${handle}` : handle}
+            </Text>
           </View>
           <Text style={question ? look.heading : sent ? look.small : look.body}>{row.introText}</Text>
           <Row>

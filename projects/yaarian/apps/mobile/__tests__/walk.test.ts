@@ -152,10 +152,11 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await press("Browse");
   await press("Show more");
   shows("slow_hare");
-  await press("slow_hareYou both like MusicYou both speak EnglishEnglishMusic");
+  await press("slow_hareYou both like music and speak EnglishEnglishMusic");
   await press("Back");
-  await press("quiet_owlYou both like MusicYou both speak EnglishEnglishMusic");
-  await pressAll("ProfileScreen", ["Back", "Send friend request"]);
+  await press("quiet_owlYou both like music and speak EnglishEnglishMusic");
+  await press("Choose other words");
+  await pressAll("ProfileScreen", ["Back", "Send friend request", "Choose other words", "Ask a question", renderIntro({ introPromptId: "hi_connect" })]);
   await press(renderIntro({ introPromptId: "hi_connect" }));
   await press("Send friend request");
   shows("Friend request sent.");
@@ -356,7 +357,7 @@ it("writes, edits, clears, and reads a bio (two lines in search, the whole text 
   shows("Tea and books");
   const bioLine = app.drawn().find((one) => one.props.numberOfLines === 2 && one.words === "Tea and books");
   expect(bioLine).toBeDefined();
-  await press("quiet_owlYou both like MusicYou both speak EnglishEnglishMusicIn their own wordsTea and books");
+  await press("quiet_owlYou both like music and speak EnglishEnglishMusicIn their own wordsTea and books");
   shows("Tea and books");
 });
 
@@ -366,7 +367,7 @@ it("asks a question, hides voice_later, and lands in chat with the opener on top
   await press("Find friends");
   await press("Music");
   await press("Browse");
-  await press("quiet_owlYou both like MusicYou both speak EnglishEnglishMusic");
+  await press("quiet_owlYou both like music and speak EnglishEnglishMusic");
   expect(app.text()).not.toContain(renderIntro({ introPromptId: "voice_later" }));
   await press("Ask a question");
   await pressAll("ProfileScreen", ["Back", "Send friend request", "Ask a question", "Send"]);

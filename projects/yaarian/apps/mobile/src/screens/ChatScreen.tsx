@@ -121,7 +121,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
               reportOnly ? <SaidError text={CHAT_GONE_REPORT_TEXT} /> : null
             ) : (
               <>
-                <Notice text={FRIEND_CALLS_NOT_YET_TEXT} />
+                <Text style={look.small}>{FRIEND_CALLS_NOT_YET_TEXT}</Text>
                 <Notice text={history.error ?? notice} tone="error" />
                 {opener === null ? null : (
                   <View style={styles.opener}>
