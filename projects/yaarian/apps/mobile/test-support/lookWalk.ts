@@ -10,6 +10,24 @@ interface Look {
   color?: unknown;
   backgroundColor?: unknown;
   minHeight?: number;
+  fontSize?: number;
+  fontWeight?: string | number;
+}
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const BOLD = new Set<unknown>(["700", "800", "900", "bold", 700, 800, 900]);
+
+/** WCAG 2.x luminance contrast ratio between two `#RRGGBB` colours. */
+function contrast(one: string, other: string): number {
+  const lum = (hex: string): number => {
+    const [r, g, b] = [1, 3, 5].map((at) => {
+      const part = parseInt(hex.slice(at, at + 2), 16) / 255;
+      return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const [high, low] = [lum(one), lum(other)].sort((a, b) => b - a);
+  return (high! + 0.05) / (low! + 0.05);
 }
 
 /** A `Pressable` as drawn: it is a memo, so its type is not the export, and it is known by what it takes. */
@@ -18,11 +36,23 @@ const tappable = ({ props }: Drawn): boolean => typeof props.onPress === "functi
 /** What is wrong with what is drawn now, each thing in one line. */
 export function faults(drawn: readonly Drawn[], scheme: "light" | "dark"): string[] {
   const allowed: unknown[] = [...Object.values(colours[scheme]), "transparent", undefined];
+  const grounds: { depth: number; color: string }[] = [{ depth: -1, color: colours[scheme].page }];
   return drawn.flatMap((one) => {
-    const { type, props, words } = one;
+    const { type, props, words, depth = 0 } = one;
+    while (grounds.length > 1 && grounds[grounds.length - 1]!.depth >= depth) grounds.pop();
     const style = (StyleSheet.flatten(props.style as never) ?? {}) as Look;
+    if (typeof style.backgroundColor === "string" && HEX.test(style.backgroundColor)) grounds.push({ depth, color: style.backgroundColor });
+    const bg = grounds[grounds.length - 1]!.color;
     const found: string[] = [];
-    if ((type === Text || type === TextInput) && (style.color === undefined || !allowed.includes(style.color))) found.push(`colour ${String(style.color)} of "${words}"`);
+    if (type === Text || type === TextInput) {
+      if (style.color === undefined || !allowed.includes(style.color)) found.push(`colour ${String(style.color)} of "${words}"`);
+      else if (typeof style.color === "string" && HEX.test(style.color) && words.trim() !== "") {
+        const size = style.fontSize ?? 14;
+        const least = size >= 24 || (size >= 19 && BOLD.has(style.fontWeight)) ? 3 : 4.5;
+        const ratio = contrast(style.color, bg);
+        if (ratio < least) found.push(`low contrast ${ratio.toFixed(2)}: ${style.color} on ${bg} for "${words}"`);
+      }
+    }
     if (!allowed.includes(style.backgroundColor)) found.push(`ground ${String(style.backgroundColor)} of "${words}"`);
     if (tappable(one) && (style.minHeight ?? 0) < TOUCH_HEIGHT) found.push(`too low: "${words}"`);
     return found;

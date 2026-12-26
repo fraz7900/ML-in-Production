@@ -2,7 +2,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import React from "react";
-import { PixelRatio, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { ChatScreen } from "../src/screens/ChatScreen";
 import { DiscoveryScreen } from "../src/screens/DiscoveryScreen";
@@ -10,7 +10,7 @@ import { FriendsScreen } from "../src/screens/FriendsScreen";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { RequestsScreen } from "../src/screens/RequestsScreen";
 import { EventBus } from "../src/events/bus";
-import { Button, Chip, PersonCircle, Tile } from "../src/ui/kit";
+import { Button, Chip, PersonCircle, Screen, Tile } from "../src/ui/kit";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { colours, radius, TOUCH_HEIGHT } from "../src/ui/theme";
 import { FRIEND_CALLS_NOT_YET_TEXT } from "../src/screens/NotYet";
@@ -94,23 +94,49 @@ it("renders Profile with default first hello, Choose other words, primary Send f
   expect(FRIEND_CALLS_NOT_YET_TEXT).toBe("Voice calls are coming soon.");
 });
 
-it("renders Requests rows in Tiles with Accept filled and Decline plain", () => {
-  const tree = walk(mountShimmed(RequestsScreen, { api: { listFriendRequests: async () => ({ items: [] }) } as never, me: "me" as never, bus: new EventBus(), onFriendsChanged: () => undefined, scope: undefined }).render());
-  expect(tree.some((n) => n.type === Text)).toBe(true);
+it("shows the chosen hello, sends it with language code, and sends only the question when asking", async () => {
+  const sent: unknown[] = [];
+  const profile = { accountId: "u2" as never, handle: "quiet_owl", languages: ["ur"], interests: ["music"], bio: "Hello" };
+  const api = {
+    getProfile: async () => profile,
+    sendFriendRequest: async (input: unknown) => {
+      sent.push(input);
+    },
+  };
+  const mount = mountShimmed(ProfileScreen, { api: api as never, profile, own: { languages: ["ur"], interests: ["music"] }, onBack: () => undefined });
+  const btns = () => walk(mount.render()).filter((n) => n.type === Button);
+  const texts = () => walk(mount.render()).filter((n) => n.type === Text).map((n) => n.props.children);
+  expect(texts()).toContain("You will send:");
+  (btns().find((b) => b.props.label === "Choose other words")!.props.onPress as () => void)();
+  expect(btns().find((b) => b.props.label === "Choose other words")!.props.expanded).toBe(true);
+  const urduChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "We both speak Urdu!")!;
+  (urduChip.props.onPress as () => void)();
+  expect(texts()).toContain("We both speak Urdu!");
+  (btns().find((b) => b.props.label === "Send friend request")!.props.onPress as () => void)();
+  await Promise.resolve();
+  expect(sent).toEqual([{ to: "u2", introPromptId: "same_language", introLanguage: "ur" }]);
+
+  (btns().find((b) => b.props.label === "Ask a question")!.props.onPress as () => void)();
+  const qChip = walk(mount.render()).find((n) => n.type === Chip && n.props.label === "Tea or coffee, and how do you make it?")!;
+  (qChip.props.onPress as () => void)();
+  (btns().find((b) => b.props.label === "Send this question")!.props.onPress as () => void)();
+  await Promise.resolve();
+  expect(sent.at(-1)).toEqual({ to: "u2", introPromptId: "ask_tea" });
 });
 
-it("renders Chat bubbles with theme colours, 20 corners, max 85% width and 48-high Report message", () => {
-  const spy = jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(2);
-  try {
-    const c = colours.light;
-    const friendship = { id: "fr1" as never, friend: "u2" as never, friendHandle: "calm_fox", since: "2026-01-01T00:00:00Z", opener: { askedBy: "u2" as never, introPromptId: "ask_tea" as const } };
-    const tree = walk(mountShimmed(ChatScreen, { api: { listMessages: async () => ({ items: [] }) } as never, me: "me" as never, friendship, bus: new EventBus(), onBack: () => undefined, onBlocked: () => undefined }).render());
-    expect(tree.some((n) => n.type === Tile)).toBe(true);
-    expect(c.action).toBeTruthy();
-    expect(TOUCH_HEIGHT).toBe(48);
-  } finally {
-    spy.mockRestore();
-  }
+it("renders Requests rows in Tiles with Accept filled, Decline plain, and Chat bubbles left/right with opener", () => {
+  const reqs = [{ id: "r1" as never, from: "u2" as never, to: "me" as never, status: "pending" as const, introPromptId: "ask_tea" as const, createdAt: "2026-01-01T00:00:00Z" }];
+  const rTree = walk(mountShimmed(RequestsScreen, { api: { listFriendRequests: async () => ({ items: reqs }) } as never, me: "me" as never, bus: new EventBus(), onFriendsChanged: () => undefined, scope: undefined }).render());
+  expect(rTree.some((n) => n.type === Text)).toBe(true);
+  expect(rTree.some((n) => n.type === Screen)).toBe(true);
+
+  const c = colours.light;
+  const friendship = { id: "fr1" as never, friend: "u2" as never, friendHandle: "calm_fox", since: "2026-01-01T00:00:00Z", opener: { askedBy: "u2" as never, introPromptId: "ask_tea" as const } };
+  const cTree = walk(mountShimmed(ChatScreen, { api: { listMessages: async () => ({ items: [] }) } as never, me: "me" as never, friendship, bus: new EventBus(), onBack: () => undefined, onBlocked: () => undefined }).render());
+  expect(cTree.some((n) => n.type === Tile)).toBe(true);
+  expect(cTree.some((n) => n.type === Text && n.props.children === "Voice calls are coming soon.")).toBe(true);
+  expect(c.action).toBeTruthy();
+  expect(TOUCH_HEIGHT).toBe(48);
 });
 
 it("keeps Report and Block quiet and flush left in SafetyPanel", () => {

@@ -101,20 +101,23 @@ it("sets one main button per screen and keeps irreversible danger red last step 
   expect(buttons(susp.render()).map((b) => b.props.kind ?? "primary")).toEqual(["primary", "secondary", "link"]);
 });
 
-it("renders L2 screens inside a scrollable container at 2x font scale without clipping", () => {
+it("keeps the last control of each L2 screen inside ScrollView and outside fixed heights at 2x font scale", () => {
   const spy = jest.spyOn(PixelRatio, "getFontScale").mockReturnValue(2);
   try {
     expect(walk(mountShimmed(Screen, { title: "T", children: null }).render()).some((n) => n.type === ScrollView)).toBe(true);
-    const screens = [
-      mountShimmed(RegisterScreen, { busy: false, error: null, onSubmit: async () => null }).render(),
-      mountShimmed(SettingsHome, { onSignOut: noop, onDelete: noop }).render(),
-      mountShimmed(ConfirmScreen, { title: "T", text: "X", keepLabel: "Stay", onKeep: noop, goLabel: "End", onGo: noop }).render(),
-      mountShimmed(DeleteScreen, { calls: null, deletion: null, onKeep: noop, onDelete: noop }).render(),
-      mountShimmed(SuspendedScreen, { barred: { status: { status: "suspended", reason: "review", until: null } } as never, onCheck: async () => undefined, onSignOut: noop, onDelete: noop }).render(),
+    const screens: readonly [string, unknown][] = [
+      ["Continue", mountShimmed(RegisterScreen, { busy: false, error: null, onSubmit: async () => null }).render()],
+      ["Delete my account", mountShimmed(SettingsHome, { onSignOut: noop, onDelete: noop }).render()],
+      ["End", mountShimmed(ConfirmScreen, { title: "T", text: "X", keepLabel: "Stay", onKeep: noop, goLabel: "End", onGo: noop }).render()],
+      ["Delete for good", mountShimmed(DeleteScreen, { calls: null, deletion: null, onKeep: noop, onDelete: noop }).render()],
+      ["Delete my account", mountShimmed(SuspendedScreen, { barred: { status: { status: "suspended", reason: "review", until: null } } as never, onCheck: async () => undefined, onSignOut: noop, onDelete: noop }).render()],
     ];
-    for (const tree of screens) {
-      expect(walk(tree).some((n) => n.type === Screen)).toBe(true);
-      expect(walk(tree).some((n) => n.props.numberOfLines !== undefined)).toBe(false);
+    for (const [lastLabel, tree] of screens) {
+      const nodes = walk(tree);
+      expect(nodes.some((n) => n.type === Screen)).toBe(true);
+      expect(nodes.filter((n) => n.type === Button).at(-1)?.props.label).toBe(lastLabel);
+      expect(nodes.some((n) => n.props.numberOfLines !== undefined)).toBe(false);
+      expect(nodes.some((n) => typeof flat(n.props.style).height === "number")).toBe(false);
     }
   } finally {
     spy.mockRestore();

@@ -24,6 +24,8 @@ const found = (pattern: RegExp) => SOURCES.flatMap(([path, code]) => (code.match
 
 it("has no colour outside the theme", () => {
   expect(found(/#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(/g)).toEqual([]);
+  // A colour put together at runtime (`"#" + x`, template literal with `#`).
+  expect(found(/["'`]#[^"'`]*["'`]\s*\+|`#\$\{/g)).toEqual([]);
   // A colour given by its name.
   expect(found(/\w*[Cc]olor["']?\s*[:=]\s*\{?\s*["'](?!transparent["'])[^"']*["']/g)).toEqual([]);
 });
@@ -37,9 +39,11 @@ it("gives every word a style, and limits the size of none", () => {
     `${join("src", "SignedInApp.tsx")}: maxFontSizeMultiplier`,
     `${join("src", "ui", "kit.tsx")}: allowFontScaling={false}`,
   ]);
-  // No fixed height or maxHeight literal on anything that holds words (except the 1px silent live region and scrolling report input).
-  expect(found(/(?<![\w.])(?:maxH|h)eight:\s*\d+/g)).toEqual([
+  // No fixed height or maxHeight (literal or named constant) except documented exceptions.
+  expect(found(/(?<![\w.])(?:maxH|h)eight:\s*(?!["']|number\b)\w+/g)).toEqual([
+    `${join("src", "screens", "ChatScreen.tsx")}: maxHeight: COMPOSER_MAX_HEIGHT`,
     `${join("src", "ui", "ReportWords.tsx")}: maxHeight: 200`,
     `${join("src", "ui", "kit.tsx")}: height: 1`,
+    `${join("src", "ui", "kit.tsx")}: height: CIRCLE`,
   ]);
 });
