@@ -330,20 +330,21 @@ describe("41: when the server no longer refuses, what had failed is loaded again
     const running = await phone(server);
     of(await running.tree(), UpdateCover)[0]!.props.onNotNow!();
     await running.tree();
-    const counts = () => ["GET /v1/catalog", "GET /v1/me/profile", "GET /v1/friendships"].map(running.count);
+    // The friends are not counted: they are read at every return anyway (F-T-052-252).
+    const counts = () => ["GET /v1/catalog", "GET /v1/me/profile"].map(running.count);
     const before = counts();
     // Still refused: only the question of the notice goes out.
     await running.comeBack();
     await running.tree();
-    expect(counts()).toEqual([before[0]! + 1, before[1], before[2]]);
+    expect(counts()).toEqual([before[0]! + 1, before[1]]);
     server.old = false;
     await running.comeBack();
     await running.tree();
     // The catalog twice more: the question, and the load that had been refused.
-    expect(counts()).toEqual([before[0]! + 3, before[1], before[2]]);
+    expect(counts()).toEqual([before[0]! + 3, before[1]]);
     await running.comeBack();
     await running.tree();
-    expect(counts()).toEqual([before[0]! + 3, before[1], before[2]]);
+    expect(counts()).toEqual([before[0]! + 3, before[1]]);
     expect(texts(await running.tree())).not.toContain(UPDATE_LINE);
   });
 

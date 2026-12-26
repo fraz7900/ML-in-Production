@@ -1,13 +1,15 @@
 import type { AccountId, FriendRequestAction } from "@yaarian/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import type { EventBus } from "../events/bus";
 import { useHandles } from "../hooks/useHandles";
+import { useResync } from "../hooks/useResync";
 import type { SessionScope } from "../sync/sessionScope";
 import { Button, Notice, Row, Screen } from "../ui/kit";
+import { createLatestOnly } from "../viewmodel/latestOnly";
 import { applyRequestEvent, inboxRows, mergeRequests, type RequestAction, type RequestRow } from "../viewmodel/requests";
 
 const ACTION_LABEL: Record<RequestAction, string> = { accept: "Accept", decline: "Decline", cancel: "Cancel request" };
@@ -19,12 +21,27 @@ export interface RequestsScreenProps {
   onFriendsChanged: () => void;
   /** Owns the session's handle book; without one, requests show a generic name. */
   scope: SessionScope | undefined;
+  /** Moves on when the requests are to be read again. */
+  resyncs?: number;
 }
 
-export function RequestsScreen({ api, me, bus, onFriendsChanged, scope }: RequestsScreenProps) {
+export function RequestsScreen({ api, me, bus, onFriendsChanged, scope, resyncs = 0 }: RequestsScreenProps) {
   const inbox = useLoader(() => api.listFriendRequests().then((list) => list.items), { merge: mergeRequests });
   const [notice, setNotice] = useState<string | null>(null);
   const { set } = inbox;
+
+  // Read again, the server's list counts: what was held and is not in it goes; what changed meanwhile stays.
+  const rereads = useRef(createLatestOnly());
+  useResync(resyncs, () => {
+    const held = new Set(inbox.data ?? []);
+    const mine = rereads.current.begin();
+    void api.listFriendRequests().then(
+      ({ items }) => {
+        if (rereads.current.isCurrent(mine)) set((current) => [...mergeRequests(items, (current ?? []).filter((request) => !held.has(request)))]);
+      },
+      () => undefined, // a read that fails removes nothing
+    );
+  });
 
   useEffect(
     () =>

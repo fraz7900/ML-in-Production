@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
-import { PATHS } from "./api/endpoints";
+import { MAX_LIST_ITEMS, PATHS } from "./api/endpoints";
+import { ApiError } from "./api/errors";
 import { callRuntimeFor, startCallHandler } from "./calls/callScope";
 import { refreshOnSocketStatus, watchForeground } from "./calls/refreshTriggers";
 import { CALL_START_ENABLED } from "./calls/rollout";
@@ -12,6 +13,7 @@ import { EventBus } from "./events/bus";
 import { connectEvents, type SocketStatus } from "./events/eventSocket";
 import { eventsUrl } from "./events/serverEvents";
 import { useLoader, type Loaded } from "./hooks/useLoader";
+import { useResync } from "./hooks/useResync";
 import { practiceRuntimeFor } from "./practice/practiceScope";
 import { ChatScreen } from "./screens/ChatScreen";
 import { DiscoveryScreen } from "./screens/DiscoveryScreen";
@@ -29,7 +31,9 @@ import type { Reported } from "./ui/PracticeReport";
 import { Button, Notice, Row, Screen } from "./ui/kit";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
-import { UpdateContext } from "./ui/updateContext";import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
+import { UpdateContext } from "./ui/updateContext";
+import { CHAT_GONE_TEXT } from "./viewmodel/goneTexts";
+import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
@@ -111,6 +115,24 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const catalog = useLoader(() => (follows === null ? api.getCatalog() : follows.counting(() => api.getCatalog())), { follows });
   const profile = useLoader(() => api.getMyProfile(), { follows });
   const { reload: reloadFriends } = friends;
+  // Each time the socket opens or the app comes back, what is shown of other people is read again (F-T-052-252).
+  const [resyncs, setResyncs] = useState(0);
+  const resync = () => {
+    setResyncs((count) => count + 1);
+    reloadFriends();
+  };
+  const resyncRef = useRef(resync);
+  resyncRef.current = resync;
+  useEffect(
+    () =>
+      watchForeground(AppState, () => {
+        practiceRef.current?.foreground();
+        resyncRef.current();
+      }),
+    [],
+  );
+  /** The open chat closed because its person is not there any more; said on "Friends" until the person moves on. */
+  const [chatGone, setChatGone] = useState(false);
   // Calls exist only inside a scope (its 401 and sign-out fences own the call); without one there are none.
   const callOptions = { selfId: session.accountId, environment };
   const runtime = scope === undefined ? null : callRuntimeFor(scope, callOptions);
@@ -120,7 +142,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const practice = scope === undefined ? null : practiceRuntimeFor(scope, { selfId: session.accountId, calls: runtime });
   const practiceRef = useRef(practice);
   practiceRef.current = practice;
-  useEffect(() => (practice === null ? undefined : watchForeground(AppState, () => practice.foreground())), [practice]);
   const onOnlineRef = useRef(onOnline);
   onOnlineRef.current = onOnline;
   const onOfflineRef = useRef(onOffline);
@@ -149,6 +170,14 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // The card's "Report or block". `of`: a panel never outlives the session it was opened in.
   const [panelFor, setPanelFor] = useState<(Reported & { of: unknown }) | null>(null);
   const reported = panelFor !== null && panelFor.of === practice ? panelFor : null;
+  useResync(resyncs, () => {
+    if (reported === null) return;
+    // The card's panel stays for its report; only the name of a person who is gone leaves it.
+    void api.getProfile(reported.accountId).catch((failure: unknown) => {
+      if (!(failure instanceof ApiError && failure.code === "not_found")) return;
+      setPanelFor((now) => (now?.requestId === reported.requestId ? { ...now, name: null } : now));
+    });
+  });
   const reporting =
     blockPeer === undefined || outbox === null
       ? null
@@ -188,6 +217,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
           }
           if (status === "open") {
             refusals = 0;
+            resyncRef.current();
             practiceRef.current?.online();
             onOnlineRef.current?.();
           }
@@ -203,6 +233,21 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     setChatWith(null);
     reloadFriends();
   };
+
+  const openChat = (friendship: Friendship) => {
+    setChatGone(false);
+    setChatWith(friendship);
+  };
+  const closeGoneChat = () => {
+    const gone = chatWith?.id;
+    friends.set((current) => ({ items: (current?.items ?? []).filter((item) => item.id !== gone) }));
+    setTab("friends");
+    setChatGone(true);
+    leaveChat();
+  };
+  // Only a list that was read, and is short enough to be whole, shows that a friendship is over.
+  const listed = friends.data?.items;
+  const unlisted = chatWith !== null && listed !== undefined && listed.length < MAX_LIST_ITEMS && !listed.some((item) => item.id === chatWith.id);
 
   // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
   const banner = <Notice text={notice} tone={noticeTone} />;
@@ -266,6 +311,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
             friendship={chatWith}
             bus={bus}
             onBack={leaveChat}
+            resyncs={resyncs}
+            unlisted={unlisted}
+            onGone={closeGoneChat}
             onBlocked={leaveChat}
             outbox={outbox}
             {...(blockPeer === undefined ? {} : { blockPeer })}
@@ -284,22 +332,25 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   return (
     <Root follows={follows}>
       <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
-        {tab === "friends" ? <FriendsScreen friends={friends} onOpen={setChatWith} /> : null}
+        {tab === "friends" ? <FriendsScreen friends={friends} onOpen={openChat} gone={chatGone ? CHAT_GONE_TEXT : null} /> : null}
         {tab === "discover" ? (
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
           ) : (
-            <DiscoveryScreen api={api} catalog={catalog.data} own={profile.data} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />
+            <DiscoveryScreen api={api} resyncs={resyncs} catalog={catalog.data} own={profile.data} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />
           )
         ) : null}
-        {tab === "requests" ? <RequestsScreen api={api} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
+        {tab === "requests" ? <RequestsScreen api={api} resyncs={resyncs} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
         {tab === "settings" ? <SettingsHome onSignOut={onSignOut} onDelete={onDelete} practiceOwn={practice?.own ?? null} /> : null}
         {banner}
         {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
         {/* Under a full screen nothing is reached, the tabs neither (F-T-033-704). */}
         <Row>
           {TABS.map((item) => (
-            <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => setTab(item.key)} />
+            <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => {
+              setChatGone(false);
+              setTab(item.key);
+            }} />
           ))}
         </Row>
         {updateLine}

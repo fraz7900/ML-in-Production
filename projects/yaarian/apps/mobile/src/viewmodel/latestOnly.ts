@@ -6,6 +6,8 @@ export interface LatestOnly {
   begin: () => number;
   invalidate: () => void;
   isCurrent: (token: number) => boolean;
+  /** The newest number, taken without making anything stale. */
+  peek: () => number;
 }
 
 export function createLatestOnly(): LatestOnly {
@@ -16,5 +18,6 @@ export function createLatestOnly(): LatestOnly {
       current += 1;
     },
     isCurrent: (token) => token === current,
+    peek: () => current,
   };
 }

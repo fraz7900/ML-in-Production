@@ -1,12 +1,16 @@
 import type { AccountId, ProfileCard } from "@yaarian/shared";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Text } from "react-native";
 
 import type { ApiClient } from "../api/client";
+import { ApiError } from "../api/errors";
 import { messageFor } from "../hooks/useLoader";
+import { useResync } from "../hooks/useResync";
 import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
 import { PracticePart } from "../ui/PracticePart";
 import { SafetyPanel } from "../ui/ReportPanel";
+import { SaidError } from "../ui/SaidError";
+import { PROFILE_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { PracticeDoor } from "../viewmodel/practiceAsk";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { introChoices } from "../viewmodel/discovery";
@@ -22,13 +26,28 @@ export interface ProfileScreenProps {
   outbox?: SafetyOutbox | null;
   /** Practice calls; null while their screens are switched off. */
   practice?: PracticeDoor | null;
+  /** Moves on when the profile is to be read again. */
+  resyncs?: number;
+  /** This person is not there any more, and no report of them is left to write. */
+  onGone?: (accountId: AccountId) => void;
 }
 
-export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null }: ProfileScreenProps) {
+export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack }: ProfileScreenProps) {
   const choices = introChoices(own);
   const [choiceKey, setChoiceKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const choice = choices.find((item) => item.key === choiceKey) ?? null;
+
+  /** Only the report form is left (F-T-052-252): the profile is gone, and the server still takes the report. */
+  const [reportOnly, setReportOnly] = useState(false);
+  const formOpen = useRef(false);
+  useResync(resyncs, () => {
+    void api.getProfile(profile.accountId).catch((failure: unknown) => {
+      if (!(failure instanceof ApiError && failure.code === "not_found")) return; // a failed read closes nothing
+      if (formOpen.current) setReportOnly(true);
+      else onGone(profile.accountId);
+    });
+  });
 
   const send = async () => {
     if (choice === null) return;
@@ -41,22 +60,29 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   };
 
   return (
-    <Screen title={profile.handle} onBack={onBack}>
-      <Text>{[...profile.languages, ...profile.interests].join(" · ")}</Text>
-      <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.chooseIntro}</Text>
-      <Row>
-        {choices.map((item) => (
-          <Chip key={item.key} label={item.label} selected={choiceKey === item.key} onPress={() => setChoiceKey(item.key)} />
-        ))}
-      </Row>
-      <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null} onPress={() => void send()} />
-      <Notice text={notice} />
-      {practice === null ? null : <PracticePart key={profile.accountId} door={practice} profile={profile} own={own} />}
+    <Screen title={reportOnly ? "Report" : profile.handle} onBack={reportOnly ? () => onGone(profile.accountId) : onBack}>
+      {reportOnly ? (
+        <SaidError text={PROFILE_GONE_REPORT_TEXT} />
+      ) : (
+        <>
+          <Text>{[...profile.languages, ...profile.interests].join(" · ")}</Text>
+          <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.chooseIntro}</Text>
+          <Row>
+            {choices.map((item) => (
+              <Chip key={item.key} label={item.label} selected={choiceKey === item.key} onPress={() => setChoiceKey(item.key)} />
+            ))}
+          </Row>
+          <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null} onPress={() => void send()} />
+          <Notice text={notice} />
+          {practice === null ? null : <PracticePart key={profile.accountId} door={practice} profile={profile} own={own} />}
+        </>
+      )}
       <SafetyPanel
         api={api}
         target={{ accountId: profile.accountId, context: "profile" }}
         onBlocked={onBack}
-        name={profile.handle}
+        name={reportOnly ? null : profile.handle}
+        onOpenChange={(open) => (formOpen.current = open)}
         outbox={outbox}
         {...(blockPeer === undefined ? {} : { blockPeer })}
       />

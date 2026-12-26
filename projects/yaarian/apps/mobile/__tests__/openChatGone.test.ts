@@ -1,0 +1,312 @@
+/** T-052 A7b1 (F-T-052-252): what is shown of another person is read again, and goes when that person is gone. */
+import * as React from "react";
+import { AppState } from "react-native";
+
+import { ApiClient } from "../src/api/client";
+import { ChatScreen } from "../src/screens/ChatScreen";
+import { DiscoveryScreen } from "../src/screens/DiscoveryScreen";
+import { FriendsScreen } from "../src/screens/FriendsScreen";
+import { ProfileScreen } from "../src/screens/ProfileScreen";
+import { RequestsScreen } from "../src/screens/RequestsScreen";
+import { SignedInApp } from "../src/SignedInApp";
+import { Button, Chip, Field, Notice, Screen } from "../src/ui/kit";
+import { SafetyPanel } from "../src/ui/ReportPanel";
+import { SaidError } from "../src/ui/SaidError";
+import { CHAT_GONE_REPORT_TEXT, CHAT_GONE_TEXT, PROFILE_GONE_REPORT_TEXT, PROFILE_GONE_TEXT } from "../src/viewmodel/goneTexts";
+import { FRIEND, FRIENDSHIP, ME, jsonResponse, makeMessage, makeRequest } from "../test-support/fixtures";
+import { flush } from "../test-support/mediaFakes";
+import { mountShimmed } from "../test-support/reactShim";
+import { sessionOf } from "../test-support/storageFakes";
+
+jest.mock("react", () =>
+  (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
+);
+jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
+jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
+jest.mock("../src/ui/useSpoken", () => ({ useSpoken: () => undefined }));
+const mockSockets: { onStatus: (status: string) => void }[] = [];
+jest.mock("../src/events/eventSocket", () => ({
+  connectEvents: (options: { onStatus: (status: string) => void }) => (mockSockets.push(options), () => undefined),
+}));
+
+interface Props {
+  children?: unknown;
+  label?: string;
+  text?: string | null;
+  title?: string;
+  value?: string;
+  accessibilityRole?: string;
+  onPress?: () => void;
+  onBack?: () => void;
+  onChangeText?: (text: string) => void;
+}
+type Element = React.ReactElement<Props>;
+
+/** The components that run; every other element stays as it was drawn. */
+const RUNS: unknown[] = [SignedInApp, ChatScreen, FriendsScreen, RequestsScreen, DiscoveryScreen, ProfileScreen, SafetyPanel, SaidError];
+
+/** The shim over a whole tree: each component of `RUNS` keeps its state at its place and is unmounted when it goes. */
+function tree(root: Element) {
+  const mounts = new Map<string, { props: object; mount: ReturnType<typeof mountShimmed<object, unknown>> }>();
+  let drawn: Element[] = [];
+  const render = (): void => {
+    const seen = new Set<string>();
+    const walk = (node: unknown, path: string): Element[] => {
+      if (Array.isArray(node)) return node.flatMap((item, index) => walk(item, `${path}.${index}`));
+      if (!React.isValidElement(node)) return typeof node === "string" ? [React.createElement("text", { text: node }) as Element] : [];
+      const element = node as Element;
+      if (!RUNS.includes(element.type)) return [element, ...walk(element.props.children, path)];
+      const type = element.type as (props: object) => unknown;
+      const at = `${path}/${type.name}:${element.key ?? ""}`;
+      let entry = mounts.get(at);
+      if (entry === undefined) {
+        const props = {};
+        entry = { props, mount: mountShimmed(type as (props: object) => unknown, props, { followDeps: true }) };
+        mounts.set(at, entry);
+      }
+      for (const key of Object.keys(entry.props)) delete (entry.props as Record<string, unknown>)[key];
+      Object.assign(entry.props, element.props);
+      seen.add(at);
+      return [element, ...walk(entry.mount.render(), at)];
+    };
+    drawn = walk(root, "");
+    for (const [at, entry] of mounts) {
+      if (seen.has(at)) continue;
+      entry.mount.unmount();
+      mounts.delete(at);
+    }
+  };
+  const settle = async (): Promise<void> => {
+    for (let turn = 0; turn < 4; turn += 1) {
+      render();
+      await flush();
+    }
+    render();
+  };
+  return { settle, all: () => drawn };
+}
+
+const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
+const FRIENDS = "GET /v1/friendships";
+const MESSAGES = `GET /v1/friendships/${FRIENDSHIP}/messages`;
+const REQUESTS = "GET /v1/friend-requests";
+const DISCOVERY = "GET /v1/discovery";
+const PROFILE = `GET /v1/profiles/${FRIEND}`;
+const CARD = { accountId: FRIEND, handle: "calm_fox", interests: ["music"], languages: ["en"] };
+
+let fronts: ((state: string) => void)[] = [];
+beforeEach(() => {
+  fronts = [];
+  mockSockets.length = 0;
+  jest.spyOn(AppState, "addEventListener").mockImplementation(((_: string, heard: (state: string) => void) => {
+    fronts.push(heard);
+    return { remove: () => void (fronts = fronts.filter((one) => one !== heard)) };
+  }) as never);
+});
+afterEach(() => jest.restoreAllMocks());
+
+async function app() {
+  const answers = new Map<string, () => Response>();
+  const good = (line: string, body: unknown) => void answers.set(line, () => jsonResponse(body));
+  const no = (line: string, status: number, error: string) => void answers.set(line, () => jsonResponse({ error }, status));
+  const sent: string[] = [];
+  good("GET /v1/me/profile", { accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"] });
+  good("GET /v1/catalog", { interests: ["music"], languages: ["en"], introPrompts: [] });
+  good(FRIENDS, { items: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: "calm_fox", since: "2026-12-01T10:00:00.000Z" }] });
+  good(MESSAGES, { items: [makeMessage("abc", "2026-12-24T00:00:00.000Z", FRIEND)] });
+  good(REQUESTS, { items: [] });
+  good(DISCOVERY, { items: [CARD], nextCursor: null });
+  good(PROFILE, CARD);
+  const fetchImpl = (async (url: string, init: RequestInit) => {
+    const line = `${init.method} ${url.slice(ORIGINS.http.length).split("?")[0]}`;
+    sent.push(line);
+    return answers.get(line)?.() ?? jsonResponse({ error: "internal" }, 500);
+  }) as unknown as typeof fetch;
+  const api = new ApiClient({ baseUrl: ORIGINS.http, getToken: () => null, onUnauthorized: () => undefined, fetchImpl });
+  const t = tree(React.createElement(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined }) as never);
+  await t.settle();
+
+  const of = (type: unknown) => t.all().filter((element) => element.type === type);
+  const said = () => t.all().flatMap(({ props }) => [props.text, props.title, props.label, props.value]).filter((one) => typeof one === "string").join("\n");
+  const press = async (label: string) => {
+    const button = of(Button).find(({ props }) => props.label === label) ?? of(Chip).find(({ props }) => props.label === label);
+    const row = t.all().find((element) => element.props.accessibilityRole === "button" && JSON.stringify(element.props.children).includes(label));
+    const found = button ?? row;
+    if (found === undefined) throw new Error(`no "${label}" in: ${said()}`);
+    found.props.onPress!();
+    await t.settle();
+  };
+  const reconnect = async () => {
+    mockSockets.at(-1)!.onStatus("closed");
+    mockSockets.at(-1)!.onStatus("open");
+    await t.settle();
+  };
+  const front = async () => {
+    for (const heard of [...fronts]) heard("active");
+    await t.settle();
+  };
+  /** The other person deletes the account, as the server then answers (deletion.ts: as after a block). */
+  const gone = () => {
+    good(FRIENDS, { items: [] });
+    good(REQUESTS, { items: [] });
+    good(DISCOVERY, { items: [], nextCursor: null });
+    no(MESSAGES, 404, "not_found");
+    no(PROFILE, 404, "not_found");
+  };
+  const type = async (label: string, text: string) => {
+    of(Field).find(({ props }) => props.label === label)!.props.onChangeText!(text);
+    await t.settle();
+  };
+  const back = async () => {
+    of(Screen).at(-1)!.props.onBack!();
+    await t.settle();
+  };
+  const notices = () => of(Notice).map(({ props }) => props.text);
+  return { t, good, no, sent, said, press, reconnect, front, gone, type, back, notices, of };
+}
+type App = Awaited<ReturnType<typeof app>>;
+
+const openChat = async (a: App) => {
+  await a.press("calm_fox");
+  expect(a.said()).toContain("hello abc");
+};
+
+describe.each(["reconnect", "front"] as const)("an open chat, after a %s", (trigger) => {
+  it("closes when the friendship is gone, with the messages, the name and the draft", async () => {
+    const a = await app();
+    await openChat(a);
+    await a.type("Message", "half a sentence");
+    a.gone();
+    await a[trigger]();
+    expect(a.of(ChatScreen)).toEqual([]);
+    expect(a.of(FriendsScreen)).toHaveLength(1);
+    expect(a.notices()).toContain(CHAT_GONE_TEXT);
+    for (const left of ["hello abc", "calm_fox", "half a sentence"]) expect(a.said()).not.toContain(left);
+    await a.press("Settings");
+    await a.press("Friends");
+    expect(a.notices()).not.toContain(CHAT_GONE_TEXT);
+  });
+});
+
+describe("an open chat", () => {
+  it("closes on either sign alone: not in the list, or 404 for the messages", async () => {
+    const list = await app();
+    await openChat(list);
+    list.good(FRIENDS, { items: [] });
+    list.no(MESSAGES, 500, "internal");
+    await list.reconnect();
+    expect(list.notices()).toContain(CHAT_GONE_TEXT);
+
+    const messages = await app();
+    await openChat(messages);
+    messages.no(FRIENDS, 500, "internal");
+    messages.no(MESSAGES, 404, "not_found");
+    await messages.reconnect();
+    expect(messages.notices()).toContain(CHAT_GONE_TEXT);
+    expect(messages.said()).not.toContain("calm_fox");
+  });
+
+  it("closes nothing when the reads fail", async () => {
+    const a = await app();
+    await openChat(a);
+    await a.type("Message", "half a sentence");
+    a.no(FRIENDS, 503, "internal");
+    a.no(MESSAGES, 503, "internal");
+    await a.reconnect();
+    await a.front();
+    expect(a.of(ChatScreen)).toHaveLength(1);
+    for (const kept of ["hello abc", "half a sentence"]) expect(a.said()).toContain(kept);
+  });
+
+  it("keeps a report that is being written sendable, without the messages, until Back", async () => {
+    const a = await app();
+    await openChat(a);
+    await a.press("Report message");
+    await a.press("Report");
+    a.gone();
+    await a.reconnect();
+    expect(a.notices()).toContain(CHAT_GONE_REPORT_TEXT);
+    for (const left of ["hello abc", "calm_fox"]) expect(a.said()).not.toContain(left);
+    a.good("POST /v1/reports", {});
+    await a.press("Harassment");
+    await a.press("Send report");
+    expect(a.sent).toContain("POST /v1/reports");
+    await a.back();
+    expect(a.of(FriendsScreen)).toHaveLength(1);
+    expect(a.notices()).not.toContain(CHAT_GONE_REPORT_TEXT);
+  });
+
+  it("the list of friends is read again too", async () => {
+    const a = await app();
+    a.gone();
+    await a.front();
+    expect(a.said()).not.toContain("calm_fox");
+  });
+});
+
+describe("the other screens with another person on them", () => {
+  it("Requests: a request that was held and is not there any more goes", async () => {
+    const a = await app();
+    a.good(REQUESTS, { items: [makeRequest()] });
+    await a.press("Requests");
+    expect(a.of(RequestsScreen)).toHaveLength(1);
+    expect(a.said()).toContain("From ");
+    a.gone();
+    await a.reconnect();
+    expect(a.said()).not.toContain("From ");
+  });
+
+  const openProfile = async (a: App) => {
+    await a.press("Find friends");
+    await a.press("music");
+    await a.press("Browse");
+    await a.press("calm_fox");
+    expect(a.of(ProfileScreen)).toHaveLength(1);
+  };
+
+  it("an open profile closes, and the card leaves the list", async () => {
+    const a = await app();
+    await openProfile(a);
+    a.gone();
+    await a.reconnect();
+    expect(a.of(ProfileScreen)).toEqual([]);
+    expect(a.notices()).toContain(PROFILE_GONE_TEXT);
+    expect(a.said()).not.toContain("calm_fox");
+  });
+
+  it("the list of search results is read again", async () => {
+    const a = await app();
+    await a.press("Find friends");
+    await a.press("music");
+    await a.press("Browse");
+    a.gone();
+    await a.front();
+    expect(a.said()).not.toContain("calm_fox");
+  });
+
+  it("a failed read closes no profile", async () => {
+    const a = await app();
+    await openProfile(a);
+    a.no(PROFILE, 503, "internal");
+    a.no(DISCOVERY, 503, "internal");
+    await a.reconnect();
+    expect(a.of(ProfileScreen)).toHaveLength(1);
+    expect(a.said()).toContain("calm_fox");
+  });
+
+  it("a profile with a report being written stays for the report, without the name", async () => {
+    const a = await app();
+    await openProfile(a);
+    await a.press("Report");
+    a.gone();
+    await a.reconnect();
+    expect(a.notices()).toContain(PROFILE_GONE_REPORT_TEXT);
+    expect(a.said()).not.toContain("calm_fox");
+    a.good("POST /v1/reports", {});
+    await a.press("Harassment");
+    await a.press("Send report");
+    expect(a.sent).toContain("POST /v1/reports");
+    await a.back();
+    expect(a.of(ProfileScreen)).toEqual([]);
+  });
+});

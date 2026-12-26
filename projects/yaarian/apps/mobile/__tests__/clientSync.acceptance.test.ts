@@ -230,10 +230,8 @@ describe("A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #
     const beforeReopen = reloads(); // counted just before the trigger, so a reload on close does not count
     mockSockets[0]!.onStatus("open");
     await settle();
-    stillBroken(() => {
-      expect(afterOpen).toBeGreaterThan(beforeOpen);
-      expect(reloads()).toBeGreaterThan(beforeReopen);
-    });
+    expect(afterOpen).toBeGreaterThan(beforeOpen);
+    expect(reloads()).toBeGreaterThan(beforeReopen);
   });
 
   it("A3b returning to the foreground re-reads friendships", async () => {
@@ -247,10 +245,8 @@ describe("A3 REST refresh on WebSocket (re)connect and app foreground (T-010.5 #
       const beforeActive = friends.reload.mock.calls.length;
       for (const listener of listeners) listener("active");
       await settle();
-      stillBroken(() => {
-        expect(spy).toHaveBeenCalledWith("change", expect.any(Function)); // today: no AppState listener at all
-        expect(friends.reload.mock.calls.length).toBeGreaterThan(beforeActive);
-      });
+      expect(spy).toHaveBeenCalledWith("change", expect.any(Function));
+      expect(friends.reload.mock.calls.length).toBeGreaterThan(beforeActive);
     } finally {
       spy.mockRestore();
     }
