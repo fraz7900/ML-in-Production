@@ -1,0 +1,17 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ |fault-limit-not-for-null| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given 104ms
+ ✓ |fault-limit-not-for-null| src/bio-opener.test.ts > T-055 bio and question (requires compose) > refuses what the contract refuses, stores nothing of it and logs none of it 44ms
+ ✓ |fault-limit-not-for-null| src/bio-opener.test.ts > T-055 bio and question (requires compose) > never fails to give a card because of a bio that today's rules refuse 49ms
+ ✓ |fault-limit-not-for-null| src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card 60ms
+ ✓ |fault-limit-not-for-null| src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one 121ms
+ ✓ |fault-limit-not-for-null| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship 127ms
+ ✓ |fault-limit-not-for-null| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it 169ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  02:22:25
+   Duration  2.62s (tests 65%, transform 25%, import 10%)
+
+APPLIED limit-not-for-null profiles.ts

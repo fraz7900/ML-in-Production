@@ -1,6 +1,6 @@
-# K3i: the repair of the codes and the lost phone (T-053 K3c2, CRITICAL; after K3h)
+# K3i: the repair of the codes and the lost phone (T-053 K3c2, CRITICAL; after K3h and K3j)
 
-Branch `agent/T-053-k3i-codes-repair` from the head of K3h (in my message). This is the FIRST repair of K3c2 (review: `data/reviews/t053-k3c2-opus-r1.json` in the main checkout `/home/fraz79/projects/paseo-trial-repo`, read only; reproductions `ship/reports/review-artifacts/T-053/k3c2-opus/`). Read `k3c-brief.md` (part K3c2) next to this file, D-498, D-502, D-509, D-547, D-549 in `ship/decisions.md`, `docs/lessons.md` Parts C and D.
+Branch `agent/T-053-k3i-codes-repair` from the head of K3j (in my message). This is the FIRST repair of K3c2 (review: `data/reviews/t053-k3c2-opus-r1.json` in the main checkout `/home/fraz79/projects/paseo-trial-repo`, read only; reproductions `ship/reports/review-artifacts/T-053/k3c2-opus/`). Read `k3c-brief.md` (part K3c2) next to this file, D-498, D-502, D-509, D-547, D-549 in `ship/decisions.md`, `docs/lessons.md` Parts C and D.
 
 **First commit: the reproductions as red tests**, through the real command where the review did it so. Then:
 

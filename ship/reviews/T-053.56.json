@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "8d9319ae7ad02c7d7b2f3f42ee8555ba0b527c11",
+  "base": "8fa069b55b433262496baedb633e06dd99c53f91",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "30304c04-2fed-42b8-a231-fee250ffbf0c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-26T09:54:09.644106+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Fresh Astra delta 8fa069b5..8d9319ae. The original A5 gave 11/14, all 14 passed after changing only the obsolete SQL hook and expected initial idle event. Earlier changes to report flags still pass unseen and the empty in-force page falls back to a second snapshot. Both list reads returned no text or log after a failed commit. No full backend, CI, container, exhaustive interleavings or every historical fault. T-055 ids are recorded separately in the b2 file, assessed on this head. Staff 288/288, targeted production lock scan, report retention test and typecheck passed. The assigned database is gone.",
+    "findings": [
+      {
+        "id": "F-T-053-571",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 254,
+        "title": "Close and preserve can accept flags the reader never saw",
+        "evidence": "[ordinary mistake] The original race after Type preserve now refuses. K3e brief point 10 and D-536 require the flags shown. If s2 closes after the report appears but before s1 selects p, freshReport silently adopts closed=true and Type preserve never discloses it. Conversely s2 preserves during the sentence prompt and s1 closes on an unseen preserved=true. Both acts log. Compare to the rendered view before asking, or display both freshly read flags and ask anew.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/g.probe.test.ts (571), ship/reports/review-artifacts/T-053/k3r2s/extra-probe-g.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-572",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 296,
+        "title": "A pending suspension can change the reason on a deleted account without saying it was deleted",
+        "evidence": "[ordinary mistake] The delayed deletion is now disclosed before typing suspend, as it already was for ban and lift. A5 exercised the actual changed reason.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/adapt.probe.test.ts (572)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-574",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 276,
+        "title": "An empty first page can have a nonzero total in force",
+        "evidence": "[ordinary mistake] K3e point 13. The original nonempty-page and report races pass. An empty chosen CTE discards the total, so read.ts issues a second READ COMMITTED query. After the empty select and before that count s2 suspends the only account. In force returns page 0, total 1, list [] with exactly one hook hit. Keep a totals row even without a chosen row in the same statement.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/g.probe.test.ts (574), ship/reports/review-artifacts/T-053/k3r2s/extra-probe-g.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-576",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 103,
+        "title": "A pending lift removes a new ban with the same reason",
+        "evidence": "[missing context] The second identical ban survives the stale lift. Removing the log-number check fails two tests. Lifts also succeed for a pre-log suspension, one past its end, and after a distinct empty_bio line on a barred account.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/adapt.probe.test.ts (576), ship/reports/review-artifacts/T-053/k3r2s/g.probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-575",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 210,
+        "title": "A report can close with a note displayed as no text",
+        "evidence": "[ordinary mistake] A lone joiner now yields no close. The check uses the same framed no-text sentinel.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/adapt.probe.test.ts (575)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-546",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 104,
+        "title": "With three accounts of one phone an older friendship is told instead of the last one",
+        "evidence": "[missing context] Ordering includes the effective closing or erasure time when removed_at is absent. The three-account test distinguishes the later block from the earlier closing.",
+        "test": "projects/yaarian/services/backend/src/staff/k3g-closings.test.ts (546)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-547",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 298,
+        "title": "The confirmation shows the old name when the person has registered anew under another one",
+        "evidence": "[missing context] Both lift and bar confirmations use fresh.handle. The confined confirmation assertion checks the new name and absence of the old one.",
+        "test": "projects/yaarian/services/backend/src/staff/k3g-closings.test.ts (547)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-548",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 147,
+        "title": "Changed notice omits the fact that changed",
+        "evidence": "[missing context] Timed ends now appear at confirmation. After a concurrent preservation, the notice still says only Now the report is not closed. The refreshed header marks it preserved but the notice omits the change. stateNow on accounts still selects only status, so neither reason nor end can appear there.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/g.probe.test.ts (548)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-550",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 282,
+        "title": "Empty bio inherits the previous decision at the confirmation prompt",
+        "evidence": "[ordinary mistake] The reset covers suspend, ban, lift, close and preserve. After preserve and then e, progress at Type empty is still done. Ctrl-C there reports the previous success. Reset before dispatch for every decision.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/g.probe.test.ts (550)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-551",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3g-closings.test.ts",
+        "line": 139,
+        "title": "The tests catch missing expected objects but can miss a missing end comparison",
+        "evidence": "[ordinary mistake] The new tests catch both omitted expected objects. The check of the suspend object omits until and reason, and removing the end comparison survived the selected decision tests. The test titled ban on deleted exercises a lift on an undeleted account.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/g-fault-loseEnd.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-468",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3g-closings.test.ts",
+        "line": 32,
+        "title": "Some report sentences can still change undetected",
+        "evidence": "[ordinary mistake] Caller, block and framed message gained checks. Replacing the false-report count with noBreach loaded in screens.ts and all 35 selected tests passed.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/g-fault-counts.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-479",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3g-closings.test.ts",
+        "line": 50,
+        "title": "Quoted constants are checked more closely than the confirmation itself",
+        "evidence": "[missing context] The test checks three complete suspension constants but still searches app source for fragments. Omitting the actual person-reads line on confirmation loaded in decisions.ts and all 70 selected tests passed.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/g-fault-reads.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-491",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3d2-points.test.ts",
+        "line": 32,
+        "title": "No test sees the end judged before the log line is written",
+        "evidence": "[ordinary mistake] No regression in the post-log end check, previously marked fixed on source order alone. K3e point 6 calls for a behavioural test. Moving the check before the log at module load still passes all 60 selected tests because the test compares positions in the original disk file.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/extra-fault-end-before-log.log",
+        "decision": null
+      }
+    ]
+  }
+}

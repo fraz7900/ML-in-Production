@@ -1,0 +1,94 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other is suspended 285ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other is suspended 181ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other deletes 170ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other deletes 173ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: requests 442ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: ringing 532ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: accepted 558ms
+stdout | src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked
+milliseconds after a block, after a decision [ 16, 12 ]
+
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked 998ms
+stdout | src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked
+milliseconds after a block, after a decision [ 14, 13 ]
+
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked 936ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person asked 210ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person was asked 212ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > says more ids than one message takes in several, and nothing when rolled back 56ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > stores status, end, reason and line together, keeps the sign-in, and brings nothing back 89ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > refuses what it cannot do, stores nothing, and lets no database error out 30ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > answers busy within its budget while the account is held, with nothing stored 2038ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: decision first 234ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: other first 289ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > lets one of two bans win 50ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > meets the living account of the line, also when the phone registers again at the same moment 102ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > has the running server close the socket and end the call, within seconds 169ms
+ ✓ |fault-loseEnd| src/staff/decide.test.ts > staff decisions (requires compose) > keeps a report once, with its line 25ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says what a suspension does, takes the typed word only, and says it is done 354ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > bans a suspended person, saying that they are suspended now, with the reason chosen 313ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for minor_safety 277ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for threats_or_violence 294ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for self_harm 283ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers adults only for danger to a child alone, and only when its setting is on 352ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > does nothing for a reason that is not offered 330ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > preserves a report after the typed word, and does not offer it again 342ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > lifts from what is in force, saying first whether a reporter has blocked the person 253ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says before a lift that a deleted account is closed for good 224ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > makes no decision about the reader's own account 295ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > decides about the newer account of the person, and says so 263ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers nothing against a person with no account 244ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what busy means 257ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_stored means 323ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what already means 330ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what banned means 335ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what no_living_account means 306ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_found means 219ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what bad_end means 285ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what call_ending means 246ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after unsure reads again and says what is true now 233ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes a report with a result and a sentence after the typed word, and does not offer it again 255ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no result of the list 219ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no sentence 266ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with a control sign 221ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with more than 500 characters 272ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing busy in words 249ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_stored in words 243ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing already_closed in words 234ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_found in words 220ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing unsure in words 247ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers busy when the report is held by another writer 2271ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers unsure, never done, when the closing gets no answer from its COMMIT 296ms
+ ✓ |fault-loseEnd| src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after an unsure preservation says whether the report is preserved 334ms
+ ✓ |fault-loseEnd| src/staff/k3d1-repro.test.ts > T-053 K3d1: 461 terminal clear order > clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback 8ms
+ ✓ |fault-loseEnd| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: closed account in friendship is shown as ended with closing day 242ms
+ ✓ |fault-loseEnd| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account deleted by the person counts as closed with asked_at day 295ms
+ ✓ |fault-loseEnd| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account not deleted keeps friendship and warns that the friend cannot see them 268ms
+ ✓ |fault-loseEnd| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(a): pre-confirmation re-read shows the ban that happened after the list was printed 237ms
+ ✓ |fault-loseEnd| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing 232ms
+ ✓ |fault-loseEnd| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): preserve and close refuse with changed when the report changed after confirmation 227ms
+ ✓ |fault-loseEnd| src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 477, 478, 480, 482: ban deleted, lift wording, done-then-busy, and unsure retry hint 252ms
+ ✓ |fault-loseEnd| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspended hidden lines 2ms
+ ✓ |fault-loseEnd| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 479: every PERSON_READS sentence matches suspendedTexts.ts 7ms
+ ✓ |fault-loseEnd| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 279ms
+ ✓ |fault-loseEnd| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 547: confirmation prints handle from pre-confirm re-read, not old report handle 313ms
+ ✓ |fault-loseEnd| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle 261ms
+ ✓ |fault-loseEnd| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason 236ms
+ ✓ |fault-loseEnd| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 571: preserve carries closed as well as preserved 286ms
+ ✓ |fault-loseEnd| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 572: suspension after deletion during reason choice discloses the deletion 274ms
+ ✓ |fault-loseEnd| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: in force snapshot does not display an active account as suspended 262ms
+ ✓ |fault-loseEnd| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: open reports list and totals come from one snapshot 211ms
+ ✓ |fault-loseEnd| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 575: close refuses a note with no visible text (zero-width joiner) 240ms
+ ✓ |fault-loseEnd| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 576: lift refuses a fresh ban with the same reason after a lift 302ms
+ ✓ |fault-loseEnd| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing 225ms
+ ✓ |fault-loseEnd| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 547: confirmation uses the handle from the pre-confirm re-read 251ms
+
+ Test Files  5 passed (5)
+      Tests  78 passed (78)
+   Start at  02:18:42
+   Duration  30.23s (tests 95%, import 4%, transform 2%)
+
+APPLIED loseEnd staff/decide.ts

@@ -1,0 +1,76 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other is suspended 210ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other is suspended 141ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other deletes 138ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other deletes 139ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: requests 419ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: ringing 517ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: accepted 550ms
+stdout | src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked
+milliseconds after a block, after a decision [ 14, 9 ]
+
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked 941ms
+stdout | src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked
+milliseconds after a block, after a decision [ 23, 11 ]
+
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked 1027ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person asked 250ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person was asked 262ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > says more ids than one message takes in several, and nothing when rolled back 58ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > stores status, end, reason and line together, keeps the sign-in, and brings nothing back 111ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > refuses what it cannot do, stores nothing, and lets no database error out 40ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > answers busy within its budget while the account is held, with nothing stored 2052ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: decision first 347ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: other first 385ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > lets one of two bans win 48ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > meets the living account of the line, also when the phone registers again at the same moment 122ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > has the running server close the socket and end the call, within seconds 206ms
+ ✓ |fault-end-before-log| src/staff/decide.test.ts > staff decisions (requires compose) > keeps a report once, with its line 28ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 479 quoted app texts and 491 end check order > quotes suspendedTexts.ts verbatim for every reason 3ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 479 quoted app texts and 491 end check order > 491: judges suspension end again after writeStaffLog in decide.ts 1ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 465: refuses to print people's words below 24 columns 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for closed account 1ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for reported account details 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for reported account age 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for no underscore in reason 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular other person 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular category person 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular reporter person 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for newer account line 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for deleted line 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for preserved tag 0ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 468, 484: listScreen and reportChoices hold key invariants 1ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 462: stops at the last page for open reports and in force 403ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 463: opens both reports of a flood line without closing the first 306ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 464: says reader's account is gone and to start the command again 201ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 479: ban does not offer review 225ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 483: one act writes only open_report and the act, no extra list or second open_report 276ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 484: stateNow reports the standing of the living account of the phone 247ms
+ ✓ |fault-end-before-log| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 255ms
+ ✓ |fault-end-before-log| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspended hidden lines 2ms
+ ✓ |fault-end-before-log| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 479: every PERSON_READS sentence matches suspendedTexts.ts 1ms
+ ✓ |fault-end-before-log| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 237ms
+ ✓ |fault-end-before-log| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 547: confirmation prints handle from pre-confirm re-read, not old report handle 390ms
+ ✓ |fault-end-before-log| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle 368ms
+ ✓ |fault-end-before-log| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason 226ms
+ ✓ |fault-end-before-log| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 571: preserve carries closed as well as preserved 326ms
+ ✓ |fault-end-before-log| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 572: suspension after deletion during reason choice discloses the deletion 381ms
+ ✓ |fault-end-before-log| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: in force snapshot does not display an active account as suspended 305ms
+ ✓ |fault-end-before-log| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: open reports list and totals come from one snapshot 261ms
+ ✓ |fault-end-before-log| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 575: close refuses a note with no visible text (zero-width joiner) 255ms
+ ✓ |fault-end-before-log| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 576: lift refuses a fresh ban with the same reason after a lift 338ms
+ ✓ |fault-end-before-log| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing 274ms
+ ✓ |fault-end-before-log| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 547: confirmation uses the handle from the pre-confirm re-read 321ms
+ ✓ |fault-end-before-log| src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > lifts no suspend while a call of the person is live, and after it is ended 388ms
+ ✓ |fault-end-before-log| src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > lifts no ban while a call of the person is live, and after it is ended 320ms
+ ✓ |fault-end-before-log| src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > refuses for a ringing call of the person, called or calling 234ms
+ ✓ |fault-end-before-log| src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > answers bad_end, and stores nothing, when the end passes while the suspension waits 961ms
+
+ Test Files  5 passed (5)
+      Tests  60 passed (60)
+   Start at  02:22:03
+   Duration  21.99s (tests 92%, import 5%, transform 3%)
+
+APPLIED end-before-log staff/decide.ts

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "01803ec21070a63c7899d595c70e2e5e78cf90ea",
+  "base": "6296d1a4c8401aa28d99f7b3714db00db3de20af",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "30304c04-2fed-42b8-a231-fee250ffbf0c"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts"
+  ],
+  "written_at": "2026-12-26T10:48:50.285900+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Fresh Astra full review of T-055 b2, 6296d1a4..01803ec2 including the K3d merge. Migration 041 preserved 1000 old rows and rejected mixed ids, missing ids and a reason on empty_bio. Two simultaneous readers produced done and already, one account-only log line and an unchanged copy. Declining a friend report hid both texts and ordinary-width framing removed the control character. All three injected faults loaded. Removing the erasure guard and the kept copy frame failed tests. The raw confirmation passed. IDs 81, 82 and 126 are follow-ups judged only at K3g 8d9319ae. No full backend run, container, CI, production logs or exhaustive terminals. The staff, lock, account status and upgrade run passed 762/762 with Node listener-count warnings on BoundPool and Client. Typecheck passed. Database dropped. The width probe used a contract-valid bio and simulated an 18-column wrap of the actual confirmation.",
+    "findings": [
+      {
+        "id": "F-T-055-181",
+        "severity": "MAJOR",
+        "title": "The current bio can still be printed after the account was deleted",
+        "decision": null,
+        "class": "new",
+        "status": "open",
+        "line": 57,
+        "evidence": "[ordinary mistake] Slice 2 and the staff README permit only the kept copy after deletion. The probe commits DELETE /v1/account between standing and the separate SELECT bio. The real row is closed before the bio query runs, yet the report says active and prints PresentOnly beside CopyOnly. Also, deleting before choosing e reprints cached PresentOnly at confirmation even though the write correctly refuses. Select status, erasure and bio together and check again before redisplaying the text.",
+        "test": "ship/reports/review-artifacts/T-055/k3r2s/b.probe.test.ts (both deletion cases), ship/reports/review-artifacts/T-055/k3r2s/b-probe-b.log",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts"
+      },
+      {
+        "id": "F-T-055-182",
+        "severity": "MAJOR",
+        "title": "An empty confirmation can clear a replacement account the reader never saw",
+        "decision": null,
+        "class": "new",
+        "status": "open",
+        "line": 207,
+        "evidence": "[ordinary mistake] D-536 binds a decision to what was seen. The command confirms end_6 and its current text. Before the typed word returns, registration replaces the account with newname on the same line and the fixture writes identical text there. lockLiving follows that replacement, empties its bio and logs the new account. The first mention of the successor is after the write. Carry the actual displayed account id alongside the text and refuse another id under the key. A successor already shown can still be acted on.",
+        "test": "ship/reports/review-artifacts/T-055/k3r2s/b.probe.test.ts (replacement), ship/reports/review-artifacts/T-055/k3r2s/b-probe-b.log",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts"
+      },
+      {
+        "id": "F-T-055-183",
+        "severity": "MAJOR",
+        "title": "A narrow confirmation can wrap a bio onto an unmarked command line",
+        "decision": null,
+        "class": "new",
+        "status": "open",
+        "line": 265,
+        "evidence": "[ordinary mistake] T-055 requires a bio that cannot imitate a command line. At 18 columns the report withholds the text, but e is offered and the new confirmation prints the handle and bio using at least 24 columns. A bar and 16 ASCII letters fill the row, so a trailing Done. starts the next row without a bar. This is the new bio path through the older width problem, judged at b2. K3e later guards an initially narrow window. Suppress empty and its confirmation at insufficient width.",
+        "test": "ship/reports/review-artifacts/T-055/k3r2s/b.probe.test.ts (friend decline, yes, frames and narrow confirmation), ship/reports/review-artifacts/T-055/k3r2s/width.mjs",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts"
+      },
+      {
+        "id": "F-T-055-184",
+        "severity": "MINOR",
+        "title": "The tests miss raw bio output at confirmation",
+        "decision": null,
+        "class": "new",
+        "status": "open",
+        "line": 70,
+        "evidence": "[ordinary mistake] Replacing only the confirmation frame with bio.unframed loaded in decisions.ts. All nine bio tests passed. Check the lines between selection of e and Type empty independently of the report.",
+        "test": "ship/reports/review-artifacts/T-055/k3r2s/b-fault-bioRaw.log",
+        "file": "projects/yaarian/services/backend/src/staff/bio.test.ts"
+      },
+      {
+        "id": "F-T-055-81",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 432,
+        "title": "The migration can deadlock with a server that still runs, and the README says so only for older databases",
+        "evidence": "[missing context] At 8d9319ae the backend README explicitly requires stopping the server for migrations from 040 onward. This is an operational instruction. Migration locking itself is unchanged.",
+        "test": "8d9319ae:projects/yaarian/services/backend/README.md:432",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/bio-opener.test.ts",
+        "line": 92,
+        "title": "Five faults that no test notices",
+        "evidence": "[ordinary mistake] At 8d9319ae all five old faults still loaded and passed their selected tests, including relaxing the hourly limit, exempting null, failing unknown prompts, copying the bio on calls and losing the opener language. No fix to bio-opener.test.ts in K3f/g.",
+        "test": "ship/reports/review-artifacts/T-055/k3r2s/extra-fault-*.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 432,
+        "title": "Rollback guidance misses the request lists that break after the first question",
+        "evidence": "[ordinary mistake] At 8d9319ae the backend README explicitly prohibits restarting a pre-bio server and explains both request lists can fail once a question has been sent. No claim of server compatibility.",
+        "test": "8d9319ae:projects/yaarian/services/backend/README.md:432",
+        "decision": null
+      }
+    ]
+  }
+}

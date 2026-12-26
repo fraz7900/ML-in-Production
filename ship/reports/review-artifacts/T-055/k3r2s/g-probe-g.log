@@ -1,0 +1,162 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3r2s/g.probe.test.ts > S delta > 574 first suspension on empty first page
+{ page: 0, total: 1, list: [] } 1 [
+  { action: 'list', report_id: null },
+  { action: 'suspend', report_id: null }
+]
+
+ × |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 574 first suspension on empty first page 325ms
+   → expected +0 to be 1 // Object.is equality
+ ✓ |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 574 both page reads fail closed on failed commit 333ms
+ ✓ |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 576 pre-log bar, end null 318ms
+ ✓ |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 576 pre-log bar, end Sat Dec 26 2026 01:17:47 GMT-0500 (Eastern Standard Time) 276ms
+ ✓ |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 576 unrelated log on same account does not prevent lift 312ms
+stdout | ../../../../data/k3r2s/g.probe.test.ts > S delta > 550 idle before empty
+[ 'idle', 'running', 'done' ]
+
+ × |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 550 idle before empty 274ms
+   → expected 'done' to be 'idle' // Object.is equality
+stdout | ../../../../data/k3r2s/g.probe.test.ts > S delta > 548 report change names both facts
+ Nothing was done.
+Now the report is not closed.
+s suspend, x ban, c close, b back: 
+
+
+ × |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 548 report change names both facts 506ms
+   → expected ' Nothing was done.\nNow the report is…' to contain 'preserved'
+stdout | ../../../../data/k3r2s/g.probe.test.ts > S delta > 571 change before fresh confirmation
+ on why: 
+
+Close this report. It leaves the list of open reports. This command cannot open it again.
+It is deleted when its time is over unless it is preserved.
+Result: no breach.
+Sentence:
+│ Checked.
+Type close to do it, or anything else to go back: 
+---
+Report: other, from a profile, 2026-12-26 06:17 UTC, preserved
+Closed by s1 on 2026-12-26 07:17 UTC: no breach
+Note on the result:
+│ Checked.
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h10_JHFYoD
+Interests and languages of the reported account:
+│ music
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h9_5i2oZS
+Reports by this person: 1 about 1 person; closed as no breach: 1, as false: 0.
+
+Closed.
+s suspend, x ban, b back: 
+---
+Open reports: 0 in 0 lines. Page 1.
+Number to open, n next, p previous, b back: 
+---
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+>  [
+  { action: 'list', report_id: null },
+  { action: 'open_report', report_id: 'rpt_K_dUqeFtyt4-_wf-TTyBjOpr' },
+  { action: 'preserve', report_id: 'rpt_K_dUqeFtyt4-_wf-TTyBjOpr' },
+  { action: 'close_report', report_id: 'rpt_K_dUqeFtyt4-_wf-TTyBjOpr' },
+  { action: 'list', report_id: null }
+]
+
+ × |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 571 change before fresh confirmation 356ms
+   → expected [ 'list', 'open_report', …(3) ] to not include 'close_report'
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Start at  02:17:46
+   Duration  4.74s (tests 82%, transform 12%, import 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 574 first suspension on empty first page
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3r2s/g.probe.test.ts:26:49
+     24|   const page=await t.shown(inForce(pool,staff));
+     25|   console.log(page,hits,await t.lines());
+     26|   expect(hits).toBe(1);expect(page.list.length).toBe(page.total);
+       |                                                 ^
+     27|  });
+     28|  it("574 both page reads fail closed on failed commit",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 550 idle before empty
+AssertionError: expected 'done' to be 'idle' // Object.is equality
+
+Expected: "idle"
+Received: "done"
+
+ ❯ ../../../../data/k3r2s/g.probe.test.ts:45:138
+
+ ❯ Object.ask ../../../../data/k3r2s/g.probe.test.ts:13:119
+ ❯ typed src/staff/decisions.ts:132:25
+ ❯ emptyFrom src/staff/decisions.ts:269:22
+ ❯ decideOnReport src/staff/decisions.ts:282:32
+ ❯ report src/staff/menu.ts:129:20
+ ❯ reports src/staff/menu.ts:66:24
+ ❯ runMenu src/staff/menu.ts:33:34
+ ❯ play ../../../../data/k3r2s/g.probe.test.ts:11:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 548 report change names both facts
+AssertionError: expected ' Nothing was done.\nNow the report is…' to contain 'preserved'
+
+- Expected
++ Received
+
+- preserved
++  Nothing was done.
++ Now the report is not closed.
++ s suspend, x ban, c close, b back: 
++
+
+ ❯ ../../../../data/k3r2s/g.probe.test.ts:50:103
+     48|   const a=await t.account(),b=await t.account(),id=await t.report(a,b);
+     49|   const out=await play(["1","1","c","1","Checked.",async()=>{expect((a…
+     50|   const tail=out.split("It changed meanwhile.").at(-1).split("---")[0]…
+       |                                                                                                       ^
+     51|  });
+     52|  it("571 change before fresh confirmation",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |probe-g| ../../../../data/k3r2s/g.probe.test.ts > S delta > 571 change before fresh confirmation
+AssertionError: expected [ 'list', 'open_report', …(3) ] to not include 'close_report'
+ ❯ ../../../../data/k3r2s/g.probe.test.ts:56:50
+     54|   const out=await play(["1","1","c","1",async()=>{expect((await other(…
+     55|   console.log(out.split("One sentence").at(-1),await t.lines());
+     56|   expect((await t.lines()).map(l=>l.action)).not.toContain("close_repo…
+       |                                                  ^
+     57|  });
+     58| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

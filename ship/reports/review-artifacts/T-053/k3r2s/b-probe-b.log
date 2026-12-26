@@ -1,0 +1,425 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ |probe-b| ../../../../data/k3r2s/b.probe.test.ts > 041 preserves existing rows and still rejects mixed ids and reasons 1630ms
+stdout | ../../../../data/k3r2s/b.probe.test.ts > deletion after standing and before loading present bio
+{ status: 'closed', reason: null, until: null } Report: other, from a profile, 2026-12-26 09:54 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ end_2
+Interests and languages of the reported account:
+│ 
+│ en
+Bio kept with this report:
+│ CopyOnly
+Bio now:
+│ PresentOnly
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ end_1
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ × |probe-b| ../../../../data/k3r2s/b.probe.test.ts > deletion after standing and before loading present bio 983ms
+   → expected 'Report: other, from a profile, 2026-1…' not to contain 'PresentOnly'
+stdout | ../../../../data/k3r2s/b.probe.test.ts > deletion while reading before e
+
+
+Empty the bio of this person. It is not brought back. The person can write a new one.
+A copy kept with a report stays with the report.
+About:
+│ end_4
+The bio that is emptied:
+│ PresentOnly
+Type empty to do it, or anything else to go back: [empty]
+<clear>
+Report: other, from a profile, 2026-12-26 09:54 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+This account is closed. If the person has registered again, that is not seen here.
+Interests and languages of the reported account:
+│ 
+│ en
+Bio kept with this report:
+│ CopyOnly
+Bio now: not shown.
+Reported account made: 0 h ago
+Now: closed
+The person has deleted this account.
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ end_3
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+The person no longer has an account. Nothing was done.
+p preserve, c close, b back: [b]
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 0 h old, opened
+Number to open, n next, p previous, b back: [b]
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> [q] []
+
+ × |probe-b| ../../../../data/k3r2s/b.probe.test.ts > deletion while reading before e 1080ms
+   → expected '\n\nEmpty the bio of this person. It …' not to contain 'PresentOnly'
+stdout | ../../../../data/k3r2s/b.probe.test.ts > a replacement account with matching text after the question
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> [1]
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 0 h old, not opened
+Number to open, n next, p previous, b back: [1]
+<clear>
+Report: other, from a profile, 2026-12-26 09:54 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ end_6
+Interests and languages of the reported account:
+│ 
+│ en
+Bio kept with this report:
+│ CopyOnly
+Bio now:
+│ PresentOnly
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ end_5
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, e empty bio, c close, b back: [e]
+
+Empty the bio of this person. It is not brought back. The person can write a new one.
+A copy kept with a report stays with the report.
+About:
+│ end_6
+The bio that is emptied:
+│ PresentOnly
+Type empty to do it, or anything else to go back: [empty]
+<clear>
+Report: other, from a profile, 2026-12-26 09:54 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ newname
+Interests and languages of the reported account:
+│ 
+│ en
+Bio kept with this report:
+│ CopyOnly
+Bio now: none.
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: active
+This person has a newer account.
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: 1
+  2026-12-26 09:54 UTC: empty bio
+
+Reporter:
+│ end_5
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+Done.
+The decision is about the newer account of the person.
+p preserve, s suspend, x ban, c close, b back: [b]
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 0 h old, opened
+Number to open, n next, p previous, b back: [b]
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> [q] [ { bio: '' } ] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_t9jiOi7fIVjqkxaNH_H2iL4K',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'empty_bio',
+    report_id: null,
+    account_id: 'acct_wPXB_SfRta1H8C_wYUg0-ynG',
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ × |probe-b| ../../../../data/k3r2s/b.probe.test.ts > a replacement account with matching text after the question 1114ms
+   → expected '' to be 'PresentOnly' // Object.is equality
+ ✓ |probe-b| ../../../../data/k3r2s/b.probe.test.ts > two readers race, one act, copy unchanged, no content in log 982ms
+stdout | ../../../../data/k3r2s/b.probe.test.ts > friend decline, yes, frames and narrow confirmation
+[
+  '<clear>',
+  '1 open reports   2 in force now   q leave',
+  '> [1]',
+  '<clear>',
+  'Open reports: 1 in 1 lines. Page 1.',
+  '1. other, profile, 0 h old, opened',
+  'Number to open, n next, p previous, b back: [1]',
+  'You know one of these two people. Read it anyway? Type yes: [yes]',
+  '<clear>',
+  'Window is too narrow (under 24 columns). Make it wider to read reports.',
+  'p preserve, s suspend, x ban, e empty bio, c close, b back: [e]',
+  '',
+  'Empty the bio of this person. It is not brought back. The person can write a new one.',
+  'A copy kept with a report stays with the report.',
+  'About:',
+  '│ end_10',
+  'The bio that is emptied:',
+  '│ hello',
+  '│ Done.',
+  '│ [2J',
+  'Type empty to do it, or anything else to go back: [no]',
+  '<clear>',
+  'Window is too narrow (under 24 columns). Make it wider to read reports.',
+  '',
+  'Nothing was done.',
+  'p preserve, s suspend, x ban, e empty bio, c close, b back: [b]',
+  '<clear>',
+  'Open reports: 1 in 1 lines. Page 1.',
+  '1. other, profile, 0 h old, opened',
+  'Number to open, n next, p previous, b back: [b]',
+  '<clear>',
+  '1 open reports   2 in force now   q leave',
+  '> [q]'
+]
+
+ × |probe-b| ../../../../data/k3r2s/b.probe.test.ts > friend decline, yes, frames and narrow confirmation 1243ms
+   → expected '<clear>\n1 open reports   2 in force …' not to match /CopyOnly|hello|Done\./
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  04:54:19
+   Duration  8.13s (tests 88%, transform 6%, import 6%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-b| ../../../../data/k3r2s/b.probe.test.ts > deletion after standing and before loading present bio
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'PresentOnly'
+
+- Expected
++ Received
+
+- PresentOnly
++ Report: other, from a profile, 2026-12-26 09:54 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ end_2
++ Interests and languages of the reported account:
++ │ 
++ │ en
++ Bio kept with this report:
++ │ CopyOnly
++ Bio now:
++ │ PresentOnly
++ The bio now is not the one that was reported.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ end_1
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+ ❯ ../../../../data/k3r2s/b.probe.test.ts:48:54
+     46|  expect(hits).toBe(1);expect(result.answer).toBe("shown");
+     47|  const text=reportScreen(result.view,80).join("\n");console.log(await …
+     48|  expect(text).toContain("CopyOnly");expect(text).not.toContain("Presen…
+       |                                                      ^
+     49| }));
+     50| it("deletion while reading before e",()=>run(async(k,a,b,id)=>{
+ ❯ run ../../../../data/k3r2s/b.probe.test.ts:35:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |probe-b| ../../../../data/k3r2s/b.probe.test.ts > deletion while reading before e
+AssertionError: expected '\n\nEmpty the bio of this person. It …' not to contain 'PresentOnly'
+
+- Expected
++ Received
+
+- PresentOnly
++
++
++ Empty the bio of this person. It is not brought back. The person can write a new one.
++ A copy kept with a report stays with the report.
++ About:
++ │ end_4
++ The bio that is emptied:
++ │ PresentOnly
++ Type empty to do it, or anything else to go back: [empty]
++ <clear>
++ Report: other, from a profile, 2026-12-26 09:54 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ This account is closed. If the person has registered again, that is not seen here.
++ Interests and languages of the reported account:
++ │ 
++ │ en
++ Bio kept with this report:
++ │ CopyOnly
++ Bio now: not shown.
++ Reported account made: 0 h ago
++ Now: closed
++ The person has deleted this account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ end_3
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ The person no longer has an account. Nothing was done.
++ p preserve, c close, b back: [b]
++ <clear>
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 0 h old, opened
++ Number to open, n next, p previous, b back: [b]
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > [q]
+
+ ❯ ../../../../data/k3r2s/b.probe.test.ts:53:93
+     51|  const lines=await k.stand(["1","1",async()=>{await k.remove(b);return…
+     52|  const text=lines.join("\n").split("[e]").at(-1);
+     53|  console.log(text,await k.decided());expect(await k.decided()).toEqual…
+       |                                                                                             ^
+     54| }));
+     55| it("a replacement account with matching text after the question",()=>r…
+ ❯ run ../../../../data/k3r2s/b.probe.test.ts:35:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |probe-b| ../../../../data/k3r2s/b.probe.test.ts > a replacement account with matching text after the question
+AssertionError: expected '' to be 'PresentOnly' // Object.is equality
+
+- Expected
++ Received
+
+- PresentOnly
+
+ ❯ ../../../../data/k3r2s/b.probe.test.ts:60:71
+     58|  expect(c.accountId).not.toBe(b.accountId);
+     59|  const now=await k.sql("SELECT bio FROM accounts WHERE id=$1",[c.accou…
+     60|  console.log(lines.join("\n"),now,await k.lines());expect(now[0].bio).…
+       |                                                                       ^
+     61| }));
+     62| it("two readers race, one act, copy unchanged, no content in log",()=>…
+ ❯ run ../../../../data/k3r2s/b.probe.test.ts:35:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |probe-b| ../../../../data/k3r2s/b.probe.test.ts > friend decline, yes, frames and narrow confirmation
+AssertionError: expected '<clear>\n1 open reports   2 in force …' not to match /CopyOnly|hello|Done\./
+
+- Expected:
+/CopyOnly|hello|Done\./
+
++ Received:
+"<clear>
+1 open reports   2 in force now   q leave
+> [1]
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 0 h old, opened
+Number to open, n next, p previous, b back: [1]
+You know one of these two people. Read it anyway? Type yes: [yes]
+<clear>
+Window is too narrow (under 24 columns). Make it wider to read reports.
+p preserve, s suspend, x ban, e empty bio, c close, b back: [e]
+
+Empty the bio of this person. It is not brought back. The person can write a new one.
+A copy kept with a report stays with the report.
+About:
+│ end_10
+The bio that is emptied:
+│ hello
+│ Done.
+│ [2J
+Type empty to do it, or anything else to go back: [no]
+<clear>
+Window is too narrow (under 24 columns). Make it wider to read reports.
+
+Nothing was done.
+p preserve, s suspend, x ban, e empty bio, c close, b back: [b]
+<clear>
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 0 h old, opened
+Number to open, n next, p previous, b back: [b]
+<clear>
+1 open reports   2 in force now   q leave
+> [q]"
+
+ ❯ ../../../../data/k3r2s/b.probe.test.ts:80:52
+     78|  expect(accepted.filter(s=>s==="│ Done.").length).toBeGreaterThanOrEqu…
+     79|  const narrow=await k.stand(["1","1","yes","e","no","b","b","q"],{...o…
+     80|  console.log(narrow);expect(narrow.join("\n")).not.toMatch(/CopyOnly|h…
+       |                                                    ^
+     81| }));
+     82|
+ ❯ run ../../../../data/k3r2s/b.probe.test.ts:35:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

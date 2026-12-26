@@ -12,6 +12,10 @@ const url=new URL(readConfig(env).DATABASE_URL);
 if(url.hostname!=="127.0.0.1")throw Error("nonlocal");
 url.pathname="/postgres";
 const db=new Pool({connectionString:url.href,connectionTimeoutMillis:2500});
+if(process.argv[2]==="check"){
+ console.log((await db.query("SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname='yaarian_k3r2s_test') AS present")).rows);
+ await db.end();process.exit(0);
+}
 function run(name,cwd,args){
  const r=spawnSync(process.cwd()+"/"+app+"/node_modules/.bin/vitest",["run","--maxWorkers=1",...args],{env,cwd,encoding:"utf8"});
  const output=r.stdout+r.stderr;
@@ -34,6 +38,7 @@ try{
     console.log("start",item);
     if(item==="suite")run(name+"-suite",backend,["--testTimeout=15000","--hookTimeout=30000","src/staff/",...(name==="g"?["src/safety/"]:["src/lock-sites","src/auth/account-status.test.ts","src/upgrade.test.ts"])]);
     else if(item==="scan")run(name+"-scan",backend,["src/lock-sites.pstatic-s5d2.test.ts","-t","real production sources"]);
+    else if(item==="retention")run(name+"-retention",backend,["src/backend.test.ts","-t","validates reports and retains preserved rows"]);
     else if(item==="type"){
      const r=spawnSync("npm",["run","typecheck"],{env,cwd:app,encoding:"utf8"});
      writeFileSync("data/k3r2s/"+name+"-type.log",r.stdout+r.stderr);console.log("typecheck",r.status);

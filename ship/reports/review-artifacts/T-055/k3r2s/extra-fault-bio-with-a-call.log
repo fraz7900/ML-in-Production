@@ -1,0 +1,19 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ |fault-bio-with-a-call| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given 94ms
+ ✓ |fault-bio-with-a-call| src/bio-opener.test.ts > T-055 bio and question (requires compose) > refuses what the contract refuses, stores nothing of it and logs none of it 47ms
+ ✓ |fault-bio-with-a-call| src/bio-opener.test.ts > T-055 bio and question (requires compose) > never fails to give a card because of a bio that today's rules refuse 57ms
+ ✓ |fault-bio-with-a-call| src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card 87ms
+ ✓ |fault-bio-with-a-call| src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one 134ms
+ ✓ |fault-bio-with-a-call| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship 118ms
+ ✓ |fault-bio-with-a-call| src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it 170ms
+ ✓ |fault-bio-with-a-call| src/report-evidence-migration.test.ts > report evidence migration > fills existing and preserved reports from their message and leaves the rest of each row alone 2429ms
+ ✓ |fault-bio-with-a-call| src/staff/store-migration.test.ts > report results migration > leaves every stored report as it was, preserved ones too 1733ms
+
+ Test Files  3 passed (3)
+      Tests  9 passed (9)
+   Start at  02:22:31
+   Duration  7.73s (tests 79%, import 11%, transform 10%)
+
+APPLIED bio-with-a-call safety/routes.ts

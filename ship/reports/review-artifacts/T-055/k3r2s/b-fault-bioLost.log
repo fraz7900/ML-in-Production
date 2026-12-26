@@ -1,0 +1,146 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ × |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ 355ms
+   → expected '<clear>\nProtection off: STAFF_ACCOUN…' to contain '│ Call me at night.'
+ ✓ |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > says that they are the same, or that there is none 298ms
+ ✓ |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the present bio on a report of another kind, with nothing kept 225ms
+ × |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account 306ms
+   → expected '<clear>\nProtection off: STAFF_ACCOUN…' to contain '│ Kept words.'
+ ✓ |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account 356ms
+ ✓ |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen 226ms
+ ✓ |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line 188ms
+ ✓ |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio of the newer account of the phone, and says so 190ms
+ ✓ |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > answers busy, unsure and not_stored, and keeps the bio when nothing was done 2224ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  04:54:40
+   Duration  5.80s (tests 91%, transform 6%, import 4%)
+
+APPLIED bioLost staff/screens.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ
+AssertionError: expected '<clear>\nProtection off: STAFF_ACCOUN…' to contain '│ Call me at night.'
+
+- Expected
++ Received
+
+- │ Call me at night.
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
++ <clear>
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, not opened
++ Number to open, n next, p previous, b back: 
++ <clear>
++ Report: other, from a profile, 2026-12-26 08:54 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h2_tbHN0d
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio kept with this report:
++ Call me at night.
++ Bio now:
++ │ I like music.
++ │ Done.
++ The bio now is not the one that was reported.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_jda4KW
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, e empty bio, c close, b back: 
++ <clear>
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, opened
++ Number to open, n next, p previous, b back: 
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ src/staff/bio.test.ts:48:88
+     46|     const screen = await stand([...open, ...leave]);
+     47|     for (const words of ["Bio kept with this report:", "\u2502 Call me…
+     48|       "\u2502 Done.", "The bio now is not the one that was reported."]…
+       |                                                                                        ^
+     49|     expect(screen).not.toMatch(/^Done\.$/m);
+     50|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |fault-bioLost| src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account
+AssertionError: expected '<clear>\nProtection off: STAFF_ACCOUN…' to contain '│ Kept words.'
+
+- Expected
++ Received
+
+- │ Kept words.
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
++ <clear>
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, not opened
++ Number to open, n next, p previous, b back: 
++ <clear>
++ Report: other, from a profile, 2026-12-26 08:54 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h8_bIJrXK
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio kept with this report:
++ Kept words.
++ Bio now: not shown.
++ Reported account made: 0 h ago
++ Now: suspended until lifted, reason: rules
++ The person has deleted this account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h7_MNZrbI
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, x ban, c close, b back: 
++ <clear>
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, opened
++ Number to open, n next, p previous, b back: 
++ <clear>
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ src/staff/bio.test.ts:74:20
+     72|     await t.sql("INSERT INTO account_erasures (account_id, asked_at, d…
+     73|     const screen = await stand([...open, ...leave]);
+     74|     expect(screen).toContain("\u2502 Kept words.");
+       |                    ^
+     75|     expect(screen).toContain("Bio now: not shown.");
+     76|     expect(screen).not.toContain("Present secret.");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

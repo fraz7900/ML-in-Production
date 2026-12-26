@@ -1,0 +1,68 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ |fault-loseID| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspended hidden lines 3ms
+ ✓ |fault-loseID| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 479: every PERSON_READS sentence matches suspendedTexts.ts 2ms
+ ✓ |fault-loseID| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 261ms
+ ✓ |fault-loseID| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 547: confirmation prints handle from pre-confirm re-read, not old report handle 283ms
+ ✓ |fault-loseID| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle 365ms
+ × |fault-loseID| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason 408ms
+   → expected 'done' to be 'changed' // Object.is equality
+ ✓ |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 571: preserve carries closed as well as preserved 318ms
+ ✓ |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 572: suspension after deletion during reason choice discloses the deletion 314ms
+ ✓ |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: in force snapshot does not display an active account as suspended 288ms
+ ✓ |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: open reports list and totals come from one snapshot 237ms
+ ✓ |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 575: close refuses a note with no visible text (zero-width joiner) 295ms
+ × |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 576: lift refuses a fresh ban with the same reason after a lift 317ms
+   → expected [ 'ban', 'lift', 'ban', 'lift' ] to deeply equal [ 'ban', 'lift', 'ban' ]
+ ✓ |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing 292ms
+ ✓ |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 547: confirmation uses the handle from the pre-confirm re-read 402ms
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 12 passed (14)
+   Start at  02:17:51
+   Duration  7.21s (tests 80%, transform 13%, import 7%)
+
+APPLIED loseID staff/decide.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault-loseID| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 576: lift refuses a fresh ban with the same reason after a lift
+AssertionError: expected [ 'ban', 'lift', 'ban', 'lift' ] to deeply equal [ 'ban', 'lift', 'ban' ]
+
+- Expected
++ Received
+
+  [
+    "ban",
+    "lift",
+    "ban",
++   "lift",
+  ]
+
+ ❯ src/staff/k3f-repro.test.ts:127:29
+    125|       return "lift";
+    126|     }, "b", "q"]);
+    127|     expect(await actions()).toEqual(["ban", "lift", "ban"]);
+       |                             ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |fault-loseID| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason
+AssertionError: expected 'done' to be 'changed' // Object.is equality
+
+Expected: "changed"
+Received: "done"
+
+ ❯ src/staff/k3g-closings.test.ts:153:67
+    151|       barLogN: snap.barLogN,
+    152|     };
+    153|     expect((await lift(services(), "s1", b.id, expected)).answer).toBe…
+       |                                                                   ^
+    154|     // Ensure suspend helper stays exercised in this file for fault ru…
+    155|     expect(suspend).toBeTypeOf("function");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

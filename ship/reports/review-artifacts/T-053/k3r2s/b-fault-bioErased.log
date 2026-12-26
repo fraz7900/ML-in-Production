@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ 321ms
+ ✓ |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > says that they are the same, or that there is none 355ms
+ ✓ |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the present bio on a report of another kind, with nothing kept 317ms
+ ✓ |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account 281ms
+ ✓ |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account 452ms
+ ✓ |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen 385ms
+ × |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line 286ms
+   → expected { answer: 'done' } to deeply equal { answer: 'changed' }
+ ✓ |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio of the newer account of the phone, and says so 242ms
+ ✓ |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > answers busy, unsure and not_stored, and keeps the bio when nothing was done 2263ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  04:54:34
+   Duration  6.30s (tests 91%, transform 5%, import 3%)
+
+APPLIED bioErased staff/decide.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault-bioErased| src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line
+AssertionError: expected { answer: 'done' } to deeply equal { answer: 'changed' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "changed",
++   "answer": "done",
+  }
+
+ ❯ src/staff/bio.test.ts:119:42
+    117|     expect(await run(closed.id, "Words.")).toEqual({ answer: "no_livin…
+    118|     await t.sql("INSERT INTO account_erasures (account_id, asked_at, d…
+    119|     expect(await run(full.id, "Words.")).toEqual({ answer: "changed" }…
+       |                                          ^
+    120|     expect(await bioOf(full)).toBe("Words.");
+    121|     expect(await emptied()).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
