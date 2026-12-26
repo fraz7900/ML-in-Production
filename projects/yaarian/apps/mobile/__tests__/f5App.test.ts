@@ -2,6 +2,7 @@ import { mount, type Mounted } from "../test-support/realApp/mount";
 import React from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import { AppRoot } from "../App";
+import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { EventBus } from "../src/events/bus";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
@@ -73,7 +74,7 @@ test.each(["chat", "profile"] as const)("579: Close on the empty card preserves 
   const api = { block: jest.fn(), report: jest.fn() } as never;
   const outbox = new SafetyOutbox(api, new EventBus());
   const card = mount(React.createElement(PracticeReport, {
-    reporting: { api, outbox, blockPeer: async () => "ok", open: null, set: jest.fn() },
+    reporting: { api, outbox, blockPeer: async () => "ok" as const, open: null, set: jest.fn() },
     reported: { requestId: "r1", accountId: FRIEND, name: "quiet_owl" },
     covered: () => false,
   }));
@@ -241,6 +242,21 @@ test.each([[FRIEND, ME], [ME, FRIEND]])("147: no hello after an accepted request
     expect([first, after, action(q.app, OFFER) !== undefined]).toEqual([false, false, false]);
   } finally {
     q.app.unmount();
+  }
+});
+
+test.each([[FRIEND, ME], [ME, FRIEND]])("147: accepted request from %s to %s is recognized with own profile unloaded", async (from, to) => {
+  const api = {
+    getProfile: async () => CARD,
+    listFriendRequests: async () => ({ items: [request(from, to, "accepted")] }),
+  } as never;
+  const app = mount(React.createElement(ProfileScreen, { api, profile: CARD, own: null, onBack: jest.fn() }));
+  try {
+    await app.pass();
+    expect(app.text()).toContain("You're already connected");
+    expect(action(app, OFFER)).toBeUndefined();
+  } finally {
+    app.unmount();
   }
 });
 

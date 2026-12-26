@@ -120,9 +120,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       .listFriendRequests()
       .then((reply) => {
         if (!signInIsCurrent() || !mounted.current || !outgoingReads.current.isCurrent(mine) || !Array.isArray(reply?.items)) return;
-        const related = (from: AccountId, to: AccountId) =>
-          (from === own.accountId && to === profile.accountId) || (from === profile.accountId && to === own.accountId);
-        if (reply.items.some((r) => r.status === "accepted" && related(r.from, r.to))) {
+        if (reply.items.some((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId))) {
           rememberAsked(askedKey, profile.accountId);
           setListBlocked(true);
           setAsking(false);

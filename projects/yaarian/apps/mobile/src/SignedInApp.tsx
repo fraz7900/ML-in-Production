@@ -118,12 +118,12 @@ function WaitScreen({ title, state, onSignOut, onBack }: { title: string; state:
   );
 }
 
-/** Simple state-based navigation (the pinned dependencies have no navigation library). */
 function LateReportThanks({ text }: { text: string | null }) {
   useSpoken(text);
   return text === null ? null : <Notice text={text} live />;
 }
 
+/** Simple state-based navigation (the pinned dependencies have no navigation library). */
 export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onStood, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined, follows = null, callsOut = false }: SignedInAppProps) {
   const styles = useStyles();
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new

@@ -6,6 +6,7 @@ import type { ApiClient } from "../api/client";
 import type { Catalog } from "../catalog";
 import { messageFor } from "../hooks/useLoader";
 import { useResync } from "../hooks/useResync";
+import type { SessionScope } from "../sync/sessionScope";
 import { createLatestOnly } from "../viewmodel/latestOnly";
 import type { PracticeDoor } from "../viewmodel/practiceAsk";
 import { Button, Chip, Notice, PersonCircle, Row, Screen, Tile } from "../ui/kit";
@@ -30,7 +31,7 @@ import { PROFILE_GONE_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
-export function DiscoveryScreen({ api, scope, catalog, own, blockPeer, outbox = null, practice = null, resyncs = 0 }: { api: ApiClient; scope?: import("../sync/sessionScope").SessionScope | undefined; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null; resyncs?: number }) {
+export function DiscoveryScreen({ api, scope, catalog, own, blockPeer, outbox = null, practice = null, resyncs = 0 }: { api: ApiClient; scope?: SessionScope | undefined; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null; resyncs?: number }) {
   const look = useText();
   const styles = useStyles();
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
