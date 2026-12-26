@@ -78,4 +78,47 @@ describe.skipIf(skipDbTests)("F6c A & B: transact deadline fixes", { timeout: 30
       await suite.close();
     }
   });
+
+  it("578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT", async () => {
+    const suite = await isolatedDatabase();
+    let mono = 1000;
+    const perfSpy = vi.spyOn(performance, "now").mockImplementation(() => mono);
+    const commitTimeouts: Array<number | undefined> = [];
+    try {
+      const origConnect = suite.pool.connect.bind(suite.pool);
+      const wrappedPool = new Proxy(suite.pool, {
+        get(target, prop) {
+          if (prop === "connect") {
+            return async () => {
+              const client = await origConnect();
+              const origQuery = client.query.bind(client);
+              return new Proxy(client, {
+                get(c, cp) {
+                  if (cp === "query") {
+                    return (request: unknown, values?: unknown) => {
+                      const cfg = typeof request === "string" ? { text: request } : (request as { text?: string; query_timeout?: number });
+                      if (cfg.text?.includes("SELECT 1")) mono += 600;
+                      if (cfg.text === "COMMIT") commitTimeouts.push(cfg.query_timeout);
+                      return values !== undefined
+                        ? origQuery(request as string, values as unknown[])
+                        : origQuery(request as string);
+                    };
+                  }
+                  const v = Reflect.get(c, cp, c);
+                  return typeof v === "function" ? v.bind(c) : v;
+                },
+              });
+            };
+          }
+          const v = Reflect.get(target, prop, target);
+          return typeof v === "function" ? v.bind(target) : v;
+        },
+      });
+      await transact(wrappedPool, async (db) => { await db.query("SELECT 1"); }, { statementTimeoutMs: 1_000, transactionTimeoutMs: 1_000 });
+      expect(commitTimeouts).toEqual([400]);
+    } finally {
+      perfSpy.mockRestore();
+      await suite.close();
+    }
+  });
 });

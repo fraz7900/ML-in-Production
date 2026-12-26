@@ -49,6 +49,25 @@ describe.skipIf(skipDbTests)("F6c: line, step, deadline, queue (598, 546, 578, 6
       expect(stepRes.status).toBe("not_due");
       expect((await one<{ c: number }>(suite.pool, "SELECT count(*)::int AS c FROM messages WHERE friendship_id = $1", [fr]))!.c).toBe(1);
       expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "SELECT chat_erased_at FROM friendships WHERE id = $1", [fr]))?.chat_erased_at).toBeNull();
+
+      // Fresh pair with opener_* and NO message, line ahead -> final UPDATE must stay not_due with opener_* untouched.
+      const dNoMsg = await people.person();
+      const reqNoMsg = await people.askFriend(l, dNoMsg);
+      await people.send("POST", `/v1/friend-requests/${reqNoMsg.id}/actions`, dNoMsg, { requestId: reqNoMsg.id, action: "accept" });
+      const frNoMsg = await getFriendshipId(suite.pool, l, dNoMsg);
+      await suite.pool.query(
+        "UPDATE friendships SET opener_asked_by = $2, opener_prompt_id = 'learn_together', opener_language = 'es', opener_interest = 'music' WHERE id = $1",
+        [frNoMsg, dNoMsg.accountId],
+      );
+      await people.block(l, dNoMsg);
+      await suite.pool.query("UPDATE erase_line SET line = (SELECT removed_at FROM friendships WHERE id = $1) + interval '1 hour' WHERE id = 1", [frNoMsg]);
+      expect((await eraseChatStep(suite.pool, frNoMsg)).status).toBe("not_due");
+      const openerRow = await one<{ opener_prompt_id: string | null; chat_erased_at: Date | null }>(
+        suite.pool,
+        "SELECT opener_prompt_id, chat_erased_at FROM friendships WHERE id = $1",
+        [frNoMsg],
+      );
+      expect(openerRow).toEqual({ opener_prompt_id: "learn_together", chat_erased_at: null });
     } finally {
       await app.close();
       await suite.close();
