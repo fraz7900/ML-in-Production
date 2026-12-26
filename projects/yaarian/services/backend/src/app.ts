@@ -98,7 +98,9 @@ function safeStatusCode(error: unknown): number {
   }
 }
 
-// Longer than a sign-in of the events socket may take.
+// Far longer than a healthy sign-in of the events socket, but not than every one that is permitted: while the database
+// is slow (up to 2.5 s for a connection, then 12.5 s for the first LISTEN) the limit can end a good sign-in, and the app
+// tries again (F-T-051-311). A socket that is open has no such limit, however silent.
 export const UPGRADE_LIMIT_MS = 10_000;
 // For a request to arrive whole, headers and body. Fastify sets none, so a stranger could hold a connection for good. Our
 // bodies are a few kB; the 1 MiB that is accepted at most needs 35 kB/s within this time.

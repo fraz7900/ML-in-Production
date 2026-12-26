@@ -8,6 +8,7 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, REQUEST_TIMEOUT_MS, startServer, UPGRADE_LIMIT_MS } from "./app.js";
+import { Revocations } from "./auth/revocations.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -149,6 +150,26 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect(await letGo(app, 2_000)).not.toBeNull();
   });
 
+  // F-T-051-311: unlike an open socket, which may be silent for ever (above), a sign-in on its way has the limit.
+  it("ends a permitted sign-in that takes longer than the limit, as a slow database can make it", async () => {
+    const app = build();
+    const listen = vi.spyOn(Revocations.prototype, "listen")
+      .mockImplementation(() => pause(UPGRADE_LIMIT_MS + 3_000));
+    try {
+      const port = await startServer(app, 0);
+      const made = await app.inject({ method: "POST", url: "/v1/accounts", payload: { installId: randomUUID(),
+        handle: "upgrade_slow", clientVersion: "2.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true } });
+      const { sessionToken } = RegisterResponse.parse(made.json());
+      const one = client(port, upgradeRequest("/v1/events").replace("\r\n\r\n",
+        `\r\nSec-WebSocket-Protocol: yaarian.v1, ${sessionToken}\r\n\r\n`));
+      await pause(500); // the server has the connection, and the sign-in waits
+      const after = await letGo(app, UPGRADE_LIMIT_MS + 2_000);
+      expect([after !== null && after > UPGRADE_LIMIT_MS - 2_000, one.answer(), listen.mock.calls.length]).toEqual([true, "", 1]);
+    } finally {
+      listen.mockRestore();
+    }
+  });
+
   it("answers an ordinary refused request and leaves its kept-alive connection usable", async () => {
     const app = build("2.0.0");
     const one = client(await startServer(app, 0), "GET /v1/discovery HTTP/1.1\r\nHost: x\r\n\r\n");
@@ -163,15 +184,21 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
   // for a kept-alive connection is left as it is in production.
   const plain = "GET /v1/catalog HTTP/1.1\r\nHost: x\r\n\r\n";
   const wants = upgradeRequest("/v1/discovery");
+  // F-T-051-321: what reached the routing is said too. An upgrade behind an unanswered request must not (the plugin
+  // would route it), and nothing behind an upgrade does.
+  const [p, u] = ["/v1/catalog", "/v1/discovery"];
   it.each([
-    ["a plain request, then an upgrade", plain + wants],
-    ["an upgrade, then a plain request", wants + plain],
-    ["several plain requests, then an upgrade", plain + plain + plain + wants],
-    ["a plain request, then two upgrades", plain + wants + wants],
-  ])("lets go of one packet with %s, and the server stops", async (_name, packet) => {
+    ["a plain request, then an upgrade", plain + wants, [p]],
+    ["an upgrade, then a plain request", wants + plain, [u]],
+    ["several plain requests, then an upgrade", plain + plain + plain + wants, [p, p, p]],
+    ["a plain request, then two upgrades", plain + wants + wants, [p]],
+  ])("lets go of one packet with %s, and the server stops", async (_name, packet, reached) => {
     const app = build();
+    const routed: string[] = [];
+    app.addHook("onRequest", async (request) => { routed.push(request.url); });
     client(await startServer(app, 0), packet);
     await pause(500);
+    expect(routed).toEqual(reached);
     expect(await letGo(app, UPGRADE_LIMIT_MS + 5_000)).not.toBeNull();
     const closed = app.close().then(() => "stopped");
     expect(await Promise.race([closed, pause(3_000).then(() => "still open")])).toBe("stopped");
@@ -226,6 +253,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
 
   it("gives a whole request a limit, and says so to the client (F-T-051-135)", async () => {
     const app = build();
+    expect(REQUEST_TIMEOUT_MS).toBe(30_000); // as a number: a slow phone's upload has this long (F-T-051-327)
     expect([app.server.requestTimeout, app.server.headersTimeout]).toEqual([REQUEST_TIMEOUT_MS, REQUEST_TIMEOUT_MS]);
     app.server.requestTimeout = app.server.headersTimeout = 1_000;
     const one = client(await startServer(app, 0), partial);
