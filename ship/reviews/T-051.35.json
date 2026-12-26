@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "422b29834215af9fa13034ffe77b54244551956e",
+  "base": "fa27d004e62d1b1a622486416191242a8ca9f345",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "afef8c94-221e-4c67-b80b-c40292517edb"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:42:26.263738+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 H1b to H1e fa27d004..422b2983. Dockerfile uses the D-505 base digest by default, workspace installs with scripts off, npm prune and a non-root runtime. F-T-051-171 through 174 repaired by 92845ec5 on the joined line. The old prune helper is not run. At f6128ce2 all three no-image checker self-tests passed. Approved local inspect and history showed first-test-2 is later revision 819bb174, Linux amd64, 388575895 bytes, user node, inherited docker-entrypoint.sh and node dist/index.js, Node 24.23.0 and the expected copy layers. Those observations are not a build or contents proof at either review head. No pulls, builds, containers or live rollout.",
+    "findings": [
+      {
+        "id": "F-T-051-336",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 105,
+        "title": "The release check does not reconcile the migration files with the intended revision",
+        "evidence": "[missing context] check:image requires the executable and runtime packages but does not compare the names and bytes of migrations with the checkout. build.test.ts checks the host build. migrate reads just the files present and explicitly allows gaps. A missing SQL file in an otherwise usable image could leave startup reporting migrated. Compare a manifest of migration names and hashes against the intended release, including on a restore trial.",
+        "test": "Read check-image.ts at 422b2983 and f6128ce2, build.test.ts and db.ts migrationFiles. No altered image built.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-337",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/Dockerfile",
+        "line": 4,
+        "title": "The base digest is pinned without a visible update check",
+        "evidence": "[missing context] The Yaarian workflow selects Node from .nvmrc (24) and runs source tests but does not compare the image digest, test this runtime or notify an owner of base refreshes. Rebuilding the same Dockerfile leaves the same Node and Debian layers. Assign the release owner a recurring digest and vendor notice check and retest the built artifact before each approved update.",
+        "test": "Read Dockerfile, .nvmrc, package.json and .github/workflows/yaarian.yml. No external update service or registry checked.",
+        "decision": null
+      }
+    ]
+  }
+}

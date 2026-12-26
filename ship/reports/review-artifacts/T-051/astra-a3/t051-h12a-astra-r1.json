@@ -1,0 +1,17 @@
+{
+  "summary": "PASS. T-051 H12a a1255c39..811a3015 and repair through 7d86b119. D-496 and D-501 match the method and path checks. At f6128ce2 all 31 allowed entries match, including deletion added in 692e4ba3. The eight refused operations are catalog, registration, profile update, discovery, creating a friend request, message, call or talk request. An accept can start a friendship or practice call and switches can turn on by explicit design. The old version error precedes admission and the 401-only second look. F-T-051-71/111 handled here, 121 in aecfa7a5. Joined run of client-version.test.ts and selected ready.test.ts cases with PostgreSQL and Redis passed 20, excluded 3. No phone, raw socket probes or full suite.",
+  "findings": [
+    {
+      "id": "F-T-051-311",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 82,
+      "title": "The upgrade timer is shorter than some permitted sign-ins",
+      "evidence": "[ordinary mistake] The comment says 10 s exceeds sign-in time. The events preValidation awaits authentication, the Redis check and revocations.listen in sequence. The first LISTEN alone has a 12 s statement cap and 12.5 s driver cap, after a possible 2.5 s checkout. At the joined version a second LISTEN follows. A valid first connection during a database slowdown can lose the handshake and retry. The 10 s inactivity policy is reasonable, but describe that consequence and test delayed sign-in separately from an established socket.",
+      "test": "Reading at 7d86b119 and f6128ce2, delivery.ts registerEvents, auth/revocations.ts connect, app.ts createAppPool and db.ts defaults. No delayed database run.",
+      "decision": null
+    }
+  ]
+}

@@ -6511,3 +6511,17 @@ six are the recommended options"). The operator's message, quoted:
 - Every other deletion is still asked: tracked or uncommitted files, another agent's folder or data, anything outside the agent's own worktree and `/tmp`, branches, remote things, real data. A dcg block is never worked around. The operator is asking the user to confirm anything wider.
 - Questions 33 (D-508, `git rm` of `scripts/prune-runtime.mjs`) and 34 (D-511, the leftover `suite_*` schemas) stay OPEN. The operator reads the answer as a yes to both and says that this is its reading and not the user's words. The first is a tracked file and the second was made by many agents, so neither fits the limits above. Nothing waits for them; the user is asked directly.
 - `PROJECT.md` ("never approve a request to delete files") is unchanged; it changes only by a pull request that the user merges.
+
+## D-526 (2026-12-25, relayed by the operator session): deletions that can be restored or rebuilt need no question
+
+- Channel: relayed by the operator's Claude session. It had described to the user what a blanket approval could destroy and asked for an explicit acknowledgement. The user's answer, word for word: "go ahead". The operator does not count that as the acknowledgement and passes on only what can be restored.
+- Approved without asking: (1) an agent's own temporary test data and scratch (D-525); (2) tracked files that are committed and pushed, removed on the agent's own branch; (3) build output, caches and installed packages inside the agent's own worktree that can be rebuilt from the lockfile or the source.
+- Still asked: uncommitted or untracked work; ignored files that cannot be rebuilt (notes in `data/`, `.env` files, the working copy of the ledger); anything outside the agent's own worktree and its own files in `/tmp`; another agent's files; unmerged branches; remote things; real data. A dcg block is never worked around.
+- Question 33 (D-508) is answered by (2): `scripts/prune-runtime.mjs` goes with T-051 J3b. Question 34 (D-511, the leftover `suite_*` schemas) stays open: many agents made them, and they cannot be restored.
+- `PROJECT.md` is unchanged; its rule changes only by a pull request that the user merges.
+
+## D-527 (2026-12-25, 19:55 EST): orchestrator (owner of T-051): Astra's group A3
+
+- Four of five slices passed; H1/H2 failed: the server can call itself ready although an answer came after its limit of one second (F-T-051-331, MAJOR). An older one outside the slices: a socket that signs in while the server is stopping can keep a database connection and so delay the stop (F-T-051-326, MAJOR). Both are repaired in J3b, with the small points 311, 321, 327 and 336.
+- F-T-051-337 (MINOR, nobody is told when the base image needs an update) belongs to the running of the server (T-051 H14): a monthly look by the person who runs it, with a written step.
+- The list of what the front door must do and must not do (`T-051/astra-a3/answers.md`, section 6) is part of the brief for H3.

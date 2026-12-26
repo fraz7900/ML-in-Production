@@ -1,0 +1,17 @@
+{
+  "summary": "FAIL. T-051 H1 and H2 fdbfc5f8..fa27d004. One new MAJOR still present at f6128ce2. The built entry uses module-relative migrations. The dedicated Postgres pool has one client. Startup awaits migrations and the era barrier before listening. The read-only check was added in 6094e934's H1c line (joined ddf62718). The selected client-version and ready tests passed 20 with 3 connection interruption cases excluded. The new timing check failed. No build or forced restart run.",
+  "findings": [
+    {
+      "id": "F-T-051-331",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/ready.ts",
+      "line": 37,
+      "title": "Readiness can turn green from a dependency answer outside its one-second limit",
+      "evidence": "[ordinary mistake] H2 point 1 and README at fa27d004 line 29 require both answers within 1 s. Promise.race tests which callback runs first, without checking elapsed monotonic time. With a simulated event-loop pause crossing the deadline, the dependency completed at 1301 ms and createReadiness returned true. A separate 2300 ms simulated check returned false first and then true with ready_again and only one database call. The next look races the original pending work against a fresh timer. The route maps true directly to 200 and caches it. Keep the original start and deadline with each pending round, reject late success even if the timer has not fired, and allow only a fresh round to restore readiness. The second case models the injected check interface. Production driver timeouts usually settle it sooner. The same race is at joined ready.ts line 43.",
+      "test": "data/astra-a3/readiness.mts from repository root with timeout 10s node data/astra-a3/readiness.mts. At f6128ce2 actual [true,false,true], expected [false,false,false]. Real Node timers with simulated dependencies, no production outage claimed.",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "summary": "PASS. T-051 H15b aecfa7a5..af4b4985. No gating findings. The 30 s timer applies to receipt of the public request, not to the handler. Node checks every second. Shutdown separately cuts tracked HTTP connections, not established WebSockets or work already running. Allow 60 s as documented at 7d1b7def, not a guarantee. The timer cleanup test was added in 2c16cc48. The webhook limitation (141) and unread-output limit (142) remain separate. One ordinary events handshake overlapped with app.close at f6128ce2, with an instrumented pause. No malformed traffic, process signals, real phone or full suite.",
+  "findings": [
+    {
+      "id": "F-T-051-326",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/delivery.ts",
+      "line": 376,
+      "title": "An in-flight events sign-in can acquire a pool client after the subscription listener has closed",
+      "evidence": "[missing context] preClose awaits revocations.close before HTTP work drains. Authentication and the rate check of an already admitted handshake can finish later. Its listen call leases a client after close has returned. At f6128ce2 an ordinary first events connection paused after the rate check produced listen after close true, one leased client after app.close with an injected pool, zero after an extra explicit cleanup. In production the app owns the pool and waits for pool.end, which waits for all leased clients (pg-pool index.js 133-143). This can prevent graceful exit beyond the HTTP cutoff. The preClose and delayed listen are already present in a1255c39. Mark the listener closed before awaiting and refuse new listen calls after this point.",
+      "test": "data/astra-a3/events-close.mts. From projects/yaarian run NODE_ENV=test YAARIAN_TEST_DATABASE=yaarian_astra_a3_test timeout 35s node --import tsx ../../data/astra-a3/events-close.mts. Expected zero, observed one. Process exit inferred, no SIGTERM sent.",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-327",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+      "line": 229,
+      "title": "The request timeout tests do not pin the production duration",
+      "evidence": "[ordinary mistake] The initial assertion compares both settings with the same imported constant used by app.ts. The test then replaces the settings with 1000 ms. Changing REQUEST_TIMEOUT_MS itself to 3000 would leave this assertion and the shortened tests unchanged, although a phone with a slow upload would have a tenth of the intended time. Assert 30000 directly as well.",
+      "test": "Reading at af4b4985 and f6128ce2, no changed constants run.",
+      "decision": null
+    }
+  ]
+}

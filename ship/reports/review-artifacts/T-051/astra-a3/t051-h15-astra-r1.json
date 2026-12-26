@@ -1,0 +1,17 @@
+{
+  "summary": "PASS. T-051 H15 7d86b119..aecfa7a5. The listener handles the overlap before the plugin assigns its response. The routing wrapper still has a separate job for HTTP replies. Idle connections can be reused after a finished reply. Dedicate an upstream connection for the events upgrade and do not pipeline it behind an outstanding reply. F-T-051-131 through 135 subsequently addressed in af4b4985. Source and existing test review only, including the local Node 24.21.0 implementation. No new wire tests.",
+  "findings": [
+    {
+      "id": "F-T-051-321",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+      "line": 220,
+      "title": "The plugin compatibility test observes just one of the two dispatch cases",
+      "evidence": "[missing context] The guard records routing only on an isolated discovery request. The overlap tests check connection release and shutdown, but never assert the other assumption in the adjacent comment, that the plugin does not dispatch the upgrade while a previous response is outstanding. A change in dispatch order can leave those socket counts unchanged. Assert which requests reached routing in the existing overlap tests, including after a plugin update.",
+      "test": "Read upgrade.test.ts at aecfa7a5 and f6128ce2 and the installed @fastify/websocket index.js onUpgrade. No fault injected.",
+      "decision": null
+    }
+  ]
+}
