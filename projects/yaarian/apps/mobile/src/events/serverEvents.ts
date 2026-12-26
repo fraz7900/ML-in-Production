@@ -1,4 +1,4 @@
-import { EventId, ServerEvent, ServerEventV2, SIGNALING_PROTOCOL_VERSION, SIGNALING_PROTOCOL_VERSION_V2, UtcTimestamp } from "@yaarian/shared";
+import { EventId, ServerEvent, ServerEventV2, SIGNALING_PROTOCOL_VERSION, SIGNALING_PROTOCOL_VERSION_V2 } from "@yaarian/shared";
 import { z } from "zod";
 
 import { ReadableFriendRequest } from "../api/endpoints";
@@ -24,7 +24,6 @@ function parseFrame<E>(schema: z.ZodType<E>, expectedVersion: number, data: unkn
         v: z.literal(expectedVersion),
         eventId: EventId,
         type: z.literal(obj.type),
-        occurredAt: UtcTimestamp,
         request: ReadableFriendRequest,
       });
       const hit = parseServerData(tolerant, raw);

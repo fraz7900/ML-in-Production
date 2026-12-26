@@ -60,16 +60,26 @@ export function ProfileSetupScreen({
   const look = useText();
   const [start] = useState<ProfileDraft>(() => (initial === undefined ? EMPTY_PROFILE_DRAFT : draftFromProfile(initial)));
   const [draft, setDraft] = useState<ProfileDraft>(start);
+  const latestDraft = useRef(draft);
+  latestDraft.current = draft;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const saving = useRef(false);
   useSpoken(error);
 
+  const isDirty = (value: ProfileDraft): boolean =>
+    (value.bio ?? "") !== (start.bio ?? "") || !sameSet(value.languages, start.languages) || !sameSet(value.interests, start.interests);
+  const applyDraft = (update: (current: ProfileDraft) => ProfileDraft) => {
+    const next = update(latestDraft.current);
+    latestDraft.current = next;
+    onDirtyChange?.(isDirty(next));
+    setDraft(next);
+  };
+
   const bio = draft.bio ?? "";
   // Derived so changing and changing back counts as unchanged (F-T-055-65).
-  const bioChanged = bio !== (start.bio ?? "");
-  const dirty = bioChanged || !sameSet(draft.languages, start.languages) || !sameSet(draft.interests, start.interests);
+  const dirty = isDirty(draft);
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
@@ -80,14 +90,17 @@ export function ProfileSetupScreen({
 
   const save = async () => {
     if (saving.current) return;
-    if (bioChanged) {
-      const bioCheck = validateBioDraft(bio);
+    const current = latestDraft.current;
+    const currentBio = current.bio ?? "";
+    const currentBioChanged = currentBio !== (start.bio ?? "");
+    if (currentBioChanged) {
+      const bioCheck = validateBioDraft(currentBio);
       if (!bioCheck.ok) {
         setError(bioCheck.message);
         return;
       }
     }
-    const update = buildProfileUpdate({ ...draft, ...(bioChanged ? { bio } : {}) }, catalog, bioChanged);
+    const update = buildProfileUpdate({ ...current, ...(currentBioChanged ? { bio: currentBio } : {}) }, catalog, currentBioChanged);
     if (update === null) {
       setError(UNLISTED_SELECTION_TEXT);
       return;
@@ -108,7 +121,7 @@ export function ProfileSetupScreen({
   };
 
   const askingLeave = (confirmLeave && onBack !== undefined) || pendingLeave;
-  const handleBack = onBack === undefined ? undefined : () => (busy ? undefined : dirty ? setConfirmLeave(true) : onBack());
+  const handleBack = onBack === undefined ? undefined : () => (busy ? undefined : isDirty(latestDraft.current) ? setConfirmLeave(true) : onBack());
 
   return (
     <View style={styles.root}>
@@ -127,7 +140,7 @@ export function ProfileSetupScreen({
                 label={languageName(code)}
                 selected={draft.languages.includes(code)}
                 disabled={busy}
-                onPress={() => setDraft(toggleDraftLanguage(draft, code, catalog))}
+                onPress={() => applyDraft((current) => toggleDraftLanguage(current, code, catalog))}
               />
             ))}
           </Row>
@@ -139,7 +152,7 @@ export function ProfileSetupScreen({
                 label={interestName(slug)}
                 selected={draft.interests.includes(slug)}
                 disabled={busy}
-                onPress={() => setDraft(toggleDraftInterest(draft, slug, catalog))}
+                onPress={() => applyDraft((current) => toggleDraftInterest(current, slug, catalog))}
               />
             ))}
           </Row>
@@ -149,7 +162,10 @@ export function ProfileSetupScreen({
             editable={!busy}
             onChangeText={(text) => {
               setError(null);
-              setDraft((current) => ({ ...current, bio: text }));
+              const next = { ...latestDraft.current, bio: text };
+              latestDraft.current = next;
+              onDirtyChange?.(isDirty(next));
+              setDraft(next);
             }}
             multiline
             autoCapitalize="sentences"

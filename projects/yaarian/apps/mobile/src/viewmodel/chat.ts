@@ -6,7 +6,12 @@ export function openerLine(friendship: Friendship, me: AccountId): string | null
   if (friendship.opener === undefined) return null;
   const { askedBy } = friendship.opener;
   if (askedBy !== me && askedBy !== friendship.friend) return null;
-  const who = askedBy === me ? "You" : friendship.friendHandle;
+  const who =
+    askedBy === me
+      ? "You"
+      : friendship.friendHandle.trim().toLowerCase() === "you"
+        ? `@${friendship.friendHandle}`
+        : friendship.friendHandle;
   return `${who} asked: ${safeIntroText(friendship.opener)}`;
 }
 
