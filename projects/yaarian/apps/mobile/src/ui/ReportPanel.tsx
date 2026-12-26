@@ -212,12 +212,12 @@ export function SafetyPanel({
   };
   useEffect(
     () =>
-      outbox?.onSent((request, unseen, claim) => {
+      outbox?.onSent((request, unseen) => {
         if (latest.current[request.kind].failed === keyOf(request)) {
           // It has worked since: the old failure is not true any more. A Block says so (D-449), except on an ended call (D-473).
           if (request.kind === "block" && blockFailureSeen === undefined) say(request, BLOCKED_TEXT);
           else if (request.kind === "block") put(request.kind, NO_LINE);
-          else if (reportFormKey(request) === formKeyRef.current && claim()) lateThanks(request);
+          else if (reportFormKey(request) === formKeyRef.current && outbox.claimThanks()) lateThanks(request);
         } else if (
           unseen &&
           request.kind === "report" &&
@@ -226,7 +226,7 @@ export function SafetyPanel({
           reportFormKey(request) === formKeyRef.current
         ) {
           // Only the form for the same message and place shows late thanks (579).
-          if (request.report.text !== undefined && latestWords.current.trim() === request.report.text && claim()) lateThanks(request);
+          if (request.report.text !== undefined && latestWords.current.trim() === request.report.text && outbox.claimThanks()) lateThanks(request);
         }
         // A success nobody else acts on does here what a successful Block does here.
         if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
@@ -269,7 +269,6 @@ export function SafetyPanel({
       await action();
     } catch (error) {
       if (!applied(request, since)) {
-        if (request.kind === "report" && request.report.messageId !== undefined) outbox?.markMessageReported(request.report.messageId, false);
         outbox?.failed(request, error);
         say(request, request.kind === "block" ? blockFailureText(error) : reportFailureText(request, error), true);
         unread(request, since);
@@ -356,7 +355,6 @@ export function SafetyPanel({
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
     const request: SafetyRequest = { kind: "report", report };
-    if (sentMessageId !== undefined) outbox?.markMessageReported(sentMessageId, true);
     const finish = () => {
       // Bound to message and place (579), not to reason (626 / F-T-033-862).
       if (formKeyRef.current !== sentFormKey) return;

@@ -270,9 +270,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   useEffect(
     () =>
       outbox?.onSent(
-        (request, unseen, claim) => {
+        (request, unseen) => {
           if (unseen && request.kind === "block") reloadFriends();
-          else if (unseen && request.kind === "report" && claim()) {
+          else if (unseen && request.kind === "report" && outbox.claimThanks()) {
             setReportNotice({ id: ++nextReportNotice.current, text: REPORT_THANKS_TEXT });
           }
         },

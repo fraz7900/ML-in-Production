@@ -48,7 +48,7 @@ export interface Said {
 export type BlockPeer = (accountId: AccountId) => Promise<"ok" | "failed">;
 
 /** `unseen`: no screen is acting on this success itself, so whoever shows the person now should. */
-export type SentListener = (request: SafetyRequest, unseen: boolean, claim: () => boolean) => void;
+export type SentListener = (request: SafetyRequest, unseen: boolean) => void;
 
 export const personOf = (request: SafetyRequest): AccountId =>
   request.kind === "block" ? request.accountId : request.report.targetAccountId;
@@ -104,7 +104,10 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly stopLate: () => void;
   private closed = false;
   private reportOnWay = false;
-  /** Message ids with a report being sent or already sent in this sign-in (ids only, never words). */
+  /** Whether the current `sent()` receipt's thanks has already been claimed by a listener. */
+  private thanksClaimed = false;
+  /** Message ids with a report currently on the way (attempt -> id) or already accepted (ids only, never words). */
+  private readonly reportingMessageIds = new Map<number, string>();
   private readonly reportedMessageIds = new Set<string>();
   /** Words for a report that the server does not have yet, by person (T-053 S9). In memory only, like all here. */
   private readonly drafts = new Map<AccountId, { words: string }>();
@@ -153,16 +156,17 @@ export class SafetyOutbox implements ScopeOwned {
     return () => void this.sentListeners.delete(listener);
   };
 
+  /** Claims the thanks for the receipt currently being delivered; true only for the first caller. */
+  claimThanks = (): boolean => {
+    if (this.thanksClaimed) return false;
+    this.thanksClaimed = true;
+    return true;
+  };
+
   getReportOnWay = (): boolean => this.reportOnWay;
 
-  messageReported = (messageId: string): boolean => this.reportedMessageIds.has(messageId);
-
-  markMessageReported(messageId: string, reported: boolean): void {
-    if (this.closed) return;
-    if (reported) this.reportedMessageIds.add(messageId);
-    else this.reportedMessageIds.delete(messageId);
-    this.publish(this.people);
-  }
+  messageReported = (messageId: string): boolean =>
+    this.reportedMessageIds.has(messageId) || [...this.reportingMessageIds.values()].includes(messageId);
 
   draft = (accountId: AccountId): string => this.drafts.get(accountId)?.words ?? "";
 
@@ -288,11 +292,16 @@ export class SafetyOutbox implements ScopeOwned {
   /** A screen's attempt has had its answer, or no more is waited for. */
   settled(since: number): void {
     this.flying.delete(since);
+    if (this.reportingMessageIds.delete(since)) this.publish(this.people);
   }
 
   private attempt(request: SafetyRequest): number {
     const since = ++this.clock;
     if (request.kind === "report" && request.report.text !== undefined) this.flying.set(since, keyOf(request));
+    if (request.kind === "report" && request.report.messageId !== undefined) {
+      this.reportingMessageIds.set(since, request.report.messageId);
+      this.publish(this.people);
+    }
     return since;
   }
 
@@ -384,15 +393,10 @@ export class SafetyOutbox implements ScopeOwned {
         .map((person) => ({ ...person, requests: person.requests.filter((item) => keyOf(item) !== key) }))
         .filter((person) => person.requests.length > 0),
     );
-    let thanked = false;
-    const claim = () => {
-      if (thanked) return false;
-      thanked = true;
-      return true;
-    };
+    this.thanksClaimed = false;
     const entries = [...this.sentListeners.entries()];
-    for (const [listener, fallback] of entries) if (!fallback) listener(request, unseen, claim);
-    for (const [listener, fallback] of entries) if (fallback) listener(request, unseen, claim);
+    for (const [listener, fallback] of entries) if (!fallback) listener(request, unseen);
+    for (const [listener, fallback] of entries) if (fallback) listener(request, unseen);
   }
 
   /**
@@ -440,7 +444,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    for (const held of [this.drafts, this.scopedDrafts, this.placeDraft, this.openMessageForm, this.openForms, this.reportedMessageIds, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
+    for (const held of [this.drafts, this.scopedDrafts, this.placeDraft, this.openMessageForm, this.openForms, this.reportingMessageIds, this.reportedMessageIds, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();

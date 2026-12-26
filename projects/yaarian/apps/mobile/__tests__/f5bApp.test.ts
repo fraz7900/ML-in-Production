@@ -297,6 +297,62 @@ test("F-T-052-663/b7: general form keeps report-first advice after sending a rep
   }
 });
 
+// 672/660 (a): a second failed report about an already-reported message keeps the advice hidden.
+test("F-T-052-672/660: failed second report on an already-reported message keeps report-first advice hidden", async () => {
+  const q = await phoneApp();
+  try {
+    q.answers.set(REPORTS, () => ok());
+    await openChat(q);
+    await press(q.app, "Report message", 0);
+    field(q.app).onChangeText!("first");
+    await q.app.pass();
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    field(q.app).onChangeText!("second");
+    await q.app.pass();
+    q.answers.set(REPORTS, () => jsonResponse({ error: "internal" }, 500));
+    await press(q.app, "Send report");
+    await press(q.app, "Block");
+    expect(q.app.text()).toContain(CHAT_WARNING);
+    expect(q.app.text()).not.toContain(REPORT_FIRST);
+  } finally {
+    q.app.unmount();
+  }
+});
+
+// 672/660 (b): retrying a failed report hides the advice while on the way, and restores it if it fails again.
+test("F-T-052-672/660: Try again hides report-first advice while in flight and restores it on repeat failure", async () => {
+  const q = await phoneApp();
+  const retryPost = deferred<Response>();
+  try {
+    q.answers.set(REPORTS, () => jsonResponse({ error: "internal" }, 500));
+    await openChat(q);
+    await press(q.app, "Report message", 0);
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await press(q.app, "Block");
+    expect(q.app.text()).toContain(REPORT_FIRST);
+    await press(q.app, "Go back");
+    await press(q.app, "Back");
+    await press(q.app, "Report message", 0);
+    q.answers.set(REPORTS, () => retryPost.promise);
+    const box = safetyOutboxFor(q.owner.scopes.current()!)!;
+    const retrying = box.retry(FRIEND);
+    await q.app.pass();
+    await press(q.app, "Block");
+    expect(q.app.text()).toContain(CHAT_WARNING);
+    expect(q.app.text()).not.toContain(REPORT_FIRST);
+    await press(q.app, "Go back");
+    retryPost.resolve(jsonResponse({ error: "internal" }, 500));
+    await retrying;
+    await q.app.pass();
+    await press(q.app, "Block");
+    expect(q.app.text()).toContain(REPORT_FIRST);
+  } finally {
+    q.app.unmount();
+  }
+});
+
 // F-T-052-671/662: friend memory cleared on sign-out, kept against older/failed list, cleared by newer list.
 test("F-T-052-671/662: friend memory clears on sign-out and resists older or failed lists", async () => {
   const q = await phoneApp();
