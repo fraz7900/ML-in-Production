@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+FOUND older code: {"sameLine":true,"restriction":0,"blocks":0,"whomIBlockedSeesMe":200,"whomIBlockedAsksMe":201,"whoBlockedMeSeesMe":200,"iSeeWhoBlockedMe":404}
+FOUND new code (control): {"sameLine":true,"restriction":1,"blocks":2,"whomIBlockedSeesMe":404,"whomIBlockedAsksMe":404,"whoBlockedMeSeesMe":404,"iSeeWhoBlockedMe":404}
+ ❯ ../../../../data/t053-k3c1-opus-r1/probes/older-code.probe.test.ts (2 tests | 1 failed) 2989ms
+   × what account 2 had goes on to account 3: older code 396ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t053-k3c1-opus-r1/probes/older-code.probe.test.ts > what account 2 had goes on to account 3: older code
+AssertionError: expected { sameLine: true, …(6) } to match object { Object (sameLine, restriction, ...) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "blocks": 2,
+-   "restriction": 1,
++   "blocks": 0,
++   "restriction": 0,
+    "sameLine": true,
+-   "whomIBlockedAsksMe": 404,
++   "whomIBlockedAsksMe": 201,
+  }
+
+ ❯ ../../../../data/t053-k3c1-opus-r1/probes/older-code.probe.test.ts:52:17
+     50|   };
+     51|   process.stdout.write(`FOUND ${which}: ${JSON.stringify(found)}\n`);
+     52|   expect(found).toMatchObject({ sameLine: true, restriction: 1, blocks…
+       |                 ^
+     53| });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  23:51:41
+   Duration  6.44s (tests 48%, transform 38%, import 14%)
+

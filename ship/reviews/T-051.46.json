@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "5053212d9e3a3786c056e5db0c8170dfcc92ae4a",
+  "base": "15a85acf203f568b76571ba98cb3eb39ed2e05e2",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "ed261c3d-2b7e-45c0-8ef0-3c9d3be07f20"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts"
+  ],
+  "written_at": "2026-12-26T05:25:09.153074+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J3c, round 1, fresh Opus, diff 15a85acf..5053212d. All seven old points are fixed. Two new MINOR findings; no BLOCKER, no MAJOR. settings-list, config, ready, close-account, calls-off and events-stop 141 of 141; upgrade.test.ts 35 of 35 in 213 s; the self-check of check:image passes; typecheck and eslint of the changed files clean. Seven planted faults are red, each proven loaded. No full run, no container, no image.",
+    "findings": [
+      {
+        "id": "F-T-051-451",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 141,
+        "title": "A stop can take 59.5 of the 60 seconds when a long answer to an upgrade request is never read",
+        "evidence": "[missing context] The cut at a stop uses closeAllConnections(), which does not reach a connection that asked for an upgrade; only the timer of the socket ends that one, and the kernel taking the first part of the answer starts that timer again. Measured with the limit of 30 s: a sign-in that hangs 29.5 s, no answer at all 29.5 s, but an unread answer of 4, 8 or 32 MiB about 59.5 s. That is within the 60 s of the README, with half a second to spare; the system kills the process after that. Up to 2 MiB the stop is immediate. I know of no route that gives so much: the longest list of chat messages is 200 of 1,000 characters each. So this is a thin margin and not a fault that shows today.",
+        "test": "data/t053-k3c1-opus-r1/probes/stop.probe.test.ts (logs/stop.txt, logs/stop-sizes.txt). Proposal: at a stop, also destroy the upgraded sockets that are no open WebSocket when the cut comes; then a stop ends at about 30 s whatever is unread.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-452",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 117,
+        "title": "The tests of the limit wait for the real 30 seconds, the file takes 213 s, and the same can be proven in about a third",
+        "evidence": "[ordinary mistake] Five tests take 60, 30, 32, 30 and 33 s. With the limit planted as 3 s the file takes 75 s and 34 of 35 pass; the one that fails is the line that holds the number 30,000, as it should. With 3 s and the timer taken out, the tests of the limit are red, so the short form proves the same.",
+        "test": "Faults upgrade-limit-3 and upgrade-limit-3-and-no-timer in data/t053-k3c1-opus-r1/probes/faults.mjs (logs/upgrade-short.txt). Proposal: let buildApp take the limit as an option that only tests set (3 s), and hold UPGRADE_LIMIT_MS = 30_000 once by its number.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-051-401",
+        "status": "fixed",
+        "evidence": "Placeholders of the README, also in quotes, are refused as a secret; the faults any-angle-is-refused, quoted-placeholder-passes and any-word-in-quotes-passes are red, so the tests hold both sides: placeholders refused, a good secret with such signs accepted."
+      },
+      {
+        "id": "F-T-051-402",
+        "status": "fixed",
+        "evidence": "The fault guard-loses-the-log-word, green when the point was written, is red now (1 of 56)."
+      },
+      {
+        "id": "F-T-051-403",
+        "status": "fixed",
+        "evidence": "The fault any-angle-is-refused, green when the point was written, is red now: the test 'accepts good secrets that contain angle brackets'."
+      },
+      {
+        "id": "F-T-051-413",
+        "status": "fixed",
+        "evidence": "The fault ready-late-answer-counts, green in the round before, is red now."
+      },
+      {
+        "id": "F-T-051-414",
+        "status": "fixed",
+        "evidence": "The number is held: the faults upgrade-limit-20 and upgrade-limit-3 are red at expect(UPGRADE_LIMIT_MS).toBe(30_000)."
+      },
+      {
+        "id": "F-T-051-415",
+        "status": "fixed",
+        "evidence": "The self-check of check:image compares an older commit with the checkout: with the planted fault commit-is-the-checkout it ends with an AssertionError, without it it passes."
+      },
+      {
+        "id": "F-T-051-311",
+        "status": "fixed",
+        "evidence": "The limit is 30 s, longer than the 15 s that a permitted sign-in can need with a slow database, and every stop I measured ended within the 60 s of the README (longest 59.5 s, see F-T-051-451)."
+      }
+    ]
+  }
+}

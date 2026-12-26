@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+PAIR one code, two phones: 6x 403 invitation_required + joined | 8x joined + 403 invitation_required
+PAIR one code, one phone: 14x joined + joined
+PAIR two codes, two phones: 7x 403 invitation_required + joined | 7x joined + 403 invitation_required
+PAIR two codes, one phone: 8x 403 invitation_required + joined | 6x joined + 403 invitation_required
+PAIR codes for two accounts of one line: 7x 409 conflict + joined | 7x joined + 409 conflict
+PAIR make + use: 5x still_living + joined | 9x done + joined
+PAIR make + close: 8x done + done | 6x still_living + done
+PAIR make + deletion: 10x still_living + DELETE 200 | 4x done + DELETE 200
+PAIR make + suspend: 7x barred + done | 7x still_living + done
+PAIR make + replacement: 14x still_living + register 201
+PAIR use + suspend of the old one: 11x joined + no_living_account | 3x joined + done
+PAIR use + block of the old one: 14x joined + block 204; then the new one asks the blocker: 404
+PAIR use + replacement of one who is blocked both ways: 14x joined + register 201
+PAIR two uses, old ones blocked both ways, handles taken again: 14x joined + joined
+PAIR close + close: 7x already + done | 7x done + already
+PAIR close + deletion: 3x already + DELETE 200 | 11x done + DELETE 401
+PAIR close + suspend: 6x barred + done | 8x done + no_living_account
+PAIR close + replacement: 3x already + register 201 | 11x done + register 201
+PAIR close + friend request: 14x done + ask 404
+PAIR close + message, then + call: 7x done + call 404 | 2x done + message 201 | 5x done + message 404
+DEADLOCKS in this database so far: 0; codes left in logs: 0
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  00:00:11
+   Duration  26.22s (tests 89%, transform 8%, import 3%)
+

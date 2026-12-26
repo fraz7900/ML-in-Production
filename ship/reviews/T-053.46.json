@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "43c8b1d5be2fd0482b4a41b30a9ed65ac2f4b817",
+  "base": "7469e817c0dc68cab9d1cdd82861034d0537be3d",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "ed261c3d-2b7e-45c0-8ef0-3c9d3be07f20"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-26T05:25:09.074579+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K3c1, round 1, fresh Opus, diff 7469e817..43c8b1d5 (with the plain merge of 15a85acf). One BLOCKER: a code that was made earlier still names the older account after a newer one of the line was closed, and its use then leaves behind the blocks and the call restriction of the newer one. One MAJOR: closeForPerson during a call or a ring tells the other person nothing. Five MINOR. The rest holds: no code let two in, no suspended or banned account came back, no line had two living accounts and no deadlock came up in 20 pairs of 14 rounds with real locks. auth, staff/codes and store 406 of 406; lock scans, migrations, line-block, decide and lift 525 of 525; typecheck and eslint of the changed files clean. No full run.",
+    "findings": [
+      {
+        "id": "F-T-053-531",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 114,
+        "title": "An older code of the line brings a person back past the blocks and the call restriction of their newest account",
+        "evidence": "[missing context] docs/threat-model.md TB4 (a block stops new requests) and D-349 (blocks carry over). makeInvitation names the newest closed account when the code is made; attempt() uses that stored account at the use and does not look again. Sequence: account 1 is closed; codes A and B are made, both name account 1; A gives account 2; account 2 blocks somebody, is blocked by somebody and gets a call restriction; account 2 is closed; B still works (its account is closed, the line has no living one) and gives account 3, with succeed() copying from account 1. Measured at account 3: 0 blocks and 0 restrictions stored; somebody whom account 2 had blocked sees the profile (200) and sends a friend request (201); somebody who had blocked account 2 is shown the profile (200). Only what account 3 itself looks at is refused (404), since lineBlockedSql protects in one direction. The control, a code made after the closing of account 2, carries 2 blocks and the restriction, and every one of these answers is 404. Two open codes for one person are an ordinary case: the first one was thought lost.",
+        "test": "data/t053-k3c1-opus-r1/probes/older-code.probe.test.ts (logs/older-code.txt: 1 failed, the control passed). Proposal: at the use, under the key and after the check of the line, look up the newest closed account of the line, lock its key too if it is another one, and succeed() from that. I tried exactly this as fault repair-newest-at-the-use: the reproduction passes, the 20 pairs pass with 0 deadlocks, staff/codes.test.ts 14 of 14 (logs/repair.txt).",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-532",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/codes.ts",
+        "line": 88,
+        "title": "closeForPerson during a call or a ring: the other person is told nothing",
+        "evidence": "[ordinary mistake] The brief wants the closing to look to others like a block, by what and by when, also from another process. After a block the other person hears call.ended, call.cancelled or call.declined within 25 to 57 ms, after a suspension within 66 to 121 ms. After closeForPerson the call is stored as ended, cancelled or declined, but the other person hears nothing within 7 s, in all four cases (accepted and ringing, the closed person as caller and as callee). Cause: closeAccount ends the call itself and the SILENT deliver swallows the event; sayEnded names only friend and talk requests; the loop of the running server that ends calls looks only at calls that are still live. Ended friend requests are told as after a block (24 to 41 ms).",
+        "test": "data/t053-k3c1-opus-r1/probes/call-end.probe.test.ts (logs/call-end.txt: 4 failed, 10 passed). Proposal: name the ended call in the notice of sayEnded so that the running server tells both, or leave the call to the loop of the running server as decide.ts does; one test with a call and a second process.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-533",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/codes.test.ts",
+        "line": 378,
+        "title": "Three things of closeForPerson are held by no test: the 30 days, the call, and unsure",
+        "evidence": "[ordinary mistake] staff/codes.test.ts stays green when due_at is a year instead of 30 days, when the call is skipped, and when a COMMIT that fails is answered not_stored instead of unsure. The code is right in all three. The gap at the call is why F-T-053-532 was not seen. Thirteen other faults of mine are red.",
+        "test": "Faults close-erases-after-a-year, close-skips-the-call and close-unsure-is-not-stored in data/t053-k3c1-opus-r1/probes/faults.mjs (logs/faults-k3c1.txt), each proven loaded.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-534",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/codes.ts",
+        "line": 49,
+        "title": "The staff person reads still_living where the newest account of the line is suspended or banned",
+        "evidence": "[missing context] Asked with the id of an older closed account whose successor is suspended, makeInvitation answers still_living; asked with the id of the successor it answers barred. No code is made in either case, so nobody gets in. But the staff person is told that the person has a working account, and might close or advise on that ground.",
+        "test": "data/t053-k3c1-opus-r1/probes/outside.probe.test.ts (logs/outside.txt). Proposal: read the status of the account that is found on the line and answer barred for suspended and banned.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-535",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 112,
+        "title": "Two linked codes at the same moment can give an answer that misleads",
+        "evidence": "[ordinary mistake] (a) One phone sends two codes for one account at once: one request joins, the other gets 403 invitation_required although the phone has its account now. With one code sent twice both join, since line 96 looks at the phone again; line 112 does not. (b) Codes for two different accounts of one line: the second often gets 409 conflict, which the app reads as a handle that is taken; in truth the line has a living account. No code is used up by the refused request, and never do two get in.",
+        "test": "data/t053-k3c1-opus-r1/probes/pairs.probe.test.ts (logs/pairs.txt). Proposal: at line 112 look at the phone again and Restart, as line 96 does; tell the violated index of the line from that of the handle and answer 403.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-536",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/replace.ts",
+        "line": 91,
+        "title": "With INVITATION_REQUIRED off, a linked code is silently ignored and nothing is carried over",
+        "evidence": "[missing context] With the gate off, a registration that sends a linked code gives a fresh account with 0 blocks and no line, and the code stays open. The first test has the gate on, and with the gate off anybody can register afresh without a code, so nothing is opened that was shut. But a person who was given a linked code expects their blocks back.",
+        "test": "data/t053-k3c1-opus-r1/probes/outside.probe.test.ts (logs/outside.txt). Proposal: decide it before the gate is ever switched off: use a linked code that is sent also then, or write in the README that linked codes work only with the gate on.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-537",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/039_linked_invitations.sql",
+        "line": 3,
+        "title": "A code that names an account, also an expired one, stops the row of that account from being deleted",
+        "evidence": "[missing context] after_account_id refers to accounts without ON DELETE, and nothing removes a code that has expired without being tried. Deleting the account row then fails with 23503. No code deletes such rows today; the design of the erasure (E6, point 372) already plans its own cleaning. Written down so that E6 does two things: remove expired codes first, and not erase the blocks of an account that an open code still names, or the use of that code would carry nothing over.",
+        "test": "data/t053-k3c1-opus-r1/probes/outside.probe.test.ts (logs/outside.txt, line 039).",
+        "decision": null
+      }
+    ],
+    "previous": []
+  }
+}

@@ -1,0 +1,9 @@
+{"fault":"any-angle-is-refused","loaded":["any-angle-is-refused config.ts"],"exit":1,"passed":7,"failed":1,"seconds":1,"red":["accepts good secrets that contain angle brackets :: ZodError: ["]}
+{"fault":"quoted-placeholder-passes","loaded":["quoted-placeholder-passes config.ts"],"exit":1,"passed":7,"failed":1,"seconds":1,"red":["refuses a placeholder where a secret or a key goes, however long it is :: AssertionError: DISCOVERY_CURSOR_SECRET: \"<random, 32 characters or more>\": expected [Func"]}
+{"fault":"any-word-in-quotes-passes","loaded":["any-word-in-quotes-passes config.ts"],"exit":1,"passed":7,"failed":1,"seconds":1,"red":["refuses a placeholder where a secret or a key goes, however long it is :: AssertionError: LIVEKIT_API_KEY: \"<any word>\": expected [Function] to throw an error"]}
+{"fault":"ready-late-answer-counts","loaded":["ready-late-answer-counts ready.ts"],"exit":1,"passed":9,"failed":1,"seconds":19,"red":["says no when the limit passes while waiting for the answer :: AssertionError: expected true to be false // Object.is equality"]}
+{"fault":"guard-loses-the-log-word","loaded":["guard-loses-the-log-word auth/close-account.ts"],"exit":1,"passed":55,"failed":1,"seconds":19,"red":["commits nothing when `between` marks its error to commit, however it fails, in either clos :: Error: a closing, its promise fails, budget undefined: expected Error: conflict { status: "]}
+{"fault":"upgrade-limit-20","loaded":["upgrade-limit-20 app.ts"],"exit":1,"passed":0,"failed":1,"seconds":2,"red":["ends a permitted sign-in that takes longer than the limit, as a slow database can make it :: AssertionError: expected 20000 to be 30000 // Object.is equality"]}
+JSON report written to /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t053-k3c1-opus-r1/logs/fault.json
+APPLIED upgrade-limit-20 app.ts
+

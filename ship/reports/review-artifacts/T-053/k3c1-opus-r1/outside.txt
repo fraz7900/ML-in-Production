@@ -1,0 +1,23 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+TIMES linked: median 17.4 ms, 80 % 20.9 ms; 201 accountId,handle,sessionToken,expiresAt,ageAssurance [cache-control,connection,content-length,content-type,date,vary]
+TIMES plain: median 10.7 ms, 80 % 11.7 ms; 201 accountId,handle,sessionToken,expiresAt,ageAssurance [cache-control,connection,content-length,content-type,date,vary]
+TIMES linked, line lives again: median 8.3 ms, 80 % 9.5 ms; 403 {"error":"invitation_required"} [cache-control,connection,content-length,content-type,date,vary]
+TIMES used linked: median 5.8 ms, 80 % 6.8 ms; 403 {"error":"invitation_required"} [cache-control,connection,content-length,content-type,date,vary]
+TIMES expired: median 5.2 ms, 80 % 6.1 ms; 403 {"error":"invitation_required"} [cache-control,connection,content-length,content-type,date,vary]
+TIMES wrong: median 5.6 ms, 80 % 6.4 ms; 403 {"error":"invitation_required"} [cache-control,connection,content-length,content-type,date,vary]
+LOGS code in log: false, hash: false, account: false; invite line: {"n":127,"at":"2026-12-26T05:00:46.693732+00:00","staff":"s1","action":"invite","account_id":null,"report_id":null,"reason":null,"suspended_until":null}
+LOST ANSWER: again 201; line closed,closed,active
+DELETED WHILE suspend: code barred, close barred; after a lift: code done
+DELETED WHILE ban: code barred, close barred; after a lift: code done
+NEWEST OF THE LINE SUSPENDED: a code after the older one is answered still_living; the second code gives 403
+SUSPENSION RUN OUT: row suspended, closeForPerson barred
+GATE OFF: blocks carried over 0, code still there 1
+039: 3 ms on 20000 accounts and 5000 codes, 5000 kept; deleting an account named by an expired code: 23503
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  00:00:37
+   Duration  13.08s (tests 68%, transform 21%, import 10%)
+

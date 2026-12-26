@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+HEARD accepted caller block: stored ended; call.ended@46ms
+HEARD accepted caller suspend: stored ended; call.ended@76ms
+HEARD accepted caller closeForPerson: stored ended; nothing
+HEARD accepted callee block: stored ended; call.ended@25ms
+HEARD accepted callee suspend: stored ended; call.ended@66ms
+HEARD accepted callee closeForPerson: stored ended; nothing
+HEARD ringing caller block: stored cancelled; call.cancelled@32ms
+HEARD ringing caller suspend: stored cancelled; call.cancelled@99ms
+HEARD ringing caller closeForPerson: stored cancelled; nothing
+HEARD ringing callee block: stored declined; call.declined@57ms
+HEARD ringing callee suspend: stored declined; call.declined@121ms
+HEARD ringing callee closeForPerson: stored declined; nothing
+HEARD request block: friend.request.updated@24ms
+HEARD request suspend: friend.request.updated@41ms
+HEARD request closeForPerson: friend.request.updated@41ms
+ ❯ ../../../../data/t053-k3c1-opus-r1/probes/call-end.probe.test.ts (14 tests | 4 failed) 98242ms
+   × call accepted, the caller goes by closeForPerson 7633ms
+   × call accepted, the callee goes by closeForPerson 7613ms
+   × call ringing, the caller goes by closeForPerson 7495ms
+   × call ringing, the callee goes by closeForPerson 7550ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/t053-k3c1-opus-r1/probes/call-end.probe.test.ts > call accepted, the caller goes by closeForPerson
+ FAIL  ../../../../data/t053-k3c1-opus-r1/probes/call-end.probe.test.ts > call accepted, the callee goes by closeForPerson
+ FAIL  ../../../../data/t053-k3c1-opus-r1/probes/call-end.probe.test.ts > call ringing, the caller goes by closeForPerson
+ FAIL  ../../../../data/t053-k3c1-opus-r1/probes/call-end.probe.test.ts > call ringing, the callee goes by closeForPerson
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/t053-k3c1-opus-r1/probes/call-end.probe.test.ts:42:68
+     40|   process.stdout.write(`HEARD ${state} ${leaves} ${way}: stored ${stor…
+     41|   ear.socket.terminate();
+     42|   expect(ear.heard.filter(({ type }) => type.startsWith("call."))).toH…
+       |                                                                    ^
+     43| });
+     44|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)
+   Start at  23:51:54
+   Duration  101.48s (tests 97%, transform 3%)
+

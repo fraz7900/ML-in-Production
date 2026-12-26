@@ -1,0 +1,5 @@
+{"fault":"upgrade-limit-3","loaded":["upgrade-limit-3 app.ts"],"exit":1,"passed":34,"failed":1,"seconds":75,"red":["ends a permitted sign-in that takes longer than the limit, as a slow database can make it :: AssertionError: expected 3000 to be 30000 // Object.is equality"]}
+{"fault":"upgrade-limit-3-and-no-timer","loaded":["upgrade-limit-3-and-no-timer app.ts"],"exit":1,"passed":0,"failed":3,"seconds":22,"red":["lets go after the time limit where the answer never goes out: a long answer that is never  :: TypeError: actual value must be number or bigint, received \"object\"","lets go after the time limit where the answer never goes out: no answer at all :: TypeError: actual value must be number or bigint, received \"object\"","ends a permitted sign-in that takes longer than the limit, as a slow database can make it :: AssertionError: expected 3000 to be 30000 // Object.is equality"]}
+JSON report written to /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/t053-k3c1-opus-r1/logs/fault.json
+APPLIED upgrade-limit-3-and-no-timer app.ts
+

@@ -1,0 +1,313 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/auth/close-account.test.ts (56 tests | 1 failed) 55242ms
+   ❯ T-052 E2: one function closes an account (requires compose) (53)
+     × refuses a key of a client that no transaction of the server runs on 2888ms
+ ❯ src/auth/barred-routes.test.ts (4 tests | 1 failed) 21265ms
+   ❯ T-053 every route and a barred person (requires compose) (4)
+     × gives a v3 route the word too, though its time is spent when the second look comes 1723ms
+ ❯ src/auth/replace.test.ts (33 tests | 33 skipped) 17403ms
+ ❯ src/auth/invitations.test.ts (28 tests | 3 failed) 120988ms
+   ❯ T-051 H10: the invitation setting (7)
+     × stops the start of production with a fixed code when unsaid 49018ms
+   ❯ T-051 H10: a new phone registers only with a code (21)
+     × does not use up its code when the phone gets an account meanwhile 9316ms
+     × answers 503 when there is no connection, and logs database_pool_full 830ms
+ ❯ src/staff/codes.test.ts (14 tests | 2 failed) 77008ms
+   ❯ T-053 K3c1: linked invitations and closeForPerson (14)
+     ❯ makeInvitation (4)
+       × returns unsure with no code when COMMIT fails after writing 2509ms
+     ❯ registration with a linked code (7)
+       × serializes linked code use against makeInvitation 12924ms
+ ❯ src/auth/delete-account.test.ts (10 tests | 9 skipped) 19286ms
+ ❯ src/auth/account-lines.test.ts (11 tests | 11 skipped) 30417ms
+ ❯ src/auth/pr116-opus.test.ts (4 tests | 4 skipped) 18543ms
+ ❯ src/auth/session-deadline.test.ts (9 tests | 9 skipped) 23463ms
+
+[T-029 S0 scan] 67 lock sites, 0 S0 violations (enforced)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/account-lines.test.ts > T-048 S1+S2: one year, and the install id only as a hash
+HookTimeoutError: Hook timed out in 30000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/auth/account-lines.test.ts:69:3
+     67|   }
+     68|
+     69|   beforeAll(async () => {
+       |   ^
+     70|     db = await isolatedDatabase();
+     71|     old = await schemaBeforeFile();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/auth/delete-account.test.ts > deleting one's own account (requires compose)
+FastifyError: fastify-plugin: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You may have forgotten to call 'done' function or to resolve a Promise
+ ❯ manageErr ../../node_modules/fastify/fastify.js:596:33
+ ❯ ../../node_modules/fastify/fastify.js:582:11
+ ❯ Object._encapsulateThreeParam ../../node_modules/avvio/index.js:623:7
+ ❯ Boot.timeoutCall ../../node_modules/avvio/index.js:514:5
+ ❯ Boot.callWithCbOrNextTick ../../node_modules/avvio/index.js:496:19
+ ❯ release ../../node_modules/fastq/queue.js:173:16
+ ❯ Object.resume ../../node_modules/fastq/queue.js:102:7
+ ❯ ../../node_modules/avvio/index.js:117:18
+ ❯ ../../node_modules/avvio/index.js:452:7
+ ❯ done ../../node_modules/avvio/lib/plugin.js:241:5
+
+Caused by: FastifyError: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You may have forgotten to call 'done' function or to resolve a Promise
+ ❯ Timeout._onTimeout ../../node_modules/avvio/lib/plugin.js:127:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'AVV_ERR_PLUGIN_EXEC_TIMEOUT', statusCode: 500, fn: 'Function<anonymous>' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code
+Error: Connection terminated due to connection timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ Object.close src/test-db.ts:65:7
+     63|     await pool.end();
+     64|     try {
+     65|       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
+       |       ^
+     66|       if (leasedBlock !== undefined) {
+     67|         await owner.query("DELETE FROM public.suite_lock_block WHERE b…
+ ❯ src/auth/invitations.test.ts:105:5
+
+Caused by: Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/pg/lib/client.js:204:73
+ ❯ Socket.<anonymous> ../../node_modules/pg/lib/connection.js:64:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/auth/pr116-opus.test.ts:30:3
+     28|   let bob: RegisterResponse;
+     29|
+     30|   beforeAll(async () => {
+       |   ^
+     31|     db = await isolatedDatabase();
+     32|     const app = buildApp({ ...db });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/auth/pr116-opus.test.ts > PR #116 Opus round-1 reproductions (requires compose)
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ src/auth/pr116-opus.test.ts:44:35
+     42|     await app.close();
+     43|   });
+     44|   afterAll(async () => { await db.close(); });
+       |                                   ^
+     45|
+     46|   // F-T-030-121: BEGIN (and the SET LOCAL caps it carries) is not bou…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/auth/replace.test.ts:35:3
+     33|   let handles = 0;
+     34|
+     35|   beforeAll(async () => {
+       |   ^
+     36|     db = await isolatedDatabase();
+     37|     app = buildApp({ ...db });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/auth/session-deadline.test.ts > T-030 slice 2 auth deadlines and session validation (requires compose)
+HookTimeoutError: Hook timed out in 15000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ src/auth/session-deadline.test.ts:35:3
+     33|   const token = () => user.sessionToken;
+     34|
+     35|   beforeAll(async () => {
+       |   ^
+     36|     db = await isolatedDatabase();
+     37|     const app = buildApp({ ...db });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/barred-routes.test.ts > T-053 every route and a barred person (requires compose) > gives a v3 route the word too, though its time is spent when the second look comes
+Error: register failed: 503
+ ❯ src/pair-lock-harness.ts:173:46
+    171|       const response = await this.send(setup, "POST", "/v1/accounts", …
+    172|         clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", de…
+    173|       if (response.statusCode !== 201) throw new Error(`register faile…
+       |                                              ^
+    174|       return RegisterResponse.parse(response.json());
+    175|     }));
+ ❯ PairLockScenario.users src/pair-lock-harness.ts:169:18
+ ❯ src/auth/barred-routes.test.ts:98:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > refuses a key of a client that no transaction of the server runs on
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ Object.person src/test-call-ends.ts:41:47
+     39|   const send = (method: HTTPMethods, url: string, by?: Person, payload…
+     40|     ...(payload ? { payload } : {}), ...(by ? { headers: { authorizati…
+     41|   const person = async () => RegisterResponse.parse((await send("POST"…
+       |                                               ^
+     42|     handle: `end_${++counter}`, clientVersion: "1.0.0", acceptedTermsV…
+     43|   const two = async () => [await person(), await person()] as const;
+ ❯ src/auth/close-account.test.ts:451:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of production with a fixed code when unsaid
+AssertionError: expected { …(7) } to match object { status: 1, stdout: '', …(1) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "status": 1,
+-   "stderr": "invitation_setting_required
+- ",
++   "stderr": "",
+    "stdout": "",
+  }
+
+ ❯ src/auth/invitations.test.ts:55:23
+     53|       cwd: fileURLToPath(new URL("../..", import.meta.url)), encoding:…
+     54|       env: { PATH: process.env.PATH, ...deployed(DEPLOY_ENV), PORT: "0…
+     55|     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "…
+       |                       ^
+     56|     // Said, it gets past this rule and fails at the database, which i…
+     57|     expect(start({ INVITATION_REQUIRED: "false" }).stderr).toBe("start…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > does not use up its code when the phone gets an account meanwhile
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ src/auth/invitations.test.ts:331:48
+    329|     expect((await register(phone, theirs)).statusCode).toBe(201);
+    330|     await held.release();
+    331|     expect((await request.promise).statusCode).toBe(201);
+       |                                                ^
+    332|     expect([await used(mine), await used(theirs)]).toEqual([false, tru…
+    333|   }));
+ ❯ scenario src/auth/invitations.test.ts:125:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers 503 when there is no connection, and logs database_pool_full
+Error: Connection terminated due to connection timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ src/auth/invitations.test.ts:385:50
+    383|     const lines: string[] = [];
+    384|     const busy = buildApp({ config: db.config, pool: none, redisPrefix…
+    385|     const held = word === "database_pool_full" ? await none.connect() …
+       |                                                  ^
+    386|     try {
+    387|       for (const reply of [await register(randomUUID(), undefined, han…
+
+Caused by: Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/pg/lib/client.js:204:73
+ ❯ Socket.<anonymous> ../../node_modules/pg/lib/connection.js:64:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ src/staff/codes.test.ts:41:5
+     39|
+     40|   afterEach(async () => {
+     41|     await suite.pool.query(
+       |     ^
+     42|       "TRUNCATE invitations, account_erasures, blocks, call_kind_restr…
+     43|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation
+AssertionError: expected [ 'still_living', 'done' ] to include 'busy'
+ ❯ src/staff/codes.test.ts:238:40
+    236|       ]);
+    237|       expect(regResult.kind).toBe("created");
+    238|       expect(["still_living", "done"]).toContain(invResult.answer);
+       |                                        ^
+    239|     });
+    240|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  9 failed | 9 passed (18)
+      Tests  7 failed | 358 passed | 66 skipped (431)
+   Start at  23:53:37
+   Duration  284.84s (tests 89%, import 10%, transform 1%)
+
+    Isolate  18 workers spawned · ~2.90s startup each (spawn + environment, per file)
+             at least ~23.23s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -6646,3 +6646,10 @@ six are the recommended options"). The operator's message, quoted:
 - D-544 says "The person can still be reported at any time". That is true for the server only: in the app the chat and the profile are gone for both at once, so there is no place to do it. Question 45 (PENDING) asks whether the app gets such a place.
 - **Question 45 (PENDING):** somebody writes something bad and then blocks the other person or deletes the account; today the other person has no place left in the app to report it. (a, recommended) for 2 days the app offers "Report somebody whose chat is gone", with the last messages of that chat, only for reporting; a task of its own, the first test can begin without it if the instructions name an address for such cases. (b) no; whoever wants to report does it while the chat is open.
 - Revision 3 goes to the second reviewer for a last short check. Before the first tester six slices and one test by a third author are needed; the rest by day 27 after the first deletion.
+
+## D-547 (2026-12-26, 00:32 EST): orchestrator: K3c1 failed its review; its repair is an exception from D-535
+
+- F-T-053-531 (BLOCKER): an invitation code that was made earlier brings a person back without the blocks and restrictions of their newest account. F-T-053-532 (MAJOR): when staff close an account during a call, the other person hears nothing. Nobody uses the command yet and no such code exists outside tests. Rule from now on: a new account never knows fewer blocks and restrictions than the newest closed account of its line, looked up when the code is used.
+- Repair K3c1b by the Sonnet builder of the staff command (claude2), not by Gemini: Gemini's 5-hour limit is empty until 01:29, and K3c2, which this builder makes next, waits for it.
+- Linked codes work only while `INVITATION_REQUIRED` is on (536); written in the README, to be looked at again before the gate is ever opened. F-T-053-537: the erasing job removes expired codes before anything that they name (part of its first slices).
+- J3c passed (Opus). D-546 bears a time 11 minutes too late.
