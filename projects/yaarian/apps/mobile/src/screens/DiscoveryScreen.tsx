@@ -80,15 +80,14 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
   // Read again, but only a list of one page: a longer one is left as the person reads it, until the next search
   // (D-533). Nor while a next page is under way, which would leave a hole behind the new first one (F-T-052-336). A
   // read that fails changes nothing, nor does one that a newer read or the person's own browsing has overtaken (287).
-  const rereads = useRef(createLatestOnly());
+  // One counter for the current search filters (Browse tap and resync share `latest`): an older answer never overwrites
+  // a newer tap or new filters (F-T-052-416).
   const reread = async () => {
     const query = discoveryQuery(filters);
     if (pages.current !== 1 || browsing.current || query === null) return;
-    const at = latest.current.peek();
-    const mine = rereads.current.begin();
+    const mine = latest.current.begin();
     const page = await api.discover(query);
-    // Any browsing since then has moved `latest` on.
-    if (!rereads.current.isCurrent(mine) || !latest.current.isCurrent(at)) return;
+    if (!latest.current.isCurrent(mine)) return;
     setList(appendPage(EMPTY_DISCOVERY, page));
   };
   useResync(resyncs, () => void reread().catch(() => undefined));

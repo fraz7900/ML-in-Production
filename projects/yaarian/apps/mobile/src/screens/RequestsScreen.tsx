@@ -13,7 +13,6 @@ import { Button, Notice, PersonCircle, Row, Screen, Tile } from "../ui/kit";
 import { space } from "../ui/theme";
 import { themed, useText } from "../ui/useStyles";
 import { isQuestionPrompt } from "../viewmodel/discovery";
-import { createLatestOnly } from "../viewmodel/latestOnly";
 import { applyRequestEvent, inboxRows, mergeRequests, type RequestAction, type RequestRow } from "../viewmodel/requests";
 
 const ACTION_LABEL: Record<RequestAction, string> = { accept: "Accept", decline: "Decline", cancel: "Cancel request" };
@@ -34,28 +33,32 @@ export interface RequestsScreenProps {
 export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuestion, scope, resyncs = 0 }: RequestsScreenProps) {
   const look = useText();
   const styles = useStyles();
-  const inbox = useLoader(() => api.listFriendRequests().then((list) => list.items), { merge: mergeRequests });
+  const changedDuringLoad = useRef(new Map<string, ReadableFriendRequest>());
+  const inbox = useLoader(
+    () => {
+      changedDuringLoad.current.clear();
+      return api.listFriendRequests().then((list) => list.items);
+    },
+    {
+      merge: (loaded) => {
+        const recent = [...changedDuringLoad.current.values()];
+        changedDuringLoad.current.clear();
+        return [...mergeRequests(loaded, recent)];
+      },
+    },
+  );
   const [notice, setNotice] = useState<string | null>(null);
   const acting = useRef(new Set<string>());
-  const { set } = inbox;
+  const { set, reload } = inbox;
 
-  // Read again, the server's list counts: what was held and is not in it goes; what changed meanwhile stays.
-  const rereads = useRef(createLatestOnly());
-  useResync(resyncs, () => {
-    const held = new Set(inbox.data ?? []);
-    const mine = rereads.current.begin();
-    void api.listFriendRequests().then(
-      ({ items }) => {
-        if (rereads.current.isCurrent(mine)) set((current) => [...mergeRequests(items, (current ?? []).filter((request) => !held.has(request)))]);
-      },
-      () => undefined, // a read that fails removes nothing
-    );
-  });
+  // One counter for the inbox (mount and resync both go through LoaderStore.reload): older answers never overwrite newer ones (F-T-052-401).
+  useResync(resyncs, () => reload());
 
   useEffect(
     () =>
       bus.subscribe((event) => {
         if (event.type === "friend.request.received" || event.type === "friend.request.updated") {
+          changedDuringLoad.current.set(event.request.id, event.request);
           set((current) => [...applyRequestEvent(current ?? [], event.request, me)]);
         }
       }),
@@ -68,6 +71,7 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
     const input: FriendRequestAction = { requestId: row.id, action };
     try {
       const updated = await api.actOnFriendRequest(input);
+      changedDuringLoad.current.set(updated.id, updated);
       set((current) => [...applyRequestEvent(current ?? [], updated, me)]);
       if (updated.status === "accepted") {
         onFriendsChanged();

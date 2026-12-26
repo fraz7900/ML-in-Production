@@ -38,9 +38,10 @@ export interface ChatScreenProps {
 }
 
 export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockPeer, onCall, outbox = null, resyncs = 0, unlisted = false, onGone = onBack }: ChatScreenProps) {
+  const closed = useRef(false);
   const history = useLoader(() => api.listMessages(friendship.id).then((list) => list.items), {
-    // A live message that arrived before the (slow) history response must survive it.
-    merge: (loaded, current) => mergeMessages(loaded, current ?? []),
+    // A live message that arrived before the (slow) history response must survive it; nothing writes once gone (F-T-052-402).
+    merge: (loaded, current) => (closed.current ? [] : mergeMessages(loaded, current ?? [])),
   });
   const look = useText();
   const styles = useStyles();
@@ -52,6 +53,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   // Gone for good once the list or the history says so (F-T-052-252); a read that fails says nothing.
   const [wasGone, setWasGone] = useState(false);
   const gone = wasGone || unlisted || history.errorCode === "not_found";
+  if (gone) closed.current = true;
   /** Only the report form is left: it was open when the person went, and the server still takes the report. */
   const [reportOnly, setReportOnly] = useState(false);
   const formOpen = useRef(false);
@@ -72,22 +74,24 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
       gone
         ? undefined
         : bus.subscribe((event) => {
-            if (event.type === "chat.message") set((current) => [...applyChatEvent(current ?? [], friendship.id, event.message)]);
+            if (!closed.current && event.type === "chat.message") set((current) => [...applyChatEvent(current ?? [], friendship.id, event.message)]);
           }),
     [bus, friendship.id, set, gone],
   );
 
   const text = validDraft(draft);
   const send = async () => {
-    if (text === null) return;
+    if (text === null || closed.current) return;
     const draftAtSend = draft;
     try {
       const sent = await api.sendMessage({ friendshipId: friendship.id, text });
+      if (closed.current) return;
       set((current) => mergeMessages(current ?? [], [sent]));
       // Clear the box only if the user has not typed something newer while the message was sending.
       setDraft((current) => (current === draftAtSend ? "" : current));
       setNotice(null);
     } catch (failure) {
+      if (closed.current) return;
       setNotice(messageFor(failure));
       if (failure instanceof ApiError && failure.code === "not_found") reload();
     }

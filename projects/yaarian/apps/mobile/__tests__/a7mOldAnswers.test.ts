@@ -69,9 +69,10 @@ describe("F-T-052-401 & 416: one LatestOnly ordering rule across initial load, t
     const second = deferred<typeof first extends { promise: Promise<infer R> } ? R : never>();
     let calls = 0;
     const api = { listFriendRequests: () => (calls++ === 0 ? first.promise : second.promise) };
-    const mount = mountShimmed(RequestsScreen, { api: api as never, me: "me" as never, bus: new EventBus(), onFriendsChanged: () => undefined, scope: undefined, resyncs: 0 });
+    const props = { api: api as never, me: "me" as never, bus: new EventBus(), onFriendsChanged: () => undefined, scope: undefined, resyncs: 0 };
+    const mount = mountShimmed(RequestsScreen, props, { followDeps: true });
     mount.render();
-    mount.box.props = { ...mount.box.props, resyncs: 1 };
+    props.resyncs = 1;
     mount.render();
     const newerReq = { id: "r_new", from: "u2", to: "me", status: "pending" as const, introPromptId: "hi_connect" as const, createdAt: "2026-01-02T00:00:00Z" };
     const olderReq = { id: "r_old", from: "u3", to: "me", status: "pending" as const, introPromptId: "hi_connect" as const, createdAt: "2026-01-01T00:00:00Z" };
@@ -108,9 +109,10 @@ describe("F-T-052-402: nothing writes into ChatScreen after gone", () => {
     const send = deferred<{ id: string; friendshipId: string; from: string; text: string; sentAt: string }>();
     const api = { listMessages: async () => ({ items: [] }), sendMessage: () => send.promise };
     const friendship = { id: "fr1" as never, friend: "u2" as never, friendHandle: "calm_fox", since: "2026-01-01T00:00:00Z" };
-    const mount = mountShimmed(ChatScreen, { api: api as never, me: "me" as never, friendship, bus: new EventBus(), onBack: () => undefined, onBlocked: () => undefined, unlisted: false });
+    const props = { api: api as never, me: "me" as never, friendship, bus: new EventBus(), onBack: () => undefined, onBlocked: () => undefined, unlisted: false };
+    const mount = mountShimmed(ChatScreen, props, { followDeps: true });
     expect(mount.render()).toBeTruthy();
-    mount.box.props = { ...mount.box.props, unlisted: true };
+    props.unlisted = true;
     mount.render();
     send.resolve({ id: "m1", friendshipId: "fr1", from: "me", text: "late", sentAt: "2026-01-01T00:00:00Z" });
     await Promise.resolve();

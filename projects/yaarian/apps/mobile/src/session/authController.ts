@@ -814,6 +814,9 @@ export class AuthController {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
     if (this.keyDead()) return; // already heard: a late 401 sends nothing again
     if (this.view.deletion !== null) this.refused = rejectedToken;
+    // Close the live part of the session synchronously on the FIRST 401, whoever heard it (F-T-052-591, 606).
+    const ending = this.view.state.session;
+    void this.hooks.ending(ending, "rejected").catch(() => undefined);
     if (this.view.deletion === "sending") {
       this.rejectionHeld = true;
       this.update({}); // its scope is closed by now: the app is drawn without it at once (F-T-048-487)
@@ -824,8 +827,6 @@ export class AuthController {
     this.cancelCheck();
     this.sessionEpoch += 1;
     this.refused = null;
-    const ending = this.view.state.session;
-    void this.hooks.ending(ending, "rejected").catch(() => undefined); // closes the scope synchronously: the token is dead, nothing drains
     this.update({ state: { kind: "signedOut" }, barred: null, error: SESSION_ENDED_TEXT, notice: null, saveStatus: "none", deletion: null });
     try {
       await this.track(this.store.clear(ending));
