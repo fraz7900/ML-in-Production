@@ -147,6 +147,30 @@ describe.skipIf(skipDbTests)("Staff command K3l reproductions", { timeout: 60_00
     expect(afterPreserve).toHaveLength(2);
   });
 
+  it("743: failed re-read on empty Enter after a decision keeps Done. and says the failure without old data", async () => {
+    const reporter = await t.account();
+    const target = await t.account();
+    await t.sql("UPDATE accounts SET bio = 'old bio sentinel' WHERE id = $1", [target.id]);
+    await t.report(reporter, target);
+    let offline = false;
+    const pool = {
+      connect: async () => {
+        if (offline) throw new Error("offline");
+        return t.pool.connect();
+      },
+    } as unknown as Pool;
+    const pages = await play(["1", "1", "p", "preserve", () => {
+      offline = true;
+      return Promise.resolve("");
+    }, "q"], pool);
+    const afterEnter = pages.slice(pages.findIndex((page) => page.includes("old bio sentinel") && page.includes("Done.")) + 1);
+    const combined = afterEnter.join("\n");
+    expect(combined).toContain("Done.");
+    expect(combined).toContain("It could not be read. Nothing is shown.");
+    expect(combined).not.toContain("Only the report could not be shown.");
+    expect(combined).not.toContain("old bio sentinel");
+  });
+
   it("740: changed-account refusal after our closing says No code was made instead of Nothing was done", async () => {
     const app = appFor(true);
     try {

@@ -169,7 +169,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
       const output = (await play(words)).join("\n");
       expect.soft(await t.sql("SELECT after_account_id FROM invitations")).toHaveLength(0);
       expect.soft(output).not.toContain("Invitation code (valid");
-      expect(output).toContain("This person has had another account since. Nothing was done. Look the handle up again.");
+      expect(output).toContain("This person has had another account since. No code was made. Look the handle up again.");
     } finally {
       await app.close();
     }

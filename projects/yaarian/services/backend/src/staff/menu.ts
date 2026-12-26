@@ -352,6 +352,7 @@ async function report(state: MenuState, id: string): Promise<string> {
     do {
       typed = await terminal.ask(`${offered}b back: `);
       if (!typed) {
+        decisionOnThisReport = false;
         answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
         continue screen;
       }
