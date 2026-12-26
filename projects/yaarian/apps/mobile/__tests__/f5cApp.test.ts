@@ -335,3 +335,45 @@ test("F-T-052-700/f10: a suspension does not empty the friend memory", async () 
     q.app.unmount();
   }
 });
+
+// F-T-048-753 (two receipts): thanks 1 stands, cover comes up, thanks 2 replaces notice 1 under the cover, chat closes beneath.
+test.each(["ios", "android"] as const)("F-T-048-753: second late thanks replacing a shown thanks under cover survives chat closing (%s)", async (os) => {
+  const said = spyThanks(os);
+  const q = await phoneApp();
+  const post1 = deferred<Response>();
+  const post2 = deferred<Response>();
+  let call = 0;
+  try {
+    q.answers.set(REPORTS, () => (++call === 1 ? post1.promise : post2.promise));
+    await openChat(q);
+    await press(q.app, "Report message", 0);
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await press(q.app, "Back");
+    await q.app.pass(31000);
+    await press(q.app, "Report message", 1);
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await press(q.app, "Back");
+    post1.resolve(ok());
+    await q.app.pass();
+    if (os === "ios") expect(said()).toBe(1);
+    else expect(liveThanksCount(q.app)).toBe(1);
+    await showUpdateCover(q);
+    post2.resolve(ok());
+    await q.app.pass();
+    if (os === "ios") expect(said()).toBe(1);
+    else expect(liveThanksCount(q.app)).toBe(0);
+    q.data("GET /v1/friendships", { items: [] });
+    q.answers.set(`GET /v1/friendships/${FRIENDSHIP}/messages`, () => jsonResponse({ error: "not_found" }, 404));
+    await q.online();
+    await q.app.pass(1000);
+    await press(q.app, "Not now");
+    await q.app.pass();
+    if (os === "ios") expect(said()).toBe(2);
+    else expect(liveThanksCount(q.app)).toBe(1);
+    expect(q.app.text()).toContain(REPORT_THANKS_TEXT);
+  } finally {
+    q.app.unmount();
+  }
+});
