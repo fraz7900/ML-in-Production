@@ -16,14 +16,19 @@ interface Fiber {
 }
 interface Props {
   [name: string]: unknown;
-  onPress?: () => void;
+  onClick?: (event: object) => void;
   onChangeText?: (value: string) => void;
-  onValueChange?: (value: boolean) => void;
+  onChange?: (event: object) => void;
 }
 export interface Drawn {
+  /** A string is a part that the phone draws; anything else is a component of ours or of React Native. */
   type: unknown;
   props: Props;
   words: string;
+  /** The component of the app's screens and parts that drew it. */
+  owner: string;
+  /** A finger gets there: nothing above takes the touches away. */
+  touchable: boolean;
 }
 
 const nothing = (): void => undefined;
@@ -51,15 +56,20 @@ function hostConfig(priority: number): object {
   };
 }
 
-/** A part that is out of a person's reach: hidden from the screen reader or not drawn. */
+/** A part that is out of a person's reach: hidden from a screen reader of either system, or not to be seen. */
 function unreachable(props: unknown): boolean {
   if (typeof props !== "object" || props === null) return false;
-  const { accessibilityElementsHidden, style } = props as { accessibilityElementsHidden?: boolean; style?: unknown };
-  const styles = [style].flat(9) as ({ display?: string } | null | undefined)[];
-  return accessibilityElementsHidden === true || styles.some((one) => one?.display === "none");
+  const { accessibilityElementsHidden, importantForAccessibility, style } = props as { [name: string]: unknown };
+  const styles = [style].flat(9) as ({ display?: string; opacity?: number; height?: number } | null | undefined)[];
+  return (
+    accessibilityElementsHidden === true ||
+    importantForAccessibility === "no-hide-descendants" ||
+    styles.some((one) => one?.display === "none" || one?.opacity === 0 || one?.height === 0)
+  );
 }
 
-export function mount(element: React.ReactElement) {
+/** `owners`: the components that a part is named after. */
+export function mount(element: React.ReactElement, owners: ReadonlySet<unknown> = new Set()) {
   const createReconciler = jest.requireActual("react-reconciler"); // late: after the mock of React above
   const { DefaultEventPriority } = jest.requireActual("react-reconciler/constants");
   const problems: string[] = [];
@@ -89,20 +99,26 @@ export function mount(element: React.ReactElement) {
   /** What can be reached now, each with the words it shows; `all` has the hidden parts too. */
   const drawn = (all = false): Drawn[] => {
     const found: Drawn[] = [];
-    const walk = (fiber: Fiber | null): string => {
+    const walk = (fiber: Fiber | null, owner: string, inText: boolean, touchable: boolean): string => {
       let words = "";
       for (let at = fiber; at !== null; at = at.sibling) {
-        if (typeof at.memoizedProps === "string") words += at.memoizedProps;
-        else if (all || !unreachable(at.memoizedProps)) {
-          const one: Drawn = { type: at.type, props: (at.memoizedProps ?? {}) as Props, words: "" };
+        if (typeof at.memoizedProps === "string") {
+          // A phone refuses words that no Text holds, and a drawing without a phone would take them.
+          if (!inText) problems.push(`words outside a Text: ${JSON.stringify(at.memoizedProps)}`);
+          words += at.memoizedProps;
+        } else if (all || !unreachable(at.memoizedProps)) {
+          const props = (at.memoizedProps ?? {}) as Props;
+          const name = owners.has(at.type) ? (at.type as { name: string }).name : owner;
+          const one: Drawn = { type: at.type, props, words: "", owner: name, touchable: touchable && props["pointerEvents"] !== "none" };
           found.push(one);
-          one.words = walk(at.child);
+          const text = typeof at.type === "string" ? /Text$/.test(at.type) : inText;
+          one.words = walk(at.child, name, text, one.touchable);
           words += one.words;
         }
       }
       return words;
     };
-    walk(root.current as Fiber);
+    walk(root.current as Fiber, "", false, true);
     return found;
   };
   const text = (): string => drawn()[0]?.words ?? "";

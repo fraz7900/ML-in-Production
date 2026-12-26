@@ -220,6 +220,49 @@ describe("303: a touch that began inside a guard of one second does not count af
     expect(model.reported(card.id)).toBe(card);
   });
 
+  // F-T-052-346: the finger came down on a card that was ready, which then moved under it.
+  it("a touch that began on the card as it lay before does not answer where it lies now", () => {
+    const clock = new FakeClock();
+    const card = req({ requester: FRIEND, recipient: ME });
+    let snapshot = { card, name: "calm_fox", more: 0, inCall: false, answering: null, connecting: false, text: null };
+    let heard: () => void = () => undefined;
+    const door = { notNow: jest.fn(), snapshot: () => snapshot, subscribe: (next: () => void) => ((heard = next), () => undefined) };
+    const model = createPracticeCard(door as never, clock.setTimer);
+    model.start();
+    clock.advance(1_000);
+    model.touch();
+    snapshot = { ...snapshot, inCall: true };
+    heard();
+    clock.advance(1_000);
+    model.notNow(card.id);
+    expect(door.notNow).not.toHaveBeenCalled();
+  });
+
+  it("the tap that follows the lifting of the finger still knows where the touch began", () => {
+    const clock = new FakeClock();
+    const card = req({ requester: FRIEND, recipient: ME });
+    const snapshot = { card, name: "calm_fox", more: 0, inCall: false, answering: null, connecting: false, text: null };
+    const door = { notNow: jest.fn(), snapshot: () => snapshot, subscribe: () => () => undefined };
+    const model = createPracticeCard(door as never, clock.setTimer);
+    model.start();
+    model.touch(); // inside the first second
+    clock.advance(1_000);
+    model.lift(); // React Native ends the touch first, then tells the tap
+    model.notNow(card.id);
+    expect(door.notNow).not.toHaveBeenCalled();
+  });
+
+  it("'Report or block' on a request's card is guarded by the touch too", () => {
+    const card = req({ requester: FRIEND, recipient: ME });
+    const snapshot = { card, name: "calm_fox", more: 0, inCall: false, answering: null, connecting: false, text: null };
+    const door = { snapshot: () => snapshot, subscribe: () => () => undefined };
+    const mount = mountShimmed(PracticeCard, { door: door as never, onReport: jest.fn(), setTimer: new FakeClock().setTimer });
+    const button = elements(mount.render()).find(
+      (element) => element.props["accessibilityRole"] === "button" && elements(element.props["children"])[0]?.props["children"] === "Report or block",
+    )!.props;
+    expect([typeof button["onPressIn"], typeof button["onPressOut"]]).toEqual(["function", "function"]);
+  });
+
   it("the panel's Block tells its guard when a touch begins and ends", () => {
     const blockReady = Object.assign(() => true, { pressIn: jest.fn(), pressOut: jest.fn() });
     const panel = mountShimmed(SafetyPanel, { api: {} as never, target: { accountId: FRIEND, context: "profile" }, onBlocked: jest.fn(), blockReady });
