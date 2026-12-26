@@ -30,13 +30,31 @@ export interface PracticeCardProps {
 const silent = (): void => undefined;
 
 /** `guarded`: told when a touch begins and ends, for the buttons that wait out the card's first second. */
-function CardButton({ label, onPress, quiet = false, guarded }: { label: string; onPress: () => void; quiet?: boolean; guarded?: { touch: () => void; lift: () => void } }) {
+function CardButton({
+  label,
+  onPress,
+  quiet = false,
+  guarded,
+}: {
+  label: string;
+  onPress: () => void;
+  quiet?: boolean;
+  guarded?: { touch: () => void; lift: () => void; touchStart: () => void; touchEnd: () => void; touchCancel: () => void };
+}) {
   const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      {...(guarded === undefined ? {} : { onPressIn: guarded.touch, onPressOut: guarded.lift })}
+      {...(guarded === undefined
+        ? {}
+        : {
+            onPressIn: guarded.touch,
+            onPressOut: guarded.lift,
+            onTouchStart: guarded.touchStart,
+            onTouchEnd: guarded.touchEnd,
+            onTouchCancel: guarded.touchCancel,
+          })}
       style={[styles.button, quiet ? styles.quiet : styles.loud]}
     >
       <Text style={quiet ? styles.quietText : styles.loudText}>{label}</Text>

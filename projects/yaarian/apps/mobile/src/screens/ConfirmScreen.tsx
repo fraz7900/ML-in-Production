@@ -38,7 +38,16 @@ export function ConfirmScreen({ title, text, keepLabel, onKeep, goLabel, onGo, o
     <Screen title={title}>
       <Notice text={shown ? text : null} live />
       <Button label={keepLabel} kind="secondary" onPress={onKeep} />
-      <Button label={goLabel} kind="danger" onPress={go} onPressIn={guard.pressIn} onPressOut={guard.pressOut} />
+      <Button
+        label={goLabel}
+        kind="danger"
+        onPress={go}
+        onPressIn={guard.pressIn}
+        onPressOut={guard.pressOut}
+        {...(guard.touchStart === undefined ? {} : { onTouchStart: guard.touchStart })}
+        {...(guard.touchEnd === undefined ? {} : { onTouchEnd: guard.touchEnd })}
+        {...(guard.touchCancel === undefined ? {} : { onTouchCancel: guard.touchCancel })}
+      />
       {other === undefined ? null : <Button label={other.label} kind="link" onPress={other.onPress} />}
     </Screen>
   );

@@ -55,6 +55,9 @@ export interface PracticeCardModel {
   /** A finger came down on one of the card's buttons, and went. */
   touch(): void;
   lift(): void;
+  touchStart(): void;
+  touchEnd(): void;
+  touchCancel(): void;
   yes(requestId: string): void;
   notNow(requestId: string): void;
   /** The request to report or block, null if its card is no longer the one shown. */
@@ -133,8 +136,13 @@ export function createPracticeCard(
   const cardId = (of: CardView): string | null => (of.kind === "card" ? of.requestId : null);
   /** Where the answers lay when the finger came down, -1 inside the guard; null without a finger (a screen reader). */
   let touched: { readonly place: number } | null = null;
-  /** The second is over, and was over when this touch began, for the card that is there now (F-T-052-303). */
-  const free = (): boolean => ready && (touched === null || touched.place === place);
+  let active: { readonly place: number; count: number } | null = null;
+  let ended: { readonly place: number } | null = null;
+  /** The second is over, and was over when this touch began, for the card that is there now (F-T-052-303, 421). */
+  const free = (): boolean => {
+    const start = active?.place ?? ended?.place ?? touched?.place ?? null;
+    return ready && (start === null || start === place);
+  };
   const answered = (requestId: string): boolean => free() && cardId(view) === requestId;
   /** No microphone: the card stays and says why, again at every further tap. */
   const refuse = (requestId: string): void => {
@@ -176,11 +184,35 @@ export function createPracticeCard(
         guard(null);
       };
     },
+    touchStart: () => {
+      if (active === null) active = { place: ready ? place : -1, count: 1 };
+      else active = { place: active.place, count: active.count + 1 };
+      ended = null;
+    },
+    touchEnd: () => {
+      if (active === null) return;
+      if (active.count > 1) {
+        active = { place: active.place, count: active.count - 1 };
+        return;
+      }
+      ended = { place: active.place };
+      active = null;
+    },
+    touchCancel: () => {
+      if (active === null) return;
+      if (active.count > 1) {
+        active = { place: active.place, count: active.count - 1 };
+        return;
+      }
+      active = null;
+      ended = null;
+    },
     touch: () => {
-      touched = { place: ready ? place : -1 };
+      if (active === null) touched = { place: ready ? place : -1 };
     },
     // As in `tapGuard.ts`: React Native ends a touch BEFORE it tells the tap, so it is forgotten one turn later.
     lift: () => {
+      if (active !== null) return;
       const mine = touched;
       setTimeout(() => {
         if (touched === mine) touched = null;

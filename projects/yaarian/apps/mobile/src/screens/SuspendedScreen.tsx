@@ -78,7 +78,17 @@ export function SuspendedScreen({ barred, onCheck, onSignOut, onDelete, unknown 
       {leaving ? (
         <>
           {/* Its own key and words: the focus does not stay on a button that signs out. */}
-          <Button key="yes" label="Yes, sign out" kind="danger" onPress={signOut} onPressIn={guard.pressIn} onPressOut={guard.pressOut} />
+          <Button
+            key="yes"
+            label="Yes, sign out"
+            kind="danger"
+            onPress={signOut}
+            onPressIn={guard.pressIn}
+            onPressOut={guard.pressOut}
+            {...(guard.touchStart === undefined ? {} : { onTouchStart: guard.touchStart })}
+            {...(guard.touchEnd === undefined ? {} : { onTouchEnd: guard.touchEnd })}
+            {...(guard.touchCancel === undefined ? {} : { onTouchCancel: guard.touchCancel })}
+          />
           <Button label="Cancel" kind="secondary" onPress={cancel} />
         </>
       ) : (

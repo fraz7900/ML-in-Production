@@ -62,6 +62,10 @@ export interface ButtonProps {
   onPressIn?: () => void;
   /** The touch has ended, with or without a tap. */
   onPressOut?: () => void;
+  /** Raw touch lifecycle passed through Pressable without being overwritten by usePressability. */
+  onTouchStart?: () => void;
+  onTouchEnd?: () => void;
+  onTouchCancel?: () => void;
   disabled?: boolean;
   /** Told to a screen reader only; the caller also disables the button. */
   busy?: boolean;
@@ -70,7 +74,7 @@ export interface ButtonProps {
   kind?: "primary" | "secondary" | "danger" | "link";
 }
 
-export function Button({ label, onPress, onPressIn, onPressOut, disabled = false, busy = false, expanded, kind = "primary" }: ButtonProps) {
+export function Button({ label, onPress, onPressIn, onPressOut, onTouchStart, onTouchEnd, onTouchCancel, disabled = false, busy = false, expanded, kind = "primary" }: ButtonProps) {
   const styles = useStyles();
   const plain = kind === "link" || kind === "secondary";
   return (
@@ -81,6 +85,9 @@ export function Button({ label, onPress, onPressIn, onPressOut, disabled = false
       onPress={onPress}
       {...(onPressIn === undefined ? {} : { onPressIn })}
       {...(onPressOut === undefined ? {} : { onPressOut })}
+      {...(onTouchStart === undefined ? {} : { onTouchStart })}
+      {...(onTouchEnd === undefined ? {} : { onTouchEnd })}
+      {...(onTouchCancel === undefined ? {} : { onTouchCancel })}
       style={[styles.button, styles[kind], disabled && (plain ? styles.disabledPlain : styles.disabledFilled)]}
     >
       <Text style={[styles.buttonText, plain && styles.plainText, kind === "danger" && styles.dangerText, disabled && styles.disabledText]}>{label}</Text>
