@@ -62,11 +62,11 @@ describe("session storage", () => {
     ]);
   });
 
-  it("drops an expired or corrupt session", async () => {
+  it("keeps an expired session (hint only) and drops a corrupt session", async () => {
     const storage = memoryStorage();
     const store = new SessionStore(storage, () => INSTALL_ID);
     await store.save(session);
-    expect(await store.load(new Date("2027-02-01T00:00:00Z"))).toBeNull();
+    expect(await store.load(new Date("2027-02-01T00:00:00Z"))).toEqual(session);
     storage.data.set("yaarian.session", "not json");
     expect(await store.load(new Date("2026-12-16T00:00:00Z"))).toBeNull();
     expect(storage.data.has("yaarian.session")).toBe(false);

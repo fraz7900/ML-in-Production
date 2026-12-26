@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, AppState, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ApiClient } from "./src/api/client";
+import { watchForeground } from "./src/calls/refreshTriggers";
 import { loadBackendOrigins, resolveAppEnvironment, type AppEnvironment } from "./src/config";
 import { RegisterScreen } from "./src/screens/RegisterScreen";
-import { AuthController, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT } from "./src/session/authController";
+import { AuthController, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT, type SessionApi } from "./src/session/authController";
 import { SessionStore } from "./src/session/sessionStore";
 import { ScopeOwner } from "./src/sync/sessionScope";
 import { SignedInApp } from "./src/SignedInApp";
@@ -33,7 +34,11 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     });
     // The session scope lives here, next to the controller, not in the SignedInApp tree (design section 1).
     const owner = new ScopeOwner(client, rejected);
-    controller = new AuthController(store, (request) => client.register(request), undefined, owner);
+    const sessionApi: SessionApi = {
+      renewSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).renewSession(signal),
+      deleteSession: (token, signal) => client.forSession(token, { onUnauthorized: () => undefined }).deleteSession(signal),
+    };
+    controller = new AuthController(store, (request) => client.register(request), undefined, owner, { api: sessionApi });
     return { auth: controller, api: client, scopes: owner };
   }, [origins.http, store, fetchImpl]);
   const view = useSyncExternalStore(auth.subscribe, auth.getView);
@@ -41,6 +46,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   useEffect(() => {
     void auth.load();
   }, [auth]);
+
+  useEffect(() => watchForeground(AppState, () => auth.onForeground()), [auth]);
 
   const { state } = view;
   if (state.kind === "loading") {

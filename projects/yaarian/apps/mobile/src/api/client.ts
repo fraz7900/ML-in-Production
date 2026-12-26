@@ -16,6 +16,7 @@ import {
   FriendRequestCreate,
   RegisterRequest,
   RegisterResponse,
+  RenewSessionResponse,
   Report,
   SendChatMessage,
   ChatMessage,
@@ -47,13 +48,17 @@ export interface ApiClientOptions {
 type QueryValue = string | readonly string[];
 
 export interface RequestSpec<T> {
-  method: "GET" | "POST" | "PUT";
+  method: "GET" | "POST" | "PUT" | "DELETE";
   path: string;
   /** Already validated with the shared request schema. */
   body?: unknown;
   query?: Readonly<Record<string, QueryValue>>;
   /** Strict response schema, applied after unknown keys are dropped; null means 204 No Content (anything else is invalid). */
   response: z.ZodType<T> | null;
+  /** Require this exact HTTP status on a 2xx reply (e.g. 200 for session renewal). */
+  expectedStatus?: number;
+  /** Decide from the HTTP status alone without reading any response body (204 resolves, anything else throws). */
+  statusOnly?: boolean;
   authenticated?: boolean;
   /** Extra request headers (a call adapter's `Call-View`); never overrides Accept, Content-Type or Authorization. */
   headers?: Readonly<Record<string, string>>;
@@ -148,11 +153,21 @@ export class ApiClient {
     } catch {
       throw new ApiError("network", 0);
     }
+    if (spec.statusOnly === true) {
+      if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) {
+        this.options.onUnauthorized?.(token);
+      }
+      if (response.status === NO_CONTENT) return undefined as T;
+      throw new ApiError(response.status === HTTP_UNAUTHORIZED ? "unauthorized" : "invalid_response", response.status);
+    }
     if (response.status === HTTP_UNAUTHORIZED && spec.authenticated !== false && token !== null) this.options.onUnauthorized?.(token);
     if (!response.ok) {
       const retryAfter = spec.exposeRetryAfter === true ? response.headers.get("Retry-After") : null;
       const code = errorCodeFromBody(await readJson(response), spec.errorBody);
       throw retryAfter === null ? new ApiError(code, response.status) : new RetryAfterApiError(code, response.status, retryAfter);
+    }
+    if (spec.expectedStatus !== undefined && response.status !== spec.expectedStatus) {
+      throw new ApiError("invalid_response", response.status);
     }
     if (spec.response === null) {
       if (response.status !== NO_CONTENT) throw new ApiError("invalid_response", response.status);
@@ -175,6 +190,28 @@ export class ApiClient {
       body: RegisterRequest.parse(input),
       response: RegisterResponse,
       authenticated: false,
+    });
+  }
+
+  /** Bodyless `POST /v1/session/renew`: moves expiry forward for the current token without rotating it (200 only). */
+  async renewSession(signal?: AbortSignal): Promise<RenewSessionResponse> {
+    return await this.request({
+      method: "POST",
+      path: PATHS.sessionRenew,
+      response: RenewSessionResponse,
+      expectedStatus: 200,
+      ...(signal === undefined ? {} : { signal }),
+    });
+  }
+
+  /** Bodyless `DELETE /v1/session`: ends the current session on the server (decides from status alone, 204 expected). */
+  async deleteSession(signal?: AbortSignal): Promise<void> {
+    return await this.request({
+      method: "DELETE",
+      path: PATHS.session,
+      response: null,
+      statusOnly: true,
+      ...(signal === undefined ? {} : { signal }),
     });
   }
 
