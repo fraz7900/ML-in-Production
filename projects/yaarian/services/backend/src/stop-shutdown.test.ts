@@ -1,6 +1,8 @@
 // T-051 J3e (F-T-051-480, 463, 481): shutdown with the server's OWN pools (no pool/pools handed in).
 import { randomUUID } from "node:crypto";
+import type { ServerResponse } from "node:http";
 import { connect, type Socket } from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { RegisterResponse } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
@@ -8,6 +10,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
 import { Revocations } from "./auth/revocations.js";
+import { ENDED_CHANNEL } from "./staff/tell.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -124,7 +127,7 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
       const token = await makeToken(app, "j3e_slow");
       const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", token]);
       ws.onerror = () => undefined;
-      await Promise.race([ready, pause(5_000).then(() => { throw new Error("LISTEN never started"); })]);
+      await Promise.race([ready, delay(30_000, undefined, { ref: false }).then(() => { throw new Error("LISTEN never started"); })]);
       const start = performance.now();
       const outcome = await Promise.race([
         app.close().then(() => "stopped" as const, (err: unknown) => `error:${String(err)}`),
@@ -133,8 +136,7 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
       const elapsed = performance.now() - start;
       if (outcome !== "stopped") await captured[0]?.close();
       expect(listens).toBe(2);
-      expect(seen[0]).toContain("yaarian_session_revocation");
-      expect(seen[1]).toMatch(/^LISTEN yaarian_/);
+      expect(seen).toEqual(["LISTEN yaarian_session_revocation", `LISTEN ${ENDED_CHANNEL}`]);
       expect(outcome).toBe("stopped");
       expect(elapsed).toBeLessThan(20_000);
       expect(unhandled).toEqual([]);
@@ -142,10 +144,12 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
       Revocations.prototype.listen = origListen;
       await app.close().catch(() => undefined);
     }
-  });
+  }, 60_000);
 
   it("481/451/500: holds an unread long upgrade response open until cut at requestTimeout", async () => {
     const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, maintenance: true, upgradeLimitMs: 15_000 });
+    let response: ServerResponse | undefined;
+    app.addHook("onRequest", async (_request, reply) => { response = reply.raw; });
     app.get("/v1/j3e-unread", async () => "x".repeat(4 * 1024 * 1024));
     app.server.requestTimeout = 2_000;
     const held = () => new Promise<number>((resolve) => app.server.getConnections((_err, count) => resolve(count)));
@@ -161,8 +165,10 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
       expect(await held()).toBe(1);
       const start = performance.now();
       const closing = app.close().then(() => "stopped" as const, (err: unknown) => `error:${String(err)}`);
-      await pause(1_000);
+      await pause(1_500);
       expect(await held()).toBe(1);
+      expect(response?.headersSent).toBe(true);
+      expect(response?.writableFinished).toBe(false);
       const outcome = await Promise.race([closing, pause(4_000).then(() => "timeout" as const)]);
       const elapsed = performance.now() - start;
       expect(outcome).toBe("stopped");

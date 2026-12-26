@@ -1,6 +1,7 @@
 // F-T-051-71 and F-T-051-111: a request that wants an upgrade and is answered without one must not keep its connection.
 // Node takes such a connection out of its own time limits, and `@fastify/websocket` closes it only if its hook has run.
 import { randomUUID } from "node:crypto";
+import { once } from "node:events";
 import { connect, Socket } from "node:net";
 
 import { RegisterResponse } from "@yaarian/shared";
@@ -156,15 +157,35 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
   it("471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets", async () => {
     const app = buildApp({ ...suite });
     apps.push(app);
+    app.server.requestTimeout = 500;
     const spy = vi.spyOn(Socket.prototype, "setTimeout");
     try {
       const port = await startServer(app, 0);
+      const upgraded = new Promise<{ socket: Socket; closed: Promise<unknown> }>((resolve) => {
+        app.server.once("upgrade", (_request, socket: Socket) => resolve({ socket, closed: once(socket, "close") }));
+      });
       const one = client(port, upgradeRequest("/v1/events"));
+      const { socket, closed } = await upgraded;
       await pause(300);
       expect(spy.mock.calls.some(([ms]) => ms === UPGRADE_LIMIT_MS)).toBe(true);
       one.socket.destroy();
-      await pause(200);
+      await closed;
       expect(await held(app)).toBe(0);
+
+      const destroy = vi.spyOn(socket, "destroy");
+      const cut = vi.spyOn(app.server, "closeAllConnections");
+      try {
+        // A partial body keeps close waiting long enough to run the cutoff that destroys tracked upgrades.
+        const received = once(app.server, "request");
+        client(port, "POST /v1/accounts HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{");
+        await received;
+        await app.close();
+        expect(cut).toHaveBeenCalledOnce();
+        expect(destroy).not.toHaveBeenCalled();
+      } finally {
+        cut.mockRestore();
+        destroy.mockRestore();
+      }
     } finally {
       spy.mockRestore();
     }

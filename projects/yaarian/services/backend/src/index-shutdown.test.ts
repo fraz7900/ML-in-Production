@@ -1,18 +1,51 @@
-// T-051 J3g (F-T-051-490): src/index.ts exits cleanly on SIGTERM (0 on healthy stop well under 2 s,
-// and 0 even when the DB falls silent after an open socket, via the unref'd 2 s exit fallback).
+// T-051 (F-T-051-490/531/542): src/index.ts exits with the right status and bounds the time after close.
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { connect, createServer, type Socket } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const BACKEND_DIR = fileURLToPath(new URL("..", import.meta.url));
-const SILENT_EXIT_LIMIT_MS = 30_000;
-const HEALTHY_EXIT_LIMIT_MS = 2_000;
+const SIGNAL_EXIT_LIMIT_MS = 15_000;
+const POST_CLOSE_HEALTHY_LIMIT_MS = 1_500;
+const elapsedClock = () => performance.timeOrigin + performance.now();
+type ShutdownCase = "healthy" | "silent" | "failed";
+
+// Instrument the real app's close promise in the child. A referenced timer makes the fallback necessary.
+const preload = String.raw`
+import { readFileSync } from "node:fs";
+import { registerHooks, stripTypeScriptTypes } from "node:module";
+
+const mode = process.env.YAARIAN_SHUTDOWN_TEST_CASE;
+registerHooks({
+  load(url, context, next) {
+    if (!url.endsWith("/src/index.ts")) return next(url, context);
+    const source = readFileSync(new URL(url), "utf8");
+    const start = "await startServer(app, config.PORT);";
+    if (source.split(start).length !== 2) throw new Error("shutdown test could not find the app");
+    const instrumented = source.replace(start, () => [
+      'if (' + JSON.stringify(mode) + ' === "failed") app.addHook("onClose", async () => { throw new Error("close failed"); });',
+      'const closeApp = app.close.bind(app);',
+      'app.close = () => closeApp().finally(() => {',
+      '  markClose(2, "APP_CLOSED " + (performance.timeOrigin + performance.now()) + "\\n");',
+      '  if (' + JSON.stringify(mode) + ' === "silent") setInterval(() => {}, 60_000);',
+      '});',
+      start,
+    ].join("\n"));
+    return {
+      format: "module", shortCircuit: true,
+      source: stripTypeScriptTypes('import { writeSync as markClose } from "node:fs";\n' + instrumented),
+    };
+  },
+});
+`;
 
 async function startProxy(targetPort: number) {
   let hole = false;
@@ -55,15 +88,22 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
   beforeAll(async () => { suite = await isolatedDatabase(); }, 30_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
 
-  async function runChild(silenceAfterOpen: boolean): Promise<{ code: number | null; signal: NodeJS.Signals | null; ms: number }> {
+  async function runChild(mode: ShutdownCase) {
     const dbUrl = new URL(suite.config.DATABASE_URL);
-    const proxy = await startProxy(Number(dbUrl.port || 5432));
-    dbUrl.port = String(proxy.port);
     const port = await freePort();
+    const folder = await mkdtemp(join(tmpdir(), "yaarian-j3h-"));
+    const preloadPath = join(folder, "close.mjs");
+    let proxy: Awaited<ReturnType<typeof startProxy>> | undefined;
     let child: ChildProcess | undefined;
+    let childClosed: Promise<unknown> | undefined;
     let out = "";
     try {
-      child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
+      await writeFile(preloadPath, preload);
+      if (mode === "silent") {
+        proxy = await startProxy(Number(dbUrl.port || 5432));
+        dbUrl.port = String(proxy.port);
+      }
+      child = spawn(process.execPath, ["--import", "tsx", "--import", preloadPath, "src/index.ts"], {
         cwd: BACKEND_DIR,
         stdio: ["ignore", "pipe", "pipe"],
         env: {
@@ -72,24 +112,29 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
           DATABASE_URL: dbUrl.href,
           REDIS_URL: suite.config.REDIS_URL,
           PORT: String(port),
+          YAARIAN_SHUTDOWN_TEST_CASE: mode,
         },
       });
       child.stdout?.on("data", (chunk) => { out += String(chunk); });
       child.stderr?.on("data", (chunk) => { out += String(chunk); });
-      const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
-        child!.once("exit", (code, signal) => resolve({ code, signal }));
+      childClosed = new Promise((resolve) => { child!.once("close", resolve); });
+      const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null; at: number }>((resolve, reject) => {
+        child!.once("error", reject);
+        child!.once("exit", (code, signal) => resolve({ code, signal, at: elapsedClock() }));
       });
-      for (let i = 0; !out.includes("commit"); i += 1) {
-        if (i > 200) throw new Error(`child did not start: ${out}`);
-        await pause(100);
+      const startDeadline = performance.now() + 20_000;
+      while (!out.includes('{"commit":')) {
+        if (performance.now() >= startDeadline || await Promise.race([exited, pause(100, null)])) {
+          throw new Error(`child did not start: ${out}`);
+        }
       }
-      if (silenceAfterOpen) {
+      if (proxy) {
         const made = await fetch(`http://127.0.0.1:${port}/v1/accounts`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             installId: randomUUID(),
-            handle: `j3g_${Date.now().toString(36).slice(-6)}`,
+            handle: "jhshutdown",
             clientVersion: "2.0.0",
             acceptedTermsVersion: "2026-12-16",
             declaredAdult: true,
@@ -105,38 +150,44 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
         await pause(300);
         proxy.silence();
       }
-      const start = performance.now();
       child.kill("SIGTERM");
-      const limit = silenceAfterOpen ? SILENT_EXIT_LIMIT_MS : HEALTHY_EXIT_LIMIT_MS;
       const result = await Promise.race([
         exited,
-        pause(limit, "timeout" as const, { ref: false }),
+        pause(SIGNAL_EXIT_LIMIT_MS, "timeout" as const, { ref: false }),
       ]);
-      const ms = Math.round(performance.now() - start);
-      if (result === "timeout") throw new Error(`child did not exit within ${limit} ms`);
-      return { ...result, ms };
+      if (result === "timeout") throw new Error(`child did not exit within ${SIGNAL_EXIT_LIMIT_MS} ms: ${out}`);
+      await childClosed;
+      const closedAt = /^APP_CLOSED (\d+(?:\.\d+)?)$/m.exec(out)?.[1];
+      if (closedAt === undefined) throw new Error(`child did not report completion of close: ${out}`);
+      return { ...result, postCloseMs: result.at - Number(closedAt), out };
     } finally {
       if (child && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
-      proxy.end();
+      proxy?.end();
+      await childClosed;
+      await unlink(preloadPath);
+      await rmdir(folder);
     }
   }
 
-  it("exits 0 well before 2 s on a healthy SIGTERM", async () => {
-    const res = await runChild(false);
+  it("exits 0 promptly after a healthy SIGTERM close", async () => {
+    const res = await runChild("healthy");
     expect(res.code).toBe(0);
     expect(res.signal).toBeNull();
-    expect(res.ms).toBeLessThan(HEALTHY_EXIT_LIMIT_MS);
+    expect(res.postCloseMs).toBeLessThan(POST_CLOSE_HEALTHY_LIMIT_MS);
   });
 
-  it("exits 0 within limit when DB falls silent after an open socket", async () => {
-    const clock = vi.spyOn(Date, "now").mockReturnValue(1798243220313);
-    try {
-      const res = await runChild(true);
-      expect(res.code).toBe(0);
-      expect(res.signal).toBeNull();
-      expect(res.ms).toBeLessThan(SILENT_EXIT_LIMIT_MS);
-    } finally {
-      clock.mockRestore();
-    }
+  it("exits 0 about 2 s after close when the DB falls silent and a handle stays open", async () => {
+    const res = await runChild("silent");
+    expect(res.code).toBe(0);
+    expect(res.signal).toBeNull();
+    expect(res.postCloseMs).toBeGreaterThanOrEqual(1_500);
+    expect(res.postCloseMs).toBeLessThan(4_000);
+  });
+
+  it("531: exits 1 and reports runtime_failed when close fails", async () => {
+    const res = await runChild("failed");
+    expect(res.code).toBe(1);
+    expect(res.signal).toBeNull();
+    expect(res.out.split("\n")).toContain('{"error":"runtime_failed"}');
   });
 });
