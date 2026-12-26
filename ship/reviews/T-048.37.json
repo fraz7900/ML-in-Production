@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "1afa7c4198bf560d2eea619a610401ada55f9b02",
+  "base": "a1fc1a1c8bc44ba31790fac85d4155ad3bbd456e",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c2965ec5-070d-46b4-ba8e-cacc04c80e54"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:48:10.146897+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. a1fc1a1c..1afa7c41 at 39b4afe8. F-T-053-361 fixed for Cancel then Yes and for the current token and barred state. No escalation of 476–478. For 477, the phone can keep a dead key while an unused successor has no local key. A used successor needs its own confirmation. A retry while an account lives consumes no second invitation. If the user deletes the retry account before delayed delivery, the original request can create another empty account and consume a distinct still-valid code. Reusing the same consumed code then fails. No restoration of deleted data. This requires two codes and a prolonged delay. One live account per stable install hash still holds by migration 029 and replace.ts. Five controlled orders passed in data/astra-a6d/invitations.test.ts. The late 403 effect under a confirmation is covered in T-051 A7. No device storage or database test.",
+    "findings": [
+      {
+        "id": "F-T-048-421",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 189,
+        "title": "An unrecognised stored shape silently deletes even a usable token",
+        "evidence": "[missing context] Unknown session fields are stripped. Malformed data alone fails the read and remains for explicit action. See 476 for combinations with a readable cleanup record.",
+        "test": "savedSignIn.test.ts, misc.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-422",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 271,
+        "title": "An unreadable cleanup intent can erase a different valid session",
+        "evidence": "[missing context] A malformed cleanup record beside a saved value now stops load without erasing it. Legacy ownerToken remains supported.",
+        "test": "cleanupRecord.test.ts and savedSignIn.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-425",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/accountTexts.ts",
+        "line": 33,
+        "title": "The one-year visibility warning omits continuing access by friends",
+        "evidence": "[missing context] The warning distinguishes continued friend visibility from discovery for up to a year. Qualification for people with no visible profile remains 478.",
+        "test": "registerAnswers.test.ts and signOutQuestion.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-447",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 499,
+        "title": "Contradictory registration responses give definitive advice",
+        "evidence": "[missing context] Wrong status with conflict, suspended or rate_limited no longer gives registration-specific advice.",
+        "test": "data/astra-a6d/phone.test.ts, 447",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-448",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 505,
+        "title": "A registration that never settles disables Continue across screen rebuilds",
+        "evidence": "[missing context] After ten seconds busy clears. A delayed first success cannot overwrite the stored retry response. Only the local wait ends, as detailed in 477.",
+        "test": "data/astra-a6d/invitations.test.ts and registerAnswers.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

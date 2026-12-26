@@ -6525,3 +6525,9 @@ six are the recommended options"). The operator's message, quoted:
 - Four of five slices passed; H1/H2 failed: the server can call itself ready although an answer came after its limit of one second (F-T-051-331, MAJOR). An older one outside the slices: a socket that signs in while the server is stopping can keep a database connection and so delay the stop (F-T-051-326, MAJOR). Both are repaired in J3b, with the small points 311, 321, 327 and 336.
 - F-T-051-337 (MINOR, nobody is told when the base image needs an update) belongs to the running of the server (T-051 H14): a monthly look by the person who runs it, with a written step.
 - The list of what the front door must do and must not do (`T-051/astra-a3/answers.md`, section 6) is part of the brief for H3.
+
+## D-528 (2026-12-25, 20:10 EST): orchestrator: Astra's second round over the app repairs, and one simple rule for the check
+
+- All old MAJOR (F-T-053-351, F-T-048-441, F-T-051-236, 246) are repaired in their reproduced form. A6b passed. A6a1, A6a2 and A7 failed on cases beside them that the fix briefs also asked for: a late answer after a deletion (F-T-048-487), a renewal after sleep that takes the place of the status check (491), a known word with a wrong status that still gives an advice (F-T-051-359). An older one: the registration screen speaks behind its own question (F-T-051-360).
+- This was round 2, so there is one narrow pass (as in D-269), slice A7d; if a MAJOR of these stays open after it, it goes to the user as a question.
+- The check after refused connections has had a new hole in each of three reviews. It is not patched again but replaced by one rule: while the connection is not open, the status is asked after the third failure and then at most once in 5 minutes, and at a return to the app; a renewal never replaces it. This also covers F-T-048-471, 492 and 493.

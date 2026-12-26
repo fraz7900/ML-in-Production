@@ -1,0 +1,150 @@
+FAIL ../../../../data/astra-a6d/deletion.test.ts
+  ● held 401 plus deletion retry must not re-enable the old list loader (Accept)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Array [
+    -   1,
+    -   Array [],
+    +   2,
+    +   Array [
+    +     "GET /v1/friendships",
+    +   ],
+        0,
+      ]
+
+  ● held 401 plus deletion retry must not re-enable the old list loader (frame)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Array [
+    -   1,
+    -   Array [],
+    +   2,
+    +   Array [
+    +     "GET /v1/friendships",
+    +   ],
+        0,
+      ]
+
+FAIL ../../../../data/astra-a6d/sleep.test.ts
+  ● due retry taking over the check after sleep also asks status (foreground)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        2,
+    -   1,
+    -   true,
+    +   0,
+    +   false,
+      ]
+
+  ● due retry taking over the check after sleep also asks status (timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        2,
+    -   1,
+    -   true,
+    +   0,
+    +   false,
+      ]
+
+FAIL ../../../../data/astra-a6d/question.test.ts
+  ● late version refusal from timed out registration stays silent behind the close question
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Please update Yaarian. This version is too old and no longer works properly. Get the new version the same way you got this one.",
+    + ]
+
+FAIL ../../../../data/astra-a6d/orders.test.ts
+  ● old socket cannot add a request or trigger a lookup after lift
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Array [
+    -   Array [],
+    -   false,
+    +   Array [
+    +     "GET /v1/profiles/acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   ],
+    +   true,
+        0,
+      ]
+
+  ● late suspension status after a live reconnect
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+        1,
+    -   false,
+    -   false,
+    -   false,
+    +   true,
+    +   true,
+    +   true,
+      ]
+
+  ● suspension after an active answer without reconnect
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   2,
+    -   true,
+    +   1,
+        false,
+    +   true,
+      ]
+
+FAIL ../../../../data/astra-a6d/pairs.test.ts
+  ● profile not_found with 503
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+  ● report invalid_request with 503
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+
+Test Suites: 5 failed, 1 passed, 6 total
+Tests:       10 failed, 8 passed, 18 total
+Snapshots:   0 total
+Time:        4.595 s, estimated 7 s
+Ran all test suites matching astra-a6d/(deletion|orders|pairs|sleep|question|invitations).

@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "39b4afe8c72dff2d5d80aad545d9b9d1a20de4d8",
+  "base": "1afa7c4198bf560d2eea619a610401ada55f9b02",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c2965ec5-070d-46b4-ba8e-cacc04c80e54"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:48:10.263341+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. 1afa7c41..39b4afe8 at 39b4afe8. Original cases 236–239, 246, 247 and 256 fixed on the app side. The broader A7 point 2 requirement on the new status helper fails (359). A further announcement under the registration question is present on the base after A6b (360). Opus 296 and 297 remain MINOR. Server cache policy remains separate per D-519. All app suites passed after serial reruns. No real proxy, device, screen reader, task switcher or server tested.",
+    "findings": [
+      {
+        "id": "F-T-051-236",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 241,
+        "title": "Chat report replies speak through the update cover",
+        "evidence": "[missing context] Both chat report outcomes stayed silent under the update cover. The registration confirmation is a separate case below.",
+        "test": "data/astra-a6d/update.test.ts, 236",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-237",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 384,
+        "title": "A cached public catalog can clear the notice for the wrong version",
+        "evidence": "[missing context] Catalog fetch sets no-store and sends Cache-Control no-cache, no-store. Server headers remain separate.",
+        "test": "a7Fixes.test.ts, 237",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-238",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/errorText.ts",
+        "line": 51,
+        "title": "After rollback the failed action still tells the person to update",
+        "evidence": "[missing context] The update sentence disappeared on rollback in both chat and registration, with the chat draft intact.",
+        "test": "data/astra-a6d/update.test.ts, 238 and register.test.ts, registration forgets",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-239",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 71,
+        "title": "A rebuilt root can keep a lifted notice after a successful catalog read",
+        "evidence": "[missing context] A new root receiving a good catalog cleared the lifted notice without an active event.",
+        "test": "data/astra-a6d/update.test.ts, 239",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-246",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/errors.ts",
+        "line": 53,
+        "title": "Registration asks for a secret on responses other than 403",
+        "evidence": "[missing context] The invitation field stays hidden for the four non-403 replies. The valid pair and retry still work. The extended pair rule has a separate gap below.",
+        "test": "data/astra-a6d/register.test.ts, 246 and first try",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-247",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 99,
+        "title": "An unused code remains in plain view in the background",
+        "evidence": "[missing context] The React input is blank after leaving active state and restored on return. Native preview timing remains unverified.",
+        "test": "a7Fixes.test.ts, 247",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-256",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/updateNotice.ts",
+        "line": 7,
+        "title": "Clearing one owner's notice reloads a different owner's catalog",
+        "evidence": "[missing context] Clearing the first notice caused no new request from the second owner.",
+        "test": "data/astra-a6d/update.test.ts, 256",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-359",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/errors.ts",
+        "line": 53,
+        "title": "The status helper still permits specific actions and advice on a 503",
+        "evidence": "[ordinary mistake] A7 fix brief point 2 extends the pair rule to every word leading to an act or advice. The new table defaults unlisted words to valid at every status. A 503 not_found on the own profile opens Set up your profile, just like the valid 404. A 503 invalid_request on a report containing words says Please shorten or change your words, just like the valid 400. The old screens predate A7. The defect is the missing pairs in the new shared validation required by this fix. Check not_found against 404 and report input refusals against 400 before passing them on.",
+        "test": "data/astra-a6d/pairs.test.ts, two red 503 rows and two valid controls",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-360",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 42,
+        "title": "A late version refusal speaks behind the account closure question",
+        "evidence": "[missing context] A7 fix brief point 1 requires silence under a question. Hold the first registration reply past ten seconds, let the retry ask about closing the existing account, then deliver a 403 client_too_old from before a version rollback. The old request still calls onTooOld. The entire invisible update text is announced on iOS while only the closure question is drawn. RegisterScreen calls useSpoken before returning ConfirmScreen and has no cover provider. This path already exists at 1afa7c41. Suppress the announcement until the form is visible.",
+        "test": "data/astra-a6d/question.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

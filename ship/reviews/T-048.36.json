@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "a1fc1a1c8bc44ba31790fac85d4155ad3bbd456e",
+  "base": "658720ff11b7d2b91fe28bd73b3c890c8cd35ec7",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c2965ec5-070d-46b4-ba8e-cacc04c80e54"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:48:10.026977+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. 658720ff..a1fc1a1c at 39b4afe8. F-T-048-441 and 442 fixed. F-T-053-352 fixed for the original outage, incomplete when a due renewal takes over the post-failure check (491). This misses the request itself, distinct from a lost reply in 471. No change to Opus severities. All app suites passed after the five serial reruns. React, simulated time and transport, no device or live service.",
+    "findings": [
+      {
+        "id": "F-T-048-441",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 366,
+        "title": "A renewal sent before revocation can suppress the only check after three connection failures",
+        "evidence": "[missing context] Held startup success followed by a fresh 401 ends the sign-in and clears the store. Two renewals total.",
+        "test": "data/astra-a6d/renew.test.ts, 441",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 156,
+        "title": "Clients with simultaneous failures retry renewal in lockstep",
+        "evidence": "[missing context] Socket backoff and due retry use independent random draws. Endpoint tests cover both delay ranges and the first check still follows failure three.",
+        "test": "renewAfterRefusals.test.ts and data/astra-a6d/renew.test.ts, 442",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-491",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 371,
+        "title": "A due retry after sleep can take over the three-failure check without asking status",
+        "evidence": "[ordinary mistake] A6 fix brief A6a point 3 requires one status request after successful renewal following refused connections. Start with an expiry a minute away. Fail three sockets during startup renewal. Foreground during that attempt and advance wall time by 20 seconds as in sleep. On rejection or timeout, finally at 489 starts the due retry before renewNow's continuation. The counter changed so line 371 adopts that successful retry without ever setting statusWanted. Two renewals, zero status reads after 12 more failures, still unbarred. Without foreground, same clock and server, one status read shows suspension. Carry the status obligation into the successor, without letting the original answer satisfy it.",
+        "test": "data/astra-a6d/sleep.test.ts (foreground and timeout fail, control passes)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-492",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 458,
+        "title": "A suspension answer delayed past a successful reconnect can bar an active user",
+        "evidence": "[missing context] Hold the successful check's status reply for four seconds. Lift the suspension and open the next socket, then release the earlier suspended answer. It closes the new socket and the screen still says suspended an hour later. Check again can recover. A connection is not itself a status answer. Consider asking again when a pending check overlaps a reconnect.",
+        "test": "data/astra-a6d/orders.test.ts, late suspension",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-493",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 459,
+        "title": "A suspension starting after the one active answer can be missed without any lost replies",
+        "evidence": "[missing context] Keep the socket disconnected while REST works. After the post-failure active answer, suspend the account. 130 further failures over 65 minutes yield no additional status call and the friend list remains. S5 point 4 resets the streak only on connection. This is a pre-existing limit for an idle app, distinct from 471. A bounded recheck on foreground during continued failures could help.",
+        "test": "data/astra-a6d/orders.test.ts, suspension after",
+        "decision": null
+      }
+    ]
+  }
+}

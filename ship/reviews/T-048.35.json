@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "658720ff11b7d2b91fe28bd73b3c890c8cd35ec7",
+  "base": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c2965ec5-070d-46b4-ba8e-cacc04c80e54"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:48:09.864274+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. f6128ce2..658720ff at 39b4afe8. F-T-053-351 fixed in both original suspension probes but open for the required deletion case (487). Normal close and sign-out cases passed. F-T-048-466 remains MINOR during drain. All 235 app suites passed including five serial reruns outside the sandbox. Simulated transport, no device or live server.",
+    "findings": [
+      {
+        "id": "F-T-048-487",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 227,
+        "title": "A 401 held during deletion leaves late callbacks with an unfenced client",
+        "evidence": "[missing context] A6 fix brief A6a point 1 explicitly requires no sends after deletion. Hold an Accept success and a second inbox read. Start deletion. Return our 401 on that read, lose the DELETE reply and let the automatic retry succeed. The scope closes on 401 while auth remains signed in for the retry. SignedInApp falls back to rootApi.forSession with no live predicate and the existing loader adopts it. A second socket is created. After signedOut and the key is erased, either releasing Accept or delivering the old block.applied sends GET /v1/friendships. Accept also fails with immediate socket close. The fallback existed before, but the new optional client guard fails its explicit deletion requirement on this production path. Keep the closed client attached through held rejection or avoid mounting the signed-in app without a live scope.",
+        "test": "data/astra-a6d/deletion.test.ts, both rows",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-486",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+        "line": 116,
+        "title": "The old socket can populate a new inbox after suspension lifts",
+        "evidence": "[missing context] The client changes but the event bus survives. Delay native close, lift, open Requests with an empty server inbox, then deliver the old socket's friend.request.received. Accept appears and the new handle book sends a profile GET. The old client itself sends nothing. This requires the old socket callback to survive the lift and navigation. The same bus and unguarded onmessage were present on the base. Ignore frames once stopped.",
+        "test": "data/astra-a6d/orders.test.ts, old socket",
+        "decision": null
+      }
+    ]
+  }
+}
