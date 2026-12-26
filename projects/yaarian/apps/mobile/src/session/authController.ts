@@ -250,7 +250,6 @@ export class AuthController {
 
   private update(patch: Partial<AuthView>): void {
     this.view = { ...this.view, ...patch };
-    if (this.keyDead()) this.cancelCheck();
     // The watch lives only while its sign-in counts as good: signed out, suspended, deleted or refused ends it.
     if (this.watch !== null && (this.view.barred !== null || this.keyDead() || this.token() !== this.watch.token)) this.endWatch();
     for (const listener of [...this.listeners]) listener();

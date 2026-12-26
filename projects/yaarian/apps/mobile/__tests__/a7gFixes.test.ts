@@ -35,9 +35,13 @@ async function controller() {
   const timers: { ms: number; run: () => void; off: boolean }[] = [];
   const status = jest.fn<Promise<unknown>, []>(async () => ({ status: "active" }));
   const remove = jest.fn<Promise<unknown>, []>(async () => Promise.reject(new Error("offline")));
-  const renew = jest.fn(async () => ({ expiresAt: new Date(Date.now() + 365 * DAY).toISOString() }));
-  const auth = new AuthController(new SessionStore(storage, () => INSTALL_ID), async () => Promise.reject(new Error("no")), undefined, undefined, {
+  // A day left: a renewal is due at every trigger, once the hour after the last one is over (`pass`).
+  const renew = jest.fn(async () => ({ expiresAt: new Date(Date.now() + DAY).toISOString() }));
+  let ahead = 0;
+  const now = () => new Date(Date.now() + ahead);
+  const auth = new AuthController(new SessionStore(storage, () => INSTALL_ID), async () => Promise.reject(new Error("no")), now, undefined, {
     api: { renewSession: renew, accountStatus: status, deleteAccount: remove, deleteSession: async () => undefined } as never,
+    monotonicNow: () => performance.now() + ahead,
     schedule: (run, ms) => {
       const timer = { ms, run, off: false };
       timers.push(timer);
@@ -55,7 +59,7 @@ async function controller() {
       await flush();
     }
   };
-  return { auth, status, remove, renew, later };
+  return { auth, status, remove, renew, later, pass: (ms: number) => void (ahead += ms) };
 }
 
 it("508: the rule asks only when no other question is out, and asks then", async () => {
@@ -73,8 +77,9 @@ it("508: the rule asks only when no other question is out, and asks then", async
 });
 
 describe("507: with the deletion unknown and the key dead nothing asks by itself", () => {
-  async function dead() {
+  async function dead(barred = false) {
     const t = await controller();
+    if (barred) t.status.mockResolvedValueOnce({ status: "suspended", until: null, reason: "spam" });
     t.auth.connectionRefused(tokenFor("A"));
     await flush();
     const answer = deferred<unknown>();
@@ -88,8 +93,10 @@ describe("507: with the deletion unknown and the key dead nothing asks by itself
     return { ...t, asked: () => [t.remove.mock.calls.length, t.status.mock.calls.length, t.renew.mock.calls.length] };
   }
 
-  it("no timer, no return, no refused connection, no late 401", async () => {
-    const t = await dead();
+  it.each([false, true])("no timer, no return, no connection, no late 401, no due renewal (suspended: %s)", async (barred) => {
+    const t = await dead(barred);
+    expect(t.auth.getView().barred !== null).toBe(barred);
+    t.pass(2 * 60 * 60_000);
     const before = t.asked();
     await t.later();
     t.auth.onForeground();
@@ -131,6 +138,12 @@ it("509: a connection that is closed at once makes the wait grow; one that has s
   expect([closed(0), closed(9_999), closed(0)]).toEqual([1000, 2000, 4000]);
   expect(onStood).not.toHaveBeenCalled();
   expect(closed(10_000)).toBe(1000);
+  expect(onStood).toHaveBeenCalledTimes(1);
+  // A server that asks for an update on a fresh connection: that one never counts as stood.
+  const last = sockets.at(-1) as unknown as { onopen: () => void; onmessage: (frame: { data: string }) => void };
+  last.onopen();
+  last.onmessage({ data: '{"v":99}' });
+  jest.advanceTimersByTime(10_000);
   expect(onStood).toHaveBeenCalledTimes(1);
   stop();
 });

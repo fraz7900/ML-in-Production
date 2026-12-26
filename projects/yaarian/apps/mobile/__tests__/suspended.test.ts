@@ -11,6 +11,7 @@ import { callRuntimeFor } from "../src/calls/callScope";
 import { practiceRuntimeFor } from "../src/practice/practiceScope";
 import { SuspendedScreen } from "../src/screens/SuspendedScreen";
 import { appOwnerFor } from "../src/session/appOwner";
+import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
 import { SignedInApp } from "../src/SignedInApp";
 import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
@@ -278,7 +279,7 @@ describe("what happens then", () => {
 });
 
 describe("what is shown, and the socket", () => {
-  type Element = { type: unknown; props: { children?: unknown; text?: string; onRefused?: () => void } };
+  type Element = { type: unknown; props: { children?: unknown; text?: string; onRefused?: () => void; onStood?: () => void } };
 
   it("instead of the app the one screen, and nothing of the app", async () => {
     const t = await phone();
@@ -338,6 +339,14 @@ describe("what is shown, and the socket", () => {
     root.render().props.onRefused!();
     await flush();
     expect([t.asked(), t.view().barred !== null]).toEqual([before + 1, true]);
+  });
+
+  it("the app's socket having stood ends the watch (A7g)", async () => {
+    const stood = jest.spyOn(AuthController.prototype, "connectionOpened");
+    const t = await phone();
+    const root = mountShimmed(AppRoot as unknown as (p: object) => Element, { origins: ORIGINS, store: t.store, fetchImpl: t.fetchImpl });
+    root.render().props.onStood!();
+    expect(stood).toHaveBeenCalledTimes(1);
   });
 });
 
