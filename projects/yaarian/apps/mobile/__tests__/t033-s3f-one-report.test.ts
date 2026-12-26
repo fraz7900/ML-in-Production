@@ -242,8 +242,8 @@ test.each(["reason", "message"])("862 another %s picked while sending: the thank
   else chat.pickMessage("msg_BBBBBBBBBBBBBBBBBBBBBB");
   chat.render();
   await w.succeed(0);
-  // 579: another reason or message picked while sending gets no thanks for the earlier report.
-  expect(chat.lines()).toEqual([null, null]);
+  // 626 / 579: another reason in the same form still shows thanks; another message gets none.
+  expect(chat.lines()).toEqual([null, changed === "reason" ? THANKS : null]);
   expect(chat.send()!.props).toMatchObject({ label: "Send report", disabled: false });
 });
 

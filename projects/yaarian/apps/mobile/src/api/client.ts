@@ -62,11 +62,13 @@ export interface ApiClientOptions {
   onUnauthorized?: (rejectedToken: string) => void;
   /** Called for any other 401 to a signed-in request: it proves nothing, so the owner can ask our server itself. */
   onForeignUnauthorized?: (rejectedToken: string) => void;
+  /** Current status-question number at request send, passed back to `onSuspended` (F-T-048-565). */
+  getAsked?: () => number;
   /**
    * Called when our server answers 403 `suspended`: the sign-in holds and its account is suspended or banned (T-053).
-   * As above, with the token of that request and before the caller hears anything.
+   * As above, with the token of that request, the question number when it was sent, and before the caller hears anything.
    */
-  onSuspended?: (token: string) => void;
+  onSuspended?: (token: string, asked?: number) => void;
   /** Called when our server answers 403 `client_too_old` to any request, signed in or not (T-051 H12b). */
   onTooOld?: () => void;
   /** Asked before every request: once it says no, nothing is sent and the request fails as unreachable (F-T-053-351). */
@@ -239,6 +241,7 @@ export class ApiClient {
     const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json", [CLIENT_VERSION_HEADER]: APP_VERSION };
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";
     const token = this.options.getToken();
+    const asked = this.options.getAsked?.();
     if (spec.authenticated !== false) {
       if (token === null) throw new ApiError("unauthorized", 401);
       headers.Authorization = `Bearer ${token}`;
@@ -262,7 +265,7 @@ export class ApiClient {
     const forbidden = response.status === HTTP_FORBIDDEN;
     const refusal = forbidden ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : undefined;
     if (forbidden && spec.authenticated !== false && token !== null && isOurWord(refusal, "suspended")) {
-      this.options.onSuspended?.(token);
+      this.options.onSuspended?.(token, asked);
       throw new ApiError("suspended", HTTP_FORBIDDEN);
     }
     if (forbidden && isOurWord(refusal, "client_too_old")) {
