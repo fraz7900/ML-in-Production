@@ -5,9 +5,9 @@ import { faults } from "../test-support/lookWalk";
 
 it("finds a word without a theme colour, a ground of its own and a low button", () => {
   const drawn = [
-    { type: Text, props: {}, words: "a" },
-    { type: "View", props: { style: { backgroundColor: "teal" } }, words: "b" },
-    { type: "memo", props: { accessibilityRole: "button", onPress: () => undefined, style: [{ minHeight: 30 }, false] }, words: "c" },
+    { type: Text, props: {}, words: "a", owner: "", touchable: true },
+    { type: "View", props: { style: { backgroundColor: "teal" } }, words: "b", owner: "", touchable: true },
+    { type: "memo", props: { accessibilityRole: "button", onPress: () => undefined, style: [{ minHeight: 30 }, false] }, words: "c", owner: "", touchable: true },
   ];
   expect(faults(drawn, "dark")).toEqual(['colour undefined of "a"', 'ground teal of "b"', 'too low: "c"']);
 });
