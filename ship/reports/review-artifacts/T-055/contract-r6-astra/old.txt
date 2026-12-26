@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+ ❯ src/bio.test.ts (267 tests | 1 failed | 266 skipped) 302ms
+   ❯ the bio (T-055) (267)
+     × answers at once for words between colons (F-T-055-247) 299ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > answers at once for words between colons (F-T-055-247)
+AssertionError: expected 294.41854 to be less than 20
+ ❯ src/bio.test.ts:126:41
+    124|     const started = performance.now();
+    125|     for (const words of [2, 16, 20, 22]) bioProblem(`1${":gg".repeat(w…
+    126|     expect(performance.now() - started).toBeLessThan(20);
+       |                                         ^
+    127|   });
+    128|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 266 skipped (267)
+   Start at  04:40:57
+   Duration  528ms (tests 71%, import 16%, transform 12%, worker 1%)
+

@@ -1,0 +1,70 @@
+caught old  src/bio.test.ts > the bio (T-055) > answers at once for words between colons (F-T-055-247)
+caught m  src/bio.test.ts > the bio (T-055) > refuses "m.Me/name", a way to reach the person
+missed t t.Me/name contact -> null
+missed bound I am.Me too null -> contact
+caught case  src/bio.test.ts > the bio (T-055) > refuses "EXAMPLE.PK!", a way to reach the person
+caught gle  src/bio.test.ts > the bio (T-055) > refuses "Forms.Gle/test", a way to reach the person
+caught gl  src/bio.test.ts > the bio (T-055) > refuses "Goo.Gl/test", a way to reach the person
+caught do  src/bio.test.ts > the bio (T-055) > refuses "Bit.Do/test", a way to reach the person
+missed cc Tiny.Cc/test contact -> null
+missed im Tr.Im/test contact -> null
+missed hostlength Tr.Im/test contact -> null
+caught pathcase  src/bio.test.ts > the bio (T-055) > refuses "Chai.Me/ abc", a way to reach the person
+caught empty  src/bio.test.ts > the bio (T-055) > refuses "2001:db8::", a way to reach the person
+caught left  src/bio.test.ts > the bio (T-055) > refuses "ip:my:2001:db8::1", a way to reach the person
+caught right  src/bio.test.ts > the bio (T-055) > refuses "2001:db8::1:port:ip", a way to reach the person
+caught noleft  src/bio.test.ts > the bio (T-055) > refuses "ip:2001:db8::1:", a way to reach the person
+caught noright  src/bio.test.ts > the bio (T-055) > refuses "2001:db8::1:port", a way to reach the person
+missed front :10:30 null -> contact
+missed back 10:30: null -> contact
+no witness frontBoth
+missed frontBoth ::10:30 contact -> contact
+no witness backBoth
+missed backBoth 10:30:: contact -> contact
+caught digit  src/bio.test.ts > the bio (T-055) > takes "Dad::2 kids"
+missed middle 1::Tea:2 null -> contact
+missed full 1:a:b:c:d:e:f null -> contact
+caught one  src/bio.test.ts > the bio (T-055) > takes "Room 5:: tea"
+caught three  src/bio.test.ts > the bio (T-055) > refuses "fe80::1%eth0", a way to reach the person
+caught noThousands  src/bio.test.ts > the bio (T-055) > takes "Rs 10,000, 20,000, 50,000"
+missed leading 030,000,000,000 contact -> null
+missed large 9876543,000 contact -> null
+missed trailing 987,100, 1234 contact -> null
+caught oneGroup  src/bio.test.ts > the bio (T-055) > takes "1,000,000,000 stars"
+caught ascii  src/bio.test.ts > the bio (T-055) > takes "۱۰،۰۰،۰۰۰ قدم"
+caught leadingDot  src/bio.test.ts > the bio (T-055) > refuses "030 000 000 000", a way to reach the person
+caught anyDot  src/bio.test.ts > the bio (T-055) > refuses "9870000000", a way to reach the person
+missed leadingM 01 500 000 contact -> null
+missed same 1 500.000 contact -> null
+missed anyM 1 523 000 contact -> null
+caught spaceM  src/bio.test.ts > the bio (T-055) > takes "1 500 000 steps"
+caught dotM  src/bio.test.ts > the bio (T-055) > takes "1.500.000 steps"
+missed leadingL 03,00,12,300 contact -> null
+caught singleL  src/bio.test.ts > the bio (T-055) > takes "1,00,00,000 dreams"
+missed longL 9,87,65,43,200 contact -> null
+caught anyL  src/bio.test.ts > the bio (T-055) > refuses "12,34,567", a way to reach the person
+caught allL  src/bio.test.ts > the bio (T-055) > takes "10,00,500 rupees"
+missed leadingN 030000000 contact -> null
+caught longN  src/bio.test.ts > the bio (T-055) > refuses "9870000000", a way to reach the person
+caught anyN  src/bio.test.ts > the bio (T-055) > refuses "9870000000", a way to reach the person
+caught noN  src/bio.test.ts > the bio (T-055) > takes "1000000 steps"
+caught roundGone  src/bio.test.ts > the bio (T-055) > takes "Open 10:00-13:00, 15:00-19:00"
+caught roundAny  src/bio.test.ts > the bio (T-055) > refuses "03:00-12:34, 567", a way to reach the person
+caught roundTen  src/bio.test.ts > the bio (T-055) > takes "Open 10:15-13:45, 15:15-19:45"
+caught roundOneSide  src/bio.test.ts > the bio (T-055) > refuses "03:00-12:34, 567", a way to reach the person
+caught roundOtherSide  src/bio.test.ts > the bio (T-055) > refuses "03:12-12:30, 567", a way to reach the person
+caught countHonestToo  src/bio.test.ts > the bio (T-055) > takes "Teacher 2010-2015, 9-5, 24/7, 365 days"
+caught roundNumberMany  src/bio.test.ts > the bio (T-055) > refuses "9870000000", a way to reach the person
+caught verseChapterAny  src/bio.test.ts > the bio (T-055) > refuses "999:12, 34", a way to reach the person
+caught verseChapterTwo  src/bio.test.ts > the bio (T-055) > takes "Psalm 119:105, 2 kids"
+caught verseAny  src/bio.test.ts > the bio (T-055) > refuses "2:300-999", a way to reach the person
+caught minutesGone  src/bio.test.ts > the bio (T-055) > takes "Open 10:12-13:47, 2 cats"
+caught hoursNoZero  src/bio.test.ts > the bio (T-055) > takes "Open 08.30-12.30, 13.30-17.30"
+caught sessionDash  src/bio.test.ts > the bio (T-055) > takes "2019–23, 3 kids"
+caught sessionAnySign  src/bio.test.ts > the bio (T-055) > refuses "2019.23, 3 kids", a way to reach the person
+caught dateSame  src/bio.test.ts > the bio (T-055) > refuses "12/05.1990, 0300 12", a way to reach the person
+caught v4PointStart  src/bio.test.ts > the bio (T-055) > refuses ".192.0.2.1", a way to reach the person
+missed hoursAny 25-27, 12345 contact -> null
+missed hoursTo23 24-12, 123 null -> contact
+missed yearsFar 2010----2015 contact -> null
+67 mutations 44 caught 23 missed

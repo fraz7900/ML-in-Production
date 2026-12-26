@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+ ❯ src/bio.test.ts (267 tests | 1 failed) 135ms
+   ❯ the bio (T-055) (267)
+     × refuses "ip:my:2001:db8::1", a way to reach the person 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "ip:my:2001:db8::1", a way to reach the person
+AssertionError: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:62:30
+     60|     "chai.mx", "Chai.Id", "chai. net", "CHAI.ART/ABC", "chai.art/~abc"…
+     61|   ])("refuses %j, a way to reach the person", (text) => {
+     62|     expect(bioProblem(text)).toBe("contact");
+       |                              ^
+     63|     expect(Bio.safeParse(text).success).toBe(false);
+     64|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 266 passed (267)
+   Start at  04:41:05
+   Duration  337ms (tests 56%, import 23%, transform 19%, worker 1%)
+

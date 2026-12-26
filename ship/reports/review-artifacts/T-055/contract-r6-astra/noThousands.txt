@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+ ❯ src/bio.test.ts (267 tests | 3 failed) 147ms
+   ❯ the bio (T-055) (267)
+     × takes "Rs 10,000, 20,000, 50,000" 5ms
+     × takes "Ran 5,000, 10,000, 21,000 m" 1ms
+     × takes "1,000,000,000 stars" 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Rs 10,000, 20,000, 50,000"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Ran 5,000, 10,000, 21,000 m"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "1,000,000,000 stars"
+AssertionError: expected 'contact' to be null
+
+- Expected:
+null
+
++ Received:
+"contact"
+
+ ❯ src/bio.test.ts:34:30
+     32|     "Quran 2:255-257", "Surah 55:13, 94:5", "Psalm 23:1-4, 91:1-2", "L…
+     33|   ])("takes %j", (text) => {
+     34|     expect(bioProblem(text)).toBeNull();
+       |                              ^
+     35|     expect(Bio.parse(text)).toBe(text);
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 264 passed (267)
+   Start at  04:41:13
+   Duration  361ms (tests 55%, import 24%, transform 19%, worker 1%)
+

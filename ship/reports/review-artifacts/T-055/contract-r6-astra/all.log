@@ -1,0 +1,68 @@
+green ["control","contact"] m.Me/name
+caught ["old",null] 1:gg:gg:1
+caught ["m",null] m.Me/name
+green ["t",null] t.Me/name
+green ["bound","contact"] I am.Me too
+caught ["case",null] M.Me/name
+caught ["gle",null] Forms.Gle/test
+caught ["gl",null] Goo.Gl/test
+caught ["do",null] Bit.Do/test
+green ["cc",null] Tiny.Cc/test
+green ["im",null] Tr.Im/test
+green ["hostlength",null] Tr.Im/test
+caught ["pathcase",null] Forms.Gle/test
+caught ["empty","contact"] 2001:db8::1
+caught ["left",null] ip:my:2001:db8::1
+caught ["right",null] 2001:db8::1:port:ip
+caught ["noleft",null] ip:2001:db8::1
+caught ["noright",null] 2001:db8::1:port
+green ["front","contact"] :10:30
+green ["back","contact"] 10:30:
+green ["frontBoth","contact"] ::10:30
+green ["backBoth","contact"] 10:30::
+caught ["digit","contact"] Dad::2 kids
+green ["middle","contact"] 1::Tea:2
+green ["full","contact"] 1:a:b:c:d:e:f
+caught ["one","contact"] Room 5:: tea
+caught ["three",null] 2001:db8::
+caught ["noThousands","contact"] Rs 10,000, 20,000, 50,000
+green ["leading",null] 030,000,000,000
+green ["large",null] 9876543,000
+green ["trailing",null] 987,100, 1234
+caught ["oneGroup","contact"] 1,000,000, 2,000,000
+caught ["ascii",null] ١٬٠٠٠٬٠٠٠ خطوة
+caught ["leadingDot",null] 030 000 000 000
+caught ["anyDot",null] 300-000-000
+green ["leadingM",null] 01 500 000
+green ["same",null] 1 500.000
+green ["anyM",null] 1 523 000
+caught ["spaceM","contact"] 1 500 000
+caught ["dotM","contact"] 1.500.000
+green ["leadingL",null] 03,00,12,300
+caught ["singleL","contact"] 1,00,00,000
+green ["longL",null] 9,87,65,43,200
+caught ["anyL",null] 12,34,567
+caught ["allL","contact"] 10,00,500 rupees
+green ["leadingN",null] 030000000
+caught ["longN",null] 9870000000
+caught ["anyN",null] 9876540000
+caught ["noN","contact"] 1250000 steps
+caught ["roundGone","contact"] Open 10:00-13:00, 15:00-19:00
+caught ["roundAny",null] 03:00-12:34, 567
+caught ["roundTen","contact"] Open 10:15-13:45, 15:15-19:45
+caught ["roundOneSide",null] 03:00-12:34, 567
+caught ["roundOtherSide",null] 03:12-12:30, 567
+caught ["countHonestToo","contact"] Teacher 2010-2015, 9-5, 24/7, 365 days
+caught ["roundNumberMany",null] 3001234500
+caught ["verseChapterAny",null] 999:12, 34
+caught ["verseChapterTwo","contact"] Psalm 119:105, 2 kids
+caught ["verseAny",null] 2:300-999
+caught ["minutesGone","contact"] Open 10:12-13:47, 2 cats
+caught ["hoursNoZero","contact"] Open 08.30-12.30, 13.30-17.30
+caught ["sessionDash","contact"] 2019–23, 3 kids
+caught ["sessionAnySign",null] 2019.23, 3 kids
+caught ["dateSame",null] 12/05.1990, 0300 12
+caught ["v4PointStart",null] .192.0.2.1
+green ["hoursAny",null] 25-27, 12345
+green ["hoursTo23","contact"] 24-12, 123
+green ["yearsFar",null] 2010----2015

@@ -1,0 +1,49 @@
+10:30 26 [ '10:30:::', 'ip:10:30:::', 'ip:my:10:30:::', 'abcde:10:30::' ]
+1:2:3 26 [ '1:2:3:::', 'ip:1:2:3:::', 'ip:my:1:2:3:::', 'abcde:1:2:3::' ]
+10:30:00 26 [
+  '10:30:00:::',
+  'ip:10:30:00:::',
+  'ip:my:10:30:00:::',
+  'abcde:10:30:00::'
+]
+13:00 26 [ '13:00:::', 'ip:13:00:::', 'ip:my:13:00:::', 'abcde:13:00::' ]
+1:2 26 [ '1:2:::', 'ip:1:2:::', 'ip:my:1:2:::', 'abcde:1:2::' ]
+123:456 26 [
+  '123:456:::',
+  'ip:123:456:::',
+  'ip:my:123:456:::',
+  'abcde:123:456::'
+]
+1:aa 26 [ '1:aa:::', 'ip:1:aa:::', 'ip:my:1:aa:::', 'abcde:1:aa::' ]
+2:3:4:5:6:7:8:9 0 []
+2001:db8::1 46 [
+  '2001:db8::1:abcde',
+  '2001:db8::1:::',
+  'ip:2001:db8::1:abcde',
+  'ip:2001:db8::1:::'
+]
+2001:db8:: 57 [
+  '2001:db8:::abcde',
+  '2001:db8:::',
+  '2001:db8:::::',
+  'ip:2001:db8:::abcde'
+]
+a1:b:c:d:e:f:2:3 46 [
+  'a1:b:c:d:e:f:2:3:abcde',
+  'a1:b:c:d:e:f:2:3:::',
+  'ip:a1:b:c:d:e:f:2:3:abcde',
+  'ip:a1:b:c:d:e:f:2:3:::'
+]
+2001:db8:a:b:c:d:1:2 46 [
+  '2001:db8:a:b:c:d:1:2:abcde',
+  '2001:db8:a:b:c:d:1:2:::',
+  'ip:2001:db8:a:b:c:d:1:2:abcde',
+  'ip:2001:db8:a:b:c:d:1:2:::'
+]
+2001:DB8:aaaa:aaaa:aaaa:aaaa:aaaa:aaaa 46 [
+  '2001:DB8:aaaa:aaaa:aaaa:aaaa:aaaa:aaaa:abcde',
+  '2001:DB8:aaaa:aaaa:aaaa:aaaa:aaaa:aaaa:::',
+  'ip:2001:DB8:aaaa:aaaa:aaaa:aaaa:aaaa:aaaa:abcde',
+  'ip:2001:DB8:aaaa:aaaa:aaaa:aaaa:aaaa:aaaa:::'
+]
+{ total: 2197, before: 848, after: 1271 }

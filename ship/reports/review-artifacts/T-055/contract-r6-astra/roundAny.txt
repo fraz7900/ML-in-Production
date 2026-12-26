@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+ ❯ src/bio.test.ts (267 tests | 2 failed) 163ms
+   ❯ the bio (T-055) (267)
+     × refuses "03:00-12:34, 567", a way to reach the person 8ms
+     × refuses "03:12-12:30, 567", a way to reach the person 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "03:00-12:34, 567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "03:12-12:30, 567", a way to reach the person
+AssertionError: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:62:30
+     60|     "chai.mx", "Chai.Id", "chai. net", "CHAI.ART/ABC", "chai.art/~abc"…
+     61|   ])("refuses %j, a way to reach the person", (text) => {
+     62|     expect(bioProblem(text)).toBe("contact");
+       |                              ^
+     63|     expect(Bio.safeParse(text).success).toBe(false);
+     64|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 265 passed (267)
+   Start at  04:41:25
+   Duration  386ms (tests 57%, import 24%, transform 18%, worker 1%)
+

@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+ ❯ src/bio.test.ts (267 tests | 4 failed) 89ms
+   ❯ the bio (T-055) (267)
+     × refuses "Chai.Me/ abc", a way to reach the person 3ms
+     × refuses "Forms.Gle/test", a way to reach the person 0ms
+     × refuses "Goo.Gl/test", a way to reach the person 0ms
+     × refuses "Bit.Do/test", a way to reach the person 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "Chai.Me/ abc", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "Forms.Gle/test", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "Goo.Gl/test", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "Bit.Do/test", a way to reach the person
+AssertionError: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:62:30
+     60|     "chai.mx", "Chai.Id", "chai. net", "CHAI.ART/ABC", "chai.art/~abc"…
+     61|   ])("refuses %j, a way to reach the person", (text) => {
+     62|     expect(bioProblem(text)).toBe("contact");
+       |                              ^
+     63|     expect(Bio.safeParse(text).success).toBe(false);
+     64|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 263 passed (267)
+   Start at  04:41:04
+   Duration  219ms (tests 57%, import 22%, transform 19%, worker 1%)
+

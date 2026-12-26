@@ -1,0 +1,32 @@
+green ["control","contact"] m.Me/name
+caught ["old",null] 1:gg:gg:1
+caught ["m",null] m.Me/name
+green ["t",null] t.Me/name
+green ["bound","contact"] I am.Me too
+caught ["case",null] M.Me/name
+caught ["gle",null] Forms.Gle/test
+caught ["gl",null] Goo.Gl/test
+caught ["do",null] Bit.Do/test
+green ["cc",null] Tiny.Cc/test
+green ["im",null] Tr.Im/test
+green ["hostlength",null] Tr.Im/test
+caught ["pathcase",null] Forms.Gle/test
+caught ["empty","contact"] 2001:db8::1
+caught ["left",null] ip:my:2001:db8::1
+caught ["right",null] 2001:db8::1:port:ip
+caught ["noleft",null] ip:2001:db8::1
+caught ["noright",null] 2001:db8::1:port
+green ["front","contact"] :10:30
+green ["back","contact"] 10:30:
+green ["frontBoth","contact"] ::10:30
+green ["backBoth","contact"] 10:30::
+caught ["digit","contact"] Dad::2 kids
+green ["middle","contact"] 1::Tea:2
+green ["full","contact"] 1:a:b:c:d:e:f
+caught ["one","contact"] Room 5:: tea
+caught ["three",null] 2001:db8::
+caught ["noThousands","contact"] Rs 10,000, 20,000, 50,000
+green ["leading",null] 030,000,000,000
+green ["large",null] 9876543,000
+green ["trailing",null] 987,100, 1234
+caught ["oneGroup","contact"] 1,000,000, 2,000,000
