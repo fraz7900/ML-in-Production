@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "1525317866fdf0001b6669773f0cad06190108d0",
+  "base": "ff150c47394c7835a1f4024d0412d9fcf54724c9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "1ec65bb1-4b57-48ef-b45e-a4da5cf7ac8c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:16:42.807507+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 A7e ff150c47..15253178, tests only, fresh Opus, round 1. The walk is green (6 of 6, about 7 s) and does what its brief asks: the real React, a list of screens taken from the folder, and proof that the crash of A7b1 would have been caught. I planted 40 mistakes and proved each one loaded. Caught, 16: an effect that gives a value, a hook after a condition, the same key twice, no key, an endless update, a blank screen, a timer left behind, a throw on an empty list, a dead Cancel, a throw in the cover, a message's text not shown, an object as text, the crash of A7b1, a clean-up that throws, a rejected promise in an effect, and nothing drawn at all. Missed, 24: one harmless leak (an AppState listener), ten where the native part under a button, a field or a text is broken (527), thirteen in states the walk does not visit (528). React 19.3.0, the app's version, gives the same result as 19.3.1 on the plain walk and on the three mistakes I repeated. Joined with A7f and A7f2 the unchanged walk is red, because its helper waits less than the app now does; with corrected waits it is green, 6 of 6, so the app passes (526). Three new MINOR points, 526 to 528; none closes the gate. Typecheck and lint of the three files are clean. Not checked: a phone, the call screens and the practice card in the walk (the builder names both), a real merge (joined only in memory; git merge-tree is clean), the full app run. [Ledger copy by the orchestrator: only the form of `line` was changed, because the ledger takes one number: F-T-048-526 line '141' -> 141; F-T-048-527 line '46' -> 46; F-T-048-528 line '17' -> 17.]",
+    "findings": [
+      {
+        "id": "F-T-048-526",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/test-support/realApp/world.ts",
+        "line": 141,
+        "title": "The walk is red over A7f's app until its waits change at the joining",
+        "evidence": "[missing context] Over 39e70e17 the unchanged walk is red in 7 of 7 runs: at the sentence of the closed chat (walk.test.ts:179), and then in the list of screens. reconnect() waits 2 s and then opens the lost connection itself, while A7f's app may wait longer before a new one; and A7f reads 2 s after a return and skips a return within 2 s of an opening. The app is not at fault: 6 of 6 green when reconnect() marks the lost connection closed and waits 6 s, and the walk waits 2 s before and after away(). A version is joined only with a green walk (D-529), so this belongs in the joining.",
+        "test": "data/t052-a7f-opus-r1/walk.config.js with JOINED, without and with fault `waits` (walk-joined.log, walk-waits.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-527",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/walk.test.ts",
+        "line": 46,
+        "title": "The walk stays green when no button, no field and no screen of the app works on a phone",
+        "evidence": "[ordinary mistake] Ten planted mistakes leave all six tests green: words or a 0 outside a Text, the shared Button without its onPress, greyed out or without words, the Field without its typing, screens of height 0, with opacity 0 or with pointerEvents none, and everything hidden from Android's screen reader. Cause: press and type call the props of the app's own Button and Field, not of the native part drawn under them, and the drawing checks neither the parent of a text nor the styles. Repair: press and type at the native part, read a button's words there, refuse a text outside a Text, and count the Android prop and the invisible styles as unreachable.",
+        "test": "data/t052-a7f-opus-r1/walk-faults.js b1 to b10 (walk-faults.log, walk-faults2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-528",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/walk.test.ts",
+        "line": 17,
+        "title": "States that a tester of the first test can reach are not walked",
+        "evidence": "[missing context] A throw planted in each of these goes unnoticed: a start without network, a search that finds nobody, a search that fails, a message that fails, an unsent block or report, a profile that is gone, the report form alone, a deletion whose outcome is unknown, the banner that something was not saved, a sign-out that fails or is slow, and an unknown scope. The list of screens comes from the folder and is complete, but it counts screens, not their states. The first six are the likeliest in a first test. The call screen is missed too, but calls are switched off there.",
+        "test": "data/t052-a7f-opus-r1/walk-faults.js c1 to c13 (walk-faults.log, walk-faults2.log)",
+        "decision": null
+      }
+    ]
+  }
+}

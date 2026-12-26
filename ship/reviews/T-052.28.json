@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "39e70e179f9ef9191708827bf59c3d136418f6d3",
+  "base": "e21d24849ee1b91a9a0ec972e4dec1f3752f1e12",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "1ec65bb1-4b57-48ef-b45e-a4da5cf7ac8c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:16:42.677898+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 A7f2 e21d2484..39e70e17, fresh Opus, round 1. Points: 289, 291, 302, 303 and 321 fixed; 301, repaired by A7c, proved again with my own faults. With the real React: a chat or a profile that closes beneath a ringing call is said once, when it is seen, on both systems, and never again; the request's card takes no touch that began inside its first second, by finger on Yes, Not now and Report or block, with a line that comes above under the finger, and an activation by a screen reader after a dragged-away touch still counts. 48 faults against the slice's tests: 36 noticed, among them all seven of 302, p10 of 321 and both of 291. 12 not noticed: q21, q23, q25 and q28 break something a person meets (new point 346, MINOR, the code itself is right); p5, q3, q6, q9, q10, q13, q17 and q37 showed no visible effect. The earlier probes: 122 passed, 2 skipped, 2 red, both known and harmless (one probe rings the same call twice, one expects a late frame that is now ignored). Checks at 39e70e17: 54 suites, 961 passed, 10 todo; typecheck and lint clean. Not checked: a phone, a real screen reader, a real server, the practice card inside the whole app with its switch on, the full app run. [Ledger copy by the orchestrator: only the form of `line` was changed, because the ledger takes one number: F-T-052-289 line '47' -> 47; F-T-052-291 line '1' -> 1; F-T-052-301 line '29' -> 29; F-T-052-302 line '53' -> 53; F-T-052-303 line '137' -> 137; F-T-052-321 line '122' -> 122; F-T-052-346 line '47' -> 47.]",
+    "findings": [
+      {
+        "id": "F-T-052-289",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/Underneath.tsx",
+        "line": 47,
+        "title": "A chat or profile that closes beneath a call is said once, when it is seen",
+        "evidence": "[ordinary mistake] Chat and profile, iOS and Android, beneath a ringing call: the live line is empty while covered, the sentence is said once when the cover goes, and not again at a later cover.",
+        "test": "data/t052-a7f-opus-r1/more.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-291",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/openChatGone.test.ts",
+        "line": 1,
+        "title": "The full list of 200 and the name in the report's box now have a test",
+        "evidence": "[ordinary mistake] My faults c5 and c6, one for each promise, are both noticed.",
+        "test": "data/t052-a7f-opus-r1/f2-faults.js c5, c6 (faults-f2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/tapGuard.ts",
+        "line": 29,
+        "title": "A touch that was dragged away does not make a later activation dead",
+        "evidence": "[ordinary mistake] Repaired by A7c, proved again at 39e70e17 at every guarded place, with the guards still holding at 499 and 500 ms.",
+        "test": "data/t052-a7f-opus-r1/old-probes.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-302",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7bFixes.test.ts",
+        "line": 53,
+        "title": "All seven breaks are now noticed",
+        "evidence": "[ordinary mistake] g6, g8, g13, h3, h4, h6 and h10, each in its own cache folder and each proved loaded, turn the app's tests red.",
+        "test": "data/t052-a7f-opus-r1/f2-faults.js (faults-f2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-303",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 137,
+        "title": "The request's card no longer takes a touch that began inside its first second",
+        "evidence": "[ordinary mistake] By finger on Yes, Not now, Report or block and the panel's Block, with a long press, with a line that appears above under the finger, and with a drag away followed by a screen reader's activation: only a touch that began after the second, on the same place, counts.",
+        "test": "data/t052-a7f-opus-r1/more.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7cFixes.test.ts",
+        "line": 122,
+        "title": "The tests notice when the shared Button stops passing on the end of a touch",
+        "evidence": "[ordinary mistake] Fault p10 is noticed now. The small second fault p5 of the earlier review is still not noticed; I found no visible effect of it.",
+        "test": "data/t052-a7f-opus-r1/f2-faults.js p10, p5 (faults-f2.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-346",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/Underneath.tsx",
+        "line": 47,
+        "title": "Four breaks that undo 289 and 303 go unnoticed by the app's tests",
+        "evidence": "[ordinary mistake] The code is right; its tests are not strong enough. q21 takes `hidden` out of the memo in Underneath.tsx:47, and 289 is undone wholly (4 of my rows red). q25 forgets the touch at once when the finger lifts (practiceCard.ts:186), and 303 is undone (3 rows). q23 drops the comparison of the place (practiceCard.ts:137), 1 row. q28 leaves the card's Report or block without its guard (PracticeCard.tsx:85), 1 row. The app's tests stay green in all four. My rows in more.test.ts can be taken over.",
+        "test": "data/t052-a7f-opus-r1/f2-faults.js q21, q23, q25, q28 with more.test.ts (faults-f2.log, more.log)",
+        "decision": null
+      }
+    ]
+  }
+}

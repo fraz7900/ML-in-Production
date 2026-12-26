@@ -6557,3 +6557,10 @@ six are the recommended options"). The operator's message, quoted:
 - Before the first person outside is let in: E6a (table map, migration) and E6b (a list of deletions that is kept apart from the backups, so that a restore does not bring deleted people back).
 - The model test is written by another author than the job.
 - Asked of the user: 39 (how long a deleted name stays taken), 40 (how long a chat is kept that ended by a block), 41 (more exact words in the app), 42 (how long backups are kept).
+
+## D-533 (2026-12-25, 22:20 EST): orchestrator: coming back to the app shows messages at once
+
+- A7f, A7f2 and A7e passed. The reviewer measured what a person feels: after coming back to the app, a missed message appeared after 2 seconds instead of at once, because the reading waited for the connection. That is refused: friends and the open chat are read at once, and once more when the connection opens. The spread of the reconnection (0.5 to 6 seconds, so that a restart of the server is not followed by a rush) stays.
+- The search: a list of more than one page is left alone at a return; the proposal to cut it to its first page under the reader's eyes is refused. A card of somebody who is gone answers with the known sentence.
+- The walk through all screens must press the buttons and type into the fields, not only draw.
+- Built as slice A7h.

@@ -1,0 +1,11 @@
+# T-052 A7h: a message is there at once, the search stays where the person is, and a walk that presses the buttons
+
+App only. **Branch:** `agent/T-052-a7h-at-once` from `33f847da` (A7g2). Results in the main checkout: `data/reviews/t052-a7f-opus-r1.json`, `t052-a7f2-opus-r1.json`, `t048-a7e-opus-r1.json` (all PASS, points MINOR); probes `ship/reports/review-artifacts/T-052/a7f-opus-r1/`.
+
+1. **The return (decision of the orchestrator, D-533):** a person who comes back to the app sees missed messages at once, as before A7f. At a return the friends and the open chat are read at once (two small requests); if the connection opens after that, they are read once more, because something may have come in between. Only what is big or can wait is joined with the opening. This also settles **F-T-052-337** (a phone that slept right after an opening). The spread of the reconnection itself stays.
+2. **The search (your proposal is changed, D-533):** as long as more than one page is shown, a return or a reconnection leaves the list alone. It is read anew with the next search, or when the person comes to the tab again. One page is read anew as now. A card of somebody who is gone answers with the known sentence when it is tapped. **F-T-052-336** (the hole after "Show more") must be impossible afterwards; prove it with the reviewer's random orders.
+3. **F-T-052-346:** tests that notice the four breaks that matter.
+4. **The walk (F-T-048-527, 528):** it presses every button that it draws at least once and types into every field, and fails if nothing happens where something must; the reviewer's planted mistakes with dead buttons and dead fields are red. Added states: a start without network, nobody found, a failed search, a failed message and its second try. Invisible screens (a style that hides everything) may stay out; say so.
+5. **F-T-052-340:** `docs/client-sync.md` section 5 says the waits as they are after this slice. **338:** the number in your text gets its true range.
+
+At most 350 lines with tests; past 400 cut into two (1 and 2 first). Every touched screen drawn with the real React. Checks, commands and the way to finish as in `T-048/a6-fix-brief.md`. Text `data/pr-t052-a7h-body.md`. If the review of A7g finds something, I send it to you.
