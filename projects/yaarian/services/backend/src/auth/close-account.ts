@@ -49,6 +49,8 @@ export interface Closing {
   // There is no table for marks and nothing erases contents yet: the slices that add them widen these two types.
   mark: "none";
   erase: "nothing";
+  // Optional hook called with the ids of ended friend and talk requests, in the same transaction.
+  onEnded?: (ended: { friend: string[]; talk: string[] }) => Promise<void>;
 }
 
 /**
@@ -59,12 +61,13 @@ export interface Closing {
  * before the account row in the lock order. A caller that must keep them rolls back.
  */
 export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
-  { onlyIf, between, heldCall }: Closing): Promise<{ lineId: string } | undefined> {
+  { onlyIf, between, heldCall, onEnded }: Closing): Promise<{ lineId: string } | undefined> {
   const { accountId } = await signOut(tx.db, key, heldCall);
   const closed = await closeRow(tx.db, key, onlyIf);
   if (!closed) return undefined;
   if (between !== "nothing") await uncommitted(() => between(closed.lineId));
-  await endOpen(tx, accountId, heldCall);
+  const ended = await endOpen(tx, accountId, heldCall);
+  if (onEnded) await onEnded(ended);
   return closed;
 }
 
@@ -100,11 +103,12 @@ async function signOut(db: PoolClient, key: AccountKey, heldCall: Closing["heldC
   return key;
 }
 
-async function endOpen(tx: ClosingTransaction, accountId: string, heldCall: Closing["heldCall"]): Promise<void> {
+async function endOpen(tx: ClosingTransaction, accountId: string, heldCall: Closing["heldCall"]): Promise<{ friend: string[]; talk: string[] }> {
   const { db, deliver, services: { delivery } } = tx;
-  await endRequestsOf(db, deliver, delivery, accountId);
-  await endTalkRequestsOf(db, deliver, delivery, accountId);
+  const friend = await endRequestsOf(db, deliver, delivery, accountId);
+  const talk = await endTalkRequestsOf(db, deliver, delivery, accountId);
   await endCallOf(tx, accountId, heldCall); // the last step that can wait (design of S6)
+  return { friend, talk };
 }
 
 /**

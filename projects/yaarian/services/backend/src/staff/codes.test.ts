@@ -13,7 +13,7 @@ import { closeForPerson, makeInvitation } from "./codes.js";
 import { ENDED_CHANNEL } from "./tell.js";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
-const STAFF = "staff_tester";
+const STAFF = "s1";
 const controller = () => new AbortController().signal;
 
 describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson", { timeout: 60_000 }, () => {
@@ -22,10 +22,10 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
   let register: ReturnType<typeof registrar>;
 
   beforeAll(async () => {
-    suite = await isolatedDatabase("yaarian_k3c_test");
+    suite = await isolatedDatabase();
     services = {
       pool: suite.pool,
-      delivery: new Delivery({ warn: () => undefined }),
+      delivery: new Delivery(undefined),
       config: {
         INVITATION_REQUIRED: true,
         DISCOVERY_CURSOR_SECRET: "s".repeat(32),
@@ -39,9 +39,15 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
 
   afterEach(async () => {
     await suite.pool.query(
-      "TRUNCATE invitations, staff_log, account_erasures, blocks, call_kind_restrictions, friendships, friend_requests, talk_requests, calls, sessions, accounts CASCADE",
+      "TRUNCATE invitations, account_erasures, blocks, call_kind_restrictions, friendships, friend_requests, talk_requests, calls, sessions, accounts CASCADE",
     );
   });
+
+  const logCount = async () => Number((await one<{ c: string }>(suite.pool, "SELECT count(*)::text AS c FROM staff_log"))!.c);
+  const lastLog = async () => one<{ action: string; account_id: string | null; staff: string }>(
+    suite.pool,
+    "SELECT action, account_id, staff FROM staff_log ORDER BY n DESC LIMIT 1",
+  );
 
   async function seedAccount(handle: string, status: "active" | "suspended" | "banned" | "closed" = "active", opts: {
     lineId?: string; closedAt?: Date; profileSet?: boolean; createdAt?: Date;
@@ -59,6 +65,7 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
 
   describe("makeInvitation", () => {
     it("creates an unlinked code and writes one invite log line without account or code", async () => {
+      const before = await logCount();
       const result = await makeInvitation(services, STAFF, { days: 14, after: "nobody" });
       expect(result.answer).toBe("done");
       if (result.answer !== "done") return;
@@ -68,14 +75,12 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
         [hash(result.code)],
       );
       expect(row?.after_account_id).toBeNull();
-      const log = await one<{ action: string; account_id: string | null; staff: string }>(
-        suite.pool,
-        "SELECT action, account_id, staff FROM staff_log",
-      );
-      expect(log).toEqual({ action: "invite", account_id: null, staff: STAFF });
+      expect(await logCount()).toBe(before + 1);
+      expect(await lastLog()).toEqual({ action: "invite", account_id: null, staff: STAFF });
     });
 
     it("refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned", async () => {
+      const before = await logCount();
       const active = await seedAccount("living_one", "active");
       const suspended = await seedAccount("susp_one", "suspended");
       const banned = await seedAccount("ban_one", "banned");
@@ -89,7 +94,7 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
       expect(await makeInvitation(services, STAFF, { days: 14, after: banned.id })).toEqual({ answer: "barred" });
       expect(await makeInvitation(services, STAFF, { days: 14, after: newOpaqueId("acct") })).toEqual({ answer: "not_found" });
       expect((await one<{ c: string }>(suite.pool, "SELECT count(*)::text AS c FROM invitations"))!.c).toBe("0");
-      expect((await one<{ c: string }>(suite.pool, "SELECT count(*)::text AS c FROM staff_log"))!.c).toBe("0");
+      expect(await logCount()).toBe(before);
     });
 
     it("resolves an older closed account to the newest closed account of its line", async () => {
@@ -220,7 +225,7 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
       await suite.pool.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')", [hash("sess_token"), owner.id]);
       const reqId = newOpaqueId("freq");
       await suite.pool.query(
-        "INSERT INTO friend_requests (id, sender, recipient, intro_prompt_id, status, expires_at) VALUES ($1, $2, $3, 'hi_connect', 'pending', now() + interval '1 day')",
+        "INSERT INTO friend_requests (id, sender, recipient, intro_prompt_id, status, created_at, expires_at) VALUES ($1, $2, $3, 'hi_connect', 'pending', now(), now() + interval '1 day')",
         [reqId, owner.id, other.id],
       );
 
@@ -231,14 +236,15 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
       });
       await listener.query(`LISTEN ${ENDED_CHANNEL}`);
       try {
+        const before = await logCount();
         const result = await closeForPerson(services, STAFF, owner.id);
         expect(result).toEqual({ answer: "done" });
         const acc = await one<{ status: string; install_hash: string | null }>(suite.pool, "SELECT status, install_hash FROM accounts WHERE id = $1", [owner.id]);
         expect(acc).toEqual({ status: "closed", install_hash: null });
         const erasure = await one<{ sign_in_hash: string | null }>(suite.pool, "SELECT sign_in_hash FROM account_erasures WHERE account_id = $1", [owner.id]);
         expect(erasure).toEqual({ sign_in_hash: null });
-        const log = await one<{ action: string; account_id: string }>(suite.pool, "SELECT action, account_id FROM staff_log");
-        expect(log).toEqual({ action: "close_account", account_id: owner.id });
+        expect(await logCount()).toBe(before + 1);
+        expect(await lastLog()).toEqual({ action: "close_account", account_id: owner.id, staff: STAFF });
         expect(await one(suite.pool, "SELECT 1 FROM sessions WHERE account_id = $1", [owner.id])).toBeUndefined();
         expect(heard.some((p) => p === `friend:${reqId}`)).toBe(true);
       } finally {
@@ -247,6 +253,7 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
     });
 
     it("refuses barred, returns already (with successor) for closed, and not_found for unknown", async () => {
+      const before = await logCount();
       const suspended = await seedAccount("s_one", "suspended");
       const banned = await seedAccount("b_one", "banned");
       const lineId = "00000000-0000-4000-8000-000000000004";
@@ -257,7 +264,7 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
       expect(await closeForPerson(services, STAFF, banned.id)).toEqual({ answer: "barred" });
       expect(await closeForPerson(services, STAFF, old.id)).toEqual({ answer: "already", successor: live.id });
       expect(await closeForPerson(services, STAFF, newOpaqueId("acct"))).toEqual({ answer: "not_found" });
-      expect((await one<{ c: string }>(suite.pool, "SELECT count(*)::text AS c FROM staff_log"))!.c).toBe("0");
+      expect(await logCount()).toBe(before);
     });
   });
 });

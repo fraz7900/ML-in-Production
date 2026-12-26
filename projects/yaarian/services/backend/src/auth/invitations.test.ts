@@ -135,7 +135,7 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
     const { rows } = await db.pool.query(`SELECT *, extract(epoch FROM expires_at - created_at)::int AS seconds
       FROM invitations WHERE code_hash = $1`, [sha256(made[0]!)]);
     expect(rows).toMatchObject([{ seconds: HOUR }]);
-    expect(Object.keys(rows[0]).sort()).toEqual(["code_hash", "created_at", "expires_at", "seconds"]);
+    expect(Object.keys(rows[0]).sort()).toEqual(["after_account_id", "code_hash", "created_at", "expires_at", "seconds"]);
     expect(JSON.stringify(rows)).not.toContain(made[0]);
     for (const time of [0, -1, Number.NaN, Infinity]) await expect(createInvitation(db.pool, time)).rejects.toThrow();
     await expect(db.pool.query("INSERT INTO invitations (code_hash, expires_at) VALUES ($1, now())", [UNKNOWN]))
@@ -238,7 +238,7 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
     try {
       await client.query("BEGIN");
       await client.query("SELECT pg_sleep(0.5)");
-      expect(await claimInvitation(client, invitation)).toBe(false);
+      expect(await claimInvitation(client, invitation)).toEqual({ ok: false });
     } finally {
       await client.query("ROLLBACK");
       client.release();
@@ -362,7 +362,7 @@ describe.skipIf(skipDbTests)("T-051 H10: a new phone registers only with a code"
       const { rows } = await client.query("SELECT extract(epoch FROM expires_at - created_at)::float8 AS secs FROM invitations WHERE code_hash = $1",
         [sha256(invitation)]);
       expect(rows).toEqual([{ secs: 1 }]);
-      expect(await claimInvitation(client, invitation)).toBe(true);
+      expect(await claimInvitation(client, invitation)).toEqual({ ok: true, afterAccountId: null });
     } finally {
       await client.query("ROLLBACK");
       client.release();
