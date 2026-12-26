@@ -1,4 +1,4 @@
-import type { AccountId, FriendRequestAction } from "@yaarian/shared";
+import type { AccountId, FriendRequest, FriendRequestAction } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
@@ -9,6 +9,7 @@ import { useHandles } from "../hooks/useHandles";
 import { useResync } from "../hooks/useResync";
 import type { SessionScope } from "../sync/sessionScope";
 import { Button, Notice, Row, Screen } from "../ui/kit";
+import { isQuestionPrompt } from "../viewmodel/discovery";
 import { createLatestOnly } from "../viewmodel/latestOnly";
 import { applyRequestEvent, inboxRows, mergeRequests, type RequestAction, type RequestRow } from "../viewmodel/requests";
 
@@ -19,15 +20,18 @@ export interface RequestsScreenProps {
   me: AccountId;
   bus: EventBus;
   onFriendsChanged: () => void;
+  /** Called after accepting a question request, so the app may open the new chat. */
+  onAcceptedQuestion?: (request: FriendRequest) => void;
   /** Owns the session's handle book; without one, requests show a generic name. */
   scope: SessionScope | undefined;
   /** Moves on when the requests are to be read again. */
   resyncs?: number;
 }
 
-export function RequestsScreen({ api, me, bus, onFriendsChanged, scope, resyncs = 0 }: RequestsScreenProps) {
+export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuestion, scope, resyncs = 0 }: RequestsScreenProps) {
   const inbox = useLoader(() => api.listFriendRequests().then((list) => list.items), { merge: mergeRequests });
   const [notice, setNotice] = useState<string | null>(null);
+  const acting = useRef(new Set<string>());
   const { set } = inbox;
 
   // Read again, the server's list counts: what was held and is not in it goes; what changed meanwhile stays.
@@ -54,14 +58,21 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, scope, resyncs 
   );
 
   const act = async (row: RequestRow, action: RequestAction) => {
+    if (acting.current.has(row.id)) return;
+    acting.current.add(row.id);
     const input: FriendRequestAction = { requestId: row.id, action };
     try {
       const updated = await api.actOnFriendRequest(input);
       set((current) => [...applyRequestEvent(current ?? [], updated, me)]);
-      if (updated.status === "accepted") onFriendsChanged();
+      if (updated.status === "accepted") {
+        onFriendsChanged();
+        if (action === "accept" && isQuestionPrompt(updated.introPromptId)) onAcceptedQuestion?.(updated);
+      }
       setNotice(null);
     } catch (failure) {
       setNotice(messageFor(failure));
+    } finally {
+      acting.current.delete(row.id);
     }
   };
 

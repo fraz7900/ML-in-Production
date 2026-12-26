@@ -4,6 +4,7 @@ import { Text } from "react-native";
 
 import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
+import { CALL_START_ENABLED } from "../calls/rollout";
 import { messageFor } from "../hooks/useLoader";
 import { useResync } from "../hooks/useResync";
 import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
@@ -13,7 +14,7 @@ import { SaidError } from "../ui/SaidError";
 import { PROFILE_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { PracticeDoor } from "../viewmodel/practiceAsk";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
-import { introChoices } from "../viewmodel/discovery";
+import { helloChoices, questionChoices, type IntroChoice } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { createLatestOnly } from "../viewmodel/latestOnly";
 
@@ -34,10 +35,16 @@ export interface ProfileScreenProps {
 }
 
 export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack }: ProfileScreenProps) {
-  const choices = introChoices(own);
+  const choices = helloChoices(own, CALL_START_ENABLED);
+  const questions = questionChoices();
   const [choiceKey, setChoiceKey] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [questionKey, setQuestionKey] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const sendLock = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
   const choice = choices.find((item) => item.key === choiceKey) ?? null;
+  const question = questions.find((item) => item.key === questionKey) ?? null;
 
   /** Only the report form is left (F-T-052-252): the profile is gone, and the server still takes the report. */
   const [reportOnly, setReportOnly] = useState(false);
@@ -53,13 +60,19 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
     });
   });
 
-  const send = async () => {
-    if (choice === null) return;
+  const send = async (picked: IntroChoice | null) => {
+    if (picked === null || sendLock.current) return;
+    sendLock.current = true;
+    setSending(true);
     try {
-      await api.sendFriendRequest({ to: profile.accountId, ...choice.selection });
+      await api.sendFriendRequest({ to: profile.accountId, ...picked.selection });
       setNotice("Friend request sent.");
+      setAsking(false);
     } catch (failure) {
       setNotice(messageFor(failure));
+    } finally {
+      sendLock.current = false;
+      setSending(false);
     }
   };
 
@@ -77,8 +90,21 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
               <Chip key={item.key} label={item.label} selected={choiceKey === item.key} onPress={() => setChoiceKey(item.key)} />
             ))}
           </Row>
-          <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null} onPress={() => void send()} />
-          <Notice text={notice} />
+          <Row>
+            <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null || sending} busy={sending} onPress={() => void send(choice)} />
+            <Button label="Ask a question" kind="secondary" disabled={sending} onPress={() => setAsking((open) => !open)} />
+          </Row>
+          {asking ? (
+            <>
+              <Row>
+                {questions.map((item) => (
+                  <Chip key={item.key} label={item.label} selected={questionKey === item.key} onPress={() => setQuestionKey(item.key)} />
+                ))}
+              </Row>
+              <Button label="Send" disabled={question === null || sending} busy={sending} onPress={() => void send(question)} />
+            </>
+          ) : null}
+          <Notice text={notice} live />
           {practice === null ? null : <PracticePart key={profile.accountId} door={practice} profile={profile} own={own} />}
         </>
       )}

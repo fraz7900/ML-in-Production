@@ -1,4 +1,5 @@
 import {
+  AccountId,
   AccountStatusReason,
   AccountStatusView,
   Bio,
@@ -7,11 +8,17 @@ import {
   ChatMessage,
   DISCOVERY_PAGE_MAX,
   DiscoveryPage,
-  FriendRequest,
+  FriendRequestId,
+  FriendRequestStatus,
   Friendship,
+  INTRO_PROMPTS,
+  InterestSlug,
+  LanguageCode,
   ProfileCard,
   TalkRequest,
+  UtcTimestamp,
   type FriendshipId,
+  type IntroPromptId,
 } from "@yaarian/shared";
 import { z } from "zod";
 
@@ -51,8 +58,31 @@ export const PATHS = {
 
 export const MAX_LIST_ITEMS = 200;
 
+/** A friend request whose `introPromptId` may be a newer prompt this app does not know yet. */
+const knownPlaceholderOk = (request: { introPromptId: string; introLanguage?: string | undefined; introInterest?: string | undefined }): boolean => {
+  if (!Object.prototype.hasOwnProperty.call(INTRO_PROMPTS, request.introPromptId)) return true;
+  const { placeholder } = INTRO_PROMPTS[request.introPromptId as IntroPromptId];
+  return (request.introLanguage !== undefined) === (placeholder === "language") && (request.introInterest !== undefined) === (placeholder === "interest");
+};
+
+export const ReadableFriendRequest = z
+  .strictObject({
+    id: FriendRequestId,
+    from: AccountId,
+    to: AccountId,
+    introPromptId: z.string(),
+    introLanguage: LanguageCode.optional(),
+    introInterest: InterestSlug.optional(),
+    status: FriendRequestStatus,
+    createdAt: UtcTimestamp,
+    expiresAt: UtcTimestamp,
+  })
+  .refine(knownPlaceholderOk, "intro placeholder must match the prompt: exactly the one value it needs")
+  .refine((request) => request.from !== request.to, "cannot send a friend request to yourself");
+export type ReadableFriendRequest = z.infer<typeof ReadableFriendRequest>;
+
 /** `GET /v1/friend-requests`: both directions, newest first; the client splits them by `to`. */
-export const FriendRequestList = z.strictObject({ items: z.array(FriendRequest).max(MAX_LIST_ITEMS) });
+export const FriendRequestList = z.strictObject({ items: z.array(ReadableFriendRequest).max(MAX_LIST_ITEMS) });
 export type FriendRequestList = z.infer<typeof FriendRequestList>;
 
 /** `GET /v1/friendships`. */

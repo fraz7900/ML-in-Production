@@ -85,6 +85,18 @@ function choicesFor(promptId: IntroPromptId, own: OwnProfile): IntroChoice[] {
   });
 }
 
+export const UNKNOWN_INTRO_TEXT = "Would like to connect";
+
+export function isQuestionPrompt(id: string): boolean {
+  return Object.prototype.hasOwnProperty.call(INTRO_PROMPTS, id) && INTRO_PROMPTS[id as IntroPromptId].kind === "question";
+}
+
+export function safeIntroText(selection: { introPromptId: string; introLanguage?: string | undefined; introInterest?: string | undefined }): string {
+  if (!Object.prototype.hasOwnProperty.call(INTRO_PROMPTS, selection.introPromptId)) return UNKNOWN_INTRO_TEXT;
+  const id = selection.introPromptId as IntroPromptId;
+  return renderIntro({ ...selection, introPromptId: id });
+}
+
 /**
  * The fixed intro prompts the user may send. Placeholder prompts are offered only with the USER'S OWN
  * languages/interests (the server re-checks with `introUsesSenderProfile`); with no known profile only
@@ -93,4 +105,16 @@ function choicesFor(promptId: IntroPromptId, own: OwnProfile): IntroChoice[] {
 export function introChoices(own: OwnProfile | null): readonly IntroChoice[] {
   const ids = Object.keys(INTRO_PROMPTS) as IntroPromptId[];
   return ids.flatMap((id) => choicesFor(id, own ?? { languages: [], interests: [] }));
+}
+
+export function helloChoices(own: OwnProfile | null, callsEnabled: boolean): readonly IntroChoice[] {
+  return introChoices(own).filter((choice) => {
+    const id = choice.selection.introPromptId;
+    return INTRO_PROMPTS[id].kind === "hello" && (callsEnabled || id !== "voice_later");
+  });
+}
+
+export function questionChoices(): readonly IntroChoice[] {
+  const ids = (Object.keys(INTRO_PROMPTS) as IntroPromptId[]).filter((id) => INTRO_PROMPTS[id].kind === "question");
+  return ids.flatMap((id) => choicesFor(id, { languages: [], interests: [] }));
 }

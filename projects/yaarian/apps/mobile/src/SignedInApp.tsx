@@ -246,6 +246,29 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     setChatGone(false);
     setChatWith(friendship);
   };
+  const tabRef = useRef(tab);
+  const chatWithRef = useRef(chatWith);
+  const coveredRef = useRef(covered);
+  const navGen = useRef(0);
+  if (tabRef.current !== tab || chatWithRef.current !== chatWith || coveredRef.current !== covered) {
+    navGen.current += 1;
+    tabRef.current = tab;
+    chatWithRef.current = chatWith;
+    coveredRef.current = covered;
+  }
+  const acceptedQuestion = (request: { from: AccountId }) => {
+    if (tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
+    const gen = navGen.current;
+    void api.listFriends().then(
+      (list) => {
+        friends.set(list);
+        if (navGen.current !== gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
+        const created = list.items.find((item) => item.friend === request.from);
+        if (created !== undefined) openChat(created);
+      },
+      () => undefined,
+    );
+  };
   const closeGoneChat = () => {
     const gone = chatWith?.id;
     friends.set((current) => ({ items: (current?.items ?? []).filter((item) => item.id !== gone) }));
@@ -348,7 +371,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
             <DiscoveryScreen api={api} resyncs={resyncs} catalog={catalog.data} own={profile.data} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />
           )
         ) : null}
-        {tab === "requests" ? <RequestsScreen api={api} resyncs={resyncs} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} scope={scope} /> : null}
+        {tab === "requests" ? <RequestsScreen api={api} resyncs={resyncs} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} onAcceptedQuestion={acceptedQuestion} scope={scope} /> : null}
         {tab === "settings" ? (
           editingProfile ? (
             catalog.data === null ? (
