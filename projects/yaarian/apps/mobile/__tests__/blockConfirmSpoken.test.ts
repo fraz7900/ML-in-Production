@@ -7,7 +7,7 @@ import { AccessibilityInfo, Platform } from "react-native";
 import type { ApiClient } from "../src/api/client";
 import { BLOCK_CONFIRM_TEXT, SafetyPanel } from "../src/ui/ReportPanel";
 import { CoveredContext } from "../src/ui/Underneath";
-import { OTHER } from "../test-support/fixtures";
+import { FRIEND } from "../test-support/fixtures";
 
 const originalOs = Platform.OS;
 
@@ -37,7 +37,7 @@ it("Block confirmation says nothing while covered and is spoken once when standi
       { value: () => true },
       React.createElement(SafetyPanel, {
         api: {} as ApiClient,
-        target: { accountId: OTHER, context: "profile" },
+        target: { accountId: FRIEND, context: "profile" },
         name: "quiet_owl",
         onBlocked: jest.fn(),
       }),
@@ -55,7 +55,7 @@ it("Block confirmation says nothing while covered and is spoken once when standi
       { value: () => false },
       React.createElement(SafetyPanel, {
         api: {} as ApiClient,
-        target: { accountId: OTHER, context: "profile" },
+        target: { accountId: FRIEND, context: "profile" },
         name: "quiet_owl",
         onBlocked: jest.fn(),
       }),
