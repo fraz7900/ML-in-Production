@@ -6573,3 +6573,10 @@ six are the recommended options"). The operator's message, quoted:
 - 38a: everybody who is signed in may write under a topic, with report, block and takedown from the first day; the author may remove comments under the own topic. This needs a change of `PROJECT.md` that the user merges; it is asked for when topics are next.
 - New tasks: T-054 (the look) and T-055 (bio, and the request with a question). The repairs for the first test stay first; both tasks stand on their heads.
 - Still not approved: other buttons, tabs and cards that the pictures show. Drawn avatars are not decided; a circle with the first letter stands in their place.
+
+## D-535 (2026-12-25, relayed by the operator session): human: more of the building goes to Gemini again
+
+- The operator's question: "Do you want me to ask the orchestrator to move more of the building work to Gemini?" The answer, word for word: "go on". Context given: the Gemini quota is almost unused.
+- From now on new slices and fix passes go to Antigravity Helium again (`antigravity/gemini-helium`, never the provider's default), critical paths included, with the same Opus and Astra reviews (D-234, D-237). Measured at 22:27: 98 % of the Gemini week left, new on Dec 28 at 22:00.
+- Correction: since Dec 24 new slices went to Claude Sonnet on claude2 without a new reason being written for each; the last written reason was the low Gemini quota of Dec 24, and that had ended.
+- First: T-055 slice 3 (bio and question in the app); then T-054 L2 and L3 (the look) once L1 is pushed, and the slices of the erasing job after the design check. Agents that are already building finish their slice: A7h, J4a, T-055 slices 1 and 2, T-054 L1.
