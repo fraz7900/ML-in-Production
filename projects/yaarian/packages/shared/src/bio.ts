@@ -4,9 +4,10 @@
  * It is the only free text that strangers read before a friendship, so it is one short, plain line. The rules below stop
  * the ways of reaching a person outside the app that are written openly: links, addresses, long numbers, in any script and
  * with signs between them. They do NOT stop what is hinted at or spelled out: a name in another app ("insta ..."), "WhatsApp
- * me", an address or a number in words, a number with pictures between its digits or hidden behind years, look-alike letters,
- * rare web endings, a bio that claims to speak for us. For those there are reports: a report from the profile brings the bio
- * to staff, who can empty it.
+ * me", an address or a number in words, a number with pictures between its digits or hidden behind years or round hours, a
+ * short number (under ten digits) written as hours or verses, look-alike letters, rare web endings, a bio that claims to
+ * speak for us. For those there are reports: a report from the profile brings the bio to staff, who can empty it. The price
+ * of the rules: a few honest texts are refused, too ("Free 10-12, 14-16, 18-20", "Version 1.2.3.4").
  *
  * Writing: the app makes the text tidy (`tidyBio`) when it is saved, says what is wrong (`bioProblem`) and sends it only if
  * the person changed it. The server applies the same rules and answers 400 `invalid_request`.
@@ -87,21 +88,29 @@ const asRead = (text: string): string =>
 // "tea @ 5 pm" is no address: the sign counts only right before a letter or digit, also with a bracket between them.
 const ADDRESS = /@\[?[\p{L}\p{N}_]|:\/\/|\bwww\b/iu;
 const OCTET = "(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)";
-/** 192.0.2.1, but not four numbers of a longer row (1.2.3.4.5). */
-const IP_V4 = new RegExp(`(?:^|[^\\d.\\u3002])${OCTET}(?:[.\\u3002]${OCTET}){3}(?!\\d|[.\\u3002]\\d)`, "u");
+/** 192.0.2.1, also behind a word and a point ("ip.192.0.2.1"), but not four numbers of a longer row (1.2.3.4.5). */
+const IP_V4 = new RegExp(`(?:^|[^\\d.\\u3002]|(?:^|\\D)[.\\u3002])${OCTET}(?:[.\\u3002]${OCTET}){3}(?!\\d|[.\\u3002]\\d)`, "u");
 const HEX_GROUP = /^[\da-f]{1,4}$/iu;
-/** 2001:db8::1, in full or with "::" for the zeros, also behind a word ("ip:"). A time (10:30:15) has too few groups. */
+/**
+ * 2001:db8::1, in full or with "::" for the zeros, also between words ("ip:", ":port"). A time (10:30:15) has too few
+ * groups. The first group of every public address has a digit; "Dad::2 kids" has none there.
+ */
 function ipV6(word: string): boolean {
-  const sides = word.replace(/^[^:]*[^\da-f:][^:]*:/iu, "").replace(/([^:]):$/u, "$1").split("::");
+  const address = word
+    .replace(/^(?:[^:]*[^\da-f:][^:]*:)+/iu, "")
+    .replace(/(?::[^:]*[^\da-f:][^:]*)+$/iu, "")
+    .replace(/^:(?!:)/u, "")
+    .replace(/([^:]):$/u, "$1");
+  const sides = address.split("::");
   const groups = sides.flatMap((side) => (side === "" ? [] : side.split(":")));
-  if (!/\d/u.test(word) || !groups.every((group) => HEX_GROUP.test(group))) return false;
+  if (!/\d/u.test(groups[0] ?? "") || !groups.every((group) => HEX_GROUP.test(group))) return false;
   return sides.length === 1 ? groups.length === 8 : sides.length === 2 && groups.length >= 2 && groups.length < 8;
 }
 const ipAddress = (read: string): boolean => IP_V4.test(read) || read.split(/[^\p{L}\p{N}:]+/u).some(ipV6);
 
-// Degrees look like sites ("B.Com", "B.Sc/M.Sc"), so each counts as one plain letter. "b.com" and "B.Sc.com" are none.
+// Degrees look like sites ("B.Com", "B.Sc/M.Sc", "B.Sc.IT"), so each counts as one plain letter. "b.com" and "B.Sc.com" are none.
 const DEGREE =
-  /(^|[^\p{L}\p{N}.\u3002])[BDFIM]\.\s?(?:Sc|Ed|Tech|Phil|Com|Pharm|Arch|Eng|Des|Voc|Lib|Litt|Plan)(?![\p{L}\p{N}]|[.\u3002][\p{L}\p{N}])/gu;
+  /(^|[^\p{L}\p{N}.\u3002])[BDFIM]\.\s?(?:Sc|Ed|Tech|Phil|Com|COM|Pharm|Arch|Eng|Des|Voc|Lib|Litt|Plan)(?![\p{L}\p{N}]|[.\u3002](?!(?:IT|Ed)(?![\p{L}\p{N}]))[\p{L}\p{N}])/gu;
 const WORDS = "in|me|us|de|ca|es|se|ch|br|au|pl|tr|fm|mx|online|chat|link|site|page|bio|club|live|shop|store|blog|world";
 // People forget the space after a full stop ("music.In my free time"), so not every "word.word" is a site.
 const SITES = [
@@ -113,42 +122,62 @@ const SITES = [
   /[\p{L}\p{N}]\.(?:[a-z]{2,}|[A-Z]{2,})\/[\p{L}\p{N}@_#?~]/u,
   // Endings that are an English word, or look like one: in small letters, right behind the point ...
   new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS})(?![\\p{L}\\p{N}])`, "u"),
-  // ... and in any letters where the text ends or a stroke follows: phones write "Chai.Me", and no sentence is one word.
-  new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS}|it|be|id)(?:\\/|[^\\p{L}\\p{N}]*$)`, "iu"),
+  // ... and in any letters where a stroke follows ...
+  new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS}|it|be|id)\\/`, "iu"),
+  // ... or the text ends: phones write "Chai.Me", and no sentence is one word. "Eat.Sleep.Live" has a point before that, too.
+  new RegExp(`(?:^|[^\\p{L}\\p{N}.\\u3002])[\\p{L}\\p{N}]{2,}[.\\u3002](?:${WORDS}|it|be|id)[^\\p{L}\\p{N}]*$`, "iu"),
 ];
 
 // Any sign may stand between the digits of a number: spaces, stops, commas of every script, stars, strokes, currency signs,
 // drawn lines, dots and boxes. Not pictures, because "2 cats, 3 dogs" is written with emoji too.
 const LONG_NUMBER = new RegExp(
   `\\d(?:[\\s\\p{P}\\p{Sm}\\p{Sc}\\p{Sk}\\u2500-\\u25ff\\u2605\\u2606]*\\d){${PHONE_DIGITS - 1},}`, "gu");
-// What people write about themselves with many digits: years, a session ("2019-23"), dates, hours, a round number.
+// What people write about themselves with many digits. First what no phone number looks like: years, a session ("2019-23"),
+// dates with a full year, hours with round minutes.
+const DASH = "[\\-\\u2010-\\u2015]";
 const YEAR = "(?:19|20)\\d\\d";
 const DAY = "(?:0?[1-9]|[12]\\d|3[01])";
 const MONTH = "(?:0?[1-9]|1[0-2])";
-const HOUR = "(?:[01]?\\d|2[0-4])[.:][0-5]\\d";
-const FULL_HOUR = "(?:1?\\d|2[0-4])";
-const HONEST = [
-  `${YEAR}(?:[\\s,/\\-\\u2010-\\u2015]+${YEAR})*`,
-  `${YEAR}[/\\-\\u2010-\\u2015]\\d\\d`,
+const FULL_HOUR = "(?:[01]?\\d|2[0-4])";
+const ROUND_HOUR = `${FULL_HOUR}[.:][0-5][05]`;
+const HOUR = `${FULL_HOUR}[.:][0-5]\\d`;
+const whole = (forms: string[]): RegExp[] => forms.map((one) => new RegExp(`^${one}$`, "u"));
+const HONEST = whole([
+  `${YEAR}(?:\\D{1,3}${YEAR})*`,
+  `${YEAR}(?:/|${DASH})\\d\\d`,
   `${DAY}([./\\-])${MONTH}\\1${YEAR}`,
-  `${DAY}([./])${MONTH}\\1\\d\\d`,
   `${MONTH}([./\\-])${DAY}\\1${YEAR}`,
   `${YEAR}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])`,
-  `${HOUR}\\s?[\\-\\u2010-\\u2015]\\s?${HOUR}`,
-  `${FULL_HOUR}\\s?[\\-\\u2010-\\u2015]\\s?${FULL_HOUR}`,
+  `${ROUND_HOUR}\\s?${DASH}\\s?${ROUND_HOUR}`,
+]);
+// Then what a phone number can be cut into, a few digits at a time: hours, a date with a short year, a verse ("2:255-257"),
+// round numbers in thousands or lakhs. They are honest too, but only while all of them together are shorter than a mobile
+// number.
+const VERSE = "(?:[12]\\d\\d|[1-9]\\d?)";
+const HONEST_IF_FEW = whole([
+  `${HOUR}\\s?${DASH}\\s?${HOUR}`,
+  `${FULL_HOUR}\\s?${DASH}\\s?${FULL_HOUR}`,
   "24/7",
-  "\\d{1,3}(?:[\\s,.]000)+",
+  `${DAY}([./])${MONTH}\\1\\d\\d`,
+  `(?:1[0-5]\\d|[1-9]\\d?):${VERSE}(?:${DASH}${VERSE})?`,
+  "\\d{1,3}(?:[\\s,.\\u060c\\u066c]000)+",
   "[1-9],\\d{3},\\d00",
-  "[1-9]\\d?0{5,}",
-].map((one) => new RegExp(`^${one}$`, "u"));
+  "[1-9]\\d?,\\d00,000",
+  "[1-9]\\d?[,\\u060c]\\d\\d[,\\u060c]\\d00",
+  "[1-9]\\d{0,2}0{4,}",
+]);
+/** A mobile number without its first 0 or country code: so many digits in short honest things are one too many. */
+const MOBILE_DIGITS = 10;
 /** Between the things of a list or sentence: a sign that ends or parts something, and a space after it. */
 const NEXT_THING = /[,;:.!?()\u060c\u061b\u06d4\u0964\u3001\u3002]+\s+/u;
-const countDigits = (text: string): number => (text.match(/\d/gu) ?? []).length;
+const countDigits = (parts: string[]): number => parts.join("").replace(/\D/gu, "").length;
 // "2010-2015, 2 kids": honest parts are taken out, and what is left must be shorter than a phone number.
 const phoneNumber = (read: string): boolean =>
   (read.match(LONG_NUMBER) ?? []).some((run) => {
-    const rest = run.split(NEXT_THING).filter((part) => !HONEST.some((one) => one.test(part)));
-    return rest.reduce((sum, part) => sum + countDigits(part), 0) >= PHONE_DIGITS;
+    const doubtful = run.split(NEXT_THING).filter((part) => !HONEST.some((one) => one.test(part)));
+    const rest = doubtful.filter((part) => !HONEST_IF_FEW.some((one) => one.test(part)));
+    // One honest thing alone may be long ("1,000,000,000").
+    return countDigits(rest) >= PHONE_DIGITS || (doubtful.length > 1 && countDigits(doubtful) >= MOBILE_DIGITS);
   });
 
 /** What is wrong with a tidy text, or null. An empty text is no bio: `null` in `ProfileUpdate` takes the bio away. */

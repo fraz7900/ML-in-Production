@@ -278,7 +278,10 @@ describe("friend requests and chat", () => {
 
   it("answers an acceptance, and nothing else, with the new friendship (F-T-055-153)", () => {
     const friendship = { id: friendshipId, friend: alice, friendHandle: "chai_lover", since: ts, opener: { askedBy: alice, introPromptId: "ask_tea" } };
-    const accepted = { ...friendRequest, status: "accepted" };
+    const hello = { ...friendRequest, status: "accepted" };
+    expect(FriendRequestAnswer.safeParse({ ...hello, friendship: { ...friendship, opener: undefined } }).success).toBe(true);
+    expect(FriendRequestAnswer.safeParse({ ...hello, friendship }).success).toBe(false);
+    const accepted = { ...hello, introPromptId: "ask_tea", introInterest: undefined };
     expect(FriendRequestAnswer.parse({ ...accepted, friendship })).toEqual({ ...accepted, friendship });
     expect(FriendRequestAnswer.safeParse(accepted).success).toBe(false);
     expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, friend: bob } }).success).toBe(false);
@@ -291,11 +294,9 @@ describe("friend requests and chat", () => {
     expect(FriendRequest.safeParse({ ...friendRequest, to: alice }).success).toBe(false);
     expect(FriendRequestAnswer.safeParse({ ...friendRequest, note: "hello" }).success).toBe(false);
     // The question on top of the chat is the one that the request carried, asked by its sender (F-T-055-236).
-    const asked = { ...accepted, introPromptId: "ask_tea", introInterest: undefined };
-    expect(FriendRequestAnswer.safeParse({ ...asked, friendship }).success).toBe(true);
-    expect(FriendRequestAnswer.safeParse({ ...asked, friendship: { ...friendship, opener: undefined } }).success).toBe(true);
-    expect(FriendRequestAnswer.safeParse({ ...asked, friendship: { ...friendship, opener: { askedBy: alice, introPromptId: "ask_song" } } }).success).toBe(false);
-    expect(FriendRequestAnswer.safeParse({ ...asked, friendship: { ...friendship, opener: { askedBy: bob, introPromptId: "ask_tea" } } }).success).toBe(false);
+    expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, opener: undefined } }).success).toBe(true);
+    expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, opener: { askedBy: alice, introPromptId: "ask_song" } } }).success).toBe(false);
+    expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, opener: { askedBy: bob, introPromptId: "ask_tea" } } }).success).toBe(false);
     // The request itself, in lists and events, stays without it.
     expect(FriendRequest.safeParse({ ...accepted, friendship }).success).toBe(false);
   });
