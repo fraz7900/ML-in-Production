@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "998c7bee04e38534a11e4e199209d0175f02813e",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "324fda76-fa9c-4b0b-a6d0-4c08deb9291c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T17:26:25.382260+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. F5b, 2763e844..998c7bee, fresh independent Opus (O). 671 = 662 and 672 = 660, the two MAJOR points, are repaired; 661 and 663 = 670 too. One new MINOR about tests. Not verified: a phone, a real screen reader (iOS is counted at the announcement call, Android at the live line), a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-052-671",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 372,
+        "title": "Returning to a known friend silently drops the chat-loss warning",
+        "evidence": "[ordinary mistake] Repaired: at the second visit the Block question names the chat from the first moment with a slow, a failed and an answered list.",
+        "test": "data/f5b-o/s/probe.test.ts, o/p_more.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-662",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 85,
+        "title": "At the next visit to a friend's profile the Block question does not say that the chat is lost, until the list answers again",
+        "evidence": "[ordinary mistake] Repaired. Also: two persons after each other with slow and failed lists (only the friend's question names a chat), a lifted suspension with a slow list (kept), a new sign-in (gone), a later list without the friendship (taken back), an older or failed list (not taken back). No false and no missing warning found.",
+        "test": "data/f5b-o/o/p_more.test.ts, q1.test.ts (P6), q4.test.ts (Q4b)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-672",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 168,
+        "title": "The report-first hint follows unrelated sends and forgets a completed report",
+        "evidence": "[ordinary mistake] Repaired: other, edit, return and in-flight pass unchanged.",
+        "test": "data/f5b-o/s/probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-660",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 392,
+        "title": "'If you want to report a message, do that first.' follows the open form, not the message",
+        "evidence": "[ordinary mistake] Repaired. Right in every case tried: on its way, after 30 s, another message, 'Try again' from the notice box, failed again, late answer, general form, a failed second report after a success, after a lifted suspension; and 292 checks in 200 random orders without a wrong one, where base had wrong ones.",
+        "test": "data/f5b-o/q1.test.ts (P8), q2.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-661",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 23,
+        "title": "On Android the chat warning that joins an open Block question comes in a live line that is already filled",
+        "evidence": "[missing context] Repaired: each line is mounted empty and filled after, also the one that joins. Faults b1 and b2 turn a test red.",
+        "test": "data/f5b-o/o/p_more.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 504,
+        "title": "Breaks of the new Block question and of the farewell go unnoticed",
+        "evidence": "[ordinary mistake] Repaired: b2, b4, b6, b7 (in this head's words), n1 and n3 each turn a test red.",
+        "test": "data/f5b-o/sweep-old-0.txt, sweep-old-1.txt, sweep-touched-*.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-670",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 251,
+        "title": "Tests miss in-flight advice and live-line mounting",
+        "evidence": "[ordinary mistake] Repaired: 'during' (in this head's words) and 'split' each turn a test red.",
+        "test": "data/f5b-o/sweep-old-1.txt, sweep-touched-*.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-700",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 357,
+        "title": "Three breaks of the new memories stay green",
+        "evidence": "[ordinary mistake] Planted one by one, each proven loaded, green in f5App, f5bApp and the near suites. f12: isKnownFriend answers yes for everybody once one friend is known; the Block question then names a chat with a stranger and the hello is gone (seen in Q4b). m11: only late successes are kept as reported; after a report that went through in time the advice comes back (2 wrong of 60 random orders). f10: a suspension empties the friend memory. The product is right in all three. Smallest repair: a second person in the friend test, an in-time success with the form opened again, one visit after a lifted suspension.",
+        "test": "data/f5b-o/faults.js, sweep-touched-*.txt, sweep-near-*.txt, sweep-far-0.txt, q2.test.ts, q4.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

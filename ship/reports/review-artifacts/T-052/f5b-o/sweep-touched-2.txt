@@ -1,0 +1,13 @@
+killed   c3_neverReset mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-048-742: two late receipts in a row are both announced
+killed   c7_appNoClaim mark+1 Tests:       2 failed, 50 passed, 52 total :: F-T-048-741: late thanks after 30 s timeout is spoken once, not again after Back | F-T-048-741: late thanks when same message form is reopened is spoken once, not again after Back
+killed   t2_filledCovered mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-048-730: late thanks waits silently under a cover and speaks once uncovered
+killed   t6_tabDropsWaiting mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change
+killed   b1_filledFromStart mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-052-661/b6: Block question mounts empty live lines first on Android, including a joining chat warning
+killed   m3_anyFlying mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-052-672/660: report-first advice by message id (other)
+SURVIVES m7_closeKeeps mark+1 Tests:       52 passed, 52 total
+SURVIVES m11_onlyUnseen mark+1 Tests:       52 passed, 52 total
+killed   f3_alwaysForget mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-052-671/662: friend memory clears on sign-out and resists older or failed lists
+SURVIVES f7_clearKeepsDone mark+1 Tests:       52 passed, 52 total
+killed   f11_reportOnlyWarns mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-052-663/b2: gone profile in report-only mode does not show chat-loss warning
+SURVIVES p2_failedNoConfirmed mark+1 Tests:       52 passed, 52 total
+SURVIVES p6_friendNotSent mark+1 Tests:       52 passed, 52 total

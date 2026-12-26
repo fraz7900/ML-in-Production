@@ -1,0 +1,19 @@
+  console.log
+    Q2 {"oks":81,"said":82,"merged":3,"checks":95,"repeats":1} {"open":208,"tpe":163,"3s":119,"back":165,"send":133,"nosend":101,"ok":57,"oklate":20,"advice":95,"leave":29,"chat":27,"nolate":8,"again":11,"no":19,"again!":9,"ok?":3,"ok?late":1,"no?":1} wrong 22 2: said again 1: open0 send0 ok0 send0 31s ok0late back
+    2: advice true, wanted false: open0 send0 ok0 send0 31s ok0late back open2 send2 type"x" advice2 back open0 nosend advice0 31s ok2late advice0
+    2: accepted 3 said 4 merged 0: open0 send0 ok0 send0 31s ok0late back open2 send2 type"x" advice2 back open0 nosend advice0 31s ok2late advice0
+    4: advice true, wanted false: open0 back open2 send2 back open1 back ok2 open0 advice0 back open2 type"x" type"x" advice2
+    5: advice false, wanted true: 31s open1 type"y" type"" send1 nosend nosend back open2 type"y" advice2
+    6: accepted 2 said 3 merged 0: leave chat 31s 31s open0 send0 ok0 advice0 nosend nosend send0 nosend nosend 31s ok0late type""
+    15: accepted 2 said 1 merged 0: 31s open1 send1 type"" type"x" no1 31s 31s 31s back again! open2 ok? send2 advice2 back ok2 31s 31s
+    21: advice false, wanted true: open2 send2 back open0 advice0
+
+      at Object.log (../../../../data/f5b-o/q2.test.ts:55:11)
+
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        18.33 s
+Ran all test suites matching f5b-o/q2.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

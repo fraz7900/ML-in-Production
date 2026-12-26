@@ -1,0 +1,151 @@
+  console.log
+    timeout 1 BackReportAbout this message:hello m1BlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send reportThanks, we received your report.
+
+      at log (../../../../data/f5b-o/s/probe.test.ts:135:72)
+
+  console.log
+    timeout 1 Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendReportBlock
+
+      at log (../../../../data/f5b-o/s/probe.test.ts:137:29)
+
+  console.log
+    paired 1 Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendReportBlockThanks, we received your report.
+
+      at log (../../../../data/f5b-o/s/probe.test.ts:135:72)
+
+  console.log
+    paired 2 Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendReportBlockThanks, we received your report.
+
+      at log (../../../../data/f5b-o/s/probe.test.ts:137:29)
+
+  console.log
+    reopened 1 true 1 Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendReportBlock
+
+      at log (../../../../data/f5b-o/s/probe.test.ts:181:36)
+
+  console.log
+    draft success abc abc
+
+      at log (../../../../data/f5b-o/s/probe.test.ts:210:10)
+
+  console.log
+    draft refusal abc abc
+
+      at log (../../../../data/f5b-o/s/probe.test.ts:210:10)
+
+  console.log
+    after stale Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock Backquiet_owlYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock
+
+      at Object.log (../../../../data/f5b-o/s/probe.test.ts:223:10)
+
+
+FAIL ../../../../data/f5b-o/s/probe.test.ts (6.052 s)
+  ● no words lost when a sent draft was erased and retyped in another profile form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "same",
+    -   "same",
+    +   "",
+    +   "",
+      ]
+
+      144 |  box.setDraftFor(FRIEND,k,"same");box.draftShownAt(FRIEND,"card r1",k);box.started(r)
+      145 |  box.setDraftFor(FRIEND,k,"");box.draftShownAt(FRIEND,"card r1",k);box.setDraftFor(FRIEND,k,"same")
+    > 146 |  box.sent(r,true);expect([box.draftFor(FRIEND,k),box.draft(FRIEND)]).toEqual(["same","same"])
+          |                                                                      ^
+      147 | })
+      148 | test("identical replacement while card collapsed survives Close",()=>{
+      149 |  const box=new SafetyOutbox({} as never,new EventBus())
+
+      at Object.toEqual (../../../../data/f5b-o/s/probe.test.ts:146:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● same words retyped on different message before success
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "abc",
+    -   "abc",
+    +   "",
+      ]
+
+      209 |  const box=safetyOutboxFor(q.owner.scopes.current()!)!;const fallback=box.draft(FRIEND);await press(q.app,"Report message",1)
+      210 |  console.log("draft",mode,inherited,field(q.app).value,fallback)
+    > 211 |  expect([field(q.app).value,fallback]).toEqual(["abc","abc"])
+          |                                        ^
+      212 |  }finally{q.app.unmount()}
+      213 | })
+      214 | test("older list from another profile versus confirmed list then send failure",async()=>{
+
+      at toEqual (../../../../data/f5b-o/s/probe.test.ts:211:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same words retyped on different message before refusal
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "abc",
+    -   "abc",
+    +   "",
+      ]
+
+      209 |  const box=safetyOutboxFor(q.owner.scopes.current()!)!;const fallback=box.draft(FRIEND);await press(q.app,"Report message",1)
+      210 |  console.log("draft",mode,inherited,field(q.app).value,fallback)
+    > 211 |  expect([field(q.app).value,fallback]).toEqual(["abc","abc"])
+          |                                        ^
+      212 |  }finally{q.app.unmount()}
+      213 | })
+      214 | test("older list from another profile versus confirmed list then send failure",async()=>{
+
+      at toEqual (../../../../data/f5b-o/s/probe.test.ts:211:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● older list from another profile versus confirmed list then send failure
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   false,
+    +   true,
+        false,
+      ]
+
+      221 |  try{await b.pass();await press(b,OFFER);refresh();await b.pass();expect(i).toBe(3)
+      222 |  post.reject(new Error("lost"));await b.pass();first.resolve({items:[]});await a.pass();await b.pass()
+    > 223 |  console.log("after stale",a.text(),b.text());expect([!!action(a,OFFER),!!action(b,OFFER)]).toEqual([false,false])}finally{a.unmount();b.unmount()}
+          |                                                                                             ^
+      224 | })
+      225 |
+      226 |
+
+      at Object.toEqual (../../../../data/f5b-o/s/probe.test.ts:223:93)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       4 failed, 17 passed, 21 total
+Snapshots:   0 total
+Time:        6.423 s
+Ran all test suites matching f5b-o/s/(probe|more).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

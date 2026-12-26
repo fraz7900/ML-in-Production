@@ -1,0 +1,14 @@
+SURVIVES c1_noOrder mark+1 Tests:       52 passed, 52 total
+killed   c5_noClaimFailed mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-048-741: late thanks after 30 s timeout is spoken once, not again after Back
+killed   c9_claimEditedForm mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change
+killed   t4_noKey mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-048-742: two late receipts in a row are both announced
+killed   t8_formKeepsShown mark+1 Tests:       2 failed, 50 passed, 52 total :: 710: late thanks appears and is spoken once (arrives with a form open: false) | 710: late thanks appears and is spoken once (arrives with a form open: true)
+killed   m1_noFlying mark+1 Tests:       2 failed, 50 passed, 52 total :: F-T-052-672/660: in-flight hides advice for this message, failure restores it, general chat keeps it | F-T-052-672/660: Try again hides report-first advice while in flight and restores it on repeat failure
+SURVIVES m5_settledSilent mark+1 Tests:       52 passed, 52 total
+SURVIVES m9_noOutbox mark+1 Tests:       52 passed, 52 total
+killed   f1_neverRemember mark+1 Tests:       8 failed, 44 passed, 52 total :: F-T-052-671/662: known friend (mine) revisit with pending list keeps chat warning and neutral line | F-T-052-671/662: known friend (mine) revisit with failed list keeps chat warning and neutral line | F-T-052-671/662: known friend (theirs) revisit with pending list keeps chat warning and neutral line
+SURVIVES f5_equalSeq mark+1 Tests:       52 passed, 52 total
+SURVIVES f9_rememberSilent mark+1 Tests:       52 passed, 52 total
+SURVIVES f13_doneAtAny mark+1 Tests:       52 passed, 52 total
+SURVIVES p4_acceptedSentStays mark+1 Tests:       52 passed, 52 total
+killed   p8_refNotSet mark+1 Tests:       1 failed, 51 passed, 52 total :: F-T-054-190/201: failed send keeps incoming request line; accepted replaces it with neutral line

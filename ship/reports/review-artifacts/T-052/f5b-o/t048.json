@@ -1,0 +1,125 @@
+{
+  "summary": "FAIL. F5b, 2763e844..998c7bee, fresh independent Opus (O). All old points are repaired in their own reproductions. Open and gating: F-T-048-750, a late thanks that comes to an OPEN form under a cover is said by nobody, which base still said. It is MAJOR only by the letter of the rubric (a row of f5b-brief.md is broken, reproduced, and it worked on base); the harm is small, the words can be read in the form. 751 to 753 were the same at base and do not gate. Not verified: a phone, a real screen reader (iOS is counted at the announcement call, Android at the live line), a live backend, the full app run (the orchestrator's).",
+  "findings": [
+    {
+      "id": "F-T-048-741",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 160,
+      "title": "One report is thanked aloud twice when its own form also handles the late answer",
+      "evidence": "[ordinary mistake] Repaired. Both ways of the old reproduction (30 s limit; form left and opened again) say it once, and not again when the form is left. 200 random orders over three messages, with 30 s limits, 'Try again', edited words and chat changes (262 accepted reports): none thanked by nobody and none twice, except the repeat of 751 and the shared line of 752, which the model counts apart. Seven own faults in the claim and its order each turn f5bApp red. Another way to hear it twice, older than this diff, is 751.",
+      "test": "data/f5b-o/o/p_last.test.ts, s/probe.test.ts, q2.test.ts, q5.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-742",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 276,
+      "title": "Two distinct late successes share one banner and one announcement",
+      "evidence": "[ordinary mistake] Repaired: two receipts one after the other are announced twice. Faults t4 (no key) and t5 (same id) turn a test red. Two that wait together are 752.",
+      "test": "data/f5b-o/s/more.test.ts, __tests__/f5bApp.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-730",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 81,
+      "title": "A late thanks that arrives under a cover is never said on iOS",
+      "evidence": "[missing context] Repaired for the app's own line: 0 under the cover, once when it goes, and Android's line is empty until then. Faults t1, t2, t3 turn a test red. The same wish for an open form is 750.",
+      "test": "data/f5b-o/o/p_thanks.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-731",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 254,
+      "title": "A thanks that waits beside an open form is lost when the form is left by a tab",
+      "evidence": "[missing context] Repaired: it is drawn and said after the tab change, and one that was shown does not stay. Faults t6 to t9 turn a test red.",
+      "test": "data/f5b-o/o/p_thanks.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-733",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 562,
+      "title": "Breaks of the new tie between a place and its draft go unnoticed",
+      "evidence": "[ordinary mistake] Repaired: d1, d3, d4 and d7, planted one by one, each turn the new test red.",
+      "test": "data/f5b-o/sweep-old-0.txt, sweep-old-1.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-740",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 562,
+      "title": "The erased-card test does not require a draft identity check",
+      "evidence": "[ordinary mistake] Repaired: the fault 'equal' turns the new test red.",
+      "test": "data/f5b-o/sweep-old-0.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-750",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 229,
+      "title": "A late thanks that comes to an open report form under a cover is said by nobody",
+      "evidence": "[ordinary mistake] f5b-brief.md: 'A late thanks that arrives under a cover is said when the cover goes' and each receipt is said by exactly one. Report a message, stay in the form past the 30 s limit (or leave and open it again before the answer), let 'Please update' lie over the app, then the server answers 204. The covered form takes the receipt (lines 220 and 229 do not ask covered()), its say() is silent under a cover, and the app's line, which would wait, gets nothing. iOS announcements: under the cover 0, after 'Not now' 0, after 'Back' 0; at base 0, 0, 1. Android: the form's line is filled while out of reach and never again; at base a new line was filled after 'Back'. Same cause, by component only and with practice screens off in the first test: a card's report form about the same person over the profile's form shows no thanks, the covered form has taken it. Small harm: the words stand in the form and can be read by hand. An answer in time under a cover is silent at base and head alike. Possible repair, tried in memory only: lateThanks() under a cover notes it, and an effect says it once when isCovered ends; iOS then 0, 1, 1, and 201 near tests stay green. Android would need the line emptied and filled again.",
+      "test": "data/f5b-o/q4.test.ts (Q4a), q1.test.ts (P1, P2)",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-751",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 427,
+      "title": "A thanks that was already said is said again on iOS when the person leaves the chat or opens one",
+      "evidence": "[ordinary mistake] The brief's row for 741: one report is thanked once. Report a message, 'Back' to the messages before the answer, 204: said once. 'Back' to the list: said a second time. Also when the thanks stands over the list and a chat is opened. Not at a tab change and not from a profile. The banner stands at another place of the tree in a chat, so LateReportThanks is built anew and speaks before the effect at 253 empties it. The count is the same at 2763e844, so by the brief's rule it does not gate; the line itself came with F5 and is not on main. No cover and no 30 s limit is needed, so this is met more easily than 750: worth taking into the same repair.",
+      "test": "data/f5b-o/q5.test.ts, q3.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-752",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 276,
+      "title": "Two receipts that both wait beside an open form are one line and one announcement",
+      "evidence": "[ordinary mistake] Remainder of 742. Reports about m1 and m2 are out, the form of m3 is open, both answers come, 'Back': one line, said once. The app keeps one waiting receipt. Same at base. The words are the same for both, so little is lost.",
+      "test": "data/f5b-o/q1.test.ts (P4)",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-753",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 252,
+      "title": "A thanks is lost when the chat goes away under a cover, and on Android when a Block follows at once",
+      "evidence": "[ordinary mistake] Remainder of 730 and 731. (1) The thanks waits under a cover, beneath it the chat closes because the person is gone: after the cover goes it is never drawn or said, because 'shown' is noted at drawing, also under a cover. (2) The answer comes while that form asks its Block question, and Block goes through: on Android it is never drawn; iOS says it once. Same at base.",
+      "test": "data/f5b-o/q1.test.ts (P5, P3)",
+      "decision": null
+    }
+  ]
+}
