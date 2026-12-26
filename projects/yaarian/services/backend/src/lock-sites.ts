@@ -675,7 +675,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   // T-053 K2, T-052 E4: a staff decision and a deletion take the account key through lockAccountForStatus, and themselves no
   // other key, lock helper or row lock (what they end is locked where it is ended).
-  for (const [file, rule] of [["staff/decide.ts", "T-053"], ["auth/delete-account.ts", "T-052"]] as const) {
+  for (const [file, rule] of [["staff/decide.ts", "T-053"], ["staff/codes.ts", "T-053"], ["auth/delete-account.ts", "T-052"]] as const) {
     const source = sources.get(file);
     if (source === undefined) continue;
     const code = stripComments(source);

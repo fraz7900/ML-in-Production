@@ -80,22 +80,39 @@ interface Attempt { db: PoolClient; deliver: Deliver; services: Services; slotte
 const findByPhone = (db: PoolClient, installHash: string) =>
   one<Living>(db, "SELECT id, status, profile_set FROM accounts WHERE install_hash = $1", [installHash]);
 
-// Key order: (0, 0), then the old account's key, then its sign-ins, then account rows. A code's row comes before the insert
-// of its account, and nothing else takes it.
+// Key order (replacement): (0, 0), then the old account's key, then its sign-ins, then account rows.
+// Key order (linked code, phone without an account): code row, then linked account's key (exclusive), then rows; no (0, 0).
+// Nobody takes an account key and then waits on a code row: makeInvitation inserts a new row under the key, which waits for nobody.
 async function attempt(tx: Attempt, input: Registration): Promise<Outcome> {
   const { db, services: { config } } = tx;
   let found = await findByPhone(db, input.installHash);
   let claimed = false;
+  let linkedTo: string | null = null;
   if (!found && config.INVITATION_REQUIRED) {
-    claimed = await claimInvitation(db, input.invitation);
-    if (!claimed) {
+    const result = await claimInvitation(db, input.invitation);
+    if (!result.ok) {
       // The same registration, sent twice at once: the other one has used the code, and the phone has its account now.
       // Begin again then: the refused claim may have deleted an expired code, which must never commit (F-T-051-226).
       if (!(await findByPhone(db, input.installHash))) throw new HttpError(403, "invitation_required");
       throw new Restart();
     }
+    claimed = true;
+    linkedTo = result.afterAccountId;
   }
   if (!found) {
+    if (linkedTo !== null) {
+      const key = await lockAccountForStatus(db, linkedTo);
+      if (!key) throw new HttpError(403, "invitation_required");
+      const old = await one<{ status: string; line_id: string | null }>(db,
+        "SELECT status, line_id FROM accounts WHERE id = $1", [linkedTo]);
+      if (old?.status !== "closed") throw new HttpError(403, "invitation_required");
+      const lineId = old.line_id ?? (await one<{ line_id: string }>(db,
+        "UPDATE accounts SET line_id = COALESCE(line_id, gen_random_uuid()) WHERE id = $1 RETURNING line_id", [linkedTo]))!.line_id;
+      if (await one(db, "SELECT 1 FROM accounts WHERE line_id = $1 AND status <> 'closed'", [lineId])) {
+        throw new HttpError(403, "invitation_required");
+      }
+      return { kind: "created", response: await succeed(db, input, linkedTo, lineId) };
+    }
     const response = await insertAccount(db, input, null);
     if (response) return { kind: "created", response };
     // Two first registrations at once: the account that appeared meanwhile is the old one. Otherwise the handle is taken.
