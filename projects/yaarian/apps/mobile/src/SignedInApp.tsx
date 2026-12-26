@@ -169,7 +169,19 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const [chatWith, setChatWith] = useState<Friendship | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("connecting");
   const bus = useMemo(() => scope?.bus ?? new EventBus(), [scope]);
-  const friends = useLoader(() => api.listFriends(), { follows });
+  const friendsAsked = useRef(0);
+  const friendsAnsweredAt = useRef(0);
+  const chatOpenedAt = useRef(0);
+  const friends = useLoader(
+    () => {
+      const askedAt = ++friendsAsked.current;
+      return api.listFriends().then((list) => {
+        if (askedAt > friendsAnsweredAt.current) friendsAnsweredAt.current = askedAt;
+        return list;
+      });
+    },
+    { follows },
+  );
   // An app of a version that is refused gets no catalog, so one that a new start reads answers the notice (239).
   const catalog = useLoader(() => (follows === null ? api.getCatalog() : follows.counting(() => api.getCatalog())), { follows });
   const profile = useLoader(() => api.getMyProfile(), { follows });
@@ -307,7 +319,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     reloadFriends();
   };
 
-  const openChat = (friendship: Friendship) => {
+  const openChat = (friendship: Friendship, fromAnswer = false) => {
+    chatOpenedAt.current = fromAnswer ? friendsAsked.current : 0;
     setChatGone(false);
     setChatWith(friendship);
   };
@@ -328,7 +341,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     // Prefer the friendship returned directly on accept (works past the 200-friend list cap, F-T-055-153).
     if (request.friendship !== undefined) {
       pendingLanding.current = null;
-      openChat(request.friendship);
+      openChat(request.friendship, true);
       return;
     }
     // Older server without `friendship`: reuse the single `friends` LoaderStore read triggered by `onFriendsChanged()` (F-T-055-152, 155).
@@ -360,9 +373,14 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     setChatGone(true);
     leaveChat();
   };
-  // Only a list that was read, and is short enough to be whole, shows that a friendship is over.
+  // Only a list asked for after the chat opened (or the accept), and short enough to be whole, shows that a friendship is over.
   const listed = friends.data?.items;
-  const unlisted = chatWith !== null && listed !== undefined && listed.length < MAX_LIST_ITEMS && !listed.some((item) => item.id === chatWith.id);
+  const unlisted =
+    chatWith !== null &&
+    listed !== undefined &&
+    friendsAnsweredAt.current > chatOpenedAt.current &&
+    listed.length < MAX_LIST_ITEMS &&
+    !listed.some((item) => item.id === chatWith.id);
 
   // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
   const banner = <Notice text={notice} tone={noticeTone} />;

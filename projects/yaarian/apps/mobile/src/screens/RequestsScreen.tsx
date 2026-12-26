@@ -92,8 +92,9 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
       recordChange(request);
       set((current) => [...applyRequestEvent(current ?? [], request, me)]);
       if (updated.status === "accepted") {
-        onFriendsChanged();
+        // Record chat landing before triggering the post-accept friends reload so the new read can still detect a gone chat.
         if (mounted.current && action === "accept" && isQuestionPrompt(updated.introPromptId)) onAcceptedQuestion?.(updated);
+        onFriendsChanged();
       }
       setNotice(null);
     } catch (failure) {
