@@ -4,6 +4,8 @@ import type { AccountId } from "@yaarian/shared";
 const bySession = new WeakMap<object, Set<AccountId>>();
 const inFlight = new WeakMap<object, Set<AccountId>>();
 const doneAt = new WeakMap<object, Map<AccountId, number>>();
+const friends = new WeakMap<object, Set<AccountId>>();
+const friendDoneAt = new WeakMap<object, Map<AccountId, number>>();
 const seq = new WeakMap<object, number>();
 const listeners = new WeakMap<object, Set<() => void>>();
 
@@ -46,8 +48,21 @@ export const finishSendingAsked = (api: object, id: AccountId, keep: boolean): v
 export const nextAskedReadSeq = (api: object): number => bump(api);
 export const canForgetAsked = (api: object, id: AccountId, readSeq: number): boolean =>
   !(inFlight.get(api)?.has(id) ?? false) && readSeq > (doneAt.get(api)?.get(id) ?? 0);
+export const isKnownFriend = (api: object, id: AccountId): boolean => friends.get(api)?.has(id) ?? false;
+export const rememberFriend = (api: object, id: AccountId): void => {
+  setOf(friends, api).add(id);
+  const map = friendDoneAt.get(api) ?? new Map<AccountId, number>();
+  map.set(id, bump(api));
+  friendDoneAt.set(api, map);
+  notify(api);
+};
+export const forgetFriend = (api: object, id: AccountId): void => {
+  if (friends.get(api)?.delete(id)) notify(api);
+};
+export const canForgetFriend = (api: object, id: AccountId, readSeq: number): boolean =>
+  readSeq > (friendDoneAt.get(api)?.get(id) ?? 0);
 export const cancelSendingAsked = (api: object): void => { inFlight.delete(api); notify(api); };
 export const clearAskedRequests = (api: object): void => {
-  for (const map of [bySession, inFlight, doneAt, seq]) map.delete(api);
+  for (const map of [bySession, inFlight, doneAt, friends, friendDoneAt, seq]) map.delete(api);
   notify(api);
 };

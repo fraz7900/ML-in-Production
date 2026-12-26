@@ -22,7 +22,21 @@ import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { helloChoices, questionChoices, type IntroChoice } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { createLatestOnly } from "../viewmodel/latestOnly";
-import { canForgetAsked, confirmedAsked, finishSendingAsked, forgetAsked, nextAskedReadSeq, rememberAsked, startSendingAsked, subscribeAsked, wasAsked } from "../viewmodel/askedRequests";
+import {
+  canForgetAsked,
+  canForgetFriend,
+  confirmedAsked,
+  finishSendingAsked,
+  forgetAsked,
+  forgetFriend,
+  isKnownFriend,
+  nextAskedReadSeq,
+  rememberAsked,
+  rememberFriend,
+  startSendingAsked,
+  subscribeAsked,
+  wasAsked,
+} from "../viewmodel/askedRequests";
 import type { SessionScope } from "../sync/sessionScope";
 
 export interface ProfileScreenProps {
@@ -68,9 +82,17 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
     (onStoreChange) => subscribeAsked(askedKey, onStoreChange),
     () => wasAsked(askedKey, profile.accountId),
   );
+  const knownFriend = useSyncExternalStore(
+    (onStoreChange) => subscribeAsked(askedKey, onStoreChange),
+    () => isKnownFriend(askedKey, profile.accountId),
+  );
   const [listBlocked, setListBlocked] = useState(false);
-  const [losesChat, setLosesChat] = useState(false);
-  const sent = !sending && (askedNow || listBlocked);
+  const listBlockedRef = useRef(false);
+  const updateListBlocked = (next: boolean) => {
+    listBlockedRef.current = next;
+    setListBlocked(next);
+  };
+  const sent = !sending && (askedNow || knownFriend || listBlocked);
   const sendLock = useRef(false);
   const pressOffer = useRef<string | null>(null);
   const sendExposedAt = useRef(Number.NEGATIVE_INFINITY);
@@ -122,20 +144,25 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       .then((reply) => {
         if (!signInIsCurrent() || !mounted.current || !outgoingReads.current.isCurrent(mine) || !Array.isArray(reply?.items)) return;
         const accepted = reply.items.some((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId));
-        setLosesChat(accepted);
         if (accepted) {
+          rememberFriend(askedKey, profile.accountId);
           rememberAsked(askedKey, profile.accountId);
-          setListBlocked(true);
+          updateListBlocked(true);
           setAsking(false);
-          setNotice((currentNotice) => (currentNotice === null || currentNotice === SENT_REQUEST_TEXT || currentNotice === "Friend request sent." ? CONFLICT_NEUTRAL_TEXT : currentNotice));
+          setNotice((currentNotice) =>
+            currentNotice === null || currentNotice === SENT_REQUEST_TEXT || currentNotice === ASKED_YOU_TEXT || currentNotice === "Friend request sent."
+              ? CONFLICT_NEUTRAL_TEXT
+              : currentNotice,
+          );
           return;
         }
+        if (canForgetFriend(askedKey, profile.accountId, readSeq)) forgetFriend(askedKey, profile.accountId);
         if (forConflict) {
           applyConflictFromList(reply.items);
           return;
         }
         if (reply.items.some((r) => r.from === profile.accountId && r.status === "pending")) {
-          setListBlocked(true);
+          updateListBlocked(true);
           setAsking(false);
           setNotice(ASKED_YOU_TEXT);
           return;
@@ -143,14 +170,14 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
         const mineOutgoing = reply.items.find((r) => r.to === profile.accountId);
         if (mineOutgoing?.status === "pending") {
           rememberAsked(askedKey, profile.accountId);
-          setListBlocked(true);
+          updateListBlocked(true);
           setAsking(false);
           setNotice((currentNotice) => (currentNotice === "Friend request sent." ? currentNotice : SENT_REQUEST_TEXT));
           return;
         }
         if (!canForgetAsked(askedKey, profile.accountId, readSeq)) return;
         forgetAsked(askedKey, profile.accountId);
-        setListBlocked(false);
+        updateListBlocked(false);
         setNotice((currentNotice) =>
           currentNotice === SENT_REQUEST_TEXT || currentNotice === ASKED_YOU_TEXT || currentNotice === "Friend request sent." ? null : currentNotice,
         );
@@ -199,7 +226,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       if (!signInIsCurrent()) return;
       outgoingReads.current.invalidate();
       finishSendingAsked(askedKey, profile.accountId, true);
-      setListBlocked(true);
+      updateListBlocked(true);
       setNotice("Friend request sent.");
       setAsking(false);
     } catch (failure) {
@@ -207,13 +234,13 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       if (failure instanceof ApiError && failure.code === "conflict") {
         outgoingReads.current.invalidate();
         finishSendingAsked(askedKey, profile.accountId, true);
-        setListBlocked(true);
+        updateListBlocked(true);
         setNotice(CONFLICT_NEUTRAL_TEXT);
         setAsking(false);
         checkOutgoing(true);
       } else {
         finishSendingAsked(askedKey, profile.accountId, false);
-        if (!confirmedAsked(askedKey, profile.accountId)) setNotice(messageFor(failure));
+        if (!confirmedAsked(askedKey, profile.accountId) && !listBlockedRef.current) setNotice(messageFor(failure));
       }
     } finally {
       sendLock.current = false;
@@ -254,7 +281,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
             </View>
           )}
           {sent ? (
-            <Notice text={notice ?? SENT_REQUEST_TEXT} live />
+            <Notice text={notice ?? (knownFriend ? CONFLICT_NEUTRAL_TEXT : SENT_REQUEST_TEXT)} live />
           ) : (
             <>
               {active === null ? null : (
@@ -342,7 +369,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       )}
       {/* One filled button per form (F-T-054-95): friend-request send and report send are separate forms. */}
       <SafetyPanel
-        losesChat={losesChat && !reportOnly}
+        losesChat={knownFriend && !reportOnly}
         api={api}
         target={{ accountId: profile.accountId, context: "profile" }}
         onBlocked={onBlocked}

@@ -20,15 +20,19 @@ import { useSpoken } from "./useSpoken";
 
 export const BLOCK_CONFIRM_TEXT = "You won't see or reach each other any more. You can't undo this.";
 
-function BlockBack({ onKeep, losesChat, reportFirst }: { onKeep: () => void; losesChat: boolean; reportFirst: boolean }) {
+function BlockLine({ text }: { text: string }) {
   const [shown, setShown] = useState(false);
   useEffect(() => setShown(true), []);
+  return <Notice text={shown ? text : null} live />;
+}
+
+export function BlockBack({ onKeep, losesChat, reportFirst }: { onKeep: () => void; losesChat: boolean; reportFirst: boolean }) {
   useBackButton(onKeep);
   const lines = [BLOCK_CONFIRM_TEXT];
   if (losesChat) lines.push(BLOCK_CHAT_TEXT);
   if (losesChat && reportFirst) lines.push(BLOCK_REPORT_FIRST_TEXT);
   useSpoken(lines.join(" "));
-  return <>{lines.map((line) => <Notice key={line} text={shown ? line : null} live />)}</>;
+  return <>{lines.map((line) => <BlockLine key={line} text={line} />)}</>;
 }
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
@@ -68,9 +72,13 @@ export const REPORT_WORDS_LONG_TEXT = "Your report was not sent: your words are 
 export const REPORT_THANKS_TEXT = "Thanks, we received your report.";
 
 export function LateReportThanks({ text }: { text: string }) {
+  const covered = useContext(CoveredContext);
+  const hidden = covered();
   const [shown, setShown] = useState(false);
-  useEffect(() => setShown(true), []);
-  useSpoken(text);
+  useEffect(() => {
+    if (!hidden) setShown(true);
+  }, [hidden]);
+  useSpoken(shown || !hidden ? text : null);
   return <Notice text={shown ? text : null} live />;
 }
 
@@ -189,6 +197,10 @@ export function SafetyPanel({
   const reportFormKey = (request: SafetyRequest) =>
     request.kind === "report" ? `${request.report.context} ${request.report.messageId}` : "";
   const reportOnWay = useSyncExternalStore(outbox?.subscribe ?? neverChanges, outbox?.getReportOnWay ?? noneOnWay);
+  const messageReported = useSyncExternalStore(
+    outbox?.subscribe ?? neverChanges,
+    () => (target.messageId === undefined ? false : (outbox?.messageReported(target.messageId) ?? false)),
+  );
   const say = (request: SafetyRequest, text: string, failure = false) => {
     const changed = latest.current[request.kind].text !== text;
     put(request.kind, { text, failed: failure ? keyOf(request) : null });
@@ -200,12 +212,12 @@ export function SafetyPanel({
   };
   useEffect(
     () =>
-      outbox?.onSent((request, unseen) => {
+      outbox?.onSent((request, unseen, claim) => {
         if (latest.current[request.kind].failed === keyOf(request)) {
           // It has worked since: the old failure is not true any more. A Block says so (D-449), except on an ended call (D-473).
           if (request.kind === "block" && blockFailureSeen === undefined) say(request, BLOCKED_TEXT);
           else if (request.kind === "block") put(request.kind, NO_LINE);
-          else if (reportFormKey(request) === formKeyRef.current) lateThanks(request);
+          else if (reportFormKey(request) === formKeyRef.current && claim()) lateThanks(request);
         } else if (
           unseen &&
           request.kind === "report" &&
@@ -214,7 +226,7 @@ export function SafetyPanel({
           reportFormKey(request) === formKeyRef.current
         ) {
           // Only the form for the same message and place shows late thanks (579).
-          if (request.report.text !== undefined && latestWords.current.trim() === request.report.text) lateThanks(request);
+          if (request.report.text !== undefined && latestWords.current.trim() === request.report.text && claim()) lateThanks(request);
         }
         // A success nobody else acts on does here what a successful Block does here.
         if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
@@ -257,6 +269,7 @@ export function SafetyPanel({
       await action();
     } catch (error) {
       if (!applied(request, since)) {
+        if (request.kind === "report" && request.report.messageId !== undefined) outbox?.markMessageReported(request.report.messageId, false);
         outbox?.failed(request, error);
         say(request, request.kind === "block" ? blockFailureText(error) : reportFailureText(request, error), true);
         unread(request, since);
@@ -343,6 +356,7 @@ export function SafetyPanel({
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
     const request: SafetyRequest = { kind: "report", report };
+    if (sentMessageId !== undefined) outbox?.markMessageReported(sentMessageId, true);
     const finish = () => {
       // Bound to message and place (579), not to reason (626 / F-T-033-862).
       if (formKeyRef.current !== sentFormKey) return;
@@ -377,7 +391,7 @@ export function SafetyPanel({
   if (confirmingBlock) {
     return (
       <View style={{ gap: 8 }}>
-        <BlockBack onKeep={() => setConfirmingBlock(false)} losesChat={losesChat} reportFirst={target.messageId === undefined || (!alreadySent && !reportOnWay)} />
+        <BlockBack onKeep={() => setConfirmingBlock(false)} losesChat={losesChat} reportFirst={target.messageId === undefined || (outbox === null ? !alreadySent : !messageReported)} />
         <Text accessibilityRole="header" style={look.strong}>{name === null ? "Block this person?" : `Block ${name}?`}</Text>
         <Button label="Go back" kind="link" onPress={() => setConfirmingBlock(false)} />
         <Button

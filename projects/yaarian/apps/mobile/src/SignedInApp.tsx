@@ -244,13 +244,17 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
   const notices = outbox === null ? null : <SafetyNotices outbox={outbox} covered={covered} {...(blockPeer === undefined ? {} : { blockPeer })} />;
-  const [reportNotice, setReportNotice] = useState<string | null>(null);
+  const [reportNotice, setReportNotice] = useState<{ id: number; text: string } | null>(null);
+  const nextReportNotice = useRef(0);
   const [, setFormTick] = useState(0);
   const visibleThanks = outbox?.hasOpenForm() === true ? null : reportNotice;
   const thanksShown = useRef(false);
   useEffect(() => { thanksShown.current = visibleThanks !== null; }, [visibleThanks]);
   useEffect(() => {
-    setReportNotice(null);
+    if (thanksShown.current) {
+      thanksShown.current = false;
+      setReportNotice(null);
+    }
   }, [tab, chatWith]);
   useEffect(
     () =>
@@ -265,10 +269,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   );
   useEffect(
     () =>
-      outbox?.onSent((request, unseen) => {
-        if (unseen && request.kind === "block") reloadFriends();
-        else if (unseen && request.kind === "report") setReportNotice(REPORT_THANKS_TEXT);
-      }),
+      outbox?.onSent(
+        (request, unseen, claim) => {
+          if (unseen && request.kind === "block") reloadFriends();
+          else if (unseen && request.kind === "report" && claim()) {
+            setReportNotice({ id: ++nextReportNotice.current, text: REPORT_THANKS_TEXT });
+          }
+        },
+        { fallback: true },
+      ),
     [outbox, reloadFriends],
   );
   // Fixed key keeps CallLayer mounted across chat/tabs, so its open form and lines survive (F-T-041-1001, 1944).
@@ -415,7 +424,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const banner = (
     <>
       <Notice text={notice} tone={noticeTone} />
-      {visibleThanks === null ? null : <LateReportThanks text={visibleThanks} />}
+      {visibleThanks === null ? null : <LateReportThanks key={visibleThanks.id} text={visibleThanks.text} />}
     </>
   );
 
