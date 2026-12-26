@@ -1,0 +1,366 @@
+  console.log
+    ios failed { said: 0, visible: false } { id: 1, said: false } YaarianSomething went wrong. Please try again.Try againSign out on this phone
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:44:14)
+
+  console.log
+    ios failed resolved 1 true { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:48:14)
+
+  console.log
+    ios held { said: 0, visible: false } { id: 1, said: false } YaarianLoading…Sign out on this phone
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:44:14)
+
+  console.log
+    ios held resolved 1 true { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:48:14)
+
+  console.log
+    ios cover [ true ] 1 true 14 { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    ios overlap [ true ] 1 true 20 { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    ios replace [ true, true ] 1 true 27 { id: 2, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    ios navigate [ true ] 1 true 14 { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    ios form [ true ] 1 true 20 { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    ios gap [ true ] 0 false null
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:54:14)
+
+  console.log
+    ios late403 { said: 0, visible: false } { id: 1, said: false } YaarianSomething went wrong. Please try again.Try againSign out on this phone
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:44:14)
+
+  console.log
+    ios late403 resolved 1 true { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:48:14)
+
+  console.log
+    ios sameTick [ true, true ] 1 true { id: 2, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:76:34)
+
+  console.log
+    android failed { said: 0, visible: false } { id: 1, said: false } YaarianSomething went wrong. Please try again.Try againSign out on this phone
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:44:14)
+
+  console.log
+    android failed resolved 1 true { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:48:14)
+
+  console.log
+    android held { said: 0, visible: false } { id: 1, said: false } YaarianLoading…Sign out on this phone
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:44:14)
+
+  console.log
+    android held resolved 1 true { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:48:14)
+
+  console.log
+    android cover [ true ] 1 true 14 { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    android overlap [ true ] 1 true 20 { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    android replace [ true, true ] 1 true 27 { id: 2, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    android navigate [ true ] 1 true 14 { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    android form [ true ] 1 true 20 { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:82:12)
+
+  console.log
+    android gap [ true ] 0 false null
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:54:14)
+
+  console.log
+    android late403 { said: 0, visible: false } { id: 1, said: false } YaarianSomething went wrong. Please try again.Try againSign out on this phone
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:44:14)
+
+  console.log
+    android late403 resolved 1 true { id: 1, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:48:14)
+
+  console.log
+    android sameTick [ true, true ] 1 true { id: 2, said: true }
+
+      at Object.log (../../../../data/f5f-s/check.test.ts:76:34)
+
+FAIL ../../../../data/f5f-s/check.test.ts (6.628 s)
+  ● ios failed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      48 |      console.log(os,mode,"resolved",said(),show(),snap());
+      49 |      expect(said()).toBe(1);
+    > 50 |      expect(before).toEqual({said:1,visible:true});return;
+         |                     ^
+      51 |    }
+      52 |    if(mode==="gap"){
+      53 |      app.unmount();a.resolve(ok());await app.pass();app=q.rebuild();await app.pass();
+
+      at Object.toEqual (../../../../data/f5f-s/check.test.ts:50:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ios held
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      48 |      console.log(os,mode,"resolved",said(),show(),snap());
+      49 |      expect(said()).toBe(1);
+    > 50 |      expect(before).toEqual({said:1,visible:true});return;
+         |                     ^
+      51 |    }
+      52 |    if(mode==="gap"){
+      53 |      app.unmount();a.resolve(ok());await app.pass();app=q.rebuild();await app.pass();
+
+      at Object.toEqual (../../../../data/f5f-s/check.test.ts:50:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ios late403
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      48 |      console.log(os,mode,"resolved",said(),show(),snap());
+      49 |      expect(said()).toBe(1);
+    > 50 |      expect(before).toEqual({said:1,visible:true});return;
+         |                     ^
+      51 |    }
+      52 |    if(mode==="gap"){
+      53 |      app.unmount();a.resolve(ok());await app.pass();app=q.rebuild();await app.pass();
+
+      at Object.toEqual (../../../../data/f5f-s/check.test.ts:50:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android failed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      48 |      console.log(os,mode,"resolved",said(),show(),snap());
+      49 |      expect(said()).toBe(1);
+    > 50 |      expect(before).toEqual({said:1,visible:true});return;
+         |                     ^
+      51 |    }
+      52 |    if(mode==="gap"){
+      53 |      app.unmount();a.resolve(ok());await app.pass();app=q.rebuild();await app.pass();
+
+      at Object.toEqual (../../../../data/f5f-s/check.test.ts:50:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android held
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      48 |      console.log(os,mode,"resolved",said(),show(),snap());
+      49 |      expect(said()).toBe(1);
+    > 50 |      expect(before).toEqual({said:1,visible:true});return;
+         |                     ^
+      51 |    }
+      52 |    if(mode==="gap"){
+      53 |      app.unmount();a.resolve(ok());await app.pass();app=q.rebuild();await app.pass();
+
+      at Object.toEqual (../../../../data/f5f-s/check.test.ts:50:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android late403
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      48 |      console.log(os,mode,"resolved",said(),show(),snap());
+      49 |      expect(said()).toBe(1);
+    > 50 |      expect(before).toEqual({said:1,visible:true});return;
+         |                     ^
+      51 |    }
+      52 |    if(mode==="gap"){
+      53 |      app.unmount();a.resolve(ok());await app.pass();app=q.rebuild();await app.pass();
+
+      at Object.toEqual (../../../../data/f5f-s/check.test.ts:50:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    ios 403 { visible: false, said: 0 } YaarianSomething went wrong. Please try again.Try againSign out on this phone { id: 1, said: false }
+
+      at Object.log (../../../../data/f5f-s/wait.test.ts:60:14)
+
+  console.log
+    ios nested [ [ true, null ], [ true, null ] ]
+
+      at Object.log (../../../../data/f5f-s/wait.test.ts:74:12)
+
+  console.log
+    android 403 { visible: false, said: 0 } YaarianSomething went wrong. Please try again.Try againSign out on this phone { id: 1, said: false }
+
+      at Object.log (../../../../data/f5f-s/wait.test.ts:60:14)
+
+  console.log
+    android nested [ [ true, null ], [ true, null ] ]
+
+      at Object.log (../../../../data/f5f-s/wait.test.ts:74:12)
+
+FAIL ../../../../data/f5f-s/wait.test.ts
+  ● ios 403
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      61 |      await press(app,"Sign out on this phone");await press(app,"Sign out for good");await app.pass();
+      62 |      expect(scope).not.toBe(q.owner.scopes.current());
+    > 63 |      expect(before).toEqual({visible:true,said:1});return;
+         |                     ^
+      64 |    }
+      65 |    if(route==="dual"){
+      66 |      await extra.pass();expect(said()).toBe(1);
+
+      at Object.toEqual (../../../../data/f5f-s/wait.test.ts:63:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android 403
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      61 |      await press(app,"Sign out on this phone");await press(app,"Sign out for good");await app.pass();
+      62 |      expect(scope).not.toBe(q.owner.scopes.current());
+    > 63 |      expect(before).toEqual({visible:true,said:1});return;
+         |                     ^
+      64 |    }
+      65 |    if(route==="dual"){
+      66 |      await extra.pass();expect(said()).toBe(1);
+
+      at Object.toEqual (../../../../data/f5f-s/wait.test.ts:63:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       8 failed, 22 passed, 30 total
+Snapshots:   0 total
+Time:        7.173 s
+Ran all test suites matching f5f-s/(wait|check)\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

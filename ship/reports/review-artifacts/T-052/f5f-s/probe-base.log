@@ -1,0 +1,142 @@
+  console.log
+    ios barOnRead restart { visible: 0, ios: 0, fills: 0, filledAtMount: 0, hiddenFills: 0 } [] { id: 1, said: false } YaarianYour account is suspended.
+    Reason: advertising or unwanted messages.Check againSign outDelete my account
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:53:13)
+
+  console.log
+    ios barOnRead active { visible: 1, ios: 1, fills: 1, filledAtMount: 0, hiddenFills: 0 } [ [ 'fill', 8450 ] ] { id: 1, said: true } Friendsquiet_owlThanks, we received your report.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:60:13)
+
+  console.log
+    ios barThenActive restart { visible: 0, ios: 0, fills: 0, filledAtMount: 0, hiddenFills: 0 } [] { id: 1, said: false } YaarianLoading…Check againSign outDelete my account
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:53:13)
+
+  console.log
+    ios barThenActive active { visible: 1, ios: 1, fills: 1, filledAtMount: 0, hiddenFills: 0 } [ [ 'fill', 7150 ] ] { id: 1, said: true } Friendsquiet_owlThanks, we received your report.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:60:13)
+
+  console.log
+    ios barTogether restart { visible: 0, ios: 0, fills: 0, filledAtMount: 0, hiddenFills: 0 } [] { id: 1, said: false } YaarianYour account is suspended.
+    Reason: advertising or unwanted messages.Check againSign outDelete my account
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:53:13)
+
+  console.log
+    ios barTogether active { visible: 1, ios: 1, fills: 1, filledAtMount: 0, hiddenFills: 0 } [ [ 'fill', 7150 ] ] { id: 1, said: true } Friendsquiet_owlThanks, we received your report.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:60:13)
+
+  console.log
+    ios storage { visible: 0, ios: 0, fills: 0, filledAtMount: 0, hiddenFills: 0 } 3 [ 'Thanks, we received your report.' ]
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:88:13)
+
+  console.log
+    android barOnRead restart { visible: 0, ios: 0, fills: 0, filledAtMount: 0, hiddenFills: 0 } [] { id: 1, said: false } YaarianYour account is suspended.
+    Reason: advertising or unwanted messages.Check againSign outDelete my account
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:53:13)
+
+  console.log
+    android barOnRead active { visible: 1, ios: 0, fills: 1, filledAtMount: 0, hiddenFills: 0 } [ [ 'fill', 7801 ] ] { id: 1, said: true } Friendsquiet_owlThanks, we received your report.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:60:13)
+
+  console.log
+    android barThenActive restart { visible: 0, ios: 0, fills: 0, filledAtMount: 0, hiddenFills: 0 } [] { id: 1, said: false } YaarianLoading…Check againSign outDelete my account
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:53:13)
+
+  console.log
+    android barThenActive active { visible: 1, ios: 0, fills: 1, filledAtMount: 0, hiddenFills: 0 } [ [ 'fill', 7150 ] ] { id: 1, said: true } Friendsquiet_owlThanks, we received your report.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:60:13)
+
+  console.log
+    android barTogether restart { visible: 0, ios: 0, fills: 0, filledAtMount: 0, hiddenFills: 0 } [] { id: 1, said: false } YaarianYour account is suspended.
+    Reason: advertising or unwanted messages.Check againSign outDelete my account
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:53:13)
+
+  console.log
+    android barTogether active { visible: 1, ios: 0, fills: 1, filledAtMount: 0, hiddenFills: 0 } [ [ 'fill', 6501 ] ] { id: 1, said: true } Friendsquiet_owlThanks, we received your report.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:60:13)
+
+  console.log
+    android storage { visible: 0, ios: 0, fills: 0, filledAtMount: 0, hiddenFills: 0 } 3 []
+
+      at Object.log (../../../../data/f5f-s/probe.test.ts:88:13)
+
+FAIL ../../../../data/f5f-s/probe.test.ts (8.967 s)
+  ● ios setupDelete
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+        "filledAtMount": 0,
+    -   "fills": 1,
+    +   "fills": 0,
+        "hiddenFills": 0,
+    -   "ios": 1,
+    -   "visible": 1,
+    +   "ios": 0,
+    +   "visible": 0,
+      }
+
+      31 |  const success=async()=>{a.resolve(new Response(null,{status:204}));await app.pass()};
+      32 |  const state=()=>({visible:live(app).filter(x=>x===THANKS).length,ios:e.times(THANKS),fills,filledAtMount,hiddenFills});
+    > 33 |  const check=(n:number,visible=n)=>expect(state()).toEqual({visible,ios:os==="ios"?n:0,fills:n,filledAtMount:0,hiddenFills:0});
+         |                                                    ^
+      34 |  const restart=async()=>{app.unmount();app=q.rebuild();await app.pass()};
+      35 |  try{
+      36 |   await q.chat();q.answers.set(REPORT,()=>a.promise);
+
+      at toEqual (../../../../data/f5f-s/probe.test.ts:33:52)
+      at Object.check (../../../../data/f5f-s/probe.test.ts:95:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android setupDelete
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "filledAtMount": 0,
+    -   "fills": 1,
+    +   "fills": 0,
+        "hiddenFills": 0,
+        "ios": 0,
+    -   "visible": 1,
+    +   "visible": 0,
+      }
+
+      31 |  const success=async()=>{a.resolve(new Response(null,{status:204}));await app.pass()};
+      32 |  const state=()=>({visible:live(app).filter(x=>x===THANKS).length,ios:e.times(THANKS),fills,filledAtMount,hiddenFills});
+    > 33 |  const check=(n:number,visible=n)=>expect(state()).toEqual({visible,ios:os==="ios"?n:0,fills:n,filledAtMount:0,hiddenFills:0});
+         |                                                    ^
+      34 |  const restart=async()=>{app.unmount();app=q.rebuild();await app.pass()};
+      35 |  try{
+      36 |   await q.chat();q.answers.set(REPORT,()=>a.promise);
+
+      at toEqual (../../../../data/f5f-s/probe.test.ts:33:52)
+      at Object.check (../../../../data/f5f-s/probe.test.ts:95:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 16 passed, 18 total
+Snapshots:   0 total
+Time:        9.063 s
+Ran all test suites matching f5f-s/probe\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

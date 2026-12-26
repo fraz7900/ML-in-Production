@@ -1,0 +1,85 @@
+  console.log
+    android enter [] []
+
+      at Object.log (../../../../data/f5f-s/moves.test.ts:36:12)
+
+  console.log
+    android leave [] []
+
+      at Object.log (../../../../data/f5f-s/moves.test.ts:36:12)
+
+  console.log
+    android tab [
+      'Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseThanks, we received your report.FriendsFind friendsRequestsSettings'
+    ] [
+      'Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseThanks, we received your report.FriendsFind friendsRequestsSettings'
+    ]
+
+      at Object.log (../../../../data/f5f-s/moves.test.ts:36:12)
+
+  console.log
+    ios enter [] []
+
+      at Object.log (../../../../data/f5f-s/moves.test.ts:36:12)
+
+  console.log
+    ios leave [] []
+
+      at Object.log (../../../../data/f5f-s/moves.test.ts:36:12)
+
+  console.log
+    ios tab [
+      'Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseThanks, we received your report.FriendsFind friendsRequestsSettings'
+    ] [
+      'Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseThanks, we received your report.FriendsFind friendsRequestsSettings'
+    ]
+
+      at Object.log (../../../../data/f5f-s/moves.test.ts:36:12)
+
+FAIL ../../../../data/f5f-s/moves.test.ts (5.61 s)
+  ● android tab
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  ["Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseThanks, we received your report.FriendsFind friendsRequestsSettings"]
+
+      35 |    const stale=frames.filter(text=>move==="leave"?text.includes("Find friends"):move==="enter"?!text.includes("Find friends"):text.includes("Music"));
+      36 |    console.log(os,move,frames,stale);
+    > 37 |    expect(stale).toHaveLength(0);
+         |                  ^
+      38 |  }finally{app.unmount()}
+      39 |  });
+      40 | }
+
+      at Object.toHaveLength (../../../../data/f5f-s/moves.test.ts:37:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ios tab
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  ["Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseThanks, we received your report.FriendsFind friendsRequestsSettings"]
+
+      35 |    const stale=frames.filter(text=>move==="leave"?text.includes("Find friends"):move==="enter"?!text.includes("Find friends"):text.includes("Music"));
+      36 |    console.log(os,move,frames,stale);
+    > 37 |    expect(stale).toHaveLength(0);
+         |                  ^
+      38 |  }finally{app.unmount()}
+      39 |  });
+      40 | }
+
+      at Object.toHaveLength (../../../../data/f5f-s/moves.test.ts:37:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 4 passed, 6 total
+Snapshots:   0 total
+Time:        5.678 s
+Ran all test suites matching f5f-s/moves\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "637021c2b494def8f41ff0538d9112523d5ab50e",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "10335c50-3891-41ef-909b-867cf2d73832"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T22:43:50.565792+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "637021c2b494def8f41ff0538d9112523d5ab50e",
+    "verdict": "PASS",
+    "summary": "PASS. Astra S F5f, bc70285a..637021c2b494def8f41ff0538d9112523d5ab50e. 790 fixed. 30 saved cases pass, including the eight failures on base. All 17 new cases pass. Two timing differences in the simulated UI are minor. No repeated speech or lasting stale line observed. See data/f5f-s/README.md and near.log (208 tests). Simulated app only. No device, native speech, live services or full suite.",
+    "findings": [
+      {
+        "id": "F-T-048-741",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 398,
+        "title": "One report is thanked aloud twice when its own form also handles the late answer",
+        "evidence": "[ordinary mistake] The 30 s and reopened form cases each thanked once through Back. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-741.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-742",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 277,
+        "title": "Two distinct late successes share one banner and one announcement",
+        "evidence": "[ordinary mistake] T3 and the two-acceptance test counted one then two. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-742.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-730",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 89,
+        "title": "A late thanks that arrives under a cover is never said on iOS",
+        "evidence": "[missing context] T1 and the update cover checks deferred until uncover. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-730.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-731",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 254,
+        "title": "A thanks that waits beside an open form is lost when the form is left by a tab",
+        "evidence": "[missing context] T2 presented on leaving by tab. Removing tab cleanup failed the committed test. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-731.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-733",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 562,
+        "title": "Breaks of the new tie between a place and its draft go unnoticed",
+        "evidence": "[ordinary mistake] The draft identity tests passed. Neither draft comparison changed. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-733.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-740",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 562,
+        "title": "The erased-card test does not require a draft identity check",
+        "evidence": "[ordinary mistake] The collapsed-card Close case passed with the identical replacement intact. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-740.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-750",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 235,
+        "title": "A late thanks that comes to an open report form under a cover is said by nobody",
+        "evidence": "[ordinary mistake] Late under-cover acknowledgements passed the F5c form cases. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-750.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-751",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 433,
+        "title": "A thanks that was already said is said again on iOS when the person leaves the chat or opens one",
+        "evidence": "[ordinary mistake] Changing chats after presentation did not repeat the announcement. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-751.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-753",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 436,
+        "title": "Chat closes under a cover before the waiting thanks can be said (first half only)",
+        "evidence": "[ordinary mistake] P5 announced once after the covered chat disappeared. First half only. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-753.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-760",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 469,
+        "title": "A failed Try again replays the one successful report receipt",
+        "evidence": "[ordinary mistake] Failed retries kept a single announcement on both platforms. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-760.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-762",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5dApp.test.ts",
+        "line": 280,
+        "title": "Covered profile test misses unconditional close and lost sent snapshot",
+        "evidence": "[ordinary mistake] The edited and unchanged covered profile cases passed. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-762.",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-780",
+        "severity": "MAJOR",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 174,
+        "title": "Waiting receipt lost on same-session rebuild",
+        "evidence": "[ordinary mistake] Both AppRoot rebuild and lifted 403 retain the receipt through the same outbox. The unchanged eight cases show one iOS announcement or one Android live fill with the line visible after retry failure or timeout. The four no-retry cases also pass. Prior finding carried from F5e. No reversal found in this delta.",
+        "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t048.json under F-T-048-780.",
+        "decision": null,
+        "class": "regression"
+      },
+      {
+        "id": "F-T-048-790",
+        "severity": "MAJOR",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 431,
+        "title": "A failed or stalled profile read suppresses an accepted report's thanks on the uncovered screen",
+        "evidence": "[ordinary mistake] Unchanged 403, failed, held and late403 cases on iOS and Android failed on base and passed at head. A stalled or failed profile no longer prevents the one acknowledgement. The 17 F5f cases also check retention after recovery and setup.",
+        "test": "data/f5f-s/{wait.test.ts,check.test.ts,remount.ts,saved.log,saved-base.log,new.log}",
+        "decision": null,
+        "class": "regression"
+      },
+      {
+        "id": "F-T-048-800",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 431,
+        "title": "An immediate suspension on a rebuilt profile read can remove the thanks as soon as it fills",
+        "evidence": "[ordinary mistake] Send a report, go Back, open a second message form and let the first POST return 204. Rebuild AppRoot with the same store. The first profile read returns suspended (403), then the status check returns active. On both platforms the waiting screen fills and unmounts the live line at the same simulated timestamp. iOS requests speech once. After automatic return to Friends the receipt is marked said and the line is absent. Base waits and shows it once on Friends. Also reproduced with a sustained suspension then Check again. No presentation occurred inside the barred screen. This is a timing risk. The first screen was uncovered, F5e forbids replay after a spoken receipt on a fresh mount, and no minimum display time is specified. The harness does not prove a dropped native announcement or paint.",
+        "test": "data/f5f-s/probe.test.ts barThenActive and barOnRead, remount.ts, probe.log, probe-base.log, run.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-801",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 429,
+        "title": "Opening or leaving a chat carries the prior thanks into the first destination commit",
+        "evidence": "[ordinary mistake] Let the late report succeed and show its thanks, then enter a chat from Friends or leave one by Back. On both platforms the keyed fragment preserves a filled reachable line on the destination in one layout effect before prevPlace clears it in the passive effect at lines 263–268. Base and the isolated chat-key omission have zero such commits on both paths. The tab-only control also has one on base. No second announcement or fill, and nothing left after effects settle. The new navigation tests check only the settled tree. Native visibility of this brief overlap is unverified.",
+        "test": "data/f5f-s/moves.test.ts enter and leave, remount.ts, moves.log, moves-base.log, moves-chat.log, run.py, marks.txt",
+        "decision": null
+      }
+    ]
+  }
+}

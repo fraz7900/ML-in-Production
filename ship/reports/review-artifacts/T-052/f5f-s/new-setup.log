@@ -1,0 +1,45 @@
+FAIL __tests__/f5fApp.test.ts (5.994 s)
+  ● F-T-048-790: thanks said on waiting screen stays across setup (404) and saved profile (ios)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      323 |     expect(spy.said()).toBe(1);
+      324 |     expect(spy.fills()).toBe(1);
+    > 325 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      326 |     await press(app, "English");
+      327 |     await press(app, "Save profile");
+      328 |     expect(action(app, "Find friends")).toBeDefined();
+
+      at toBe (__tests__/f5fApp.test.ts:325:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks said on waiting screen stays across setup (404) and saved profile (android)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      323 |     expect(spy.said()).toBe(1);
+      324 |     expect(spy.fills()).toBe(1);
+    > 325 |     expect(liveThanksVisible(app)).toBe(true);
+          |                                    ^
+      326 |     await press(app, "English");
+      327 |     await press(app, "Save profile");
+      328 |     expect(action(app, "Find friends")).toBeDefined();
+
+      at toBe (__tests__/f5fApp.test.ts:325:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 15 passed, 17 total
+Snapshots:   0 total
+Time:        6.062 s
+Ran all test suites matching __tests__/f5fApp\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

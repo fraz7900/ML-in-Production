@@ -1,0 +1,15 @@
+# F5f S review
+
+Reviewed bc70285ab964994adf1fca5b07679b69b3bb9b79..637021c2b494def8f41ff0538d9112523d5ab50e. All four tasks PASS. T-048 has two MINOR timing regressions. The only product change is in SignedInApp.tsx. Prior fixed entries are carried from f5e-s with focused checks for reversals.
+
+## Reproduction
+
+From the worktree root, with these files under data/f5f-s and the existing dependencies installed. The shared package was compiled from head into scratch with `projects/yaarian/node_modules/.bin/tsc -p projects/yaarian/packages/shared/tsconfig.build.json --outDir data/f5f-s/shared`. base.tsx is the exact git show of bc70285a:projects/yaarian/apps/mobile/src/SignedInApp.tsx. The Jest transformer substitutes only that file for base runs. Each label runs separately, in band, with the cache off and a 58 second limit. Results go to the matching .log. marks.txt records runtime execution. The cache directory need not be copied.
+
+- `python3 data/f5f-s/run.py saved saved-base` runs byte-identical wait.test.ts, check.test.ts and remount.ts from f5e-s. Head passed all 30. Eight base failures (403, failed, held, late403 on both platforms) confirm 790 fixed.
+- `python3 data/f5f-s/run.py probe probe-base` compares 18 cases. Four head failures are 800. Both setupDelete base failures are the missing setup thanks fixed here. The simultaneous report and suspension control waits through suspension on both versions. No hidden fill or duplicate speech was seen. Sign-out, deletion and update questions defer the receipt, as does a report form. Reopening the form clears a spoken receipt. Storage uses injected auth view changes to isolate the banner, without testing disk I/O. Pending, failed and cleared notices follow the current value. The storage Notice is plain text without live or explicit speech on either revision. Its instance survives setup, tabs and chat at head.
+- `python3 data/f5f-s/run.py moves moves-base moves-chat` observes the reachable tree at layout and after effects. Entry and exit give four head-only failures (801). Tab changes give two failures on all three variants, a pre-existing control. The chat omission behaves like base. The builder's explanation applies after effects settle.
+- `python3 data/f5f-s/run.py new near` passed 17 F5f and 208 related tests. The former count iOS calls and transitions from empty to filled in Notice, plus presence in the accessible tree. They do not count arbitrary extra lines mounted already filled or inspect each intermediate commit. Navigation checks use iOS only. The probes also observe Android and check for filled mounts.
+- `python3 data/f5f-s/run.py new-guard new-waiting new-setup` gives 12, 12 and 2 failures respectively. `python3 data/f5f-s/run.py new-tabs new-chat new-unstable` gives 12, 0 and 17. Each variant changes one condition or key in memory. Unstable changes the key as the receipt is marked said.
+
+These observations use simulated replies and the app's React reconciler. Native display duration and actual speech are unknown. No device, live services, full suite, typecheck or lint run by S.

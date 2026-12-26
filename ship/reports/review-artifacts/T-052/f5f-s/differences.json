@@ -1,0 +1,26 @@
+[
+  {
+    "id": "F-T-048-800",
+    "severity": "MINOR",
+    "class": "regression",
+    "status": "open",
+    "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+    "line": 431,
+    "title": "An immediate suspension on a rebuilt profile read can remove the thanks as soon as it fills",
+    "evidence": "[ordinary mistake] Send a report, go Back, open a second message form and let the first POST return 204. Rebuild AppRoot with the same store. The first profile read returns suspended (403), then the status check returns active. On both platforms the waiting screen fills and unmounts the live line at the same simulated timestamp. iOS requests speech once. After automatic return to Friends the receipt is marked said and the line is absent. Base waits and shows it once on Friends. Also reproduced with a sustained suspension then Check again. No presentation occurred inside the barred screen. This is a timing risk. The first screen was uncovered, F5e forbids replay after a spoken receipt on a fresh mount, and no minimum display time is specified. The harness does not prove a dropped native announcement or paint.",
+    "test": "data/f5f-s/probe.test.ts barThenActive and barOnRead, remount.ts, probe.log, probe-base.log, run.py",
+    "decision": null
+  },
+  {
+    "id": "F-T-048-801",
+    "severity": "MINOR",
+    "class": "regression",
+    "status": "open",
+    "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+    "line": 429,
+    "title": "Opening or leaving a chat carries the prior thanks into the first destination commit",
+    "evidence": "[ordinary mistake] Let the late report succeed and show its thanks, then enter a chat from Friends or leave one by Back. On both platforms the keyed fragment preserves a filled reachable line on the destination in one layout effect before prevPlace clears it in the passive effect at lines 263–268. Base and the isolated chat-key omission have zero such commits on both paths. The tab-only control also has one on base. No second announcement or fill, and nothing left after effects settle. The new navigation tests check only the settled tree. Native visibility of this brief overlap is unverified.",
+    "test": "data/f5f-s/moves.test.ts enter and leave, remount.ts, moves.log, moves-base.log, moves-chat.log, run.py, marks.txt",
+    "decision": null
+  }
+]

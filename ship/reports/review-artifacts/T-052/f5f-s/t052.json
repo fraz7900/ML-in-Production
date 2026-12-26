@@ -1,0 +1,103 @@
+{
+  "head": "637021c2b494def8f41ff0538d9112523d5ab50e",
+  "verdict": "PASS",
+  "summary": "PASS. Astra S F5f, bc70285a..637021c2b494def8f41ff0538d9112523d5ab50e. Block warnings, report advice, and deletion behavior remain intact in this delta. The setup deletion question holds the receipt until Keep my account. The storage notice follows the current text across setup, tabs and chat and clears on save. It is a plain Notice on both revisions. See data/f5f-s/README.md and near.log (208 tests). Simulated app only. No device, native speech, live services or full suite.",
+  "findings": [
+    {
+      "id": "F-T-052-671",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 372,
+      "title": "Returning to a known friend silently drops the chat-loss warning",
+      "evidence": "[ordinary mistake] R1 retained both warnings on held and failed revisits. Prior finding carried from F5e. No reversal found in this delta.",
+      "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t052.json under F-T-052-671.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-662",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 372,
+      "title": "At the next visit to a friend's profile the Block question does not say that the chat is lost, until the list answers again",
+      "evidence": "[ordinary mistake] R1 blocked once with both warnings in either request direction. Prior finding carried from F5e. No reversal found in this delta.",
+      "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t052.json under F-T-052-662.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-672",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 168,
+      "title": "The report-first hint follows unrelated sends and forgets a completed report",
+      "evidence": "[ordinary mistake] P8 tracked the message through failure, retry, late success and another failed send. Prior finding carried from F5e. No reversal found in this delta.",
+      "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t052.json under F-T-052-672.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-660",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 419,
+      "title": "'If you want to report a message, do that first.' follows the open form, not the message",
+      "evidence": "[ordinary mistake] T4 kept advice on the other message and hid it on the reported one across edits and reopening. Prior finding carried from F5e. No reversal found in this delta.",
+      "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t052.json under F-T-052-660.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-661",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 23,
+      "title": "On Android the chat warning that joins an open Block question comes in a live line that is already filled",
+      "evidence": "[missing context] T5 and the Android joining-line case passed. Prior finding carried from F5e. No reversal found in this delta.",
+      "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t052.json under F-T-052-661.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-663",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 504,
+      "title": "Breaks of the new Block question and of the farewell go unnoticed",
+      "evidence": "[ordinary mistake] The Block and farewell tests passed. Neither component changed. Prior finding carried from F5e. No reversal found in this delta.",
+      "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t052.json under F-T-052-663.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-670",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 504,
+      "title": "Tests miss in-flight advice and live-line mounting",
+      "evidence": "[ordinary mistake] The in-flight and split notice cases passed. Prior finding carried from F5e. No reversal found in this delta.",
+      "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t052.json under F-T-052-670.",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-700",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5dApp.test.ts",
+      "line": 318,
+      "title": "The original m11 fault still passes the app tests for report memory",
+      "evidence": "[ordinary mistake] P8 and the committed F5d case retained late success across reopening. Prior finding carried from F5e. No reversal found in this delta.",
+      "test": "data/f5f-s/near.log. F5e evidence archived in f5e-s/t052.json under F-T-052-700.",
+      "decision": null
+    }
+  ]
+}

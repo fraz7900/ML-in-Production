@@ -1,0 +1,330 @@
+FAIL __tests__/f5fApp.test.ts (7.217 s)
+  ● F-T-048-790: thanks is said on waiting screen (ios, rebuild, profile=500) and stays once loaded
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      186 |     await app.pass(120000);
+      187 |     expect(spy.said()).toBe(1);
+    > 188 |     expect(spy.fills()).toBe(1);
+          |                         ^
+      189 |     expect(liveThanksVisible(app)).toBe(true);
+      190 |     expect(box.getWaitingThanks()?.said).toBe(true);
+      191 |     if (mode === "held") {
+
+      at toBe (__tests__/f5fApp.test.ts:188:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks is said on waiting screen (ios, rebuild, profile=held) and stays once loaded
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      186 |     await app.pass(120000);
+      187 |     expect(spy.said()).toBe(1);
+    > 188 |     expect(spy.fills()).toBe(1);
+          |                         ^
+      189 |     expect(liveThanksVisible(app)).toBe(true);
+      190 |     expect(box.getWaitingThanks()?.said).toBe(true);
+      191 |     if (mode === "held") {
+
+      at toBe (__tests__/f5fApp.test.ts:188:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks is said on waiting screen (ios, 403, profile=500) and stays once loaded
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      186 |     await app.pass(120000);
+      187 |     expect(spy.said()).toBe(1);
+    > 188 |     expect(spy.fills()).toBe(1);
+          |                         ^
+      189 |     expect(liveThanksVisible(app)).toBe(true);
+      190 |     expect(box.getWaitingThanks()?.said).toBe(true);
+      191 |     if (mode === "held") {
+
+      at toBe (__tests__/f5fApp.test.ts:188:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks is said on waiting screen (ios, 403, profile=held) and stays once loaded
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      186 |     await app.pass(120000);
+      187 |     expect(spy.said()).toBe(1);
+    > 188 |     expect(spy.fills()).toBe(1);
+          |                         ^
+      189 |     expect(liveThanksVisible(app)).toBe(true);
+      190 |     expect(box.getWaitingThanks()?.said).toBe(true);
+      191 |     if (mode === "held") {
+
+      at toBe (__tests__/f5fApp.test.ts:188:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks is said on waiting screen (android, rebuild, profile=500) and stays once loaded
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      185 |     report.resolve(ok());
+      186 |     await app.pass(120000);
+    > 187 |     expect(spy.said()).toBe(1);
+          |                        ^
+      188 |     expect(spy.fills()).toBe(1);
+      189 |     expect(liveThanksVisible(app)).toBe(true);
+      190 |     expect(box.getWaitingThanks()?.said).toBe(true);
+
+      at toBe (__tests__/f5fApp.test.ts:187:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks is said on waiting screen (android, rebuild, profile=held) and stays once loaded
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      185 |     report.resolve(ok());
+      186 |     await app.pass(120000);
+    > 187 |     expect(spy.said()).toBe(1);
+          |                        ^
+      188 |     expect(spy.fills()).toBe(1);
+      189 |     expect(liveThanksVisible(app)).toBe(true);
+      190 |     expect(box.getWaitingThanks()?.said).toBe(true);
+
+      at toBe (__tests__/f5fApp.test.ts:187:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks is said on waiting screen (android, 403, profile=500) and stays once loaded
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      185 |     report.resolve(ok());
+      186 |     await app.pass(120000);
+    > 187 |     expect(spy.said()).toBe(1);
+          |                        ^
+      188 |     expect(spy.fills()).toBe(1);
+      189 |     expect(liveThanksVisible(app)).toBe(true);
+      190 |     expect(box.getWaitingThanks()?.said).toBe(true);
+
+      at toBe (__tests__/f5fApp.test.ts:187:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks is said on waiting screen (android, 403, profile=held) and stays once loaded
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      185 |     report.resolve(ok());
+      186 |     await app.pass(120000);
+    > 187 |     expect(spy.said()).toBe(1);
+          |                        ^
+      188 |     expect(spy.fills()).toBe(1);
+      189 |     expect(liveThanksVisible(app)).toBe(true);
+      190 |     expect(box.getWaitingThanks()?.said).toBe(true);
+
+      at toBe (__tests__/f5fApp.test.ts:187:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: fast profile load after rebuild says thanks once and keeps it (ios)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      225 |     await app.pass();
+      226 |     expect(spy.said()).toBe(1);
+    > 227 |     expect(spy.fills()).toBe(1);
+          |                         ^
+      228 |     expect(liveThanksVisible(app)).toBe(true);
+      229 |   } finally {
+      230 |     app.unmount();
+
+      at toBe (__tests__/f5fApp.test.ts:227:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: fast profile load after rebuild says thanks once and keeps it (android)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      224 |     app = q.rebuild();
+      225 |     await app.pass();
+    > 226 |     expect(spy.said()).toBe(1);
+          |                        ^
+      227 |     expect(spy.fills()).toBe(1);
+      228 |     expect(liveThanksVisible(app)).toBe(true);
+      229 |   } finally {
+
+      at toBe (__tests__/f5fApp.test.ts:226:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: setup screen (404 profile) says thanks once (ios)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      253 |     await app.pass();
+      254 |     expect(spy.said()).toBe(1);
+    > 255 |     expect(spy.fills()).toBe(1);
+          |                         ^
+      256 |     expect(liveThanksVisible(app)).toBe(true);
+      257 |   } finally {
+      258 |     app.unmount();
+
+      at toBe (__tests__/f5fApp.test.ts:255:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: setup screen (404 profile) says thanks once (android)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      252 |     report.resolve(ok());
+      253 |     await app.pass();
+    > 254 |     expect(spy.said()).toBe(1);
+          |                        ^
+      255 |     expect(spy.fills()).toBe(1);
+      256 |     expect(liveThanksVisible(app)).toBe(true);
+      257 |   } finally {
+
+      at toBe (__tests__/f5fApp.test.ts:254:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: after thanks is said, tab clears it without repeating
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      276 |     await q.app.pass();
+      277 |     expect(spy.said()).toBe(1);
+    > 278 |     expect(liveThanksVisible(q.app)).toBe(true);
+          |                                      ^
+      279 |     if (how === "tab") {
+      280 |       await press(q.app, "Find friends");
+      281 |     } else if (how === "openChat") {
+
+      at toBe (__tests__/f5fApp.test.ts:278:38)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: after thanks is said, openChat clears it without repeating
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      276 |     await q.app.pass();
+      277 |     expect(spy.said()).toBe(1);
+    > 278 |     expect(liveThanksVisible(q.app)).toBe(true);
+          |                                      ^
+      279 |     if (how === "tab") {
+      280 |       await press(q.app, "Find friends");
+      281 |     } else if (how === "openChat") {
+
+      at toBe (__tests__/f5fApp.test.ts:278:38)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: after thanks is said, leaveChat clears it without repeating
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      276 |     await q.app.pass();
+      277 |     expect(spy.said()).toBe(1);
+    > 278 |     expect(liveThanksVisible(q.app)).toBe(true);
+          |                                      ^
+      279 |     if (how === "tab") {
+      280 |       await press(q.app, "Find friends");
+      281 |     } else if (how === "openChat") {
+
+      at toBe (__tests__/f5fApp.test.ts:278:38)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks said on waiting screen stays across setup (404) and saved profile (ios)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      316 |     await app.pass();
+      317 |     expect(spy.said()).toBe(1);
+    > 318 |     expect(spy.fills()).toBe(1);
+          |                         ^
+      319 |     expect(liveThanksVisible(app)).toBe(true);
+      320 |     profileWait.resolve(jsonResponse({ error: "not_found" }, 404));
+      321 |     await app.pass();
+
+      at toBe (__tests__/f5fApp.test.ts:318:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-790: thanks said on waiting screen stays across setup (404) and saved profile (android)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      315 |     report.resolve(ok());
+      316 |     await app.pass();
+    > 317 |     expect(spy.said()).toBe(1);
+          |                        ^
+      318 |     expect(spy.fills()).toBe(1);
+      319 |     expect(liveThanksVisible(app)).toBe(true);
+      320 |     profileWait.resolve(jsonResponse({ error: "not_found" }, 404));
+
+      at toBe (__tests__/f5fApp.test.ts:317:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       17 failed, 17 total
+Snapshots:   0 total
+Time:        7.343 s
+Ran all test suites matching __tests__/f5fApp\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
