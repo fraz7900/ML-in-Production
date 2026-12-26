@@ -200,6 +200,38 @@ it("says when the phone can't be read, tries again and gives up", async () => {
   shows("Choose a handle");
 });
 
+it("writes, edits, clears, and reads a bio", async () => {
+  await start();
+  await online();
+  await press("Settings");
+  await press("Edit your profile");
+  shows("A few words. Everybody who finds you can read this.");
+  shows("0 of 160");
+  await type("About you", "reach me at test@example.com");
+  await press("Save profile");
+  shows("Please leave out links, addresses and phone numbers. You can share them in a chat with a friend.");
+  expect(app.drawn().some((one) => one.props.value === "reach me at test@example.com")).toBe(true);
+  await type("About you", "  New\n  bio  ");
+  await press("Save profile");
+  expect((app.server.profile as { bio?: string }).bio).toBe("New bio");
+  await press("Edit your profile");
+  shows("7 of 160");
+  await press("Back");
+  await press("Edit your profile");
+  await type("About you", "");
+  await press("Save profile");
+  expect("bio" in app.server.profile!).toBe(false);
+  app.server.bios[app.server.requests[0]!.from] = "Tea and books";
+  await press("Find friends");
+  await press("music");
+  await press("Browse");
+  shows("Tea and books");
+  const bioLine = app.drawn().find((one) => one.props.numberOfLines === 2 && one.words === "Tea and books");
+  expect(bioLine).toBeDefined();
+  await press("quiet_owlTea and booksen · music");
+  shows("Tea and books");
+});
+
 it("has walked every screen there is", () => {
   const missed = readdirSync(SCREENS).flatMap((file) =>
     Object.entries(jest.requireActual<Record<string, unknown>>(join(SCREENS, file)))

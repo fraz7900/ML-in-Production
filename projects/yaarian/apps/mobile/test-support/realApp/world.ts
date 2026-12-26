@@ -39,6 +39,8 @@ export function startApp({ signedIn = true, locked = false } = {}) {
     messages: [makeMessage("abc", "2026-12-24T00:00:00.000Z", FRIEND)],
     /** Each is our server's answer to every signed-in request while it is set. */
     refusal: null as null | "suspended" | "client_too_old" | "unauthorized",
+    /** Optional bio override by account id for discovery/profile reads. */
+    bios: {} as Record<string, string>,
     /** The next registration is asked about an account that this phone has already. */
     existing: false,
   };
@@ -69,14 +71,23 @@ export function startApp({ signedIn = true, locked = false } = {}) {
     }
     if (line === "GET /v1/me/profile") return server.profile === null ? no(404, "not_found") : jsonResponse(server.profile);
     if (line === "PUT /v1/me/profile") {
-      server.profile = { ...card(ME, "me_here"), ...body };
+      const next = { ...card(ME, "me_here"), ...body } as Record<string, unknown>;
+      if (next.bio === null) delete next.bio;
+      server.profile = next as ReturnType<typeof card>;
       return jsonResponse(server.profile);
     }
     if (line === "GET /v1/discovery") {
       const first = body.cursor === undefined;
-      return jsonResponse({ items: [first ? card(OTHER, "quiet_owl") : card(accountFor("K"), "slow_hare")], nextCursor: first ? "next" : null });
+      const base = first ? card(OTHER, "quiet_owl") : card(accountFor("K"), "slow_hare");
+      const bio = server.bios[base.accountId];
+      return jsonResponse({ items: [bio === undefined ? base : { ...base, bio }], nextCursor: first ? "next" : null });
     }
-    if (method === "GET" && path.startsWith("/v1/profiles/")) return jsonResponse(card(path.slice("/v1/profiles/".length), "quiet_owl"));
+    if (method === "GET" && path.startsWith("/v1/profiles/")) {
+      const id = path.slice("/v1/profiles/".length);
+      const base = card(id, "quiet_owl");
+      const bio = server.bios[id];
+      return jsonResponse(bio === undefined ? base : { ...base, bio });
+    }
     if (line === "GET /v1/friendships") return jsonResponse({ items: server.friends });
     if (line === "GET /v1/friend-requests") return jsonResponse({ items: server.requests });
     if (line === "POST /v1/friend-requests") {
