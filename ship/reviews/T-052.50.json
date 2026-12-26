@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "285034b3872df16d2298e41a4deb995948a5f9a4",
+  "base": "f7566a0772486c7226bde52fe03727b7873bafe5",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "29009112-8f0d-4acb-9550-6837d783834a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.ts"
+  ],
+  "written_at": "2026-12-26T14:00:59.654950+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 285034b3. Two MAJOR. Live upgrade judged against the explicit F1 brief despite the prior offline README instruction. No early erasure seen. Trigger and end expressions cover permanent and temporary transitions by account id. Reproductions at 1155aa46 on unchanged code in data/f1f6-astra per read-only main brief. 100k timing and lock inventory taken from builder.",
+    "findings": [
+      {
+        "id": "F-T-052-546",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/line.ts",
+        "line": 55,
+        "title": "Losing microseconds can halt an exactly 24-hour advance",
+        "evidence": "[ordinary mistake] Section 3 permits a 24-hour advance. The target travels through Date before GREATEST. A first tick lost 987 us, leaving an end inside the gap reportable. Exactly 24 hours later the next tick returned clock_ahead, requiring operator intervention. Guard tests use whole-millisecond targets.",
+        "test": "data/f1f6-astra/F1.md 546, f1.mts and f1.log. Even 10 ms truncation survived all seven tests in the isolated run (single.mjs, loaded.log, F1-10ms.log).",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-547",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/042_erase_ground.sql",
+        "line": 6,
+        "title": "042 deadlocks with the previous chat reader during live upgrade",
+        "evidence": "[ordinary mistake] F1 item 1 explicitly requires the previous server running. A paused keyedActiveFriendship holds AccessShare on friendships then reads accounts. 042 takes AccessExclusive in reverse order. PostgreSQL aborted 042 with 40P01 on 100k messages. The base README already says stop from 040 on. Confirm an explicit waiver of the live criterion or resolve the cycle.",
+        "test": "data/f1f6-astra/F1.md 547, f1.mts and f1.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-548",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 436,
+        "title": "Document the fresh database requirement for statistics",
+        "evidence": "[ordinary mistake] Pre-042 messages.text, accounts.handle and lower(handle) statistics remained after VACUUM ANALYZE. The same fresh schema stayed clean. Section 4 requires disabling before first data. Include this in deployment instructions.",
+        "test": "data/f1f6-astra/F1.md 548, f1.mts and f1.log. queue.mts triggered autoanalysis on messages in both schemas. clock.log confirms it ran and only sground retained messages.text.",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-549",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/042_erase_ground.sql",
+        "line": 61,
+        "title": "The FK-dependent test changes one slice late",
+        "evidence": "[ordinary mistake] At F1 alone F-T-036-2 waits for an INSERT to block on messages. The FK drop removes precisely that wait. F2 updates the expectation correctly. Keep that change with the migration for independently green heads.",
+        "test": "data/f1f6-astra/F1.md 549",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-550",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+        "line": 224,
+        "title": "The single-definition scan misses duplicate permanent-end SQL",
+        "evidence": "[ordinary mistake] The scan requires barred_at, which endedForGoodAtSql must omit. A verbatim duplicate of that expression passes. Existing staff/read.ts:93-112 gives removal priority over closure for staff history only.",
+        "test": "data/f1f6-astra/F1.md 550",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "720e0e64b14211a3c63906936b05d4b06878143f",
+  "base": "285034b3872df16d2298e41a4deb995948a5f9a4",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "29009112-8f0d-4acb-9550-6837d783834a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/reports-by-line.test.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-26T14:00:59.799360+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at 720e0e64. Ended messages and friend calls share the stored line and the evidence read snapshot. Non-friend calls have no friendship by 026 and remain outside this chat deadline. Missing line denies ended reports. At 1155aa46 the real INSERT blocked, +1 us made both messages erasable, the first report returned 204 with exact copy and retry 404. Two test gaps.",
+    "findings": [
+      {
+        "id": "F-T-052-563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/reports-by-line.test.ts",
+        "line": 174,
+        "title": "The tests miss equality with the line",
+        "evidence": "[ordinary mistake] Changing message >= to > rejects a permitted report. All three F2 tests passed with that mutation alone and its module load recorded. Add equality and adjacent microseconds on both report paths.",
+        "test": "data/f1f6-astra/single.mjs, faults.mjs, loaded.log, F2-reject-equality.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-564",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/reports-by-line.test.ts",
+        "line": 292,
+        "title": "The in-flight test bypasses the report route",
+        "evidence": "[ordinary mistake] The fixture reads and writes its own SQL with a direct DELETE, so rechecking the line on the real INSERT would go undetected. The real route passed a locked INSERT at equality followed by a one-microsecond advance and two real F3 steps.",
+        "test": "data/f1f6-astra/route.mts, route2.log",
+        "decision": null
+      }
+    ]
+  }
+}

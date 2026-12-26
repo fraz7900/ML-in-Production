@@ -1,0 +1,67 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+FG IN A WINDOW MADE NARROW MEANWHILE {
+ "narrow": [
+  "Empty the bio of t",
+  "his person. It is",
+  "not brought back.",
+  "The person can wri",
+  "te a new one.",
+  "A copy kept with a",
+  " report stays with",
+  " the report.",
+  "About:",
+  "│ end_2",
+  "The bio that is em",
+  "ptied:",
+  "│ I like long walk",
+  "s. Now: banned Don",
+  "e.",
+  "Type empty to do i",
+  "t, or anything els",
+  "e to go back:"
+ ],
+ "bio": ""
+}
+ ❯ ../../../../data/k3stack-o/own/tty.probe.test.ts (13 tests | 1 failed | 12 skipped) 6600ms
+   × J Ctrl-Z, the window made narrow, fg: at the question that repeats a bio 5553ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3stack-o/own/tty.probe.test.ts > J Ctrl-Z, the window made narrow, fg: at the question that repeats a bio
+AssertionError: expected '' not to be '' // Object.is equality
+ ❯ ../../../../data/k3stack-o/own/tty.probe.test.ts:233:24
+    231|   say("FG IN A WINDOW MADE NARROW MEANWHILE", { narrow, bio });
+    232|   await k.sql("DELETE FROM reports");
+    233|   expect.soft(bio).not.toBe("");
+       |                        ^
+    234|   expect.soft(narrow.join("").replace(/\s/g, "")).not.toContain("longw…
+    235| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3stack-o/own/tty.probe.test.ts > J Ctrl-Z, the window made narrow, fg: at the question that repeats a bio
+AssertionError: expected 'Emptythebioofthisperson.Itisnotbrough…' not to contain 'longwalks'
+
+Expected: "longwalks"
+Received: "Emptythebioofthisperson.Itisnotbroughtback.Thepersoncanwriteanewone.Acopykeptwithareportstayswiththereport.About:│end_2Thebiothatisemptied:│Ilikelongwalks.Now:bannedDone.Typeemptytodoit,oranythingelsetogoback:"
+
+ ❯ ../../../../data/k3stack-o/own/tty.probe.test.ts:234:55
+    232|   await k.sql("DELETE FROM reports");
+    233|   expect.soft(bio).not.toBe("");
+    234|   expect.soft(narrow.join("").replace(/\s/g, "")).not.toContain("longw…
+       |                                                       ^
+    235| });
+    236|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  07:55:29
+   Duration  7.58s (tests 88%, transform 7%, import 4%)
+
+
+exit 1

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "0d6fdba7be7366f9a70ab7fca8321d01a6047644",
+  "base": "720e0e64b14211a3c63906936b05d4b06878143f",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "29009112-8f0d-4acb-9550-6837d783834a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.ts"
+  ],
+  "written_at": "2026-12-26T14:00:59.951325+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 0d6fdba7 against E6 section 4's one-second transaction budget. No incorrect deletion found. The step rechecks eligibility and emptiness and holds no pair key. An actual statement timeout and an injected COMMIT rejection left messages intact. Retry completed. 500 of 100001 messages in 14 ms locally. The isolation test ran at 1155aa46 with the F6 caller scan adjustment.",
+    "findings": [
+      {
+        "id": "F-T-052-578",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/chat-step.ts",
+        "line": 22,
+        "title": "Each statement gets the whole transaction budget again",
+        "evidence": "[ordinary mistake] Section 4 allocates 1 s to each batch transaction. With 620 ms each charged to DELETE and COMMIT, eraseChatStep committed successfully in 1251 ms. transact sets statement_timeout per statement, with no remaining-time check. A lock_timeout limits waits to acquire locks, not their hold through commit. Use a shared deadline and specify the uncertain COMMIT handling.",
+        "test": "data/f1f6-astra/F3.md 578, step.mts and step.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-579",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/chat-step.test.ts",
+        "line": 142,
+        "title": "Removing the final emptiness check leaves all five tests green",
+        "evidence": "[ordinary mistake] Section 8 names finishing without counting. A loaded mutant deleting just NOT EXISTS passed. Advance the line between the empty batch and final transaction with one remaining message. Real code correctly returns messages_remain there.",
+        "test": "data/f1f6-astra/F3.md 579, faults.mjs, single.mjs, loaded.log, F3-no-recount.log, step.log",
+        "decision": null
+      }
+    ]
+  }
+}

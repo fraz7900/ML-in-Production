@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "1155aa46e205ff3db74ffcea33e21226bc8bf068",
+  "base": "0d6fdba7be7366f9a70ab7fca8321d01a6047644",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "29009112-8f0d-4acb-9550-6837d783834a"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts"
+  ],
+  "written_at": "2026-12-26T14:01:00.101648+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 1155aa46. Five MAJOR. A tick can erase through a large clock correction, production logs lose all three warnings, check misses late chats and receipt hashes, and failed work can starve later pairs. off moved the line without deleting a due message. A single bad pair did move last. No image run. Reproduction guide and logs in data/f1f6-astra.",
+    "findings": [
+      {
+        "id": "F-T-052-598",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 116,
+        "title": "An in-flight tick erases a new block after a large clock rollback",
+        "evidence": "[ordinary mistake] Section 3 requires a stop when line > clock minus 24 h. Simulated a 49 h rollback during A's pause. A newly sampled advance and B both refused. A resumed using the old clearance and the stored line, erasing a chat 27 ms after a correctly timed new block. Guard both destructive statements against a changed clock.",
+        "test": "data/f1f6-astra/F6.md 598, clock.mts and clock.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-599",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/logging.ts",
+        "line": 30,
+        "title": "The production logger drops all three erasure alerts",
+        "evidence": "[ordinary mistake] NoticeCode was extended but the errorCodes allowlist was not. Passing the three real loop callbacks through createLogging.warnNotice produced no records. Section 4 and README require these warnings, including the operator clock stop.",
+        "test": "data/f1f6-astra/F6.md 599, loop.mts and loop.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-600",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 42,
+        "title": "check returns success for a late chat behind a stalled line",
+        "evidence": "[ordinary mistake] Section 4 defines late by age of permanent end. With an end 65 h ago and line 75 h old, check said late=0 oldest_hours=none and exited 0. Deleting the singleton also exited 0. The aggregate always returns a row. Compute late and oldest independently of eligibility and flag missing state.",
+        "test": "data/f1f6-astra/F6.md 600, loop.mts and loop.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-601",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 55,
+        "title": "check omits the count of sign-in hashes older than 25 hours",
+        "evidence": "[ordinary mistake] Section 4 explicitly includes this count. A still-populated sign_in_hash after 26 hours gave exactly the clean output and exit 0. No account_erasures query exists here.",
+        "test": "data/f1f6-astra/F6.md 601, loop.mts and loop.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-602",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 74,
+        "title": "Persistent failures can prevent healthy pairs from ever entering the queue",
+        "evidence": "[ordinary mistake] The promised move to the back occurs only inside a 50-row page. With 63 blocked final updates and one free, eight ticks charging 1 s per attempt retried failures but never reached the free pair. Per-tick exclusions reset before enough older failures can be skipped. Rank before LIMIT or advance a persistent cursor.",
+        "test": "data/f1f6-astra/F6.md 602, queue.mts and queue.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 95,
+        "title": "go-on --help actually advances the cutoff",
+        "evidence": "[ordinary mistake] Only argv[2] is checked. The extra argument still advanced the line by 32 hours and made 64 pairs due. Reject surplus arguments before opening a pool.",
+        "test": "data/f1f6-astra/F6.md 603, queue.mts and queue.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-604",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 93,
+        "title": "Invalid settings bypass fixed CLI failure output",
+        "evidence": "[ordinary mistake] readConfig runs before the catch. ERASING=all check returned 880 bytes of exception output. Handle configuration errors with the same fixed output discipline.",
+        "test": "data/f1f6-astra/F6.md 604, queue.mts and queue.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-605",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 112,
+        "title": "Shutdown during selection still starts another step",
+        "evidence": "[ordinary mistake] Closing after selection but before the result reached the loop still stamped 00001. close awaited it and the data stayed consistent. Check stopped and remaining time after selection.",
+        "test": "data/f1f6-astra/F6.md 605, loop.mts and loop.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-606",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+        "line": 109,
+        "title": "Ordering and startup can both regress without failing loop tests",
+        "evidence": "[ordinary mistake] Reversing due order and removing the app start call each survived a separate six-test run with module markers. Neither test suite observes production startup or the first selected pair. Subprocess-only CLI test excluded.",
+        "test": "data/f1f6-astra/F6.md 606, single.mjs, faults.mjs, loaded.log, F6-newest-first.log and F6-no-start.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-607",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 82,
+        "title": "The deletion instructions still say nothing is erased",
+        "evidence": "[ordinary mistake] The old blanket statement contradicts the new chats mode. Name the remaining manual account work and the F2 and F7 activation prerequisites from section 8.",
+        "test": "data/f1f6-astra/F6.md 607",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-608",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 114,
+        "title": "The queue query discards 49 candidates after each step",
+        "evidence": "[ordinary mistake] Recomputing and sorting all pending ends per batch scales poorly. A local 10 s tick completed 70 of 3001 one-message chats beside 323 SQL reads with 1.4 ms p95. No deadline miss established by this measurement. Consider consuming a page with step-level rechecks.",
+        "test": "data/f1f6-astra/F6.md 608, loop.mts and loop.log",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+CUT suspend | drop before | BEGIN | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | drop after | BEGIN | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer never | BEGIN | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer late | BEGIN | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT suspend | drop before | pg_advisory_xact_lock | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | drop after | pg_advisory_xact_lock | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer never | pg_advisory_xact_lock | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer late | pg_advisory_xact_lock | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT suspend | drop before | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | drop after | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer never | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer late | UPDATE accounts SET status | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT suspend | drop before | friend_requests | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | drop after | friend_requests | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer never | friend_requests | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer late | friend_requests | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT suspend | drop before | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | drop after | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer never | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer late | INSERT INTO staff_log | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT suspend | drop before | RELEASE SAVEPOINT | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | drop after | RELEASE SAVEPOINT | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer never | RELEASE SAVEPOINT | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT suspend | answer late | RELEASE SAVEPOINT | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT suspend | drop before | COMMIT | hit true | stored false lines 0 | done false nothing false unknown true | Now the person is active. Look again in a minute.
+CUT suspend | drop after | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the person is suspended. Reason: rules. Look again in a minute.
+CUT suspend | answer never | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the person is suspended. Reason: rules. Look again in a minute.
+CUT suspend | answer late | COMMIT | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT ban | drop before | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT ban | drop after | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT ban | answer never | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT ban | answer late | UPDATE accounts SET status | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT ban | drop before | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT ban | drop after | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT ban | answer never | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT ban | answer late | INSERT INTO staff_log | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT ban | drop before | COMMIT | hit true | stored false lines 0 | done false nothing false unknown true | Now the person is active. Look again in a minute.
+CUT ban | drop after | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the person is banned. Reason: rules. Look again in a minute.
+CUT ban | answer never | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the person is banned. Reason: rules. Look again in a minute.
+CUT ban | answer late | COMMIT | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT lift | drop before | FROM calls WHERE state | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | drop after | FROM calls WHERE state | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | answer never | FROM calls WHERE state | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | answer late | FROM calls WHERE state | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT lift | drop before | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | drop after | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | answer never | UPDATE accounts SET status | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | answer late | UPDATE accounts SET status | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT lift | drop before | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | drop after | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | answer never | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT lift | answer late | INSERT INTO staff_log | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT lift | drop before | COMMIT | hit true | stored false lines 0 | done false nothing false unknown true | Now the person is suspended. Reason: rules. Look again in a minute.
+CUT lift | drop after | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the person is active. Look again in a minute.
+CUT lift | answer never | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the person is active. Look again in a minute.
+CUT lift | answer late | COMMIT | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT preserve | drop before | UPDATE reports | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT preserve | drop after | UPDATE reports | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT preserve | answer never | UPDATE reports | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT preserve | answer late | UPDATE reports | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT preserve | drop before | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT preserve | drop after | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT preserve | answer never | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT preserve | answer late | INSERT INTO staff_log | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT preserve | drop before | COMMIT | hit true | stored false lines 0 | done false nothing false unknown true | Now the report is not preserved. It is not closed. Look again in a minute.
+CUT preserve | drop after | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the report is preserved. It is not closed. Look again in a minute.
+CUT preserve | answer never | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the report is preserved. It is not closed. Look again in a minute.
+CUT preserve | answer late | COMMIT | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT close | drop before | UPDATE reports | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT close | drop after | UPDATE reports | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT close | answer never | UPDATE reports | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT close | answer late | UPDATE reports | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT close | drop before | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT close | drop after | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT close | answer never | INSERT INTO staff_log | hit true | stored false lines 0 | done false nothing true unknown false | 
+CUT close | answer late | INSERT INTO staff_log | hit true | stored true lines 1 | done true nothing false unknown false | 
+CUT close | drop before | COMMIT | hit true | stored false lines 0 | done false nothing false unknown true | Now the report is not closed. It is not preserved. Look again in a minute.
+CUT close | drop after | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the report is closed. It is not preserved. Look again in a minute.
+CUT close | answer never | COMMIT | hit true | stored true lines 1 | done false nothing false unknown true | Now the report is closed. It is not preserved. Look again in a minute.
+CUT close | answer late | COMMIT | hit true | stored true lines 1 | done true nothing false unknown false | 
+
+ Test Files  1 passed (1)
+      Tests  80 passed (80)
+   Start at  07:41:37
+   Duration  115.12s (tests 99%)
+
+
+exit 0
