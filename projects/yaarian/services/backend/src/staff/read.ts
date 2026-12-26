@@ -65,13 +65,16 @@ export async function lineOf(db: PoolClient, id: string): Promise<string[]> {
 // A closed account's name may hold its id (auth/replace.ts), so only a living account has a handle: null says that the
 // person no longer has an account. Every screen asks here, so that no two say different things about one person.
 export interface Standing {
-  id: string; handle: string | null; status: string; until: Date | null; reason: string | null; deletedByPerson: boolean;
+  id: string; handle: string | null; status: string; until: Date | null; reason: string | null;
+  deletedByPerson: boolean; barLogN: string | null;
 }
 export async function standing(db: PoolClient, id: string): Promise<Standing> {
   return (await one<Standing>(db, `SELECT a.id, CASE WHEN a.status <> 'closed' THEN a.handle END AS handle, a.status,
       a.suspended_until AS until,
       CASE WHEN a.status IN ('suspended', 'banned') THEN COALESCE(a.status_reason, 'rules') END AS reason,
-      EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson"
+      EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson",
+      CASE WHEN a.status IN ('suspended', 'banned') THEN (SELECT l.n::text FROM staff_log l
+        WHERE l.account_id = a.id AND l.action IN ('suspend', 'ban') ORDER BY l.n DESC LIMIT 1) END AS "barLogN"
     FROM accounts a WHERE a.id = ANY($1) ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`,
   [await lineOf(db, id)]))!;
 }
@@ -97,7 +100,11 @@ export async function friendshipOf(db: PoolClient, by: string[], about: string[]
     JOIN accounts a ON a.id = f.account_a LEFT JOIN account_erasures ea ON ea.account_id = a.id
     JOIN accounts b ON b.id = f.account_b LEFT JOIN account_erasures eb ON eb.account_id = b.id
     WHERE ${between("f.account_a", "f.account_b")}
-    ORDER BY (f.account_a = ANY($3))::int + (f.account_b = ANY($3))::int DESC, f.removed_at DESC NULLS FIRST, f.since DESC
+    ORDER BY (f.account_a = ANY($3))::int + (f.account_b = ANY($3))::int DESC,
+      COALESCE(f.removed_at, LEAST(
+        CASE WHEN a.status = 'closed' THEN a.closed_at END, ea.asked_at,
+        CASE WHEN b.status = 'closed' THEN b.closed_at END, eb.asked_at
+      )) DESC NULLS FIRST, f.since DESC
     LIMIT 1`, [by, about, livingIds]);
   if (!row) return null;
   if (row.removedAt) return { since: row.since, until: row.removedAt, closed: false, hiddenWhileBarred: false };
@@ -137,21 +144,31 @@ export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown
   return logged(pool, async (db) => {
     const mine = await ownIds(db, reader);
     await writeStaffLog(db, { staff: reader.staff, action: "list" });
-    // A line stands for one person's reports about one other: the most urgent of them, then the oldest.
-    const list = (await db.query(`${OPEN}, lines AS (
+    // One statement snapshot for list, totals and aboutYou (T-053 K3f / 574).
+    const row = (await one<{
+      reports: number; lines: number; aboutReports: number; keptUntil: Date | null;
+      list: Array<{ reportId: string; category: string; context: string; at: Date;
+        urgent: boolean; unopened: number; preserved: boolean; count: number }>;
+    }>(db, `${OPEN}, lines AS (
         SELECT DISTINCT ON (by_person, about_person) *, count(*) OVER pair::int AS count,
           count(*) FILTER (WHERE opened_at IS NULL) OVER pair::int AS unopened, bool_or(preserved) OVER pair AS any_preserved
         FROM open WINDOW pair AS (PARTITION BY by_person, about_person)
-        ORDER BY by_person, about_person, urgent DESC, created_at, id)
-      SELECT id AS "reportId", category, context, created_at AS at, urgent, unopened, any_preserved AS preserved, count
-      FROM lines ORDER BY urgent DESC, created_at, id LIMIT $3 OFFSET $4`,
-    [mine, URGENT, PAGE_SIZE, page * PAGE_SIZE])).rows;
-    const totals = await one(db, `${OPEN} SELECT count(*)::int AS reports,
-        count(DISTINCT (by_person, about_person))::int AS lines
-      FROM open`, [mine, URGENT]);
-    const aboutYou = await one(db, `SELECT count(*)::int AS reports, max(retain_until) AS "keptUntil"
-      FROM reports WHERE closed_at IS NULL AND target = ANY($1)`, [mine]);
-    return { answer: "shown" as const, view: ReportList.parse({ page, ...totals, aboutYou, list }) };
+        ORDER BY by_person, about_person, urgent DESC, created_at, id),
+      paged AS (
+        SELECT id AS "reportId", category, context, created_at AS at, urgent, unopened, any_preserved AS preserved, count
+        FROM lines ORDER BY urgent DESC, created_at, id LIMIT $3 OFFSET $4)
+      SELECT
+        (SELECT count(*)::int FROM open) AS reports,
+        (SELECT count(DISTINCT (by_person, about_person))::int FROM open) AS lines,
+        (SELECT count(*)::int FROM reports WHERE closed_at IS NULL AND target = ANY($1)) AS "aboutReports",
+        (SELECT max(retain_until) FROM reports WHERE closed_at IS NULL AND target = ANY($1)) AS "keptUntil",
+        COALESCE((SELECT json_agg(p) FROM paged p), '[]'::json) AS list`,
+    [mine, URGENT, PAGE_SIZE, page * PAGE_SIZE]))!;
+    const list = row.list.map((item) => ({ ...item, at: new Date(item.at) }));
+    return { answer: "shown" as const, view: ReportList.parse({
+      page, reports: row.reports, lines: row.lines,
+      aboutYou: { reports: row.aboutReports, keptUntil: row.keptUntil }, list,
+    }) };
   });
 }
 
@@ -186,8 +203,8 @@ async function reportsAbout(db: PoolClient, about: string[]) {
 
 // Pre-confirmation re-reads: read the current state without writing a list or open_report log line (T-053 K3d1 / 476).
 export interface AccountConfirm {
-  accountId: string; status: string; until: Date | null; reason: string | null;
-  deletedByPerson: boolean; newerAccount: boolean; reporterBlocked: boolean | null;
+  accountId: string; handle: { unframed: string } | null; status: string; until: Date | null; reason: string | null;
+  deletedByPerson: boolean; newerAccount: boolean; reporterBlocked: boolean | null; barLogN: string | null;
 }
 export function readAccountConfirm(pool: Pool, reader: Reader, accountId: string): Promise<Shown<AccountConfirm>> {
   return logged(pool, async (db) => {
@@ -195,9 +212,9 @@ export function readAccountConfirm(pool: Pool, reader: Reader, accountId: string
     const person = await standing(db, accountId);
     const extra = await reportsAbout(db, await lineOf(db, person.id));
     return { answer: "shown" as const, view: {
-      accountId: person.id, status: person.status, until: person.until, reason: person.reason,
+      accountId: person.id, handle: wrap(person.handle), status: person.status, until: person.until, reason: person.reason,
       deletedByPerson: person.deletedByPerson, newerAccount: person.id !== accountId && person.status !== "closed",
-      reporterBlocked: extra?.reporterBlocked ?? null,
+      reporterBlocked: extra?.reporterBlocked ?? null, barLogN: person.barLogN,
     } };
   });
 }
@@ -214,23 +231,53 @@ export function readReportConfirm(pool: Pool, reader: Reader, reportId: string):
 }
 
 // Every suspension and ban, so that a lift is possible when the report is gone.
+// One statement snapshot for page rows, standing and total (T-053 K3f / 574).
 export function inForce(pool: Pool, reader: Reader, page = 0): Promise<Shown<InForce>> {
   return logged(pool, async (db) => {
     const mine = await ownIds(db, reader);
     await writeStaffLog(db, { staff: reader.staff, action: "list" });
-    const barred = "FROM accounts x WHERE x.status IN ('suspended', 'banned')";
-    // The ten first, then what is said about them: the counts are not worked out for the people on the pages before.
-    const chosen = (await db.query<{ id: string }>(`SELECT x.id ${barred} ORDER BY lower(x.handle), x.id LIMIT $1 OFFSET $2`,
-      [PAGE_SIZE, page * PAGE_SIZE])).rows;
-    const list = [];
-    for (const { id } of chosen) {
-      const person = await standing(db, id);
-      const own = mine.includes(id);
-      list.push({ accountId: id, handle: wrap(person.handle), status: person.status, until: person.until, reason: person.reason,
-        own, deletedByPerson: person.deletedByPerson,
-        ...own ? { reports: null, reporterBlocked: null } : await reportsAbout(db, await lineOf(db, id)) });
-    }
-    const total = await one(db, `SELECT count(*)::int AS total ${barred}`);
-    return { answer: "shown" as const, view: InForce.parse({ page, ...total, list }) };
+    const rows = (await db.query<{
+      accountId: string; handle: string | null; status: string; until: Date | null; reason: string | null;
+      own: boolean; deletedByPerson: boolean; reports: number | null; reporterBlocked: boolean | null; total: number;
+    }>(`WITH barred AS (
+        SELECT x.id, x.handle, x.line_id, x.status, x.suspended_until, x.status_reason
+        FROM accounts x WHERE x.status IN ('suspended', 'banned')),
+      tot AS (SELECT count(*)::int AS total FROM barred),
+      chosen AS (
+        SELECT * FROM barred ORDER BY lower(handle), id LIMIT $1 OFFSET $2)
+      SELECT
+        c.id AS "accountId",
+        CASE WHEN c.status <> 'closed' THEN c.handle END AS handle,
+        c.status,
+        c.suspended_until AS until,
+        COALESCE(c.status_reason, 'rules') AS reason,
+        (c.id = ANY($3)) AS own,
+        EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = c.id) AS "deletedByPerson",
+        CASE WHEN NOT (c.id = ANY($3)) THEN (
+          SELECT count(*)::int FROM reports r JOIN accounts t ON t.id = r.target
+          WHERE t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id)
+        ) END AS reports,
+        CASE WHEN NOT (c.id = ANY($3)) THEN (
+          WITH sent AS (
+            SELECT r.reporter FROM reports r JOIN accounts t ON t.id = r.target
+            WHERE t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id)),
+          senders AS (
+            SELECT reporter AS id FROM sent
+            UNION SELECT p.id FROM sent JOIN accounts a ON a.id = sent.reporter JOIN accounts p ON p.line_id = a.line_id)
+          SELECT CASE WHEN EXISTS (SELECT 1 FROM sent) THEN EXISTS (
+            SELECT 1 FROM blocks bl JOIN accounts t ON t.id = bl.target
+            WHERE bl.blocker IN (SELECT id FROM senders)
+              AND (t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id))) END
+        ) END AS "reporterBlocked",
+        (SELECT total FROM tot) AS total
+      FROM chosen c ORDER BY lower(c.handle), c.id`,
+    [PAGE_SIZE, page * PAGE_SIZE, mine])).rows;
+    const total = rows.length > 0 ? rows[0]!.total
+      : (await one<{ total: number }>(db, "SELECT count(*)::int AS total FROM accounts WHERE status IN ('suspended', 'banned')"))!.total;
+    const list = rows.map((r) => ({
+      accountId: r.accountId, handle: wrap(r.handle), status: r.status, until: r.until, reason: r.reason,
+      own: r.own, deletedByPerson: r.deletedByPerson, reports: r.reports, reporterBlocked: r.reporterBlocked,
+    }));
+    return { answer: "shown" as const, view: InForce.parse({ page, total, list }) };
   });
 }

@@ -24,7 +24,7 @@ export interface Decisions {
   suspend: (accountId: string, reason: AccountStatusReason, expected?: ExpectedAccount) => Promise<Decision>;
   ban: (accountId: string, reason: AccountStatusReason, expected?: ExpectedAccount) => Promise<Decision>;
   lift: (accountId: string, expected?: ExpectedAccount) => Promise<Decision>;
-  preserve: (reportId: string, expected?: { preserved: boolean }) => Promise<Decision>;
+  preserve: (reportId: string, expected?: { preserved: boolean; closed?: boolean }) => Promise<Decision>;
   close: (reportId: string, outcome: ReportOutcome, note: string, expected?: ExpectedReport) => Promise<Closing>;
   emptyBio: (accountId: string, seen: string) => Promise<Decision>;
 }
@@ -191,10 +191,11 @@ async function freshReport(deciding: Deciding, reportId: string) {
 }
 
 function expectedOf(fresh: { accountId: string; status: string; reason: string | null; until: Date | null;
-  deletedByPerson: boolean }): ExpectedAccount {
+  deletedByPerson: boolean; barLogN?: string | null }): ExpectedAccount {
   return {
     accountId: fresh.accountId, status: fresh.status as ExpectedAccount["status"],
     reason: fresh.reason, until: fresh.until, deletedByPerson: fresh.deletedByPerson,
+    ...fresh.barLogN !== undefined && { barLogN: fresh.barLogN },
   };
 }
 
@@ -205,7 +206,8 @@ async function closeFrom(deciding: Deciding, view: ReportView): Promise<string[]
   if (!outcome) return NOTHING;
   const note = (await terminal.ask("One sentence on why: ")).trim();
   // A sign that is not seen would be stored unseen, and a zero sign not at all.
-  if (note === "" || /\p{Cc}/u.test(note) || [...note].length > NOTE_MAX) {
+  const visible = framed({ unframed: note }, 80)[0] !== "(no text)";
+  if (note === "" || !visible || /\p{Cc}/u.test(note) || [...note].length > NOTE_MAX) {
     return [`Write one sentence of at most ${NOTE_MAX} characters, without control signs.`, ...NOTHING];
   }
   const checked = await freshReport(deciding, view.reportId);
@@ -247,6 +249,7 @@ export function reportChoices(view: ReportView): { letter: string; word: Word }[
 }
 
 async function preserveFrom(deciding: Deciding, view: ReportView): Promise<string[]> {
+  deciding.onDecision?.("idle");
   const checked = await freshReport(deciding, view.reportId);
   if ("error" in checked) return checked.error;
   if (checked.fresh.preserved) return [ANSWERS.already];
@@ -254,7 +257,7 @@ async function preserveFrom(deciding: Deciding, view: ReportView): Promise<strin
     "This cannot be undone."], "preserve");
   if (!sure) return NOTHING;
   const result = await track(deciding, "done", () =>
-    deciding.act.preserve(view.reportId, { preserved: checked.fresh.preserved }));
+    deciding.act.preserve(view.reportId, { preserved: checked.fresh.preserved, closed: checked.fresh.closed }));
   return answered(deciding, { reportId: view.reportId, told: "preserved" }, result);
 }
 
@@ -278,9 +281,10 @@ export async function decideOnReport(deciding: Deciding, view: ReportView, word:
   if (word === "empty") return emptyFrom(deciding, view);
   if (word === "preserve") return preserveFrom(deciding, view);
   if (word === "close") return closeFrom(deciding, view);
+  deciding.onDecision?.("idle");
   const reason = await chooseReason(deciding, view.category, word);
   if (!reason) return NOTHING;
-  const { accountId, handle } = view.reported;
+  const { accountId } = view.reported;
   const current = await readAccountConfirm(deciding.pool, deciding.reader, accountId);
   if (current.answer !== "shown") return [ANSWERS[current.answer === "busy" ? "busy" : "not_stored"]];
   const fresh = current.view;
@@ -288,11 +292,12 @@ export async function decideOnReport(deciding: Deciding, view: ReportView, word:
   const lines = [
     ...BARS[word], ...BOTH,
     ...fresh.newerAccount ? ["This is a newer account of the same phone."] : [],
-    ...word === "ban" && fresh.deletedByPerson ? ["The person has deleted this account."] : [],
+    ...fresh.deletedByPerson ? ["The person has deleted this account."] : [],
     ...PERSON_READS[word][reason] ? [`The person reads: ${PERSON_READS[word][reason]}`] : [],
-    "About:", ...nameOf(deciding, handle),
+    "About:", ...nameOf(deciding, fresh.handle),
     `The person is ${fresh.status} now.`,
     ...fresh.reason ? [`Current reason: ${said(fresh.reason)}.`] : [],
+    ...fresh.until ? [`Current end: ${fresh.until.toISOString().slice(0, 16).replace("T", " ")} UTC.`] : [],
     `Reason: ${REASONS[reason]}.`,
   ];
   const sure = await typed(deciding, lines, word);
@@ -302,6 +307,7 @@ export async function decideOnReport(deciding: Deciding, view: ReportView, word:
 }
 
 export async function liftFrom(deciding: Deciding, line: InForce["list"][number]): Promise<string[]> {
+  deciding.onDecision?.("idle");
   const current = await readAccountConfirm(deciding.pool, deciding.reader, line.accountId);
   if (current.answer !== "shown") return [ANSWERS[current.answer === "busy" ? "busy" : "not_stored"]];
   const fresh = current.view;
@@ -313,9 +319,10 @@ export async function liftFrom(deciding: Deciding, line: InForce["list"][number]
     ...fresh.deletedByPerson ? ["Nothing that ended comes back."]
       : ["Friends see this person again and can write to them. Ended calls and requests do not come back."],
     ...fresh.newerAccount ? ["This is a newer account of the same phone."] : [],
-    "About:", ...nameOf(deciding, line.handle),
+    "About:", ...nameOf(deciding, fresh.handle),
     `The person is ${fresh.status} now.`,
     ...fresh.reason ? [`Current reason: ${said(fresh.reason)}.`] : [],
+    ...fresh.until ? [`Current end: ${fresh.until.toISOString().slice(0, 16).replace("T", " ")} UTC.`] : [],
     `A reporter has blocked this person: ${blocked}.`], "lift");
   if (!sure) return NOTHING;
   const result = await track(deciding, "done", () => deciding.act.lift(line.accountId, expectedOf(fresh)));

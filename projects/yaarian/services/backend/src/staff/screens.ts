@@ -49,7 +49,8 @@ export function inForceScreen(view: InForce, width: number): string[] {
     `In force now: ${view.total}. Page ${view.page + 1}.`,
     ...view.list.flatMap((line, i) => [
       `${i + 1}. ${line.status === "banned" ? "banned"
-        : `suspended until ${line.until ? time(line.until) : "lifted"}`}, reason: ${(line.reason ?? "rules").replaceAll("_", " ")}`,
+        : line.status === "suspended" ? `suspended until ${line.until ? time(line.until) : "lifted"}`
+          : line.status}, reason: ${(line.reason ?? "rules").replaceAll("_", " ")}`,
       ...line.handle ? theirs(line.handle) : [GONE],
       ...line.deletedByPerson ? ["The person has deleted this account."] : [],
       line.own ? "Your own account. No decision about it is made here."

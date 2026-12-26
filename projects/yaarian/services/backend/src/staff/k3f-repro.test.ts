@@ -87,7 +87,7 @@ describe.skipIf(skipDbTests)("T-053 K3f: red reproductions", { timeout: 60_000 }
     const [a, b] = [await t.account(), await t.account()];
     await t.report(a, b);
     expect((await other().suspend(b.id, "review")).answer).toBe("done");
-    const hook = afterStatement("ORDER BY lower(x.handle)", async () => {
+    const hook = afterStatement("ORDER BY lower(handle), id", async () => {
       expect((await other().lift(b.id)).answer).toBe("done");
     });
     const view = await t.shown(inForce(hook.pool, staff));
