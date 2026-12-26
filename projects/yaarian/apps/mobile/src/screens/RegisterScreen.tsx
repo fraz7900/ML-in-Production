@@ -39,7 +39,11 @@ interface Asked {
 }
 
 export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, invited = false, onSubmit }: RegisterScreenProps) {
-  useSpoken(tooOld ? `${UPDATE_TITLE}. ${UPDATE_TEXT}` : null);
+  // In memory only, and gone with the screen: the account the server named, with the registration that was asked about.
+  const [asked, setAsked] = useState<Asked | null>(null);
+  // Under that question the form says nothing; what is still true is said when it is seen again (F-T-051-360).
+  const seen = asked === null;
+  useSpoken(seen && tooOld ? `${UPDATE_TITLE}. ${UPDATE_TEXT}` : null);
   // The code lives here and nowhere else: it is gone with the screen.
   const [code, setCode] = useState("");
   const [unreadable, setUnreadable] = useState(false);
@@ -60,15 +64,13 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
     return () => heard.remove();
   }, []);
   const shownError = unreadable ? CODE_UNREADABLE_TEXT : answered;
-  useSpoken(invited ? INVITATION_TEXT : null);
-  useSpoken(shownError);
+  useSpoken(seen && invited ? INVITATION_TEXT : null);
+  useSpoken(seen ? shownError : null);
   // What is there from the start must still come into a live line: Android reads nothing else (F-T-053-151).
   const [drawn, setDrawn] = useState(false);
   useEffect(() => setDrawn(true), []);
   const [form, setForm] = useState<RegisterForm>(EMPTY_REGISTER_FORM);
-  // In memory only, and gone with the screen: the account the server named, with the registration that was asked about,
-  // and the account that the person said yes to.
-  const [asked, setAsked] = useState<Asked | null>(null);
+  // The account that the person said yes to.
   const [confirmed, setConfirmed] = useState<string | undefined>(undefined);
   // The question that is open now: the first of its two buttons that is tapped counts (F-T-048-397).
   const open = useRef<Asked | null>(null);
@@ -118,7 +120,7 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
       {/* Both lines are always there, so that Android reads them out when they are filled. */}
       <Notice text={tooOld ? UPDATE_TITLE : null} tone="error" live />
       <Notice text={tooOld ? UPDATE_TEXT : null} live />
-      <Text>Make friends first. Voice calls only unlock between friends who both want them.</Text>
+      <Text>Make friends and chat now; voice calls are coming soon.</Text>
       {/* While a request is out, nothing of it can be changed (F-T-048-396). */}
       <Field label="Choose a handle" value={form.handle} onChangeText={(handle) => setForm({ ...form, handle })} maxLength={20} editable={!busy} />
       <Notice text={HANDLE_ADVICE} />

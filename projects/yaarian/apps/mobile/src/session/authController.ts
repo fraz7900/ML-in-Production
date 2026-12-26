@@ -102,6 +102,10 @@ const DELETE_ACCOUNT_TIMEOUT_MS = 10_000;
 const ERASE_WAIT_MS = 10_000;
 /** A sign of life asked sooner than this after a deletion was given up may have overtaken it (F-T-052-143). */
 const DELETION_DOUBT_MS = 30_000;
+// While the events connection is refused (F-T-048-491): how often, the spread by chance, and how soon a return asks again.
+const WATCH_EVERY_MS = 5 * 60 * 1000;
+const WATCH_SPREAD_MS = 2 * 60 * 1000;
+const WATCH_ON_RETURN_MS = 60 * 1000;
 
 /** A 401 with our server's own body. The client reports any other 401 as an unreachable server (F-T-033-384). */
 const isServerUnauthorized = (failure: unknown): boolean =>
@@ -182,12 +186,8 @@ export class AuthController {
   private lastRenewAttempt: { elapsedMs: number; dateMs: number; waitMs: number } | null = null;
   /** A trigger arrived while an attempt was running: check once more when it ends (F-T-033-364). */
   private returnedDuringAttempt = false;
-  /** Whether the latest renewal gets an answer from our server: a new expiry or our 401. */
-  private renewalAnswered: Promise<boolean> = Promise.resolve(true);
-  /** How many renewals have been sent; tells whether one went out after a given moment (F-T-048-441). */
-  private renewalsSent = 0;
-  /** The next success also asks how the account stands (F-T-053-352). */
-  private statusWanted = false;
+  /** Set while the events connection is refused: the sign-in's status is asked again and again (D-351). */
+  private watch: { token: string; cancel: () => void; elapsedMs: number; dateMs: number; asking: boolean } | null = null;
   private readonly chance: () => number;
   /** Cancels the check the controller set for itself after an unanswered attempt (harmless when none is pending). */
   private cancelCheck: () => void = () => undefined;
@@ -236,6 +236,8 @@ export class AuthController {
 
   private update(patch: Partial<AuthView>): void {
     this.view = { ...this.view, ...patch };
+    // The watch lives only while its sign-in counts as good: signed out, suspended or deleted ends it.
+    if (this.watch !== null && (this.view.barred !== null || this.token() !== this.watch.token)) this.endWatch();
     for (const listener of [...this.listeners]) listener();
   }
 
@@ -305,8 +307,48 @@ export class AuthController {
    */
   onForeground(): void {
     if (this.view.state.kind === "storageError") return void this.load().catch(() => undefined);
-    if (this.view.barred !== null || this.statusWanted) void this.checkAccount(); // a lost question is asked again (471)
+    if (this.view.barred !== null) void this.checkAccount();
+    const { watch } = this;
+    const past = (from: number, now: number) => now - from > WATCH_ON_RETURN_MS; // either clock: one may stand in sleep
+    if (watch !== null && (past(watch.elapsedMs, this.monotonicNow()) || past(watch.dateMs, this.now().getTime()))) void this.askWhileRefused();
     void this.maybeRenew(false);
+  }
+
+  /**
+   * The one rule for an events connection that is refused (D-351, F-T-048-491): the account's status is asked at the third
+   * failure in a row, then every 5 to 7 minutes, and at a return to the app after a minute. It ends when the connection
+   * opens or the sign-in stops counting as good. A lost or refused question counts as asked, nothing more.
+   */
+  connectionRefused(token: string): void {
+    if (this.token() !== token || this.view.barred !== null || this.watch !== null) return;
+    this.watch = { token, cancel: () => undefined, elapsedMs: 0, dateMs: 0, asking: false };
+    void this.askWhileRefused();
+  }
+
+  /** The connection is open: the watch ends, and what was asked before this opens or bars nothing (F-T-048-492). */
+  connectionOpened(): void {
+    this.endWatch();
+    this.countsFrom = this.asked + 1;
+  }
+
+  private endWatch(): void {
+    this.watch?.cancel();
+    this.watch = null;
+  }
+
+  private async askWhileRefused(): Promise<void> {
+    const { watch } = this;
+    if (watch === null || watch.asking) return;
+    watch.cancel();
+    watch.asking = true;
+    watch.elapsedMs = this.monotonicNow();
+    watch.dateMs = this.now().getTime();
+    watch.cancel = this.schedule(() => void this.askWhileRefused(), WATCH_EVERY_MS + Math.floor(this.chance() * WATCH_SPREAD_MS));
+    try {
+      await this.checkAccount();
+    } finally {
+      watch.asking = false;
+    }
   }
 
   /**
@@ -340,10 +382,7 @@ export class AuthController {
     }
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
     if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return;
-    if (answer !== TIMEOUT) {
-      this.countsFrom = asked;
-      this.statusWanted = false; // the question is answered, whoever asked it (F-T-048-471)
-    }
+    if (answer !== TIMEOUT) this.countsFrom = asked;
     if (answer !== TIMEOUT && answer.status === "active") this.accountAlive(era);
     const { barred } = this.view;
     if (answer === TIMEOUT) {
@@ -370,25 +409,6 @@ export class AuthController {
     if (this.token() === token) void this.maybeRenew(true);
   }
 
-  /**
-   * The event socket that carried `token` could not connect several times in a row, as after a sign-in that was ended
-   * on the server (D-351). Asks our server now, also within the hour of the last success. A renewal that is out already
-   * was sent before these failures and does not count: one more follows it, never two at once (F-T-048-441). False: our
-   * server gave no answer, so it is worth asking again.
-   */
-  renewNow(token: string): Promise<boolean> {
-    if (this.token() !== token) return Promise.resolve(true);
-    if (this.renewAttempt !== null) {
-      const sent = this.renewalsSent;
-      // Not while one is out: its success must still find its own attempt to hold for the hour.
-      return this.renewalAnswered.then(() => (this.renewalsSent === sent ? this.renewNow(token) : this.renewalAnswered));
-    }
-    this.lastRenewAttempt = null;
-    this.statusWanted = true;
-    void this.maybeRenew(true);
-    return this.renewalAnswered;
-  }
-
   private needsRenewal(expiresAt: string, nowMs: number): boolean {
     const remaining = Date.parse(expiresAt) - nowMs;
     return !(remaining >= RENEW_BELOW_MS && remaining <= RENEW_ABOVE_MS);
@@ -413,7 +433,6 @@ export class AuthController {
   private resetRenewal(): void {
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
-    this.statusWanted = false;
   }
 
   /**
@@ -453,15 +472,9 @@ export class AuthController {
     const generation = this.saveGeneration;
     const token = session.sessionToken;
     const era = this.eraOfLife();
-    this.renewalsSent += 1;
-    let answered = false;
-    let followUp: Promise<void> | null = null;
-    let tell!: (value: boolean) => void;
-    this.renewalAnswered = new Promise((resolve) => (tell = resolve));
     try {
       const result = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => this.sessionApi!.renewSession(token, signal));
       if (result === TIMEOUT) return;
-      answered = true;
       this.holdForTheHour(attempt);
       if (this.saveGeneration !== generation || this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== token) {
         return;
@@ -469,8 +482,7 @@ export class AuthController {
       const { expiresAt } = result;
       this.accountAlive(era);
       this.update({ state: { kind: "signedIn", session: { ...this.view.state.session, expiresAt } } });
-      // Still wanted until an answer arrives: `checkAccount` alone settles it.
-      if (this.statusWanted || this.view.barred !== null) followUp = this.checkAccount();
+      if (this.view.barred !== null) void this.checkAccount();
       this.track(
         this.store
           .updateExpiry(token, expiresAt)
@@ -489,14 +501,8 @@ export class AuthController {
       // Only our own server's word ends the session, here as for every request (D-339, D-348): a 401 from a proxy or a
       // captive portal, or one whose body never ends, is no useful answer. A dead session that lives on a little does
       // no harm; a live one that is erased is lost.
-      if (isServerUnauthorized(failure)) {
-        answered = true;
-        await this.sessionRejected(token);
-      }
+      if (isServerUnauthorized(failure)) await this.sessionRejected(token);
     } finally {
-      // Asked for and lost: false, so the socket's count of failures asks once more. It waits, not this attempt.
-      if (followUp === null) tell(answered);
-      else void followUp.catch(() => undefined).then(() => tell(answered && !this.statusWanted));
       if (this.renewAttempt === attempt) {
         this.renewAttempt = null;
         this.checkAgainLater();
@@ -736,6 +742,7 @@ export class AuthController {
     if (this.view.deletion !== null) this.refused = rejectedToken;
     if (this.view.deletion === "sending") {
       this.rejectionHeld = true;
+      this.update({}); // its scope is closed by now: the app is drawn without it at once (F-T-048-487)
       return;
     }
     // Only while the person has a wish to delete that had no answer: the deletion is asked before the key is given up.

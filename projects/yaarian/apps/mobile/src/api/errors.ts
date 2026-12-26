@@ -49,27 +49,49 @@ export class RetryAfterApiError extends ApiError {
   }
 }
 
-/** The status our server sends with each word that leads to a specific act or advice. */
-const STATUS_OF: Partial<Record<ApiErrorCode, number>> = {
-  unauthorized: 401,
-  suspended: 403,
-  client_too_old: 403,
-  invitation_required: 403,
-  conflict: 409,
-  email_not_confirmed: 409,
-  rate_limited: 429,
-  day_limit: 429,
-  person_limit: 429,
+/** The words that the app itself gives a failure; every other one is the server's. */
+type OwnWord = "network" | "invalid_response";
+
+/** Every word of the server with the statuses that it sends it with. The type keeps the list whole. */
+export const STATUS_OF: Record<Exclude<ApiErrorCode, OwnWord>, readonly number[]> = {
+  bad_request: [400, 413, 415], // also the fallback for a request the server cannot take in
+  invalid_request: [400],
+  unauthorized: [401],
+  client_too_old: [403],
+  invitation_required: [403],
+  suspended: [403, 409], // 409: a call that the friend's suspension refuses
+  not_accepted: [403, 409],
+  ring_expired: [403, 409],
+  not_found: [404],
+  conflict: [409],
+  email_not_confirmed: [409],
+  not_available: [409],
+  practice_off: [409],
+  not_participant: [409],
+  not_friends: [409],
+  blocked: [409],
+  not_adult: [409],
+  not_warmed_up: [409],
+  no_mutual_consent: [409],
+  receiving_off: [409],
+  quiet_hours: [409],
+  receipt_expired: [410],
+  rate_limited: [429],
+  day_limit: [429],
+  person_limit: [429],
+  internal: [500, 503],
 };
 
+const isOwn = (code: ApiErrorCode): code is OwnWord => code === "network" || code === "invalid_response";
+
 /**
- * The word of a failure, as far as it may be acted on: one of the words above counts only with its own status
- * (F-T-048-447). With another one it says no more than that something failed.
+ * The word of a failure, as far as it may be acted on: a server's word counts only with a status that the server sends it
+ * with (F-T-048-447, F-T-051-359). With another one it says no more than that something failed.
  */
 export function wordOf(failure: unknown): ApiErrorCode {
   if (!(failure instanceof ApiError)) return "internal";
-  const status = STATUS_OF[failure.code];
-  return status === undefined || status === failure.status ? failure.code : "internal";
+  const { code, status } = failure;
+  return isOwn(code) || STATUS_OF[code].includes(status) ? code : "internal";
 }
 
 /** A registration's 409 that names the phone's account. The value is never logged, stored or shown. */

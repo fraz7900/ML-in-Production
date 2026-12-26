@@ -110,7 +110,10 @@ export function SafetyPanel({
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [lines, setLines] = useState<Lines>(NO_LINES);
-  useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
+  // In braces: React would call whatever an effect returns, and `onOpenChange` may return anything.
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
 
   const shownFor = useShownFor(target.accountId);
   const onBlockedRef = useRef(onBlocked);

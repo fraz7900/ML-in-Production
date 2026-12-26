@@ -275,9 +275,8 @@ export class ApiClient {
           : await readJson(response);
       if (body === NO_BODY_IN_TIME) throw new ApiError("network", 0);
       const word = errorCodeFromBody(body, spec.errorBody);
-      // A word that asks for something counts with its own status only (F-T-051-246). `suspended` stays as it is:
-      // at another status it is a call's plain refusal, and what signs out or bars was settled above.
-      const code = word === "suspended" ? word : wordOf(new ApiError(word, response.status));
+      // A word counts with the statuses that the server sends it with (F-T-051-246, 359).
+      const code = wordOf(new ApiError(word, response.status));
       // Malformed or absent: an ordinary 409.
       if (spec.exposeExistingAccount === true && response.status === HTTP_CONFLICT && code === "conflict") {
         const existing = ExistingAccountValue.safeParse(response.headers.get(EXISTING_ACCOUNT_HEADER));

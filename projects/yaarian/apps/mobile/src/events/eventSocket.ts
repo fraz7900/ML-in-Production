@@ -65,6 +65,7 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
     const current = create(options.url, [subprotocol, token]);
     socket = current;
     current.onopen = () => {
+      if (stopped) return;
       if (current.protocol !== subprotocol) {
         // The server did not pick our subprotocol (wrong endpoint or a token-echoing server): do not use it.
         current.close();
@@ -74,7 +75,8 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
       options.onStatus("open");
     };
     current.onmessage = ({ data }) => {
-      if (current.protocol !== subprotocol) return;
+      // A stopped socket that still has frames on the way says nothing any more (F-T-048-486).
+      if (stopped || current.protocol !== subprotocol) return;
       const frame = parse(data);
       if (frame.kind === "event") options.onEvent(frame.event);
       if (frame.kind === "update_required") {
