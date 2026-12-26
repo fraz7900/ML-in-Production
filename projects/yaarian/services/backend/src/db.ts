@@ -100,9 +100,11 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     throw error;
   };
   const CONTROL_SQL = /^\s*(?:BEGIN|COMMIT|ROLLBACK|SET\s+LOCAL)\b/i;
-  const runRaw = (config: QueryConfig, timeoutMs: number) =>
-    isPgClient ? client.query({ ...config, query_timeout: timeoutMs })
+  const runRaw = (config: QueryConfig, timeoutMs: number) => {
+    const bounded = { ...config, query_timeout: timeoutMs };
+    return isPgClient ? client.query(bounded)
       : expireAfter(client.query(config.text, config.values), timeoutMs);
+  };
   async function query(request: string | QueryConfig, values?: unknown[]) {
     if (expiry) throw expiry;
     let rem = remainingMs();
