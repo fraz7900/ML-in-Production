@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "ff150c47394c7835a1f4024d0412d9fcf54724c9",
+  "base": "eea568863de5ee7438a32b0e44fbfb8f4a907404",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "186bc880-3816-4e55-a1e3-739c78525895"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T02:55:07.896650+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 A7d eea56886..ff150c47, fresh Opus, round 1. All probes with React's own reconciler. Points of T-048: 486, 487, 491, 492, 493 fixed. Points of other tasks: F-T-051-359 fixed (every pair that the server sends keeps its word, every other pair gives the general sentence; compared by hand with the server's source too), F-T-051-360 fixed, F-T-051-385 fixed, F-T-052-286 fixed here (the BLOCKER from A7b1), F-T-052-252 fixed. No BLOCKER and no MAJOR found; four new MINOR (506, 507, 508, 510) and one older MINOR (509). The one judgement to weigh is F-T-048-508: the brief says 'at most one asking under way', and two can be out for a few seconds; I hold it for MINOR because the rule's own question is never doubled and 62 random orders gave no wrong result. The rule: a suspended person learned it after 348 s awake at the longest (promised 5 to 7 minutes), no active person was shut out, 12 status questions in an hour of refusals. After sign-out, 401, deletion, suspension, and suspension then sign-out, 14 random orders each: nothing went out with the old key and nothing old came in. The small state (deletion unknown, key dead) has three ways out, all to the signed-out screen. The report's words stay when the person goes, reach that person once, and are gone when sent, emptied, signed out or deleted. Older tests changed on purpose lost nothing: what the removed renewal tests held (the hour after a success, one renewal at a time, a return during an attempt, an earlier account's socket) is still noticed elsewhere. Own faults for both slices: 50, each proven loaded with its own cache: 46 noticed by the app's tests, not noticed r3, r4 (F-T-048-510), p5, p10 (F-T-052-321). Checks: 118 suites, 1882 passed, 10 todo; typecheck and lint clean. Not checked: a phone, sleep with real timers, a real screen reader, a real server or database, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-048-486",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 79,
+        "title": "A socket that was stopped says nothing more",
+        "evidence": "[ordinary mistake] Late frames, a late opening and a late closing after five kinds of end change nothing. Without the checks (e1, e2, e3) the app's tests fail.",
+        "test": "data/t048-a7cd-opus-r1/silence.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-487",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 180,
+        "title": "After a held 401 no signed-in app and no unguarded client is left",
+        "evidence": "[missing context] The app is drawn anew at once without its scope, the socket closes, and no app request goes out. The other reviewer's two deletion rows are green.",
+        "test": "data/t048-a7cd-opus-r1/silence.test.ts, a6d/",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-491",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 322,
+        "title": "The status is asked by one rule; a renewal no longer takes its place",
+        "evidence": "[missing context] 62 random orders of refused and good connections, slow, lost and refused renewals, sleep, returns, suspension and lift: nobody learned it late (348 s awake at the longest), nobody was told wrongly. Nothing of the old rule is left in the source (renewNow, statusWanted, followUp are gone).",
+        "test": "data/t048-a7cd-opus-r1/watch.test.ts, a6d/",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-492",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 329,
+        "title": "An answer asked for before the connection opened bars nobody",
+        "evidence": "[missing context] Green in the other reviewer's orders and in my random ones; without countsFrom (w4) the app's tests fail.",
+        "test": "data/t048-a7cd-opus-r1/a6d/, watch.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-493",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 339,
+        "title": "A lost question is followed by the next turn",
+        "evidence": "[missing context] Lost and refused answers count as asked, and the next turn asks again after 5 to 7 minutes.",
+        "test": "data/t048-a7cd-opus-r1/a6d/, watch.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-506",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 181,
+        "title": "The small screen is not hidden from a screen reader beneath the delete screen",
+        "evidence": "[ordinary mistake] When the key is dead while a deletion is open, a small screen with 'Delete my account' lies beneath the delete screen. Every other screen beneath a cover is wrapped in Underneath or not drawn; this one is neither. A screen reader can reach 'Delete my account' while the deletion is being sent and after it, behind the open question. The tap does no harm: the question is already open. Not tried with a real screen reader. Suggestion: draw null there while the delete screen is up, as the suspended screen does, or wrap it in Underneath.",
+        "test": "data/t048-a7cd-opus-r1/silence.test.ts, 'the small state' (small.log: 'Delete my account' listed beside 'Not now' and 'Delete for good')",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-507",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 240,
+        "title": "In the small state the check goes on and sends the deletion again every 5 to 7 minutes",
+        "evidence": "[missing context] The rule holds only while the sign-in counts as good, but update() ends the watch only when the token changes or the account is barred. After a 401 that is held during a deletion the token is still there. If three connections were refused before, the watch asks on; each 401 to the status leads through sessionRejected (line 749) to deleteAccount(). Counted: 10 status questions and 10 DELETE /v1/account in an hour, by themselves; without the watch none. Ten an hour is also the server's limit for deletions, so the person's own press can be refused. The person did ask for the deletion, and the first answered DELETE ends it (401 or 200 both lead out). So it needs a server that answers the status with 401 while the deletion gets no useful answer; that is why it is MINOR. Suggestion: end the watch where the 401 is held.",
+        "test": "data/t048-a7cd-opus-r1/silence.test.ts, 'the small state', rows with watched true (small.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-508",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 217,
+        "title": "Two status questions can be out at once: the one at the closing of a connection stands outside the rule",
+        "evidence": "[missing context] The A7d brief (point 1) and the text of the PR say at most one question is out. The rule itself keeps that. But when an open connection closes, onOffline asks at once by checkAccount(), and the third refused connection asks again about 6 s later. With answers that take 9.9 or 11 s two are out together. The PR's numbers also leave out this first question: after a server stops, a thousand phones ask once at second 0, not spread, and once more a few seconds later. I hold it for MINOR and not MAJOR, though the letter of the brief is broken: the question at the closing is older than A7d, the answers are ordered by number, 62 random orders gave no wrong result, and it is one question more per lost connection. Suggestion: let the closing go through the same rule, or name the exception and the first burst in the text.",
+        "test": "data/t048-a7cd-opus-r1/watch.test.ts, the counts for an hour (watch1.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-509",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 74,
+        "title": "A connection that is accepted and closed at once is tried again every second, with a status question each time",
+        "evidence": "[missing context] Each opening sets the waiting time back to one second and each closing asks for the status. In my model without the server's limits: 3600 status questions and 7199 requests in an hour from one phone. The server's limit of 10 event connections a minute would hold it to about 600 an hour (reckoned, not run). It was so before A7d. It needs a server or a proxy that lets connections open and drops them. Suggestion: set the waiting time back only after a connection has lasted some seconds.",
+        "test": "data/t048-a7cd-opus-r1/watch.test.ts, 'events accepted and closed at once' (watch1.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-510",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7dFixes.test.ts",
+        "line": 252,
+        "title": "The test of the silent registration form covers one of its three sentences",
+        "evidence": "[ordinary mistake] RegisterScreen says three things: the app is too old, an invitation is needed, and the error. The test puts only the first one under the question. When the silence is taken from the error (r3) or from the invitation (r4), no test I ran notices. The code is right in both.",
+        "test": "data/t048-a7cd-opus-r1/faults.js r3 and r4 (faults-x.log, faults-y.log, faults-p.log)",
+        "decision": null
+      }
+    ]
+  }
+}

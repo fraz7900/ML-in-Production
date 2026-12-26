@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "eea568863de5ee7438a32b0e44fbfb8f4a907404",
+  "base": "b8a857b1d52b29e021cff233a59d411c8f05ac40",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "186bc880-3816-4e55-a1e3-739c78525895"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T02:55:07.773476+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS, for what A7c does itself. It must not go anywhere without A7d. T-052 A7c b8a857b1..eea56886 (with the merge of 70df9162), fresh Opus, round 1. The crash F-T-052-286 came in with A7b1, is still in A7c's head and is repaired only in A7d (ff150c47); everything here was therefore run at ff150c47. Points of T-052: 252 and 301 fixed, 286 repaired in A7d. Points of other tasks: F-T-048-466 fixed (while a sign-out drains no read goes out, a block still does); F-T-048-471 fixed, its repair here is replaced by the one rule of A7d; F-T-048-476 fixed (both cases end on the storage screen, 'try again' erases nothing, 'start over' leads out and holds at the next start); F-T-048-477 fixed (broken off at 10 s, a late 201 is not taken and its sign-in is ended once); F-T-048-478 fixed (the sentence claims no visible profile); F-T-051-296 fixed (the list of speakers names what keeps each silent); F-T-051-297 fixed. The joining keeps the promises of A7b1 and A7b2: 12 joined cases with the real React, among them a chat that closes itself beneath a call, beneath the update notice, under the sign-out question and under the delete screen. One known point stays open in another form: after such a silent closing the notice is drawn but not said later (F-T-052-289, for A7f). 287, 288, 290, 291, 302 and 303 also stay open and are not raised anew. Older tests changed on purpose lost nothing. Checks: 118 suites, 1882 passed, 10 todo; typecheck and lint clean. Not checked: a phone, a real screen reader, a real server, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-052-252",
+        "severity": "BLOCKER",
+        "class": "out-of-diff",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 62,
+        "title": "An open chat or profile of a person who is gone closes",
+        "evidence": "[missing context] With the real React a chat closes after a front, after a reconnect and after a 404, also beneath a cover, and a profile closes too. With a report being written the view stays without the name. It needs A7d, because without the repair of 286 the app falls over when a chat is opened.",
+        "test": "data/t048-a7cd-opus-r1/joined.test.ts, gone.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-286",
+        "severity": "BLOCKER",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 113,
+        "title": "The app falls over when a chat or a profile is opened: repaired in A7d, not in A7c",
+        "evidence": "[ordinary mistake] Still there at eea56886; repaired in ff150c47. Status fixed holds only for the two slices together. At ff150c47: random walks in the development build (12), the production build and strict mode (22 each), and every screen by hand, without a thrown error or a complaint of React. Every effect in src/ and App.tsx returns nothing or a function. With the old line put back (fault p3) three of my probes and the app's openChatGone fail.",
+        "test": "data/t048-a7cd-opus-r1/monkey.test.ts, crash.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-301",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/tapGuard.ts",
+        "line": 29,
+        "title": "A touch that was dragged away no longer makes a later activation dead",
+        "evidence": "[ordinary mistake] On the call, the delete screen, the suspended screen and its question, an activation without a touch counts at the first try after a touch was dragged off, also on the next call. The guards of 262 still hold at 499 and 500 ms.",
+        "test": "data/t048-a7cd-opus-r1/guards.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7cFixes.test.ts",
+        "line": 122,
+        "title": "The app's tests do not notice when the shared Button stops passing on the end of a touch",
+        "evidence": "[ordinary mistake] Fault p10 takes onPressOut out of src/ui/kit.tsx:49. That undoes 301 everywhere, and none of the app's tests I ran with it notice; my guard probe does, in five rows. It is the same gap as g13 of F-T-052-302 for the start of a touch: the tests look at the property on the element, not at what the Button does with it. A second small gap: fault p5 lets the late clearing forget a newer touch too, and no test sees it. The code is right in both.",
+        "test": "data/t048-a7cd-opus-r1/faults.js p10 and p5 (faults-p10.log, faults-p.log), guards.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
