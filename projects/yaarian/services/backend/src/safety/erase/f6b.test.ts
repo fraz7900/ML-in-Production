@@ -239,16 +239,16 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
       await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '48 hours' WHERE id = 1");
 
       let closePromise: Promise<void> | undefined;
-      let closeHandle: (() => Promise<void>) | undefined;
       let triggered = false;
+      const ref: { close?: () => Promise<void> } = {};
       const wrappedPool = Object.create(suite.pool) as typeof suite.pool;
       const origQuery = suite.pool.query.bind(suite.pool);
       wrappedPool.query = (async (...args: Parameters<typeof origQuery>) => {
         const res = await origQuery(...args);
-        const sql = typeof args[0] === "string" ? args[0] : args[0].text;
+        const sql = typeof args[0] === "string" ? args[0] : (args[0] as { text?: string })?.text ?? "";
         if (!triggered && sql.includes("SELECT f.id")) {
           triggered = true;
-          closePromise = closeHandle?.();
+          closePromise = ref.close?.();
         }
         return res;
       }) as typeof origQuery;
@@ -259,7 +259,7 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
         warn: () => undefined,
         pause: async () => undefined,
       });
-      closeHandle = () => loop.close();
+      ref.close = () => loop.close();
       await loop.tick();
       await closePromise;
       expect(triggered).toBe(true);
