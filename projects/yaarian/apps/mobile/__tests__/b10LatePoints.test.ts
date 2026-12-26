@@ -13,10 +13,12 @@ import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
 import { REPORT_THANKS_TEXT } from "../src/ui/ReportPanel";
 import { openerLine } from "../src/viewmodel/chat";
-import { GENERAL_INTRO_TEXT } from "../src/viewmodel/discovery";
+import { UNKNOWN_INTRO_TEXT } from "../src/viewmodel/discovery";
 import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
-import { FRIENDSHIP, INSTALL_ID, ME, OTHER, makeMessage, makeRequest } from "../test-support/fixtures";
+import { FRIENDSHIP, INSTALL_ID, ME, makeMessage, makeRequest } from "../test-support/fixtures";
 import { accountFor, memoryStorage, sessionOf } from "../test-support/storageFakes";
+
+const OTHER = "acct_FFFFFFFFFFFFFFFFFFFFFF" as never;
 
 const CATALOG = { interests: ["music"], languages: ["en", "ur"] };
 const THEM = accountFor("B") as never;
@@ -50,7 +52,7 @@ test("151: mounted RequestsScreen shows a real unknown-prompt event with general
     listFriendRequests: async () => ({ items: [] }),
     actOnFriendRequest: jest.fn(),
   } as unknown as ApiClient;
-  const app = mount(React.createElement(RequestsScreen, { api, me: ME, bus, onAccepted: jest.fn() }));
+  const app = mount(React.createElement(RequestsScreen, { api, me: ME, bus, onFriendsChanged: jest.fn(), scope: undefined }));
   await app.pass(50);
   const frame = {
     v: 1,
@@ -62,7 +64,7 @@ test("151: mounted RequestsScreen shows a real unknown-prompt event with general
   expect(parsed.kind).toBe("event");
   if (parsed.kind === "event") bus.publish(parsed.event);
   await app.pass(50);
-  expect(app.text()).toContain(GENERAL_INTRO_TEXT);
+  expect(app.text()).toContain(UNKNOWN_INTRO_TEXT);
   app.unmount();
 });
 
