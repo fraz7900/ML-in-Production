@@ -28,9 +28,12 @@ const firstTest = () => Object.fromEntries(block.trim().split("\n").map((line) =
 
 describe("the README's list of settings", () => {
   it("names every setting the server reads, once, and no other", () => {
-    const read = ["DEPLOY_ENV", ...names(schema, /^ {4}([A-Z][A-Z0-9_]*):/gm)];
-    expect(read.length).toBeGreaterThan(40);
-    expect(rows.map((row) => quoted(row[0]!)[0]).sort()).toEqual(read.sort());
+    // The staff command reads its own three from the environment, beside the server's.
+    const staff = names(read("src/staff/main.ts"), /\b(STAFF_[A-Z_]+): [a-z]+,/g);
+    expect(staff).toEqual(["STAFF_NAME", "STAFF_ACCOUNT", "STAFF_ADULTS_ONLY"]);
+    const said = ["DEPLOY_ENV", ...names(schema, /^ {4}([A-Z][A-Z0-9_]*):/gm), ...staff];
+    expect(said.length).toBeGreaterThan(40);
+    expect(rows.map((row) => quoted(row[0]!)[0]).sort()).toEqual(said.sort());
   });
 
   it("gives the defaults that development has", () => {

@@ -94,11 +94,11 @@ it.skipIf(skipDbTests)("P3 releases a connection granted after the budget withou
 });
 
 it("P5 rejects partition sizes that would use the Postgres reserve", () => {
-  // F-T-051-371: the readiness check's one connection counts too.
-  const env = { DEPLOY_ENV: "test", DB_MAX_CONNECTIONS: "100", DB_FOREGROUND_POOL_SIZE: "75",
+  // F-T-051-371: the readiness check's one connection counts too, and the two of the staff command beside the server.
+  const env = { DEPLOY_ENV: "test", DB_MAX_CONNECTIONS: "100", DB_FOREGROUND_POOL_SIZE: "73",
     DB_MAINTENANCE_POOL_SIZE: "5", DB_DELIVERY_POOL_SIZE: "5", DB_PRE_AUTH_POOL_SIZE: "4" };
   expect(readConfig({ DEPLOY_ENV: "test" })).toMatchObject({ DB_MAX_CONNECTIONS: 100, DB_FOREGROUND_POOL_SIZE: 10,
     DB_MAINTENANCE_POOL_SIZE: 3, DB_DELIVERY_POOL_SIZE: 6, DB_PRE_AUTH_POOL_SIZE: 3 });
   expect(() => readConfig(env)).not.toThrow();
-  expect(() => readConfig({ ...env, DB_FOREGROUND_POOL_SIZE: "76" })).toThrow();
+  expect(() => readConfig({ ...env, DB_FOREGROUND_POOL_SIZE: "74" })).toThrow();
 });
