@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "7fae2485a0c1acac801ed3827c88445f75e53bdb",
+  "base": "e25fc88243ed438451cc2ec011ed968c490ff340",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "86389d4b-acb1-449b-871d-acd89d4b3579"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T15:48:47.410991+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J3h, fresh Opus, slice e25fc882..7fae2485. No BLOCKER, no MAJOR. All old points are repaired: 530 = 540 = the rest of 522, 511, 541, 531, 542, 500, 501, 502, 471. Four new MINOR points (550 to 553), none in the running server and none that makes a point of the brief untrue. The range changes one place in lock-sites.ts, which only tests import, and four test files. Real files: 69 lock sites, 0 violations. 483 table names in the real SQL texts, each replaced by `invitations`: the head finds every one that 27c2e354 finds. 24 planted cases, one by one, each proven loaded. Touched tests 536 of 536 (three parts, one worker each), typecheck and lint clean. No full run, no container.",
+    "findings": [
+      {
+        "id": "F-T-051-550",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 659,
+        "title": "A quoted `--` before the table name on the same line still hides the statement; 27c2e354 found it for invitations",
+        "evidence": "[ordinary mistake] stripSqlComments does not know quoted values. `SELECT '--' AS dash FROM invitations` and `WITH v AS (SELECT '--') DELETE FROM invitations`, each on one line, give 1 violation at 27c2e354 and 0 at the head. The same for a quoted '/*' before and a quoted '*/' after the name, and for `${i--}` in a template. account_erasures has the same gap. It was so at e25fc882 too, so J3h did not add it. Why only MINOR: no SQL text in src holds -- or /* today, all 483 real places are still found, and the quoted -- must stand before the name on its line. With a line break between them it is found.",
+        "test": "data/j3h-O/locks.mjs, logs/locks.log. Smallest repair: for invitations count the text with OR without its comments, as 27c2e354 did.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-551",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.test.ts",
+        "line": 191,
+        "title": "No test holds that comments are taken out at all",
+        "evidence": "[ordinary mistake] With `unescaped(sql)` in place of `unescaped(stripSqlComments(sql))` all 44 tests of lock-sites.test.ts stay green. The eight new cases hold the order (the old order is red in all eight), but a name after a comment is found without any removal too. What the removal is for has no test: the words FOR UPDATE SKIP LOCKED only in a comment of small-clean.ts must not count as a lock. The code is right: the head gives 1 violation for that, with -- and with /* */.",
+        "test": "data/j3h-O/run.mjs commentsKept, logs/commentsKept.log; logs/locks.log 'lock only in -- comment'. One more case in the 522 table is enough.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-552",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 149,
+        "title": "If the preload file cannot be written, the clean-up fails, hides the real error and leaves the folder",
+        "evidence": "[ordinary mistake] With writeFile failing ('disk is full') the test reports ENOENT from unlink instead, and the empty folder yaarian-j3h-* stays, because rmdir comes after unlink. Every other failure in the middle leaves no process and no folder: a child that never starts (20 s), one that dies at the start, a failure with the proxy open, a child that does not end within 15 s.",
+        "test": "data/j3h-O/run.mjs midNoFile, logs/midNoFile.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-553",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 18,
+        "title": "The time after close compares the wall clocks of two processes",
+        "evidence": "[ordinary mistake] elapsedClock is timeOrigin + now, and timeOrigin is the wall clock at the start of each process. With the child's origin 1 s later the silent case is red (1021 ms instead of at least 1500) although the program was right, and the healthy case passes with -965 ms. It takes a clock step of more than about 0.5 s forward (silent) or 1.5 s back (healthy) between the starts of the two processes, a few seconds apart: very rare, for instance a virtual machine that wakes up. Not a load problem: green on one processor shared with three endless loops.",
+        "test": "data/j3h-O/run.mjs clockForward, logs/clockForward.log. Smallest repair: the parent notes its own time when APP_CLOSED arrives.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-051-530",
+        "status": "fixed",
+        "evidence": "All reproductions of both reviewers give 1 for both tables: -- before the statement, before the name, real and written line break, CRLF, a ; or /* inside the comment. The old order is red in all eight new cases."
+      },
+      {
+        "id": "F-T-051-540",
+        "status": "fixed",
+        "evidence": "Same as 530. What is left against 27c2e354 is the quoted --, see 550."
+      },
+      {
+        "id": "F-T-051-522",
+        "status": "fixed",
+        "evidence": "Same as 530, also in staff/decide.ts and small-clean.ts. A lock that stands only in a -- comment no longer counts, a comment inside a valid lock is allowed."
+      },
+      {
+        "id": "F-T-051-511",
+        "status": "fixed",
+        "evidence": "Same as 522."
+      },
+      {
+        "id": "F-T-051-541",
+        "status": "fixed",
+        "evidence": "Fixed handle jhshutdown. With Date.now() fixed at 1798243220313 the silent case is green."
+      },
+      {
+        "id": "F-T-051-531",
+        "status": "fixed",
+        "evidence": "A failed close that ends with 0 is red, without the runtime_failed line red, without process.exitCode red."
+      },
+      {
+        "id": "F-T-051-542",
+        "status": "fixed",
+        "evidence": "Fallback of 5 s red (5009 ms), no fallback red (15 s limit), exit at once red, fallback without unref red in the healthy case; a healthy close of 2.1 s green. Measured after close: healthy 18 ms, silent 2012 ms. From the signal at most 2020 ms of the 15 s."
+      },
+      {
+        "id": "F-T-051-500",
+        "status": "fixed",
+        "evidence": "A handler that never answers is red (headersSent false), a short answer is red, the cut without the upgraded sockets is red. A stall of 0.9 s just before the check stays green."
+      },
+      {
+        "id": "F-T-051-501",
+        "status": "fixed",
+        "evidence": "The first channel twice is red."
+      },
+      {
+        "id": "F-T-051-502",
+        "status": "fixed",
+        "evidence": "revocations.listen 5.1 s later is green in 18 s; the limit is 30 s for the wait and 60 s for the test."
+      },
+      {
+        "id": "F-T-051-471",
+        "status": "fixed",
+        "evidence": "Without upgraded.delete the test is red (destroy called once). Without the cut it is red by the time limit."
+      }
+    ]
+  }
+}

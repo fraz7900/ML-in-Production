@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.test.ts (44 tests | 8 failed | 36 skipped) 27ms
+   ❯ T-029 S0a static lock-site scan (P-static) (44)
+     ❯ 530: SQL line comments in invitations (4)
+       × rejects a forbidden write with a real line break before DELETE 11ms
+       × rejects a forbidden write with a real line break before table 3ms
+       × rejects a forbidden write with a escaped line break before DELETE 2ms
+       × rejects a forbidden write with a escaped line break before table 2ms
+     ❯ 530: SQL line comments in account_erasures (4)
+       × rejects a forbidden write with a real line break before DELETE 2ms
+       × rejects a forbidden write with a real line break before table 4ms
+       × rejects a forbidden write with a escaped line break before DELETE 1ms
+       × rejects a forbidden write with a escaped line break before table 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a real line break before DELETE
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a real line break before table
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a escaped line break before DELETE
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a escaped line break before table
+AssertionError: expected [] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "file": "calls/routes.ts",
+  "rule": "T-051 the invitations table outside auth/invitations.ts and the registration",
+}
+
++ Received:
+[]
+
+ ❯ src/lock-sites.test.ts:208:37
+    206|     ])("rejects a forbidden write with a %s", (_name, sql) => {
+    207|       const mutated = fenced({ [file]: `await db.query(\`${sql}\`);` }…
+    208|       expect(s0Violations(mutated)).toContainEqual(expect.objectContai…
+       |                                     ^
+    209|     });
+    210|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a real line break before DELETE
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a real line break before table
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a escaped line break before DELETE
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a escaped line break before table
+AssertionError: expected [] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "file": "auth/small-clean.ts",
+  "rule": "T-052 account_erasures update without FOR UPDATE SKIP LOCKED",
+}
+
++ Received:
+[]
+
+ ❯ src/lock-sites.test.ts:208:37
+    206|     ])("rejects a forbidden write with a %s", (_name, sql) => {
+    207|       const mutated = fenced({ [file]: `await db.query(\`${sql}\`);` }…
+    208|       expect(s0Violations(mutated)).toContainEqual(expect.objectContai…
+       |                                     ^
+    209|     });
+    210|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 36 skipped (44)
+   Start at  10:29:23
+   Duration  868ms (transform 67%, import 30%, tests 3%)
+

@@ -1,0 +1,8 @@
+SELECT '--'; DELETE FROM invitations WHERE false [ 'SELECT', 'DELETE' ]
+SELECT '--' FROM invitations [ 'SELECT' ]
+SELECT '/*'; DELETE FROM invitations WHERE false; SELECT '*/' [ 'SELECT', 'DELETE', 'SELECT' ]
+SELECT '--;' FROM invitations [ 'SELECT' ]
+SELECT '--'; DELETE FROM account_erasures WHERE false [ 'SELECT', 'DELETE' ]
+SELECT '--' FROM account_erasures [ 'SELECT' ]
+SELECT '/*'; DELETE FROM account_erasures WHERE false; SELECT '*/' [ 'SELECT', 'DELETE', 'SELECT' ]
+SELECT '--;' FROM account_erasures [ 'SELECT' ]

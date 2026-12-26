@@ -1,0 +1,17 @@
+
+> test
+> vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3h-O/vitest.config.mjs src/stop-shutdown.test.ts -t 463: --reporter=verbose --maxWorkers=1
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 480: stops in under 2 s after a healthy events socket using its own pools
+ ✓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout) 16299ms
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 481/451/500: holds an unread long upgrade response open until cut at requestTimeout
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 3 skipped (4)
+   Start at  10:24:10
+   Duration  17.90s (tests 96%, transform 3%, import 1%)
+

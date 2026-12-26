@@ -1,0 +1,42 @@
+files 80 sites 69 violations head 0 e25 0 27c 0
+case | invitations 27c e25 head | erasures (e25 head) calls/routes, staff/decide, small-clean
+530 -- line, DELETE | 1 0 1 | 01 01 01 
+530 -- line, UPDATE | 1 0 1 | 01 01 01 
+530 -- before name | 1 0 1 | 01 01 01 
+530 written \n | 1 0 1 | 01 01 01 
+530 written \n before name | 1 0 1 | 01 01 01 
+530 written \r\n | 1 0 1 | 01 01 01 
+530 real CRLF | 1 0 1 | 01 01 01 
+real lone CR | 1 0 0 | 00 00 00   <-- weaker than 27c2e354
+530 read, -- above | 1 0 1 | 01 00 00 
+-- with ; in it | 1 1 1 | 11 11 11 
+-- with /* in it | 1 0 1 | 01 01 01 
+/* with -- in it | 1 1 1 | 11 11 11 
+unfinished /* | 1 1 1 | 11 11 11 
+/* in quoted value, no end | 1 1 1 | 11 11 11 
+/* */ around, both quoted | 1 0 0 | 00 00 00   <-- weaker than 27c2e354
+-- quoted, next line | 1 0 1 | 01 00 00 
+-- quoted, SAME line | 1 0 0 | 00 00 00   <-- weaker than 27c2e354
+-- quoted, SAME line, write | 1 0 0 | 00 00 00   <-- weaker than 27c2e354
+-- quoted after the name | 1 1 1 | 11 11 11 
+template ${} before | 1 1 1 | 11 11 11 
+template ${i--} | 1 0 0 | 00 00 00   <-- weaker than 27c2e354
+template ${} in a comment line | 1 0 1 | 01 01 01 
+nested template | 1 1 1 | 11 00 00 
+escaped line break | 1 1 1 | 11 11 11 
+escaped break inside name | 1 1 1 | 11 11 11 
+comment, two backslashes n | 1 0 0 | 00 00 00   <-- weaker than 27c2e354
+comment, \x0a | 0 0 0 | 00 00 00 
+written \t | 1 1 1 | 11 11 11 
+ONLY, quoted, public | 1 1 1 | 11 11 11 
+TRUNCATE | 1 1 1 | 11 11 11 
+joined text | 1 1 1 | 11 11 11 
+name only in a comment | 1 0 0 | 00 00 00   <-- weaker than 27c2e354
+import path | 0 0 0 | 00 00 00 
+small-clean, valid lock | e25 0 head 0
+small-clean, valid lock, -- between its words | e25 1 head 0
+small-clean, lock only in -- comment | e25 0 head 1
+small-clean, lock only in /* */ | e25 1 head 1
+small-clean, write word only in -- comment | e25 0 head 0
+real texts tried 483 seen by 27c2e354 and not by head 0 []
+texts of src with -- or /*: 0 []

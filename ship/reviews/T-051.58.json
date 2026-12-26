@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "7fae2485a0c1acac801ed3827c88445f75e53bdb",
+  "base": "e25fc88243ed438451cc2ec011ed968c490ff340",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c8b0da6f-77b9-46a2-9caf-7374894c3316"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T15:32:27.011555+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Astra S T-051 J3h e25fc88243ed438451cc2ec011ed968c490ff340..7fae2485a0c1acac801ed3827c88445f75e53bdb. Old reproductions fixed. MAJOR 560 is a different regression. MINOR 561–563 concern test coverage, cleanup and timing. No runtime diff. Shared build, workspace typecheck and 536 tests in 21 files passed, 69 sites and zero violations. One worker, file cache off, separate load marks. The pre-existing single SELECT '--' FROM invitations and TS hex newline limitations also remain (scan.log). No full suite, lint rerun or container. Both database runs ended with zero suite schemas and DROP DATABASE yaarian_j3hs_test. No tracked changes. Scratch retained for collection.",
+    "findings": [
+      {
+        "id": "F-T-051-560",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 659,
+        "title": "A quoted comment marker now hides a later forbidden statement",
+        "evidence": "[ordinary mistake] J3g 522 and the J3h preservation check require real table references and each unlocked cleaner write to count. In friends.ts, await db.query(`SELECT '--'; DELETE FROM invitations WHERE false`); gives 1 hit at 27c2e354, 1 at e25fc882, 0 at head. With account_erasures the hit goes from 1 to 0 in friends.ts, staff/read.ts and auth/small-clean.ts. The new prepare callback strips through the end of the literal before splitting statements. It mistakes quoted dashes for a comment. Quoted /* and */ in separate SELECTs also swallow the DELETE between them. This requires unusual SQL and affects future checks only. No current server query changed. Respect quoted SQL when removing comments or retain an independent conservative mention check.",
+        "test": "data/j3h-S/scan.mjs (node data/j3h-S/scan.mjs from repo root), scan.log, run.py postgres case and postgres.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-561",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 38,
+        "title": "The silent case passes with the database still responding",
+        "evidence": "[ordinary mistake] Removing proxy.silence() alone left the real program test green. The injected interval always keeps the process alive, so the 2 s assertion exercises the fallback but cannot confirm that a database connection actually went silent. Keep the forced handle for the timing case and independently check that the proxy suppressed traffic on an open connection.",
+        "test": "data/j3h-S/run.py noSilence, loaded.log, noSilence.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 167,
+        "title": "A failed preload write leaves the temporary folder and masks the setup error",
+        "evidence": "[ordinary mistake] A simulated write failure before close.mjs was created produced ENOENT from unlink and skipped rmdir. The empty directory yaarian-j3h-8G9Ady remains in scratch. This requires a filesystem failure such as exhaustion of free space. Handle missing files and ensure folder cleanup runs even after an unlink error.",
+        "test": "data/j3h-S/run.py writeFail, loaded.log, writeFail.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-563",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 16,
+        "title": "The 15 s signal deadline can reject a correct 2 s fallback during maintenance",
+        "evidence": "[ordinary mistake] On the unmodified server, let setup overlap the one-second sweep and silence the proxy immediately after forwarding the room_cleanup query. The 15 s timer wins before APP_CLOSED. With only the outer limit widened and timing recorded, the same schedule exited 0 after 19.536 s from SIGTERM and 2.023 s from close. app.ts awaits maintenance, which can spend 12.5 s on a query and then make further checkouts with 2.5 s limits. A slow setup must land in a narrow window. The ordinary run passed. The brief specified 15 s, so treat this as a test timing limitation. Synchronize the cutoff with idle maintenance or widen the outer guard while keeping the post-close assertions.",
+        "test": "data/j3h-S/timing.py, busy.log, busyControl.log, loaded.log",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-051-471",
+        "status": "fixed",
+        "evidence": "Leaving the closed socket in the set triggered one destroy call at cutoff and failed."
+      },
+      {
+        "id": "F-T-051-500",
+        "status": "fixed",
+        "evidence": "A handler that never answers failed at headersSent."
+      },
+      {
+        "id": "F-T-051-501",
+        "status": "fixed",
+        "evidence": "Repeating the first channel failed the exact comparison."
+      },
+      {
+        "id": "F-T-051-502",
+        "status": "fixed",
+        "evidence": "A 5100 ms delay before listen passed with both 5500 ms replies."
+      },
+      {
+        "id": "F-T-051-511",
+        "status": "fixed",
+        "evidence": "Original newline examples and continued table names count again."
+      },
+      {
+        "id": "F-T-051-522",
+        "status": "fixed",
+        "evidence": "Newline DELETE and UPDATE count in the restricted files. See 560 for a distinct missed statement."
+      },
+      {
+        "id": "F-T-051-530",
+        "status": "fixed",
+        "evidence": "All eight real and written newline cases passed and went red with the old order."
+      },
+      {
+        "id": "F-T-051-531",
+        "status": "fixed",
+        "evidence": "The real child returning 0 after failed close failed the exit-code assertion."
+      },
+      {
+        "id": "F-T-051-540",
+        "status": "fixed",
+        "evidence": "The old invitations newline examples count again. See 560 for a different regression."
+      },
+      {
+        "id": "F-T-051-541",
+        "status": "fixed",
+        "evidence": "The real silent case passed at Date.now() = 1798243220313 with jhshutdown."
+      },
+      {
+        "id": "F-T-051-542",
+        "status": "fixed",
+        "evidence": "Five seconds failed at 5015 ms, no fallback timed out after APP_CLOSED, and a 2.1 s healthy close passed."
+      }
+    ]
+  }
+}

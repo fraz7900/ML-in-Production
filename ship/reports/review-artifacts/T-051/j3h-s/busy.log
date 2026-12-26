@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/index-shutdown.test.ts (3 tests | 1 failed | 2 skipped) 17471ms
+   ❯ T-051 J3g index.ts shutdown exit (F-T-051-490) (3)
+     × exits 0 about 2 s after close when the DB falls silent and a handle stays open 16730ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+Error: child did not exit within 15000 ms: {"commit":"unknown"}
+{"error":"friend_calls_without_webhook"}
+{"method":"POST","route":"/v1/accounts","status":201,"duration":39.65}
+{"error":"ring_sweep_failed"}
+{"error":"talk_sweep_failed"}
+{"error":"internal"}
+
+ ❯ runChild src/index-shutdown.test.ts:166:39
+    165|       proxy?.end();
+    166|       await childClosed;
+    167|       await unlink(preloadPath);
+       |              ^
+    168|       await rmdir(folder);
+    169|     }
+ ❯ src/index-shutdown.test.ts:188:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  10:31:01
+   Duration  18.11s (tests 97%, transform 2%, import 1%)
+

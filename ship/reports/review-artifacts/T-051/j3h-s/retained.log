@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/upgrade.test.ts (36 tests | 1 failed | 35 skipped) 1688ms
+   ❯ upgrade requests that get no upgrade (requires compose) (36)
+     × 471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets 972ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > 471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets
+AssertionError: expected "Mock" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st Mock call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ src/upgrade.test.ts:184:29
+    182|         await app.close();
+    183|         expect(cut).toHaveBeenCalledOnce();
+    184|         expect(destroy).not.toHaveBeenCalled();
+       |                             ^
+    185|       } finally {
+    186|         cut.mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  10:30:33
+   Duration  2.29s (tests 76%, transform 15%, import 9%)
+

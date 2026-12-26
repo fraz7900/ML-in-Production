@@ -1,0 +1,27 @@
+none: green (want green) loaded=true 7s [3 passed (3)] left={"processes":0,"folders":[]} 
+p541_clock: green (want green) loaded=true 6.3s [1 passed | 2 skipped (3)] left={"processes":0,"folders":[]} 
+p531_zero: red (want red) loaded=true 3.2s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} AssertionError: expected +0 to be 1 // Object.is equality
+p502_late: green (want green) loaded=true 18.3s [1 passed | 3 skipped (4)] left={"processes":0,"folders":[]} 
+p501_twice: red (want red) loaded=true 13s [1 failed | 3 skipped (4)] left={"processes":0,"folders":[]} AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+p471_kept: red (want red) loaded=true 3.3s [1 failed | 35 skipped (36)] left={"processes":0,"folders":[]} AssertionError: expected "Mock" to not be called at all, but actually been called 1 times
+p500_never: red (want red) loaded=true 4.3s [1 failed | 3 skipped (4)] left={"processes":0,"folders":[]} AssertionError: expected false to be true // Object.is equality
+p542_five: red (want red) loaded=true 8s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} AssertionError: expected 5008.597900390625 to be less than 4000
+p542_none: red (want red) loaded=true 18s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} Error: child did not exit within 15000 ms: {"commit":"unknown"}
+p542_slowClose: green (want green) loaded=true 4.8s [1 passed | 2 skipped (3)] left={"processes":0,"folders":[]} 
+p530_e25: red (want red) loaded=true 1.1s [8 failed | 36 skipped (44)] left={"processes":0,"folders":[]} AssertionError: expected [] to deep equally contain ObjectContaining{…} // AssertionError: expected [] to deep equally contain ObjectContaining{…}
+notUnref: red (want red) loaded=true 4.5s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} AssertionError: expected 2011.156494140625 to be less than 1500
+atOnce: red (want red) loaded=true 3.1s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} AssertionError: expected 9.71435546875 to be greater than or equal to 1500
+noWord: red (want red) loaded=true 2.5s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} AssertionError: expected [ '{"commit":"unknown"}', …(3) ] to include '{"error":"runtime_failed"}'
+noCode: red (want red) loaded=true 2.5s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} AssertionError: expected +0 to be 1 // Object.is equality
+noCutUpgraded: red (want red) loaded=true 31.9s [1 failed | 3 skipped (4)] left={"processes":0,"folders":[]} AssertionError: expected 'timeout' to be 'stopped' // Object.is equality
+smallAnswer: red (want red) loaded=true 1.9s [1 failed | 3 skipped (4)] left={"processes":0,"folders":[]} AssertionError: expected +0 to be 1 // Object.is equality
+noCutTimer: red (want red) loaded=true 61.8s [1 failed | 35 skipped (36)] left={"processes":0,"folders":[]} TestTimeoutError: Test timed out in 60000ms.
+commentsKept: green (want red) loaded=true 3s [44 passed (44)] left={"processes":0,"folders":[]} 
+midNoStart: red (want red) loaded=true 3s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} 
+Error: shutdown test could not find the app // Error: child did not start: file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3h-O/tmp/yaarian-j3h-vBJ5IO/close.mjs:11
+midDies: red (want red) loaded=true 2.8s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} 
+Error: shutdown test could not find the app // Error: child did not start: file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3h-O/tmp/yaarian-j3h-amWmjO/close.mjs:11
+midNoFile: red (want red) loaded=true 3.4s [1 failed | 2 skipped (3)] left={"processes":0,"folders":["yaarian-j3h-V3RBfy"]} Error: ENOENT: no such file or directory, unlink '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3h-O/tmp/yaarian-j3h-V3RBfy/close.mjs' // Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'unlink', path: '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j3h-O/tmp/yaarian-j3h-V3R
+midNoProxy: red (want red) loaded=true 4.9s [1 failed | 2 skipped (3)] left={"processes":0,"folders":["yaarian-j3h-V3RBfy"]} Error: in the middle
+clockForward: red (want ?) loaded=true 9.9s [1 failed | 2 passed (3)] left={"processes":0,"folders":["yaarian-j3h-V3RBfy"]} AssertionError: expected 1021.1455078125 to be greater than or equal to 1500
+stall: green (want ?) loaded=true 6.1s [1 passed | 3 skipped (4)] left={"processes":0,"folders":["yaarian-j3h-V3RBfy"]} 

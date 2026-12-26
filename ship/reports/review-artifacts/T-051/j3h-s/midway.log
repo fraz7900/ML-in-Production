@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/index-shutdown.test.ts (3 tests | 1 failed | 2 skipped) 2267ms
+   ❯ T-051 J3g index.ts shutdown exit (F-T-051-490) (3)
+     × exits 0 about 2 s after close when the DB falls silent and a handle stays open 1353ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+Error: stop after websocket open
+ ❯ runChild src/index-shutdown.test.ts:152:15
+    151|         proxy.silence();
+    152|       }
+    153|       child.kill("SIGTERM");
+       |       ^
+    154|       const result = await Promise.race([
+    155|         exited,
+ ❯ src/index-shutdown.test.ts:181:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  10:31:43
+   Duration  2.83s (tests 82%, transform 11%, import 7%)
+

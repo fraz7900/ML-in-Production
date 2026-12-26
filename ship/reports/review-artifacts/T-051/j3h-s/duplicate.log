@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/stop-shutdown.test.ts (4 tests | 1 failed | 3 skipped) 11883ms
+   ❯ T-051 J3e shutdown with own pools (requires compose) (4)
+     × 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout) 11151ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)
+AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "LISTEN yaarian_session_revocation",
+-   "LISTEN yaarian_requests_ended",
++   "LISTEN yaarian_session_revocation",
+  ]
+
+ ❯ src/stop-shutdown.test.ts:139:20
+    137|       if (outcome !== "stopped") await captured[0]?.close();
+    138|       expect(listens).toBe(2);
+    139|       expect(seen).toEqual(["LISTEN yaarian_session_revocation", `LIST…
+       |                    ^
+    140|       expect(outcome).toBe("stopped");
+    141|       expect(elapsed).toBeLessThan(20_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  10:30:20
+   Duration  12.46s (tests 96%, transform 2%, import 2%)
+
