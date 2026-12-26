@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+······················································································································································································································································································································································x··················································································································································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Up at 10:30, asleep at 22:15:30"
+AssertionError: expected 'contact' to be null
+
+- Expected:
+null
+
++ Received:
+"contact"
+
+ ❯ src/bio.test.ts:31:30
+     29|     "Quran 2:255-257", "Surah 55:13, 94:5", "Psalm 23:1-4, 91:1-2", "L…
+     30|   ])("takes %j", (text) => {
+     31|     expect(bioProblem(text)).toBeNull();
+       |                              ^
+     32|     expect(Bio.parse(text)).toBe(text);
+     33|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 520 passed (521)
+   Start at  04:19:47
+   Duration  537ms (tests 46%, transform 32%, import 21%, worker 1%)
+

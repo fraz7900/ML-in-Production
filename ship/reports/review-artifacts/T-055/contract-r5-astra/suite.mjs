@@ -1,0 +1,1 @@
+export default {cacheDir: new URL("./shared-cache",import.meta.url).pathname, test:{maxWorkers:1,experimental:{fsModuleCache:false}}}

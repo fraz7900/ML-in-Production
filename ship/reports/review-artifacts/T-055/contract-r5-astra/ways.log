@@ -1,0 +1,104 @@
+contact  -> contact  192.0.2.1
+contact  -> contact  ip 192.0.2.1:8080
+ok       -> contact  ip.192.0.2.1
+ok       -> contact  Server.192.0.2.1
+ok       -> contact  my ip…192.0.2.1
+ok       -> contact  ...192.0.2.1
+contact  -> contact  192.0.2.1.
+contact  -> contact  192.0.2.1...
+contact  -> contact  192.0.2.1.home
+contact  -> contact  (192.0.2.1)
+contact  -> contact  x192.0.2.1x
+contact  -> contact  192.0.2.1abc
+contact  -> contact  １９２．０．２．１
+contact  -> contact  192｡0｡2｡1
+contact  -> contact  192․0․2․1
+contact  -> contact  ۱۹۲.۰.۲.۱
+ok       -> ok       ۱۹۲۔۰۔۲۔۱
+contact  -> contact  १९२.०.२.१
+ok       -> ok       192 . 0 . 2 . 1
+ok       -> ok       192. 0. 2. 1
+ok       -> ok       192[.]0[.]2[.]1
+contact  -> contact  ::ffff:192.0.2.1
+contact  -> contact  64:ff9b::192.0.2.1
+contact  -> contact  2001:db8::1
+contact  -> contact  [2001:db8::1]:80
+contact  -> contact  2001:db8::1/64
+contact  -> contact  ip2001:db8::1
+contact  -> contact  ip:2001:db8::1
+contact  -> contact  my ip:2001:db8::1:
+ok       -> contact  ip::2001:db8::1
+contact  -> contact  ip: 2001:db8::1
+ok       -> contact  2001:db8::1:ip
+ok       -> contact  2001:db8::1:port
+contact  -> contact  2001：db8：：1
+contact  -> contact  ٢٠٠١:db8::١
+contact  -> contact  2001:db8:1:2:3:4:5:6
+contact  -> contact  ip:2001:db8:1:2:3:4:5:6
+contact  -> contact  face:2001:db8:1:2:3:4:5:6
+contact  -> contact  test@[192.0.2.1]
+contact  -> contact  test@(192.0.2.1)
+ok       -> ok       test@ [example]
+ok       -> ok       test@[ example]
+contact  -> contact  0300₨123₨4567
+contact  -> contact  0300₨1₨2₨3₨4₨5₨6₨7
+contact  -> contact  0300৳123৳4567
+contact  -> contact  0300₹123₹4567
+contact  -> contact  0300﷼123﷼4567
+contact  -> contact  0300 ₨ 123 ₨ 4567
+contact  -> contact  0300●123●4567
+ok       -> ok       0300⭐123⭐4567
+contact  -> contact  0300•123•4567
+ok       -> ok       0300➖123➖4567
+ok       -> contact  0-3, 0-0, 1-2, 3-4, 5-6, 7-8
+ok       -> contact  0-3. 0-0. 1-2. 3-4. 5-6. 7
+ok       -> contact  0300, 1-2, 3-4, 5-6, 7
+ok       -> contact  0300 12, 3-4, 5-6, 7-8
+ok       -> contact  0300, 12-3, 4-5, 6-7
+ok       -> contact  +92, 3-0, 0-1, 2-3, 4-5, 6-7
+ok       -> contact  ۰-۳، ۰-۰، ۱-۲، ۳-۴، ۵-۶، ۷-۸
+ok       -> contact  0 - 3, 0 - 0, 1 - 2, 3 - 4, 5 - 6, 7 - 8
+contact  -> contact  0-3 0-0 1-2 3-4 5-6 7-8
+ok       -> ok       2019-23, 2024-56
+ok       -> ok       2019-03, 2020-00, 2021-12, 2022-34
+ok       -> contact  03.01.23, 4.5.67
+ok       -> contact  0300, 1.2.34, 5.6.78
+contact  -> contact  0300, 1.2.34, 567
+ok       -> contact  5,551,200
+contact  -> contact  923,001,234,500
+contact  -> contact  0300 12000000
+contact  -> contact  chai. com
+contact  -> contact  Chai.Me
+contact  -> contact  chai.fm
+ok       -> ok       chai۔com
+contact  -> contact  chai . com
+ok       -> ok       chai .Me
+contact  -> contact  chai.me
+ok       -> ok       Chai.Me now
+ok       -> ok       Follow Chai.Me now
+contact  -> contact  Chai.In/abc
+contact  -> contact  chai.mx
+contact  -> contact  youtu.be/abc
+contact  -> contact  Youtu.Be/abc
+contact  -> contact  YouTu.Be/abc
+contact  -> contact  Youtu.be/abc
+ok       -> ok       Chai.Art/abc
+contact  -> contact  instagram.com/B.Com
+ok       -> ok       B.Com/abc
+ok       -> ok       M.Com/chai
+ok       -> ok       B.Com
+contact  -> contact  I.Com.pk
+ok       -> ok       B.Com:8080
+contact  -> contact  B.Sc@home
+ok       -> ok       B. Com/chai
+contact  -> contact  x.B.Com
+contact  -> contact  linktr.ee
+ok       -> ok       chai.art/-abc
+contact  -> contact  chai.art/~abc
+contact  -> contact  chai.art/۱
+ok       -> ok       chai.xn--p1ai
+contact  -> contact  wa.me/923001234567
+contact  -> contact  wa.me/abc
+signs 2253, passing: none
+numbers in pairs that pass: before 20000/20000, now 0/20000
+slowest (least of five) 0.41 ms " .|ﷺ|x"

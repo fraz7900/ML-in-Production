@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+················································································································x························································································································································································································································································································································································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/contracts.test.ts > friend requests and chat > answers an acceptance, and nothing else, with the new friendship (F-T-055-153)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/contracts.test.ts:286:61
+    284|     const accepted = { ...hello, introPromptId: "ask_tea", introIntere…
+    285|     expect(FriendRequestAnswer.parse({ ...accepted, friendship })).toE…
+    286|     expect(FriendRequestAnswer.safeParse(accepted).success).toBe(false…
+       |                                                             ^
+    287|     for (const friend of [bob, id("acct", "c")]) expect(FriendRequestA…
+    288|     for (const status of ["pending", "declined", "cancelled", "expired…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 520 passed (521)
+   Start at  04:19:37
+   Duration  511ms (tests 45%, transform 32%, import 22%, worker 1%)
+

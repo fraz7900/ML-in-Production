@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+················································································································································································································································································································································································································································xxxx·x··············································xxxx·································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2001:db8::1", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2001:DB8::1", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "ip:2001:db8::1:", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "fe80::1%eth0", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2001:db8::", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2001:db8::1:port", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "ip::2001:db8::1", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "a1b2:c:d:e:f:a:b:c", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2001:a:b:c:d:e::f", a way to reach the person
+AssertionError: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:57:30
+     55|     "chai.mx", "Chai.Id", "chai. net", "CHAI.ART/ABC", "chai.art/~abc"…
+     56|   ])("refuses %j, a way to reach the person", (text) => {
+     57|     expect(bioProblem(text)).toBe("contact");
+       |                              ^
+     58|     expect(Bio.safeParse(text).success).toBe(false);
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  9 failed | 512 passed (521)
+   Start at  04:19:41
+   Duration  528ms (tests 41%, transform 37%, import 22%, worker 1%)
+

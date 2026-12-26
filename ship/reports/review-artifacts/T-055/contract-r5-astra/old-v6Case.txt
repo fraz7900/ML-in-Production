@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+·················································································································································································································································································································································································································································x·······················································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2001:DB8::1", a way to reach the person
+AssertionError: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:57:30
+     55|     "chai.mx", "Chai.Id", "chai. net", "CHAI.ART/ABC", "chai.art/~abc"…
+     56|   ])("refuses %j, a way to reach the person", (text) => {
+     57|     expect(bioProblem(text)).toBe("contact");
+       |                              ^
+     58|     expect(Bio.safeParse(text).success).toBe(false);
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 520 passed (521)
+   Start at  04:19:47
+   Duration  536ms (tests 47%, transform 32%, import 20%, worker 1%)
+

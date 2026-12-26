@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "52d340eb09d15b318db0f634c1ec8039f7a335cc",
+  "base": "43390d9d83ccd52d0d7c681c462078ad9f8cd1ae",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e6311902-5c97-4d89-bff3-778e522eb6e1"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T09:21:32.336377+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. 43390d9d..52d340eb, contract only. Two MAJOR regressions, 246 and 247. New MINOR 248. No BLOCKER. 153 contract part fixed, overall open for server and app. Opus 261 MINOR, expected tradeoff in multi-part prices, scores, dates and non-round schedules. Of 258 old texts 38 refused and none newly since 18fa131e. Of 166 additional targeted texts 46 refused, 39 newly (extra.log). 262 MINOR, coverage gaps. Of 61 independent mutations 40 caught and 21 survived, including unrestricted round minutes, removal of round hours, broad lakh endings, counting all parts, and language/interest comparisons unreachable with current questions. Runtime markers for each, see fault.py and mutation.log. 263 MINOR, the year and round-hour exemptions and all nine-digit pairs are deliberate. The header still misses 248. Mixed.mjs blocked 87022 cases spanning 77 digit rows, 2253 separators, mixed short forms and seeded random numbers. 264 MINOR, dotted mottos and three-word hosts are ambiguous and the base already let those pass. 246 involves explicit paths. Shared build, typecheck and 644 tests passed. npm run lint reported 38 errors only in projects/yaarian/data/t041-s7-p3-opus-r2. Lint excluding data/** passed. Hermes compiled 26 literal and 20 constructed patterns plus Android output, rejecting the invalid control. 30000 Expo-transformed comparisons agreed on Node. Node 320-unit sample up to 3.64 ms across repeated samples in expo.log, shorter text far slower in timing.log. No running Hermes or phone available, so runtime parity and device timing unverified. No database, HTTP integration, container, full suite or scripts/check.sh. No tracked changes.",
+    "findings": [
+      {
+        "id": "F-T-055-141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 92,
+        "title": "Literal IP addresses and email addresses with a bracketed IP pass the bio check",
+        "evidence": "[ordinary mistake] All five original reproductions now fail writes and pass card reads. A few unusual IPv6 literals still pass, see 232.",
+        "test": "data/contract-r5-astra/contact.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-142",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 86,
+        "title": "Two currency signs turn into letters before the number check",
+        "evidence": "[ordinary mistake] Both currency signs refused. None of the 2253 tested separators passed.",
+        "test": "data/contract-r5-astra/contact.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-143",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 77,
+        "title": "The second of two adjacent decimal alphabets turns into all nines",
+        "evidence": "[ordinary mistake] Both adjacent rows now preserve 2010-2015.",
+        "test": "data/contract-r5-astra/contact.test.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-231",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 179,
+        "title": "Every phone number passes when it is written in pairs, because each pair counts as working hours",
+        "evidence": "[ordinary mistake] 0/20000 pairs accepted vs 20000/20000 at 18fa131e. The single round quantity exception remains narrower than the original arbitrary-number defect.",
+        "test": "data/contract-r5-astra/ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-153",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 200,
+        "title": "Accepting a question with 200 existing friends cannot open the new chat",
+        "evidence": "[missing context] Contract part fixed. A successful acceptance can return the sender friendship directly even at 201 friends. Keep the overall finding open for the server and app, outside this slice. Lost replies still cannot recover the 201st via the capped list.",
+        "test": "data/contract-r5-astra/answer.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-96",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 121,
+        "title": "The new rule 'any ending with something behind a stroke' refuses degrees and forgotten spaces",
+        "evidence": "[missing context] Partly fixed. The listed degrees and mixed case, Hindi and Urdu sentences pass. Into AI.ML/data science still fails because the all-capitals path is retained intentionally.",
+        "test": "data/contract-r5-astra/rules3.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-97",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 112,
+        "title": "'B.Com student from Lahore' is refused as a link",
+        "evidence": "[missing context] The three Com degrees pass, including B.COM. Ltd.Co manager is still refused as a .co site.",
+        "test": "data/contract-r5-astra/rules3.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-98",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 157,
+        "title": "Study sessions, short dates and large numbers are still refused as phone numbers",
+        "evidence": "[ordinary mistake] Sessions, short dates with dot or slash, hours, 24/7 and the named millions now pass. The remaining list of ages is covered by 234.",
+        "test": "data/contract-r5-astra/rules3.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-99",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 115,
+        "title": "Some openly written links and numbers still pass",
+        "evidence": "[missing context] The targeted sites, path starts and drawn separators are blocked. Spaced handles, black circled digits, ideographic zero, degree sign and broken bar still pass. The distinct case regression is 246.",
+        "test": "data/contract-r5-astra/rules3.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-232",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 101,
+        "title": "An IP address passes behind a point, and an IPv6 address when a word or two colons touch it",
+        "evidence": "[ordinary mistake] The named ip. and ellipsis prefixes and colon word cases are fixed. Spaced and Urdu stops remain outside the literal rule. As probe.mjs shows, a single IPv6 group plus compression (2600::) and local ::1 still pass, so avoid claiming all literal addresses. The suffix timing regression is 247.",
+        "test": "data/contract-r5-astra/ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-233",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 127,
+        "title": "Honest text that was taken before is refused: 'B.Sc.IT' and mottos of single words at the end of the bio",
+        "evidence": "[missing context] B.Sc.IT, the three-word mottos, Dad::2 kids and years separated by stars now pass. Four-component versions remain a stated exception.",
+        "test": "data/contract-r5-astra/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-234",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 162,
+        "title": "Honest sentences that were refused before and still are: numbers in lakh, verses, scores, ages, degrees in other letters",
+        "evidence": "[missing context] Lakh, decimal millions, Arabic separators, B.COM and colon verses improve. Remaining examples include Kids: 2, 5, 7, 11, 13, Gita 2.47, 18.66, 1,00,00,000, B.com and Node.js/React. The two-formation example passes, the longer list still fails.",
+        "test": "data/contract-r5-astra/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-235",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.test.ts",
+        "line": 23,
+        "title": "30 of 65 planted faults in the new lines are not caught",
+        "evidence": "[ordinary mistake] All 40 prior applicable faults failed tests on replay, each recorded by the executing module. New coverage gaps in 262.",
+        "test": "data/contract-r5-astra/replay.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-236",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 185,
+        "title": "The answer to an acceptance says nothing about the order of the rollout, and does not tie the opener to the request",
+        "evidence": "[missing context] Server-first order documented. Ran requestView, the insert argument builder and openerOf from d4c1ef37 with a stub, then parsed the combined answer. All 20 prompts and five hypothetical placeholder questions pass. Mismatched language or interest fails. The changed fixture hides nothing, the original hello plus question is now explicitly rejected and hello alone passes. A missing opener remains allowed, so the server still owns presence for known questions. Future unknown prompt ids need app fallback for both fields.",
+        "test": "data/contract-r5-astra/server.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-246",
+        "line": 125,
+        "title": "Changing a single letter's case lets the m.me contact link through",
+        "evidence": "[ordinary mistake] The base refused m.Me/name. At head Bio and ProfileUpdate accept it, also M.Me/name and m.mE/name. All parse to the identical m.me host as the refused m.me/name in bio.test.ts. Line 121 requires uniform case, line 125 requires two characters before the dot. This regresses the explicit link rule (bio.ts:4-8, D-544 Q43) for any username on a tested common ending without disguising any character. Treat m.me like t.me, ignoring case with a host boundary. Keep the degree and forgotten space cases. Forms.Gle/test and Bit.Do/test also pass after the path change. Preserve common link hosts case-insensitively before falling back to the prose heuristic.",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "test": "data/contract-r5-astra/probe.mjs",
+        "decision": null,
+        "class": "regression"
+      },
+      {
+        "id": "F-T-055-247",
+        "line": 101,
+        "title": "The IPv6 suffix check breaks the shared response time budget on short text",
+        "evidence": "[ordinary mistake] bio.test.ts (answers at once, whatever is sent) budgets 500 ms for the batch. After warmup 12 calls on tidy strings of only 9 to 69 units took 573 ms, vs 1.12 ms at base and 0.25 ms at 18fa131e. Head averaged 2.32, 38.02 and 150.63 ms at 51, 63 and 69 units respectively. Ambiguous overlapping matches within the repeated suffix cause excessive backtracking. This runs synchronously on both writes and local validation. Split once on colons and trim nonhex edge groups with index scans, preserving empty groups. Add a bounded timing regression check.",
+        "severity": "MAJOR",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "test": "data/contract-r5-astra/timing.mjs",
+        "decision": null,
+        "class": "regression"
+      },
+      {
+        "id": "F-T-055-248",
+        "line": 179,
+        "title": "The summary of phone exceptions omits solitary long round numbers",
+        "evidence": "[ordinary mistake] 9870000000 and 9990000000 were refused at both earlier commits. Both now pass Bio and ProfileUpdate with every digit together. 9870000001 and 9870000000, 1 fail. Lines 166 and 178 explicitly allow a lone round quantity, and the tests require 1,000,000,000 stars. This very narrow collision requires seven trailing zeros at ten ungrouped digits. Document it at lines 6-8 or reserve long quantities for visibly grouped thousands. It does not reopen arbitrary phone pairs.",
+        "severity": "MINOR",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "test": "data/contract-r5-astra/probe.mjs",
+        "decision": null,
+        "class": "regression"
+      }
+    ]
+  }
+}

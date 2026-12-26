@@ -1,0 +1,52 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+···············x································xxxxx·······x·xxxxx·x········xxxxxxxx····················································································································································································································································································································································································································································
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "1 000 000 steps so far"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Work 9-5, 24/7, 365 days"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Free 9-5, 10-12, 6-9"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Born 12.05.90, 3 kids"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "1,500,000 steps"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "1000000 steps"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "24/7, 3650 days"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "1,250,000 steps"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "١٬٥٠٠٬٠٠٠ خطوة"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "۱،۵۰۰،۰۰۰ قدم"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "1,000,000,000 stars"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Free 09-17, 20-22, 7 days"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "9-5, 5-9, 24/7"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "10,00,000 steps"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "۱۰،۰۰،۰۰۰ قدم"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "١٬٠٠٠٬٠٠٠ خطوة"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "12,500,000 steps"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "1250000 steps"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Quran 2:255-257"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Surah 55:13, 94:5"
+ FAIL  src/bio.test.ts > the bio (T-055) > takes "Psalm 23:1-4, 91:1-2"
+AssertionError: expected 'contact' to be null
+
+- Expected:
+null
+
++ Received:
+"contact"
+
+ ❯ src/bio.test.ts:31:30
+     29|     "Quran 2:255-257", "Surah 55:13, 94:5", "Psalm 23:1-4, 91:1-2", "L…
+     30|   ])("takes %j", (text) => {
+     31|     expect(bioProblem(text)).toBeNull();
+       |                              ^
+     32|     expect(Bio.parse(text)).toBe(text);
+     33|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  21 failed | 500 passed (521)
+   Start at  04:18:06
+   Duration  517ms (tests 49%, transform 29%, import 21%, worker 1%)
+

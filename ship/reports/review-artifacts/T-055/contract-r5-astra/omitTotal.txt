@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+······················································································································································································xxxxxxxx·····················x·····················································································································································································································································································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0-3, 0-0, 1-2, 3-4, 5-6, 7-8", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300 12, 3-4, 5-6, 7-8", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300, 12-3, 4-5, 6-7", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "+92, 3-0, 0-1, 2-3, 4-5, 6-7", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "۰-۳، ۰-۰، ۱-۲، ۳-۴، ۵-۶، ۷-۸", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0-3. 0-0. 1-2. 3-4. 5-6. 7", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "03.01.23, 4.5.67", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2:125-55, 51:23, 4", a way to reach the person
+AssertionError: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:57:30
+     55|     "chai.mx", "Chai.Id", "chai. net", "CHAI.ART/ABC", "chai.art/~abc"…
+     56|   ])("refuses %j, a way to reach the person", (text) => {
+     57|     expect(bioProblem(text)).toBe("contact");
+       |                              ^
+     58|     expect(Bio.safeParse(text).success).toBe(false);
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses a mobile number in pairs that look like hours, whatever its digits (F-T-055-231)
+AssertionError: 0-3, 0-0, 0-0, 0-0, 0-0, 0: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:65:40
+     63|       const digits = `03${String((one * 499_979) % 1_000_000_000).padS…
+     64|       const pairs = `${(digits.slice(0, 10).match(/../gu) ?? []).map((…
+     65|       expect(bioProblem(pairs), pairs).toBe("contact");
+       |                                        ^
+     66|     }
+     67|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  9 failed | 512 passed (521)
+   Start at  04:18:06
+   Duration  500ms (tests 44%, transform 33%, import 22%, worker 1%)
+

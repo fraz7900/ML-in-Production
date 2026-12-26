@@ -1,0 +1,13 @@
+ DEPRECATED  `experimental.fsModuleCache` is deprecated. Use the top-level `fsModuleCache` option instead.
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+
+ Test Files  10 passed (10)
+      Tests  644 passed (644)
+   Start at  04:14:33
+   Duration  1.55s (import 45%, tests 33%, transform 19%, worker 3%)
+
+    Isolate  10 workers spawned · ~54ms startup each (spawn + environment, per file)
+             at least ~490ms faster with isolate: false — reuses workers across files instead of one per file
+

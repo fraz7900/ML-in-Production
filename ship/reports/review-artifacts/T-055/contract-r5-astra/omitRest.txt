@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+··········································································································x·xxxxxxxx··xxxxxxx····xxxxxxxxx··············xxxxx·····················x·xx········x·············x·······x····················································································································································································································································································································
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 36 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "call 0300 1234567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300.123.4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300,123,4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300:123:4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300·123·4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300−123−4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300*123*4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300|123|4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300~123~4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "٠٣٠٠،١٢٣،٤٥٦٧", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300 _ 123 _ 4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0$3$0$0$1$2$3$4", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "99.99.1999", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "03.051990", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "45.70-99.88", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2010-2015, 0300 1234", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300 1990 2010", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2010-2015 1234567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "1990 2010 300", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "０３００１２３４５６７", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "①②③④⑤⑥⑦", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0‍3‍0‍0‍1‍2‍3‍4‍5‍6‍7", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0️3️0️0️1️2️3️4️5️6️7", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0́3́0́0́1́2́3́4́5́6́7", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0️⃣3️⃣0️⃣0️⃣1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300₨123₨4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300﷼123﷼4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300●123●4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300★123★4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300│123│4567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "2019-23 0300 1234", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "923,001,234,567", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "5,551,234", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "12.05/90, 34", a way to reach the person
+ FAIL  src/bio.test.ts > the bio (T-055) > refuses "0300☆123☆4567", a way to reach the person
+AssertionError: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:57:30
+     55|     "chai.mx", "Chai.Id", "chai. net", "CHAI.ART/ABC", "chai.art/~abc"…
+     56|   ])("refuses %j, a way to reach the person", (text) => {
+     57|     expect(bioProblem(text)).toBe("contact");
+       |                              ^
+     58|     expect(Bio.safeParse(text).success).toBe(false);
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/bio.test.ts > the bio (T-055) > reads the digits of every script
+AssertionError: 30: expected null to be 'contact' // Object.is equality
+
+- Expected:
+"contact"
+
++ Received:
+null
+
+ ❯ src/bio.test.ts:79:76
+     77|     expect(zeros).toContain(0x116da); // the second of two rows that t…
+     78|     for (const zero of zeros) {
+     79|       expect(bioProblem(inScript("03001234567", zero)), zero.toString(…
+       |                                                                            ^
+     80|       expect(bioProblem(inScript("1999", zero)), zero.toString(16)).to…
+     81|       expect(bioProblem(`${inScript("2010", zero)}-${inScript("2015", …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  36 failed | 485 passed (521)
+   Start at  04:18:06
+   Duration  498ms (tests 47%, transform 30%, import 22%, worker 1%)
+

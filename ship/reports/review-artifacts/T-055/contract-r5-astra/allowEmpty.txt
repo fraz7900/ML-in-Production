@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/packages/shared
+
+················································································································x························································································································································································································································································································································································································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/contracts.test.ts > friend requests and chat > answers an acceptance, and nothing else, with the new friendship (F-T-055-153)
+TypeError: Cannot read properties of undefined (reading 'askedBy')
+ ❯ openerOfRequest src/friends.ts:187:11
+    185| const openerOfRequest = (request: { from: string } & IntroSelection, o…
+    186|   opener === undefined ||
+    187|   (opener.askedBy === request.from &&
+       |           ^
+    188|     opener.introPromptId === request.introPromptId &&
+    189|     opener.introLanguage === request.introLanguage &&
+ ❯ Object.fn src/friends.ts:208:23
+ ❯ inst._zod.check ../../node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.<anonymous> ../../node_modules/zod/v4/core/parse.js:43:32
+ ❯ _.safeParse ../../node_modules/zod/v4/classic/schemas.js:141:22
+ ❯ src/contracts.test.ts:282:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 520 passed (521)
+   Start at  04:18:08
+   Duration  550ms (tests 41%, transform 35%, import 22%, worker 1%)
+
