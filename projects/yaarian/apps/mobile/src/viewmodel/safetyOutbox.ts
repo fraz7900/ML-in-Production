@@ -106,6 +106,9 @@ export class SafetyOutbox implements ScopeOwned {
   private reportOnWay = false;
   /** Whether the current `sent()` receipt's thanks has already been claimed by a listener. */
   private thanksClaimed = false;
+  /** Single waiting late-report thanks for this sign-in (number and said flag only, no words or person). */
+  private thanksSeq = 0;
+  private waitingThanks: { id: number; said: boolean } | null = null;
   /** Message ids with a report currently on the way (attempt -> id) or already accepted (ids only, never words). */
   private readonly reportingMessageIds = new Map<number, string>();
   private readonly reportedMessageIds = new Set<string>();
@@ -162,6 +165,30 @@ export class SafetyOutbox implements ScopeOwned {
     this.thanksClaimed = true;
     return true;
   };
+
+  getWaitingThanks = (): { id: number; said: boolean } | null => this.waitingThanks;
+
+  /** Stores a new waiting thanks receipt (called by the app's fallback listener after `claimThanks()`). */
+  queueThanks(): void {
+    if (this.closed) return;
+    this.waitingThanks = { id: ++this.thanksSeq, said: false };
+    this.publish(this.people);
+  }
+
+  /** Marks receipt `id` as said once it has actually stood uncovered. */
+  markThanksSaid(id: number): boolean {
+    if (this.closed || this.waitingThanks === null || this.waitingThanks.id !== id || this.waitingThanks.said) return false;
+    this.waitingThanks = { id, said: true };
+    this.publish(this.people);
+    return true;
+  }
+
+  /** Clears a waiting thanks that has already been said; silent no-op if none or still unsaid. */
+  clearThanksIfSaid(): void {
+    if (this.closed || this.waitingThanks === null || !this.waitingThanks.said) return;
+    this.waitingThanks = null;
+    this.publish(this.people);
+  }
 
   getReportOnWay = (): boolean => this.reportOnWay;
 
@@ -444,6 +471,8 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
+    this.thanksSeq = 0;
+    this.waitingThanks = null;
     for (const held of [this.drafts, this.scopedDrafts, this.placeDraft, this.openMessageForm, this.openForms, this.reportingMessageIds, this.reportedMessageIds, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);

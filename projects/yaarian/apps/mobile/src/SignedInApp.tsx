@@ -1,5 +1,5 @@
 import type { AccountId, Friendship, ProfileCard } from "@yaarian/shared";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
@@ -87,6 +87,9 @@ export interface SignedInAppProps {
 }
 
 const REFUSALS_BEFORE_ASKING = 3;
+const neverChanges = () => () => undefined;
+const noThanks = () => null;
+const noOpenForm = () => false;
 
 /** The whole of the signed-in app: every screen within follows this notice (F-T-051-238). */
 function Root({ follows, children }: { follows: UpdateNotice | null; children: ReactNode }) {
@@ -244,26 +247,29 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
   const notices = outbox === null ? null : <SafetyNotices outbox={outbox} covered={covered} {...(blockPeer === undefined ? {} : { blockPeer })} />;
-  const [reportNotice, setReportNotice] = useState<{ id: number; text: string } | null>(null);
-  const nextReportNotice = useRef(0);
-  const lastSaidReportId = useRef<number | null>(null);
-  const [, setFormTick] = useState(0);
-  const visibleThanks = outbox?.hasOpenForm() === true ? null : reportNotice;
-  const thanksShown = useRef(false);
+  const waitingThanks = useSyncExternalStore(outbox?.subscribe ?? neverChanges, outbox?.getWaitingThanks ?? noThanks);
+  const hasOpenForm = useSyncExternalStore(outbox?.subscribe ?? neverChanges, outbox?.hasOpenForm ?? noOpenForm);
+  const shownFor = useRef<{ outbox: typeof outbox; id: number } | null>(null);
+  const outboxSeq = useRef(0);
+  const outboxIds = useRef(new WeakMap<object, number>());
+  const outboxKey = outbox === null ? 0 : (outboxIds.current.get(outbox) ?? (() => { const next = ++outboxSeq.current; outboxIds.current.set(outbox, next); return next; })());
+  // Only the screen that said a receipt keeps displaying it after it is marked said; a rebuilt screen shows nothing.
+  const visibleThanks =
+    outbox === null || waitingThanks === null || hasOpenForm
+      ? null
+      : !waitingThanks.said || (shownFor.current?.outbox === outbox && shownFor.current.id === waitingThanks.id)
+        ? waitingThanks
+        : null;
+  const prevPlace = useRef({ tab, chatWith });
   useEffect(() => {
-    if (thanksShown.current) {
-      thanksShown.current = false;
-      setReportNotice(null);
-    }
-  }, [tab, chatWith]);
+    if (prevPlace.current.tab === tab && prevPlace.current.chatWith === chatWith) return;
+    prevPlace.current = { tab, chatWith };
+    outbox?.clearThanksIfSaid();
+  }, [outbox, tab, chatWith]);
   useEffect(
     () =>
       outbox?.subscribe(() => {
-        if (thanksShown.current && outbox.hasOpenForm()) {
-          thanksShown.current = false;
-          setReportNotice(null);
-        }
-        setFormTick((t) => t + 1);
+        if (outbox.hasOpenForm()) outbox.clearThanksIfSaid();
       }),
     [outbox],
   );
@@ -272,10 +278,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
       outbox?.onSent(
         (request, unseen) => {
           if (unseen && request.kind === "block") reloadFriends();
-          else if (unseen && request.kind === "report" && outbox.claimThanks()) {
-            thanksShown.current = false;
-            setReportNotice({ id: ++nextReportNotice.current, text: REPORT_THANKS_TEXT });
-          }
+          else if (unseen && request.kind === "report" && outbox.claimThanks()) outbox.queueThanks();
         },
         { fallback: true },
       ),
@@ -425,15 +428,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const banner = (
     <>
       <Notice text={notice} tone={noticeTone} />
-      {visibleThanks === null ? null : (
+      {profile.data === null || visibleThanks === null || outbox === null ? null : (
         <LateReportThanks
-          key={visibleThanks.id}
+          key={`${outboxKey}-${visibleThanks.id}`}
           id={visibleThanks.id}
-          text={visibleThanks.text}
-          alreadySaid={visibleThanks.id === lastSaidReportId.current}
+          text={REPORT_THANKS_TEXT}
+          alreadySaid={visibleThanks.said}
           onSaid={(id) => {
-            lastSaidReportId.current = id;
-            thanksShown.current = true;
+            shownFor.current = { outbox, id };
+            outbox.markThanksSaid(id);
           }}
         />
       )}

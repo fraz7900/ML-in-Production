@@ -202,3 +202,123 @@ test.each([
     app.unmount();
   }
 });
+
+// Remark 1: rebuilt screen AFTER thanks was said does not draw or say it even for one frame (iOS & Android).
+test.each(["ios", "android"] as const)("F-T-048-780: rebuilt screen after thanks was said draws and says nothing (%s)", async (os) => {
+  const said = spyThanks(os);
+  const q = await phoneApp();
+  let app = q.app;
+  const post = deferred<Response>();
+  try {
+    await openChat(q);
+    q.answers.set(REPORTS, () => post.promise);
+    await press(app, "Report message", 0);
+    await press(app, "Harassment");
+    await press(app, "Send report");
+    await press(app, "Back");
+    post.resolve(ok());
+    await app.pass();
+    expect(said()).toBe(1);
+    expect(liveThanksVisible(app)).toBe(true);
+    app.unmount();
+    app = q.rebuild();
+    expect(liveThanksVisible(app)).toBe(false);
+    await app.pass();
+    expect(said()).toBe(1);
+    expect(liveThanksVisible(app)).toBe(false);
+  } finally {
+    app.unmount();
+  }
+});
+
+// Two real acceptances in the same sign-in still produce two thanks.
+test("F-T-048-780: two real acceptances produce two thanks", async () => {
+  const said = spyThanks("ios");
+  const q = await phoneApp();
+  const a = deferred<Response>();
+  const b = deferred<Response>();
+  try {
+    await openChat(q);
+    q.answers.set(REPORTS, () => a.promise);
+    await press(q.app, "Report message", 0);
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await press(q.app, "Back");
+    await q.app.pass(31000);
+    q.answers.set(REPORTS, () => b.promise);
+    await press(q.app, "Try again");
+    a.resolve(ok());
+    await q.app.pass();
+    expect(said()).toBe(1);
+    b.resolve(ok());
+    await q.app.pass();
+    expect(said()).toBe(2);
+  } finally {
+    q.app.unmount();
+  }
+});
+
+// Sign-out clears waiting thanks; a second sign-in (also starting at id 1) sees nothing old and still says its own first thanks.
+test("F-T-048-780: sign-out clears waiting thanks and new sign-in says its own first thanks", async () => {
+  const said = spyThanks("ios");
+  const q = await phoneApp();
+  const oldBox = safetyOutboxFor(q.owner.scopes.current()!)!;
+  const a = deferred<Response>();
+  const b = deferred<Response>();
+  try {
+    await openChat(q);
+    q.answers.set(REPORTS, () => a.promise);
+    await press(q.app, "Report message", 0);
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await press(q.app, "Back");
+    await press(q.app, "Report message", 1);
+    a.resolve(ok());
+    await q.app.pass();
+    expect(oldBox.getWaitingThanks()).toEqual({ id: 1, said: false });
+    await q.owner.auth.signOut();
+    await q.app.pass();
+    expect(oldBox.getWaitingThanks()).toBeNull();
+    await q.owner.auth.register({ handle: "nice_owl", declaredAdult: true, acceptedTerms: true });
+    await q.app.pass();
+    expect(said()).toBe(0);
+    expect(liveThanksVisible(q.app)).toBe(false);
+    await openChat(q);
+    q.answers.set(REPORTS, () => b.promise);
+    await press(q.app, "Report message", 0);
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await press(q.app, "Back");
+    b.resolve(ok());
+    await q.app.pass();
+    expect(said()).toBe(1);
+    expect(liveThanksVisible(q.app)).toBe(true);
+  } finally {
+    q.app.unmount();
+  }
+});
+
+// Remark 5: two screens of the same sign-in alive at the same time say a waiting thanks only once.
+test("F-T-048-780: two mounted screens of the same sign-in say a thanks once", async () => {
+  const said = spyThanks("ios");
+  const q = await phoneApp();
+  let second: Mounted | undefined;
+  const post = deferred<Response>();
+  try {
+    await openChat(q);
+    second = q.rebuild();
+    await second.pass();
+    q.answers.set(REPORTS, () => post.promise);
+    await press(q.app, "Report message", 0);
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await press(q.app, "Back");
+    post.resolve(ok());
+    await q.app.pass();
+    await second.pass();
+    expect(said()).toBe(1);
+  } finally {
+    second?.unmount();
+    q.app.unmount();
+  }
+});
