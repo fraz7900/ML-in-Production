@@ -57,6 +57,13 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
   );
   const [notice, setNotice] = useState<string | null>(null);
   const acting = useRef(new Set<string>());
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const { set, reload } = inbox;
 
   // One counter for the inbox (mount and resync both go through LoaderStore.reload): older answers never overwrite newer ones (F-T-052-401).
@@ -84,7 +91,7 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
       set((current) => [...applyRequestEvent(current ?? [], updated, me)]);
       if (updated.status === "accepted") {
         onFriendsChanged();
-        if (action === "accept" && isQuestionPrompt(updated.introPromptId)) onAcceptedQuestion?.(updated);
+        if (mounted.current && action === "accept" && isQuestionPrompt(updated.introPromptId)) onAcceptedQuestion?.(updated);
       }
       setNotice(null);
     } catch (failure) {
