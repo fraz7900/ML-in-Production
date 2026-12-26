@@ -4,6 +4,7 @@ import * as React from "react";
 import { AppState } from "react-native";
 
 import { AppRoot } from "../../App";
+import { appOwnerFor } from "../../src/session/appOwner";
 import { SessionStore } from "../../src/session/sessionStore";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeMessage, makeRequest } from "../fixtures";
 import { accountFor, memoryStorage, sessionOf } from "../storageFakes";
@@ -28,8 +29,16 @@ class Socket {
   close(): void { this.closed = true; }
 }
 
-export function startApp({ signedIn = true, locked = false } = {}) {
+export function startApp({ signedIn = true, locked = false, offline = false, owners = new Set<unknown>() } = {}) {
   const server = {
+    /** No request arrives while set. */
+    offline,
+    /** The one request, as `METHOD /path`, that our server fails. */
+    broken: null as string | null,
+    /** A search finds nobody. */
+    nobody: false,
+    /** Every request that was sent. */
+    asked: [] as string[],
     profile: signedIn ? card(ME, "me_here") : null,
     friends: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: "calm_fox", since: "2026-12-01T10:00:00.000Z" }],
     requests: [
@@ -61,6 +70,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
     }
     if (server.refusal !== null) return no(server.refusal === "unauthorized" ? 401 : 403, server.refusal);
     if (line === "POST /v1/session/renew") return jsonResponse({ expiresAt: in30Days() });
+    if (line === "GET /v1/account/status") return jsonResponse({ status: "active" });
     if (line === "DELETE /v1/session" || line === "POST /v1/reports") return empty();
     if (line === "DELETE /v1/account") return jsonResponse({ eraseBy: in30Days() });
     if (line === "POST /v1/blocks") {
@@ -73,6 +83,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
       return jsonResponse(server.profile);
     }
     if (line === "GET /v1/discovery") {
+      if (server.nobody) return jsonResponse({ items: [], nextCursor: null });
       const first = body.cursor === undefined;
       return jsonResponse({ items: [first ? card(OTHER, "quiet_owl") : card(accountFor("K"), "slow_hare")], nextCursor: first ? "next" : null });
     }
@@ -100,7 +111,10 @@ export function startApp({ signedIn = true, locked = false } = {}) {
   };
   const fetchImpl = (async (url: string, init: RequestInit) => {
     const line = `${init.method} ${url.slice(ORIGINS.http.length).split("?")[0]}`;
-    return answer(line, new Headers(init.headers), init.body === undefined ? Object.fromEntries(new URL(url).searchParams) : JSON.parse(init.body as string));
+    server.asked.push(line);
+    if (server.offline) throw new TypeError("Network request failed");
+    if (server.broken === line) return no(500, "internal");
+    return answer(line,new Headers(init.headers), init.body === undefined ? Object.fromEntries(new URL(url).searchParams) : JSON.parse(init.body as string));
   }) as unknown as typeof fetch;
 
   Socket.all = [];
@@ -121,7 +135,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
     disk.gates.set("get yaarian.session", failed);
   };
   if (locked) lock();
-  const app = mount(React.createElement(AppRoot, { origins: ORIGINS, store, fetchImpl, environment: "test" }));
+  const app = mount(React.createElement(AppRoot, { origins: ORIGINS, store, fetchImpl, environment: "test" }), owners);
 
   const socket = () => Socket.all.filter((one) => !one.closed).at(-1)!;
   /** The app goes out of front and comes back. */
@@ -142,6 +156,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
     await online();
   };
   const unmount = () => {
+    appOwnerFor(store, { origins: ORIGINS, fetchImpl }).auth.connectionOpened(); // app-level watch outlives the unmounted screen (D-342)
     app.unmount();
     phone.WebSocket = realSocket;
   };

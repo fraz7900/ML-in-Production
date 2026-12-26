@@ -55,7 +55,7 @@ describe("the one rule while the events connection is refused", () => {
     await auth.load();
     await flush();
     const token = tokenFor("A");
-    const waiting = () => timers.filter((timer) => timer.ms >= 5 * MINUTE && !timer.cancelled);
+    const waiting = () => timers.filter((timer) => timer.ms >= MINUTE && !timer.cancelled);
     const next = async () => {
       waiting().at(-1)!.run();
       await flush();
@@ -96,8 +96,10 @@ describe("the one rule while the events connection is refused", () => {
     const t = await signedIn();
     t.status.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new ApiError("internal", 503)).mockResolvedValue(SUSPENDED);
     await t.refused();
+    expect(t.waiting().map((timer) => timer.ms)).toEqual([MINUTE]); // A7i: retried once after 60 s
     await t.next();
     expect([t.status.mock.calls.length, t.auth.getView().barred]).toEqual([2, null]);
+    expect(t.waiting().map((timer) => timer.ms)).toEqual([5 * MINUTE]); // A7i: then 5 to 7 min
     await t.next();
     expect(t.auth.getView().barred).not.toBeNull(); // 493: also after earlier answers
     expect(t.waiting()).toEqual([]);
@@ -137,6 +139,7 @@ describe("the one rule while the events connection is refused", () => {
     const late = deferred<unknown>();
     t.status.mockReturnValueOnce(late.promise);
     await t.refused();
+    t.auth.connectionAccepted();
     t.auth.connectionOpened();
     late.resolve(SUSPENDED);
     await flush();

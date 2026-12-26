@@ -210,7 +210,7 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       }}
       onOnline={() => auth.connectionAccepted()}
       onStood={() => auth.connectionOpened()}
-      onRefused={() => auth.connectionRefused(sessionToken)}
+      onRefused={(accepted) => auth.connectionRefused(sessionToken, accepted)}
       // Under the delete screen an empty cover keeps the app out of reach.
       cover={
         question === null ? null : question.kind === "delete" ? (

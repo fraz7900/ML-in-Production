@@ -4,19 +4,47 @@ import { renderIntro } from "@yaarian/shared";
 import { readdirSync } from "fs";
 import { join } from "path";
 
+import { mount, type Drawn } from "../test-support/realApp/mount"; // first: it settles which React the rest gets
+import * as React from "react";
+import { useContext } from "react";
 import { startApp, GOOD_CODE, USED_CODE, type App } from "../test-support/realApp/world";
+import { CoveredContext, Underneath } from "../src/ui/Underneath";
 import { ADULT_DECLARATION, TERMS_ACCEPTANCE } from "../src/viewmodel/register";
 import { CLOSE_AND_MAKE, GIVE_UP, GO_BACK, MAKE_NEW_ACCOUNT, SESSION_ENDED_TEXT, SIGN_OUT_FOR_GOOD, SIGN_OUT_TITLE, STAY_SIGNED_IN, STORAGE_READ_TEXT, TRY_AGAIN } from "../src/viewmodel/accountTexts";
-import { DELETE_ENTRY, DELETE_FOR_GOOD, DELETE_TITLE, KEEP_ACCOUNT } from "../src/viewmodel/deletionTexts";
+import { DELETE_ENTRY, DELETE_FOR_GOOD, DELETE_INSTEAD, DELETE_TITLE, KEEP_ACCOUNT } from "../src/viewmodel/deletionTexts";
 import { CHAT_GONE_TEXT } from "../src/viewmodel/goneTexts";
 import { CODE_REFUSED_TEXT, INVITATION_LABEL } from "../src/viewmodel/invitationTexts";
 import { UPDATE_LINE, UPDATE_TITLE } from "../src/viewmodel/updateTexts";
+import { ApiError } from "../src/api/errors";
+import { messageFor } from "../src/hooks/useLoader";
+import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
+import { FRIENDSHIP } from "../test-support/fixtures";
 
 /** Screens that nothing in the app shows yet. One that is mounted later is red until the walk goes there. */
 const PARKED = ["ConsentToggle", "SettingsScreen"];
 const SCREENS = join(__dirname, "../src/screens");
 const seen = new Set<unknown>();
 let app: App;
+
+/** The components of the screens and of the app's own parts: a button or a field is named after the one that draws it. */
+const componentsIn = (folder: string) =>
+  readdirSync(folder).flatMap((file) =>
+    Object.entries(jest.requireActual<Record<string, unknown>>(join(folder, file)))
+      .filter(([name, value]) => /^[A-Z][a-z]/.test(name) && typeof value === "function")
+      .map(([name, value]) => [name, value] as const),
+  );
+let owners = new Set<unknown>();
+beforeAll(() => {
+  const parts = componentsIn(join(__dirname, "../src/ui")).filter(([name]) => !["Button", "Chip", "Field", "Row", "Screen", "Notice"].includes(name));
+  owners = new Set([...componentsIn(SCREENS), ...parts].map(([, value]) => value));
+});
+/** Every button and field that was drawn, and those that the walk has pressed or typed into. */
+const drawnControls = new Set<string>();
+const usedControls = new Set<string>();
+/** A part that takes a finger: a tap, typing or a switch. */
+const isButton = (one: Drawn) => typeof one.type === "string" && typeof one.props.onClick === "function";
+const isField = (one: Drawn) => typeof one.type === "string" && (typeof one.props.onChangeText === "function" || typeof one.props.onChange === "function");
+const nameOf = (one: Drawn) => `${one.owner}: ${(one.props["accessibilityLabel"] as string | undefined) ?? one.words}`;
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(async () => {
@@ -33,26 +61,51 @@ afterEach(async () => {
 const look = async (ms = 0) => {
   await app.pass(ms);
   for (const one of app.drawn(true)) seen.add(one.type);
+  for (const one of app.drawn()) if (one.touchable && (isButton(one) || isField(one))) drawnControls.add(nameOf(one));
   expect(app.problems).toEqual([]);
 };
 const start = async (options?: Parameters<typeof startApp>[0]) => {
-  app = startApp(options);
+  app = startApp({ ...options, owners });
   await look();
 };
-/** A tap on what can be reached: a button by its label, else a row or a chip by the words on it. */
-const press = async (label: string) => {
-  const found = app.find(`button "${label}"`, ({ props, words }) => typeof props.onPress === "function" && (props.label ?? words) === label);
-  expect([label, found.props.disabled === true]).toEqual([label, false]);
-  found.props.onPress?.();
+/** What a person sees, and what the phone has sent: one of them moves when a tap does something. */
+const picture = () =>
+  JSON.stringify([app.server.asked.length, app.drawn().flatMap((one) => (typeof one.type === "string" ? [[one.type, one.words, one.props["accessibilityState"]]] : []))]);
+/**
+ * A tap on the part that the phone draws, by the words on it. It fails when nothing happens, unless `nothing` says that
+ * nothing may.
+ */
+const press = async (label: string, { nothing = false } = {}) => {
+  const found = app.find(`button "${label}"`, (one) => isButton(one) && one.touchable && one.words === label);
+  expect([label, (found.props["accessibilityState"] as { disabled?: boolean } | undefined)?.disabled === true]).toEqual([label, false]);
+  usedControls.add(nameOf(found));
+  const before = picture();
+  found.props.onClick?.({ nativeEvent: {}, persist: () => undefined, stopPropagation: () => undefined, preventDefault: () => undefined });
   await look();
+  expect([label, picture() === before]).toEqual([label, nothing]);
 };
-const type = async (label: string, value: string) => {
-  app.find(`field "${label}"`, ({ props }) => props.label === label && typeof props.onChangeText === "function").props.onChangeText?.(value);
+const field = (label: string) => app.find(`field "${label}"`, (one) => isField(one) && one.touchable && one.props["accessibilityLabel"] === label);
+/** Typed or switched on the part that the phone draws: it fails when the field does not then hold something else. */
+const enter = async (label: string, value: string | boolean) => {
+  const found = field(label);
+  expect([label, found.props["editable"] !== false && found.props["disabled"] !== true]).toEqual([label, true]);
+  usedControls.add(nameOf(found));
+  if (typeof value === "string") found.props.onChangeText?.(value);
+  else found.props.onChange?.({ nativeEvent: { value }, persist: () => undefined });
   await look();
+  expect([label, field(label).props["value"] === found.props["value"]]).toEqual([label, false]);
 };
+const type = (label: string, value: string) => enter(label, value);
 const toggle = async (label: string) => {
-  app.find(`checkbox "${label}"`, ({ props }) => props.accessibilityLabel === label && props.accessibilityRole === "checkbox" && typeof props.onPress === "function").props.onPress?.();
+  const found = app.find(`checkbox "${label}"`, (one) => isButton(one) && one.touchable && one.props["accessibilityRole"] === "checkbox" && one.props["accessibilityLabel"] === label);
+  usedControls.add(nameOf(found));
+  found.props.onClick?.({ nativeEvent: {}, persist: () => undefined, stopPropagation: () => undefined, preventDefault: () => undefined });
   await look();
+};
+/** Each of a list of choices that one part draws, one after the other. */
+const pressAll = async (owner: string, except: string[]) => {
+  const labels = app.drawn().filter((one) => one.owner === owner && isButton(one) && !except.includes(one.words)).map((one) => one.words);
+  for (const label of labels) await press(label);
 };
 const shows = (words: string) => expect(app.text()).toContain(words);
 /** Past the time in which the second tap of a double tap counts for nothing. */
@@ -87,6 +140,8 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await wait();
   await press(CLOSE_AND_MAKE);
   await enterCodes();
+  await press("Sign out on this phone");
+  await press(STAY_SIGNED_IN);
   await press("en");
   await press("music");
   await press("Save profile");
@@ -97,7 +152,10 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await press("Browse");
   await press("Show more");
   shows("slow_hare");
+  await press("slow_hareen · music");
+  await press("Back");
   await press("quiet_owlen · music");
+  await pressAll("ProfileScreen", ["Back", "Send friend request"]);
   await press(renderIntro({ introPromptId: "hi_connect" }));
   await press("Send friend request");
   shows("Friend request sent.");
@@ -114,10 +172,13 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await type("Message", "see you");
   await press("Send");
   shows("see you");
-  await press("Report message");
+  // Nothing is seen to happen: it only notes which message the "Report" below is about.
+  await press("Report message", { nothing: true });
   await press("Report");
   await press("Report");
   await press("Report");
+  await type("What happened? (optional)", "they were rude");
+  await pressAll("SafetyPanel", ["Report", "Send report", "Block"]);
   await press("Harassment");
   await press("Send report");
   shows("Thanks, we received your report.");
@@ -132,6 +193,10 @@ it("opens the settings, signs out, registers again and deletes the account", asy
   await press("Sign out on this phone");
   shows(SIGN_OUT_TITLE);
   await press(STAY_SIGNED_IN);
+  await press("Sign out on this phone");
+  await wait();
+  await press(DELETE_INSTEAD);
+  await press(KEEP_ACCOUNT);
   await press("Sign out on this phone");
   await wait();
   await press(SIGN_OUT_FOR_GOOD);
@@ -189,7 +254,7 @@ it("says when the phone can't be read, tries again and gives up", async () => {
   await start({ locked: true });
   shows(STORAGE_READ_TEXT);
   app.lock();
-  await press(TRY_AGAIN);
+  await press(TRY_AGAIN, { nothing: true }); // the phone still can't be read: the same screen
   shows(STORAGE_READ_TEXT);
   app.lock();
   await press(MAKE_NEW_ACCOUNT);
@@ -198,6 +263,73 @@ it("says when the phone can't be read, tries again and gives up", async () => {
   await wait();
   await press(GIVE_UP);
   shows("Choose a handle");
+});
+
+it("starts without network, finds nobody, meets a failed search and sends a failed message again", async () => {
+  await start({ offline: true });
+  shows("Try again");
+  await press("Sign out on this phone");
+  await press(STAY_SIGNED_IN);
+  app.server.offline = false;
+  await press("Try again");
+  await online();
+
+  await press("Find friends");
+  await press("Try again"); // the catalog did not come either
+  await press("en");
+  await press("en");
+  await press("music");
+  app.server.broken = "GET /v1/discovery";
+  await press("Browse");
+  shows(messageFor(new ApiError("internal", 500)));
+  app.server.broken = null;
+  app.server.nobody = true;
+  await press("Browse");
+  shows(DISCOVERY_LABELS.empty);
+
+  await press("Friends");
+  await press("calm_fox");
+  await type("Message", "are you there");
+  app.server.broken = `POST /v1/friendships/${FRIENDSHIP}/messages`;
+  await press("Send");
+  shows(messageFor(new ApiError("internal", 500)));
+  app.server.broken = null;
+  await press("Send");
+  expect(app.drawn().some((one) => one.words === "are you there")).toBe(true);
+  expect(field("Message").props["value"]).toBe("");
+  await press("Back");
+
+  app.server.refusal = "suspended";
+  await press("Requests");
+  await press(DELETE_ENTRY);
+  await press(KEEP_ACCOUNT);
+  await press("Sign out");
+  await wait();
+  await press("Yes, sign out");
+  shows("Choose a handle");
+});
+
+// F-T-052-289, 346: a call's screen goes away and nothing above draws again. What waits beneath to be said must still
+// be drawn anew. Only the real React shows this: the screens here are the same elements as before.
+it("draws what lies beneath a call again when the call's screen goes", async () => {
+  let phase = "incomingRinging";
+  let heard: () => void = () => undefined;
+  const calls = { snapshot: () => ({ phase, overlay: true }) as never, subscribe: (next: () => void) => ((heard = next), () => undefined) };
+  const beneath: boolean[] = [];
+  const Line = () => (beneath.push(useContext(CoveredContext)()), null);
+  const part = mount(React.createElement(Underneath, { calls: calls as never, children: React.createElement(Line) }));
+  await part.pass();
+  phase = "idle";
+  heard();
+  await part.pass();
+  expect([beneath[0], beneath.at(-1), part.problems]).toEqual([true, false, []]);
+  part.unmount();
+  app = startApp(); // for the common end
+});
+
+it("has pressed every button and typed into every field that it drew", () => {
+  expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+  app = startApp(); // for the common end
 });
 
 it("has walked every screen there is", () => {

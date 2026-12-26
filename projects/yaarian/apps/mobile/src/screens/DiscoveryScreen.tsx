@@ -42,6 +42,8 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
 
   // Each browse gets a number; changing the filters bumps it so a response for OLD filters is ignored.
   const latest = useRef(createLatestOnly());
+  /** The person's own browsing has no answer yet. */
+  const browsing = useRef(false);
 
   const changeFilters = (next: DiscoveryFilters) => {
     latest.current.invalidate();
@@ -57,30 +59,34 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     const query = discoveryQuery(filters, cursor);
     if (query === null) return;
     const mine = latest.current.begin();
+    browsing.current = true;
     try {
       const page = await api.discover(query);
       if (!latest.current.isCurrent(mine)) return;
+      browsing.current = false;
       pages.current = cursor === undefined ? 1 : pages.current + 1;
       setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, page));
       setSearched(true);
       setError(null);
     } catch (failure) {
-      if (latest.current.isCurrent(mine)) setError(messageFor(failure));
+      if (!latest.current.isCurrent(mine)) return;
+      browsing.current = false;
+      setError(messageFor(failure));
     }
   };
 
-  // Read again: only the first page, which takes the list's place; "Show more" brings the others anew (F-T-052-290). A
+  // Read again, but only a list of one page: a longer one is left as the person reads it, until the next search
+  // (D-533). Nor while a next page is under way, which would leave a hole behind the new first one (F-T-052-336). A
   // read that fails changes nothing, nor does one that a newer read or the person's own browsing has overtaken (287).
   const rereads = useRef(createLatestOnly());
   const reread = async () => {
-    const had = pages.current;
     const query = discoveryQuery(filters);
-    if (had === 0 || query === null) return;
+    if (pages.current !== 1 || browsing.current || query === null) return;
     const at = latest.current.peek();
     const mine = rereads.current.begin();
     const page = await api.discover(query);
-    if (!rereads.current.isCurrent(mine) || !latest.current.isCurrent(at) || pages.current !== had) return;
-    pages.current = 1;
+    // Any browsing since then has moved `latest` on.
+    if (!rereads.current.isCurrent(mine) || !latest.current.isCurrent(at)) return;
     setList(appendPage(EMPTY_DISCOVERY, page));
   };
   useResync(resyncs, () => void reread().catch(() => undefined));

@@ -164,17 +164,22 @@ it("508, 509: the app tells a lost connection and three that did not stand, and 
   const api = { forSession: () => api, listFriends: quiet, getCatalog: quiet, getMyProfile: quiet } as never;
   mountShimmed(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined, onRefused, onStood }).render();
   const statuses = (...all: string[]) => all.forEach((status) => mockSocket.onStatus(status));
-  statuses("open", "closed", "open", "closed");
+  statuses("closed", "closed");
   expect(onRefused).not.toHaveBeenCalled();
-  statuses("open", "closed");
+  statuses("closed");
+  expect(onRefused).toHaveBeenLastCalledWith(false);
   expect(onRefused).toHaveBeenCalledTimes(1);
+  statuses("open", "closed");
+  expect(onRefused).toHaveBeenLastCalledWith(true);
+  expect(onRefused).toHaveBeenCalledTimes(2);
   statuses("open");
   mockSocket.onStood!();
   expect(onStood).toHaveBeenCalledTimes(1);
   statuses("closed");
-  expect(onRefused).toHaveBeenCalledTimes(2);
+  expect(onRefused).toHaveBeenLastCalledWith(true);
+  expect(onRefused).toHaveBeenCalledTimes(3);
   statuses("closed"); // the first failed try after it
-  expect(onRefused).toHaveBeenCalledTimes(2);
+  expect(onRefused).toHaveBeenCalledTimes(3);
 });
 
 it("506: beneath the delete screen there is nothing of the small screen", async () => {

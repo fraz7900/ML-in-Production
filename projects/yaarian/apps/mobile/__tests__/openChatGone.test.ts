@@ -340,7 +340,7 @@ describe("A7c: what A7b1's own list left without a test", () => {
     expect(a.notices()).toContain(CHAT_GONE_TEXT);
   });
 
-  it("of two pages of search results the first is read again, and the second goes (A7f, 290)", async () => {
+  it("of two pages of search results nothing is read again, and they stay (A7h, D-533)", async () => {
     const a = await app();
     await a.press("Find friends");
     await a.press("music");
@@ -350,8 +350,9 @@ describe("A7c: what A7b1's own list left without a test", () => {
     const before = a.sent.filter((line) => line === DISCOVERY).length;
     a.good(DISCOVERY, { items: [], nextCursor: "page2" });
     await a.front();
-    expect(a.sent.filter((line) => line === DISCOVERY).length - before).toBe(1);
-    expect(a.said()).not.toContain("calm_fox");
+    await a.reconnect();
+    expect(a.sent.filter((line) => line === DISCOVERY).length - before).toBe(0);
+    expect(a.said()).toContain("calm_fox");
   });
 
   it("the name on the card's report panel goes with the person", async () => {
@@ -479,31 +480,84 @@ describe("A7f: the order of readings, one refresh, and two promises of A7b1", ()
     expect(a.notices()).not.toContain(PROFILE_GONE_TEXT);
   });
 
-  it("290: a return and a reconnection close together are one refresh", async () => {
+  it("533: a return reads friends and the open chat at once, and once more when the connection opens after it", async () => {
     const a = await app();
+    await openChat(a);
     await hear(a, "open");
     await later(JOINED);
-    const before = count(a, FRIENDS);
-    await active(a);
-    await later(1_000);
+    const before = [count(a, FRIENDS), count(a, MESSAGES)];
+    const since = () => [count(a, FRIENDS) - before[0]!, count(a, MESSAGES) - before[1]!];
     await hear(a, "closed");
+    await active(a);
+    expect(since()).toEqual([1, 1]);
+    await later(4_000);
+    expect(since()).toEqual([1, 1]);
     await hear(a, "open");
     await later(JOINED);
-    expect(count(a, FRIENDS) - before).toBe(1);
+    expect(since()).toEqual([2, 2]);
   });
 
-  it("290: a return waits for a connection that comes later, and reads once", async () => {
+  it("533: with the connection open a return reads them once, and what can wait 2 s later", async () => {
+    // The phone's clock in these tests is the simulated one: React Native's stand-in keeps the real one.
+    jest.spyOn(performance, "now").mockImplementation(() => Date.now());
     const a = await app();
+    await search(a);
+    await a.press("calm_fox");
     await hear(a, "open");
     await later(JOINED);
-    const before = count(a, FRIENDS);
-    await hear(a, "closed");
+    const before = [count(a, FRIENDS), count(a, PROFILE)];
+    const since = () => [count(a, FRIENDS) - before[0]!, count(a, PROFILE) - before[1]!];
     await active(a);
-    await later(4_000);
-    expect(count(a, FRIENDS) - before).toBe(0);
-    await hear(a, "open");
+    expect(since()).toEqual([1, 0]);
     await later(JOINED);
-    expect(count(a, FRIENDS) - before).toBe(1);
+    await a.t.settle();
+    expect(since()).toEqual([1, 1]);
+  });
+
+  it("533: a card of somebody who is gone answers with the sentence when it is tapped", async () => {
+    const a = await app();
+    await search(a);
+    a.gone();
+    await a.press("calm_fox");
+    expect(a.of(ProfileScreen)).toEqual([]);
+    expect(a.notices()).toContain(PROFILE_GONE_TEXT);
+    expect(a.said()).not.toContain("calm_fox");
+  });
+
+  it("287: a reading that a next page has overtaken takes nothing away", async () => {
+    const a = await app();
+    a.good(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await search(a);
+    const reading = a.held(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await a.reconnect();
+    a.good(DISCOVERY, { items: [{ ...CARD, accountId: ME, handle: "second_page" }], nextCursor: null });
+    await a.press("Show more");
+    await reading();
+    expect(a.said()).toContain("second_page");
+  });
+
+  it("336: a next page that failed holds no later reading back", async () => {
+    const a = await app();
+    a.good(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await search(a);
+    a.no(DISCOVERY, 503, "internal");
+    await a.press("Show more");
+    a.gone();
+    await a.reconnect();
+    expect(a.said()).not.toContain("calm_fox");
+  });
+
+  it("336: nothing is read over a next page that is under way", async () => {
+    const a = await app();
+    a.good(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await search(a);
+    const next = a.held(DISCOVERY, { items: [{ ...CARD, accountId: ME, handle: "second_page" }], nextCursor: null });
+    await a.press("Show more");
+    const before = count(a, DISCOVERY);
+    await a.reconnect();
+    expect(count(a, DISCOVERY) - before).toBe(0);
+    await next();
+    for (const handle of ["calm_fox", "second_page"]) expect(a.said()).toContain(handle);
   });
 
   it("290: without a connection a return still reads, after a while", async () => {
@@ -538,14 +592,14 @@ describe("A7f: the order of readings, one refresh, and two promises of A7b1", ()
     expect(a.said()).toContain("second_page");
   });
 
-  it("290: a return just after the connection opened reads nothing more", async () => {
+  it("337: a return just after the connection opened still reads the friends, once", async () => {
     const a = await app();
     await hear(a, "open");
     const before = count(a, FRIENDS);
     await later(1_000);
     await active(a);
     await later(JOINED);
-    expect(count(a, FRIENDS) - before).toBe(0);
+    expect(count(a, FRIENDS) - before).toBe(1);
   });
 
   it("302 c5: a full list without the friend closes no chat", async () => {
