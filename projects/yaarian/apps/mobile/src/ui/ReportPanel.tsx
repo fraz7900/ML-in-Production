@@ -268,10 +268,10 @@ export function SafetyPanel({
   return (
     <View style={{ gap: 8 }}>
       <Row>
-        {openOnly ? null : <Button label="Report" kind="secondary" onPress={() => setOpen(!open)} />}
+        {openOnly ? null : <Button label="Report" kind="link" onPress={() => setOpen(!open)} />}
         <Button
           label="Block"
-          kind="secondary"
+          kind="link"
           {...(blockReady?.pressIn === undefined ? {} : { onPressIn: blockReady.pressIn })}
           {...(blockReady?.pressOut === undefined ? {} : { onPressOut: blockReady.pressOut })}
           onPress={() => {

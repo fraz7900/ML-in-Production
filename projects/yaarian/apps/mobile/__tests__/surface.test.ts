@@ -73,7 +73,7 @@ describe("friend request intro chooser", () => {
     const choices = introChoices({ languages: ["ur"], interests: ["cricket"] });
     const labels = choices.map((choice) => choice.label);
     expect(labels).toContain("Want to practise Urdu together?");
-    expect(labels).toContain("We share an interest in Cricket");
+    expect(labels).toContain("We share an interest in cricket");
     expect(labels.some((label) => label.includes(" pa "))).toBe(false);
     expect(labels.every((label) => !label.includes("{"))).toBe(true);
   });

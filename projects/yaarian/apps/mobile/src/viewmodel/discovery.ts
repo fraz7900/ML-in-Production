@@ -11,7 +11,7 @@ import {
 } from "@yaarian/shared";
 
 import type { Catalog } from "../catalog";
-import { interestName, languageName } from "./displayNames";
+import { interestInSentence, languageName } from "./displayNames";
 
 export interface DiscoveryFilters {
   interests: readonly string[];
@@ -97,7 +97,7 @@ export function safeIntroText(selection: { introPromptId: string; introLanguage?
   const id = selection.introPromptId as IntroPromptId;
   const rendered = renderIntro({ ...selection, introPromptId: id });
   if (selection.introLanguage !== undefined) return rendered.replace(selection.introLanguage, languageName(selection.introLanguage));
-  if (selection.introInterest !== undefined) return rendered.replace(selection.introInterest, interestName(selection.introInterest));
+  if (selection.introInterest !== undefined) return rendered.replace(selection.introInterest, interestInSentence(selection.introInterest));
   return rendered;
 }
 

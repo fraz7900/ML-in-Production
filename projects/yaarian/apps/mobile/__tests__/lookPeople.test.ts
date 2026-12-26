@@ -10,10 +10,11 @@ import { FriendsScreen } from "../src/screens/FriendsScreen";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { RequestsScreen } from "../src/screens/RequestsScreen";
 import { EventBus } from "../src/events/bus";
-import { Button, PersonCircle, Tile } from "../src/ui/kit";
+import { Button, Chip, PersonCircle, Tile } from "../src/ui/kit";
 import { SafetyPanel } from "../src/ui/ReportPanel";
-import { colours, TOUCH_HEIGHT } from "../src/ui/theme";
-import { commonLines, interestName, LANGUAGE_NAMES, languageName } from "../src/viewmodel/displayNames";
+import { colours, radius, TOUCH_HEIGHT } from "../src/ui/theme";
+import { FRIEND_CALLS_NOT_YET_TEXT } from "../src/screens/NotYet";
+import { commonLines, interestInSentence, interestName, LANGUAGE_NAMES, languageName } from "../src/viewmodel/displayNames";
 import { safeIntroText } from "../src/viewmodel/discovery";
 import { mountShimmed } from "../test-support/reactShim";
 
@@ -40,15 +41,23 @@ it("covers every language code in services/backend/src/catalog.ts", () => {
   expect(languageName("zz")).toBe("zz");
   expect(languageName("ur")).toBe("Urdu");
   expect(interestName("old_film_songs")).toBe("Old film songs");
+  expect(interestInSentence("old_film_songs")).toBe("old film songs");
   expect(safeIntroText({ introPromptId: "same_language", introLanguage: "ur" })).toBe("We both speak Urdu!");
-  expect(safeIntroText({ introPromptId: "shared_interest", introInterest: "old_film_songs" })).toBe("We share an interest in Old film songs");
+  expect(safeIntroText({ introPromptId: "shared_interest", introInterest: "old_film_songs" })).toBe("We share an interest in old film songs");
 });
 
-it("builds common lines only when profiles share interests or languages", () => {
-  expect(commonLines({ languages: ["en", "ur"], interests: ["music", "tea"] }, { languages: ["ur"], interests: ["music"] })).toEqual([
-    "You both like Music",
-    "You both speak Urdu",
+it("wraps long chips inside their row at 24 corners", () => {
+  const tree = walk(mountShimmed(Chip, { label: "Happy to help with English if you help with yours", selected: false, onPress: () => undefined }).render());
+  expect(flat(tree[0]!.props.style)).toMatchObject({ maxWidth: "100%", borderRadius: radius.tile });
+  expect(flat(tree.find((n) => n.type === Text)!.props.style)).toMatchObject({ flexShrink: 1 });
+});
+
+it("joins common interests and language into one capped line", () => {
+  expect(commonLines({ languages: ["en", "ur"], interests: ["music", "tea", "chess"] }, { languages: ["en", "ur"], interests: ["music", "tea", "chess"] })).toEqual([
+    "You both like music and tea and speak English",
   ]);
+  expect(commonLines({ languages: ["en"], interests: ["music"] }, { languages: ["ur"], interests: ["music"] })).toEqual(["You both like music"]);
+  expect(commonLines({ languages: ["en"], interests: ["tea"] }, { languages: ["en"], interests: ["music"] })).toEqual(["You both speak English"]);
   expect(commonLines({ languages: ["en"], interests: ["tea"] }, { languages: ["ur"], interests: ["music"] })).toEqual([]);
   expect(commonLines(null, { languages: ["ur"], interests: ["music"] })).toEqual([]);
 });
@@ -72,13 +81,16 @@ it("renders Discovery filters in a Tile and uses English language/interest names
   expect(texts).toContain("Old film songs");
 });
 
-it("renders Profile with PersonCircle, primary Send friend request, and plain Ask a question", () => {
+it("renders Profile with default first hello, Choose other words, primary Send friend request, and plain Ask a question", () => {
   const profile = { accountId: "u2" as never, handle: "quiet_owl", languages: ["ur"], interests: ["music"], bio: "Hello" };
   const tree = walk(mountShimmed(ProfileScreen, { api: { getProfile: async () => profile } as never, profile, own: { languages: ["ur"], interests: ["music"] }, onBack: () => undefined }).render());
   expect(tree.some((n) => n.type === PersonCircle && n.props.name === "quiet_owl")).toBe(true);
   const btns = tree.filter((n) => n.type === Button);
   expect(btns.find((b) => b.props.label === "Send friend request")?.props.kind ?? "primary").toBe("primary");
+  expect(btns.find((b) => b.props.label === "Send friend request")?.props.disabled).toBe(false);
+  expect(btns.find((b) => b.props.label === "Choose other words")).toBeDefined();
   expect(btns.find((b) => b.props.label === "Ask a question")?.props.kind).toBe("secondary");
+  expect(FRIEND_CALLS_NOT_YET_TEXT).toBe("Voice calls are coming soon.");
 });
 
 it("renders Requests rows in Tiles with Accept filled and Decline plain", () => {
@@ -100,9 +112,9 @@ it("renders Chat bubbles with theme colours, 20 corners, max 85% width and 48-hi
   }
 });
 
-it("keeps Report and Block quiet in SafetyPanel", () => {
+it("keeps Report and Block quiet and flush left in SafetyPanel", () => {
   const tree = walk(mountShimmed(SafetyPanel, { api: {} as never, target: { accountId: "u2" as never, context: "profile" }, onBlocked: () => undefined }).render());
   const btns = tree.filter((n) => n.type === Button);
-  expect(btns.find((b) => b.props.label === "Report")?.props.kind).toBe("secondary");
-  expect(btns.find((b) => b.props.label === "Block")?.props.kind).toBe("secondary");
+  expect(btns.find((b) => b.props.label === "Report")?.props.kind).toBe("link");
+  expect(btns.find((b) => b.props.label === "Block")?.props.kind).toBe("link");
 });

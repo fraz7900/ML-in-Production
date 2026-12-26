@@ -219,9 +219,9 @@ const useStyles = themed((c) => ({
   silent: { position: "absolute", width: 1, height: 1 },
   error: { color: c.error },
   // The chosen one has an edge as well: colour is not its only sign. The other keeps the room, so nothing moves.
-  chip: { minHeight: TOUCH_HEIGHT, justifyContent: "center", borderWidth: 2, borderColor: "transparent", borderRadius: radius.round, paddingVertical: space.small, paddingHorizontal: space.medium, backgroundColor: c.tint },
+  chip: { minHeight: TOUCH_HEIGHT, maxWidth: "100%", justifyContent: "center", borderWidth: 2, borderColor: "transparent", borderRadius: radius.tile, paddingVertical: space.small, paddingHorizontal: space.medium, backgroundColor: c.tint },
   chipOn: { backgroundColor: c.chosen, borderColor: c.text },
-  chipText: { color: c.text, fontSize: type.body },
+  chipText: { color: c.text, fontSize: type.body, flexShrink: 1 },
   chipTextOn: { color: c.onChosen, fontWeight: "600" },
   row: { flexDirection: "row", flexWrap: "wrap", gap: space.small, alignItems: "center" },
   tile: { backgroundColor: c.tile, borderRadius: radius.tile, padding: space.medium, gap: space.medium },

@@ -102,11 +102,9 @@ function findAll(node: unknown, match: (element: React.ReactElement) => boolean)
   return match(node) ? [node, ...nested] : nested;
 }
 
-const childrenOf = (element: React.ReactElement) => (element.props as { children?: unknown }).children;
-
 /** The names on the incoming rows ("From <name>"). */
 const namesIn = (tree: unknown): string[] =>
-  findAll(tree, (element) => String(childrenOf(element)).startsWith("From ")).map((element) => String(childrenOf(element)).slice("From ".length));
+  findAll(tree, (element) => String((element.props as { accessibilityLabel?: unknown }).accessibilityLabel).startsWith("From ")).map((element) => String((element.props as { accessibilityLabel?: unknown }).accessibilityLabel).slice("From ".length));
 
 /** Opens the Requests tab: mounts the screen with `from` as its pending incoming requests. */
 function openTab(api: ApiClient, scope: SessionScope | undefined, letter: "A" | "B", from: readonly AccountId[]) {
