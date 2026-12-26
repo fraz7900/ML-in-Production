@@ -28,19 +28,34 @@ export async function readLine(db: Db): Promise<Date> {
 
 async function stepLine(pool: Pool, options: { goOn: boolean; now?: string }): Promise<LineAdvance> {
   return transact(pool, async (db) => {
-    const row = await one<LineState & { target: Date }>(
+    // Compute and write in one SQL statement: no JS Date round-trip, so no microsecond is lost (F-T-052-546).
+    const row = await one<LineState>(
       db,
       `WITH sample AS (
          SELECT line, COALESCE($1::timestamptz, clock_timestamp()) AS now
          FROM erase_line WHERE id = 1 FOR UPDATE
+       ),
+       judged AS (
+         SELECT
+           line,
+           (now - interval '48 hours') AS target,
+           line > (now - interval '24 hours') AS behind,
+           (now - interval '48 hours') - line > interval '24 hours' AS ahead
+         FROM sample
+       ),
+       moved AS (
+         UPDATE erase_line e
+         SET line = GREATEST(j.line, j.target)
+         FROM judged j
+         WHERE e.id = 1 AND NOT j.behind AND ($2::boolean OR NOT j.ahead)
+         RETURNING e.line
        )
        SELECT
-         line,
-         (now - interval '48 hours') AS target,
-         line > (now - interval '24 hours') AS behind,
-         (now - interval '48 hours') - line > interval '24 hours' AS ahead
-       FROM sample`,
-      [options.now ?? null],
+         COALESCE((SELECT line FROM moved), j.line) AS line,
+         j.behind,
+         j.ahead
+       FROM judged j`,
+      [options.now ?? null, options.goOn],
     );
     if (!row) throw new Error(MISSING_LINE);
     if (row.behind) {
@@ -49,13 +64,7 @@ async function stepLine(pool: Pool, options: { goOn: boolean; now?: string }): P
     if (!options.goOn && row.ahead) {
       return { status: "erase_waits_for_clock", line: row.line, reason: "clock_ahead" };
     }
-    const updated = await one<{ line: Date }>(
-      db,
-      "UPDATE erase_line SET line = GREATEST(line, $1::timestamptz) WHERE id = 1 RETURNING line",
-      [row.target],
-    );
-    if (!updated) throw new Error(MISSING_LINE);
-    return { status: "ok", line: updated.line };
+    return { status: "ok", line: row.line };
   });
 }
 
