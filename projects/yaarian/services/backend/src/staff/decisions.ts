@@ -8,6 +8,8 @@ import { Delivery } from "../delivery.js";
 import { HttpError } from "../http.js";
 import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
 import { TOO_NARROW } from "./screens.js";
+import type { Services } from "../services.js";
+import { closeForPerson, makeInvitation, type CloseResult, type InviteResult } from "./codes.js";
 import { ban, DECISION_BUDGET_MS, emptyBio, lift, preserve, suspend,type Decision, type ExpectedAccount } from "./decide.js";
 import { readAccountConfirm, readReportConfirm, stateNow, type InForce, type Reader } from "./read.js";
 import type { ReportView } from "./report.js";
@@ -27,6 +29,8 @@ export interface Decisions {
   preserve: (reportId: string, expected?: { preserved: boolean; closed: boolean }) => Promise<Decision>;
   close: (reportId: string, outcome: ReportOutcome, note: string, expected?: ExpectedReport) => Promise<Closing>;
   emptyBio: (accountId: string, seen: string) => Promise<Decision>;
+  invite: (after: string | "nobody", days?: number) => Promise<InviteResult>;
+  closeAccount: (accountId: string) => Promise<CloseResult>;
 }
 
 export interface Closing {
@@ -61,6 +65,8 @@ export function decisionsOn(pool: Pool, staff: string): Decisions {
     preserve: (id, expected) => preserve(services, staff, id, expected),
     close: (id, outcome, note, expected) => close(pool, staff, id, outcome, note, expected),
     emptyBio: (id, seen) => emptyBio(services, staff, id, seen),
+    invite: (after, days = 14) => makeInvitation(services, staff, { days, after }),
+    closeAccount: (accountId) => closeForPerson(services as Services, staff, accountId),
   };
 }
 

@@ -35,7 +35,7 @@ describe("T-053 K3b1: what the command can reach", () => {
     expect(files).toEqual(expect.arrayContaining(["staff/menu.ts", "staff/report.ts", "staff/store.ts"]));
     const staff = [...seen].filter(([file]) => file.includes("/src/staff/"));
     expect(staff.filter(([, source]) => /from "\.\/decide\.js"|import\("\.\/decide\.js"\)/.test(source))
-      .map(([file]) => file.slice(file.lastIndexOf("/") + 1))).toEqual(["decisions.ts"]);
+      .map(([file]) => file.slice(file.lastIndexOf("/") + 1))).toEqual(["decisions.ts", "codes.ts"]);
     for (const [file, source] of staff) {
       if (file.endsWith("/staff/store.ts")) continue;
       expect(source).not.toMatch(/\b(reopenReport|buildApp|startServer)\b/);
@@ -208,7 +208,7 @@ describe.skipIf(skipDbTests)("T-053 K3b1: the command", { timeout: 60_000 }, () 
     await t.report(a, b, { text: "rude\n1 open reports   q leave\x1b[2J\u202e" });
     const printed = await stand(["1", "1", "b", "b", "2", "b", "q"]);
     const theirs = printed.filter((line) => /rude|1 open reports.*q leave|Protection off:\[/.test(line)
-      && line !== "1 open reports   2 in force now   q leave" && !line.startsWith("Protection off: STAFF"));
+      && line !== "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave" && !line.startsWith("Protection off: STAFF"));
     expect(theirs.length).toBeGreaterThanOrEqual(3);
     for (const line of theirs) expect(line.startsWith("\u2502 ")).toBe(true);
     for (const sign of ["\u001b", "\u202e"]) expect(printed.join("\n")).not.toContain(sign);

@@ -13,7 +13,8 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
     width?: number | (() => number); reader?: { staff: string; account?: string }; act?: Partial<Decisions>;
   } = {}) {
     const out: string[] = [];
-    const width = typeof opts.width === "function" ? opts.width : () => opts.width ?? 80;
+    const wOpt = opts.width;
+    const width: () => number = typeof wOpt === "function" ? wOpt : () => wOpt ?? 80;
     await runMenu({
       pool: t.pool, reader: opts.reader ?? { staff: "s1" }, retentionDays: 30, adultsOnly: false,
       act: { ...decisionsOn(t.pool, "s1"), ...opts.act },
@@ -35,10 +36,14 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
 
   it("makes a plain invitation code (valid 14 days), groups of four, clears after Enter", async () => {
     const out = await play(["3", "no", "", "q"]);
-    expect(out).toContain("valid 14 days");
-    expect(out).toContain("Write it down or send it now. It is not shown again.");
-    expect(out).toMatch(/[A-Za-z0-9]{4} [A-Za-z0-9]{4}/);
-    expect(out.lastIndexOf("<clear>")).toBeGreaterThan(out.indexOf("Write it down"));
+    const lines = out.split("\n");
+    const headerIdx = lines.findIndex((l) => l.startsWith("Invitation code (valid 14 days):"));
+    expect(headerIdx).toBeGreaterThan(-1);
+    expect(lines[headerIdx + 1]).toMatch(/^([A-Za-z0-9]{4} )+[A-Za-z0-9]{1,4}$/);
+    expect(lines[headerIdx + 2]).toBe("Write it down or send it now. It is not shown again.");
+    // showCodeOnce itself clears immediately after Enter (before the main menu's own clear).
+    expect(lines[headerIdx + 4]).toBe("<clear>");
+    expect(lines[headerIdx + 5]).toBe("<clear>");
     expect((await t.lines()).map((l) => l.action)).toEqual(["invite"]);
   });
 
@@ -49,7 +54,8 @@ describe.skipIf(skipDbTests)("T-053 K3c2: invitation codes and lost phone", { ti
 
   it("distinguishes missing, own, suspended, banned and already closed accounts", async () => {
     const [me, susp, banned, closed] = [
-      await t.account(), await t.account(), await t.account(), await t.account(null, "closed"),
+      await t.account(), await t.account(), await t.account(),
+      await t.account("12345678-1234-4234-8234-123456789012", "closed"),
     ];
     await t.sql("UPDATE accounts SET status = 'suspended', status_reason = 'rules' WHERE id = $1", [susp.id]);
     await t.sql("UPDATE accounts SET status = 'banned', status_reason = 'rules' WHERE id = $1", [banned.id]);

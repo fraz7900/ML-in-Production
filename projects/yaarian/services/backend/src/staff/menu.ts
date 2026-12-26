@@ -1,9 +1,98 @@
 // T-053 K3b: the menu. It reads; what changes something is in decisions.ts (a test holds that nothing else reaches it).
-import { MIN_WIDTH } from "./clean-text.js";
+import { framed, MIN_WIDTH } from "./clean-text.js";
 import { decideOnReport, liftFrom, reportChoices, type Deciding } from "./decisions.js";
-import { inForce, listReports, PAGE_SIZE } from "./read.js";
+import { findByHandle, inForce, listReports, PAGE_SIZE, stateNow } from "./read.js";
 import { declineReport, readReport } from "./report.js";
-import { inForceScreen, listScreen, reportScreen } from "./screens.js";
+import { inForceScreen, listScreen, reportScreen, TOO_NARROW } from "./screens.js";
+
+const INVITE_DAYS = 14;
+const formatCode = (code: string) => code.replace(/[^A-Za-z0-9]/g, "").replace(/(.{4})(?=.)/g, "$1 ");
+const day = (date: Date | null) => date ? `${date.toISOString().slice(0, 10)} UTC` : "not known";
+
+async function showCodeOnce(session: Session, code: string): Promise<string> {
+  const { terminal } = session;
+  terminal.clear();
+  terminal.print([
+    `Invitation code (valid ${INVITE_DAYS} days):`,
+    formatCode(code),
+    "Write it down or send it now. It is not shown again.",
+  ]);
+  await terminal.ask("Press Enter when you have written it down: ");
+  terminal.clear();
+  return "";
+}
+
+const INVITE_ERRORS = {
+  barred: "That account is suspended or banned. No code was made.",
+  still_living: "That person still has a living account. No code was made.",
+  not_found: "That account is not there any more. No code was made.",
+  busy: "Busy. No code was made. Try again.",
+  not_stored: "It did not work. No code was made.",
+  unsure: "It is not known whether a code was made. Look again in a minute.",
+};
+
+async function inviteCode(session: Session): Promise<string> {
+  const { terminal } = session;
+  if (terminal.width() < MIN_WIDTH) return TOO_NARROW;
+  const before = await terminal.ask("Did this person have an account before? (yes/no) ");
+  if (before === "yes") return lostPhone(session);
+  if (before !== "no") return "";
+  const result = await session.act.invite("nobody", INVITE_DAYS);
+  if (result.answer !== "done") return INVITE_ERRORS[result.answer];
+  return showCodeOnce(session, result.code);
+}
+
+async function issueLinkedCode(session: Session, accountId: string, afterClose: boolean): Promise<string> {
+  const result = await session.act.invite(accountId, INVITE_DAYS);
+  if (result.answer === "done") return showCodeOnce(session, result.code);
+  if (afterClose) {
+    return "The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.";
+  }
+  return INVITE_ERRORS[result.answer];
+}
+
+async function lostPhone(session: Session): Promise<string> {
+  const { terminal, pool, reader } = session;
+  if (terminal.width() < MIN_WIDTH) return TOO_NARROW;
+  const handle = await terminal.ask("Type the exact handle: ");
+  if (!handle) return "";
+  const found = await findByHandle(pool, reader, handle);
+  if (found.answer === "not_found") return "No account has that handle.";
+  if (found.answer !== "shown") return WORDS[found.answer];
+  const person = found.view;
+  if (person.own) return "That is your own account. No decision about it is made here.";
+  if (person.status === "suspended") return "That account is suspended. A lost phone cannot be closed this way.";
+  if (person.status === "banned") return "That account is banned. A lost phone cannot be closed this way.";
+  if (person.status === "closed") {
+    if (person.hasLivingOnLine) return "That account is closed, and this person already has a newer living account.";
+    const yes = await terminal.ask("That account is already closed. Make a linked invitation code now? Type yes: ");
+    return yes === "yes" ? issueLinkedCode(session, person.accountId, false) : "";
+  }
+  if (terminal.width() < MIN_WIDTH) return TOO_NARROW;
+  terminal.print([
+    "",
+    "Close this account because the person lost their phone.",
+    ...framed({ unframed: person.handle }, Math.max(terminal.width(), MIN_WIDTH)),
+    `Account since: ${day(person.createdAt)}.`,
+    `Last sign-in: ${day(person.lastSignIn)}.`,
+    "Only go on if you know this person and they asked you themselves.",
+    "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+  ]);
+  const typed = await terminal.ask("Type close to do it, or anything else to go back: ");
+  if (typed !== "close") return "Nothing was done.";
+  const closed = await session.act.closeAccount(person.accountId);
+  if (closed.answer === "done") return issueLinkedCode(session, person.accountId, true);
+  if (closed.answer === "unsure") {
+    const now = await stateNow(pool, reader, { accountId: person.accountId });
+    const state = now.answer === "shown" && "status" in now.view ? ` Now the person is ${now.view.status}.` : "";
+    return `It is not known whether it was closed.${state} Look again in a minute.`;
+  }
+  if (closed.answer === "already") return "That account is already closed. Nothing was done.";
+  if (closed.answer === "barred") return "That account is suspended or banned. Nothing was done.";
+  if (closed.answer === "not_found") return "That account is not there any more. Nothing was done.";
+  if (closed.answer === "busy") return "Busy. Nothing was done. Try again.";
+  return "It did not work. Nothing was done.";
+}
 
 const WORDS = {
   busy: "Busy. Try again.",
@@ -25,13 +114,15 @@ export async function runMenu(session: Session): Promise<void> {
       ...reader.account === undefined
         ? ["Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden."] : [],
       ...notice ? [notice] : [],
-      "1 open reports   2 in force now   q leave",
+      "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
     ]);
     const choice = await terminal.ask("> ");
     notice = "";
     if (choice === "q") return;
     if (choice === "1") notice = await reports(session);
     if (choice === "2") notice = await bars(session);
+    if (choice === "3") notice = await inviteCode(session);
+    if (choice === "4") notice = await lostPhone(session);
   }
 }
 
