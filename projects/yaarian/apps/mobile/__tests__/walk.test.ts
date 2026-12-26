@@ -200,7 +200,7 @@ it("says when the phone can't be read, tries again and gives up", async () => {
   shows("Choose a handle");
 });
 
-it("writes, edits, clears, and reads a bio", async () => {
+it("writes, edits, clears, and reads a bio (two lines in search, the whole text on the profile)", async () => {
   await start();
   await online();
   await press("Settings");
