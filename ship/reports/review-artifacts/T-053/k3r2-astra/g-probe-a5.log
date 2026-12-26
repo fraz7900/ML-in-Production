@@ -1,0 +1,113 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3r2s/a5.probe.test.ts > A5 > 571 preserve carries closed as well as preserved
+571 [ { preserved: false, closed_by: 's2', outcome: 'no_breach' } ] [ 'close_report' ] false
+
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 571 preserve carries closed as well as preserved 461ms
+stdout | ../../../../data/k3r2s/a5.probe.test.ts > A5 > 572 re-suspension after deletion must disclose the deletion
+572 true [ { status_reason: 'spam' } ] [ 'suspend', 'suspend' ]
+
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 572 re-suspension after deletion must disclose the deletion 428ms
+ × |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 573 keep done after loss through both reads 338ms
+   → expected [ 'idle', 'running', 'done' ] to deeply equal [ 'running', 'done' ]
+ × |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 573 keep unsure after loss through both reads 382ms
+   → expected [ 'idle', 'running', 'not_known' ] to deeply equal [ 'running', 'not_known' ]
+ × |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 574 in force does not present an active account as suspended 423ms
+   → expected +0 to be 1 // Object.is equality
+stdout | ../../../../data/k3r2s/a5.probe.test.ts > A5 > 574 open reports on one page agree with totals
+574 [
+  'Open reports: 1 in 1 lines. Page 1.',
+  '1. other, profile, 4 h old, not opened'
+]
+
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 574 open reports on one page agree with totals 343ms
+stdout | ../../../../data/k3r2s/a5.probe.test.ts > A5 > 575 a close requires a visible sentence
+575 false []
+
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 575 a close requires a visible sentence 378ms
+stdout | ../../../../data/k3r2s/a5.probe.test.ts > A5 > 576 a fresh ban of the same kind after a lift
+576 [ 'ban', 'lift', 'ban' ]
+
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 576 a fresh ban of the same kind after a lift 377ms
+stdout | ../../../../data/k3r2s/a5.probe.test.ts > A5 > 577 new report in the pair after a new friendship should ask
+577 false true [ 'list', 'open_report', 'refused', 'list' ]
+
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 577 new report in the pair after a new friendship should ask 399ms
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > control: stale ban after the word is requested is refused 298ms
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > control: opening log failure returns no view 264ms
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > control: cancellation before preservation and a repeated click write one decision together 311ms
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > control: conflicting close gets a changed result 398ms
+ ✓ |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > control: a successful decision survives only one lost report read 398ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 11 passed (14)
+   Start at  02:17:31
+   Duration  8.15s (tests 79%, transform 14%, import 7%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 573 keep done after loss through both reads
+AssertionError: expected [ 'idle', 'running', 'done' ] to deeply equal [ 'running', 'done' ]
+
+- Expected
++ Received
+
+  [
++   "idle",
+    "running",
+    "done",
+  ]
+
+ ❯ ../../../../data/k3r2s/a5.probe.test.ts:78:18
+     76|   const text=await play(["1","1","x","1","ban","q"],{pool,act:decision…
+     77|   expect(commits).toBe(1);
+     78|   expect(states).toEqual(["running",mode==="done"?"done":"not_known"]);
+       |                  ^
+     79|   expect(hits).toBeGreaterThanOrEqual(2);
+     80|   expect(await actions()).toEqual(["ban"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 573 keep unsure after loss through both reads
+AssertionError: expected [ 'idle', 'running', 'not_known' ] to deeply equal [ 'running', 'not_known' ]
+
+- Expected
++ Received
+
+  [
++   "idle",
+    "running",
+    "not_known",
+  ]
+
+ ❯ ../../../../data/k3r2s/a5.probe.test.ts:78:18
+     76|   const text=await play(["1","1","x","1","ban","q"],{pool,act:decision…
+     77|   expect(commits).toBe(1);
+     78|   expect(states).toEqual(["running",mode==="done"?"done":"not_known"]);
+       |                  ^
+     79|   expect(hits).toBeGreaterThanOrEqual(2);
+     80|   expect(await actions()).toEqual(["ban"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |probe-a5| ../../../../data/k3r2s/a5.probe.test.ts > A5 > 574 in force does not present an active account as suspended
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3r2s/a5.probe.test.ts:103:23
+    101|   const hook=afterStatement("ORDER BY lower(x.handle)",async()=>{expec…
+    102|   const view=await t.shown(inForce(hook.pool,staff));
+    103|   expect(hook.hits()).toBe(1);
+       |                       ^
+    104|   console.log(574,view.total,view.list.map(l=>l.status),inForceScreen(…
+    105|   expect(view.list.every(l=>["suspended","banned"].includes(l.status))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

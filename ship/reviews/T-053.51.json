@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "8fa069b55b433262496baedb633e06dd99c53f91",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "30304c04-2fed-42b8-a231-fee250ffbf0c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T07:22:11.212696+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Fresh Astra delta d4c1ef37..8fa069b5 including the plain b2 merge. Original A5 573/577 and flood probes passed (10 selected). K3e points 1 and 8 remain incomplete under an arrival at the wrap and an additional failed read respectively. Point 3 still has resize and lift gaps. See data/k3r2s for logs. Driver faults after real COMMIT, stand-in menu plus real terminal module in tmux. No full suite, container, network outage or other terminal emulator. Staff and lock-sites 741/741, typecheck clean. Both mutations loaded. The missing width guard failed 465, reverse navigation passed 12/12. Database dropped.",
+    "findings": [
+      {
+        "id": "F-T-053-556",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 121,
+        "title": "m wraps ahead of a report that arrived while the last one was displayed",
+        "evidence": "[ordinary mistake] The static flood is fixed. K3e point 1 also requires one ordered circuit despite arrivals. Open three, go to the third, commit a fourth while its prompt is up and type m. The screen sequence is 0,1,2,0. The fourth is skipped until another circuit because nextInPair uses the previous view. Re-read the ordered pair before wrapping. A reverse traversal mutant also survived the builder tests.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/own.probe.test.ts (556)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-557",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 120,
+        "title": "After a decision and m, 'Done.' stands under the next report",
+        "evidence": "[ordinary mistake] The real preserve then m probe shows the second text without Done. The notice is cleared before the next lookup.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/e-old.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-558",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 117,
+        "title": "m at a report without others leaves the report",
+        "evidence": "[ordinary mistake] The prompt repeats when m is unavailable. The old script ran out of answers at the list because b now leaves the report only. The new test checks both prompts.",
+        "test": "projects/yaarian/services/backend/src/staff/k3e-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-559",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 52,
+        "title": "After the only line of the last page is closed, an empty page 2 stands there",
+        "evidence": "[ordinary mistake] Closing line eleven now shows the ten remaining rows on page one. Both menus clamp on a vanished page.",
+        "test": "projects/yaarian/services/backend/src/staff/k3e-repro.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-465",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 131,
+        "title": "Shrinking during confirmation permits a decision and a narrow redraw of the handle",
+        "evidence": "[ordinary mistake] The initial report and a shrink before typed() are guarded. Shrink from 80 to 18 at Type suspend and answer suspend. The decision still commits. The narrow in-force screen offers a lift and fg redraws cached words even at 18 columns. Recheck the width before accepting and redrawing, and suppress lift choices.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/own.probe.test.ts (465), ship/reports/review-artifacts/T-053/k3r2s/tty.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-549",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+        "line": 41,
+        "title": "Ctrl-Z leaves the report on the screen, and the text says wrongly that nothing can be done",
+        "evidence": "[missing context] With the actual openTerminal in tmux, Ctrl-Z cleared the report and scrollback before stopping. fg restored report and prompt. Narrow resume is under 465.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/tty.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-573",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 31,
+        "title": "Retrying a failed read loses the previous decision outcome",
+        "evidence": "[ordinary mistake] K3e point 8 requires retention until a successful reading is shown. Both original variants now pass up to the first main menu. With the same outage still in progress choose 1 again. The second menu loses Done or the unknown outcome and Look again in a minute, despite no successful read and one committed ban. runMenu resets notice before the retry. Carry the outcome separately until a read succeeds.",
+        "test": "ship/reports/review-artifacts/T-053/k3r2s/own.probe.test.ts (573), ship/reports/review-artifacts/T-053/k3r2s/e-probe-own.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-577",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 123,
+        "title": "More reports assumes the reader already answered yes even when no question was asked",
+        "evidence": "[ordinary mistake] A friendship established after the first opening triggers a fresh question on m. Declining withholds the next text. Both routes now call openWithQuestion.",
+        "test": "projects/yaarian/services/backend/src/staff/k3e-repro.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

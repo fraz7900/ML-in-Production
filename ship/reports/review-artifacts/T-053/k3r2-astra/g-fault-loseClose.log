@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ |fault-loseClose| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspended hidden lines 2ms
+ ✓ |fault-loseClose| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 479: every PERSON_READS sentence matches suspendedTexts.ts 1ms
+ ✓ |fault-loseClose| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 272ms
+ ✓ |fault-loseClose| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 547: confirmation prints handle from pre-confirm re-read, not old report handle 274ms
+ × |fault-loseClose| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle 349ms
+   → expected undefined to deeply equal { preserved: false, closed: false }
+ ✓ |fault-loseClose| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason 273ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  02:17:59
+   Duration  3.82s (tests 66%, transform 22%, import 11%)
+
+APPLIED loseClose staff/decisions.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |fault-loseClose| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle
+AssertionError: expected undefined to deeply equal { preserved: false, closed: false }
+
+- Expected:
+{
+  "closed": false,
+  "preserved": false,
+}
+
++ Received:
+undefined
+
+ ❯ Object.close src/staff/k3g-closings.test.ts:134:23
+    132|         suspend: async (id, r, exp) => { seenExpected.push(exp); retur…
+    133|         close: async (id, o, n, exp) => {
+    134|           expect(exp).toEqual({ preserved: false, closed: false });
+       |                       ^
+    135|           return real.close(id, o, n, exp);
+    136|         },
+ ❯ src/staff/decisions.ts:222:18
+ ❯ track src/staff/decisions.ts:156:26
+ ❯ closeFrom src/staff/decisions.ts:221:28
+ ❯ report src/staff/menu.ts:129:14
+ ❯ reports src/staff/menu.ts:66:24
+ ❯ runMenu src/staff/menu.ts:33:34
+ ❯ play src/staff/k3g-closings.test.ts:78:5
+ ❯ src/staff/k3g-closings.test.ts:129:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

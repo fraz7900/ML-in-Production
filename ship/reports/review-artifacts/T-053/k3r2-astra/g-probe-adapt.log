@@ -1,0 +1,66 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 571 preserve carries closed as well as preserved
+571 [ { preserved: false, closed_by: 's2', outcome: 'no_breach' } ] [ 'close_report' ] false
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 571 preserve carries closed as well as preserved 400ms
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 572 re-suspension after deletion must disclose the deletion
+572 true [ { status_reason: 'spam' } ] [ 'suspend', 'suspend' ]
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 572 re-suspension after deletion must disclose the deletion 417ms
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 573 keep done after loss through both reads
+573 done 2  to do it, or anything else to go back: 
+---
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+Done. Only the report could not be shown. It could not be read. Nothing is shown.
+1 open reports   2 in force now   q leave
+> 
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 573 keep done after loss through both reads 289ms
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 573 keep unsure after loss through both reads
+573 unsure 3  to do it, or anything else to go back: 
+---
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+It is not known whether it was done. What is true now cannot be read. Look again before doing anything. Look again in a minute. Only the report could not be shown. It could not be read. Nothing is shown.
+1 open reports   2 in force now   q leave
+> 
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 573 keep unsure after loss through both reads 283ms
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 574 in force does not present an active account as suspended
+574 1 [ 'suspended' ] [
+  'In force now: 1. Page 1.',
+  '1. suspended until lifted, reason: review'
+]
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 574 in force does not present an active account as suspended 291ms
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 574 open reports on one page agree with totals
+574 [
+  'Open reports: 1 in 1 lines. Page 1.',
+  '1. other, profile, 4 h old, not opened'
+]
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 574 open reports on one page agree with totals 255ms
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 575 a close requires a visible sentence
+575 false []
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 575 a close requires a visible sentence 305ms
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 576 a fresh ban of the same kind after a lift
+576 [ 'ban', 'lift', 'ban' ]
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 576 a fresh ban of the same kind after a lift 328ms
+stdout | ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 577 new report in the pair after a new friendship should ask
+577 false true [ 'list', 'open_report', 'refused', 'list' ]
+
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > 577 new report in the pair after a new friendship should ask 331ms
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > control: stale ban after the word is requested is refused 318ms
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > control: opening log failure returns no view 234ms
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > control: cancellation before preservation and a repeated click write one decision together 344ms
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > control: conflicting close gets a changed result 291ms
+ ✓ |probe-adapt| ../../../../data/k3r2s/adapt.probe.test.ts > A5 > control: a successful decision survives only one lost report read 239ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  02:17:39
+   Duration  6.43s (tests 86%, transform 10%, import 4%)
+

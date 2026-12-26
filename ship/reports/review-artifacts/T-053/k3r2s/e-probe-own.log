@@ -1,0 +1,186 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3r2s/own.probe.test.ts > review S > 573 retry with continued outage done
+done 3 [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'Done. Only the report could not be shown. It could not be read. Nothing is shown.\n' +
+    '1 open reports   2 in force now   q leave\n' +
+    '> \n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It could not be read. Nothing is shown.\n' +
+    '1 open reports   2 in force now   q leave\n' +
+    '> '
+] [
+  { action: 'list', report_id: null },
+  { action: 'open_report', report_id: 'rpt_0_68D2KAQuJAYvujGaS4BP3y' },
+  { action: 'ban', report_id: null }
+]
+
+ × |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 573 retry with continued outage done 376ms
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Done.'
+stdout | ../../../../data/k3r2s/own.probe.test.ts > review S > 573 retry with continued outage unsure
+unsure 4 [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was done. What is true now cannot be read. Look again before doing anything. Look again in a minute. Only the report could not be shown. It could not be read. Nothing is shown.\n' +
+    '1 open reports   2 in force now   q leave\n' +
+    '> \n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It could not be read. Nothing is shown.\n' +
+    '1 open reports   2 in force now   q leave\n' +
+    '> '
+] [
+  { action: 'list', report_id: null },
+  { action: 'open_report', report_id: 'rpt_YL-yMAONzLSHh7ME31DY5zxr' },
+  { action: 'ban', report_id: null }
+]
+
+ × |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 573 retry with continued outage unsure 298ms
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Look again in a minute.'
+stdout | ../../../../data/k3r2s/own.probe.test.ts > review S > 465 shrink while asked
+ to do it, or anything else to go back: 
+---
+Window is too narrow (under 24 columns). Make it wider to read reports.
+
+Done.
+b back: 
+---
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 1 h old, opened
+Number to open, n next, p previous, b back: 
+---
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   q leave
+> 
+
+ × |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 465 shrink while asked 410ms
+   → expected [ 'list', 'open_report', …(2) ] to not include 'suspend'
+ × |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 465 no offer on narrow in force 296ms
+   → expected '---\nProtection off: STAFF_ACCOUNT is…' not to contain 'to lift it'
+ × |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 556 arrival while on last 423ms
+   → expected [ 'entry0', 'entry1', 'entry2', …(1) ] to deeply equal [ 'entry0', 'entry1', 'entry2', …(1) ]
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  02:15:54
+   Duration  3.62s (tests 77%, transform 16%, import 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 573 retry with continued outage done
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Done.'
+
+- Expected
++ Received
+
+- Done.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ ../../../../data/k3r2s/own.probe.test.ts:32:36
+     30|   expect(hits).toBeGreaterThanOrEqual(3);
+     31|   expect((await t.lines()).filter(l=>l.action==="ban")).toHaveLength(1…
+     32|   for(const s of screens)expect(s).toContain(mode==="done"?"Done.":"Lo…
+       |                                    ^
+     33|  });
+     34|  it("465 shrink while asked",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 573 retry with continued outage unsure
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Look again in a minute.'
+
+- Expected
++ Received
+
+- Look again in a minute.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ ../../../../data/k3r2s/own.probe.test.ts:32:36
+     30|   expect(hits).toBeGreaterThanOrEqual(3);
+     31|   expect((await t.lines()).filter(l=>l.action==="ban")).toHaveLength(1…
+     32|   for(const s of screens)expect(s).toContain(mode==="done"?"Done.":"Lo…
+       |                                    ^
+     33|  });
+     34|  it("465 shrink while asked",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 465 shrink while asked
+AssertionError: expected [ 'list', 'open_report', …(2) ] to not include 'suspend'
+ ❯ ../../../../data/k3r2s/own.probe.test.ts:37:95
+     35|   await setup();
+     36|   const out=await play(["1","1","s","1",(p,set)=>{expect(p).toContain(…
+     37|   console.log(out.split("Type suspend").pop());expect((await t.lines()…
+       |                                                                                               ^
+     38|  });
+     39|  it("465 no offer on narrow in force",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 465 no offer on narrow in force
+AssertionError: expected '---\nProtection off: STAFF_ACCOUNT is…' not to contain 'to lift it'
+
+- Expected
++ Received
+
+- to lift it
++ ---
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
++ ---
++ Window is too narrow (under 24 columns). Make it wider to read reports.
++ Type the number of a line to lift it.
++ n next, p previous, b back: 
++ ---
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   q leave
++ > 
+
+ ❯ ../../../../data/k3r2s/own.probe.test.ts:41:47
+     39|  it("465 no offer on narrow in force",async()=>{
+     40|   const {b}=await setup();await decisionsOn(t.pool,"s2").ban(b.id,"rul…
+     41|   expect(await play(["2","b","q"],{},18)).not.toContain("to lift it");
+       |                                               ^
+     42|  });
+     43|  it("556 arrival while on last",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2s/own.probe.test.ts > review S > 556 arrival while on last
+AssertionError: expected [ 'entry0', 'entry1', 'entry2', …(1) ] to deeply equal [ 'entry0', 'entry1', 'entry2', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "entry0",
+    "entry1",
+    "entry2",
+-   "entry3",
++   "entry0",
+  ]
+
+ ❯ ../../../../data/k3r2s/own.probe.test.ts:46:33
+     44|   const {a,b}=await setup(3);
+     45|   const out=await play(["1","1","m","m",async()=>{await t.report(a,b,{…
+     46|   expect(out.match(/entry\d/g)).toEqual(["entry0","entry1","entry2","e…
+       |                                 ^
+     47|  });
+     48| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

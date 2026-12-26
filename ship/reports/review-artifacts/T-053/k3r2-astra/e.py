@@ -1,0 +1,14 @@
+from results import *
+save("T-053","run.mjs faults.mjs vitest.config.mjs own.probe.test.ts e-probe-own.log e-old.log tty.mjs tty.log e-fault-reverse.log e-fault-allow.log")
+own=art+"own.probe.test.ts"
+repro="projects/yaarian/services/backend/src/staff/k3e-repro.test.ts"
+result("t053-k3e-astra-r2.json","FAIL. Fresh Astra delta d4c1ef37..8fa069b5 including the plain b2 merge. Original A5 573/577 and flood probes passed (10 selected). K3e points 1 and 8 remain incomplete under an arrival at the wrap and an additional failed read respectively. Point 3 still has resize and lift gaps. See data/k3r2s for logs. Driver faults after real COMMIT, stand-in menu plus real terminal module in tmux. No full suite, container, network outage or other terminal emulator.",[
+(556,"open","menu",121,"The static flood is fixed. K3e point 1 also requires one ordered circuit despite arrivals. Open three, go to the third, commit a fourth while its prompt is up and type m. The screen sequence is 0,1,2,0. The fourth is skipped until another circuit because nextInPair uses the previous view. Re-read the ordered pair before wrapping. A reverse traversal mutant also survived the builder tests.",own+" (556)"),
+(557,"fixed","menu",120,"The real preserve then m probe shows the second text without Done. The notice is cleared before the next lookup.",art+"e-old.log"),
+(558,"fixed","menu",117,"The prompt repeats when m is unavailable. The old script ran out of answers at the list because b now leaves the report only. The new test checks both prompts.",repro),
+(559,"fixed","menu",52,"Closing line eleven now shows the ten remaining rows on page one. Both menus clamp on a vanished page.",repro),
+(465,"open","decisions",131,"The initial report and a shrink before typed() are guarded. Shrink from 80 to 18 at Type suspend and answer suspend. The decision still commits. The narrow in-force screen offers a lift and fg redraws cached words even at 18 columns. Recheck the width before accepting and redrawing, and suppress lift choices.",own+" (465), "+art+"tty.log"),
+(549,"fixed","terminal",41,"With the actual openTerminal in tmux, Ctrl-Z cleared the report and scrollback before stopping. fg restored report and prompt. Narrow resume is under 465.",art+"tty.mjs"),
+(573,"open","menu",31,"K3e point 8 requires retention until a successful reading is shown. Both original variants now pass up to the first main menu. With the same outage still in progress choose 1 again. The second menu loses Done or the unknown outcome and Look again in a minute, despite no successful read and one committed ban. runMenu resets notice before the retry. Carry the outcome separately until a read succeeds.",own+" (573), "+art+"e-probe-own.log"),
+(577,"fixed","menu",123,"A friendship established after the first opening triggers a fresh question on m. Declining withholds the next text. Both routes now call openWithQuestion.",repro)])
+
