@@ -6,7 +6,7 @@ import { AppState } from "react-native";
 import { AppRoot } from "../../App";
 import { SessionStore } from "../../src/session/sessionStore";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeMessage, makeRequest } from "../fixtures";
-import { memoryStorage, sessionOf } from "../storageFakes";
+import { accountFor, memoryStorage, sessionOf } from "../storageFakes";
 
 const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
 export const GOOD_CODE = "ABCDEFGHJKMNPQRS"; // pragma: allowlist secret
@@ -21,20 +21,14 @@ const in30Days = () => new Date(Date.now() + 30 * 86_400_000).toISOString();
 class Socket {
   static all: Socket[] = [];
   onopen: (() => void) | null = null;
-  onmessage: ((message: { data: unknown }) => void) | null = null;
   onclose: (() => void) | null = null;
-  onerror: (() => void) | null = null;
   protocol = "yaarian.v1";
   closed = false;
-  constructor() {
-    Socket.all.push(this);
-  }
-  close(): void {
-    this.closed = true;
-  }
+  constructor() { Socket.all.push(this); }
+  close(): void { this.closed = true; }
 }
 
-export function startApp({ signedIn = true } = {}) {
+export function startApp({ signedIn = true, locked = false } = {}) {
   const server = {
     profile: signedIn ? card(ME, "me_here") : null,
     friends: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: "calm_fox", since: "2026-12-01T10:00:00.000Z" }],
@@ -48,7 +42,6 @@ export function startApp({ signedIn = true } = {}) {
     /** The next registration is asked about an account that this phone has already. */
     existing: false,
   };
-  const sent: string[] = [];
 
   const answer = (line: string, headers: Headers, body: Record<string, string>): Response => {
     const [method, path] = line.split(" ") as [string, string];
@@ -79,7 +72,10 @@ export function startApp({ signedIn = true } = {}) {
       server.profile = { ...card(ME, "me_here"), ...body };
       return jsonResponse(server.profile);
     }
-    if (line === "GET /v1/discovery") return jsonResponse({ items: [card(OTHER, "quiet_owl")], nextCursor: null });
+    if (line === "GET /v1/discovery") {
+      const first = body.cursor === undefined;
+      return jsonResponse({ items: [first ? card(OTHER, "quiet_owl") : card(accountFor("K"), "slow_hare")], nextCursor: first ? "next" : null });
+    }
     if (method === "GET" && path.startsWith("/v1/profiles/")) return jsonResponse(card(path.slice("/v1/profiles/".length), "quiet_owl"));
     if (line === "GET /v1/friendships") return jsonResponse({ items: server.friends });
     if (line === "GET /v1/friend-requests") return jsonResponse({ items: server.requests });
@@ -104,8 +100,7 @@ export function startApp({ signedIn = true } = {}) {
   };
   const fetchImpl = (async (url: string, init: RequestInit) => {
     const line = `${init.method} ${url.slice(ORIGINS.http.length).split("?")[0]}`;
-    sent.push(line);
-    return answer(line, new Headers(init.headers), init.body === undefined ? {} : JSON.parse(init.body as string));
+    return answer(line, new Headers(init.headers), init.body === undefined ? Object.fromEntries(new URL(url).searchParams) : JSON.parse(init.body as string));
   }) as unknown as typeof fetch;
 
   Socket.all = [];
@@ -119,6 +114,13 @@ export function startApp({ signedIn = true } = {}) {
   }) as never);
   const disk = memoryStorage({ "yaarian.installId": INSTALL_ID, ...(signedIn ? { "yaarian.session": JSON.stringify(sessionOf("A", ME)) } : {}) });
   const store = new SessionStore(disk, () => INSTALL_ID);
+  /** The next read of the sign-in fails, as a phone's secure storage can. */
+  const lock = () => {
+    const failed = Promise.reject(new Error("locked"));
+    failed.catch(() => undefined);
+    disk.gates.set("get yaarian.session", failed);
+  };
+  if (locked) lock();
   const app = mount(React.createElement(AppRoot, { origins: ORIGINS, store, fetchImpl, environment: "test" }));
 
   const socket = () => Socket.all.filter((one) => !one.closed).at(-1)!;
@@ -143,6 +145,6 @@ export function startApp({ signedIn = true } = {}) {
     app.unmount();
     phone.WebSocket = realSocket;
   };
-  return { ...app, unmount, server, sent, away, online, reconnect };
+  return { ...app, unmount, server, lock, away, online, reconnect };
 }
 export type App = ReturnType<typeof startApp>;

@@ -1,14 +1,12 @@
-/**
- * T-048 A7e: a walk through every screen with the real React, from the app's own root. A step is red when the screen it
- * expects is not there, and when React or the app has said that something is wrong.
- */
+// T-048 A7e: a walk through every screen with the real React, from the app's own root. A step is red when what it
+// expects is not there, and when React or the app has said that something is wrong.
 import { renderIntro } from "@yaarian/shared";
 import { readdirSync } from "fs";
 import { join } from "path";
 
 import { startApp, GOOD_CODE, USED_CODE, type App } from "../test-support/realApp/world";
 import { ADULT_DECLARATION, TERMS_ACCEPTANCE } from "../src/viewmodel/register";
-import { CLOSE_AND_MAKE, GO_BACK,SESSION_ENDED_TEXT, SIGN_OUT_FOR_GOOD, SIGN_OUT_TITLE, STAY_SIGNED_IN } from "../src/viewmodel/accountTexts";
+import { CLOSE_AND_MAKE, GIVE_UP, GO_BACK, MAKE_NEW_ACCOUNT, SESSION_ENDED_TEXT, SIGN_OUT_FOR_GOOD, SIGN_OUT_TITLE, STAY_SIGNED_IN, STORAGE_READ_TEXT, TRY_AGAIN } from "../src/viewmodel/accountTexts";
 import { DELETE_ENTRY, DELETE_FOR_GOOD, DELETE_TITLE, KEEP_ACCOUNT } from "../src/viewmodel/deletionTexts";
 import { CHAT_GONE_TEXT } from "../src/viewmodel/goneTexts";
 import { CODE_REFUSED_TEXT, INVITATION_LABEL } from "../src/viewmodel/invitationTexts";
@@ -64,11 +62,14 @@ const online = async () => {
   await look();
 };
 
-const register = async () => {
+const fillForm = async () => {
   await type("Choose a handle", "me_here");
   await toggle(ADULT_DECLARATION);
   await toggle(TERMS_ACCEPTANCE);
   await press("Continue");
+};
+/** A code that is used up, then a good one. */
+const enterCodes = async () => {
   await type(INVITATION_LABEL, USED_CODE);
   await press("Continue");
   shows(CODE_REFUSED_TEXT);
@@ -79,20 +80,13 @@ const register = async () => {
 it("registers, finds people, asks, answers, chats, reports and blocks", async () => {
   await start({ signedIn: false });
   app.server.existing = true;
-  await type("Choose a handle", "me_here");
-  await toggle(ADULT_DECLARATION);
-  await toggle(TERMS_ACCEPTANCE);
-  await press("Continue");
+  await fillForm();
   await press(GO_BACK);
   app.server.existing = true;
   await press("Continue");
   await wait();
   await press(CLOSE_AND_MAKE);
-  await type(INVITATION_LABEL, USED_CODE);
-  await press("Continue");
-  shows(CODE_REFUSED_TEXT);
-  await type(INVITATION_LABEL, GOOD_CODE);
-  await press("Continue");
+  await enterCodes();
   await press("en");
   await press("music");
   await press("Save profile");
@@ -101,6 +95,8 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await press("Find friends");
   await press("music");
   await press("Browse");
+  await press("Show more");
+  shows("slow_hare");
   await press("quiet_owlen · music");
   await press(renderIntro({ introPromptId: "hi_connect" }));
   await press("Send friend request");
@@ -139,7 +135,8 @@ it("opens the settings, signs out, registers again and deletes the account", asy
   await press("Sign out on this phone");
   await wait();
   await press(SIGN_OUT_FOR_GOOD);
-  await register();
+  await fillForm();
+  await enterCodes();
   await online();
   await press("Settings");
   await press(DELETE_ENTRY);
@@ -185,6 +182,21 @@ it("says please update, loses the socket, goes away and comes back", async () =>
   shows(UPDATE_TITLE);
   await press("Not now");
   shows(UPDATE_LINE);
+});
+
+it("says when the phone can't be read, tries again and gives up", async () => {
+  await start({ locked: true });
+  shows(STORAGE_READ_TEXT);
+  app.lock();
+  await press(TRY_AGAIN);
+  shows(STORAGE_READ_TEXT);
+  app.lock();
+  await press(MAKE_NEW_ACCOUNT);
+  await press(TRY_AGAIN);
+  await press(MAKE_NEW_ACCOUNT);
+  await wait();
+  await press(GIVE_UP);
+  shows("Choose a handle");
 });
 
 it("has walked every screen there is", () => {

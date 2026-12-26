@@ -1,10 +1,6 @@
-/**
- * The real React (its reconciler) over the app, with nothing native drawn: what is on the screen is read from React's own
- * tree. Everything that React or the app says is wrong is kept in `problems`: an error while drawing, in an effect or in
- * a clean-up, and every `console.error` or `console.warn`. Set up `jest.useFakeTimers()` before the first `mount`.
- *
- * `react-reconciler` is the one that the lockfile holds for the test renderer of jest-expo.
- */
+// The real React (its reconciler, which the lockfile holds for jest-expo's test renderer) over the app, nothing native
+// drawn. Every error of a drawing, effect or clean-up and every `console.error`/`warn` is kept in `problems`. Set up
+// `jest.useFakeTimers()` before the first `mount`.
 import * as React from "react";
 import { format } from "util";
 
@@ -119,6 +115,6 @@ export function mount(element: React.ReactElement) {
     render(null);
     for (const spy of spies) spy.mockRestore();
   };
-  return { render, pass, drawn, text, find, problems, unmount };
+  return { pass, drawn, text, find, problems, unmount };
 }
 export type Mounted = ReturnType<typeof mount>;
