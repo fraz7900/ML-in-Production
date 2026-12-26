@@ -29,8 +29,16 @@ class Socket {
   close(): void { this.closed = true; }
 }
 
-export function startApp({ signedIn = true, locked = false } = {}) {
+export function startApp({ signedIn = true, locked = false, offline = false, owners = new Set<unknown>() } = {}) {
   const server = {
+    /** No request arrives while set. */
+    offline,
+    /** The one request, as `METHOD /path`, that our server fails. */
+    broken: null as string | null,
+    /** A search finds nobody. */
+    nobody: false,
+    /** Every request that was sent. */
+    asked: [] as string[],
     profile: signedIn ? card(ME, "me_here") : null,
     friends: [{ id: FRIENDSHIP, friend: FRIEND, friendHandle: "calm_fox", since: "2026-12-01T10:00:00.000Z" }],
     requests: [
@@ -75,6 +83,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
       return jsonResponse(server.profile);
     }
     if (line === "GET /v1/discovery") {
+      if (server.nobody) return jsonResponse({ items: [], nextCursor: null });
       const first = body.cursor === undefined;
       return jsonResponse({ items: [first ? card(OTHER, "quiet_owl") : card(accountFor("K"), "slow_hare")], nextCursor: first ? "next" : null });
     }
@@ -102,7 +111,10 @@ export function startApp({ signedIn = true, locked = false } = {}) {
   };
   const fetchImpl = (async (url: string, init: RequestInit) => {
     const line = `${init.method} ${url.slice(ORIGINS.http.length).split("?")[0]}`;
-    return answer(line, new Headers(init.headers), init.body === undefined ? Object.fromEntries(new URL(url).searchParams) : JSON.parse(init.body as string));
+    server.asked.push(line);
+    if (server.offline) throw new TypeError("Network request failed");
+    if (server.broken === line) return no(500, "internal");
+    return answer(line,new Headers(init.headers), init.body === undefined ? Object.fromEntries(new URL(url).searchParams) : JSON.parse(init.body as string));
   }) as unknown as typeof fetch;
 
   Socket.all = [];
@@ -123,7 +135,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
     disk.gates.set("get yaarian.session", failed);
   };
   if (locked) lock();
-  const app = mount(React.createElement(AppRoot, { origins: ORIGINS, store, fetchImpl, environment: "test" }));
+  const app = mount(React.createElement(AppRoot, { origins: ORIGINS, store, fetchImpl, environment: "test" }), owners);
 
   const socket = () => Socket.all.filter((one) => !one.closed).at(-1)!;
   /** The app goes out of front and comes back. */

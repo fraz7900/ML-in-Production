@@ -194,7 +194,7 @@ describe("choosing and asking", () => {
 describe("where it stands", () => {
   const profileScreen = (practice?: PracticeDoor | null) =>
     elements(mountShimmed(ProfileScreen, {
-      api: {} as never, profile: PROFILE as never, own: OWN as never, onBack: jest.fn(), ...(practice === undefined ? {} : { practice }),
+      api: { getProfile: () => new Promise(() => undefined) } as never, profile: PROFILE as never, own: OWN as never, onBack: jest.fn(), ...(practice === undefined ? {} : { practice }),
     }).render());
 
   it("is on a profile under its account's key, below the friend request", () => {

@@ -1,5 +1,5 @@
 import type { AccountId, ProfileCard } from "@yaarian/shared";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text } from "react-native";
 
 import type { ApiClient } from "../api/client";
@@ -43,7 +43,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const [reportOnly, setReportOnly] = useState(false);
   const formOpen = useRef(false);
   const reads = useRef(createLatestOnly());
-  useResync(resyncs, () => {
+  const check = () => {
     const mine = reads.current.begin();
     void api.getProfile(profile.accountId).catch((failure: unknown) => {
       // A failed read closes nothing, and neither does an answer that a newer one has overtaken (F-T-052-287).
@@ -51,7 +51,12 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
       if (formOpen.current || (outbox?.draft(profile.accountId) ?? "") !== "") setReportOnly(true); // as in a chat
       else onGone(profile.accountId);
     });
-  });
+  };
+  // At the tap too: a card of a list that was not read again can be of somebody who is gone (D-533).
+  useEffect(() => {
+    check();
+  }, []);
+  useResync(resyncs, check);
 
   const send = async () => {
     if (choice === null) return;
