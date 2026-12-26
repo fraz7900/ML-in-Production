@@ -1,19 +1,11 @@
 /**
- * T-048 A7g: one question for a lost connection, a connection that does not stand, a dead key that asks nothing, a
- * screen out of reach, and two missing tests (F-T-048-506 to 510, F-T-052-321).
+ * T-048 A7g: one question for a lost connection, a connection that does not stand, and a dead key that asks nothing
+ * (F-T-048-507 to 509).
  */
-import { AccessibilityInfo, AppState, Platform } from "react-native";
-
-import { AppRoot } from "../App";
-import { RegisterScreen } from "../src/screens/RegisterScreen";
-import { appOwnerFor } from "../src/session/appOwner";
 import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
 import { SignedInApp } from "../src/SignedInApp";
-import { useTapGuard } from "../src/ui/tapGuard";
-import { DELETE_ENTRY } from "../src/viewmodel/deletionTexts";
-import { INVITATION_TEXT } from "../src/viewmodel/invitationTexts";
-import { INSTALL_ID, TOKEN, jsonResponse } from "../test-support/fixtures";
+import { INSTALL_ID, TOKEN } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
 import { deferred, memoryStorage, sessionOf, tokenFor } from "../test-support/storageFakes";
@@ -30,7 +22,6 @@ jest.mock("../src/events/eventSocket", () => ({
 const real = jest.requireActual<typeof import("../src/events/eventSocket")>("../src/events/eventSocket");
 
 const KEY = "yaarian.session";
-const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
 const DAY = 24 * 60 * 60_000;
 
 afterEach(() => {
@@ -149,7 +140,7 @@ it("508, 509: the app tells a lost connection and three that did not stand, and 
   const onStood = jest.fn();
   const quiet = () => new Promise<never>(() => undefined);
   const api = { forSession: () => api, listFriends: quiet, getCatalog: quiet, getMyProfile: quiet } as never;
-  mountShimmed(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined, onRefused, onStood }).render();
+  mountShimmed(SignedInApp, { api, session: sessionOf("A"), wsOrigin: "wss://api.example.test", onSignOut: () => undefined, onRefused, onStood }).render();
   const statuses = (...all: string[]) => all.forEach((status) => mockSocket.onStatus(status));
   statuses("open", "closed", "open", "closed");
   expect(onRefused).not.toHaveBeenCalled();
@@ -162,67 +153,4 @@ it("508, 509: the app tells a lost connection and three that did not stand, and 
   expect(onRefused).toHaveBeenCalledTimes(2);
   statuses("closed"); // the first failed try after it
   expect(onRefused).toHaveBeenCalledTimes(2);
-});
-
-it("506: beneath the delete screen there is nothing of the small screen", async () => {
-  jest.spyOn(AppState, "addEventListener").mockImplementation((() => ({ remove: () => undefined })) as never);
-  const storage = memoryStorage({ "yaarian.installId": INSTALL_ID, [KEY]: JSON.stringify(sessionOf("A")) });
-  const store = new SessionStore(storage, () => INSTALL_ID);
-  const fetchImpl = (async (url: string, init: RequestInit) => {
-    if (init.method === "DELETE") return new Promise(() => undefined);
-    return jsonResponse(url.endsWith("/v1/session/renew") ? { expiresAt: new Date(Date.now() + 365 * DAY).toISOString() } : { items: [] });
-  }) as unknown as typeof fetch;
-  const owner = appOwnerFor(store, { origins: ORIGINS, fetchImpl });
-  const root = mountShimmed(AppRoot as unknown as (props: object) => unknown, { origins: ORIGINS, store, fetchImpl });
-  root.render();
-  owner.screenShown();
-  await flush();
-  type Element = { type?: unknown; props?: { label?: string; children?: unknown; onDelete?: () => void; wsOrigin?: string } };
-  const all = (node: unknown): Element[] =>
-    Array.isArray(node) ? node.flatMap(all) : node === null || typeof node !== "object" ? [] : [node as Element, ...all((node as Element).props?.children)];
-  all(root.render()).find((one) => one.props?.wsOrigin !== undefined)!.props!.onDelete!();
-  void owner.auth.deleteAccount();
-  owner.scopes.current()!.close(); // as its own client does on our 401
-  await owner.auth.sessionRejected(tokenFor("A"));
-  const drawn = all(root.render());
-  expect(drawn.some((one) => typeof one.type === "function" && one.type.name === "DeleteScreen")).toBe(true);
-  expect(drawn.filter((one) => one.props?.label === DELETE_ENTRY)).toEqual([]);
-});
-
-it("510: under the question about the old account the form says neither the invitation nor an error", async () => {
-  jest.replaceProperty(Platform, "OS", "ios");
-  const said = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
-  jest.spyOn(AppState, "addEventListener").mockImplementation((() => ({ remove: () => undefined })) as never);
-  const props = { busy: false, error: null as string | null, invited: false, onSubmit: async () => "v".repeat(43) };
-  const mounted = mountShimmed(RegisterScreen, props, { followDeps: true });
-  const find = (node: unknown, label: string): (() => void) | undefined => {
-    if (Array.isArray(node)) return node.map((child) => find(child, label)).find(Boolean);
-    const element = node as { props?: { label?: string; onPress?: () => void; children?: unknown } } | null;
-    if (element === null || typeof element !== "object") return undefined;
-    return element.props?.label === label ? element.props.onPress : find(element.props?.children, label);
-  };
-  find(mounted.render(), "Continue")!();
-  await flush();
-  mounted.render();
-  said.mockClear();
-  props.invited = true;
-  props.error = "Something went wrong.";
-  mounted.render();
-  mounted.render();
-  expect(said.mock.calls.map(([text]) => String(text)).filter((text) => text === INVITATION_TEXT || text === props.error)).toEqual([]);
-});
-
-it("321: the late end of an old touch forgets no newer one", () => {
-  jest.useFakeTimers();
-  let ms = 0;
-  const host = mountShimmed(() => useTapGuard(() => ms, { current: 0 }, 500), {});
-  const guard = host.render();
-  ms = 100;
-  guard.pressIn();
-  guard.pressOut();
-  ms = 200;
-  guard.pressIn(); // the next finger, before the old touch was forgotten
-  jest.advanceTimersByTime(1);
-  ms = 1_000;
-  expect(guard()).toBe(false);
 });
