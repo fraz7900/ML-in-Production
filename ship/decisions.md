@@ -6713,3 +6713,8 @@ six are the recommended options"). The operator's message, quoted:
 - Small things a person could see in the first test, all MINOR: a "thanks" already read appears again when a later report form closes (F-T-048-710); after a lost answer a hello is offered again until the list is read (F-T-054-170); a friend may still see "hello" on an old search card (F-T-054-147).
 - Question 55: (a) (recommended) no further repair round of its own: these five go as the first item into the next app slice (F5, the sentences about erasing), which gets its own full reviews by one Opus and one Astra before the app goes into main, so nothing is waived; (b) one more small repair of only these five now, with a review of its own; (c) accept them as known for the first test and repair them before practice, calls and suspensions are switched on.
 - Until the answer the app head stays as it is; server work goes on.
+
+## D-557 (2026-12-26, 09:36 EST): orchestrator: correction to D-556
+
+- Asked about Astra's order for F-T-048-579, the Opus reviewer ran it, agrees that it is still open, and changes the T-048 verdict of A7u from PASS to FAIL on this one point. A second record says so; the first stays. T-052, T-054 and T-055 stay PASS for Opus. The reviewer confirms from the code that it cannot happen while practice and calls are switched off.
+- Question 55 and its options stay as written.

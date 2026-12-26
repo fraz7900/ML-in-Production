@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "base": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "28aff9bc-a263-49c5-a801-fd29f9d07ea5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T14:33:30.916674+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL on F-T-048-579 alone (corrected; the first verdict was PASS). PASS. A7u, d39141f3..652270b8, fresh independent Opus (O). The three MAJOR points are repaired: 579, 662 = 692 and 700 = 694. Nothing is open above MINOR. Left: the late thanks is said again after each later form (710), it is silent on iOS (691), and tests that hold nothing (693, 711). Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-048-579",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 189,
+        "title": "'Close' at the practice card or at an ended call empties the words of the message forms too",
+        "evidence": "[ordinary mistake] Corrected by the same reviewer at 09:35 EST after Astra's order was put to them: they ran it at 652270b8 and it holds. The same words typed on the card, erased in one go, typed again in the profile report, then Close on the card: the other field and the fallback are both emptied. Card and profile report share the key 'profile\\0'; draftShownAt returns early on empty words, so the place still remembers the old ones. Reachable only at the practice card and an ended call, both switched off. Reproduction: ship/reports/review-artifacts/T-051/a7u-s/draft.test.ts. Smallest repair (not tried): on empty words delete the entry of the place. Earlier text: [ordinary mistake] Repaired. O's rows D7 (card and call) and C1 (the real SafetyPanel and PracticeReport) are green. 4000 random orders of two message forms, card and call: a message's own words never change by a Close elsewhere, a second Close changes nothing, nothing is left after sign-out. Astra's row is red at its first line only, unchanged: it calls draftShownAt without the form's key, as no product line does any more; with the key, as the panel passes it, the card's own words go. Its two lines about the chat words hold.",
+        "test": "data/a7u-O/opus/q/o_report.test.ts, D7; data/a7u-O/opus/q/o_more.test.ts, C1; data/a7u-O/q/n_report.test.ts, R2; data/a7u-O/log-old-astra.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-662",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 483,
+        "title": "A status question of another sign-in swallows the doubt of the present one",
+        "evidence": "[missing context] Repaired. Each sign-in has its own count, and a question gives back to the count it was taken from. Astra's row and O's N1 are green: the new sign-in asks at once with its own key and is barred. A renewal keeps the key, so it does not split a sign-in. 1200 random orders of requests, proofs, refusals and lost answers: no storm, at most one timer; the one 'wrong' order (seed 362) is the known one, two questions that the server answered in reverse order. liftMark is not reset at a new sign-in, which is right: a request of an older sign-in is refused by its key first, and a rising mark can never make an old request look new.",
+        "test": "data/a7u-O/astra/extra.test.ts (662); data/a7u-O/opus/q/o_more.test.ts, N1; data/a7u-O/opus/q/o_refusal.test.ts, SEEDS=600; data/a7u-O/log-old-refusal.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-692",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 441,
+        "title": "A doubt of a new sign-in is forgotten while the old sign-in's question is still out",
+        "evidence": "[missing context] The same as 662; repaired.",
+        "test": "data/a7u-O/opus/q/o_more.test.ts, N1",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-700",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 740,
+        "title": "A scheduled doubt retry outlives explicit sign-out",
+        "evidence": "[ordinary mistake] Repaired: signOut() ends the doubt. 1 timer before the sign-out, 0 after it. The end by deletion and by a refused key end it too (no test holds those two, 711).",
+        "test": "data/a7u-O/astra/extra.test.ts (normal sign out); data/a7u-O/opus/q/o_refusal.test.ts, row 'sign-out while a doubt waits'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-694",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 740,
+        "title": "The timer of a doubt outlives the sign-out",
+        "evidence": "[ordinary mistake] The same as 700; repaired.",
+        "test": "data/a7u-O/opus/q/o_refusal.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-690",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 250,
+        "title": "The late thanks is never said when another form was open as it came",
+        "evidence": "[ordinary mistake] Repaired: hidden beside the form, said when it closes, with and without typing (T3, D4). What the repair costs is point 710.",
+        "test": "data/a7u-O/opus/q/o_report.test.ts, T3 and D4",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-691",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 408,
+        "title": "The late thanks is not said to a screen reader on iOS",
+        "evidence": "[missing context] Android has its live region now. iOS does not: `live` sets only accessibilityLiveRegion, which is Android's; useSpoken.ts says so itself, and 0 announcements were counted. The first test is on Android. Also for a phone: the line comes with its words already in it, while kit.tsx keeps a live line standing empty; whether TalkBack reads a line that is new was not tried. Smallest repair: useSpoken for this sentence.",
+        "test": "data/a7u-O/opus/q/o_report.test.ts, T6; data/a7u-O/log-old-opus.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-693",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7sRefusalAndOutbox.test.ts",
+        "line": 95,
+        "title": "Breaks of the older lines about refusals and the late thanks go unnoticed",
+        "evidence": "[ordinary mistake] W11 (a closed form still counts as open) is noticed now. R2 (a question for each old refusal), R10 (a fourth try), R11 (it asks without end) and A10 (the thanks is said twice) are still not, in 1131 tests. The code is right.",
+        "test": "data/a7u-O/faults.js; data/a7u-O/faults-oldpoints.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-710",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 408,
+        "title": "A thanks that was already said is said again each time a later report form closes",
+        "evidence": "[ordinary mistake] The thanks is drawn in the chat and read; a form for another message is opened and closed: it is there again, and again after a third form, now also as a live line. With the old line 250 put back it is not. The goal said 'once'. It ends when the person leaves the chat or the tab. Smallest repair: empty the sentence when a form opens after it was drawn, and keep it only if it came while a form was open.",
+        "test": "data/a7u-O/q/n_report.test.ts, R1; data/a7u-O/log-new-report.txt; data/a7u-O/log-control-t2.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-711",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7uRound2.test.ts",
+        "line": 40,
+        "title": "Breaks of the new lines about the count, the doubt and the drafts go unnoticed",
+        "evidence": "[ordinary mistake] One at a time, each proven loaded, 70 near and 1184 wider tests: q2 (an old question is taken off the present count, so below zero), q4 and q5 (the doubt is not ended by a deletion, by giving up the sign-in), d3 (the place is not forgotten after Close), d4 (an emptied form counts as shown), d5 (ReportPanel does not hand over the form's key: the card's own words then survive Close), d6 (not emptied at sign-out). Most wanted: q2 and d5, d5 through the real panel. The code is right.",
+        "test": "data/a7u-O/faults.js; data/a7u-O/faults-near.txt, -wide1.txt, -wide2.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-712",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 441,
+        "title": "A second doubtful refusal during a doubt question waits 5 s if that question fails",
+        "evidence": "[missing context] Noted by Astra under 662 at d39141f3 and unchanged here, within one sign-in: the second refusal waits for the question that is out, and when it gets no answer the retry comes after 5 s and not at once. No doubt is lost.",
+        "test": "data/a7u-O/astra/bursts.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}
