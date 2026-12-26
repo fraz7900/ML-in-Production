@@ -1,23 +1,37 @@
 import type { Notification, Pool, PoolClient } from "pg";
 
+import { HttpError } from "../http.js";
 import type { Session } from "./routes.js";
 
 export class Revocations {
   private readonly subscriptions = new Map<string, Set<() => void>>();
   private client: PoolClient | undefined;
   private connecting: Promise<void> | undefined;
+  private closed = false;
 
   // `also`: a second channel heard on the same connection, for as long as sockets have made it listen (T-053 K2b).
   constructor(private readonly pool: Pool, private readonly also?: { channel: string; heard: (payload: string) => void }) {}
 
   async listen(): Promise<void> {
+    this.refuseIfClosed();
     if (this.client) return;
     this.connecting ??= this.connect().finally(() => { this.connecting = undefined; });
     await this.connecting;
+    this.refuseIfClosed();
+  }
+
+  // Once a close has begun no connection is taken or kept: nothing would give it back, and the pool's end waits for it
+  // (F-T-051-326). A sign-in that is on its way ends with the 503 of a stop.
+  private refuseIfClosed(): void {
+    if (this.closed) throw new HttpError(503, "internal");
   }
 
   private async connect(): Promise<void> {
     const client = await this.pool.connect();
+    if (this.closed) {
+      client.release();
+      this.refuseIfClosed();
+    }
     const failed = (error: Error) => {
       if (this.client !== client) return;
       this.client = undefined;
@@ -57,6 +71,7 @@ export class Revocations {
   }
 
   async close(): Promise<void> {
+    this.closed = true;
     await this.connecting?.catch(() => undefined);
     this.client?.release(true);
     this.client = undefined;

@@ -31,16 +31,28 @@ interface Checks {
 export function createReadiness(checks: Checks, changed: (ready: boolean) => void, now = () => performance.now()) {
   let last = { ready: true, at: -Infinity };
   let asking: Promise<boolean> | undefined;
-  let pending: Promise<boolean> | undefined; // stays set while a check is unanswered, also past the limit
+  // Stays set while a check is unanswered, also past the limit: no second question meanwhile.
+  let pending: { answer: Promise<boolean>; since: number } | undefined;
 
-  async function look(): Promise<boolean> {
-    if (!checks.migrated()) return false;
-    pending ??= Promise.allSettled([checks.postgres(), checks.redis()])
+  function ask(): NonNullable<typeof pending> {
+    const since = now();
+    const answer = Promise.allSettled([checks.postgres(), checks.redis()])
       .then((results) => results.every((result) => result.status === "fulfilled"))
       .finally(() => { pending = undefined; });
+    return { answer, since };
+  }
+
+  // An answer counts only within the limit from the start of its own check (F-T-051-331). The elapsed clock says so,
+  // because a busy process runs the timer late, and the answer can then come first.
+  async function look(): Promise<boolean> {
+    if (!checks.migrated()) return false;
+    const { answer, since } = pending ??= ask();
+    const left = () => READY_LIMIT_MS - (now() - since);
+    if (left() <= 0) return false;
     let timer: NodeJS.Timeout | undefined;
-    const late = new Promise<boolean>((resolve) => { timer = setTimeout(resolve, READY_LIMIT_MS, false); });
-    return Promise.race([pending, late]).finally(() => clearTimeout(timer));
+    const late = new Promise<boolean>((resolve) => { timer = setTimeout(resolve, left(), false); });
+    const good = await Promise.race([answer, late]).finally(() => clearTimeout(timer));
+    return good && left() > 0;
   }
 
   return async (): Promise<boolean> => {

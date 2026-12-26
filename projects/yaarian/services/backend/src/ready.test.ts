@@ -56,6 +56,7 @@ describe("the readiness look", () => {
     const later = ready();
     answers[0]!();
     expect(await later).toBe(false);
+    await vi.advanceTimersByTimeAsync(0); // the old check is over before the next look
     expect(asked).toHaveBeenCalledTimes(1);
     pass(1_000);
     const fresh = ready();
