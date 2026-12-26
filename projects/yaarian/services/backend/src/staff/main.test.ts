@@ -15,7 +15,7 @@ import { runMenu } from "./menu.js";
 import { ago, readFixtures } from "./test-read-fixtures.js";
 
 const BACKEND = fileURLToPath(new URL("../..", import.meta.url));
-const CLEAR = "\x1b[3J\x1b[2J\x1b[H";
+const CLEAR = "\x1b[2J\x1b[3J\x1b[H";
 
 describe("T-053 K3b1: what the command can reach", () => {
   it("reaches decisions and closing through decisions.ts only, and nothing that reopens a report", async () => {
@@ -130,7 +130,7 @@ describe.skipIf(skipDbTests)("T-053 K3b1: the command", { timeout: 60_000 }, () 
     await t.sql("INSERT INTO call_refs (id) VALUES ($1)", [call]);
     await t.report(a, b, { context: "call", call_id: call });
     const printed = await stand(["1", "1", "b", "b", "q"]);
-    expect(printed).toContain("The person no longer has an account.");
+    expect(printed).toContain("This account is closed. If the person has registered again, that is not seen here.");
     expect(printed).toContain("Call: nothing about the call is stored any more.");
     expect(printed.join("\n")).not.toContain(b.handle);
   });
@@ -179,7 +179,7 @@ describe.skipIf(skipDbTests)("T-053 K3b1: the command", { timeout: 60_000 }, () 
     proxy.close();
     for (const socket of sockets) socket.destroy();
     command.type("1\r");
-    await command.until(/The database did not answer\. Nothing is shown\.[\s\S]*> /);
+    await command.until(/It could not be read\. Nothing is shown\.[\s\S]*> /);
     command.type("q\r");
     await command.until(/EXIT=0[\s\S]*echo/);
     expect(command.text()).toMatch(usable);

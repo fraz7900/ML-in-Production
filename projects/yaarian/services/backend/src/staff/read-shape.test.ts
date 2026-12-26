@@ -8,8 +8,8 @@ import { inForce, listReports } from "./read.js";
 import { readReport } from "./report.js";
 
 const KEPT: Record<string, string> = {
-  accounts: "id line_id handle status interests languages created_at suspended_until status_reason",
-  account_erasures: "account_id",
+  accounts: "id line_id handle status interests languages created_at suspended_until status_reason closed_at",
+  account_erasures: "account_id asked_at",
   blocks: "blocker target",
   calls: "id kind caller accepted_at created_at",
   friendships: "account_a account_b since removed_at",

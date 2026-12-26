@@ -32,7 +32,8 @@ describe.skipIf(skipDbTests)("one report, as staff see it", () => {
     expect(view).toMatchObject({
       reportId: id, category: "harassment", context: "call", words: { unframed: "rude words" }, message: null, preserved: false,
       openedBefore: false, result: null, youKnowThem: false, reporterBlocked: true,
-      call: { kind: "friend", by: "reported", answered: true }, friendship: { since: expect.any(Date), until: null },
+      call: { kind: "friend", by: "reported", answered: true },
+      friendship: { since: expect.any(Date), until: expect.any(Date), closed: true, hiddenWhileBarred: false },
       reporter: { handle: { unframed: reporter.handle }, reports: 2, people: 2, noBreach: 0, falseReports: 1 },
       reported: { accountId: before.id, handle: { unframed: newer.handle }, interests: [{ unframed: "music" }],
         languages: [{ unframed: "en" }],

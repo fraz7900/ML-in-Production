@@ -24,8 +24,16 @@ const MAX_MOVES = 3;
 
 // `not_stored`: surely nothing happened. `unsure`: the COMMIT was sent or due and no answer says what became of it.
 // `call_ending`: a call of the person is still live, so a lift would take away what ends it.
+// `changed`: the state or account differs from what the reader confirmed (T-053 K3d1 / 476).
 export type DecisionAnswer = "done" | "not_found" | "no_living_account" | "already" | "banned" | "bad_end" | "call_ending"
-  | "busy" | "not_stored" | "unsure";
+  | "changed" | "busy" | "not_stored" | "unsure";
+export interface ExpectedAccount {
+  accountId: string;
+  status: "active" | "suspended" | "banned";
+  reason: string | null;
+  until: Date | null;
+  deletedByPerson: boolean;
+}
 // `successor`: the account meant was closed meanwhile, and the decision concerns the living one of its line.
 export interface Decision { answer: DecisionAnswer; successor?: string }
 export type DecisionServices = Pick<Services, "pool" | "delivery">;
@@ -73,19 +81,37 @@ async function lockLiving(db: PoolClient, accountId: string): Promise<Living | D
 
 interface Change {
   accountId: string;
+  expected?: ExpectedAccount | undefined;
   // The refusal for the status found, if any.
   refuses: (status: Living["status"], db: PoolClient, id: string) =>
     DecisionAnswer | undefined | Promise<DecisionAnswer | undefined>;
   write: (db: PoolClient, key: AccountKey) => Promise<void>;
 }
 
-const onAccount = (services: DecisionServices, { accountId, refuses, write }: Change) =>
+async function matchesExpected(db: PoolClient, id: string, status: Living["status"], expected: ExpectedAccount):
+  Promise<boolean> {
+  if (id !== expected.accountId || status !== expected.status) return false;
+  const row = (await one<{ reason: string | null; until: Date | null; deleted: boolean }>(db,
+    `SELECT CASE WHEN status IN ('suspended', 'banned') THEN COALESCE(status_reason, 'rules') END AS reason,
+       suspended_until AS until,
+       EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) AS deleted
+     FROM accounts WHERE id = $1`, [id]))!;
+  return row.reason === expected.reason
+    && (row.until?.getTime() ?? null) === (expected.until?.getTime() ?? null)
+    && row.deleted === expected.deletedByPerson;
+}
+
+const onAccount = (services: DecisionServices, { accountId, expected, refuses, write }: Change) =>
   decide(services, async (db) => {
     const found = await lockLiving(db, accountId);
     if (typeof found === "string") return { answer: found };
+    const successor = found.successor !== undefined ? { successor: found.successor } : {};
+    if (expected && !await matchesExpected(db, found.key.accountId, found.status, expected)) {
+      return { answer: "changed", ...successor };
+    }
     const refusal = await refuses(found.status, db, found.key.accountId);
     if (!refusal) await write(db, found.key);
-    return { answer: refusal ?? "done", ...(found.successor !== undefined && { successor: found.successor }) };
+    return { answer: refusal ?? "done", ...successor };
   });
 
 // The status with its end and reason, and then, for a bar, every open request of the person, both ways.
@@ -109,12 +135,14 @@ async function endRequests(services: DecisionServices, db: PoolClient, id: strin
 const END_LIMIT_MS = Date.UTC(10_000, 0, 1);
 
 export function suspend(services: DecisionServices, staff: string, accountId: string,
-  { reason, until }: { reason: AccountStatusReason; until: Date | "until_lifted" }): Promise<Decision> {
+  { reason, until, expected }: { reason: AccountStatusReason; until: Date | "until_lifted"; expected?: ExpectedAccount | undefined }):
+  Promise<Decision> {
   const end = until === "until_lifted" ? null : until;
   // NaN fails this comparison too.
   if (end && !(end.getTime() < END_LIMIT_MS)) return Promise.resolve({ answer: "bad_end" });
   return onAccount(services, {
     accountId,
+    expected,
     // Over is judged by the database's clock, which also judges the suspension later.
     refuses: async (status, db, id) => {
       if (status === "banned") return "banned";
@@ -135,9 +163,10 @@ export function suspend(services: DecisionServices, staff: string, accountId: st
 }
 
 export function ban(services: DecisionServices, staff: string, accountId: string,
-  { reason }: { reason: AccountStatusReason }): Promise<Decision> {
+  { reason, expected }: { reason: AccountStatusReason; expected?: ExpectedAccount | undefined }): Promise<Decision> {
   return onAccount(services, {
     accountId,
+    expected,
     refuses: (status) => status === "banned" ? "already" : undefined,
     write: async (db, key) => {
       await setStatus(db, key, "banned", reason, null);
@@ -151,9 +180,11 @@ export function ban(services: DecisionServices, staff: string, accountId: string
 // made active: the suspension ends for the phone, and the deletion stays for good. The line says `lift` in both cases.
 // Not while a call of the person is live: the loop ends it for as long as the suspension or ban is there, and no longer
 // (F-T-053-401). Every act that begins or accepts a call takes the account's key shared, so none passes this read.
-export function lift(services: DecisionServices, staff: string, accountId: string): Promise<Decision> {
+export function lift(services: DecisionServices, staff: string, accountId: string,
+  expected?: ExpectedAccount): Promise<Decision> {
   return onAccount(services, {
     accountId,
+    expected,
     refuses: async (status, db, id) => {
       if (status === "active") return "already";
       const live = await one(db, "SELECT 1 FROM calls WHERE state IN ('ringing', 'accepted') AND (caller = $1 OR callee = $1)",
@@ -169,11 +200,17 @@ export function lift(services: DecisionServices, staff: string, accountId: strin
   });
 }
 
-export function preserve(services: DecisionServices, staff: string, reportId: string): Promise<Decision> {
+export function preserve(services: DecisionServices, staff: string, reportId: string,
+  expected?: { preserved: boolean }): Promise<Decision> {
   return decide(services, async (db) => {
     if (!ReportId.safeParse(reportId).success) return { answer: "not_found" };
+    if (expected?.preserved) {
+      const row = await one<{ preserved: boolean }>(db, "SELECT preserved FROM reports WHERE id = $1", [reportId]);
+      return { answer: !row ? "not_found" : row.preserved ? "already" : "changed" };
+    }
     if (!await preserveReport(db, reportId)) {
-      return { answer: await one(db, "SELECT 1 FROM reports WHERE id = $1", [reportId]) ? "already" : "not_found" };
+      const exists = Boolean(await one(db, "SELECT 1 FROM reports WHERE id = $1", [reportId]));
+      return { answer: !exists ? "not_found" : expected ? "changed" : "already" };
     }
     await writeStaffLog(db, { staff, action: "preserve", reportId });
     return { answer: "done" };

@@ -47,7 +47,7 @@ describe.skipIf(skipDbTests)("the lists staff see", () => {
     const me = await t.account();
     const reader = { staff: "s1", account: newOpaqueId("acct") };
     expect([await checkReader(t.pool, me.id), await checkReader(t.pool, reader.account)]).toEqual(["ok", "no_account"]);
-    expect(await listReports(t.pool, reader)).toEqual({ answer: "not_shown" });
+    expect(await listReports(t.pool, reader)).toEqual({ answer: "reader_gone" });
   });
 
   it("lists every suspension and ban that is in force, also when no report is left", async () => {

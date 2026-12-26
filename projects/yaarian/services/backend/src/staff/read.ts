@@ -39,14 +39,15 @@ const InForce = z.strictObject({
 export type ReportList = z.infer<typeof ReportList>;
 export type InForce = z.infer<typeof InForce>;
 
-export type Shown<T> = { answer: "shown"; view: T } | { answer: "busy" | "not_shown" };
+export type Shown<T> = { answer: "shown"; view: T } | { answer: "busy" | "not_shown" | "reader_gone" };
 
 // Fixed words only: a database error carries rows.
 export async function logged<T>(pool: Pool, work: (db: PoolClient) => Promise<T>):
-  Promise<T | { answer: "busy" | "not_shown" }> {
+  Promise<T | { answer: "busy" | "not_shown" | "reader_gone" }> {
   try {
     return await transactWithin(pool, READ_BUDGET_MS, work);
   } catch (error) {
+    if (error instanceof Error && error.message === "staff_account_unknown") return { answer: "reader_gone" };
     return { answer: error instanceof HttpError && error.status === 503 ? "busy" : "not_shown" };
   }
 }
@@ -73,6 +74,35 @@ export async function standing(db: PoolClient, id: string): Promise<Standing> {
       EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson"
     FROM accounts a WHERE a.id = ANY($1) ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`,
   [await lineOf(db, id)]))!;
+}
+
+export const Friendship = z.strictObject({
+  since: z.date(), until, closed: z.boolean(), hiddenWhileBarred: z.boolean(),
+});
+export type Friendship = z.infer<typeof Friendship>;
+
+// One function for the friendship between two lines: present only when removed_at is NULL and neither account is closed or
+// erased (an account deleted while suspended or banned keeps its status and has a row in account_erasures, with asked_at).
+export async function friendshipOf(db: PoolClient, by: string[], about: string[], livingIds: string[]):
+  Promise<Friendship | null> {
+  const row = await one<{
+    since: Date; removedAt: Date | null; closedAt: Date | null; hiddenWhileBarred: boolean;
+  }>(db, `SELECT f.since, f.removed_at AS "removedAt",
+      LEAST(
+        CASE WHEN a.status = 'closed' THEN a.closed_at END, ea.asked_at,
+        CASE WHEN b.status = 'closed' THEN b.closed_at END, eb.asked_at
+      ) AS "closedAt",
+      (a.status <> 'active' OR b.status <> 'active') AS "hiddenWhileBarred"
+    FROM friendships f
+    JOIN accounts a ON a.id = f.account_a LEFT JOIN account_erasures ea ON ea.account_id = a.id
+    JOIN accounts b ON b.id = f.account_b LEFT JOIN account_erasures eb ON eb.account_id = b.id
+    WHERE ${between("f.account_a", "f.account_b")}
+    ORDER BY (f.account_a = ANY($3))::int + (f.account_b = ANY($3))::int DESC, f.removed_at DESC NULLS FIRST, f.since DESC
+    LIMIT 1`, [by, about, livingIds]);
+  if (!row) return null;
+  if (row.removedAt) return { since: row.since, until: row.removedAt, closed: false, hiddenWhileBarred: false };
+  if (row.closedAt) return { since: row.since, until: row.closedAt, closed: true, hiddenWhileBarred: false };
+  return { since: row.since, until: null, closed: false, hiddenWhileBarred: row.hiddenWhileBarred };
 }
 
 // Either way round, between an account of $1 and one of $2.
@@ -129,11 +159,12 @@ const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ pr
   z.strictObject({ gone: z.literal(true) })]);
 export type Now = z.infer<typeof Now>;
 
-// What is true now, for after a decision whose outcome is not known: of a person by any account, or of a report.
+// What is true now, for after a decision whose outcome is not known or changed: of a person by any account, or of a report.
+// Writes no log line (T-053 K3d2 / 483): nothing is shown that the reader did not already have on screen.
 export function stateNow(pool: Pool, reader: Reader, about: { accountId: string } | { reportId: string }):
   Promise<Shown<Now>> {
   return logged(pool, async (db) => {
-    await writeStaffLog(db, { staff: reader.staff, action: "list" });
+    await ownIds(db, reader);
     const found = "accountId" in about ? { status: (await standing(db, about.accountId)).status }
       : await one(db, "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [about.reportId]);
     return { answer: "shown" as const, view: Now.parse(found ?? { gone: true }) };
@@ -149,6 +180,35 @@ async function reportsAbout(db: PoolClient, about: string[]) {
     SELECT (SELECT count(*)::int FROM sent) AS reports,
       CASE WHEN EXISTS (SELECT 1 FROM sent) THEN EXISTS (SELECT 1 FROM blocks
         WHERE blocker IN (SELECT id FROM senders) AND target = ANY($1)) END AS "reporterBlocked"`, [about]);
+}
+
+// Pre-confirmation re-reads: read the current state without writing a list or open_report log line (T-053 K3d1 / 476).
+export interface AccountConfirm {
+  accountId: string; status: string; until: Date | null; reason: string | null;
+  deletedByPerson: boolean; newerAccount: boolean; reporterBlocked: boolean | null;
+}
+export function readAccountConfirm(pool: Pool, reader: Reader, accountId: string): Promise<Shown<AccountConfirm>> {
+  return logged(pool, async (db) => {
+    await ownIds(db, reader);
+    const person = await standing(db, accountId);
+    const extra = await reportsAbout(db, await lineOf(db, person.id));
+    return { answer: "shown" as const, view: {
+      accountId: person.id, status: person.status, until: person.until, reason: person.reason,
+      deletedByPerson: person.deletedByPerson, newerAccount: person.id !== accountId && person.status !== "closed",
+      reporterBlocked: extra?.reporterBlocked ?? null,
+    } };
+  });
+}
+
+export interface ReportConfirm { preserved: boolean; closed: boolean }
+export function readReportConfirm(pool: Pool, reader: Reader, reportId: string):
+  Promise<Shown<ReportConfirm> | { answer: "not_found" }> {
+  return logged(pool, async (db) => {
+    await ownIds(db, reader);
+    const row = await one<ReportConfirm>(db,
+      "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [reportId]);
+    return row ? { answer: "shown" as const, view: row } : { answer: "not_found" as const };
+  });
 }
 
 // Every suspension and ban, so that a lift is possible when the report is gone.

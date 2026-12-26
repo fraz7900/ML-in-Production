@@ -84,7 +84,8 @@ describe.skipIf(skipDbTests)("T-053 S1b the status of one's own account (require
     const section = readFileSync(new URL("../../README.md", import.meta.url), "utf8")
       .split("## 401 and 403: a suspended person keeps the sign-in")[1]!.split("\n## ")[0]!;
     expect(section).not.toMatch(/UPDATE accounts/i);
-    expect(section).toContain("cannot yet be done");
+    // The image holds the command since T-051 J4a.
+    expect(section).toContain("by the staff command only");
   });
 
   it("keeps in the database only what fits the status", async () => {

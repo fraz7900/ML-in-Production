@@ -7,8 +7,8 @@ import { transactWithin } from "../budget.js";
 import { Delivery } from "../delivery.js";
 import { HttpError } from "../http.js";
 import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
-import { ban, DECISION_BUDGET_MS, lift, preserve, suspend, type Decision } from "./decide.js";
-import { stateNow, type InForce, type Reader } from "./read.js";
+import { ban, DECISION_BUDGET_MS, lift, preserve, suspend, type Decision, type ExpectedAccount } from "./decide.js";
+import { readAccountConfirm, readReportConfirm, stateNow, type InForce, type Reader } from "./read.js";
 import type { ReportView } from "./report.js";
 import { closeReport, REPORT_OUTCOMES, type ReportOutcome } from "./store.js";
 import type { Terminal } from "./terminal.js";
@@ -16,24 +16,28 @@ import type { Terminal } from "./terminal.js";
 // As migration 037 has it, counted in characters.
 const NOTE_MAX = 500;
 
+export type DecisionProgress = "idle" | "running" | "done" | "not_done" | "not_known";
+export interface ExpectedReport { preserved: boolean; closed: boolean }
+
 export interface Decisions {
-  suspend: (accountId: string, reason: AccountStatusReason) => Promise<Decision>;
-  ban: (accountId: string, reason: AccountStatusReason) => Promise<Decision>;
-  lift: (accountId: string) => Promise<Decision>;
-  preserve: (reportId: string) => Promise<Decision>;
-  close: (reportId: string, outcome: ReportOutcome, note: string) => Promise<Closing>;
+  suspend: (accountId: string, reason: AccountStatusReason, expected?: ExpectedAccount) => Promise<Decision>;
+  ban: (accountId: string, reason: AccountStatusReason, expected?: ExpectedAccount) => Promise<Decision>;
+  lift: (accountId: string, expected?: ExpectedAccount) => Promise<Decision>;
+  preserve: (reportId: string, expected?: { preserved: boolean }) => Promise<Decision>;
+  close: (reportId: string, outcome: ReportOutcome, note: string, expected?: ExpectedReport) => Promise<Closing>;
 }
 
 export interface Closing {
-  answer: Awaited<ReturnType<typeof closeReport>> | "busy" | "not_stored" | "unsure";
+  answer: Awaited<ReturnType<typeof closeReport>> | "changed" | "busy" | "not_stored" | "unsure";
 }
 
 // A closing as one transaction, with decide.ts's rule for an outcome that nothing says: only what wrote can be `unsure`.
-async function close(pool: Pool, staff: string, reportId: string, outcome: ReportOutcome, note: string): Promise<Closing> {
+async function close(pool: Pool, staff: string, reportId: string, outcome: ReportOutcome, note: string,
+  expected?: ExpectedReport): Promise<Closing> {
   let wrote = false;
   try {
     return await transactWithin(pool, DECISION_BUDGET_MS, async (db) => {
-      const answer = await closeReport(db, staff, reportId, outcome, note);
+      const answer = await closeReport(db, staff, reportId, outcome, note, expected);
       wrote = answer === "closed";
       return { answer };
     });
@@ -49,15 +53,18 @@ export function decisionsOn(pool: Pool, staff: string): Decisions {
   return {
     // No end on a date: nothing ends a suspension when its time is over. Offer a day only once the server has that loop
     // (T-053 S3).
-    suspend: (id, reason) => suspend(services, staff, id, { reason, until: "until_lifted" }),
-    ban: (id, reason) => ban(services, staff, id, { reason }),
-    lift: (id) => lift(services, staff, id),
-    preserve: (id) => preserve(services, staff, id),
-    close: (id, outcome, note) => close(pool, staff, id, outcome, note),
+    suspend: (id, reason, expected) => suspend(services, staff, id, { reason, until: "until_lifted", expected }),
+    ban: (id, reason, expected) => ban(services, staff, id, { reason, expected }),
+    lift: (id, expected) => lift(services, staff, id, expected),
+    preserve: (id, expected) => preserve(services, staff, id, expected),
+    close: (id, outcome, note, expected) => close(pool, staff, id, outcome, note, expected),
   };
 }
 
-export interface Deciding { terminal: Terminal; pool: Pool; reader: Reader; adultsOnly: boolean; act: Decisions }
+export interface Deciding {
+  terminal: Terminal; pool: Pool; reader: Reader; adultsOnly: boolean; act: Decisions;
+  onDecision?: (state: DecisionProgress) => void;
+}
 
 const GRAVE = ["minor_safety", "threats_or_violence", "self_harm"];
 const REASONS: Record<AccountStatusReason, string> = {
@@ -72,23 +79,44 @@ const ANSWERS: Record<Decision["answer"], string> = {
   bad_end: "That end is not possible. Nothing was done.",
   call_ending: "A call of this person is just being ended. Nothing was done. Try again in a few seconds. "
     + "The server must be running for it.",
+  changed: "It changed meanwhile. Nothing was done.",
   busy: "Busy. Nothing was done. Try again.",
   not_stored: "It did not work. Nothing was done.",
   unsure: "It is not known whether it was done.",
 };
 const NOTHING = ["Nothing was done."];
 
+// What the person reads in the app, quoted from apps/mobile/src/viewmodel/suspendedTexts.ts (T-053 K3d2 / 479).
+export const PERSON_READS: Record<"suspend" | "ban", Partial<Record<AccountStatusReason, string>>> = {
+  suspend: {
+    rules: "Your account is suspended. Reason: our rules were broken.",
+    harassment: "Your account is suspended. Reason: insults or harassment.",
+    spam: "Your account is suspended. Reason: advertising or unwanted messages.",
+    review: "Your account is suspended while we look into something.",
+    adults_only: "Your account is suspended. Yaarian is for adults only.",
+  },
+  ban: {
+    rules: "Your account can no longer be used, because it broke our rules.",
+    harassment: "Your account can no longer be used, because it broke our rules.",
+    spam: "Your account can no longer be used, because it broke our rules.",
+    adults_only: "Your account can no longer be used. Yaarian is for adults only.",
+  },
+};
+
 // For a grave case the only word is "our rules": a word used for grave cases alone would be a warning (account-status.ts).
-function offered(category: string, adultsOnly: boolean): AccountStatusReason[] {
-  if (!GRAVE.includes(category)) return ["rules", "harassment", "spam", "review"];
+// `review` is offered for a suspension only (F-T-053-479).
+function offered(category: string, adultsOnly: boolean, word: "suspend" | "ban"): AccountStatusReason[] {
+  if (!GRAVE.includes(category)) return word === "suspend" ? ["rules", "harassment", "spam", "review"] : ["rules", "harassment", "spam"];
   return category === "minor_safety" && adultsOnly ? ["rules", "adults_only"] : ["rules"];
 }
 
-async function chooseReason({ terminal, adultsOnly }: Deciding, category: string): Promise<AccountStatusReason | undefined> {
-  const reasons = offered(category, adultsOnly);
+async function chooseReason({ terminal, adultsOnly }: Deciding, category: string, word: "suspend" | "ban"):
+  Promise<AccountStatusReason | undefined> {
+  const reasons = offered(category, adultsOnly, word);
   if (reasons.length === 1) return reasons[0];
-  const list = reasons.map((reason, i) => `${i + 1} ${REASONS[reason]}`).join("   ");
-  const choice = await terminal.ask(`Reason: ${list}   (Enter: 1) `);
+  terminal.print(reasons.flatMap((reason, i) => [`${i + 1} ${REASONS[reason]}`,
+    `   The person reads: ${PERSON_READS[word][reason]}`]));
+  const choice = await terminal.ask("Reason: (Enter: 1) ");
   return reasons[Number(choice || "1") - 1];
 }
 
@@ -102,21 +130,36 @@ const nameOf = (deciding: Deciding, handle: Theirs | null) => handle
 
 type About = { accountId: string } | { reportId: string; told: "preserved" | "closed" };
 
-// Said after `unsure`: what is true now.
-async function stateLine({ pool, reader }: Deciding, about: About): Promise<string> {
+// Said after `unsure` or `changed`: what is true now.
+async function stateLine({ pool, reader }: Deciding, about: About, { retryHint = false } = {}): Promise<string> {
   const now = await stateNow(pool, reader, "accountId" in about ? about : { reportId: about.reportId });
-  if (now.answer !== "shown") return "What is true now cannot be read. Look again before doing anything.";
+  const hint = retryHint ? " Look again in a minute." : "";
+  if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
   const { view } = now;
-  if ("gone" in view) return "Now it is not there any more.";
-  if ("status" in view) return `Now the person is ${view.status}.`;
+  if ("gone" in view) return `Now it is not there any more.${hint}`;
+  if ("status" in view) return `Now the person is ${view.status}.${hint}`;
   const told = "told" in about ? about.told : "preserved";
-  return `Now the report is ${view[told] ? "" : "not "}${told}.`;
+  return `Now the report is ${view[told] ? "" : "not "}${told}.${hint}`;
+}
+
+async function track<T extends { answer: string }>(deciding: Deciding, doneWord: string, run: () => Promise<T>): Promise<T> {
+  deciding.onDecision?.("running");
+  try {
+    const result = await run();
+    deciding.onDecision?.(result.answer === doneWord ? "done" : result.answer === "unsure" ? "not_known" : "not_done");
+    return result;
+  } catch (error) {
+    deciding.onDecision?.("not_known");
+    throw error;
+  }
 }
 
 async function answered(deciding: Deciding, about: About, decision: Decision): Promise<string[]> {
   const lines = [ANSWERS[decision.answer]];
   if (decision.successor !== undefined) lines.push("The decision is about the newer account of the person.");
-  return decision.answer === "unsure" ? [...lines, await stateLine(deciding, about)] : lines;
+  if (decision.answer === "unsure") return [...lines, await stateLine(deciding, about, { retryHint: true })];
+  if (decision.answer === "changed") return [...lines, await stateLine(deciding, about)];
+  return lines;
 }
 
 const CLOSINGS: Record<Exclude<Closing["answer"], "unsure">, string> = {
@@ -126,10 +169,26 @@ const CLOSINGS: Record<Exclude<Closing["answer"], "unsure">, string> = {
   not_opened: "The report has not been opened. Nothing was done.",
   bad_outcome: "That is not a result. Nothing was done.",
   bad_note: "That sentence cannot be stored. Nothing was done.",
+  changed: ANSWERS.changed,
   busy: ANSWERS.busy,
   not_stored: ANSWERS.not_stored,
 };
 const said = (word: string) => word.replaceAll("_", " ");
+
+async function freshReport(deciding: Deciding, reportId: string) {
+  const fresh = await readReportConfirm(deciding.pool, deciding.reader, reportId);
+  if (fresh.answer === "not_found") return { error: [ANSWERS.not_found] };
+  if (fresh.answer !== "shown") return { error: [ANSWERS[fresh.answer === "busy" ? "busy" : "not_stored"]] };
+  return { fresh: fresh.view };
+}
+
+function expectedOf(fresh: { accountId: string; status: string; reason: string | null; until: Date | null;
+  deletedByPerson: boolean }): ExpectedAccount {
+  return {
+    accountId: fresh.accountId, status: fresh.status as ExpectedAccount["status"],
+    reason: fresh.reason, until: fresh.until, deletedByPerson: fresh.deletedByPerson,
+  };
+}
 
 async function closeFrom(deciding: Deciding, view: ReportView): Promise<string[]> {
   const { terminal } = deciding;
@@ -141,13 +200,19 @@ async function closeFrom(deciding: Deciding, view: ReportView): Promise<string[]
   if (note === "" || /\p{Cc}/u.test(note) || [...note].length > NOTE_MAX) {
     return [`Write one sentence of at most ${NOTE_MAX} characters, without control signs.`, ...NOTHING];
   }
+  const checked = await freshReport(deciding, view.reportId);
+  if ("error" in checked) return checked.error;
+  if (checked.fresh.closed) return [CLOSINGS.already_closed];
   const sure = await typed(deciding, ["Close this report. It leaves the list of open reports. This command cannot open it again.",
     "It is deleted when its time is over unless it is preserved.", `Result: ${said(outcome)}.`, "Sentence:",
     ...nameOf(deciding, { unframed: note })], "close");
   if (!sure) return NOTHING;
-  const { answer } = await deciding.act.close(view.reportId, outcome, note);
-  if (answer !== "unsure") return [CLOSINGS[answer]];
-  return [ANSWERS.unsure, await stateLine(deciding, { reportId: view.reportId, told: "closed" })];
+  const { answer } = await track(deciding, "closed", () =>
+    deciding.act.close(view.reportId, outcome, note, checked.fresh));
+  if (answer === "unsure") return [ANSWERS.unsure, await stateLine(deciding, { reportId: view.reportId, told: "closed" },
+    { retryHint: true })];
+  if (answer === "changed") return [CLOSINGS.changed, await stateLine(deciding, { reportId: view.reportId, told: "closed" })];
+  return [CLOSINGS[answer]];
 }
 
 const BARS: Record<"suspend" | "ban", string[]> = {
@@ -173,31 +238,60 @@ export function reportChoices(view: ReportView): { letter: string; word: Word }[
 }
 
 async function preserveFrom(deciding: Deciding, view: ReportView): Promise<string[]> {
+  const checked = await freshReport(deciding, view.reportId);
+  if ("error" in checked) return checked.error;
+  if (checked.fresh.preserved) return [ANSWERS.already];
   const sure = await typed(deciding, ["Preserve this report. It is kept at least 365 days and is not deleted on its own.",
     "This cannot be undone."], "preserve");
   if (!sure) return NOTHING;
-  return answered(deciding, { reportId: view.reportId, told: "preserved" }, await deciding.act.preserve(view.reportId));
+  const result = await track(deciding, "done", () =>
+    deciding.act.preserve(view.reportId, { preserved: checked.fresh.preserved }));
+  return answered(deciding, { reportId: view.reportId, told: "preserved" }, result);
 }
 
 export async function decideOnReport(deciding: Deciding, view: ReportView, word: Word): Promise<string[]> {
   if (word === "preserve") return preserveFrom(deciding, view);
   if (word === "close") return closeFrom(deciding, view);
-  const reason = await chooseReason(deciding, view.category);
+  const reason = await chooseReason(deciding, view.category, word);
   if (!reason) return NOTHING;
-  const { accountId, handle, status } = view.reported;
-  const sure = await typed(deciding, [...BARS[word], ...BOTH, "About:", ...nameOf(deciding, handle),
-    `The person is ${status} now.`, `Reason: ${REASONS[reason]}.`], word);
+  const { accountId, handle } = view.reported;
+  const current = await readAccountConfirm(deciding.pool, deciding.reader, accountId);
+  if (current.answer !== "shown") return [ANSWERS[current.answer === "busy" ? "busy" : "not_stored"]];
+  const fresh = current.view;
+  if (fresh.status === "closed") return [ANSWERS.no_living_account];
+  const lines = [
+    ...BARS[word], ...BOTH,
+    ...fresh.newerAccount ? ["This is a newer account of the same phone."] : [],
+    ...word === "ban" && fresh.deletedByPerson ? ["The person has deleted this account."] : [],
+    ...PERSON_READS[word][reason] ? [`The person reads: ${PERSON_READS[word][reason]}`] : [],
+    "About:", ...nameOf(deciding, handle),
+    `The person is ${fresh.status} now.`,
+    ...fresh.reason ? [`Current reason: ${said(fresh.reason)}.`] : [],
+    `Reason: ${REASONS[reason]}.`,
+  ];
+  const sure = await typed(deciding, lines, word);
   if (!sure) return NOTHING;
-  return answered(deciding, { accountId }, await deciding.act[word](accountId, reason));
+  const result = await track(deciding, "done", () => deciding.act[word](accountId, reason, expectedOf(fresh)));
+  return answered(deciding, { accountId: fresh.accountId }, result);
 }
 
 export async function liftFrom(deciding: Deciding, line: InForce["list"][number]): Promise<string[]> {
-  const blocked = line.reporterBlocked === null ? "not known" : line.reporterBlocked ? "yes" : "no";
+  const current = await readAccountConfirm(deciding.pool, deciding.reader, line.accountId);
+  if (current.answer !== "shown") return [ANSWERS[current.answer === "busy" ? "busy" : "not_stored"]];
+  const fresh = current.view;
+  if (fresh.status === "closed") return [ANSWERS.no_living_account];
+  const blocked = fresh.reporterBlocked === null ? "not known" : fresh.reporterBlocked ? "yes" : "no";
   const sure = await typed(deciding, [
-    line.deletedByPerson ? "The person has deleted this account. Lifting closes it for good."
+    fresh.deletedByPerson ? "The person has deleted this account. Lifting closes it for good."
       : "Lift. The account can be used again.",
-    "Nothing that ended comes back.", "About:", ...nameOf(deciding, line.handle), `The person is ${line.status} now.`,
+    ...fresh.deletedByPerson ? ["Nothing that ended comes back."]
+      : ["Friends see this person again and can write to them. Ended calls and requests do not come back."],
+    ...fresh.newerAccount ? ["This is a newer account of the same phone."] : [],
+    "About:", ...nameOf(deciding, line.handle),
+    `The person is ${fresh.status} now.`,
+    ...fresh.reason ? [`Current reason: ${said(fresh.reason)}.`] : [],
     `A reporter has blocked this person: ${blocked}.`], "lift");
   if (!sure) return NOTHING;
-  return answered(deciding, { accountId: line.accountId }, await deciding.act.lift(line.accountId));
+  const result = await track(deciding, "done", () => deciding.act.lift(line.accountId, expectedOf(fresh)));
+  return answered(deciding, { accountId: fresh.accountId }, result);
 }

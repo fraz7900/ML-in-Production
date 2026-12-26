@@ -1,12 +1,13 @@
 // T-053 K3b: the menu. It reads; what changes something is in decisions.ts (a test holds that nothing else reaches it).
 import { decideOnReport, liftFrom, reportChoices, type Deciding } from "./decisions.js";
-import { inForce, listReports } from "./read.js";
+import { inForce, listReports, PAGE_SIZE } from "./read.js";
 import { declineReport, readReport } from "./report.js";
 import { inForceScreen, listScreen, reportScreen } from "./screens.js";
 
 const WORDS = {
   busy: "Busy. Try again.",
-  not_shown: "The database did not answer. Nothing is shown.",
+  not_shown: "It could not be read. Nothing is shown.",
+  reader_gone: "Your account is gone. Nothing could be read. Start the command again.",
   not_found: "That report is not there any more.",
   about_you: "That report is about you. It cannot be read here.",
   not_asked: "Not read.",
@@ -46,7 +47,7 @@ async function reports(session: Session): Promise<string> {
     const choice = await terminal.ask("Number to open, n next, p previous, b back: ");
     notice = "";
     if (choice === "b") return "";
-    if (choice === "n" && (page + 1) * answer.view.list.length < answer.view.lines) page += 1;
+    if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.lines) page += 1;
     if (choice === "p" && page > 0) page -= 1;
     const line = answer.view.list[Number(choice) - 1];
     if (line) notice = await report(session, line.reportId);
@@ -67,23 +68,31 @@ async function report(session: Session, id: string): Promise<string> {
   // Every screen that follows clears first, and so does leaving.
   for (;;) {
     if (answer.answer !== "shown") {
+      const done = notice[0] === "Done." || notice[0] === "Closed.";
+      if (done) return [...notice, "Only the report could not be shown."].join(" ");
       return [...notice, answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer]].join(" ");
     }
     const { view } = answer;
     const choices = reportChoices(view);
     terminal.clear();
     terminal.print([...reportScreen(view, terminal.width()), ...notice.length ? ["", ...notice] : []]);
-    const offered = choices.map((choice) => `${choice.letter} ${choice.word}, `).join("");
+    const offered = choices.map((choice) => `${choice.letter} ${choice.word}, `).join("")
+      + (view.samePair.length > 0 ? `m more reports (${view.samePair.length}), ` : "");
     let typed: string;
     let chosen;
     do {
       typed = await terminal.ask(`${offered}b back: `);
       chosen = choices.find((choice) => choice.letter === typed);
-    } while (typed !== "b" && !chosen);
+    } while (typed !== "b" && typed !== "m" && !chosen);
+    if (typed === "m" && view.samePair.length > 0) {
+      id = view.samePair[0]!;
+      answer = await readReport(pool, reader, id, { confirmed: true });
+      continue;
+    }
     if (!chosen) return "";
     notice = await decideOnReport(session, view, chosen.word);
-    // Read again, so that the screen shows what is true now.
-    answer = await readReport(pool, reader, id, { confirmed: true });
+    // Read the same open report again without a second open_report log line (T-053 K3d2 / 483).
+    answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
   }
 }
 
@@ -100,7 +109,7 @@ async function bars(session: Session): Promise<string> {
     const choice = await terminal.ask("n next, p previous, b back: ");
     notice = [];
     if (choice === "b") return "";
-    if (choice === "n" && (page + 1) * answer.view.list.length < answer.view.total) page += 1;
+    if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.total) page += 1;
     if (choice === "p" && page > 0) page -= 1;
     const line = answer.view.list[Number(choice) - 1];
     if (line) notice = line.own ? ["That is your own account. No decision about it is made here."]
