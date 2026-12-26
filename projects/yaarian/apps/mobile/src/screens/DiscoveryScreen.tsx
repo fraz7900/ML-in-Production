@@ -44,6 +44,12 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
 
   // Each browse gets a number; changing the filters bumps it so a response for OLD filters is ignored.
   const latest = useRef(createLatestOnly());
+  /** People blocked from this screen; late page responses never bring their cards back (F-T-055-157). */
+  const blockedIds = useRef(new Set<AccountId>());
+  const withoutBlocked = <T extends { items: readonly ProfileCard[] }>(page: T): T => ({
+    ...page,
+    items: page.items.filter((card) => !blockedIds.current.has(card.accountId)),
+  });
   /** The person's own browsing has no answer yet. */
   const browsing = useRef(false);
   /** A refresh arrived while Browse was in flight: make it up when Browse finishes (F-T-052-416). */
@@ -71,7 +77,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
       if (!latest.current.answer(mine)) return;
       browsing.current = false;
       pages.current = cursor === undefined ? 1 : pages.current + 1;
-      setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, page));
+      setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, withoutBlocked(page)));
       setSearched(true);
       setError(null);
       if (refreshDue.current && pages.current === 1) {
@@ -103,7 +109,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     try {
       const page = await api.discover(query);
       if (!latest.current.answer(mine)) return;
-      setList(appendPage(EMPTY_DISCOVERY, page));
+      setList(appendPage(EMPTY_DISCOVERY, withoutBlocked(page)));
     } catch {
       latest.current.fail(mine);
     }
@@ -132,9 +138,16 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     setGone(true);
   };
 
+  const profileBlocked = (accountId: AccountId, visit?: number) => {
+    blockedIds.current.add(accountId);
+    setList((current) => ({ ...current, items: current.items.filter((card) => card.accountId !== accountId) }));
+    if ((visit !== undefined && visit !== visitSeq.current) || shown.current?.accountId !== accountId) return;
+    closeProfile();
+  };
+
   if (selected !== null) {
     const visit = visitSeq.current;
-    return <ProfileScreen key={visit} api={api} resyncs={resyncs} onGone={(accountId) => profileGone(accountId, visit)} profile={selected} own={own} onBack={closeProfile} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+    return <ProfileScreen key={visit} api={api} resyncs={resyncs} onGone={(accountId) => profileGone(accountId, visit)} onBlocked={() => profileBlocked(selected.accountId, visit)} profile={selected} own={own} onBack={closeProfile} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   }
 
   return (

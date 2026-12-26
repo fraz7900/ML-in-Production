@@ -12,7 +12,9 @@ import { commonLines, interestName, languageName } from "../viewmodel/displayNam
 import { PracticePart } from "../ui/PracticePart";
 import { SafetyPanel } from "../ui/ReportPanel";
 import { SaidError } from "../ui/SaidError";
+import { elapsed, useTapGuard } from "../ui/tapGuard";
 import { radius, space } from "../ui/theme";
+import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { themed, useText } from "../ui/useStyles";
 import { PROFILE_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { PracticeDoor } from "../viewmodel/practiceAsk";
@@ -35,9 +37,13 @@ export interface ProfileScreenProps {
   resyncs?: number;
   /** This person is not there any more, and no report of them is left to write. */
   onGone?: (accountId: AccountId) => void;
+  /** Called after Block succeeds (defaults to `onBack`). */
+  onBlocked?: () => void;
+  /** Monotonic clock for double-tap guards. */
+  now?: () => number;
 }
 
-export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack }: ProfileScreenProps) {
+export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack, onBlocked = onBack, now = elapsed }: ProfileScreenProps) {
   const look = useText();
   const styles = useStyles();
   const choices = helloChoices(own, CALL_START_ENABLED);
@@ -50,9 +56,17 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const sendLock = useRef(false);
+  const pressOffer = useRef<string | null>(null);
+  const sendExposedAt = useRef(Number.NEGATIVE_INFINITY);
+  const wasAsking = useRef(asking);
+  if (wasAsking.current && !asking) sendExposedAt.current = now();
+  wasAsking.current = asking;
+  const sendGuard = useTapGuard(now, sendExposedAt, CALL_TAP_GUARD_MS);
   const [notice, setNotice] = useState<string | null>(null);
   const choice = choices.find((item) => item.key === choiceKey) ?? choices[0] ?? null;
   const question = questions.find((item) => item.key === questionKey) ?? null;
+  const active = asking ? question : choice;
+  const sendKey = asking ? `q:${question?.key ?? "none"}` : `h:${choice?.key ?? "none"}`;
 
   /** Only the report form is left (F-T-052-252): the profile is gone, and the server still takes the report. */
   const [reportOnly, setReportOnly] = useState(false);
@@ -88,6 +102,12 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
 
   const send = async (picked: IntroChoice | null) => {
     if (picked === null || sendLock.current) return;
+    if (pressOffer.current !== null && pressOffer.current !== picked.key) {
+      pressOffer.current = null;
+      return;
+    }
+    pressOffer.current = null;
+    if (!asking && !sendGuard()) return;
     sendLock.current = true;
     setSending(true);
     try {
@@ -137,41 +157,59 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
           )}
           {sent ? (
             <Notice text={notice} live />
-          ) : asking ? (
-            <>
-              {question === null ? null : (
-                <View style={styles.preview}>
-                  <Text style={look.small}>You will send:</Text>
-                  <Text style={look.body}>{question.label}</Text>
-                </View>
-              )}
-              <Button label="Send this question" disabled={question === null || sending} busy={sending} onPress={() => void send(question)} />
-              <Notice text={notice} live />
-              <Button label="Ask a question" kind="secondary" expanded={asking} disabled={sending} onPress={() => setAsking(false)} />
-              <Row>
-                {questions.map((item) => (
-                  <Chip key={item.key} label={item.label} selected={questionKey === item.key} disabled={sending} onPress={() => setQuestionKey(item.key)} />
-                ))}
-              </Row>
-            </>
           ) : (
             <>
-              {choice === null ? null : (
+              {active === null ? null : (
                 <View style={styles.preview}>
                   <Text style={look.small}>You will send:</Text>
-                  <Text style={look.body}>{choice.label}</Text>
+                  <Text style={look.body}>{active.label}</Text>
                 </View>
               )}
-              <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null || sending} busy={sending} onPress={() => void send(choice)} />
+              <Button
+                key={sendKey}
+                label={asking ? "Send this question" : DISCOVERY_LABELS.sendRequest}
+                disabled={active === null || sending}
+                busy={sending}
+                onPressIn={() => {
+                  pressOffer.current = active?.key ?? null;
+                  sendGuard.pressIn();
+                }}
+                onPressOut={sendGuard.pressOut}
+                onTouchStart={() => {
+                  pressOffer.current = active?.key ?? null;
+                  sendGuard.touchStart?.();
+                }}
+                {...(sendGuard.touchEnd === undefined ? {} : { onTouchEnd: sendGuard.touchEnd })}
+                onTouchCancel={() => {
+                  pressOffer.current = null;
+                  sendGuard.touchCancel?.();
+                }}
+                onPress={() => void send(active)}
+              />
               <Notice text={notice} live />
               <Row>
-                <Button label="Choose other words" kind="link" expanded={choosingHello} disabled={sending} onPress={() => setChoosingHello((open) => !open)} />
-                <Button label="Ask a question" kind="secondary" expanded={asking} disabled={sending} onPress={() => {
-                  setChoosingHello(false);
-                  setAsking(true);
-                }} />
+                {asking ? null : (
+                  <Button key="other" label="Choose other words" kind="link" expanded={choosingHello} disabled={sending} onPress={() => setChoosingHello((open) => !open)} />
+                )}
+                <Button
+                  key="ask"
+                  label="Ask a question"
+                  kind="secondary"
+                  expanded={asking}
+                  disabled={sending}
+                  onPress={() => {
+                    setChoosingHello(false);
+                    setAsking((open) => !open);
+                  }}
+                />
               </Row>
-              {choosingHello ? (
+              {asking ? (
+                <Row>
+                  {questions.map((item) => (
+                    <Chip key={item.key} label={item.label} selected={questionKey === item.key} disabled={sending} onPress={() => setQuestionKey(item.key)} />
+                  ))}
+                </Row>
+              ) : choosingHello ? (
                 <>
                   <Text style={look.strong}>{DISCOVERY_LABELS.chooseIntro}</Text>
                   <Row>
@@ -186,10 +224,11 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
           {practice === null ? null : <PracticePart key={profile.accountId} door={practice} profile={profile} own={own} />}
         </>
       )}
+      {/* One filled button per form (F-T-054-95): friend-request send and report send are separate forms. */}
       <SafetyPanel
         api={api}
         target={{ accountId: profile.accountId, context: "profile" }}
-        onBlocked={onBack}
+        onBlocked={onBlocked}
         name={reportOnly ? null : current.handle}
         onOpenChange={(open) => (formOpen.current = open)}
         outbox={outbox}

@@ -45,12 +45,21 @@ export function faults(drawn: readonly Drawn[], scheme: "light" | "dark"): strin
     const bg = grounds[grounds.length - 1]!.color;
     const found: string[] = [];
     if (type === Text || type === TextInput) {
+      const checkContrast = (color: unknown, sample: string) => {
+        if (typeof color === "string" && HEX.test(color) && sample.trim() !== "") {
+          const size = style.fontSize ?? 14;
+          const least = size >= 24 || (size >= 19 && BOLD.has(style.fontWeight)) ? 3 : 4.5;
+          const ratio = contrast(color, bg);
+          if (ratio < least) found.push(`low contrast ${ratio.toFixed(2)}: ${color} on ${bg} for "${sample}"`);
+        }
+      };
       if (style.color === undefined || !allowed.includes(style.color)) found.push(`colour ${String(style.color)} of "${words}"`);
-      else if (typeof style.color === "string" && HEX.test(style.color) && words.trim() !== "") {
-        const size = style.fontSize ?? 14;
-        const least = size >= 24 || (size >= 19 && BOLD.has(style.fontWeight)) ? 3 : 4.5;
-        const ratio = contrast(style.color, bg);
-        if (ratio < least) found.push(`low contrast ${ratio.toFixed(2)}: ${style.color} on ${bg} for "${words}"`);
+      else if (type === Text) checkContrast(style.color, words);
+      else {
+        const value = typeof props.value === "string" ? props.value : "";
+        const placeholder = typeof props.placeholder === "string" ? props.placeholder : "";
+        if (value.trim() !== "") checkContrast(style.color, value);
+        else if (placeholder.trim() !== "") checkContrast(props.placeholderTextColor ?? style.color, placeholder);
       }
     }
     if (!allowed.includes(style.backgroundColor)) found.push(`ground ${String(style.backgroundColor)} of "${words}"`);
