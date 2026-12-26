@@ -4,10 +4,12 @@
  * It is the only free text that strangers read before a friendship, so it is one short, plain line. The rules below stop
  * the ways of reaching a person outside the app that are written openly: links, addresses, long numbers, in any script and
  * with signs between them. They do NOT stop what is hinted at or spelled out: a name in another app ("insta ..."), "WhatsApp
- * me", an address or a number in words, a number with pictures between its digits or hidden behind years or round hours, a
- * short number (under ten digits) written as hours or verses, look-alike letters, rare web endings, a bio that claims to
- * speak for us. For those there are reports: a report from the profile brings the bio to staff, who can empty it. The price
- * of the rules: a few honest texts are refused, too ("Free 10-12, 14-16, 18-20", "Version 1.2.3.4").
+ * me", an address or a number in words, a number with pictures between its digits, look-alike letters, rare web endings,
+ * three words with points at the end ("Insta.Chai.Me", like "Eat.Sleep.Live"), a bio that claims to speak for us. Nor every
+ * phone number that somebody cuts up with care: years, full dates and round hours do not count, and about one mobile number in
+ * five holds such digits by itself; any number under ten digits can be written as hours or verses. For those there are
+ * reports: a report from the profile brings the bio to staff, who can empty it. The price of the rules: a few honest texts
+ * are refused, too ("Free 10-12, 14-16, 18-20", "Version 1.2.3.4").
  *
  * Writing: the app makes the text tidy (`tidyBio`) when it is saved, says what is wrong (`bioProblem`) and sends it only if
  * the person changed it. The server applies the same rules and answers 400 `invalid_request`.
@@ -96,15 +98,19 @@ const HEX_GROUP = /^[\da-f]{1,4}$/iu;
  * groups. The first group of every public address has a digit; "Dad::2 kids" has none there.
  */
 function ipV6(word: string): boolean {
-  const address = word
-    .replace(/^(?:[^:]*[^\da-f:][^:]*:)+/iu, "")
-    .replace(/(?::[^:]*[^\da-f:][^:]*)+$/iu, "")
-    .replace(/^:(?!:)/u, "")
-    .replace(/([^:]):$/u, "$1");
-  const sides = address.split("::");
-  const groups = sides.flatMap((side) => (side === "" ? [] : side.split(":")));
-  if (!/\d/u.test(groups[0] ?? "") || !groups.every((group) => HEX_GROUP.test(group))) return false;
-  return sides.length === 1 ? groups.length === 8 : groups.length >= 2;
+  const parts = word.split(":");
+  const noGroup = (part: string | undefined): boolean => part !== undefined && part !== "" && !HEX_GROUP.test(part);
+  let from = 0;
+  let to = parts.length;
+  while (from < to && noGroup(parts[from])) from += 1;
+  while (to > from && noGroup(parts[to - 1])) to -= 1;
+  // One colon between a word and the address ("ip::2001:...") leaves an empty part; two of them are zeros.
+  if (parts[from] === "" && parts[from + 1] !== "") from += 1;
+  if (parts[to - 1] === "" && parts[to - 2] !== "") to -= 1;
+  const address = parts.slice(from, to);
+  const groups = address.filter((part) => part !== "");
+  if (!/\d/u.test(groups[0] ?? "") || groups.some(noGroup)) return false;
+  return groups.length === address.length ? groups.length === 8 : groups.length >= 2;
 }
 const ipAddress = (read: string): boolean => IP_V4.test(read) || read.split(/[^\p{L}\p{N}:]+/u).some(ipV6);
 
@@ -114,15 +120,15 @@ const WORDS = "in|me|us|de|ca|es|se|ch|br|au|pl|tr|fm|mx|online|chat|link|site|p
 // People forget the space after a full stop ("music.In my free time"), so not every "word.word" is a site.
 const SITES = [
   // Endings that are no English word: in any letters, also with spaces round the point if one stands before it ("example . com").
-  /[\p{L}\p{N}](?:[.\u3002]|\s[.\u3002]\s?)(?:com|net|org|info|biz|app|dev|io|co|tv|gg|ly|xyz|ee|ai|pk|uk|ru|ir|sa|ae|gov|edu|fr|nl|eu|jp|cn|nz|bd|lk|np|qa|kw)(?![\p{L}\p{N}])|(?:^|[^\p{L}\p{N}])t\.me(?![\p{L}\p{N}])/iu,
+  /[\p{L}\p{N}](?:[.\u3002]|\s[.\u3002]\s?)(?:com|net|org|info|biz|app|dev|io|co|tv|gg|ly|xyz|ee|ai|pk|uk|ru|ir|sa|ae|gov|edu|fr|nl|eu|jp|cn|nz|bd|lk|np|qa|kw)(?![\p{L}\p{N}])|(?:^|[^\p{L}\p{N}])[tm]\.me(?![\p{L}\p{N}])/iu,
   // With a space only behind the point: just the three that begin no sentence ("Tech. AI fan. UK based" is honest).
   /[\p{L}\p{N}][.\u3002]\s(?:[Cc]om|COM|net|org)(?![\p{L}\p{N}])/u,
   // Any ending with something behind a stroke ("youtu.be/abc"), but not a word that begins a sentence ("tea.Coffee/chai").
   /[\p{L}\p{N}]\.(?:[a-z]{2,}|[A-Z]{2,})\/[\p{L}\p{N}@_#?~]/u,
   // Endings that are an English word, or look like one: in small letters, right behind the point ...
   new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS})(?![\\p{L}\\p{N}])`, "u"),
-  // ... and in any letters where a stroke follows ...
-  new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS}|it|be|id)\\/`, "iu"),
+  // ... and in any letters where a stroke follows, with the endings of the services that make short links ...
+  new RegExp(`[\\p{L}\\p{N}]{2}[.\\u3002](?:${WORDS}|it|be|id|gle|do|cc|im)\\/`, "iu"),
   // ... or the text ends: phones write "Chai.Me", and no sentence is one word. "Eat.Sleep.Live" has a point before that, too.
   new RegExp(`(?:^|[^\\p{L}\\p{N}.\\u3002])[\\p{L}\\p{N}]{2,}[.\\u3002](?:${WORDS}|it|be|id)[^\\p{L}\\p{N}]*$`, "iu"),
 ];
@@ -132,8 +138,9 @@ const SITES = [
 const LONG_NUMBER = new RegExp(
   `\\d(?:[\\s\\p{P}\\p{Sm}\\p{Sc}\\p{Sk}\\u2500-\\u25ff\\u2605\\u2606]*\\d){${PHONE_DIGITS - 1},}`, "gu");
 // What people write about themselves with many digits. First what no phone number looks like: years, a session ("2019-23"),
-// dates with a full year, hours with round minutes.
+// dates with a full year, hours with round minutes, whole thousands with commas ("Rs 10,000, 20,000").
 const DASH = "[\\-\\u2010-\\u2015]";
+const COMMA = "[,\\u060c\\u066c]";
 const YEAR = "(?:19|20)\\d\\d";
 const DAY = "(?:0?[1-9]|[12]\\d|3[01])";
 const MONTH = "(?:0?[1-9]|1[0-2])";
@@ -148,22 +155,22 @@ const HONEST = whole([
   `${MONTH}([./\\-])${DAY}\\1${YEAR}`,
   `${YEAR}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])`,
   `${ROUND_HOUR}\\s?${DASH}\\s?${ROUND_HOUR}`,
+  `[1-9]\\d{0,2}(?:${COMMA}000)+`,
 ]);
 // Then what a phone number can be cut into, a few digits at a time: hours, a date with a short year, a verse ("2:255-257"),
 // round numbers in thousands or lakhs. They are honest too, but only while all of them together are shorter than a mobile
 // number.
 const VERSE = "(?:[12]\\d\\d|[1-9]\\d?)";
-const COMMA = "[,\\u060c\\u066c]";
 const HONEST_IF_FEW = whole([
   `${HOUR}\\s?${DASH}\\s?${HOUR}`,
   `${FULL_HOUR}\\s?${DASH}\\s?${FULL_HOUR}`,
   "24/7",
   `${DAY}([./])${MONTH}\\1\\d\\d`,
   `(?:1[0-5]\\d|[1-9]\\d?):${VERSE}(?:${DASH}${VERSE})?`,
-  `\\d{1,3}(?:[\\s.]000|${COMMA}000)+`,
-  `[1-9]\\d?${COMMA}\\d\\d0${COMMA}000`,
-  `[1-9]\\d?${COMMA}\\d\\d${COMMA}\\d00`,
-  "[1-9]\\d{0,2}0{4,}",
+  "[1-9]\\d{0,2}(?:[\\s.]000)+",
+  "[1-9]\\d?([\\s.,\\u060c\\u066c])\\d\\d0\\1(?:000)",
+  `[1-9]\\d?(?:${COMMA}\\d\\d){1,2}${COMMA}\\d00`,
+  "[1-9]\\d{0,2}0{4,6}",
 ]);
 /** A mobile number without its first 0 or country code: so many digits in short honest things are one too many. */
 const MOBILE_DIGITS = 10;

@@ -128,7 +128,7 @@ describe("the bio (T-055)", () => {
 
   it("answers at once, whatever is sent", () => {
     const started = performance.now();
-    for (const piece of ["1 ", "a.", " .", "-", "\u0301", "(", "1-", "a . c", "\ufdfa", "2010-", "1 000", "1:", "::", "1.1.", "B.Sc/", "a. "]) {
+    for (const piece of ["1 ", "a.", " .", "-", "\u0301", "(", "1-", "a . c", "\ufdfa", "2010-", "1 000", "1:", "::", "1.1.", "B.Sc/", "a. ", "gg:", ":g1", "1:gg:", "a.me", "1,000, "]) {
       bioProblem(piece.repeat(100_000));
       for (let length = 1; length * piece.length <= BIO_MAX_LENGTH * 2; length += 7) bioProblem(piece.repeat(length));
     }
