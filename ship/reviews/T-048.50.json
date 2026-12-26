@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "78da5184b6229112e481e75b15f9fffa188c0c68",
+  "base": "9c5c62103c8722cb7846bb5fb2e49e2df744010e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e3727097-17bc-4539-88e6-97237a656e38"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:44:23.099207+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL, by one MAJOR with a small repair (565). T-048 A7k2 9c5c6210..78da5184, fresh Opus, round 1, whole app with the real React in virtual time. The clock is right: set back by a minute or an hour, set forward, or a sleep in which the timers stood still, a return brings live events after 1.5 to 5 s, the same as with a right clock (562 fixed). The 60 seconds between two questions hold: a look every 10 s for an hour with connections cut after 11 s asks 60 times, never less than 60 s apart (563 fixed). Closing a long connection and returning in the same moment keeps the random wait (617 fixed). No storm: ten returns in ten seconds open at most 6 connections and ask once. The sync document says the waits as they are (564 fixed). Nothing goes out with the old key after five ways out (70 random orders) and in a day of the small state. But the repair of 565 is not connected: in the app a late refusal bars an active person again. Own faults s1 to s8, each loaded: 5 noticed, 3 not (642). Known and not repeated: the fault at App.tsx:213 (566), 580 and F-T-052-391 without tests. One older probe is red by D-540 (a second early question at 65 s is now allowed). On a slow network (3 s an answer) with a connection found dead at the return, a missed message is seen after up to 5.8 s instead of 3 s, because the reading started by the reconnection throws the older good answer away; that belongs to A7m (F-T-052-455). Checks: the changed tests, a7iFixes, suspended and a7kGuards green (75), typecheck and lint clean. Not verified: a phone, a real sleep, the random and hour-long older probes (hours, random, crowd, orders2) at this head, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-048-562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 86,
+        "title": "After a sleep the return does not shorten the wait",
+        "evidence": "[missing context] Same waits as with a right clock, after an hour forward with timers standing still.",
+        "test": "data/app-last-q/hij/clock.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 329,
+        "title": "A return asks sooner than 60 s after the last question",
+        "evidence": "[missing context] Least gap 60 s in every row, also with the close before or after the return. \"Check again\" still asks at once (the builder's test).",
+        "test": "data/app-last-q/hij/returns.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-564",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 171,
+        "title": "The document does not say today's waits",
+        "evidence": "[ordinary mistake] Compared with `firstWait`, the scatter up to the third wait, 10 s and 30 s: right.",
+        "test": "read",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-565",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 48,
+        "title": "A late \"suspended\" still bars an active person: the new check is never reached in the app",
+        "evidence": "[ordinary mistake] `suspended(token, asked?)` ignores an old refusal only if it is told the number of the question, and nobody tells it: `onSuspended: (token) => controller?.suspended(token)`; `currentAsked()` has no caller outside the test. In the whole app: suspended, one fast and one slow reading refused, lifted, the lift known after 0.4 s; the slow refusal comes after 3, 6 or 9 s and the suspension screen covers everything again, until the next question is answered (0.1 s here; longer on a slow network, and as long as there is none). It takes the open chat or form away. The new test passes the number itself, so it stays green. Point 5 of the brief asks for it and the text says it is done; severity raised from MINOR for that. Repair: note `currentAsked()` when the client sends a request and hand it on with the refusal, with a test through AppRoot.",
+        "test": "data/app-last-q/q/late403.test.ts, three rows red",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-566",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 213,
+        "title": "Breaks that go unnoticed by the app's tests",
+        "evidence": "[ordinary mistake] As told: `accepted` at App.tsx:213 is still not noticed, i11 to i13 have no test. Not worse than told.",
+        "test": "the builder's table",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-580",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7jReportMessage.test.ts",
+        "line": 84,
+        "title": "Three breaks of the message form go unnoticed",
+        "evidence": "[ordinary mistake] As told: no tests yet.",
+        "test": "the builder's table",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-617",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 136,
+        "title": "Returning right after a long connection closes removes all reconnect spread",
+        "evidence": "[ordinary mistake] The floor counts from the loss of an accepted connection. The second reviewer's own probe (D-533) is green, and removing the line is noticed.",
+        "test": "data/app-last-q/a11/check.test.ts, D-533",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-641",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 416,
+        "title": "`currentAsked()` and the second argument of `suspended` are used by nobody but a test",
+        "evidence": "[ordinary mistake] The doc text above them promises what the app does not do (see 565). Goes away with its repair.",
+        "test": "git grep currentAsked",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-642",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7k2ClockAndWalk.test.ts",
+        "line": 60,
+        "title": "Three breaks of the new lines go unnoticed",
+        "evidence": "[ordinary mistake] s2 and s3: the 60 s floor judged by only one of the two clocks (without the date, a person who returns after a sleep is not asked about; without the elapsed clock, one whose date was set back). s6: the floor counts from the loss also when the connection was never accepted, against the document. The code is right in all three.",
+        "test": "data/app-last-q/faults.js, s2, s3, s6",
+        "decision": null
+      }
+    ]
+  }
+}
