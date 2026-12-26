@@ -119,9 +119,12 @@ export function createPracticeCard(
     moved = onSameCard;
     ready = false;
     place += 1;
-    active = null;
-    ended = null;
-    touched = null;
+    // Only clear a held touch when the card itself goes away or is replaced; a shift on the same card must still reject the touch that began before it (F-T-052-303, 346, 454).
+    if (!onSameCard) {
+      active = null;
+      ended = null;
+      touched = null;
+    }
     stopGuard = answersAt === null ? () => undefined : setTimer(() => (ready = true), CARD_GUARD_MS);
   };
   /** Words stay until there are new ones, the same request and kind stay on screen. */
