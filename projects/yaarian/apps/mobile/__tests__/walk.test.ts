@@ -172,8 +172,9 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await type("Message", "see you");
   await press("Send");
   shows("see you");
-  // Nothing is seen to happen: it only notes which message the "Report" below is about.
-  await press("Report message", { nothing: true });
+  await press("Report message");
+  shows("About this message:");
+  await press("Back");
   await press("Report");
   await press("Report");
   await press("Report");

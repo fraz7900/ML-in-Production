@@ -85,6 +85,7 @@ export function SafetyPanel({
   blockReady,
   place,
   onOpenChange,
+  openOnly = false,
 }: {
   api: ApiClient;
   target: SafetyTarget;
@@ -107,15 +108,18 @@ export function SafetyPanel({
   place?: string;
   /** Told whether the report form is open. */
   onOpenChange?: (open: boolean) => void;
+  /** Shows the report form open without a "Report" toggle button; "Block" stays offered. */
+  openOnly?: boolean;
 }) {
   const look = useText();
   const [open, setOpen] = useState(false);
+  const isOpen = openOnly || open;
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [lines, setLines] = useState<Lines>(NO_LINES);
   // In braces: React would call whatever an effect returns, and `onOpenChange` may return anything.
   useEffect(() => {
-    onOpenChange?.(open);
-  }, [open, onOpenChange]);
+    onOpenChange?.(isOpen);
+  }, [isOpen, onOpenChange]);
 
   const shownFor = useShownFor(target.accountId);
   const onBlockedRef = useRef(onBlocked);
@@ -221,11 +225,11 @@ export function SafetyPanel({
   const words = outbox === null ? own : kept;
   const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraft(target.accountId, next));
   // The open form shows the words, and what is typed in it is drawn at once.
-  if (open && place !== undefined) outbox?.draftShownAt(target.accountId, place);
+  if (isOpen && place !== undefined) outbox?.draftShownAt(target.accountId, place);
   const latestWords = useRef(words);
   latestWords.current = words;
-  const openNow = useRef(open);
-  openNow.current = open;
+  const openNow = useRef(isOpen);
+  openNow.current = isOpen;
 
   /** What the form has chosen now: its thanks closes it only if that is still what was sent (F-T-033-862). */
   const chosen = useRef("");
@@ -264,7 +268,7 @@ export function SafetyPanel({
   return (
     <View style={{ gap: 8 }}>
       <Row>
-        <Button label="Report" kind="secondary" onPress={() => setOpen(!open)} />
+        {openOnly ? null : <Button label="Report" kind="secondary" onPress={() => setOpen(!open)} />}
         <Button
           label="Block"
           kind="secondary"
@@ -285,7 +289,7 @@ export function SafetyPanel({
           }}
         />
       </Row>
-      {open ? (
+      {isOpen ? (
         <View style={{ gap: 8 }}>
           <Text style={look.body}>What is the problem?</Text>
           <Row>

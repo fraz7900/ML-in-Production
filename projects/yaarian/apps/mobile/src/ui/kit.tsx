@@ -1,5 +1,5 @@
-import { useContext, useState, useSyncExternalStore, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, Text, TextInput, useColorScheme, View, type TextInputProps } from "react-native";
+import { useContext, useEffect, useRef, useState, useSyncExternalStore, type ComponentRef, type ReactNode } from "react";
+import { AccessibilityInfo, findNodeHandle, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, Text, TextInput, useColorScheme, View, type TextInputProps } from "react-native";
 
 import { UPDATE_LINE } from "../viewmodel/updateTexts";
 import { radius, space, TOUCH_HEIGHT, type } from "./theme";
@@ -14,7 +14,22 @@ function StatusLetters() {
   return Platform.OS === "android" ? <StatusBar barStyle={scheme === "dark" ? "light-content" : "dark-content"} /> : null;
 }
 
-export function Screen({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
+function FocusedTitle({ title }: { title: string }) {
+  const styles = useStyles();
+  const text = useText();
+  const titleRef = useRef<ComponentRef<typeof Text>>(null);
+  useEffect(() => {
+    const node = findNodeHandle(titleRef.current);
+    if (node !== null && node !== undefined) AccessibilityInfo.setAccessibilityFocus(node);
+  }, []);
+  return (
+    <Text ref={titleRef} accessibilityRole="header" style={[text.title, styles.title]}>
+      {title}
+    </Text>
+  );
+}
+
+export function Screen({ title, children, onBack, focusTitle = false }: { title: string; children: ReactNode; onBack?: () => void; focusTitle?: boolean }) {
   const styles = useStyles();
   const text = useText();
   return (
@@ -22,9 +37,13 @@ export function Screen({ title, children, onBack }: { title: string; children: R
       <StatusLetters />
       <View style={styles.header}>
         {onBack === undefined ? null : <Button label="Back" onPress={onBack} kind="link" />}
-        <Text accessibilityRole="header" style={[text.title, styles.title]}>
-          {title}
-        </Text>
+        {focusTitle ? (
+          <FocusedTitle title={title} />
+        ) : (
+          <Text accessibilityRole="header" style={[text.title, styles.title]}>
+            {title}
+          </Text>
+        )}
       </View>
       {/* The keyboard takes room from the screen instead of lying over what is below a field (T-053 S9). */}
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
