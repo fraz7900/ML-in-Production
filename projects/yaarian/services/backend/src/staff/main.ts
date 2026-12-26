@@ -12,6 +12,21 @@ const PROBLEMS = {
   account_gone: "STAFF_ACCOUNT has no living account on its phone. Set it to the account you use now.",
   failed: "The command failed.",
 };
+const UNSEEN_CODE = "A code was stored that nobody saw. Nobody can use it.";
+const LINKED_AGAIN = "Make a new one from Somebody lost their phone with the same handle.";
+const FINAL_DECISION: Partial<Record<import("./decisions.js").DecisionProgress, string>> = {
+  done: "The last decision was done.",
+  not_done: "The last decision was not done.",
+  code_not_made: "No code was made.",
+  closed_no_code: "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle.",
+  closed_code_unavailable: "The old account is closed. No code was made.",
+  closed_code_lookup: "The old account is closed. No code was made. Look the handle up again.",
+  closed_code_unknown: "The old account is closed. It is not known whether a code was made; nobody can see it. "
+    + "Make a new one from Somebody lost their phone.",
+  code_unseen: `${UNSEEN_CODE} Make a new one from Make an invitation code.`,
+  linked_code_unseen: `${UNSEEN_CODE} ${LINKED_AGAIN}`,
+  closed_code_unseen: `The old account is closed. ${UNSEEN_CODE} ${LINKED_AGAIN}`,
+};
 class Refused extends Error {
   constructor(readonly problem: keyof typeof PROBLEMS) { super(problem); }
 }
@@ -73,14 +88,7 @@ async function staffCommand(): Promise<number> {
     } finally {
       terminal.clear();
       if (endedBySignal && decisionState !== "idle") {
-        const line = decisionState === "done" ? "The last decision was done."
-          : decisionState === "not_done" ? "The last decision was not done."
-            : decisionState === "code_not_made" ? "No code was made."
-            : decisionState === "closed_no_code"
-              ? "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle."
-              : decisionState === "closed_code_unknown"
-                ? "The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone."
-                : "It is not known whether the last decision was done. Look again in a minute.";
+        const line = FINAL_DECISION[decisionState] ?? "It is not known whether the last decision was done. Look again in a minute.";
         terminal.print([line]);
       }
       terminal.close();

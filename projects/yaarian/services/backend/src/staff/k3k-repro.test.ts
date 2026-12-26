@@ -170,4 +170,65 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
       await app.close();
     }
   });
+
+  it("693: displays a successful lift exactly once across the list and the main menu", async () => {
+    const person = await t.account();
+    expect((await real().ban(person.id, "rules")).answer).toBe("done");
+    const output = (await play(["2", "1", "lift", "b", "q"])).join("\n");
+    expect(output.match(/\bDone\./g)).toHaveLength(1);
+  });
+
+  it("694: gives the reason another report could not be shown after a decision on the first", async () => {
+    const reporter = await t.account();
+    const target = await t.account();
+    await t.report(reporter, target, { created_at: new Date(Date.now() - 20_000) });
+    const later = await t.report(reporter, await t.account(), { created_at: new Date(Date.now() - 10_000) });
+    const output = (await play(["1", "1", "p", "preserve", "b", async () => {
+      await t.sql("DELETE FROM reports WHERE id = $1", [later]);
+      return "2";
+    }, "b", "q"])).join("\n");
+    expect(output).toContain("Done.");
+    expect(output).toContain("That report is not there any more.");
+    expect(output).not.toContain("Only the report could not be shown.");
+  });
+
+  it.each(["barred", "still_living", "not_found"] as const)("695: route after a linked-code refusal (%s)", async (answer) => {
+    const person = await t.account();
+    const output = (await play(["4", person.handle, "close", "q"], t.pool, {
+      invite: async () => ({ answer }),
+    })).join("\n");
+    expect(output).toContain("The old account is closed.");
+    expect(output).toContain("No code was made.");
+    expect(output.includes("Look the handle up again.")).toBe(answer === "not_found");
+    expect(output).not.toContain("with the same handle");
+    expect((await t.lines()).map((line) => line.action)).toContain("close_account");
+  });
+
+  it("695: explains how to get a code after an intervening closing", async () => {
+    const person = await t.account();
+    const output = (await play(["4", person.handle, async () => {
+      await close(person, "s2");
+      return "close";
+    }, "q"])).join("\n");
+    expect(output).toContain("Look up the same handle in Somebody lost their phone and type code.");
+  });
+
+  it("320: a refused decision on a different account with the same bio never claims the text changed", async () => {
+    const reporter = await t.account();
+    const line = randomUUID();
+    const target = await t.account(line);
+    const putBio = (id: string) => t.sql("UPDATE accounts SET bio = 'Same words' WHERE id = $1", [id]);
+    await putBio(target.id);
+    await t.report(reporter, target);
+    const output = (await play(["1", "1", "e", async () => {
+      await close(target, "s2");
+      const successor = await t.account(line);
+      await putBio(successor.id);
+      return "empty";
+    }, "b", "b", "q"])).join("\n");
+    expect(output).toContain("It changed meanwhile. Nothing was done.");
+    expect(output).toContain("Now the bio has the same text.");
+    expect(output).not.toContain("The decision is about the newer account");
+    expect((await t.lines()).map((entry) => entry.action)).not.toContain("empty_bio");
+  });
 });

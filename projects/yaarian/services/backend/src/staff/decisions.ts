@@ -20,7 +20,8 @@ import type { Terminal } from "./terminal.js";
 const NOTE_MAX = 500;
 
 export type DecisionProgress = "idle" | "running" | "done" | "not_done" | "not_known" | "code_not_made"
-  | "closed_no_code" | "closed_code_unknown";
+  | "closed_no_code" | "closed_code_unknown" | "closed_code_unavailable" | "closed_code_lookup"
+  | "code_unseen" | "linked_code_unseen" | "closed_code_unseen";
 export interface ExpectedReport { preserved: boolean; closed: boolean }
 
 export interface Decisions {
@@ -148,7 +149,8 @@ const typed = async ({ terminal }: Deciding, lines: string[], word: string) => {
 const nameOf = (deciding: Deciding, handle: Theirs | null) => handle
   ? framed(handle, Math.max(deciding.terminal.width(), MIN_WIDTH)) : ["(a person with no account)"];
 
-type About = { accountId: string; lostPhone?: true } | { bioOf: string } | { reportId: string; told: "preserved" | "closed" };
+type About = { accountId: string; lostPhone?: true } | { bioOf: string; seenBio: string }
+  | { reportId: string; told: "preserved" | "closed" };
 
 // Said after `unsure` or `changed`: what is true now (F-T-053-548: name reason/end and both report facts).
 async function stateLine({ pool, reader }: Deciding, about: About, { retryHint = false } = {}): Promise<string> {
@@ -172,7 +174,8 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
     if (fresh.view.deletedByPerson || fresh.view.status === "closed") {
       return `The person no longer has an account.${hint}`;
     }
-    return `Now the bio ${fresh.view.bio === "" ? "is empty" : "has other text"}.${hint}`;
+    const state = fresh.view.bio === "" ? "is empty" : fresh.view.bio === about.seenBio ? "has the same text" : "has other text";
+    return `Now the bio ${state}.${hint}`;
   }
   const now = await stateNow(pool, reader, { reportId: about.reportId });
   if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
@@ -210,7 +213,7 @@ export async function uncertainOutcome(deciding: Deciding, about: About): Promis
 async function answered(deciding: Deciding, about: About, decision: Decision): Promise<string[]> {
   if (decision.answer === "unsure") return uncertainOutcome(deciding, about);
   const lines = [ANSWERS[decision.answer]];
-  if (decision.successor !== undefined) lines.push("The decision is about the newer account of the person.");
+  if (decision.answer === "done" && decision.successor !== undefined) lines.push("The decision is about the newer account of the person.");
   if (decision.answer === "changed") return [...lines, await stateLine(deciding, about)];
   return lines;
 }
@@ -340,7 +343,7 @@ async function emptyFrom(deciding: Deciding, view: ReportView): Promise<string[]
   ], "empty");
   if (!sure) return NOTHING;
   const result = await track(deciding, "done", () => deciding.act.emptyBio(accountId, fresh.bio, fresh.accountId));
-  return answered(deciding, { bioOf: fresh.accountId }, result);
+  return answered(deciding, { bioOf: fresh.accountId, seenBio: fresh.bio }, result);
 }
 
 export async function decideOnReport(deciding: Deciding, view: ReportView, word: Word): Promise<string[]> {
