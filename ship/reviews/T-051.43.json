@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "cd53900f32c1e783f88eb715ab2f946ff3057664",
+  "base": "7b1ad38ec702939ddb14fb589e8c4449d884ae74",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "b656dd79-a195-4b16-9aab-f66705c212c5"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-26T03:48:00.955457+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J3b, round 1, second reviewer (Opus), diff 7b1ad38e..cd53900f. All nine old points are fixed. Three new MINOR findings, all of them gaps in tests or self-checks over right code; no BLOCKER, no MAJOR. Touched tests 285 of 285; neighbours 1021 passed, 7 skipped, and build.test.ts ran over its clean-up limit once on a loaded machine and passed 5 of 5 alone; typecheck and eslint of the changed files clean. No full run, no container, no image.",
+    "findings": [
+      {
+        "id": "F-T-051-413",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/ready.ts",
+        "line": 57,
+        "title": "The check after the wait, the heart of the repair of F-T-051-331, is held by no test",
+        "evidence": "[ordinary mistake] The code is right. With `return good && left() > 0` made `return good`, ready.test.ts stays green (9 of 9): its late answer adds the 1,300 ms at once, inside the asking, so the earlier `left() <= 0` already says no. My run with real pauses then gives 259 wrong yes of 1,918; the code as committed gives 0 of about 1,670, the code before the slice 1,005 of 2,806.",
+        "test": "Planted fault ready-late-answer-counts in data/t051-j3-opus-r1/probes/faults.mjs (logs/faults-1.txt); probes/readiness.probe.test.ts (logs/readiness.txt). Proposal: in the test at ready.test.ts:41 let the time pass after an await, so that it goes by while the answer is waited for.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-414",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 104,
+        "title": "The sign-in limit of the events socket is not held as a number",
+        "evidence": "[ordinary mistake] The sibling of F-T-051-327, which is now held for the request limit. With UPGRADE_LIMIT_MS at 1 s instead of 10 s upgrade.test.ts stays green (35 of 35), because the tests count in the constant itself; good sign-ins on a slow database would then be cut.",
+        "test": "Planted fault upgrade-limit-1 in data/t051-j3-opus-r1/probes/faults.mjs (logs/faults-1.txt). Proposal: expect the number, as upgrade.test.ts:256 does for the request limit, together with whatever is decided on 30 s.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-415",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 191,
+        "title": "The self-check of check:image does not see whether an image is held to its own commit or to the checkout",
+        "evidence": "[ordinary mistake] The code is right. The self-check compares HEAD with an unchanged checkout, which are the same. With committedMigrations reading the checkout for every commit but HEAD, the self-check stays green, and an image that names 5973c66e but holds 038_account_erasures.sql, which came later, passes. As committed, it is refused by name.",
+        "test": "Planted fault commit-is-the-checkout in data/t051-j3-opus-r1/probes/child-hook.mjs, run with the stand-in in standin/ (logs/child-faults.txt for the self-check). Proposal: one line that compares a fixed older commit with the checkout and expects the later file named, where the clone has that commit.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-051-331",
+        "status": "fixed",
+        "evidence": "With real pauses of the process: 0 wrong yes of about 1,670, against 1,005 of 2,806 before. A healthy server with pauses of 0.9 to 3 s every 3 to 5 s, asked four times a second, never said no (0 of 48 each). A pause over 1 s that begins inside a check gives one no and yes again after about 1 s, the same as before the slice. Test gap: F-T-051-413."
+      },
+      {
+        "id": "F-T-051-326",
+        "status": "fixed",
+        "evidence": "150 stops at 0 to 35 ms with six sign-ins each: none hung, slowest 65 ms; with a one-second lock on the sessions a stop ends within 1.03 s. The file before the slice hangs in both. Faults stop-takes-after-close, stop-keeps-the-late-one and stop-marks-closed-last are red."
+      },
+      {
+        "id": "F-T-051-311",
+        "status": "fixed",
+        "evidence": "The comment at app.ts:101 is true, read against the time limits of the pool and of the first LISTEN, and a test cuts a sign-in that takes longer."
+      },
+      {
+        "id": "F-T-051-321",
+        "status": "fixed",
+        "evidence": "The routing is now seen by a test. Read and run."
+      },
+      {
+        "id": "F-T-051-327",
+        "status": "fixed",
+        "evidence": "The request limit is held as a number: fault body-limit-20 is red (20000 instead of 30000)."
+      },
+      {
+        "id": "F-T-051-336",
+        "status": "fixed",
+        "evidence": "The real script against a stand-in: missing, one byte more, one too many, renamed, a hidden file, a folder, and an image of an older commit all end with 1, as committed ends with 0. With the comparison taken out, the missing one passes. Self-check gap: F-T-051-415."
+      },
+      {
+        "id": "F-T-051-371",
+        "status": "fixed",
+        "evidence": "The readiness connection is counted: 33 connections start, 32 are refused. Fault ready-pool-not-counted is red."
+      },
+      {
+        "id": "F-T-051-384",
+        "status": "fixed",
+        "evidence": "While practice is off, no room is asked for and the media server is not asked at all; on again, the same call gets its room; a running call is ended by the loop with one clean-up. Faults practice-room-while-off and practice-room-never are red."
+      },
+      {
+        "id": "F-T-051-391",
+        "status": "fixed",
+        "evidence": "Friend calls on with a .invalid host: no start, friend_calls_need_livekit, in staging and production; with calls off, or in development, it starts as before. Three faults planted in the started program change the word that calls-off.test.ts expects."
+      }
+    ]
+  }
+}

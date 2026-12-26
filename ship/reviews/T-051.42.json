@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "7b1ad38ec702939ddb14fb589e8c4449d884ae74",
+  "base": "819bb17418cd32de9cc5b70f69d1bfe6c580f65e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "b656dd79-a195-4b16-9aab-f66705c212c5"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-26T03:48:00.826721+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J3a, round 1, second reviewer (Opus), diff 819bb174..7b1ad38e with the merge b13ab4db. All ten old points are fixed. Three new MINOR findings, no BLOCKER, no MAJOR. Read and run at cd53900f. Touched tests 285 of 285; neighbours 1021 passed, 7 skipped, and build.test.ts ran over its clean-up limit once on a loaded machine and passed 5 of 5 alone; typecheck and eslint of the changed files clean. No full run.",
+    "findings": [
+      {
+        "id": "F-T-051-401",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 38,
+        "title": "A README placeholder that stands in quotes, or has a comment behind it, still works as a secret",
+        "evidence": "[ordinary mistake] The rule refuses only a value that is `<...>` from end to end. The README's placeholder inside double or single quotes, or followed by ` # comment`, is longer than 32 characters and is accepted as DISCOVERY_CURSOR_SECRET and as LIVEKIT_API_SECRET in staging; a quoted placeholder is accepted as LIVEKIT_API_KEY too. An env file given to the container is commonly passed on with its quotes. The README is public, so such a secret is known to everybody. Someone must put quotes round an unfilled value for it to happen, hence MINOR. Seen with readConfig, not with a container.",
+        "test": "data/t051-j3-opus-r1/probes/settings.mts, output logs/settings.txt lines 32 to 36. Proposal: refuse a value that contains one of the README's own placeholder texts, or take the quotes off before the check; keep `a<b` allowed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-402",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 85,
+        "title": "No test holds that the closing's guard keeps the word for the log",
+        "evidence": "[ordinary mistake] The guard copies status, code and logCode of a marked error. The code is right. With logCode left out of the copy, the closing tests stay green (56 of 56), so the log could lose its reason unseen. Status is held (fault guard-another-status is red).",
+        "test": "Planted fault guard-loses-the-log-word in data/t051-j3-opus-r1/probes/faults.mjs, result logs/faults-0.txt. Proposal: give the marked error of the existing test a logCode and expect it.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-403",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/settings-list.test.ts",
+        "line": 64,
+        "title": "No test holds that a good secret may contain `<` or `>`",
+        "evidence": "[ordinary mistake] The code allows `a<b`, `<a`, `a>` and `<a>b`, as it should. With the rule widened to refuse every `<` and `>`, the settings and calls-off tests stay green (75 of 75), so a later change could refuse a secret that worked, and the server would not start after an update.",
+        "test": "Planted fault any-angle-is-refused in data/t051-j3-opus-r1/probes/faults.mjs, result logs/faults-0.txt. Proposal: one line in the existing test that such a secret starts.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-051-346",
+        "status": "fixed",
+        "evidence": "13 ways to throw (at once, later, rejected, subclass, frozen, thenable, getter, unmarked, plain, undefined, with a cause), in closeAccount and endForBarred, with and without a budget: nothing stored, nothing told. The guard of 819bb174 stores a half closing in all four. A good closing is stored as before, and a marked error outside the guard still keeps what was stored. Faults guard-sync-throw-outside, guard-gone-closing and guard-gone-barred are red."
+      },
+      {
+        "id": "F-T-051-347",
+        "status": "fixed",
+        "evidence": "The error goes up with its status, code and log word and with commit false. Fault guard-another-status is red. The log word itself is held by no test: F-T-051-402."
+      },
+      {
+        "id": "F-T-051-348",
+        "status": "fixed",
+        "evidence": "database_pool_full and database_no_answer are told apart, 503 to the client. Four faults (either word gone, 500 instead of 503, no word in the log) are red in invitations.test.ts."
+      },
+      {
+        "id": "F-T-051-266",
+        "status": "fixed",
+        "evidence": "A practice call gets its room, its token and its join while friend calls are off. Faults in the room repair and in the eligibility rule are both red."
+      },
+      {
+        "id": "F-T-051-267",
+        "status": "fixed",
+        "evidence": "Every writing route is seen accepting. A ring planted in the talk route and one planted in the chat are red."
+      },
+      {
+        "id": "F-T-051-268",
+        "status": "fixed",
+        "evidence": "The README now says that no call is pushed and that the ordinary consent.mutual push still goes out. Read against the code."
+      },
+      {
+        "id": "F-T-051-269",
+        "status": "fixed",
+        "evidence": "The README names f06bb521: it is the first commit that knows the setting, and it is an ancestor of the reviewed head."
+      },
+      {
+        "id": "F-T-051-281",
+        "status": "fixed",
+        "evidence": "A real start with no Redis writes redis_unreachable to stderr and ends with 1, with internal lines on stdout first, as the README says. With the word taken out in the started program it says startup_failed. By reading only: every failed ping, a wrong password too, gives the same word."
+      },
+      {
+        "id": "F-T-051-282",
+        "status": "fixed",
+        "evidence": "The README's rows for the cursor secret and the consent era say what a change does. Read against the code."
+      },
+      {
+        "id": "F-T-051-283",
+        "status": "fixed",
+        "evidence": "The block as printed does not start; filled in it does; each of the three placeholders left alone is refused; 0 of 200,000 random base64 secrets are refused. Fault placeholder-is-a-secret is red. What is left for quoted placeholders is F-T-051-401."
+      }
+    ]
+  }
+}
