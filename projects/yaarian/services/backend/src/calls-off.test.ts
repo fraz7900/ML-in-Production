@@ -14,6 +14,7 @@ import { mustEndPasses } from "./calls/must-end.js";
 import { expireRingingCalls, lockCall, reconcileAcceptedCalls } from "./calls/routes.js";
 import { readConfig } from "./config.js";
 import { change, Delivery } from "./delivery.js";
+import { joinedEvent, postSigned, type World } from "./join-fixtures.js";
 import { RateLimiter } from "./limits.js";
 import { idleMedia } from "./pair-lock-harness.js";
 import { roomDecision } from "./rooms/eligibility.js";
@@ -34,12 +35,14 @@ vi.mock("fastify", async (original) => {
 });
 
 // Every route of the server. A new one is added here, after a look at whether it can lead to a room, a token or a ring.
+const WEBHOOK = "/internal/livekit";
 const ROUTES = [
   "DELETE /v1/account", "DELETE /v1/session", "GET /health", "GET /healthz", "GET /readyz", "GET /v1/account/status",
   "GET /v1/calls/:callId", "GET /v1/catalog", "GET /v1/discovery", "GET /v1/events", "GET /v1/friend-requests",
   "GET /v1/friendships", "GET /v1/friendships/:id/call-consent", "GET /v1/friendships/:id/messages",
   "GET /v1/me/call-settings", "GET /v1/me/practice", "GET /v1/me/profile", "GET /v1/profiles/:accountId",
-  "GET /v1/talk-requests", "GET /v1/talk-requests/:id", "GET /v2/friendships/:id/call-consent", "POST /v1/accounts",
+  "GET /v1/talk-requests", "GET /v1/talk-requests/:id", "GET /v2/friendships/:id/call-consent", `POST ${WEBHOOK}`,
+  "POST /v1/accounts",
   "POST /v1/blocks", "POST /v1/calls", "POST /v1/calls/:callId/actions", "POST /v1/calls/:callId/token",
   "POST /v1/friend-requests", "POST /v1/friend-requests/:id/actions", "POST /v1/friendships/:id/messages",
   "POST /v1/reports", "POST /v1/session/renew", "POST /v1/talk-requests", "POST /v1/talk-requests/:id/actions",
@@ -55,16 +58,26 @@ describe.skipIf(skipDbTests)("T-051 J2a friend calls switched off (requires comp
   let offPeople: ReturnType<typeof callPeople>;
   // What reached the other person or LiveKit.
   const made: string[] = [];
+  const removed: string[] = [];
+  const seated = new Map<string, Array<{ identity: string; sid: string }>>();
   const rooms = new Map<string, { nonce: string; sid: string }>();
   const media: Services["media"] = { ...idleMedia,
     probe: async (id) => rooms.get(id) ?? null,
     open: async (id, nonce) => { made.push("room"); rooms.set(id, { nonce, sid: `RM_${nonce}` }); return `RM_${nonce}`; },
+    // Who the test has put into a room; a removal takes them out again, so that the check can see it worked.
+    rooms: async (names) => names.flatMap((name) => rooms.has(name) ? [{ name, sid: rooms.get(name)!.sid, metadata: rooms.get(name)!.nonce }] : []),
+    participants: async (room) => seated.get(room) ?? [],
+    remove: async (room, identity) => {
+      removed.push(room);
+      seated.set(room, (seated.get(room) ?? []).filter((one) => one.identity !== identity));
+    },
   };
   const push = {
     standard: async (_account: string, payload: { kind: string }) => { if (payload.kind.startsWith("call.")) made.push("push"); },
     voip: async () => { made.push("voip"); },
   };
-  const config = (friendCalls: boolean) => ({ ...suite.config, CALL_RING_TIMEOUT_SECONDS: 60, FRIEND_CALLS_ENABLED: friendCalls });
+  const config = (friendCalls: boolean) => ({ ...suite.config, CALL_RING_TIMEOUT_SECONDS: 60, FRIEND_CALLS_ENABLED: friendCalls,
+    LIVEKIT_WEBHOOK_ENABLED: true, LIVEKIT_WEBHOOK_PORT: 0 });
 
   beforeAll(async () => {
     suite = await isolatedDatabase();
@@ -239,7 +252,8 @@ describe.skipIf(skipDbTests)("T-051 J2a friend calls switched off (requires comp
     made.length = 0;
     // Sign-out and deletion would end the keys, and a block would take the friendship away. The token routes go first,
     // while the calls of this script still run.
-    const script = all.filter(({ method, url }) => method !== "DELETE" && url !== "/v1/blocks")
+    // The webhook has a listener of its own: it gets its request in the test of the accepted ones.
+    const script = all.filter(({ method, url }) => method !== "DELETE" && url !== "/v1/blocks" && url !== WEBHOOK)
       .sort((a, b) => Number(b.url.endsWith("/token")) - Number(a.url.endsWith("/token")));
     for (const route of script) {
       for (const { pair, friendshipId, callId } of worlds) {
@@ -274,6 +288,106 @@ describe.skipIf(skipDbTests)("T-051 J2a friend calls switched off (requires comp
     expect(seen.tokens).toEqual([]);
     expect(seen.made).toEqual([]);
     expect(seen.asked).toEqual(ROUTES);
+  });
+
+  // Two people who may ask each other for practice, and a request from the first to the second.
+  async function practicePair() {
+    const pair = [await people.person(), await people.person()] as const;
+    await suite.pool.query("UPDATE accounts SET profile_set = true, languages = '{en}', email_confirmed_at = now() WHERE id = ANY($1)",
+      [pair.map((one) => one.accountId)]);
+    return pair;
+  }
+  const askPractice = (app: typeof off, by: Person, to: Person) => callPeople(app, suite.pool).send("POST", "/v1/talk-requests", by,
+    { to: to.accountId, idempotencyKey: randomUUID(), kind: "practice", promptId: "practice_short", language: "en" });
+  const joined = async (app: typeof off, callId: string, who: Person) => {
+    const found = (await suite.pool.query<{ sid: string; identity: string }>(`SELECT c.room_sid AS sid, p.identity
+      FROM calls c JOIN call_participants p ON p.call_id = c.id AND p.account_id = $2 WHERE c.id = $1`, [callId, who.accountId])).rows[0]!;
+    const world = { id: callId, sid: found.sid, identity: { callee: found.identity } } as World;
+    const sid = `PA_${randomUUID()}`;
+    seated.set(callId, [{ identity: found.identity, sid }]);
+    return postSigned(app.webhookAddress()!.port, joinedEvent(world, sid));
+  };
+
+  // F-T-051-266: the friend switch is for friend calls.
+  it("gives a practice call its room, its token and its join while friend calls are off", async () => {
+    await practiceSwitch(true);
+    const [asker, asked] = await practicePair();
+    const request = (await askPractice(off, asker, asked)).json<{ id: string }>();
+    made.length = 0;
+    const yes = await off.inject({ method: "POST", url: `/v1/talk-requests/${request.id}/actions`,
+      payload: { requestId: request.id, action: "accept" }, headers: { authorization: `Bearer ${asked.sessionToken}`, "call-view": "2" } });
+    expect(yes.statusCode).toBe(200);
+    expect(made).toEqual(["room"]);
+    const callId = (await suite.pool.query<{ id: string }>("SELECT id FROM calls WHERE talk_request_id = $1", [request.id])).rows[0]!.id;
+    for (const by of [asker, asked]) expect((await token(off, by, callId)).statusCode).toBe(200);
+    removed.length = 0;
+    expect((await joined(off, callId, asked)).status).toBe(204);
+    expect(removed).toEqual([]);
+  });
+
+  // F-T-051-267: a route that only ever refuses its request shows nothing about what it does when it accepts one.
+  it("accepts a request on every writing route with both kinds off, and none leads to a room, a token or a ring", async () => {
+    const friends = [await people.person(), await people.person()] as const;
+    const friendshipId = await people.enabled(...friends);
+    const ringing = await people.friendCall("ringing");
+    const running = await people.friendCall("accepted");
+    await token(on, running.callee, running.id); // its join below needs an identity in the room
+    const [asker, asked] = [await people.person(), await people.person()];
+    const [talker, talked] = await practicePair();
+    const leaver = await people.person();
+    const deleter = await people.person();
+    const install = randomUUID();
+    // What the setup sends goes out behind its replies.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    made.length = 0;
+    removed.length = 0;
+    const accepted = new Set<string>();
+    const ask = async (route: string, by: Person | undefined, url: string, payload?: object) => {
+      const sent = await offPeople.send(route.split(" ")[0] as HTTPMethods, url, by, payload);
+      expect(sent.statusCode, `${route}: ${sent.body}`).toBeLessThan(300);
+      accepted.add(route);
+      return sent;
+    };
+    const [me, friend] = friends;
+    const consent = { friendshipId, enabled: true };
+    await ask("POST /v1/accounts", undefined, "/v1/accounts", { installId: install, handle: "off_newcomer",
+      clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true });
+    await ask("POST /v1/session/renew", me, "/v1/session/renew");
+    await ask("PUT /v1/me/profile", me, "/v1/me/profile", { interests: [], languages: ["en"] });
+    await ask("PUT /v1/me/practice", me, "/v1/me/practice", { requestsOn: true });
+    await ask("PUT /v1/me/call-settings", me, "/v1/me/call-settings", { receiveCalls: true, quietHours: null });
+    const request = (await ask("POST /v1/friend-requests", asker, "/v1/friend-requests",
+      { to: asked.accountId, introPromptId: "new_here" })).json<{ id: string }>();
+    await ask("POST /v1/friend-requests/:id/actions", asked, `/v1/friend-requests/${request.id}/actions`,
+      { requestId: request.id, action: "accept" });
+    await ask("POST /v1/friendships/:id/messages", me, `/v1/friendships/${friendshipId}/messages`, { friendshipId, text: "hi" });
+    await ask("POST /v1/reports", me, "/v1/reports", { targetAccountId: friend.accountId, context: "profile", category: "other" });
+    await ask("PUT /v1/friendships/:id/call-consent", me, `/v1/friendships/${friendshipId}/call-consent`, consent);
+    await ask("PUT /v2/friendships/:id/call-consent", friend, `/v2/friendships/${friendshipId}/call-consent`, consent);
+    const offer = (await offPeople.send("GET", `/v2/friendships/${friendshipId}/call-consent`, me)).json<{ receipt: string }>();
+    await ask("POST /v2/friendships/:id/call-consent/confirm", me, `/v2/friendships/${friendshipId}/call-consent/confirm`,
+      { receipt: offer.receipt });
+    // A request to talk can be stored only while practice is on; storing it must ring nobody either.
+    await practiceSwitch(true);
+    const talk = (await ask("POST /v1/talk-requests", talker, "/v1/talk-requests", { to: talked.accountId,
+      idempotencyKey: randomUUID(), kind: "practice", promptId: "practice_short", language: "en" })).json<{ id: string }>();
+    await practiceSwitch(false);
+    await ask("POST /v1/talk-requests/:id/actions", talked, `/v1/talk-requests/${talk.id}/actions`,
+      { requestId: talk.id, action: "decline" });
+    await ask("POST /v1/calls/:callId/actions", ringing.callee, `/v1/calls/${ringing.id}/actions`,
+      { callId: ringing.id, action: "decline" });
+    expect((await joined(off, running.id, running.callee)).status).toBe(204);
+    accepted.add(`POST ${WEBHOOK}`);
+    await ask("POST /v1/blocks", me, "/v1/blocks", { accountId: friend.accountId });
+    await ask("DELETE /v1/session", leaver, "/v1/session");
+    await ask("DELETE /v1/account", deleter, "/v1/account");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(made).toEqual([]);
+    // The join of the friend call was looked at, and whoever joined is put out.
+    expect(removed).toContain(running.id);
+    // With both kinds off only these two cannot accept anything: they are the refusals themselves.
+    expect([...accepted, "POST /v1/calls", "POST /v1/calls/:callId/token"].sort())
+      .toEqual(ROUTES.filter((route) => !route.startsWith("GET ")));
   });
 });
 
