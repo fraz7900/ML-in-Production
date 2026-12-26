@@ -6873,3 +6873,9 @@ six are the recommended options"). The operator's message, quoted:
 - The orchestrator has written the proof (local) and reads its raw output.
 - Open: the installed version 2.6.7 is from 2026-12-22, younger than the 14 days in the plan. The operator is asking the user.
 - The order from D-574 stays: Gemini Neon reads five of the old cases first.
+
+## D-579 (2026-12-26, 18:38 EST): the user: keep OpenCode 2.6.7, project code only from January 5
+
+- Channel: relayed by the operator session. Question as put to the user: "Still open for Yaarian: keep OpenCode 2.6.7 and send its code only from January 5?" The user answered: "yes".
+- No project code goes to an OpenCode model before 2027-01-05 10:00 UTC (05:00 EST), when this version is 14 days old. The proof with made-up text may run before that.
+- Closes the open point in D-578. Limits of D-577 stay: only the code under review, only Kimi and GLM, read-only.
