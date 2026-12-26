@@ -273,6 +273,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         (request, unseen) => {
           if (unseen && request.kind === "block") reloadFriends();
           else if (unseen && request.kind === "report" && outbox.claimThanks()) {
+            thanksShown.current = false;
             setReportNotice({ id: ++nextReportNotice.current, text: REPORT_THANKS_TEXT });
           }
         },
