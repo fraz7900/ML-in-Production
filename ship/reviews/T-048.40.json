@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "b0a699875dba328ef01efcf8ed7cf5e76fce11c9",
+  "base": "39e70e179f9ef9191708827bf59c3d136418f6d3",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "fc4361a3-4e2e-40f9-a136-9c8a2c154822"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:30:40.152109+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 A7g 39e70e17..b0a69987 (with the merge b1a27d3b of 15253178), fresh Opus, round 1; judged at 33f847da. No BLOCKER and no MAJOR. 507, 508 and 509 are fixed. F-T-048-492 has REGRESSED (MINOR, very rare, one line repairs it; I advise to take that line before the merge). Five new MINOR (536 to 540), one of them older than the slice. The merge is identical to git's own automatic merge of its two parents: nothing of A7f, A7f2 or A7e is lost. Measured with the real React and a model of the server, per phone and hour: refused 10 questions and 158 connections; accepted and closed at once 11 and 161 (before 1043 and 1043); closed after 8 s 11 and 120 (before 314 and 314); closed after 11 s 251 and 252 (as before). 1000 phones: a restart brings them back over 0.5 to 6 s, at most about 227 in a second, their questions over 0 to 10 s, at most about 120 in a second (before 1000 in the first instant); an hour without a server: 10.5 questions a phone, at most 127 in a second at first and 18 later, all back within 30 s. The builder's numbers hold, except after repeated restarts (538). Longest time until a suspended person learned it, awake: 396.5 s in 240 random orders and 417.5 s in a chosen one (536). Longest time without a connection in the random orders while all was good: 28.5 s. In the random orders nobody was told wrongly. The dead key: active, suspended, too old and offline, a day each with returns and late signals: nothing goes out with the key, each of five ways out ends signed out. Faults of my own: 24 for this slice (a1 to a9, b1 to b8, c1 to c7), each loaded, each noticed by the app's tests. The walk fails for 7 of 8 mistakes planted for it; the eighth (a timer that is not cleared, v5) is noticed by openChatGone. To know, for A7e: on a stalled computer with a cold cache the walk went red by its 5 s limit alone (four times, green when repeated). Checks: 73 test files with 1066 tests green, typecheck and lint clean. Not verified: a phone, sleep with real timers, a real server or database, a proxy, the server's load, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-048-492",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "regressed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 332,
+        "title": "An answer asked for before the connection opened can bar an active person again",
+        "evidence": "[ordinary mistake] countsFrom is now moved only when the connection has stood for 10 s, no longer when it is accepted. Order: the suspension closes the connection, the app asks, the suspension is lifted, the new connection is accepted, then the slow answer 'suspended' arrives (tried 3 s and 9.8 s later): the active person sees 'Your account is suspended', and still an hour later unless they tap, return to the app or a renewal comes. Green before A7g. It breaks the letter of the A7d brief, point 1 ('thrown away'), and the comment at line 350 says less than was promised. MINOR and not MAJOR, as 492 was before: it needs a suspension, its lift and a slow answer within about ten seconds; it came 0 times in 240 random orders. Repair, tried: `this.countsFrom = this.asked + 1;` in connectionAccepted(); the probe and the app's tests are green with it.",
+        "test": "data/t048-a7g-opus-r1/old-answer.test.ts (red at the head; green with base.config.js and with FAULT=fix492)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-507",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 343,
+        "title": "With a dead key and an unknown deletion nothing asks by itself",
+        "evidence": "[missing context] A day in each of four states with returns, late 401s and old sockets: nothing goes out with the key. 'Not now', Android's back, and 'Delete for good' with 200, 401 or no answer do what they say and all end signed out. In 'too old' the public catalogue is asked without a key at a return: that is the check of the app's version.",
+        "test": "data/t048-a7g-opus-r1/deadkey.test.ts, silence.test.ts; faults c1 to c7",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-508",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 342,
+        "title": "The question after a lost connection stands under the one rule",
+        "evidence": "[missing context] The rule never had two questions out in 240 random orders. Two together happen only for a person who is already barred, by the question after the 403, a tap or a return.",
+        "test": "data/t048-a7g-opus-r1/random0-3.test.ts, hours0-3.test.ts; faults a1 to a9",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-509",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 87,
+        "title": "A connection that is accepted and closed at once counts as refused",
+        "evidence": "[missing context] 11 questions and 161 connections an hour instead of 1043 and 1043 in my model.",
+        "test": "data/t048-a7g-opus-r1/hours0-3.test.ts; faults b1 to b8",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-536",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 221,
+        "title": "A suspension in the first 10 s of a connection can stay unknown for up to 7 minutes",
+        "evidence": "[missing context] The server closes the socket 0.5 or 3 s after its opening. The rule's question for the connection lost before was already used, the watch goes on, and the next question comes 5 to 7 minutes later: 417.5 s at the longest, 228 to 339 s after six short connections; before A7g 1 s. The builder's text says 'asked about only at the third such failure', which is too good for this case. Any request of the person still tells at once, and the server refuses everything, so nothing is open to a suspended person. It stays within the 7 minutes of the rule; the text should name it.",
+        "test": "data/t048-a7g-opus-r1/moments.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-537",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 50,
+        "title": "On a network that cuts every 8 s, and in short visits, live events are mostly away",
+        "evidence": "[missing context] Cut every 8 s: 73 % of the time without live events and up to 30 s in one piece (before 30 % and 6 s); cut after 11 s the old behaviour is back. Ten visits of 6 s on a good network: from about the fifth on, live events come only 15 to 30 s after a return (before 6 s at most), because the wait survives the return. The reads at a return still bring messages after 2 to 7 s, so a message is late, not lost. Suggestion: start the wait anew when the person comes back to the app; perhaps a shorter standing time.",
+        "test": "data/t048-a7g-opus-r1/hours0-3.test.ts, moments.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-538",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 110,
+        "title": "A second restart within 10 s brings all phones back in one second",
+        "evidence": "[missing context] The extra 0 to 5 s are given only when the wait is at its first value, and that comes back only after 10 s. 1000 phones, the server restarted again 4 s after the last is back: all 1000 connections between 1.0 and 2.0 s (before 223 in the busiest second); 8 s after: 403, and 750 at the third. F-T-052-290 again for this case. Not measured: what that does to the server. Repair, tried: give the extra up to the third wait (`backoff <= 4 * INITIAL_BACKOFF_MS`): the busiest second is then 230 to 243.",
+        "test": "data/t048-a7g-opus-r1/crowdRestart.test.ts (WIRING=base with base.config.js for before; FAULT=fixScatter for the repair)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-539",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 342,
+        "title": "A connection that is lost every 11 s still asks 251 times an hour",
+        "evidence": "[missing context] Each standing connection ends the watch, so each loss begins a new one: the least gap between two questions was 4.9 s. 250 before A7g. The 5 to 7 minutes hold within one loss, not across losses. Suggestion: remember the time of the last question across connections, or name it.",
+        "test": "data/t048-a7g-opus-r1/hours0-3.test.ts, 'cut after 11 s'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-540",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 60,
+        "title": "Two texts still tell the old rule",
+        "evidence": "[ordinary mistake] 'once when an open socket closes' here and in the comment at authController.ts:388. Now: after a connection that stood is lost, or three have failed, then every 5 to 7 minutes.",
+        "test": "read",
+        "decision": null
+      }
+    ]
+  }
+}

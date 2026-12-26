@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "33f847da0446dbb943928b0242646f22dd54e792",
+  "base": "b0a699875dba328ef01efcf8ed7cf5e76fce11c9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "fc4361a3-4e2e-40f9-a136-9c8a2c154822"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T03:30:40.330260+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 A7g2 b0a69987..33f847da, fresh Opus, round 1. No finding of my own (551 to 560 unused). F-T-048-506 and 510 are fixed. Point of another task: F-T-052-321 fixed (its late end of an old touch is held by the new test, that the shared Button passes both ends of a touch on by a7fGuards). 506: the small screen beneath the delete screen holds one notice and one button and no state of its own, so nothing is lost by not drawing it: no words, no place in a list, no question. The notice is drawn again when the delete screen goes. The signed-in app itself was already gone in that state (487). Seven faults of my own (d1 to d7), each loaded, each noticed by the app's tests. Checks: 73 test files with 1066 tests green, typecheck and lint clean. Not verified: a real screen reader, a phone, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-048-506",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 183,
+        "title": "Nothing of the small screen lies beneath the delete screen",
+        "evidence": "[ordinary mistake] In four states and five ways out no 'Delete my account' is left behind the open question.",
+        "test": "data/t048-a7g-opus-r1/deadkey.test.ts; fault d1",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-510",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7gFixes.test.ts",
+        "line": 205,
+        "title": "All three sentences of the silent registration form are held by a test",
+        "evidence": "[missing context] The error, the invitation and the age sentence, each spoken too early by a fault of mine, turn a test red: the first two the new test, the third a7dFixes.",
+        "test": "faults d2, d3, d4",
+        "decision": null
+      }
+    ]
+  }
+}
