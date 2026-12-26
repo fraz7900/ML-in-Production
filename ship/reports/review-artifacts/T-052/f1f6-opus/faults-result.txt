@@ -1,0 +1,36 @@
+appNoStart: UNNOTICED loaded=true 65 passed (65)
+appAlwaysChats: UNNOTICED loaded=true 65 passed (65)
+appNoClose: UNNOTICED loaded=true 65 passed (65)
+configDefaultChats: NOTICED loaded=true 2 failed | 63 passed (65)
+    settings-list.test.ts > the README's list of settings > gives the defaults that development has
+    loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging
+stepAtLine: UNNOTICED loaded=true 24 passed (24)
+stepDeleteAtLine: UNNOTICED loaded=true 24 passed (24)
+stepNoRecount: UNNOTICED loaded=true 24 passed (24)
+stepNoBudget: UNNOTICED loaded=true 24 passed (24)
+reportAfterLine: UNNOTICED loaded=true 24 passed (24)
+callAfterLine: UNNOTICED loaded=true 24 passed (24)
+forGoodNoAskedA: UNNOTICED loaded=true 24 passed (24)
+forGoodNoClosedB: UNNOTICED loaded=true 24 passed (24)
+loopIgnoresClock: UNNOTICED loaded=true 24 passed (24)
+loopNoFailedOrder: UNNOTICED loaded=true 24 passed (24)
+loopNoExclude: NOTICED loaded=true 1 failed | 23 passed (24)
+    closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-l
+loopNoBudget: UNNOTICED loaded=true 24 passed (24)
+loopLate100: UNNOTICED loaded=true 24 passed (24)
+goOnClockBehind: NOTICED loaded=true 1 failed | 23 passed (24)
+    line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok
+loopOffErases: UNNOTICED loaded=true 24 passed (24)
+loopStopLate: UNNOTICED loaded=true 24 passed (24)
+loopTicksSlow: NOTICED loaded=true 1 failed | 23 passed (24)
+    loop.test.ts > erase loop and CLI (T-052 F6) > advances line in off mode without erasing, emits erase_waits_for_clock at most
+lineNoGreatest: NOTICED loaded=true 1 failed | 23 passed (24)
+    line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok
+stepNoLockTimeout: NOTICED loaded=true 1 failed | 23 passed (24)
+    chat-step.test.ts > eraseChatStep (T-052 F3) > handles a block before, during (250ms lock timeout), and after the last update (F-T
+endedNoBarred: NOTICED loaded=true 2 failed | 22 passed (24)
+    ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+    reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses message and call reports at 48.1h with the same 404 as unk
+startNoSetting: VOID loaded=false 65 passed (65)
+checkNoWaiting: UNNOTICED loaded=true 24 passed (24)
+END

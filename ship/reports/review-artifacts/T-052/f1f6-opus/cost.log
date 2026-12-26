@@ -1,0 +1,68 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/f1f6-opus/cost.probe.ts > 2000 friendships, 300 of them due, two messages each
+PLAN 2000
+        ->  Seq Scan on friendships f  (cost=0.00..40742.42 rows=667 width=18) (actual time=0.061..30.355 rows=309 loops=1)
+                ->  Seq Scan on accounts a  (cost=0.00..7.62 rows=1 width=8) (actual time=0.003..0.006 rows=1 loops=309)
+                ->  Seq Scan on accounts a_1  (cost=0.00..7.62 rows=1 width=8) (actual time=0.003..0.006 rows=1 loops=309)
+                ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=309)
+                ->  Seq Scan on account_erasures e_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=309)
+                ->  Seq Scan on accounts a_2  (cost=0.00..7.62 rows=1 width=8) (actual time=0.003..0.006 rows=1 loops=2000)
+                ->  Seq Scan on accounts a_3  (cost=0.00..7.62 rows=1 width=8) (actual time=0.003..0.006 rows=1 loops=2000)
+                ->  Seq Scan on account_erasures e_2  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=2000)
+                ->  Seq Scan on account_erasures e_3  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=2000)
+Planning Time: 0.597 ms
+Execution Time: 30.557 ms
+
+stdout | ../../../../data/f1f6-opus/cost.probe.ts > 2000 friendships, 300 of them due, two messages each
+COST 2000 friendships: due 309 -> 202 in 10046 ms, words []
+
+stdout | ../../../../data/f1f6-opus/cost.probe.ts > 2000 friendships, 300 of them due, two messages each
+CHECK 2000: 28 ms ["due=202 late=0 waiting_for_clock=false oldest_hours=51.0"]
+
+stdout | ../../../../data/f1f6-opus/cost.probe.ts > 20000 friendships, 300 of them due, two messages each
+PLAN 20000
+        ->  Seq Scan on friendships f  (cost=0.00..443087.20 rows=6667 width=19) (actual time=0.118..53.193 rows=300 loops=1)
+                ->  Seq Scan on account_erasures e  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=300)
+                ->  Seq Scan on account_erasures e_1  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=300)
+                ->  Seq Scan on account_erasures e_2  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=20000)
+                ->  Seq Scan on account_erasures e_3  (cost=0.00..0.00 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=20000)
+Planning Time: 0.571 ms
+JIT:
+  Timing: Generation 1.582 ms, Inlining 0.000 ms, Optimization 0.854 ms, Emission 15.425 ms, Total 17.861 ms
+Execution Time: 86.664 ms
+
+stdout | ../../../../data/f1f6-opus/cost.probe.ts > 20000 friendships, 300 of them due, two messages each
+COST 20000 friendships: due 300 -> 240 in 10077 ms, words []
+
+stdout | ../../../../data/f1f6-opus/cost.probe.ts > 20000 friendships, 300 of them due, two messages each
+CHECK 20000: 69 ms ["due=240 late=0 waiting_for_clock=false oldest_hours=51.0"]
+
+ ❯ ../../../../data/f1f6-opus/cost.probe.ts (3 tests | 1 failed) 38001ms
+   ✓ 2000 friendships, 300 of them due, two messages each 11184ms
+   ✓ 20000 friendships, 300 of them due, two messages each 14100ms
+   × 100000 friendships, 300 of them due, two messages each 12717ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/f1f6-opus/cost.probe.ts > 100000 friendships, 300 of them due, two messages each
+error: canceling statement due to statement timeout
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ q ../../../../data/f1f6-opus/cost.probe.ts:9:88
+      7| it.each([2_000, 20_000, 100_000])("%d friendships, 300 of them due, tw…
+      8|   const suite = await isolatedDatabase();
+      9|   const q = async <T = Record<string, unknown>>(sql: string, args: unk…
+       |                                                                                        ^
+     10|   try {
+     11|     const people = size / 10;
+ ❯ ../../../../data/f1f6-opus/cost.probe.ts:14:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  03:06:21
+   Duration  38.42s (tests 99%, import 1%)
+

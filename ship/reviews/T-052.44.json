@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "1155aa46e205ff3db74ffcea33e21226bc8bf068",
+  "base": "0d6fdba7be7366f9a70ab7fca8321d01a6047644",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "fc158882-ed0c-494a-8e64-56139507fb51"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts"
+  ],
+  "written_at": "2026-12-26T08:55:32.017112+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-052 F6, loop, switch, words and commands, 0d6fdba7..1155aa46, fresh Opus, round 1. Own database, one worker. Three MAJOR points: none of the three words ever reaches the server's log; `erase check` answers 0 and nobody says erase_late while the line stands, however old a chat is; four existing tests of the start are red at this head. None of the four things that must never happen was seen. The real app ran one real minute: `off` moved the line and kept 60,000 of 60,000 messages, `chats` erased 8,000, and a close in the middle took 9 ms and nothing went afterwards. Staging and production refuse to start without ERASING and with `all`, each with its fixed word. Seven MINOR points, among them that `off` is held by no test. Not verified: the image itself (only its list of entries was read), two servers as two processes, a real change of the machine's clock, the scripts for the built server.",
+    "findings": [
+      {
+        "id": "F-T-052-586",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/logging.ts",
+        "line": 9,
+        "title": "erase_failed, erase_waits_for_clock and erase_late are never written to the log",
+        "evidence": "[ordinary mistake] The words were added to the type NoticeCode but not to the set errorCodes, by which the log drops every unknown word. createLogging().warnNotice(word) writes nothing for each of the three; the control call_must_end_failed is written. The real loop with the server's own log and a line 100 h back writes nothing either. README and design promise the three words, and they are the only sign that erasing stands still: after more than a day of downtime, and at the first start, it waits for a human who hears nothing. The builder's tests hand the loop a `warn` of their own.",
+        "test": "data/f1f6-opus/words-check.probe.ts (words in the log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-587",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 60,
+        "title": "While the line stands, erase check exits 0 and erase_late is never said",
+        "evidence": "[ordinary mistake] A chat that ended 100 h ago, the line at 108 h: check prints due=0 late=0 waiting_for_clock=true oldest_hours=none and exits 0; the loop says only erase_waits_for_clock. The design calls a chat late 60 hours after its end, and the command exits 1 if something is late. Here late is counted only among chats before the line, and the loop returns before it looks (loop.ts:85-88). So in exactly the case in which chats become late, the check is green and the promised 3 days pass. With the row of the line missing it also exits 0; the branch meant for that (main.ts:55) cannot be reached.",
+        "test": "data/f1f6-opus/words-check.probe.ts (a chat that ended 100 hours ago while the line stands); real-app.probe.ts (NO-LINE)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-588",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+        "line": 57,
+        "title": "Four existing tests of the start are red since ERASING must be said",
+        "evidence": "[missing context] auth/invitations.test.ts:57 and calls-off.test.ts:436 start staging and production without ERASING and expect startup_failed; the server now answers erasing_setting_required. Two red tests in each file, in two separate runs for invitations. The behaviour is wanted, the settings of these tests lack ERASING, so the required check `yaarian` would be red. The same place lacks a test of its own: no test starts the server without ERASING.",
+        "test": "src/auth/invitations.test.ts and src/calls-off.test.ts at 1155aa46 (data/f1f6-opus/run-starts.log); data/f1f6-opus/start-setting.probe.ts is green",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-589",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+        "line": 57,
+        "title": "That off erases nothing, and that app.ts starts and closes the loop with the right mode, is held by no test",
+        "evidence": "[ordinary mistake] The chat in the off test was blocked a moment ago, so it is not due and would stay in every mode: with the check of the mode taken out (loopOffErases) all 24 tests stay green. In app.ts always `chats` (appAlwaysChats), a loop that never starts (appNoStart) and one that is not closed (appNoClose) stay green in the 65 tests of the first run and in 204 tests that start the maintenance. Also unnoticed: erasing although the line waits (loopIgnoresClock), no order after a failure, no 10 s budget, a stop that does not stop, 64 h in place of 60 h, check without the case of a jump ahead. All proven loaded. The code itself is right for off, start and close.",
+        "test": "data/f1f6-opus/faults-result.txt, rest-summary.txt; real-app.probe.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-590",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 74,
+        "title": "Many failing pairs keep the others from their turn for ever",
+        "evidence": "[ordinary mistake] Each look takes the 50 oldest and only then puts the failed ones last. With 60 locked older pairs and about 10 failures a minute, a good pair was not erased in 9 minutes, and nothing in the order would ever change that. The design says that a failing pair goes to the end of the queue. MINOR, because it needs more than 50 pairs that fail again and again.",
+        "test": "data/f1f6-opus/words-check.probe.ts (the queue)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-591",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 65,
+        "title": "Every single step first looks through all friendships",
+        "evidence": "[ordinary mistake] Before each step, so twice for a small chat, the query works out the end of every friendship that is not erased, open ones too; the index friendships_pending_chat_erase cannot serve it. With 20,000 friendships one minute erased 60 chats, and only 10 to 13 on another filling where PostgreSQL compiled the query each time (482 of 570 ms). With 100,000 friendships one look takes about 0.5 s. Enough for the start, about 14,000 chats a day at worst, but it uses the whole 10 s of a minute. One list for each minute would do.",
+        "test": "data/f1f6-opus/cost.probe.ts, slow.probe.ts, filled.probe.ts (CANDIDATES)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-592",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 76,
+        "title": "go-on accepts a clock that is years ahead, and nothing leads back",
+        "evidence": "[missing context] go-on prints the line before and after only when it is done, and check shows neither the clock nor the line. Tried with a clock three years ahead: the line goes to 2029; with the clock repaired, tick and go-on both answer clock_behind, so nothing is erased, while every report about a chat or friend call that has ended is refused until then. That go-on never goes back is wanted. But the human who shall look at the clock should be shown it first, for instance in check, and the README should say what a wrong go-on costs.",
+        "test": "data/f1f6-opus/real-app.probe.ts (GO-ON-YEARS)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-593",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/main.ts",
+        "line": 93,
+        "title": "The command answers wrong settings with a stack trace and can do nothing with exit code 0",
+        "evidence": "[missing context] readConfig runs outside the catch: no DEPLOY_ENV, ERASING=all or an address that is no URL end with a stack trace and paths instead of a fixed word. Started through another path to the same file (a link, /proc/self/cwd/...), the comparison in line 92 fails: no output, exit code 0, which a scheduled check would take for good. staff/main.ts shows the better way: fixed words, and a refusal when the database is older or newer than the command. The address in my try did not appear in the 700 characters of output that I kept.",
+        "test": "data/f1f6-opus/words-check.probe.ts (the commands in a hurry)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-594",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+        "line": 47,
+        "title": "After the machine's clock is set back the words are silent for as long",
+        "evidence": "[ordinary mistake] The limit of one word a minute compares Date.now. After a step back of 30 h one word came in 11 minutes of waiting. warnNotice in logging.ts, older than this diff, has the same limit and would hold the word back as well. This is just the case for which erase_waits_for_clock exists. performance.now() or a test for a negative difference would do.",
+        "test": "data/f1f6-opus/words-check.probe.ts (the loop's own clock)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-595",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 464,
+        "title": "The list of fixed words at a failed start lacks the two new ones",
+        "evidence": "[ordinary mistake] The paragraph lists the words that a failed start may print; erasing_setting_required and erasing_all_not_built are only in the table of settings. The hashes older than 25 h that the design wants from check belong to F4, which is not on this branch: to be added when both are joined.",
+        "test": "reading: README.md:464 against src/index.ts STARTUP_CODES",
+        "decision": null
+      }
+    ]
+  }
+}

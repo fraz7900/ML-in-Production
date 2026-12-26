@@ -1,0 +1,12 @@
+real-app: exit 0 files 1 passed (1) tests 3 passed (3) 66.71s
+filled: exit 0 files 1 passed (1) tests 1 passed (1) 27.85s
+lock-scans: exit 0 files 7 passed (7) tests 272 passed (272) 171.78s
+staff: exit 0 files 21 passed (21) tests 282 passed (282) 131.94s
+close-delete-migrations: exit 1 files 1 failed | 23 passed (24) tests 2 failed | 461 passed (463) 366.69s
+    src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of staging with a fixed code when unsaid
+    src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of production with a fixed code when unsaid
+maintenance: exit 0 files 11 passed (11) tests 204 passed (204) 213.86s
+maintenance-appNoStart: exit 0 files 11 passed (11) tests 204 passed (204) 218.12s
+maintenance-appAlwaysChats: exit 0 files 11 passed (11) tests 204 passed (204) 217.68s
+maintenance-appNoClose: exit 0 files 11 passed (11) tests 204 passed (204) 217.34s
+END

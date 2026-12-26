@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/f1f6-opus/real-app.probe.ts > off moves the line and erases nothing; chats erases; a close in the middle of a big chat is quick and clean
+APP off: close 1 ms, messages 60000 -> 60000, 300 ms later 60000, line moved 61408 ms, log []
+
+stdout | ../../../../data/f1f6-opus/real-app.probe.ts > off moves the line and erases nothing; chats erases; a close in the middle of a big chat is quick and clean
+APP chats: close 9 ms, messages 60000 -> 52000, 300 ms later 52000, line moved 61411 ms, log []
+
+stdout | ../../../../data/f1f6-opus/real-app.probe.ts > go-on while the clock is three years ahead, and the clock repaired afterwards
+GO-ON-YEARS {"later":{"status":"erase_waits_for_clock","line":"2029-12-23T08:26:28.022Z","reason":"clock_behind"},"again":{"status":"erase_waits_for_clock","line":"2029-12-23T08:26:28.022Z","reason":"clock_behind"},"stepOnAChatThatEndedNow":{"status":"deleted_batch","deleted":1,"remaining":0}}
+
+stdout | ../../../../data/f1f6-opus/real-app.probe.ts > the commands without the row of the line
+NO-LINE check 0 ["due=0 late=0 waiting_for_clock=true oldest_hours=none"]
+
+stdout | ../../../../data/f1f6-opus/real-app.probe.ts > the commands without the row of the line
+NO-LINE dry-run 0 ["due_chats=0 due_messages=0"]
+
+stdout | ../../../../data/f1f6-opus/real-app.probe.ts > the commands without the row of the line
+NO-LINE go-on 1 ["status=erase_waits_for_clock reason=missing_line"]
+
+ ✓ ../../../../data/f1f6-opus/real-app.probe.ts (3 tests) 65894ms
+   ✓ off moves the line and erases nothing; chats erases; a close in the middle of a big chat is quick and clean 63910ms
+   ✓ go-on while the clock is three years ahead, and the clock repaired afterwards 988ms
+   ✓ the commands without the row of the line 995ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  03:25:22
+   Duration  66.71s (tests 99%, transform 1%)
+

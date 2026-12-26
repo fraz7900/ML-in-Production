@@ -1,0 +1,23 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/chat-step.test.ts (5 tests) 4271ms
+   ✓ eraseChatStep (T-052 F3) (4)
+     ✓ erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 1333ms
+     ✓ returns not_due when erase_line row is missing 810ms
+     ✓ handles two steps at once and a report in flight cleanly 832ms
+     ✓ handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 1251ms
+ ✓ src/safety/erase/reports-by-line.test.ts (3 tests) 4125ms
+   ✓ POST /v1/reports by erase_line (T-052 F2) (3)
+     ✓ refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 2083ms
+     ✓ refuses ended chat reports when erase_line row is missing (unknown is not allowed) 1086ms
+     ✓ keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 954ms
+ ✓ src/safety/erase/ended.test.ts (2 tests) 1511ms
+   ✓ ended and endedForGood (real routes & staff functions) (1)
+     ✓ handles all 7 end reasons and bar transitions 1483ms
+
+ Test Files  3 passed (3)
+      Tests  10 passed (10)
+   Start at  03:53:29
+   Duration  11.52s (tests 88%, import 7%, transform 5%)
+

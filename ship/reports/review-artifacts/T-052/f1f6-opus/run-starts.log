@@ -1,0 +1,114 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ❯ src/calls-off.test.ts (21 tests | 2 failed) 13016ms
+   ✓ T-051 J2a friend calls switched off (requires compose) (15)
+     ✓ refuses a new call with one answer and the same statements for every id, before anything about a pair 1070ms
+     ✓ refuses to accept a ring from before the switch, and to repeat an accept, and makes no room 186ms
+     ✓ gives no token, asks LiveKit nothing for it, and refuses the join 131ms
+     ✓ makes no room for an accepted call whose room is still missing 149ms
+     ✓ opens no room for an accepted practice call while practice is switched off 36ms
+     ✓ still lets a ringing call be left by decline 124ms
+     ✓ still lets a ringing call be left by cancel 96ms
+     ✓ still lets a accepted call be left by end 137ms
+     ✓ lets a ring run out with no missed-call push 195ms
+     ✓ ends friend calls in the loop when they are off, and leaves practice, which is on 270ms
+     ✓ ends practice calls in the loop when practice is off, and leaves friend calls, which are on 132ms
+     ✓ has a script that reaches a room, a token and a ring while calls are on 3096ms
+     ✓ leads from no route to a room, a token or a ring with both kinds off 2674ms
+     ✓ gives a practice call its room, its token and its join while friend calls are off 198ms
+     ✓ accepts a request on every writing route with both kinds off, and none leads to a room, a token or a ring 1618ms
+   ❯ T-051 J2a: the friend-calls setting (6)
+     ✓ is on when unsaid in development 9ms
+     ✓ is on when unsaid in test 5ms
+     ✓ is off and marked missing when unsaid in staging 10ms
+     ✓ is off and marked missing when unsaid in production 6ms
+     × stops the start of staging with a fixed code when unsaid 1090ms
+     × stops the start of production with a fixed code when unsaid 807ms
+ ❯ src/auth/invitations.test.ts (28 tests | 2 failed) 8960ms
+   ❯ T-051 H10: the invitation setting (7)
+     ✓ is off when unsaid in development 15ms
+     ✓ is off when unsaid in test 7ms
+     ✓ is shut and marked missing when unsaid in staging 10ms
+     ✓ is shut and marked missing when unsaid in production 7ms
+     × stops the start of staging with a fixed code when unsaid 1299ms
+     × stops the start of production with a fixed code when unsaid 1143ms
+     ✓ keeps the table to its own file and takes a code before the account's insert 8ms
+   ✓ T-051 H10: a new phone registers only with a code (21)
+     ✓ makes a code of the contract's form and keeps only its hash, good for the time it was given 57ms
+     ✓ lets one phone in with a code, and no second one with the same code 41ms
+     ✓ gives every bad code the same reply, before anything about the handle 96ms
+     ✓ does not use up a code when the handle is taken 29ms
+     ✓ asks no code of a phone with a living account, and leaves a code it sends unused 134ms
+     ✓ answers a suspended phone without looking at its good code 41ms
+     ✓ answers a banned phone without looking at its good code 38ms
+     ✓ refuses a code that runs out while its row is waited for 2022ms
+     ✓ judges a code's time at the claim, not at the start of the transaction (F-T-051-84) 514ms
+     ✓ asks a code of a phone whose accounts are all closed 43ms
+     ✓ looks at no code where the server asks for none 22ms
+     ✓ checks form, name and rate limits before the code, as before 21ms
+     ✓ logs a fixed code only, and sends neither code nor anything but its hash to the database 19ms
+     ✓ lets the same registration, sent twice at once, go the way of a phone with an account 115ms
+     ✓ lets exactly one of two phones in with one code 84ms
+     ✓ does not use up its code when the phone gets an account meanwhile 168ms
+     ✓ never commits the removal of a code it refused, also when the phone has an account by then 148ms
+     ✓ counts a new code's time from the moment it is made, inside a long transaction too 1212ms
+     ✓ answers 503 when there is no connection, and logs database_pool_full 241ms
+     ✓ answers 503 when there is no connection, and logs database_no_answer 217ms
+     ✓ counts the wait for a code's row in the time of the registration 320ms
+ ✓ src/settings-list.test.ts (8 tests) 55ms
+ ✓ src/config-livekit.test.ts (74 tests) 129ms
+ ✓ ../../../../data/f1f6-opus/start-setting.probe.ts (2 tests) 2355ms
+   ✓ staging says what is wrong with ERASING 1140ms
+   ✓ production says what is wrong with ERASING 1214ms
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  4 failed | 129 passed (133)
+   Start at  03:52:38
+   Duration  26.01s (tests 96%, import 2%, transform 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/calls-off.test.ts > T-051 J2a: the friend-calls setting > stops the start of staging with a fixed code when unsaid
+ FAIL  src/calls-off.test.ts > T-051 J2a: the friend-calls setting > stops the start of production with a fixed code when unsaid
+AssertionError: expected 'erasing_setting_required\n' to be 'startup_failed\n' // Object.is equality
+
+- Expected
++ Received
+
+- startup_failed
++ erasing_setting_required
+
+
+ ❯ src/calls-off.test.ts:436:61
+    434|     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "…
+    435|     // Said, it gets past this rule and fails at the database, which i…
+    436|     expect(start({ FRIEND_CALLS_ENABLED: "false" }).stderr).toBe("star…
+       |                                                             ^
+    437|     // F-T-051-391: the README's stand-in host can never carry a call,…
+    438|     const nowhere = { LIVEKIT_URL: "wss://livekit.example.invalid" };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of staging with a fixed code when unsaid
+ FAIL  src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of production with a fixed code when unsaid
+AssertionError: expected 'erasing_setting_required\n' to be 'startup_failed\n' // Object.is equality
+
+- Expected
++ Received
+
+- startup_failed
++ erasing_setting_required
+
+
+ ❯ src/auth/invitations.test.ts:57:60
+     55|     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "…
+     56|     // Said, it gets past this rule and fails at the database, which i…
+     57|     expect(start({ INVITATION_REQUIRED: "false" }).stderr).toBe("start…
+       |                                                            ^
+     58|   }, 45_000);
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

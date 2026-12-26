@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "285034b3872df16d2298e41a4deb995948a5f9a4",
+  "base": "f7566a0772486c7226bde52fe03727b7873bafe5",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "fc158882-ed0c-494a-8e64-56139507fb51"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.ts"
+  ],
+  "written_at": "2026-12-26T08:55:31.654410+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 F1, migration 042, `ended` and the line, f7566a07..285034b3, fresh Opus, round 1. Own database, one worker. Every way of ending or barring (eight, through the real routes and staff functions) gives the right answer in both functions: suspended and banned end for the other person but never for good, a deletion while suspended ends for good at once and stays so after the lift. 042 on 5,000 accounts, 20,000 friendships, 300,000 messages and 999 reports without a copy took about 0.2 s; every barred account got a time, every report its copy. The builder's tests of the migration, the line and ended are green, also those of staff (282), of sign-in, closing and deleting and of the other migrations, except four that belong to F6. Three MINOR points. Not verified: the locks of 042 against a running server (the README says to stop it), and a real change of the machine's clock (the line was tried with given times).",
+    "findings": [
+      {
+        "id": "F-T-052-539",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+        "line": 217,
+        "title": "The guard for one single definition does not see the second one in staff/read.ts",
+        "evidence": "[missing context] The guard looks only at files that name barred_at. staff/read.ts:93-104 (older than this diff) has its own order of removed_at, closed_at and asked_at for the same question: removed_at wins there even when a closing came earlier, while ended.ts takes the earliest. It only decides which date staff see, so nothing is erased or refused by it. But another second definition without barred_at, which is exactly the shape of \"ended for good\", would pass the guard as well. Found by reading. [Orchestrator, 2026-12-26: F-T-052-536 in the reviewer's file; that id was already used for the search of the app.]",
+        "test": "reading: ended.test.ts:217-230 against staff/read.ts:87-111",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-537",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/migrations/042_erase_ground.sql",
+        "line": 70,
+        "title": "On a database that has data the old samples of texts and names stay",
+        "evidence": "[missing context] Tried: pg_stats shows message texts, handles, bios and the names in the index accounts_handle before 042, after it, after ANALYZE and after VACUUM ANALYZE, unchanged. The design knows this (off before the first data) and README line 33 has the first database with real people made new, so no tester is touched. But README line 436 and the comment in 042 say only that the statistics are disabled. One sentence is missing: a database that was filled and analysed before 042 keeps its samples and may not be taken over.",
+        "test": "data/f1f6-opus/filled.probe.ts (SAMPLES)",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-538",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/ended.test.ts",
+        "line": 46,
+        "title": "Two of the five parts of \"ended for good\" can go without a red test",
+        "evidence": "[ordinary mistake] Without asked_at of account_a (forGoodNoAskedA) or without closed_at of account_b (forGoodNoClosedB) the tests of ended, step and reports stay green, each fault three times, each proven loaded. The person who ends is never put on both sides on purpose, and the closings write asked_at too, so closed_at alone is never what decides. The code itself is right.",
+        "test": "FAULT=forGoodNoAskedA, FAULT=forGoodNoClosedB (data/f1f6-opus/faults-result.txt, last-summary.txt)",
+        "decision": null
+      }
+    ]
+  }
+}

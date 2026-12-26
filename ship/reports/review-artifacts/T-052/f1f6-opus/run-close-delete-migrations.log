@@ -1,0 +1,231 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/auth/replace.test.ts (33 tests) 7413ms
+   ✓ T-048 S3a: a phone may close its old account and make a new one (33)
+     ✓ gives up after its budget while somebody else replaces, writes nothing, and works the next time 381ms
+     ✓ makes no fourth used account of a phone within thirty days, and counts no lost reply 305ms
+     ✓ ends its pending requests as a block by it does, in what the other person reads and receives 595ms
+     ✓ counts the wait for a slot in its time (F-T-048-161) 424ms
+     ✓ gives a slot back after a refusal and after a client hangs up 570ms
+     ✓ counts its time for all attempts together (F-T-048-126) 1015ms
+ ✓ src/auth/close-account.test.ts (56 tests) 17464ms
+   ✓ T-052 E2: one function closes an account (requires compose) (53)
+     ✓ registration that replaces: one act, the account and everything open ends 303ms
+     ✓ waits 5 s of a longer limit, then answers 503 with nothing stored 5178ms
+     ✓ waits no longer than a shorter lock_timeout, then answers 503 with nothing stored 502ms
+     ✓ waits no longer than a shorter statement_timeout, then answers 503 with nothing stored 780ms
+     ✓ waits 5 s where no limit is set, then answers 503 with nothing stored 5174ms
+     ✓ judges the end of a suspension by the clock in the closing statement 519ms
+     ✓ judges a call by the time after its row is held: its planned end ran out, so this is no hang-up 1054ms
+ ❯ src/auth/invitations.test.ts (28 tests | 2 failed) 8028ms
+   ❯ T-051 H10: the invitation setting (7)
+     ✓ is off when unsaid in development 9ms
+     ✓ is off when unsaid in test 6ms
+     ✓ is shut and marked missing when unsaid in staging 6ms
+     ✓ is shut and marked missing when unsaid in production 4ms
+     × stops the start of staging with a fixed code when unsaid 822ms
+     × stops the start of production with a fixed code when unsaid 812ms
+     ✓ keeps the table to its own file and takes a code before the account's insert 8ms
+   ✓ T-051 H10: a new phone registers only with a code (21)
+     ✓ makes a code of the contract's form and keeps only its hash, good for the time it was given 68ms
+     ✓ lets one phone in with a code, and no second one with the same code 33ms
+     ✓ gives every bad code the same reply, before anything about the handle 77ms
+     ✓ does not use up a code when the handle is taken 20ms
+     ✓ asks no code of a phone with a living account, and leaves a code it sends unused 103ms
+     ✓ answers a suspended phone without looking at its good code 27ms
+     ✓ answers a banned phone without looking at its good code 25ms
+     ✓ refuses a code that runs out while its row is waited for 2012ms
+     ✓ judges a code's time at the claim, not at the start of the transaction (F-T-051-84) 509ms
+     ✓ asks a code of a phone whose accounts are all closed 32ms
+     ✓ looks at no code where the server asks for none 15ms
+     ✓ checks form, name and rate limits before the code, as before 17ms
+     ✓ logs a fixed code only, and sends neither code nor anything but its hash to the database 16ms
+     ✓ lets the same registration, sent twice at once, go the way of a phone with an account 99ms
+     ✓ lets exactly one of two phones in with one code 70ms
+     ✓ does not use up its code when the phone gets an account meanwhile 123ms
+     ✓ never commits the removal of a code it refused, also when the phone has an account by then 135ms
+     ✓ counts a new code's time from the moment it is made, inside a long transaction too 1210ms
+     ✓ answers 503 when there is no connection, and logs database_pool_full 249ms
+     ✓ answers 503 when there is no connection, and logs database_no_answer 230ms
+     ✓ counts the wait for a code's row in the time of the registration 338ms
+ ✓ src/auth/session-routes.test.ts (10 tests) 3160ms
+   ✓ T-033 S2 session renewal and sign-out (requires compose; YAARIAN_DB_TESTS=0 skips) (10)
+     ✓ 1b. keeps the renewed session usable over REST after its original expiry has passed 1027ms
+     ✓ 8. keeps room-token minting working for the accepting session after renewal, and refuses it after sign-out 460ms
+ ✓ src/upgrade.test.ts (35 tests) 209069ms
+   ✓ upgrade requests that get no upgrade (requires compose) (35)
+     ✓ lets go of a bad URL 514ms
+     ✓ lets go of an over-long parameter 414ms
+     ✓ lets go of a refused old app 407ms
+     ✓ lets go of one that arrives while the server closes, and the server stops 1109ms
+     ✓ goes on letting go of a route that wants a sign-in 415ms
+     ✓ goes on letting go of the events socket without a key 412ms
+     ✓ goes on letting go of an unknown path 410ms
+     ✓ goes on letting go of a POST 412ms
+     ✓ goes on letting go of OPTIONS 409ms
+     ✓ leaves no socket after many refused upgrades, and stops soon 618ms
+     ✓ lets go of a client that does not read its short answer, as soon as the answer is out 414ms
+     ✓ lets go after the time limit where the answer never goes out: a long answer that is never read 60202ms
+     ✓ lets go after the time limit where the answer never goes out: no answer at all 30161ms
+     ✓ keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer 32211ms
+     ✓ ends a permitted sign-in that takes longer than the limit, as a slow database can make it 30158ms
+     ✓ answers an ordinary refused request and leaves its kept-alive connection usable 705ms
+     ✓ lets go of one packet with a plain request, then an upgrade, and the server stops 607ms
+     ✓ lets go of one packet with an upgrade, then a plain request, and the server stops 615ms
+     ✓ lets go of one packet with several plain requests, then an upgrade, and the server stops 609ms
+     ✓ lets go of one packet with a plain request, then two upgrades, and the server stops 609ms
+     ✓ stops when such a packet arrives while the server closes 1110ms
+     ✓ opens a real WebSocket on a connection whose earlier request is answered 1436ms
+     ✓ sends the whole of a long answer to a slow reader, past the time limit 31022ms
+     ✓ gives a whole request a limit, and says so to the client (F-T-051-135) 2113ms
+     ✓ does not let that limit touch an answer under way 3606ms
+     ✓ stops although a request never ends, for Node's own check stops at the close (F-T-051-135) 1406ms
+     ✓ stops soon after the last answer of a request that was under way (F-T-051-135) 2121ms
+     ✓ lets go at once of an unknown Expect header, then an upgrade (F-T-051-132) 622ms
+     ✓ lets go at once of a bad URL and an upgrade (F-T-051-134) 614ms
+     ✓ lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134) 619ms
+     ✓ answers 417 to an unknown Expect header and 100 to the one it knows 406ms
+     ✓ forgets an answered request (F-T-051-133) 405ms
+     ✓ keeps the later answer in mind when an earlier one is done 655ms
+     ✓ still gets every upgrade through app.routing 407ms
+ ✓ src/auth/suspended.test.ts (122 tests) 2555ms
+ ✓ src/auth/account-lines.test.ts (11 tests) 3103ms
+   ✓ T-048 S1+S2: one year, and the install id only as a hash (11)
+     ✓ never tells a request of an old server that its sign-in is over while the file runs (F-T-048-31) 782ms
+     ✓ locks accounts first and then sessions, and no other table 595ms
+ ✓ src/auth/delete-account.test.ts (10 tests) 8244ms
+   ✓ deleting one's own account (requires compose) (9)
+     ✓ leaves nothing open beside another act: deletion first 917ms
+     ✓ leaves nothing open beside another act: other first 945ms
+     ✓ waits for a held call row, and with nothing done when the time is over 5135ms
+ ✓ src/call-refs-reports.test.ts (11 tests) 3097ms
+   ✓ T-029 S5a report path and call_refs (requires compose; YAARIAN_DB_TESTS=0 skips) (11)
+     ✓ H-104: F's call report is parked after its INSERT (its foreign keys are held) (1)
+       ✓ V's GET call and V's token both complete, and equal their idle twins 504ms
+ ✓ src/account-created-at-privacy.test.ts (3 tests) 9663ms
+   ✓ account creation date and email confirmation time stay on the server (3)
+     ✓ shows in no reply, event, push, log line or kept report of the friend journey 8808ms
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > D. observes a suspension that commits between the session check and the UPDATE
+D 200 {"expiresAt":"2027-12-26T08:36:45.580Z"} next request 403
+
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > E. observes both routes while the row lock is held past the statement timeout
+E [
+  { status: 500, body: '{"error":"internal"}', ms: 12005 },
+  { status: 500, body: '{"error":"internal"}', ms: 12047 }
+] [
+  '{"method":"POST","route":"/v1/session/renew","status":500,"duration":12005,"error":"internal"}\n',
+  '{"method":"DELETE","route":"/v1/session","status":500,"duration":12046.49,"error":"internal"}\n'
+]
+
+stdout | src/auth/pr185-opus.test.ts > PR #185 Opus probes > G. observes ringing and accepted calls across sign-out
+G {
+  callerSignOut: 204,
+  ringAfterCallerSignOut: 'ringing',
+  accept: 200,
+  callerOtherSessionToken: 200,
+  calleeSignOut: 204,
+  callAfterCalleeSignOut: 'accepted',
+  calleeOtherSessionToken: 403,
+  calleeOtherSessionEnd: 200,
+  final: 'ended'
+}
+
+ ✓ src/auth/pr185-opus.test.ts (9 tests) 19661ms
+   ✓ PR #185 Opus probes (9)
+     ✓ A. a renewal that waits on delivery.ts's FOR SHARE row lock does not revive a session that expired during the wait 743ms
+     ✓ B. a socket outlives its old expiry after the time moved, and closes at the new one 5469ms
+     ✓ E. observes both routes while the row lock is held past the statement timeout 12076ms
+ ✓ src/migration-loader.test.ts (13 tests) 17652ms
+   ✓ migration loader (requires compose; YAARIAN_DB_TESTS=0 skips) (13)
+     ✓ refuses 025_v2_thing.sql by name and applies nothing 843ms
+     ✓ refuses 25_x.sql by name and applies nothing 765ms
+     ✓ refuses 026_Upper.sql by name and applies nothing 974ms
+     ✓ refuses notes.txt by name and applies nothing 992ms
+     ✓ refuses .DS_Store by name and applies nothing 1030ms
+     ✓ refuses .027_hidden.sql by name and applies nothing 1078ms
+     ✓ refuses two files with one number, naming both, and applies nothing 954ms
+     ✓ accepts a gap in the numbers and the real folder 2697ms
+     ✓ keeps the files before a failure, rolls the failing one back whole, and continues from it on the next run 1373ms
+     ✓ applies every file exactly once when two servers start together on an empty database 1680ms
+     ✓ releases the first file's table lock while the second file runs 1029ms
+     ✓ gives every file the 60 second statement limit 711ms
+     ✓ reaches the same catalog as one transaction over all files 3525ms
+ ✓ src/auth/session-deadline.test.ts (9 tests) 6834ms
+   ✓ T-030 slice 2 auth deadlines and session validation (requires compose) (9)
+     ✓ A2 bounds the pool wait by the budget and releases a pool grant that arrives late 361ms
+     ✓ A4 ends a lookup blocked on a table lock at the lock cap with 503 internal 1023ms
+     ✓ A5 expires a hung auth statement client-side and discards the connection 306ms
+     ✓ A6 answers 503 internal on the wire when the 2 s ingress budget runs out waiting for a connection 2029ms
+     ✓ A7 counts time spent before auth (body, earlier hooks) against the same budget 2108ms
+ ✓ src/t041-s5h-block-answer.test.ts (9 tests) 9646ms
+   ✓ T-041 S5h a stored block answers 204 (requires compose) (9)
+     ✓ LiveKit is slow: 204, the block stands, and the recorded clean-up is done later 4061ms
+     ✓ LiveKit is silent: 204, the block stands, and the recorded clean-up is done later 4073ms
+ ✓ src/build.test.ts (5 tests) 7428ms
+   ✓ the built server (5)
+     ✓ starts with node alone in an empty folder, applies every migration and closes on SIGTERM 1279ms
+     ✓ still answers a request that is open at the SIGTERM 540ms
+ ✓ src/config.test.ts (43 tests) 103ms
+ ✓ src/auth/pr116-opus.test.ts (4 tests) 5334ms
+   ✓ PR #116 Opus round-1 reproductions (requires compose) (4)
+     ✓ F-T-030-121a a stalled BEGIN on the auth connection ends at the 2 s budget with 503 internal 1759ms
+     ✓ F-T-030-121b a hung ROLLBACK after the lookup still ends at the budget with 503 internal 506ms
+     ✓ F-T-030-123 a block whose body arrives slowly is still applied (no consent-path budget on safety routes) 2123ms
+ ✓ src/auth/barred-routes.test.ts (4 tests) 11114ms
+   ✓ T-053 every route and a barred person (requires compose) (4)
+     ✓ lets a suspended person into renewal, sign-out and the own status, and nowhere else 4065ms
+     ✓ lets a banned person into renewal, sign-out and the own status, and nowhere else 4043ms
+     ✓ gives a v3 route the word too, though its time is spent when the second look comes 2124ms
+ ✓ src/auth/account-status.test.ts (12 tests) 1186ms
+ ✓ src/call-refs-migration.test.ts (2 tests) 2761ms
+   ✓ call_refs migration (2)
+     ✓ backfills one row per existing call, writes one per later call, and re-points reports.call_id 1932ms
+     ✓ is a plain table of ids with no other column (nothing to update, so nothing to lock) 827ms
+ ✓ src/auth/F-T-033-81.test.ts (17 tests) 1472ms
+ ✓ src/account-created-at-migration.test.ts (2 tests) 2484ms
+   ✓ account creation date and social index migrations (2)
+     ✓ takes a database at 022 to 024: old accounts keep NULL and a new account gets a date 1809ms
+     ✓ has the four pair indexes, read from the catalog 673ms
+ ✓ src/auth/pr116-astra.test.ts (6 tests) 13ms
+ ✓ src/talk-log-words.test.ts (9 tests) 113ms
+
+ Test Files  1 failed | 23 passed (24)
+      Tests  2 failed | 461 passed (463)
+   Start at  03:32:01
+   Duration  366.69s (tests 98%, import 2%)
+
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:2983348) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of staging with a fixed code when unsaid
+ FAIL  src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of production with a fixed code when unsaid
+AssertionError: expected 'erasing_setting_required\n' to be 'startup_failed\n' // Object.is equality
+
+- Expected
++ Received
+
+- startup_failed
++ erasing_setting_required
+
+
+ ❯ src/auth/invitations.test.ts:57:60
+     55|     expect(start({})).toMatchObject({ status: 1, stdout: "", stderr: "…
+     56|     // Said, it gets past this rule and fails at the database, which i…
+     57|     expect(start({ INVITATION_REQUIRED: "false" }).stderr).toBe("start…
+       |                                                            ^
+     58|   }, 45_000);
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

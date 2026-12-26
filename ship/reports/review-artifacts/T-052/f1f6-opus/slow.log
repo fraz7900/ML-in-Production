@@ -1,0 +1,84 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 no statistics yet: candidates 91 ms [{"id":"fshp_100_1"}]
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 no statistics yet: Limit  (cost=289377.68..289377.69 rows=1 width=40) (actual time=65.999..66.005 rows=1 loops=1) | ->  Sort  (cost=289369.51..289369.55 rows=15 width=40) (actual time=50.682..50.685 rows=1 loops=1) | Sort Key: (LEAST(f.removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4))), f.id | Sort Method: top-N heapsort  Memory: 25kB | JIT: | Timing: Generation 1.951 ms, Inlining 0.000 ms, Optimizatio
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 no statistics yet: step fshp_2_1 21 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 no statistics yet: step fshp_3_1 3 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 no statistics yet: step fshp_1_1 59 ms {"status":"deleted_batch","deleted":500,"remaining":299502}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 no statistics yet: step fshp_1_1 37 ms {"status":"deleted_batch","deleted":500,"remaining":299002}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 after ANALYZE: candidates 67 ms [{"id":"fshp_100_1"}]
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 after ANALYZE: Limit  (cost=443128.70..443128.71 rows=1 width=19) (actual time=73.068..73.075 rows=1 loops=1) | ->  Sort  (cost=443120.53..443137.20 rows=6667 width=19) (actual time=56.316..56.320 rows=1 loops=1) | Sort Key: (LEAST(f.removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4))), f.id | Sort Method: top-N heapsort  Memory: 25kB | JIT: | Timing: Generation 1.874 ms, Inlining 0.000 ms, Optimizat
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 after ANALYZE: step fshp_4_1 6 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 after ANALYZE: step fshp_5_1 3 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 after ANALYZE: step fshp_1_1 28 ms {"status":"deleted_batch","deleted":500,"remaining":298502}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 20000 friendships, a chat of 300000 messages
+SLOW 20000 after ANALYZE: step fshp_1_1 23 ms {"status":"deleted_batch","deleted":500,"remaining":298002}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 no statistics yet: candidates 583 ms [{"id":"fshp_100_1"}]
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 no statistics yet: Limit  (cost=1449603.65..1449603.65 rows=1 width=40) (actual time=516.012..516.020 rows=1 loops=1) | ->  Sort  (cost=1449595.48..1449595.66 rows=73 width=40) (actual time=270.220..270.225 rows=1 loops=1) | Sort Key: (LEAST(f.removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4))), f.id | Sort Method: top-N heapsort  Memory: 25kB | JIT: | Timing: Generation 2.239 ms, Inlining 9.102 ms, Opt
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 no statistics yet: step fshp_2_1 17 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 no statistics yet: step fshp_3_1 3 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 no statistics yet: step fshp_1_1 3 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 no statistics yet: step fshp_1_1 4 ms {"status":"erased","deleted":0,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 after ANALYZE: candidates 489 ms [{"id":"fshp_100_1"}]
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 after ANALYZE: Limit  (cost=2217580.63..2217580.64 rows=1 width=19) (actual time=487.305..487.313 rows=1 loops=1) | ->  Sort  (cost=2217572.46..2217655.80 rows=33333 width=19) (actual time=251.735..251.740 rows=1 loops=1) | Sort Key: (LEAST(f.removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4))), f.id | Sort Method: top-N heapsort  Memory: 25kB | JIT: | Timing: Generation 1.863 ms, Inlining 10.442 ms,
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 after ANALYZE: step fshp_4_1 5 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 after ANALYZE: step fshp_5_1 3 ms {"status":"deleted_batch","deleted":2,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 after ANALYZE: step fshp_1_1 3 ms {"status":"not_due","deleted":0,"remaining":0}
+
+stdout | ../../../../data/f1f6-opus/slow.probe.ts > 100000 friendships, a chat of 0 messages
+SLOW 100000 after ANALYZE: step fshp_1_1 3 ms {"status":"not_due","deleted":0,"remaining":0}
+
+ ✓ ../../../../data/f1f6-opus/slow.probe.ts (2 tests) 32962ms
+   ✓ 20000 friendships, a chat of 300000 messages 13484ms
+   ✓ 100000 friendships, a chat of 0 messages 19477ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  03:07:23
+   Duration  33.34s (tests 99%, import 1%)
+

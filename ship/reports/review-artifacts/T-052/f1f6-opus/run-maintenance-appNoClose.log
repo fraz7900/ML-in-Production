@@ -1,0 +1,128 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/backend.test.ts (86 tests) 67941ms
+   ✓ backend integration (requires compose; YAARIAN_DB_TESTS=0 skips) (86)
+     ✓ checks session expiry after a lock wait before sending private chat 1118ms
+     ✓ releases the sender's account locks while waiting to authorize chat delivery 3100ms
+     ✓ closes a naturally expired idle socket without a frame 619ms
+     ✓ warms exactly once, keeps individual toggles private and allows friend chat with contact details 437ms
+     ✓ mints audio-only LiveKit JWTs solely for accepted participants and refuses blocks symmetrically 717ms
+     ✓ expires rings on request even with maintenance disabled, and never expires accepted calls 2287ms
+     ✓ keeps an intermediary 503 that never forwarded CreateRoom fenced past the old settle time until an operator releases it 8076ms
+     ✓ F-T-016-13: a lock-only release is unsafe while the sender is alive but its session was lost (the README forbids it) 508ms
+     ✓ F-T-016-13: with the backend stopped and confirmed down and the hop drained, the release leaves no room and no records 2281ms
+     ✓ F-T-016-13: with the backend stopped and the hop's held request drained, the release leaves no room and no records 1076ms
+     ✓ F-T-016-12: an accepted call whose provisioning stays uncertain raises room_cleanup_stuck once 4316ms
+     ✓ F-T-016-13: reservation age alone cannot release a record whose sender has not drained 2568ms
+     ✓ F-T-016-13: an operator release of a retired accepted record retries once after restart 1460ms
+     ✓ F-T-016-1: keeps the records and removes the room again when a held CreateRoom is forwarded after the old settle time 6702ms
+     ✓ F-T-016-8: a redirected CreateRoom stays fenced and its single late forward is cleaned up 323ms
+     ✓ F-T-016-1: a restart in the middle keeps the records and reconciles the late arrival 3345ms
+     ✓ F-T-019-1541 repeated end waits for a legitimate cleanup to confirm absence 7614ms
+     ✓ emits one fixed-code warning when room cleanup passes the configured attempt threshold 2315ms
+     ✓ warns with a fixed code and aborts a hung push provider 1581ms
+     ✓ suppresses ring and VoIP delivery if the ring deadline passes before commit 2199ms
+     ✓ suppresses ringing when the recipient session lock outlasts the deadline 2183ms
+     ✓ ends the call when a participant-mapping lock wait crosses the mint deadline 1224ms
+     ✓ charges the shared registration budget only for schema-valid and moderated handles 570ms
+ ✓ src/attendance.test.ts (27 tests) 34187ms
+   ✓ T-041 S4c: attendance of a practice call (27)
+     ✓ S4c-3: the maintenance pass closes such a row 1178ms
+     ✓ S4c-7: an allowed person stays when the record would have to wait for the account row 315ms
+     ✓ S4c-7: an allowed person stays when the record is slow 540ms
+     ✓ S4c-7: leaves that wait do not cost a friend's join its check 573ms
+     ✓ S4c-7: rows close although an earlier step of the maintenance pass keeps failing 1139ms
+     ✓ S4c-8: a join with 200 ms left and a locked table skips the record: the person stays, one log line, no row 4850ms
+     ✓ S4c-8: a join with 400 ms left and a slow record skips the record: the person stays, one log line, no row 4648ms
+     ✓ S4c-8: a join with 900 ms left and a locked table skips the record: the person stays, one log line, no row 4151ms
+     ✓ S4c-8: a join with 600 ms left and a free table skips the record: the person stays, one log line, no row 4447ms
+     ✓ S4c-8: a join with 900 ms left and a free table skips the record: the person stays, one log line, no row 4121ms
+     ✓ S4c-8: a join with plenty of time left still writes its row 3026ms
+     ✓ S4c-8: the record, the leave and the closing pass give up a locked table by the lock limit 770ms
+     ✓ S4c-8: a locked attendance table does not delay the next maintenance pass 2103ms
+ ✓ src/talk/whole-way.test.ts (20 tests) 20622ms
+   ✓ T-041 S6d1 the whole way of a practice call (requires compose) (20)
+     ✓ ends by the caller's own hang-up, and both can call again 712ms
+     ✓ ends by the callee's own hang-up, and both can call again 499ms
+     ✓ ends by a suspension within 5 s as staff, and both can call again 2234ms
+     ✓ ends by a ban within 5 s as staff, and both can call again 3008ms
+     ✓ ends by a restriction within 5 s as staff, and both can call again 3281ms
+     ✓ ends by the switch within 5 s as staff, and both can call again 3082ms
+     ✓ ends by a block by the caller within 5 s as blocked, and both can call again 814ms
+     ✓ ends by a block by the person asked within 5 s as blocked, and both can call again 760ms
+     ✓ ends by a closing of the caller within 5 s as hangup, and both can call again 1006ms
+     ✓ ends by a closing of the person asked within 5 s as hangup, and both can call again 954ms
+     ✓ ends by the time within 5 s as time_up, and both can call again 2374ms
+ ✓ src/auth/delete-account.test.ts (10 tests) 10762ms
+   ✓ deleting one's own account (requires compose) (9)
+     ✓ keeps a suspended account and its phone refused, ends what is open, and a lift closes it for good 488ms
+     ✓ leaves nothing open beside another act: deletion first 1322ms
+     ✓ leaves nothing open beside another act: other first 1367ms
+     ✓ waits for a held call row, and with nothing done when the time is over 5340ms
+ ✓ src/calls-closing.test.ts (16 tests) 15204ms
+   ✓ T-041 S5c3 the closing of an account ends its call (requires compose) (16)
+     ✓ ends a ringing friend call, by the caller as that person's own act, told to the other person only 949ms
+     ✓ ends a ringing friend call, by the callee as that person's own act, told to the other person only 874ms
+     ✓ ends an accepted friend call, by the caller as that person's own act, told to the other person only 890ms
+     ✓ ends an accepted friend call, by the callee as that person's own act, told to the other person only 887ms
+     ✓ ends a practice call, by the caller as that person's own act, told to the other person only 762ms
+     ✓ ends a practice call, by the callee as that person's own act, told to the other person only 711ms
+     ✓ expires a ring that ran out, and pushes no missed call to a closed callee 846ms
+     ✓ pushes one missed call to the callee of a closed caller whose ring ran out 875ms
+     ✓ pushes no missed call to a closed callee when the sweep expires the held row later 805ms
+     ✓ still pushes a missed call exactly once when nobody is closed 757ms
+     ✓ still pushes the missed call to a suspended callee 774ms
+     ✓ pushes the missed call while the requests' pool is used up, and none to a closed callee 2136ms
+     ✓ takes the call's row only after the friend requests are ended 496ms
+     ✓ does not wait for a held call row, and the loop ends that call 832ms
+     ✓ leaves the call as it was when the handle of the new account is taken 741ms
+     ✓ leaves the call as it was, and tells nobody, when the commit fails after the call was ended 814ms
+ ✓ src/ring-sweep.test.ts (6 tests) 19619ms
+   ✓ T-041 S3c ring sweep (requires compose; YAARIAN_DB_TESTS=0 skips) (6)
+     ✓ expires a ring while the room clean-up hangs, and the next one while the first ring's room is not yet closed 7261ms
+     ✓ waits for no row that a clean-up holds, while a cancel waits for that row 4242ms
+     ✓ is waited for on close, and no later sweep starts 615ms
+     ✓ logs a failed sweep, tries again, and does not stop the maintenance pass 2179ms
+     ✓ fails while all three maintenance connections are taken, and expires the ring once one is free 4209ms
+ ✓ src/occupancy-start.test.ts (14 tests) 4463ms
+   ✓ occupancy wiring (requires compose; YAARIAN_DB_TESTS=0 skips) (10)
+     ✓ the app asks LiveKit about accepted calls when the flag is on, and nothing once it is closed 435ms
+     ✓ with the flag off LiveKit is never asked 423ms
+     ✓ a close waits for the pass of the loop that is under way 472ms
+     ✓ closing stops the loop at once, not only after the sweep has finished 580ms
+     ✓ closing stops the loop before the server drains its open requests 573ms
+     ✓ a loop that a late onReady hook reaches after the close does not start 404ms
+ ✓ src/talk/retention.test.ts (10 tests) 5566ms
+   ✓ deleting old practice requests (requires compose) (9)
+     ✓ waits for nobody, and meets creates and repeated endings without harm 436ms
+     ✓ keeps the rest of the maintenance pass working when deleting from talk_requests fails 2133ms
+     ✓ keeps the rest of the maintenance pass working when deleting from reports fails 1207ms
+ ✓ src/ready.test.ts (10 tests) 18370ms
+   ✓ GET /readyz (5)
+     ✓ says not ready, and only that, on an app that has not run the migrations 1184ms
+     ✓ says not ready on a database that only reads 1190ms
+     ✓ answers 200 again after its open database connection was lost for good 4316ms
+     ✓ follows postgres when it stalls and comes back 5337ms
+     ✓ follows redis when it stalls and comes back 5320ms
+ ✓ src/webhook-close.test.ts (2 tests) 13262ms
+   ✓ close while the webhook plugin awaits a slow migration (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     ✓ leaves no webhook listener when app.close() is issued during the migration 1663ms
+     ✓ leaves no webhook listener when ready() timed out on the migration and close() was issued afterwards 11597ms
+ ✓ src/notice-log.test.ts (3 tests) 2341ms
+   ✓ notice job warnings (requires compose; YAARIAN_DB_TESTS=0 skips) (2)
+     ✓ logs one notice_job_failed warning, with no identifiers, when jobs fail 353ms
+   ✓ notice sweep failure warning (requires compose; YAARIAN_DB_TESTS=0 skips) (1)
+     ✓ logs one notice_sweep_failed warning, with no identifiers, when the sweep throws 971ms
+
+ Test Files  11 passed (11)
+      Tests  204 passed (204)
+   Start at  03:48:59
+   Duration  217.34s (tests 98%, import 1%)
+
+(node:3053271) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3053271) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3053271) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3053271) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3053271) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit

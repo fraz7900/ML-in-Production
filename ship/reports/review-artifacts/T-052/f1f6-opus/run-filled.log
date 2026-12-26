@@ -1,0 +1,107 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+SAMPLES before 042 [{"t":"accounts_handle","a":"lower","some":"{name_1,name_1042,name_1088,name_1132,na"},{"t":"messages","a":"text","some":"{\"long chat 100008\",\"long chat 102564\",\""},{"t":"accounts","a":"handle","some":"{name_1,name_1042,name_1088,name_1132,na"},{"t":"accounts","a":"bio","some":"{\"bio of 1\",\"bio of 1042\",\"bio of 1088\","}]
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+TIME 042 203 ms
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+SAMPLES after 042 [{"t":"accounts_handle","a":"lower","some":"{name_1,name_1042,name_1088,name_1132,na"},{"t":"messages","a":"text","some":"{\"long chat 100008\",\"long chat 102564\",\""},{"t":"accounts","a":"handle","some":"{name_1,name_1042,name_1088,name_1132,na"},{"t":"accounts","a":"bio","some":"{\"bio of 1\",\"bio of 1042\",\"bio of 1088\","}]
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+SAMPLES after ANALYZE [{"t":"accounts_handle","a":"lower","some":"{name_1,name_1042,name_1088,name_1132,na"},{"t":"messages","a":"text","some":"{\"long chat 100008\",\"long chat 102564\",\""},{"t":"accounts","a":"handle","some":"{name_1,name_1042,name_1088,name_1132,na"},{"t":"accounts","a":"bio","some":"{\"bio of 1\",\"bio of 1042\",\"bio of 1088\","}]
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+SAMPLES after VACUUM ANALYZE, what autovacuum does [{"t":"accounts_handle","a":"lower","some":"{name_1,name_1042,name_1088,name_1132,na"},{"t":"messages","a":"text","some":"{\"long chat 100008\",\"long chat 102564\",\""},{"t":"accounts","a":"handle","some":"{name_1,name_1042,name_1088,name_1132,na"},{"t":"accounts","a":"bio","some":"{\"bio of 1\",\"bio of 1042\",\"bio of 1088\","}]
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+COLUMNS WITH STATISTICS ["accounts.age_assurance","accounts.client_version","accounts.interests","accounts.languages","accounts.quiet_hours","accounts.status","accounts.status_reason","blocks.blocker","blocks.target","call_attendance.left_source","call_kind_restrictions.kind","call_kind_switches.kind","call_participants.identity","calls.callee","calls.caller","calls.end_kind","calls.kind","calls.room_nonce","calls.state","calls.talk_request_expected_status","friend_requests.intro_interest","friend_requests.intro_language","friend_requests.recipient","friend_requests.sender","friend_requests.status","friendships.account_a","friendships.account_b","friendships.opener_asked_by","friendships.opener_interest","friendships.opener_language","livekit_inbox.identity","livekit_inbox.kind","livekit_inbox.room_name","livekit_inbox.state","livekit_inbox.work","livekit_sweep_cursor.last_room","messages.sender","reports.category","reports.closed_by","reports.context","reports.outcome","reports.reporter","reports.target","room_provisioning.kind","room_provisioning.nonce","room_provisioning.state","schema_migrations.filename","staff_log.action","staff_log.reason","staff_log.staff","talk_requests.idempotency_key","talk_requests.kind","talk_requests.language","talk_requests.recipient","talk_requests.requester","talk_requests.status"]
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+BARRED [{"status":"suspended","count":50,"with_time":50},{"status":"active","count":4950,"with_time":0}]
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+TIME one step of the chat of 200,000 messages (1) 35 ms
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+TIME one step of the chat of 200,000 messages (2) 31 ms
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+TIME one step of the chat of 200,000 messages (3) 30 ms
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+CANDIDATES
+Limit  (cost=695471.88..695471.97 rows=35 width=19) (actual time=545.259..545.267 rows=50 loops=1)
+  Buffers: shared hit=209985
+  InitPlan 9 (returns $8)
+    ->  Index Scan using erase_line_pkey on erase_line  (cost=0.15..8.17 rows=1 width=8) (actual time=0.014..0.015 rows=1 loops=1)
+          Index Cond: (id = 1)
+          Buffers: shared hit=2
+  ->  Sort  (cost=695463.71..695463.80 rows=35 width=19) (actual time=66.137..66.140 rows=50 loops=1)
+        Sort Key: (LEAST(f.removed_at, (SubPlan 1), (SubPlan 2), (SubPlan 3), (SubPlan 4))), f.id
+        Sort Method: top-N heapsort  Memory: 29kB
+        Buffers: shared hit=209985
+        ->  Seq Scan on friendships f  (cost=0.00..695462.81 rows=35 width=19) (actual time=59.728..65.924 rows=1000 loops=1)
+              Filter: ((chat_erased_at IS NULL) AND (LEAST(removed_at, (SubPlan 5), (SubPlan 6), (SubPlan 7), (SubPlan 8)) < $8))
+              Rows Removed by Filter: 18960
+              Buffers: shared hit=209985
+              SubPlan 1
+                ->  Index Scan using accounts_pkey on accounts a  (cost=0.28..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1000)
+                      Index Cond: (id = f.account_a)
+                      Buffers: shared hit=3000
+              SubPlan 2
+                ->  Index Scan using accounts_pkey on accounts a_1  (cost=0.28..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=1000)
+                      Index Cond: (id = f.account_b)
+                      Buffers: shared hit=3000
+              SubPlan 3
+                ->  Index Scan using account_erasures_pkey on account_erasures e  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=1000)
+                      Index Cond: (account_id = f.account_a)
+                      Buffers: shared hit=2000
+              SubPlan 4
+                ->  Index Scan using account_erasures_pkey on account_erasures e_1  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=1000)
+                      Index Cond: (account_id = f.account_b)
+                      Buffers: shared hit=2000
+              SubPlan 5
+                ->  Index Scan using accounts_pkey on accounts a_2  (cost=0.28..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=19960)
+                      Index Cond: (id = f.account_a)
+                      Buffers: shared hit=59880
+              SubPlan 6
+                ->  Index Scan using accounts_pkey on accounts a_3  (cost=0.28..8.30 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=19960)
+                      Index Cond: (id = f.account_b)
+                      Buffers: shared hit=59880
+              SubPlan 7
+                ->  Index Scan using account_erasures_pkey on account_erasures e_2  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=19960)
+                      Index Cond: (account_id = f.account_a)
+                      Buffers: shared hit=39920
+              SubPlan 8
+                ->  Index Scan using account_erasures_pkey on account_erasures e_3  (cost=0.15..8.17 rows=1 width=8) (actual time=0.000..0.000 rows=0 loops=19960)
+                      Index Cond: (account_id = f.account_b)
+                      Buffers: shared hit=39920
+Planning:
+  Buffers: shared hit=22
+Planning Time: 0.348 ms
+JIT:
+  Functions: 65
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+  Timing: Generation 3.072 ms, Inlining 67.592 ms, Optimization 240.236 ms, Emission 171.343 ms, Total 482.242 ms
+Execution Time: 570.323 ms
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+TIME one step of a chat of 20 messages 5 ms
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+TIME one minute of the loop 10324 ms
+
+stdout | ../../../../data/f1f6-opus/filled.probe.ts > 042 on 5,000 accounts, 20,000 friendships and 300,000 messages
+DUE before and after one minute 1000 987
+
+ ✓ ../../../../data/f1f6-opus/filled.probe.ts (1 test) 26812ms
+   ✓ 042 on 5,000 accounts, 20,000 friendships and 300,000 messages 26811ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  03:26:29
+   Duration  27.85s (tests 97%, transform 2%, import 1%)
+

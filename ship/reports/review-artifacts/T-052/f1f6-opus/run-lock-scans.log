@@ -1,0 +1,283 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.pstatic-s5d2.test.ts (134 tests) 102728ms
+   ✓ S5d-2 (P-static): backend-wide no account row lock (44)
+     ✓ the real production sources pass with zero violations 1262ms
+     ✓ allows the reviewed own-row FOR NO KEY UPDATE, profile UPDATE, account INSERT and lockMembership 630ms
+     ✓ rejects SELECT ... FOR UPDATE in a non-exempt file 655ms
+     ✓ rejects SELECT ... FOR NO KEY UPDATE in a non-exempt file 611ms
+     ✓ rejects SELECT ... FOR SHARE in a non-exempt file 605ms
+     ✓ rejects SELECT ... FOR KEY SHARE in a non-exempt file 613ms
+     ✓ rejects DELETE FROM accounts (2521, 2541) in a non-exempt file 642ms
+     ✓ rejects DELETE FROM ONLY accounts (2541) in a non-exempt file 605ms
+     ✓ rejects DELETE FROM public.accounts in a non-exempt file 588ms
+     ✓ rejects LOCK TABLE accounts in a non-exempt file 800ms
+     ✓ rejects LOCK TABLE calls, accounts (2521) in a non-exempt file 617ms
+     ✓ rejects LOCK calls, public.accounts in a non-exempt file 605ms
+     ✓ rejects unaliased first table followed by JOIN accounts (2465) in a non-exempt file 665ms
+     ✓ rejects comma join with FOR UPDATE (2521) in a non-exempt file 914ms
+     ✓ rejects unaliased comma join in a non-exempt file 648ms
+     ✓ rejects schema-qualified public.accounts (2521) in a non-exempt file 667ms
+     ✓ rejects quoted schema-qualified name in a non-exempt file 970ms
+     ✓ rejects upsert ON CONFLICT DO UPDATE (2521) in a non-exempt file 882ms
+     ✓ rejects comma join after a bracketed FROM item (merged table readers) 761ms
+     ✓ rejects comma join inside a CTE (merged table readers) 588ms
+     ✓ rejects starred table (F-T-029-2621) (merged table readers) 671ms
+     ✓ rejects schema-qualified alias reused in a subquery (merged table readers) 636ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with control: SELECT ... FOR UPDATE 1153ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM accounts (2521, 2541) 1230ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with DELETE FROM ONLY accounts (2541) 1220ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with LOCK TABLE calls, accounts (2521) 1483ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with comma join (2521) 1593ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with schema-qualified public.accounts (2521) 1697ms
+     ✓ S0-9 and S5c-1 reject POST /v1/calls with upsert (2521) 1163ms
+     ✓ F-T-029-2601: rejects a CTE UPDATE accounts in calls/** and rooms/** 1992ms
+     ✓ S5b-1 catches unaliased first table followed by JOIN accounts (F-T-029-2465) 681ms
+     ✓ rejects a new lockAccounts caller in chat.ts (F-T-029-2522) 644ms
+     ✓ rejects a new lockAccounts caller in profiles.ts (F-T-029-2522) 675ms
+     ✓ rejects a new lockAccounts caller in rooms/media.ts (F-T-029-2522) 715ms
+     ✓ rejects a new lockAccounts caller in rooms/sweep.ts (F-T-029-2522) 564ms
+     ✓ rejects deleted helper lockAccounts anywhere, including aliased 1442ms
+     ✓ rejects deleted helper lockFriendship anywhere, including aliased 1864ms
+     ✓ rejects deleted helper lockActiveFriendship anywhere, including aliased 1711ms
+     ✓ rejects deleted helper activeFriendship anywhere, including aliased 1231ms
+     ✓ rejects deleted helper shareAccountRows anywhere, including aliased 1967ms
+     ✓ follows calls inside deliver() callbacks 1001ms
+     ✓ rejects shareAccountRows restored in safety/routes.ts or lockMembership 1633ms
+     ✓ ignores DELETE/LOCK/accounts mentioned only in comments or plain SELECTs 659ms
+     ✓ F-T-029-2604: accepts ordinary text such as 'could not lock both accounts' 1872ms
+   ✓ S5d-2 (P-static): a lock that mentions accounts is refused (25)
+     ✓ F-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE 2210ms
+     ✓ refuses public.accounts 767ms
+     ✓ refuses ONLY (accounts) 666ms
+     ✓ refuses comma after a subquery 610ms
+     ✓ refuses comma after JOIN ... ON 779ms
+     ✓ refuses comma after JOIN ... USING 661ms
+     ✓ refuses LOCK TABLE calls, accounts 707ms
+     ✓ refuses alias of a starred table 838ms
+     ✓ refuses starred table before accounts 698ms
+     ✓ refuses a comment inside the clause 655ms
+     ✓ refuses a line comment inside the clause 674ms
+     ✓ refuses ';' between the table and the clause 674ms
+     ✓ refuses LOCK after a block comment 641ms
+     ✓ refuses LOCK after a line comment 625ms
+     ✓ refuses LOCK in a DO block 585ms
+     ✓ refuses LOCK after a statement and a comment 714ms
+     ✓ refuses LOCK after a placeholder 667ms
+     ✓ refuses LOCK in a function body 647ms
+     ✓ refuses quotes as the only separators 623ms
+     ✓ refuses a second LOCK beside the own-row statement in the same literal 807ms
+     ✓ accepts a read of accounts without a lock 799ms
+     ✓ accepts a lock on calls that mentions account_id 625ms
+     ✓ accepts the own-row statement in its own function 589ms
+     ✓ refuses the own-row statement in any other function (chat.ts) 600ms
+     ✓ refuses the own-row statement in any other function (consent/routes.ts) 593ms
+   ✓ T-048 S3a: the replacement key and the exclusive account key (65)
+     ✓ rejects an exclusive account key in a route 599ms
+     ✓ rejects an exclusive account key in a second helper 601ms
+     ✓ rejects the try form 590ms
+     ✓ rejects casts 600ms
+     ✓ rejects an exclusive account key beside the replacement key 598ms
+     ✓ rejects the replacement key elsewhere 592ms
+     ✓ rejects the replacement key in the one closing (T-052 E2) 597ms
+     ✓ rejects a key passed as two values 603ms
+     ✓ rejects two values with casts 592ms
+     ✓ rejects a value and a column (F-T-048-166) 592ms
+     ✓ rejects two columns 607ms
+     ✓ rejects a CAST of a value 594ms
+     ✓ rejects a negated value outside its helper 596ms
+     ✓ rejects upper case 598ms
+     ✓ rejects the key ($1, $2) in the status helper (F-T-048-203) 594ms
+     ✓ rejects the key ($1::int, lock_seq) in the status helper (F-T-048-203) 589ms
+     ✓ refuses pg_advisory_xact_lock(0, 0) in another file 595ms
+     ✓ refuses PG_ADVISORY_XACT_LOCK(0, 0) in another file 593ms
+     ✓ refuses Pg_Advisory_Xact_Lock(0, $1) in another file 594ms
+     ✓ refuses PG_ADVISORY_XACT_LOCK(0, $1) in another file 606ms
+     ✓ refuses pg_advisory_xact_lock(0 ::int, $1) in another file 598ms
+     ✓ refuses pg_advisory_xact_lock(0:: int, $1) in another file 597ms
+     ✓ refuses pg_advisory_xact_lock(0 :: int4, 0 ::int) in another file 600ms
+     ✓ refuses pg_advisory_xact_lock(0, $1) in another file 597ms
+     ✓ refuses pg_advisory_xact_lock(0, lock_seq) in another file 599ms
+     ✓ refuses pg_advisory_xact_lock_shared(0, 0) in another file 590ms
+     ✓ refuses pg_advisory_xact_lock_shared(0 ::int, 0:: int) in another file 597ms
+     ✓ refuses PG_ADVISORY_XACT_LOCK_SHARED(0, 0) in another file 599ms
+     ✓ refuses pg_try_advisory_xact_lock(0, 0) in another file 606ms
+     ✓ refuses pg_try_advisory_xact_lock_shared(0, 0) in another file 600ms
+     ✓ refuses PG_TRY_ADVISORY_XACT_LOCK(0, $1) in another file 640ms
+     ✓ refuses pg_catalog.pg_advisory_xact_lock(0, 0) in another file 640ms
+     ✓ refuses pg_advisory_xact_lock($1, $2) in another file 625ms
+     ✓ refuses PG_ADVISORY_XACT_LOCK($1, $2) in another file 626ms
+     ✓ refuses pg_try_advisory_xact_lock($1, $2) in another file 634ms
+     ✓ refuses pg_advisory_xact_lock(${ZERO}, 0) in another file 613ms
+     ✓ refuses pg_advisory_xact_lock(${a}, ${b}) in another file 608ms
+     ✓ refuses pg_advisory_xact_lock(${f(a, b)}, 0) in another file 612ms
+     ✓ refuses pg_advisory_xact_lock(a.lock_seq, b.lock_seq) in another file 597ms
+     ✓ refuses pg_advisory_xact_lock(0, a.lock_seq) in another file 599ms
+     ✓ refuses pg_advisory_xact_lock($1, a.lock_seq) in another file 598ms
+     ✓ refuses pg_advisory_xact_lock(CAST($1 AS int), $2) in another file 602ms
+     ✓ refuses pg_advisory_xact_lock(least($1, $2), 5) in another file 606ms
+     ✓ refuses pg_advisory_xact_lock((0), 0) in another file 604ms
+     ✓ refuses pg_advisory_xact_lock(/* c */ 0, 0) in another file 604ms
+     ✓ refuses pg_advisory_xact_lock('0', '0') in another file 607ms
+     ✓ refuses pg_advisory_xact_lock(- 0, 0) in another file 601ms
+     ✓ refuses pg_advisory_xact_lock((SELECT lock_seq FROM accounts WHERE id = $1), 0) in another file 617ms
+     ✓ refuses a key of two values that is written outside every function 604ms
+     ✓ refuses the session form PG_ADVISORY_LOCK 602ms
+     ✓ refuses the session form PG_ADVISORY_LOCK_SHARED 600ms
+     ✓ refuses the session form PG_TRY_ADVISORY_LOCK 611ms
+     ✓ refuses the session form Pg_Advisory_Unlock_All 603ms
+     ✓ reads the one media send fence in any letter case too 1215ms
+     ✓ allows in chat.ts pg_advisory_xact_lock_shared(0, $1) 601ms
+     ✓ allows in chat.ts pg_advisory_xact_lock_shared(0 ::int, lock_seq) 615ms
+     ✓ allows in chat.ts pg_advisory_xact_lock_shared($1, $2) 599ms
+     ✓ allows in chat.ts PG_ADVISORY_XACT_LOCK_SHARED(0, $1) 603ms
+     ✓ allows in auth/replace.ts pg_advisory_xact_lock_shared(0, 0) 601ms
+     ✓ allows in chat.ts pg_advisory_xact_lock(786195022) 603ms
+     ✓ allows in chat.ts pg_advisory_xact_lock(hashtext($1)) 594ms
+     ✓ allows in chat.ts pg_advisory_xact_lock(hashtextextended($1, 0)) 600ms
+     ✓ allows in chat.ts pg_advisory_xact_lock(($1)::bigint) 595ms
+     ✓ allows in chat.ts pg_advisory_xact_lock((least($1, $2))::bigint) 603ms
+     ✓ rejects the replacement key in the status helper, and allows the shared account key anywhere 1228ms
+ ✓ src/lock-sites.one-live-call.test.ts (55 tests) 33580ms
+   ✓ S0-12: calls INSERT and state UPDATE sites (13)
+     ✓ accepts the real sources 632ms
+     ✓ rejects INSERT INTO calls without ON CONFLICT DO NOTHING 602ms
+     ✓ rejects INSERT INTO calls outside POST /V1/CALLS 620ms
+     ✓ rejects UPDATE calls SET state outside calls/ 606ms
+     ✓ rejects a new UPDATE calls SET state in calls/ whose WHERE does not name a state 599ms
+     ✓ rejects dropping state predicate from finishCall UPDATE 634ms
+     ✓ F-T-041-405: rejects safety/routes.ts (UPDATE calls AS c SET state = 'ended' WHERE c.id = $1) 643ms
+     ✓ F-T-041-405: rejects safety/routes.ts (UPDATE calls c SET state = 'ended' WHERE c.id = $1) 626ms
+     ✓ F-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING state) 604ms
+     ✓ F-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 /* state = 'accepted' */) 603ms
+     ✓ F-T-041-405: rejects DO NOTHING only inside an SQL comment in POST /V1/CALLS 601ms
+     ✓ F-T-041-406: allows a room write in rooms/ that names state only in WHERE 604ms
+     ✓ ignores missing known S3b UPDATEs when the source set does not contain calls/routes.ts 483ms
+   ✓ S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) (42)
+     ✓ reports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 606ms
+     ✓ reports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls c SET state = 'ended' FROM due WHERE c.id = due.id 601ms
+     ✓ reports rooms/media.ts: WITH t AS (SELECT id FROM calls WHERE id = $1) UPDATE calls SET state = 'ended' FROM t WHERE calls.id = t.id 602ms
+     ✓ reports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 611ms
+     ✓ reports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE state = 'accepted') UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 610ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 594ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 596ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 618ms
+     ✓ reports rooms/media.ts: WITH a AS (UPDATE calls SET room_ready_at = NULL WHERE id = $1 RETURNING id) UPDATE calls SET state = 'ended' WHERE id = $2 615ms
+     ✓ reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL, state = 'ended' WHERE id = $1 610ms
+     ✓ reports rooms/media.ts: UPDATE calls SET state = CASE WHEN state = 'accepted' THEN 'ended' END WHERE id = $1 602ms
+     ✓ reports safety/routes.ts: -- end on block
+UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' 605ms
+     ✓ reports safety/routes.ts: -- old /*
+UPDATE calls SET state = 'ended' WHERE id = $1
+-- */ 619ms
+     ✓ reports calls/routes.ts: UPDATE calls SET state = 'ended' -- AND state = 'accepted'
+ WHERE id = $1 601ms
+     ✓ reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\t state = 'ended' WHERE id = $1 609ms
+     ✓ reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\r state = 'ended' WHERE id = $1 607ms
+     ✓ reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\
+  state = 'ended' WHERE id = $1 599ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted' 606ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_cleanup SET retry_at = now() WHERE state = 'x' 602ms
+     ✓ reports calls/routes.ts: ${x ? "UPDATE calls SET state = 'ended' WHERE id = $1" : "UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'"} RETURNING * 599ms
+     ✓ reports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $$)$$), state = 'ended' WHERE id = $1 600ms
+     ✓ reports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $x$)$x$), state = 'ended' WHERE id = $1 604ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended', end_kind = $$it's$$ WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted' 618ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = \'ended\' WHERE id = $1) SELECT id FROM calls WHERE state = \'accepted\' 630ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $${n}) SELECT id FROM calls WHERE id = $${m} AND state = 'accepted' 608ms
+     ✓ reports rooms/media.ts: -- old room \\
+UPDATE calls SET state = 'ended' WHERE id = $1 608ms
+     ✓ reports rooms/media.ts: -- old room \\
+INSERT INTO calls SELECT * FROM pending_calls 608ms
+     ✓ reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL -- path \\
+ , state = 'ended' WHERE id = $1 618ms
+     ✓ reports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- x \\\
+ AND state = 'ringing' 598ms
+     ✓ reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND room_sid <> '$$') SELECT * FROM calls WHERE room_sid <> '$$' AND state = 'accepted' 619ms
+     ✓ reports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- a \\n AND state = 'ringing' 659ms
+     ✓ passes calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) AND state = 'accepted' 630ms
+     ✓ passes calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 617ms
+     ✓ passes rooms/media.ts: UPDATE calls SET room_ready_at = CASE WHEN state = 'accepted' THEN clock_timestamp() END WHERE id = $1 672ms
+     ✓ passes rooms/media.ts: -- never: UPDATE calls SET state = 'ended'
+UPDATE calls SET room_ready_at = NULL WHERE id = $1 607ms
+     ✓ passes calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only
+ WHERE id = $1 AND state = 'ringing' 621ms
+     ✓ passes calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only\n WHERE id = $1 AND state = 'ringing' 607ms
+     ✓ passes calls/routes.ts: UPDATE calls SET state = 'ended' -- one; call
+ WHERE id = $1 AND state = 'accepted' 608ms
+     ✓ passes rooms/media.ts: UPDATE calls SET room_ready_at = CASE\t WHEN\
+ state = 'accepted' THEN clock_timestamp() END WHERE id = $1 619ms
+     ✓ passes calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM calls WHERE id = $1) AND state = 'accepted') SELECT 1 632ms
+     ✓ passes calls/routes.ts: UPDATE calls SET state = 'ended', end_kind = ')' WHERE id = $1 AND state = 'accepted' 611ms
+     ✓ allows a line comment before ON CONFLICT DO NOTHING in POST /V1/CALLS (621) 611ms
+
+[T-029 S0 scan] 70 lock sites, 0 S0 violations (enforced)
+
+ ✓ src/lock-sites.test.ts (25 tests) 712ms
+   ✓ T-029 S0a static lock-site scan (P-static) (25)
+     ✓ reports the S0 rules against the backend sources (enforced once the fence lands) 644ms
+ ✓ src/lock-sites.alias-sides.test.ts (16 tests) 11257ms
+   ✓ control: the real sources pass 650ms
+   ✓ F-T-029-2662 and 2681: an alias in another file does not satisfy a rule that requires the keys (6)
+     ✓ a local function and an aliased import elsewhere (3)
+       ✓ control: both are rejected while no other file has the alias 1247ms
+       ✓ S0-6: lockCallKey without the pair keys 612ms
+       ✓ S0-2: block without the exclusive pair key 634ms
+     ✓ a member call and an aliased export elsewhere (3)
+       ✓ control: both are rejected while no other file has the alias 1223ms
+       ✓ S0-6: lockCallKey without the pair keys 632ms
+       ✓ S0-2: block without the exclusive pair key 600ms
+   ✓ F-T-029-2681: a member call is not the function another file exports under its name (2)
+     ✓ S0-6, with and without the export elsewhere 1210ms
+     ✓ S0-2, with and without the export elsewhere 1208ms
+   ✓ F-T-029-2661 and 2682: one name may stand for several tables (7)
+     ✓ control: a different inner alias is rejected 496ms
+     ✓ rejects an alias reused by the inner list friendships f, blocks a 464ms
+     ✓ rejects an alias reused by the inner list ONLY blocks a 452ms
+     ✓ rejects an alias reused by the inner list friendships JOIN blocks a ON true 460ms
+     ✓ rejects an alias that a later table is named after, OF 453ms
+     ✓ rejects a table name reused as an inner alias, no OF 457ms
+     ✓ rejects an alias later used as a table name, OF 455ms
+ ✓ src/lock-sites.safety-s5a.test.ts (11 tests) 7346ms
+   ✓ S0-11: report route (11)
+     ✓ the real sources pass, and the judged route exists 1264ms
+     ✓ rejects the restored legacy helper (lockAccounts, the account FOR UPDATE helper) 610ms
+     ✓ rejects the restored account key share (shareAccountRows, S5d-2) 602ms
+     ✓ rejects a route that adds an account FOR UPDATE statement after the keys 608ms
+     ✓ rejects a route without the pair keys 609ms
+     ✓ rejects a route that takes P exclusive 610ms
+     ✓ rejects a route that reads the accounts before the keys 619ms
+     ✓ rejects LOCK TABLE calls IN ROW SHARE MODE after the keys 612ms
+     ✓ rejects LOCK calls IN ACCESS SHARE MODE (no TABLE keyword) after the keys 600ms
+     ✓ rejects LOCK TABLE ONLY calls IN SHARE MODE after the keys 603ms
+     ✓ rejects a multi-line LOCK TABLE after the keys 606ms
+ ✓ src/lock-sites.staff.test.ts (21 tests) 14840ms
+   ✓ T-053: the staff store's locks (21)
+     ✓ passes the real sources, and the file it judges locks a report 654ms
+     ✓ refuses a report lock elsewhere: await db.query("SELECT 1 FROM reports WHERE id = $1 FOR UPDATE", [1]); 616ms
+     ✓ refuses a report lock elsewhere: await db.query("SELECT 1 FROM reports r JOIN accounts a ON a.id = r.target FOR SHARE OF r"); 623ms
+     ✓ refuses a report lock elsewhere: await db.query("LOCK TABLE reports"); 607ms
+     ✓ refuses a report lock elsewhere: await db.query("LOCK TABLE calls, reports"); 599ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]); 1211ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await db.query("SELECT pg_advisory_xact_lock($1)", [1]); 1294ms
+     ✓ refuses another lock in the decisions (T-053 K2) and in the deletion (T-052 E4): await lockPairKeys(db, ["a"], "shared"); 1204ms
+     ✓ refuses another lock in the store: await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [1]); 615ms
+     ✓ refuses another lock in the store: await db.query("UPDATE accounts SET status = status"); 609ms
+     ✓ refuses another lock in the store: await db.query("SELECT pg_advisory_xact_lock($1)", [1]); 613ms
+     ✓ refuses another lock in the store: await lockPairKeys(db, ["a"], "shared"); 612ms
+     ✓ refuses another lock in the store: await db.query("TRUNCATE reports CASCADE"); 614ms
+     ✓ refuses another lock in the store: await db.query("ALTER TABLE staff_log DISABLE TRIGGER ALL"); 619ms
+     ✓ refuses another lock in the store: await db.query("UPDATE reports SET preserved = false"); 629ms
+     ✓ refuses another lock in the store: await preserveReport(db, "x"); 620ms
+     ✓ refuses another lock in the store: await db.query("UPDATE reports SET note = pg_advisory_xact_lock(1)::text WHERE id = $1"); 617ms
+     ✓ refuses another lock in the store: await db.query("/* k */ SELECT pg_advisory_xact_lock($1)", [1]); 618ms
+     ✓ refuses another lock in the store: await db.query("/* x */ UPDATE accounts SET status = status"); 608ms
+     ✓ refuses another lock in the store: await db.query("UPDATE reports SET note = a.handle FROM accounts a WHERE id = $1"); 616ms
+     ✓ refuses another lock in the store: await db.query("INSERT INTO staff_log (staff) VALUES ($1) ON CONFLICT DO NOTHING"); 640ms
+ ✓ src/lock-sites.round2-astra.test.ts (10 tests) 137ms
+
+ Test Files  7 passed (7)
+      Tests  272 passed (272)
+   Start at  03:26:57
+   Duration  171.78s (tests 100%)
+

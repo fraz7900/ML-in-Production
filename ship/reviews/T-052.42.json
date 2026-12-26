@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "720e0e64b14211a3c63906936b05d4b06878143f",
+  "base": "285034b3872df16d2298e41a4deb995948a5f9a4",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "fc158882-ed0c-494a-8e64-56139507fb51"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/erase/reports-by-line.test.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-26T08:55:31.775963+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 F2, reports refused by the line, 285034b3..720e0e64, fresh Opus, round 1. Own database, one worker. For eight ways of ending, all through the real routes and staff functions (block by the other person, own deletion, staff close, same-phone replacement, suspension, ban, deletion while suspended, that one lifted afterwards), the other person gets the same status and text from 14 requests: line one hour before the end, line one hour after it, and after the erasing. That covers friends list, requests, chat, sending, profile, call, talk requests, ringing, consent, a new request and the three reports; reports about the person stay open. The boundary is exact: an end equal to the line may be reported, one microsecond earlier may not, for a message and for a call. A real report that had read its message and was held before its insert kept text and time to the microsecond although the whole chat was erased meanwhile. One MINOR point about a test. Not verified: answer times were not measured; discovery was asked without its needed query and the hand-made call row answered 500 for every reason alike, so these two routes show nothing; events were not recorded, only read (the step's UPDATE meets no trigger).",
+    "findings": [
+      {
+        "id": "F-T-052-556",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/safety/erase/reports-by-line.test.ts",
+        "line": 175,
+        "title": "No test holds the exact boundary between a report and the line",
+        "evidence": "[ordinary mistake] The tests put the line six minutes before and after the end. With `>` planted in place of `>=` in safety/routes.ts, once for messages (reportAfterLine) and once for calls (callAfterLine), all 24 tests of safety/erase stay green; both faults proven loaded. The code itself is right: my probe has 204/204 at the line and 404/404 one microsecond before it. Report and step must stay exact opposites, or a chat could be erased while it may still be reported.",
+        "test": "data/f1f6-opus/other-person.probe.ts (boundary and disturbance); FAULT=reportAfterLine, FAULT=callAfterLine",
+        "decision": null
+      }
+    ]
+  }
+}

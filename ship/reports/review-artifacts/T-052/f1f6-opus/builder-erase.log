@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+ ✓ src/report-evidence.test.ts (15 tests) 1585ms
+ ✓ src/safety/erase/chat-step.test.ts (5 tests) 3116ms
+   ✓ eraseChatStep (T-052 F3) (4)
+     ✓ erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 914ms
+     ✓ returns not_due when erase_line row is missing 667ms
+     ✓ handles two steps at once and a report in flight cleanly 625ms
+     ✓ handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 894ms
+ ✓ src/safety/erase/reports-by-line.test.ts (3 tests) 2496ms
+   ✓ POST /v1/reports by erase_line (T-052 F2) (3)
+     ✓ refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 1223ms
+     ✓ refuses ended chat reports when erase_line row is missing (unknown is not allowed) 645ms
+     ✓ keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 626ms
+ ✓ src/erase-migration.test.ts (2 tests) 1358ms
+   ✓ migration 042 erase ground (2)
+     ✓ sets barred_at on existing barred rows, creates singleton line, drops FK after backfill, adds indexes and disables statistics 654ms
+     ✓ refuses to drop reports_message_id_fkey when a report has message_id with no copy 703ms
+ ✓ src/safety/erase/loop.test.ts (4 tests) 2133ms
+   ✓ erase loop and CLI (T-052 F6) (3)
+     ✓ advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 702ms
+     ✓ erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 701ms
+     ✓ handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 713ms
+ ✓ src/safety/erase/closings.test.ts (3 tests) 3087ms
+   ✓ F6 closings (3)
+     ✓ moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 1317ms
+     ✓ handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 669ms
+     ✓ runs dist/safety/erase/main.js as a real process for check, dry-run, go-on, wrong arg and missing db 1099ms
+ ✓ src/safety/erase/ended.test.ts (2 tests) 923ms
+   ✓ ended and endedForGood (real routes & staff functions) (1)
+     ✓ handles all 7 end reasons and bar transitions 907ms
+ ✓ src/safety/erase/line.test.ts (7 tests) 4273ms
+   ✓ erase_line (7)
+     ✓ throws when the singleton row is missing 670ms
+     ✓ persists across reads and advances normally within 24h 614ms
+     ✓ waits on first start when migration is older than 24h, and goOnLine clears it 617ms
+     ✓ clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 577ms
+     ✓ clock ahead by 23h moves the line; ahead by 25h waits 574ms
+     ✓ enforces exact microsecond boundary on both sides of the 24h guard 622ms
+     ✓ serializes two concurrent ticks without moving the line backward 597ms
+ ✓ src/settings-list.test.ts (8 tests) 65ms
+ ✓ src/report-evidence-migration.test.ts (1 test) 1391ms
+   ✓ report evidence migration (1)
+     ✓ fills existing and preserved reports from their message and leaves the rest of each row alone 1390ms
+
+ Test Files  10 passed (10)
+      Tests  50 passed (50)
+   Start at  03:07:57
+   Duration  23.09s (tests 91%, import 8%, transform 1%)
+
