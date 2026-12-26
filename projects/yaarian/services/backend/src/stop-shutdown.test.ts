@@ -160,4 +160,62 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
     expect(elapsed).toBeLessThan(4_000);
     expect(unhandled).toEqual([]);
   });
+
+  it("J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection", async () => {
+    const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, maintenance: true });
+    let releaseRequest!: () => void;
+    const held = new Promise<void>((resolve) => { releaseRequest = resolve; });
+    let requestArrived!: () => void;
+    const arrived = new Promise<void>((resolve) => { requestArrived = resolve; });
+    app.get("/v1/j3e-hold", async () => {
+      requestArrived();
+      await held;
+      return { ok: true };
+    });
+    const captured: Revocations[] = [];
+    const origListen = Revocations.prototype.listen;
+    Revocations.prototype.listen = async function (this: Revocations) {
+      captured.push(this);
+      return origListen.call(this);
+    };
+    try {
+      const port = await startServer(app, 0);
+      const token = await makeToken(app, "j3e_preclose");
+      // Open a healthy socket once to capture the Revocations instance, then close it so no client is held.
+      const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", token]);
+      await new Promise<void>((resolve, reject) => {
+        ws.onopen = () => resolve();
+        ws.onerror = () => reject(new Error("ws failed to open"));
+      });
+      // Hold one HTTP request open so app.close() runs preClose and waits before onClose.
+      const pending = fetch(`http://127.0.0.1:${port}/v1/j3e-hold`);
+      await arrived;
+      const closing = app.close();
+      await pause(500);
+      // Spy on the sign-in pool's connect(): must not be called once preClose began.
+      const rev = captured[0]!;
+      const pool = (rev as unknown as { pool: { connect: () => Promise<unknown> } }).pool;
+      const connectOrig = pool.connect.bind(pool);
+      let connects = 0;
+      pool.connect = () => { connects += 1; return connectOrig(); };
+      let error: unknown;
+      const closedBefore = (rev as unknown as { closed: boolean }).closed;
+      try {
+        await rev.listen();
+      } catch (err) {
+        error = err;
+      }
+      releaseRequest();
+      await pending;
+      await closing;
+      expect({ closedBefore, connects, status: (error as { status?: number } | undefined)?.status }).toEqual({
+        closedBefore: true,
+        connects: 0,
+        status: 503,
+      });
+      expect(unhandled).toEqual([]);
+    } finally {
+      Revocations.prototype.listen = origListen;
+    }
+  });
 });
