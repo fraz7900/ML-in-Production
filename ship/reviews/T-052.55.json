@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "base": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "28aff9bc-a263-49c5-a801-fd29f9d07ea5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T14:32:50.031781+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. A7u, d39141f3..652270b8, fresh independent Opus (O). 640 = 631 is repaired, in every order of three actions and their answers. Nothing is open above MINOR. Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-052-640",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 89,
+        "title": "Dropping a stale next page also skips the refresh owed on reconnect",
+        "evidence": "[ordinary mistake] Repaired. Astra's queue rows are green (G, H, J). Browse, Show more and a refresh in all 27 orders of three, answered in all 6 orders, without a failure and with each answer failing (648 runs): never a one-page list older than the last refresh, never more than one further reading, no endless one. With the new lines taken out 12 of these runs are stale, so the probe sees the fault.",
+        "test": "data/a7u-O/astra/o/queue.test.ts; data/a7u-O/q/n_search.test.ts; data/a7u-O/log-new-search.txt; data/a7u-O/log-control-s1.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-631",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 89,
+        "title": "A refresh is not made up when it met a page that is dropped",
+        "evidence": "[ordinary mistake] The same as 640; repaired.",
+        "test": "data/a7u-O/opus/q/o_more.test.ts, P1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-630",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 196,
+        "title": "A thumb that rests on the screen keeps the practice card dead, and one more tap is refused after it lifts",
+        "evidence": "[missing context] Not touched by this diff. The practice card is switched off. For the phone test before practice is switched on.",
+        "test": "data/a7u-O/opus/q/o_touch.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-632",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7rSearchProfile.test.ts",
+        "line": 1,
+        "title": "Breaks of the older lines of the search, the loader and the card go unnoticed",
+        "evidence": "[ordinary mistake] L1, L5, S6 and C3 were planted again: still not noticed, in 1131 tests. The code is right.",
+        "test": "data/a7u-O/faults.js; data/a7u-O/faults-oldpoints.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-650",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7uLastSmall.test.ts",
+        "line": 150,
+        "title": "Two breaks of the new lines of the search go unnoticed",
+        "evidence": "[ordinary mistake] s2 (the refresh stays due after it was made up, so it is read once more later) and s3 (a dropped page always reads again, also when no refresh is due). s1 (the lines taken out) is noticed. Wanted: the same row without a refresh, counting the readings. The code is right.",
+        "test": "data/a7u-O/faults.js; data/a7u-O/faults-near.txt, -wide2.txt",
+        "decision": null
+      }
+    ]
+  }
+}

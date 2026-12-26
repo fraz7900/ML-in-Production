@@ -1,0 +1,73 @@
+fault fail put in screens/ProfileScreen.tsx
+FAIL __tests__/a7rSearchProfile.test.ts (8.776 s)
+  ● F-T-054-137, 138, p6, p11: error replaced on standing request, accepted stays hidden, decline clears sent, question 106
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      45 | const press = async (app: ReturnType<typeof mount>, label: string) => {
+      46 |   const found = rawButton(app, label);
+    > 47 |   expect(found).toBeDefined();
+         |                 ^
+      48 |   (found!.props.onPress as () => void)();
+      49 |   await app.pass(50);
+      50 | };
+
+      at toBeDefined (__tests__/a7rSearchProfile.test.ts:47:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/a7rSearchProfile.test.ts:45:12)
+      at Object.press (__tests__/a7rSearchProfile.test.ts:183:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 73=146 & 147 (054): remember at tap, forget on non-conflict failure, hide beneath incoming/accepted › 146: remembers immediately on tap and forgets on non-conflict failure
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Ask a question"
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock"
+
+      186 |       try {
+      187 |         await s3.pass();
+    > 188 |         expect(s3.text()).toContain("Ask a question");
+          |                           ^
+      189 |       } finally {
+      190 |         s3.unmount();
+      191 |       }
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:188:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 2. 73=146: every open profile observes failure of an in-flight hello › restores hello on a second open profile when the in-flight send fails
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Ask a question"
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicSomething went wrong. Please try again.ReportBlock"
+
+       95 |       await s1.pass();
+       96 |       await s2.pass();
+    >  97 |       expect(s1.text()).toContain("Ask a question");
+          |                         ^
+       98 |       expect(s2.text()).toContain("Ask a question");
+       99 |     } finally {
+      100 |       s1.unmount();
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:97:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 3 failed, 1 passed, 4 total
+Tests:       3 failed, 25 passed, 28 total
+Snapshots:   0 total
+Time:        10.346 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

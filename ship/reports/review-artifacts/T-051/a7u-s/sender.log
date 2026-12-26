@@ -1,0 +1,28 @@
+fault sender put in screens/ProfileScreen.tsx
+FAIL __tests__/a7uRound2.test.ts
+  ● 2. 73=146: every open profile observes failure of an in-flight hello › restores hello on a second open profile when the in-flight send fails
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "You've sent a request."
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock"
+
+      88 |       await s2.pass();
+      89 |       // (a) While s1 is sending: s1 stays on the disabled/busy offer (not "sent"); s2 offers nothing.
+    > 90 |       expect(s1.text()).not.toContain("You've sent a request.");
+         |                             ^
+      91 |       expect(s1.drawn().some((one) => (one.props.accessibilityState as { busy?: boolean } | undefined)?.busy === true || one.props.busy === true)).toBe(true);
+      92 |       expect(s2.text()).not.toContain("Ask a question");
+      93 |       // (b) After a non-conflict failure, both offer the hello again.
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:90:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 27 passed, 28 total
+Snapshots:   0 total
+Time:        6.035 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

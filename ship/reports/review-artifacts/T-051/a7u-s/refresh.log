@@ -1,0 +1,28 @@
+fault refresh put in screens/DiscoveryScreen.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 640=631 (052): a dropped page does not swallow a due refresh › runs reread() when a dropped Show more page arrives with refreshDue set
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 4
+    Received: 3
+
+      151 |       more1.resolve({ items: [], nextCursor: null });
+      152 |       await s.pass();
+    > 153 |       expect(call).toBe(4);
+          |                    ^
+      154 |     } finally {
+      155 |       s.unmount();
+      156 |     }
+
+      at Object.toBe (__tests__/a7uLastSmall.test.ts:153:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 27 passed, 28 total
+Snapshots:   0 total
+Time:        6.555 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,26 @@
+fault close put in viewmodel/safetyOutbox.ts
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 579 (048): Close at a card or ended call keeps every other kept text of that person › gives up only the card's own text and matching fallback, keeping m1 and m2
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "words for m1"
+    Received: ""
+
+      46 |     outbox.draftShownAt(FRIEND, "card req_1");
+      47 |     outbox.giveUpDraft(FRIEND, "card req_1");
+    > 48 |     expect(outbox.draftFor(FRIEND, "chat\0m1")).toBe("words for m1");
+         |                                                 ^
+      49 |     expect(outbox.draftFor(FRIEND, "chat\0m2")).toBe("words for m2");
+      50 |     expect(outbox.draft(FRIEND)).toBe("");
+      51 |   });
+
+      at Object.toBe (__tests__/a7uLastSmall.test.ts:48:49)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 27 passed, 28 total
+Snapshots:   0 total
+Time:        8.944 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

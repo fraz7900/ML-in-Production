@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "PASS",
+  "reviewed_head": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "base": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "28aff9bc-a263-49c5-a801-fd29f9d07ea5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T14:32:50.108622+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. A7u, d39141f3..652270b8, fresh independent Opus (O). 73 = 146 is repaired: remembered at the tap, seen by every profile, given back on a failure, never hidden for good, not offered a second time while the first is out. Nothing is open above MINOR. Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-054-73",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 188,
+        "title": "After a sent hello or question the same person is offered a hello again at the next visit",
+        "evidence": "[missing context] Repaired. Astra's session and remount rows and O's V1 to V7 are green. Failure, visit again, send again, success: 2 posts, then no offer (N3). Their request crosses mine, conflict, theirs is withdrawn: the hello comes back (N2). A suspension or a sign-out during a send empties the memory, a late answer writes nothing into it, and after a suspension it is made again with the new client (N4). What remains is narrow, point 170.",
+        "test": "data/a7u-O/astra/o/session.test.ts, o/remount.test.ts; data/a7u-O/opus/q/o_profile.test.ts; data/a7u-O/q/n_profile.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-146",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 143,
+        "title": "Left and opened again while the hello is still going out: it is offered again",
+        "evidence": "[missing context] Repaired (V4): not offered while it goes out, after the success, after the older list, nor at the third visit.",
+        "test": "data/a7u-O/opus/q/o_profile.test.ts, V4",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-74",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 67,
+        "title": "The profile that sends shows its offer, disabled and busy, until the answer",
+        "evidence": "[ordinary mistake] Holds, and a test notices the break (a10).",
+        "test": "data/a7u-O/faults-near.txt, a10",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-147",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 128,
+        "title": "A hello is still offered to a friend whose request I accepted",
+        "evidence": "[ordinary mistake] Two of three cases are repaired: nothing beneath 'They've already asked you.', and nothing after my own request was accepted, also while the list loads. The third is not: the server's list holds THEIR request as accepted, and only r.to is looked at. The hello is offered before the tap, and after a conflict and a new connection it stands beneath 'You're already connected'. It needs a card from a search older than the friendship; the server refuses with 409. Smallest repair: treat an accepted request of theirs like an accepted one of mine.",
+        "test": "data/a7u-O/opus/q/o_profile.test.ts, V5 'we are friends'; data/a7u-O/log-old-opus.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-148",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7rSearchProfile.test.ts",
+        "line": 1,
+        "title": "Breaks of the older lines of the profile go unnoticed",
+        "evidence": "[ordinary mistake] The emptying at the end of the scope (A1, now a8) is noticed. P3, P4 (a request found in the list is not remembered) and P8 (no neutral sentence when the list fails after a conflict) are still not. P6 was not planted again. The code is right.",
+        "test": "data/a7u-O/faults.js; data/a7u-O/faults-oldpoints.txt, -near.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-170",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 206,
+        "title": "The hello is offered again although a list has already said that the request stands",
+        "evidence": "[missing context] On a weak line: the server stores the hello, its answer is lost, the app reconnects meanwhile and the list says 'pending', then the send fails. Line 206 takes back what the list said and line 205 empties the memory, so the hello is offered on this profile, and at the next visit until the list is read. Before this diff the open profile stayed closed there (by reading). The server refuses the second one with 409, and the next list heals it. Smallest repair: take out line 206, which has no other effect, and do not forget at a failure when a list has named the request since the tap.",
+        "test": "data/a7u-O/q/n_profile.test.ts, N1; data/a7u-O/log-new-profile.txt; data/a7u-O/log-control-a13.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-171",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7uRound2.test.ts",
+        "line": 73,
+        "title": "Breaks of the new lines of the asked memory go unnoticed",
+        "evidence": "[ordinary mistake] a4 (forgotten at a conflict: offered again at the next visit while the list loads) and a9 (not remembered at 'accepted', the half of 147 about friends) are wanted. a13 and a14 (nobody is told when the memory is emptied) do no harm. a1 to a3, a5 to a8 and a10 to a12 are noticed. The code is right.",
+        "test": "data/a7u-O/faults.js; data/a7u-O/faults-near.txt, -wide2.txt",
+        "decision": null
+      }
+    ]
+  }
+}

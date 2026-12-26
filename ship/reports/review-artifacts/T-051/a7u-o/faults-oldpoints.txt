@@ -1,0 +1,161 @@
+===== R2
+fault R2 put in session/authController.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.719 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== R10
+fault R10 put in session/authController.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.916 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== R11
+fault R11 put in session/authController.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        17.144 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== W11
+fault W11 put in ui/ReportPanel.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 690 & 691 (048): late thanks shows once after another form closes and is live › 690 & 691: keeps late thanks queued while another form is open, shows it live once closed
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Thanks, we received your report."
+    Received string:    "Friendscalm_foxFriendsFind friendsRequestsSettings"
+
+      243 |       panel.unmount();
+      244 |       await app.pass();
+    > 245 |       expect(app.text()).toContain(REPORT_THANKS_TEXT);
+          |                          ^
+      246 |       const isLive = app.drawn().some((one) => one.props.accessibilityLiveRegion === "polite" && one.words.includes(REPORT_THANKS_TEXT));
+      247 |       expect(isLive).toBe(true);
+      248 |     } finally {
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:245:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 690 & 691 (048): late thanks shows once after another form closes and is live › 690 & 691: keeps late thanks queued while another form is open, shows it live once closed
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Thanks, we received your report."
+    Received string:    "Friendscalm_foxFriendsFind friendsRequestsSettings"
+
+      243 |       panel.unmount();
+      244 |       await app.pass();
+    > 245 |       expect(app.text()).toContain(REPORT_THANKS_TEXT);
+          |                          ^
+      246 |       const isLive = app.drawn().some((one) => one.props.accessibilityLiveRegion === "polite" && one.words.includes(REPORT_THANKS_TEXT));
+      247 |       expect(isLive).toBe(true);
+      248 |     } finally {
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:245:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 78 passed, 79 total
+Tests:       1 failed, 1130 passed, 1131 total
+Snapshots:   0 total
+Time:        16.256 s, estimated 17 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== A10
+fault A10 put in SignedInApp.tsx
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.456 s, estimated 17 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== L1
+fault L1 put in hooks/loaderStore.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.48 s, estimated 17 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== S6
+fault S6 put in screens/DiscoveryScreen.tsx
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.236 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== L5
+fault L5 put in screens/ChatScreen.tsx
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.977 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== P3
+fault P3 put in screens/ProfileScreen.tsx
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        17.184 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== P4
+fault P4 put in screens/ProfileScreen.tsx
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.472 s, estimated 17 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== P8
+fault P8 put in screens/ProfileScreen.tsx
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.594 s, estimated 17 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== C3
+fault C3 put in viewmodel/practiceCard.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1131 passed, 1131 total
+Snapshots:   0 total
+Time:        16.049 s, estimated 17 s
+Ran all test suites matching __tests__/(a7[a-u]|b9b|b9F|b10|l6|report|t033-s3|authController|practice|safety).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

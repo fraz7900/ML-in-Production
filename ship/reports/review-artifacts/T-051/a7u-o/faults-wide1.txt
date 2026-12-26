@@ -1,0 +1,107 @@
+===== q2
+fault q2 put in session/authController.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1184 passed, 1184 total
+Snapshots:   0 total
+Time:        17.316 s
+Ran all test suites matching __tests__/(a7[a-q]|b9b|report|t033-s3|authController|practice|safety|discover|t04|t05).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== q5
+fault q5 put in session/authController.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1184 passed, 1184 total
+Snapshots:   0 total
+Time:        17.447 s
+Ran all test suites matching __tests__/(a7[a-q]|b9b|report|t033-s3|authController|practice|safety|discover|t04|t05).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== q4
+fault q4 put in session/authController.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1184 passed, 1184 total
+Snapshots:   0 total
+Time:        18.429 s
+Ran all test suites matching __tests__/(a7[a-q]|b9b|report|t033-s3|authController|practice|safety|discover|t04|t05).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d2
+fault d2 put in viewmodel/safetyOutbox.ts
+FAIL __tests__/reportWordsFixes.test.ts
+  ● the words belong to one person and one place (46) › a place is forgotten with its words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Typed somewhere else."
+    Received: ""
+
+      206 |     t.outbox.setDraft(me, "Typed somewhere else.");
+      207 |     t.outbox.giveUpDraft(me, "there");
+    > 208 |     expect(t.outbox.draft(me)).toBe("Typed somewhere else.");
+          |                                ^
+      209 |   });
+      210 |
+      211 |   it("a change is told to the screens", () => {
+
+      at Object.toBe (__tests__/reportWordsFixes.test.ts:208:32)
+
+
+Summary of all failing tests
+FAIL __tests__/reportWordsFixes.test.ts
+  ● the words belong to one person and one place (46) › a place is forgotten with its words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Typed somewhere else."
+    Received: ""
+
+      206 |     t.outbox.setDraft(me, "Typed somewhere else.");
+      207 |     t.outbox.giveUpDraft(me, "there");
+    > 208 |     expect(t.outbox.draft(me)).toBe("Typed somewhere else.");
+          |                                ^
+      209 |   });
+      210 |
+      211 |   it("a change is told to the screens", () => {
+
+      at Object.toBe (__tests__/reportWordsFixes.test.ts:208:32)
+
+
+Test Suites: 1 failed, 78 passed, 79 total
+Tests:       1 failed, 1183 passed, 1184 total
+Snapshots:   0 total
+Time:        11.732 s, estimated 17 s
+Ran all test suites matching __tests__/(a7[a-q]|b9b|report|t033-s3|authController|practice|safety|discover|t04|t05).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== q6
+fault q6 put in session/authController.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1184 passed, 1184 total
+Snapshots:   0 total
+Time:        12.302 s, estimated 17 s
+Ran all test suites matching __tests__/(a7[a-q]|b9b|report|t033-s3|authController|practice|safety|discover|t04|t05).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d3
+fault d3 put in viewmodel/safetyOutbox.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1184 passed, 1184 total
+Snapshots:   0 total
+Time:        11.497 s, estimated 18 s
+Ran all test suites matching __tests__/(a7[a-q]|b9b|report|t033-s3|authController|practice|safety|discover|t04|t05).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d4
+fault d4 put in viewmodel/safetyOutbox.ts
+
+Test Suites: 79 passed, 79 total
+Tests:       1184 passed, 1184 total
+Snapshots:   0 total
+Time:        9.698 s, estimated 12 s
+Ran all test suites matching __tests__/(a7[a-q]|b9b|report|t033-s3|authController|practice|safety|discover|t04|t05).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

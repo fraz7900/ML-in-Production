@@ -1,0 +1,86 @@
+fault tap put in screens/ProfileScreen.tsx
+FAIL __tests__/a7rSearchProfile.test.ts (5.757 s)
+  ● F-T-054-73: after sending in this sign-in, reopening hides offers while list is still loading
+
+    expect(received).toBeUndefined()
+
+    Received: {"depth": 15, "owner": "", "props": {"busy": false, "disabled": false, "label": "Send friend request", "onPress": [Function onPress], "onPressIn": [Function onPressIn], "onPressOut": [Function pressOut], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart]}, "touchable": true, "type": [Function Button], "words": "Send friend request"}
+
+      244 |   const second = mount(React.createElement(ProfileScreen, { api: apiSlow, profile: OWL, own: CATALOG, onBack: jest.fn() }));
+      245 |   await second.pass(50);
+    > 246 |   expect(rawButton(second, "Send friend request")).toBeUndefined();
+          |                                                    ^
+      247 |   expect(second.text()).toContain(SENT_TEXT);
+      248 |   second.unmount();
+      249 | });
+
+      at Object.toBeUndefined (__tests__/a7rSearchProfile.test.ts:246:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 73=146 & 147 (054): remember at tap, forget on non-conflict failure, hide beneath incoming/accepted › 146: remembers immediately on tap and forgets on non-conflict failure
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Ask a question"
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      176 |       try {
+      177 |         await s2.pass();
+    > 178 |         expect(s2.text()).not.toContain("Ask a question");
+          |                               ^
+      179 |       } finally {
+      180 |         s2.unmount();
+      181 |       }
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:178:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 2. 73=146: every open profile observes failure of an in-flight hello › restores hello on a second open profile when the in-flight send fails
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Ask a question"
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      90 |       expect(s1.text()).not.toContain("You've sent a request.");
+      91 |       expect(s1.drawn().some((one) => (one.props.accessibilityState as { busy?: boolean } | undefined)?.busy === true || one.props.busy === true)).toBe(true);
+    > 92 |       expect(s2.text()).not.toContain("Ask a question");
+         |                             ^
+      93 |       // (b) After a non-conflict failure, both offer the hello again.
+      94 |       send.reject(new ApiError("internal", 500));
+      95 |       await s1.pass();
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:92:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 7. u7: a list started before send answered and resolving after does not wipe memory › keeps remembered hello when an older pre-answer list resolves after send succeeds
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      194 |       oldList.resolve({ items: [] });
+      195 |       await s2.pass();
+    > 196 |       expect(wasAsked(api, FRIEND)).toBe(true);
+          |                                     ^
+      197 |       expect(s2.text()).not.toContain("Send friend request");
+      198 |       expect(s2.text()).not.toContain("Ask a question");
+      199 |     } finally {
+
+      at Object.toBe (__tests__/a7uRound2.test.ts:196:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 3 failed, 1 passed, 4 total
+Tests:       4 failed, 24 passed, 28 total
+Snapshots:   0 total
+Time:        6.579 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "base": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a60e09e6-582e-456f-9a1f-94578da17d4b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T14:28:59.291048+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. 640 and 631 repaired. 630 and 632 remain MINOR outside the repair. No new regression. Fresh Astra S, d39141f3..652270b8. Evidence under data/a7u-S/. Serial simulated tests, shared build and mobile typecheck. No device, live services or full suite.",
+    "findings": [
+      {
+        "id": "F-T-052-640",
+        "class": "regression",
+        "title": "Dropping a stale next page also skips the refresh owed on reconnect",
+        "severity": "MAJOR",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 89,
+        "status": "fixed",
+        "decision": null,
+        "evidence": "[ordinary mistake] Repaired. Reconnect before Show more, then Browse replaces M with K. Dropping M drains exactly one refresh to GHJ. Checked 24 combinations of reconnect position, answer order and failures, with no repeated drain. Removing the new read fails at 3 instead of 4 calls.",
+        "test": "o/queue.test.ts, o/pages.test.ts, replay.log, probes.log, refresh.log"
+      },
+      {
+        "id": "F-T-052-631",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 90,
+        "title": "A refresh is not made up when it met a page that is dropped",
+        "evidence": "[ordinary mistake] Repaired. Reconnect with Browse and Show more both out now takes the read count from 3 to 4 when the page is dropped. Same fix as 640.",
+        "test": "q/o_more.test.ts P1, replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-630",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 196,
+        "title": "A thumb that rests on the screen keeps the practice card dead, and one more tap is refused after it lifts",
+        "evidence": "[missing context] Unchanged. Six taps refused while a thumb rests elsewhere, two more needed once lifted. Switched off. Retest on hardware before enabling practice.",
+        "test": "q/o_touch.test.ts, replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-632",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7rSearchProfile.test.ts",
+        "line": 1,
+        "title": "Breaks of the new lines of the search, the loader and the card go unnoticed",
+        "evidence": "[ordinary mistake] The missed stale page refresh is covered now. Removing the new busy check alone stays green, but reread also checks browsing. The earlier loader, chat and practice test gaps have no corresponding new assertions. Keep the prior L1, L5 and C3 cases in the backlog.",
+        "test": "refresh.log, busy.log, ship/reports/review-artifacts/T-051/last5-opus/app-last-q/faults5.js",
+        "decision": null
+      }
+    ]
+  }
+}

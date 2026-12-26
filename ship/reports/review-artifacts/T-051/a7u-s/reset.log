@@ -1,0 +1,48 @@
+fault reset put in session/authController.ts
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 662=692 (048): status question from an older sign-in never swallows doubt on the new sign-in › re-asks with the new sign-in's token when the old sign-in's question ends
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      77 |     await oldAsk;
+      78 |     for (let i = 0; i < 6; i += 1) await Promise.resolve();
+    > 79 |     expect(accountStatus).toHaveBeenCalledTimes(2);
+         |                           ^
+      80 |     expect(accountStatus.mock.calls[1]![0]).toBe(sB.sessionToken);
+      81 |   });
+      82 | });
+
+      at Object.toHaveBeenCalledTimes (__tests__/a7uLastSmall.test.ts:79:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 1. 662=692: status question counter is bound to the sign-in › asks at once with the new sign-in's key even while the old sign-in's question never ends
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      60 |     auth.suspended(sB.sessionToken, beforeProof);
+      61 |     // Must ask AT ONCE without waiting for oldQ to finish!
+    > 62 |     expect(accountStatus).toHaveBeenCalledTimes(2);
+         |                           ^
+      63 |     expect(accountStatus.mock.calls[1]![0]).toBe(sB.sessionToken);
+      64 |     // When oldQ eventually resolves, it starts nothing extra.
+      65 |     oldQ.resolve({ status: "active" });
+
+      at Object.toHaveBeenCalledTimes (__tests__/a7uRound2.test.ts:62:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       2 failed, 26 passed, 28 total
+Snapshots:   0 total
+Time:        6.125 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

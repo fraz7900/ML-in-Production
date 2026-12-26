@@ -1,0 +1,28 @@
+fault signout put in session/authController.ts
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 700=694 (048): signOut() ends the doubt and leaves no timer › cancels the armed doubt retry timer on signOut()
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      104 |     expect(timers.some((t) => !t.off && t.ms === 5_000)).toBe(true);
+      105 |     await auth.signOut();
+    > 106 |     expect(timers.filter((t) => t.ms === 5_000).every((t) => t.off)).toBe(true);
+          |                                                                      ^
+      107 |   });
+      108 | });
+      109 |
+
+      at Object.toBe (__tests__/a7uLastSmall.test.ts:106:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 27 passed, 28 total
+Snapshots:   0 total
+Time:        9.579 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

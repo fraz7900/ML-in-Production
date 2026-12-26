@@ -1,0 +1,112 @@
+  console.log
+    Music {"disabled":false,"selected":false} Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse
+
+      at log (../../../../data/a7u-O/q/n_search.test.ts:22:42)
+
+  console.log
+    Browse {"busy":false,"disabled":true} Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse
+
+      at log (../../../../data/a7u-O/q/n_search.test.ts:22:42)
+
+  console.log
+    Music {"disabled":false,"selected":false} Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse
+
+      at log (../../../../data/a7u-O/q/n_search.test.ts:22:42)
+
+  console.log
+    Browse {"busy":false,"disabled":true} Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse
+
+      at log (../../../../data/a7u-O/q/n_search.test.ts:22:42)
+
+  console.log
+    Music {"disabled":false,"selected":false} Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse
+
+      at log (../../../../data/a7u-O/q/n_search.test.ts:22:42)
+
+  console.log
+    Browse {"busy":false,"disabled":true} Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse
+
+      at log (../../../../data/a7u-O/q/n_search.test.ts:22:42)
+
+  console.log
+    Music {"disabled":false,"selected":false} Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse
+
+      at log (../../../../data/a7u-O/q/n_search.test.ts:22:42)
+
+  console.log
+    Browse {"busy":false,"disabled":true} Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse
+
+      at log (../../../../data/a7u-O/q/n_search.test.ts:22:42)
+
+
+FAIL ../../../../data/a7u-O/q/n_search.test.ts
+  ● every order; failing answer -1
+
+    TypeError: Cannot read properties of undefined (reading 'go')
+
+      25 |   };
+      26 |   try {
+    > 27 |     await s.pass(); await press("Music"); await press("Browse"); out.shift()!.go(true); await s.pass();
+         |                                                                             ^
+      28 |     let since = 0;
+      29 |     for (const op of ops) { if (op === "R") { since = calls; set((n) => n + 1); await s.pass(); } else await press(op === "B" ? "Browse" : "Show more"); }
+      30 |     const first = out.splice(0); const before = calls;
+
+      at ../../../../data/a7u-O/q/n_search.test.ts:27:77
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every order; failing answer 0
+
+    TypeError: Cannot read properties of undefined (reading 'go')
+
+      25 |   };
+      26 |   try {
+    > 27 |     await s.pass(); await press("Music"); await press("Browse"); out.shift()!.go(true); await s.pass();
+         |                                                                             ^
+      28 |     let since = 0;
+      29 |     for (const op of ops) { if (op === "R") { since = calls; set((n) => n + 1); await s.pass(); } else await press(op === "B" ? "Browse" : "Show more"); }
+      30 |     const first = out.splice(0); const before = calls;
+
+      at ../../../../data/a7u-O/q/n_search.test.ts:27:77
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every order; failing answer 1
+
+    TypeError: Cannot read properties of undefined (reading 'go')
+
+      25 |   };
+      26 |   try {
+    > 27 |     await s.pass(); await press("Music"); await press("Browse"); out.shift()!.go(true); await s.pass();
+         |                                                                             ^
+      28 |     let since = 0;
+      29 |     for (const op of ops) { if (op === "R") { since = calls; set((n) => n + 1); await s.pass(); } else await press(op === "B" ? "Browse" : "Show more"); }
+      30 |     const first = out.splice(0); const before = calls;
+
+      at ../../../../data/a7u-O/q/n_search.test.ts:27:77
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every order; failing answer 2
+
+    TypeError: Cannot read properties of undefined (reading 'go')
+
+      25 |   };
+      26 |   try {
+    > 27 |     await s.pass(); await press("Music"); await press("Browse"); out.shift()!.go(true); await s.pass();
+         |                                                                             ^
+      28 |     let since = 0;
+      29 |     for (const op of ops) { if (op === "R") { since = calls; set((n) => n + 1); await s.pass(); } else await press(op === "B" ? "Browse" : "Show more"); }
+      30 |     const first = out.splice(0); const before = calls;
+
+      at ../../../../data/a7u-O/q/n_search.test.ts:27:77
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 total
+Snapshots:   0 total
+Time:        0.696 s, estimated 1 s
+Ran all test suites matching a7u-O/q/n_search.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

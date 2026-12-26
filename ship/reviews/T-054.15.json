@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "FAIL",
+  "reviewed_head": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "base": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a60e09e6-582e-456f-9a1f-94578da17d4b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T14:28:59.429675+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. F-T-054-73 remains open within one sign-in after suspension. The ordinary Back, remount, failure, stale list and F-T-054-74 busy sender cases are repaired. The walk separates the incoming asker and hello recipient without dropping the biography or landing assertions. Fresh Astra S, d39141f3..652270b8. Evidence under data/a7u-S/. Serial simulated tests, shared build and mobile typecheck. No device, live services or full suite.",
+    "findings": [
+      {
+        "id": "F-T-054-73",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 143,
+        "title": "After a sent hello or question the same person is offered a hello again at the next visit",
+        "evidence": "[missing context] A7u requires memory for this sign-in. Back and remount now pass. Through AppRoot, send, suspend, return active in the identical SessionScope and fail the list. Reopen and tap again. Two POSTs whether the first succeeds before suspension or after reopening. A different sign-in correctly starts empty. suspend(true) closes the new owner and rotates scope.api. A new empty owner appears on return. A hold alone cannot preserve a WeakMap keyed by that rotating client. Keep the fact on a stable session identity through suspension and clear on final close. This is the surviving part of 73, also present at base.",
+        "test": "data/a7u-S/o/lift.test.ts, final.log, control.log, o/session.test.ts, o/remount.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-146",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 188,
+        "title": "Left and opened again while the hello is still going out: it is offered again",
+        "evidence": "[missing context] Repaired for the original order. Tap hides both offers on another rendered profile. An older empty list cannot erase success, a failed send restores both, and the sender stays disabled and busy. See 73 for suspension.",
+        "test": "q/o_profile.test.ts V4, o/session.test.ts, replay.log, a7uRound2, flight.log, seq.log, sender.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-147",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 128,
+        "title": "The hello comes back beneath 'They've already asked you.', and to a friend while the list loads",
+        "evidence": "[ordinary mistake] Incoming pending and outgoing accepted are repaired. A request from them that I accepted falls through to forgetAsked. A hello is offered both with their accepted row on screen and while the next visit loads. V5 logged this without asserting it. Handle accepted in either direction.",
+        "test": "q/o_profile.test.ts V5, q/friends.test.ts, final.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-148",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7rSearchProfile.test.ts",
+        "line": 137,
+        "title": "Breaks of the new lines of the profile go unnoticed",
+        "evidence": "[ordinary mistake] Tap, failure, notification, scope disposal and in-flight ordering faults now fail tests. Removing the new rememberAsked in the outgoing accepted branch still passes all 28 selected assertions. Check a fresh visit with the list held after learning acceptance from the list alone.",
+        "test": "accepted.log, scope.log, notify.log, q/friends.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-180",
+        "decision": null,
+        "status": "open",
+        "line": 177,
+        "evidence": "[ordinary mistake] Two mounted profiles sharing one API can both submit in the same turn before the store notification redraws the second. Two calls, versus one with a render between taps. Also on base. Check the shared fact synchronously before sending. No evidence of two concurrent interactive profiles in ordinary phone navigation.",
+        "test": "q/real.test.ts, final.log, control.log",
+        "class": "pre-existing",
+        "severity": "MINOR",
+        "title": "Two same-turn activations can both send from separate profile instances",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx"
+      }
+    ]
+  }
+}

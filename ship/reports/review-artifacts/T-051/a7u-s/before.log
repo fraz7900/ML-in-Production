@@ -1,0 +1,276 @@
+fault base put in session/authController.ts
+fault base put in SignedInApp.tsx
+fault base put in ui/ReportPanel.tsx
+fault base put in viewmodel/safetyOutbox.ts
+fault base put in screens/DiscoveryScreen.tsx
+fault base put in screens/ProfileScreen.tsx
+fault base put in viewmodel/askedRequests.ts
+  console.log
+    together Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock
+
+      at log (../../../../data/a7u-S/q/real.test.ts:45:10)
+
+  console.log
+    after render Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock
+
+      at log (../../../../data/a7u-S/q/real.test.ts:45:10)
+
+FAIL ../../../../data/a7u-S/q/real.test.ts (6.513 s)
+  ● Panel wiring profile
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "other"
+    Received: ""
+
+      31 |  input(s).onChangeText("words");await turn();s.render(null);await turn();
+      32 |  outbox.setDraftFor(FRIEND,"chat\0m2","other");outbox.giveUpDraft(FRIEND,place);
+    > 33 |  expect(outbox.draftFor(FRIEND,scope)).toBe("");expect(outbox.draft(FRIEND)).toBe("other");expect(outbox.draftFor(FRIEND,message)).toBe("first");
+         |                                                                              ^
+      34 |  const s2=form();await turn();expect(input(s2).value).toBe("");s2.render(null);outbox.giveUpDraft(FRIEND,place);
+      35 |  expect(outbox.draft(FRIEND)).toBe("other");outbox.close();expect(outbox.draft(FRIEND)).toBe("");expect(outbox.draftFor(FRIEND,message)).toBe("");
+      36 | })
+
+      at toBe (../../../../data/a7u-S/q/real.test.ts:33:78)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Panel wiring call
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "other"
+    Received: ""
+
+      31 |  input(s).onChangeText("words");await turn();s.render(null);await turn();
+      32 |  outbox.setDraftFor(FRIEND,"chat\0m2","other");outbox.giveUpDraft(FRIEND,place);
+    > 33 |  expect(outbox.draftFor(FRIEND,scope)).toBe("");expect(outbox.draft(FRIEND)).toBe("other");expect(outbox.draftFor(FRIEND,message)).toBe("first");
+         |                                                                              ^
+      34 |  const s2=form();await turn();expect(input(s2).value).toBe("");s2.render(null);outbox.giveUpDraft(FRIEND,place);
+      35 |  expect(outbox.draft(FRIEND)).toBe("other");outbox.close();expect(outbox.draft(FRIEND)).toBe("");expect(outbox.draftFor(FRIEND,message)).toBe("");
+      36 | })
+
+      at toBe (../../../../data/a7u-S/q/real.test.ts:33:78)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two offers together
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      43 |  await turn();a.tap("Send friend request");if(delay==="after render")await turn();
+      44 |  if(b.button("Send friend request"))b.tap("Send friend request");await turn();
+    > 45 |  console.log(delay,a.text(),b.text());expect(api.sendFriendRequest).toHaveBeenCalledTimes(1)
+         |                                                                     ^
+      46 |  }finally{a.render(null);b.render(null)}
+      47 | })
+      48 |
+
+      at toHaveBeenCalledTimes (../../../../data/a7u-S/q/real.test.ts:45:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two offers after render
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      43 |  await turn();a.tap("Send friend request");if(delay==="after render")await turn();
+      44 |  if(b.button("Send friend request"))b.tap("Send friend request");await turn();
+    > 45 |  console.log(delay,a.text(),b.text());expect(api.sendFriendRequest).toHaveBeenCalledTimes(1)
+         |                                                                     ^
+      46 |  }finally{a.render(null);b.render(null)}
+      47 | })
+      48 |
+
+      at toHaveBeenCalledTimes (../../../../data/a7u-S/q/real.test.ts:45:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    sent Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/o/lift.test.ts:60:10)
+
+  console.log
+    held Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/o/lift.test.ts:60:10)
+
+  console.log
+    off Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/o/lift.test.ts:60:10)
+
+FAIL ../../../../data/a7u-S/o/lift.test.ts
+  ● same sign-in suspension then active, POST sent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      61 |  if(how==="off"){expect(q.s.button(OFFER)).toBeDefined();return}
+      62 |  if(q.s.button(OFFER))await press(q.s,OFFER);
+    > 63 |  expect(q.posts.length).toBe(1);
+         |                         ^
+      64 |  }finally{q.end()}
+      65 | });
+      66 |
+
+      at toBe (../../../../data/a7u-S/o/lift.test.ts:63:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same sign-in suspension then active, POST held
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      61 |  if(how==="off"){expect(q.s.button(OFFER)).toBeDefined();return}
+      62 |  if(q.s.button(OFFER))await press(q.s,OFFER);
+    > 63 |  expect(q.posts.length).toBe(1);
+         |                         ^
+      64 |  }finally{q.end()}
+      65 | });
+      66 |
+
+      at toBe (../../../../data/a7u-S/o/lift.test.ts:63:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    incoming true true Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/q/friends.test.ts:35:10)
+
+  console.log
+    outgoing false true Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/q/friends.test.ts:35:10)
+
+FAIL ../../../../data/a7u-S/q/friends.test.ts
+  ● known accepted incoming while reconnecting
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   false,
+    -   false,
+    +   true,
+    +   true,
+      ]
+
+      33 |  q.w.list=[direction==="incoming"?theirs("accepted"):mine("accepted")];await q.visit();
+      34 |  const now=q.offered();await q.back();q.w.hold=true;await q.visit();const later=q.offered();
+    > 35 |  console.log(direction,now,later,q.s.text());expect([now,later]).toEqual([false,false])
+         |                                                                  ^
+      36 |  }finally{q.end()}
+      37 | })
+      38 | test("incoming pending becomes accepted",async()=>{
+
+      at toEqual (../../../../data/a7u-S/q/friends.test.ts:35:66)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● known accepted outgoing while reconnecting
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        false,
+    -   false,
+    +   true,
+      ]
+
+      33 |  q.w.list=[direction==="incoming"?theirs("accepted"):mine("accepted")];await q.visit();
+      34 |  const now=q.offered();await q.back();q.w.hold=true;await q.visit();const later=q.offered();
+    > 35 |  console.log(direction,now,later,q.s.text());expect([now,later]).toEqual([false,false])
+         |                                                                  ^
+      36 |  }finally{q.end()}
+      37 | })
+      38 | test("incoming pending becomes accepted",async()=>{
+
+      at toEqual (../../../../data/a7u-S/q/friends.test.ts:35:66)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● incoming pending becomes accepted
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      38 | test("incoming pending becomes accepted",async()=>{
+      39 |  const q=await search();try{
+    > 40 |  q.w.list=[theirs("pending")];await q.visit();expect(q.offered()).toBe(false);
+         |                                                                   ^
+      41 |  q.w.list=[theirs("accepted")];await q.a.online();await q.settle();console.log(q.s.text());expect(q.offered()).toBe(false)
+      42 |  }finally{q.end()}
+      43 | })
+
+      at Object.toBe (../../../../data/a7u-S/q/friends.test.ts:40:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/a7u-S/bursts.test.ts
+  ● new refusal while a doubt check is outstanding needs a fresh question even when the first times out
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      46 |  auth.suspended(a.sessionToken,mark);auth.suspended(a.sessionToken,mark);
+      47 |  expect(status).toHaveBeenCalledTimes(1);reject(new Error("offline"));await tick();
+    > 48 |  expect(status).toHaveBeenCalledTimes(2)
+         |                 ^
+      49 | });
+      50 |
+
+      at Object.toHaveBeenCalledTimes (../../../../data/a7u-S/bursts.test.ts:48:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    unsettled status deadline active true
+
+      at Object.log (../../../../data/a7u-S/counter.test.ts:24:31)
+
+FAIL ../../../../data/a7u-S/counter.test.ts
+  ● doubt and current refusal
+
+    TypeError: Cannot read properties of undefined (reading 'out')
+
+      29 |  const status=jest.fn(()=>new Promise(()=>{}));const {auth,a}=await setup(status);
+      30 |  const mark=auth.currentAsked();auth.connectionAccepted();auth.suspended(a.sessionToken,mark);
+    > 31 |  auth.suspended(a.sessionToken,auth.currentAsked());console.log("status while barred",auth.questions.out);
+         |                                                                                                      ^
+      32 |  expect(auth.getView().barred).not.toBeNull()
+      33 | })
+      34 |
+
+      at Object.out (../../../../data/a7u-S/counter.test.ts:31:102)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 5 failed, 1 passed, 6 total
+Tests:       11 failed, 6 passed, 17 total
+Snapshots:   0 total
+Time:        8.495 s
+Ran all test suites matching a7u-S/(counter|q/real|q/friends|o/lift|draft|bursts).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

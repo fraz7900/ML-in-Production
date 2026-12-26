@@ -1,0 +1,77 @@
+fault notify put in viewmodel/askedRequests.ts
+FAIL __tests__/a7rSearchProfile.test.ts (5.481 s)
+  ● F-T-054-136/121 & p13: conflict copy matches incoming, neutral, and closes open question list
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      45 | const press = async (app: ReturnType<typeof mount>, label: string) => {
+      46 |   const found = rawButton(app, label);
+    > 47 |   expect(found).toBeDefined();
+         |                 ^
+      48 |   (found!.props.onPress as () => void)();
+      49 |   await app.pass(50);
+      50 | };
+
+      at toBeDefined (__tests__/a7rSearchProfile.test.ts:47:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/a7rSearchProfile.test.ts:45:12)
+      at Object.press (__tests__/a7rSearchProfile.test.ts:138:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-054-137, 138, p6, p11: error replaced on standing request, accepted stays hidden, decline clears sent, question 106
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      45 | const press = async (app: ReturnType<typeof mount>, label: string) => {
+      46 |   const found = rawButton(app, label);
+    > 47 |   expect(found).toBeDefined();
+         |                 ^
+      48 |   (found!.props.onPress as () => void)();
+      49 |   await app.pass(50);
+      50 | };
+
+      at toBeDefined (__tests__/a7rSearchProfile.test.ts:47:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/a7rSearchProfile.test.ts:45:12)
+      at Object.press (__tests__/a7rSearchProfile.test.ts:183:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 2. 73=146: every open profile observes failure of an in-flight hello › restores hello on a second open profile when the in-flight send fails
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Ask a question"
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      90 |       expect(s1.text()).not.toContain("You've sent a request.");
+      91 |       expect(s1.drawn().some((one) => (one.props.accessibilityState as { busy?: boolean } | undefined)?.busy === true || one.props.busy === true)).toBe(true);
+    > 92 |       expect(s2.text()).not.toContain("Ask a question");
+         |                             ^
+      93 |       // (b) After a non-conflict failure, both offer the hello again.
+      94 |       send.reject(new ApiError("internal", 500));
+      95 |       await s1.pass();
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:92:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       3 failed, 25 passed, 28 total
+Snapshots:   0 total
+Time:        6.335 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

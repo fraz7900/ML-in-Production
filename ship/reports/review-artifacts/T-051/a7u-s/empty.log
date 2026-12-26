@@ -1,0 +1,68 @@
+  console.log
+    other draft and fallback chat [ 'same', '' ]
+
+      at log (../../../../data/a7u-S/q/empty.test.ts:35:41)
+
+  console.log
+    other draft and fallback profile [ '', '' ]
+
+      at log (../../../../data/a7u-S/q/empty.test.ts:35:41)
+
+FAIL ../../../../data/a7u-S/q/empty.test.ts (6.45 s)
+  ● empty practice Close after another chat form typed the same words
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "same",
+    -   "same",
+    +   "",
+      ]
+
+      34 |  await turn();input(other).onChangeText("same");await turn();expect(input(other).value).toBe("same");
+      35 |  card.tap("Close");await turn();console.log("other draft and fallback",context,[input(other).value,outbox.draft(FRIEND)]);
+    > 36 |  expect([input(other).value,outbox.draft(FRIEND)]).toEqual(["same","same"]);
+         |                                                    ^
+      37 |  }finally{other.render(null);card.render(null)}
+      38 | });
+      39 |
+
+      at toEqual (../../../../data/a7u-S/q/empty.test.ts:36:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● empty practice Close after another profile form typed the same words
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "same",
+    -   "same",
+    +   "",
+    +   "",
+      ]
+
+      34 |  await turn();input(other).onChangeText("same");await turn();expect(input(other).value).toBe("same");
+      35 |  card.tap("Close");await turn();console.log("other draft and fallback",context,[input(other).value,outbox.draft(FRIEND)]);
+    > 36 |  expect([input(other).value,outbox.draft(FRIEND)]).toEqual(["same","same"]);
+         |                                                    ^
+      37 |  }finally{other.render(null);card.render(null)}
+      38 | });
+      39 |
+
+      at toEqual (../../../../data/a7u-S/q/empty.test.ts:36:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        6.537 s
+Ran all test suites matching a7u-S/q/empty.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

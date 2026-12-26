@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "base": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "a60e09e6-582e-456f-9a1f-94578da17d4b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T14:28:59.152561+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. MAJOR 579 remains in a narrower two-form order with identical text. Practice and calls are off. The old unrelated-message loss is repaired through the real panel. 662 and 700 are repaired for cross-sign-in questions and scheduled retries. 690 and 691 only partly repaired. Fresh Astra S, d39141f3..652270b8. Evidence under data/a7u-S/. Serial simulated tests, shared build and mobile typecheck. No device, live services or full suite.",
+    "findings": [
+      {
+        "id": "F-T-048-579",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 183,
+        "title": "Close on an emptied card can discard a later report with identical words",
+        "evidence": "[missing context] A7u requires every other kept text to stay. Real PracticeReport and SafetyPanel sharing an outbox: type 'same' on the card, erase it, collapse Report, type 'same' in a separate profile report for that person, then Close the card. Both the other field and fallback empty. For a chat report only the fallback empties. Both controls pass on d39141f3. Empty display leaves a stale placeDraft entry, and text equality cannot identify a later draft. Retire the association on empty and bind it to a draft revision. Requires two forms, practice off. Ordinary Close, second Close, outbox teardown and C1 pass. Unchanged Astra extra also stays red for a separate reason: its two-argument draftShownAt leaves 'practice' scoped, whereas production passes the third argument. The approved a7sRound2 change tests the new signature alone.",
+        "test": "data/a7u-S/q/empty.test.ts, empty.log, emptyBase.log, draft.test.ts, q/real.test.ts, extra.test.ts, replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-662",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 483,
+        "title": "A real suspension's refusal is ignored if an \"active\" answer came just before it",
+        "evidence": "[missing context] Repaired. New token asks immediately with the old question held. Active, suspended, failed or absent old answers leave its count alone. Forty additional doubtful refusals coalesce behind one question and the count returns to zero. liftMark was monotone on base too. It is sampled when sending and compared only after the token check.",
+        "test": "extra.test.ts, keys.test.ts, final.log, replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-692",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 579,
+        "title": "A doubt of a new sign-in is forgotten while the old sign-in's question is still out",
+        "evidence": "[missing context] Repaired. Same person, new token, old question unanswered. N1 records A then B and bars B. Removing the reset fails the selected tests.",
+        "test": "q/o_more.test.ts N1, replay.log, reset.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-700",
+        "class": "new",
+        "title": "A scheduled doubt retry outlives explicit sign-out",
+        "severity": "MAJOR",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 740,
+        "status": "fixed",
+        "decision": null,
+        "evidence": "[ordinary mistake] Repaired. The scheduled five-second retry is cancelled by signOut. The separate in-flight deadline is 720.",
+        "test": "extra.test.ts, signout.log, replay.log"
+      },
+      {
+        "id": "F-T-048-694",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 740,
+        "title": "The timer of a doubt outlives the sign-out, against client-sync.md",
+        "evidence": "[ordinary mistake] Repaired. The original fake clock shows one waiting timer before sign-out and none afterwards.",
+        "test": "q/o_refusal.test.ts, replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-690",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 408,
+        "title": "The late thanks is never said when another form was open as it came",
+        "evidence": "[ordinary mistake] T3 and D4 now show the late thanks after another form closes. One success, open and close a further message form in that chat, and the same thanks appears again. Counts 0,1,0,1 for one report. Retire the delivered notice at the next opening while retaining undelivered ones.",
+        "test": "q/once.test.ts, final.log, q/o_report.test.ts T3 and D4, replay.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-691",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 408,
+        "title": "The late thanks is not said to a screen reader",
+        "evidence": "[ordinary mistake] Android polite live markup is present. iOS still records zero announcements. Notice only adds the live region. Use the covered-aware spoken hook once for each delivered receipt, with a mounted empty live region for Android.",
+        "test": "q/o_report.test.ts T6, replay.log, live.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-693",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 494,
+        "title": "Breaks of the new lines about refusals, drafts and the late thanks go unnoticed",
+        "evidence": "[ordinary mistake] Single loaded faults survived 28 selected tests each: decrement the current session instead of the captured one, permit overlapping doubts, omit draftScope from the real panel, or always clear the fallback. A7u does detect the scope reset, sign-out cancellation, wholesale deletion, missing live prop and dropped thanks. Add the late-count and panel checks to the suite.",
+        "test": "settle.log, overlap.log, panel.log, fallback.log, keys.test.ts, q/real.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-720",
+        "decision": null,
+        "status": "open",
+        "line": 486,
+        "evidence": "[ordinary mistake] On both revisions an in-flight status still has a live ten-second transport deadline after sign-out. Expiring it produces no retry. This is distinct from the scheduled doubt retry fixed in 700. Cancel outstanding transport deadlines on teardown if applying section 1 literally.",
+        "test": "counter.test.ts, final.log, control.log",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "title": "In-flight status deadline survives teardown",
+        "class": "pre-existing",
+        "severity": "MINOR"
+      },
+      {
+        "id": "F-T-048-721",
+        "decision": null,
+        "status": "open",
+        "line": 460,
+        "evidence": "[ordinary mistake] On both revisions a current refusal bars and starts another question while a doubtful one runs. Foreground while barred also permits overlap. Three of 3000 Opus schedules had reversed server sampling. Separately, a second doubt during a failing check waits for the five-second retry. No cross-session contamination or unbounded retry seen.",
+        "test": "counter.test.ts, bursts.test.ts, q/o_refusal.test.ts, final.log, control.log, replay.log",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "title": "Same-session checks can overlap when the reason for asking changes",
+        "class": "pre-existing",
+        "severity": "MINOR"
+      }
+    ]
+  }
+}

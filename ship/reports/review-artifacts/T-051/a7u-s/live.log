@@ -1,0 +1,28 @@
+fault live put in SignedInApp.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 690 & 691 (048): late thanks shows once after another form closes and is live › 690 & 691: keeps late thanks queued while another form is open, shows it live once closed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      245 |       expect(app.text()).toContain(REPORT_THANKS_TEXT);
+      246 |       const isLive = app.drawn().some((one) => one.props.accessibilityLiveRegion === "polite" && one.words.includes(REPORT_THANKS_TEXT));
+    > 247 |       expect(isLive).toBe(true);
+          |                      ^
+      248 |     } finally {
+      249 |       app.unmount();
+      250 |     }
+
+      at Object.toBe (__tests__/a7uLastSmall.test.ts:247:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 27 passed, 28 total
+Snapshots:   0 total
+Time:        8.578 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

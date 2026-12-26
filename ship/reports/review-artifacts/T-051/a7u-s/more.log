@@ -1,0 +1,124 @@
+  console.log
+    together Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock
+
+      at log (../../../../data/a7u-S/q/real.test.ts:45:10)
+
+  console.log
+    after render Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock
+
+      at log (../../../../data/a7u-S/q/real.test.ts:45:10)
+
+FAIL ../../../../data/a7u-S/q/real.test.ts (6.642 s)
+  ● two offers together
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      43 |  await turn();a.tap("Send friend request");if(delay==="after render")await turn();
+      44 |  if(b.button("Send friend request"))b.tap("Send friend request");await turn();
+    > 45 |  console.log(delay,a.text(),b.text());expect(api.sendFriendRequest).toHaveBeenCalledTimes(1)
+         |                                                                     ^
+      46 |  }finally{a.render(null);b.render(null)}
+      47 | })
+      48 |
+
+      at toHaveBeenCalledTimes (../../../../data/a7u-S/q/real.test.ts:45:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    incoming true true Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/q/friends.test.ts:35:10)
+
+  console.log
+    outgoing false false Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/q/friends.test.ts:35:10)
+
+  console.log
+    Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/a7u-S/q/friends.test.ts:41:76)
+
+FAIL ../../../../data/a7u-S/q/friends.test.ts
+  ● known accepted incoming while reconnecting
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   false,
+    -   false,
+    +   true,
+    +   true,
+      ]
+
+      33 |  q.w.list=[direction==="incoming"?theirs("accepted"):mine("accepted")];await q.visit();
+      34 |  const now=q.offered();await q.back();q.w.hold=true;await q.visit();const later=q.offered();
+    > 35 |  console.log(direction,now,later,q.s.text());expect([now,later]).toEqual([false,false])
+         |                                                                  ^
+      36 |  }finally{q.end()}
+      37 | })
+      38 | test("incoming pending becomes accepted",async()=>{
+
+      at toEqual (../../../../data/a7u-S/q/friends.test.ts:35:66)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● incoming pending becomes accepted
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      39 |  const q=await search();try{
+      40 |  q.w.list=[theirs("pending")];await q.visit();expect(q.offered()).toBe(false);
+    > 41 |  q.w.list=[theirs("accepted")];await q.a.online();await q.settle();console.log(q.s.text());expect(q.offered()).toBe(false)
+         |                                                                                                                ^
+      42 |  }finally{q.end()}
+      43 | })
+      44 |
+
+      at Object.toBe (../../../../data/a7u-S/q/friends.test.ts:41:112)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    unsettled status deadline active true
+
+      at Object.log (../../../../data/a7u-S/counter.test.ts:24:31)
+
+  console.log
+    status while barred 2
+
+      at Object.log (../../../../data/a7u-S/counter.test.ts:31:61)
+
+FAIL ../../../../data/a7u-S/draft.test.ts
+  ● erasing the shown text retires the place, even when a later chat draft has identical words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "same"
+    Received: ""
+
+      11 |  b.giveUpDraft(FRIEND,p);
+      12 |  expect(b.draftFor(FRIEND,"chat\0m1")).toBe("same");
+    > 13 |  expect(b.draft(FRIEND)).toBe("same");
+         |                          ^
+      14 | });
+      15 |
+
+      at Object.toBe (../../../../data/a7u-S/draft.test.ts:13:26)
+
+Test Suites: 3 failed, 1 passed, 4 total
+Tests:       4 failed, 6 passed, 10 total
+Snapshots:   0 total
+Time:        7.773 s
+Ran all test suites matching a7u-S/(counter|q/real|q/friends|draft).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,839 @@
+===== q1
+fault q1 put in session/authController.ts
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 662=692 (048): status question from an older sign-in never swallows doubt on the new sign-in › re-asks with the new sign-in's token when the old sign-in's question ends
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      77 |     await oldAsk;
+      78 |     for (let i = 0; i < 6; i += 1) await Promise.resolve();
+    > 79 |     expect(accountStatus).toHaveBeenCalledTimes(2);
+         |                           ^
+      80 |     expect(accountStatus.mock.calls[1]![0]).toBe(sB.sessionToken);
+      81 |   });
+      82 | });
+
+      at Object.toHaveBeenCalledTimes (__tests__/a7uLastSmall.test.ts:79:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 1. 662=692: status question counter is bound to the sign-in › asks at once with the new sign-in's key even while the old sign-in's question never ends
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      60 |     auth.suspended(sB.sessionToken, beforeProof);
+      61 |     // Must ask AT ONCE without waiting for oldQ to finish!
+    > 62 |     expect(accountStatus).toHaveBeenCalledTimes(2);
+         |                           ^
+      63 |     expect(accountStatus.mock.calls[1]![0]).toBe(sB.sessionToken);
+      64 |     // When oldQ eventually resolves, it starts nothing extra.
+      65 |     oldQ.resolve({ status: "active" });
+
+      at Object.toHaveBeenCalledTimes (__tests__/a7uRound2.test.ts:62:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 8 passed, 10 total
+Tests:       2 failed, 68 passed, 70 total
+Snapshots:   0 total
+Time:        11.132 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== none
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        11.225 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== q2
+fault q2 put in session/authController.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        11.336 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== q3
+fault q3 put in session/authController.ts
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 700=694 (048): signOut() ends the doubt and leaves no timer › cancels the armed doubt retry timer on signOut()
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      104 |     expect(timers.some((t) => !t.off && t.ms === 5_000)).toBe(true);
+      105 |     await auth.signOut();
+    > 106 |     expect(timers.filter((t) => t.ms === 5_000).every((t) => t.off)).toBe(true);
+          |                                                                      ^
+      107 |   });
+      108 | });
+      109 |
+
+      at Object.toBe (__tests__/a7uLastSmall.test.ts:106:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        4.288 s, estimated 12 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== q5
+fault q5 put in session/authController.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.308 s, estimated 12 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== q4
+fault q4 put in session/authController.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.467 s, estimated 12 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== q6
+fault q6 put in session/authController.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.107 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d1
+fault d1 put in viewmodel/safetyOutbox.ts
+FAIL __tests__/a7sRound2.test.ts
+  ● 2. F-T-048-579 (a, b, c): scopedDrafts lifecycle › (b) giveUpDraft clears scoped words shown at that place
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "call words"
+
+      83 |     outbox.draftShownAt(FRIEND, "call c1", "call\0");
+      84 |     outbox.giveUpDraft(FRIEND, "call c1");
+    > 85 |     expect(outbox.draftFor(FRIEND, "call\0")).toBe("");
+         |                                               ^
+      86 |   });
+      87 |
+      88 |   it("(c) a form explicitly emptied or sent keeps empty state instead of falling back to another form's draft", () => {
+
+      at Object.toBe (__tests__/a7sRound2.test.ts:85:47)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        3.987 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d2
+fault d2 put in viewmodel/safetyOutbox.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.06 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d3
+fault d3 put in viewmodel/safetyOutbox.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        3.891 s, estimated 4 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d4
+fault d4 put in viewmodel/safetyOutbox.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.071 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d5
+fault d5 put in ui/ReportPanel.tsx
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.143 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== d6
+fault d6 put in viewmodel/safetyOutbox.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.222 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== t1
+fault t1 put in SignedInApp.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 690 & 691 (048): late thanks shows once after another form closes and is live › 690 & 691: keeps late thanks queued while another form is open, shows it live once closed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      245 |       expect(app.text()).toContain(REPORT_THANKS_TEXT);
+      246 |       const isLive = app.drawn().some((one) => one.props.accessibilityLiveRegion === "polite" && one.words.includes(REPORT_THANKS_TEXT));
+    > 247 |       expect(isLive).toBe(true);
+          |                      ^
+      248 |     } finally {
+      249 |       app.unmount();
+      250 |     }
+
+      at Object.toBe (__tests__/a7uLastSmall.test.ts:247:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        4.191 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== t2
+fault t2 put in SignedInApp.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 690 & 691 (048): late thanks shows once after another form closes and is live › 690 & 691: keeps late thanks queued while another form is open, shows it live once closed
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Thanks, we received your report."
+    Received string:    "Friendscalm_foxFriendsFind friendsRequestsSettings"
+
+      243 |       panel.unmount();
+      244 |       await app.pass();
+    > 245 |       expect(app.text()).toContain(REPORT_THANKS_TEXT);
+          |                          ^
+      246 |       const isLive = app.drawn().some((one) => one.props.accessibilityLiveRegion === "polite" && one.words.includes(REPORT_THANKS_TEXT));
+      247 |       expect(isLive).toBe(true);
+      248 |     } finally {
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:245:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        4.194 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== s2
+fault s2 put in screens/DiscoveryScreen.tsx
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.442 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== s1
+fault s1 put in screens/DiscoveryScreen.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 640=631 (052): a dropped page does not swallow a due refresh › runs reread() when a dropped Show more page arrives with refreshDue set
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 4
+    Received: 3
+
+      151 |       more1.resolve({ items: [], nextCursor: null });
+      152 |       await s.pass();
+    > 153 |       expect(call).toBe(4);
+          |                    ^
+      154 |     } finally {
+      155 |       s.unmount();
+      156 |     }
+
+      at Object.toBe (__tests__/a7uLastSmall.test.ts:153:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        4.687 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== s3
+fault s3 put in screens/DiscoveryScreen.tsx
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.707 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a2
+fault a2 put in screens/ProfileScreen.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 73=146 & 147 (054): remember at tap, forget on non-conflict failure, hide beneath incoming/accepted › 146: remembers immediately on tap and forgets on non-conflict failure
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Ask a question"
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock"
+
+      186 |       try {
+      187 |         await s3.pass();
+    > 188 |         expect(s3.text()).toContain("Ask a question");
+          |                           ^
+      189 |       } finally {
+      190 |         s3.unmount();
+      191 |       }
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:188:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/b9Fixes.test.ts
+  ● F-T-054-72, 73, 74: notice sits above list, chips disabled while sending, nothing offered after send
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < -1
+    Received:   66
+
+      143 |   const failText = failApp.text();
+      144 |   expect(failText).toContain("Something went wrong");
+    > 145 |   expect(failText.indexOf("Something went wrong")).toBeLessThan(failText.indexOf("Choose other words"));
+          |                                                    ^
+      146 |   failApp.unmount();
+      147 | });
+      148 |
+
+      at Object.toBeLessThan (__tests__/b9Fixes.test.ts:145:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7rSearchProfile.test.ts
+  ● F-T-054-137, 138, p6, p11: error replaced on standing request, accepted stays hidden, decline clears sent, question 106
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      45 | const press = async (app: ReturnType<typeof mount>, label: string) => {
+      46 |   const found = rawButton(app, label);
+    > 47 |   expect(found).toBeDefined();
+         |                 ^
+      48 |   (found!.props.onPress as () => void)();
+      49 |   await app.pass(50);
+      50 | };
+
+      at toBeDefined (__tests__/a7rSearchProfile.test.ts:47:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/a7rSearchProfile.test.ts:45:12)
+      at Object.press (__tests__/a7rSearchProfile.test.ts:183:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 2. 73=146: every open profile observes failure of an in-flight hello › restores hello on a second open profile when the in-flight send fails
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Ask a question"
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicSomething went wrong. Please try again.ReportBlock"
+
+       95 |       await s1.pass();
+       96 |       await s2.pass();
+    >  97 |       expect(s1.text()).toContain("Ask a question");
+          |                         ^
+       98 |       expect(s2.text()).toContain("Ask a question");
+       99 |     } finally {
+      100 |       s1.unmount();
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:97:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 4 failed, 6 passed, 10 total
+Tests:       4 failed, 66 passed, 70 total
+Snapshots:   0 total
+Time:        3.972 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a1
+fault a1 put in screens/ProfileScreen.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 73=146 & 147 (054): remember at tap, forget on non-conflict failure, hide beneath incoming/accepted › 146: remembers immediately on tap and forgets on non-conflict failure
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Ask a question"
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      176 |       try {
+      177 |         await s2.pass();
+    > 178 |         expect(s2.text()).not.toContain("Ask a question");
+          |                               ^
+      179 |       } finally {
+      180 |         s2.unmount();
+      181 |       }
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:178:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7rSearchProfile.test.ts
+  ● F-T-054-73: after sending in this sign-in, reopening hides offers while list is still loading
+
+    expect(received).toBeUndefined()
+
+    Received: {"depth": 15, "owner": "", "props": {"busy": false, "disabled": false, "label": "Send friend request", "onPress": [Function onPress], "onPressIn": [Function onPressIn], "onPressOut": [Function pressOut], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart]}, "touchable": true, "type": [Function Button], "words": "Send friend request"}
+
+      244 |   const second = mount(React.createElement(ProfileScreen, { api: apiSlow, profile: OWL, own: CATALOG, onBack: jest.fn() }));
+      245 |   await second.pass(50);
+    > 246 |   expect(rawButton(second, "Send friend request")).toBeUndefined();
+          |                                                    ^
+      247 |   expect(second.text()).toContain(SENT_TEXT);
+      248 |   second.unmount();
+      249 | });
+
+      at Object.toBeUndefined (__tests__/a7rSearchProfile.test.ts:246:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 2. 73=146: every open profile observes failure of an in-flight hello › restores hello on a second open profile when the in-flight send fails
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Ask a question"
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      90 |       expect(s1.text()).not.toContain("You've sent a request.");
+      91 |       expect(s1.drawn().some((one) => (one.props.accessibilityState as { busy?: boolean } | undefined)?.busy === true || one.props.busy === true)).toBe(true);
+    > 92 |       expect(s2.text()).not.toContain("Ask a question");
+         |                             ^
+      93 |       // (b) After a non-conflict failure, both offer the hello again.
+      94 |       send.reject(new ApiError("internal", 500));
+      95 |       await s1.pass();
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:92:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 7. u7: a list started before send answered and resolving after does not wipe memory › keeps remembered hello when an older pre-answer list resolves after send succeeds
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      194 |       oldList.resolve({ items: [] });
+      195 |       await s2.pass();
+    > 196 |       expect(wasAsked(api, FRIEND)).toBe(true);
+          |                                     ^
+      197 |       expect(s2.text()).not.toContain("Send friend request");
+      198 |       expect(s2.text()).not.toContain("Ask a question");
+      199 |     } finally {
+
+      at Object.toBe (__tests__/a7uRound2.test.ts:196:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 3 failed, 7 passed, 10 total
+Tests:       4 failed, 66 passed, 70 total
+Snapshots:   0 total
+Time:        4.235 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a3
+fault a3 put in screens/ProfileScreen.tsx
+FAIL __tests__/a7rSearchProfile.test.ts
+  ● F-T-054-137, 138, p6, p11: error replaced on standing request, accepted stays hidden, decline clears sent, question 106
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Friend request sent."
+    Received string:        "Backquiet_owlYou both like music and speak EnglishEnglishMusicFriend request sent.ReportBlock"
+
+      206 |   setR6(1);
+      207 |   await app6.pass(50);
+    > 208 |   expect(app6.text()).not.toContain("Friend request sent.");
+          |                           ^
+      209 |   app6.unmount();
+      210 |
+      211 |   const qSent: unknown[] = [];
+
+      at Object.toContain (__tests__/a7rSearchProfile.test.ts:208:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        4.243 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a4
+fault a4 put in screens/ProfileScreen.tsx
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        4.278 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a5
+fault a5 put in screens/ProfileScreen.tsx
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 73=146 & 147 (054): remember at tap, forget on non-conflict failure, hide beneath incoming/accepted › 146: remembers immediately on tap and forgets on non-conflict failure
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Ask a question"
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      176 |       try {
+      177 |         await s2.pass();
+    > 178 |         expect(s2.text()).not.toContain("Ask a question");
+          |                               ^
+      179 |       } finally {
+      180 |         s2.unmount();
+      181 |       }
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:178:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 7. u7: a list started before send answered and resolving after does not wipe memory › keeps remembered hello when an older pre-answer list resolves after send succeeds
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      194 |       oldList.resolve({ items: [] });
+      195 |       await s2.pass();
+    > 196 |       expect(wasAsked(api, FRIEND)).toBe(true);
+          |                                     ^
+      197 |       expect(s2.text()).not.toContain("Send friend request");
+      198 |       expect(s2.text()).not.toContain("Ask a question");
+      199 |     } finally {
+
+      at Object.toBe (__tests__/a7uRound2.test.ts:196:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 8 passed, 10 total
+Tests:       2 failed, 68 passed, 70 total
+Snapshots:   0 total
+Time:        4.223 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a6
+fault a6 put in viewmodel/askedRequests.ts
+FAIL __tests__/a7uLastSmall.test.ts
+  ● 73=146 & 147 (054): remember at tap, forget on non-conflict failure, hide beneath incoming/accepted › 146: remembers immediately on tap and forgets on non-conflict failure
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Ask a question"
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      176 |       try {
+      177 |         await s2.pass();
+    > 178 |         expect(s2.text()).not.toContain("Ask a question");
+          |                               ^
+      179 |       } finally {
+      180 |         s2.unmount();
+      181 |       }
+
+      at Object.toContain (__tests__/a7uLastSmall.test.ts:178:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        4.045 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a7
+fault a7 put in viewmodel/askedRequests.ts
+FAIL __tests__/a7uRound2.test.ts
+  ● 7. u7: a list started before send answered and resolving after does not wipe memory › keeps remembered hello when an older pre-answer list resolves after send succeeds
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      194 |       oldList.resolve({ items: [] });
+      195 |       await s2.pass();
+    > 196 |       expect(wasAsked(api, FRIEND)).toBe(true);
+          |                                     ^
+      197 |       expect(s2.text()).not.toContain("Send friend request");
+      198 |       expect(s2.text()).not.toContain("Ask a question");
+      199 |     } finally {
+
+      at Object.toBe (__tests__/a7uRound2.test.ts:196:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        3.891 s, estimated 5 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a8
+fault a8 put in SignedInApp.tsx
+FAIL __tests__/a7uRound2.test.ts
+  ● 3. 73: askedRequests lives as long as the scope, not the drawn app › keeps remembered request across SignedInApp remount in the same scope and clears on scope.close()
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      121 |     expect(wasAsked(api, FRIEND)).toBe(true);
+      122 |     scope.close();
+    > 123 |     expect(wasAsked(api, FRIEND)).toBe(false);
+          |                                   ^
+      124 |   });
+      125 | });
+      126 |
+
+      at Object.toBe (__tests__/a7uRound2.test.ts:123:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        3.875 s, estimated 4 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a9
+fault a9 put in screens/ProfileScreen.tsx
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        3.887 s, estimated 4 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a10
+fault a10 put in screens/ProfileScreen.tsx
+FAIL __tests__/a7uRound2.test.ts
+  ● 2. 73=146: every open profile observes failure of an in-flight hello › restores hello on a second open profile when the in-flight send fails
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "You've sent a request."
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock"
+
+      88 |       await s2.pass();
+      89 |       // (a) While s1 is sending: s1 stays on the disabled/busy offer (not "sent"); s2 offers nothing.
+    > 90 |       expect(s1.text()).not.toContain("You've sent a request.");
+         |                             ^
+      91 |       expect(s1.drawn().some((one) => (one.props.accessibilityState as { busy?: boolean } | undefined)?.busy === true || one.props.busy === true)).toBe(true);
+      92 |       expect(s2.text()).not.toContain("Ask a question");
+      93 |       // (b) After a non-conflict failure, both offer the hello again.
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:90:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/b9Fixes.test.ts
+  ● F-T-054-72, 73, 74: notice sits above list, chips disabled while sending, nothing offered after send
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+      117 |   // F-T-054-74: chips disabled while sending.
+      118 |   const chipWhileSending = app.drawn().find(({ props, words }) => props.accessibilityRole === "button" && words.includes("Tea or coffee"));
+    > 119 |   expect((chipWhileSending?.props.accessibilityState as { disabled?: boolean } | undefined)?.disabled).toBe(true);
+          |                                                                                                        ^
+      120 |   // Finish send.
+      121 |   resolveSend(makeRequest({ from: OTHER, introPromptId: "ask_tea" }));
+      122 |   await app.pass(50);
+
+      at Object.toBe (__tests__/b9Fixes.test.ts:119:104)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 8 passed, 10 total
+Tests:       2 failed, 68 passed, 70 total
+Snapshots:   0 total
+Time:        3.954 s, estimated 4 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a11
+fault a11 put in screens/ProfileScreen.tsx
+FAIL __tests__/l6AskedAlready.test.ts
+  ● F-T-054-73: outgoing pending request hides offers, ending restores them, and conflict after decline shows the neutral sentence
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "You've sent a request. You'll be friends when they accept."
+    Received string:        "Backquiet_owlYou both like music and speak EnglishEnglishUrduMusicYou've sent a request. You'll be friends when they accept.ReportBlock"
+
+      64 |   setResync?.(1);
+      65 |   await app.pass(50);
+    > 66 |   expect(app.text()).not.toContain(SENT_TEXT);
+         |                          ^
+      67 |   expect(rawButton(app, "Send friend request")).toBeDefined();
+      68 |
+      69 |   // Server answers conflict after decline -> shows the neutral sentence, never "Something went wrong".
+
+      at Object.toContain (__tests__/l6AskedAlready.test.ts:66:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7uRound2.test.ts
+  ● 5. 147: clears 'They've already asked you.' once their request is gone › removes ASKED_YOU_TEXT when a later list no longer has the incoming request
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Ask a question"
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock"
+
+      161 |       await s.pass();
+      162 |       expect(s.text()).not.toContain("They've already asked you.");
+    > 163 |       expect(s.text()).toContain("Ask a question");
+          |                        ^
+      164 |     } finally {
+      165 |       s.unmount();
+      166 |     }
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:163:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 8 passed, 10 total
+Tests:       2 failed, 68 passed, 70 total
+Snapshots:   0 total
+Time:        3.969 s, estimated 4 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a12
+fault a12 put in screens/ProfileScreen.tsx
+FAIL __tests__/a7uRound2.test.ts
+  ● 5. 147: clears 'They've already asked you.' once their request is gone › removes ASKED_YOU_TEXT when a later list no longer has the incoming request
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "They've already asked you."
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestThey've already asked you. Answer under Requests.Choose other wordsAsk a questionReportBlock"
+
+      160 |       setResyncs(1);
+      161 |       await s.pass();
+    > 162 |       expect(s.text()).not.toContain("They've already asked you.");
+          |                            ^
+      163 |       expect(s.text()).toContain("Ask a question");
+      164 |     } finally {
+      165 |       s.unmount();
+
+      at Object.toContain (__tests__/a7uRound2.test.ts:162:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 9 passed, 10 total
+Tests:       1 failed, 69 passed, 70 total
+Snapshots:   0 total
+Time:        3.98 s, estimated 4 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a13
+fault a13 put in screens/ProfileScreen.tsx
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        3.619 s, estimated 4 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== a14
+fault a14 put in viewmodel/askedRequests.ts
+
+Test Suites: 10 passed, 10 total
+Tests:       70 passed, 70 total
+Snapshots:   0 total
+Time:        3.519 s, estimated 4 s
+Ran all test suites matching __tests__/(a7u|a7r|a7s|l6Asked|b9Fixes|b10Late|a7qSearch).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

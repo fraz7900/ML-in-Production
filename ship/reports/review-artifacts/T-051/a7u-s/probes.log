@@ -1,0 +1,93 @@
+  console.log
+    sent Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/o/lift.test.ts:60:10)
+
+  console.log
+    held Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/o/lift.test.ts:60:10)
+
+  console.log
+    off Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/a7u-S/o/lift.test.ts:60:10)
+
+FAIL ../../../../data/a7u-S/o/lift.test.ts (6.37 s)
+  ● same sign-in suspension then active, POST sent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      61 |  if(how==="off"){expect(q.s.button(OFFER)).toBeDefined();return}
+      62 |  if(q.s.button(OFFER))await press(q.s,OFFER);
+    > 63 |  expect(q.posts.length).toBe(1);
+         |                         ^
+      64 |  }finally{q.end()}
+      65 | });
+      66 |
+
+      at toBe (../../../../data/a7u-S/o/lift.test.ts:63:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same sign-in suspension then active, POST held
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      61 |  if(how==="off"){expect(q.s.button(OFFER)).toBeDefined();return}
+      62 |  if(q.s.button(OFFER))await press(q.s,OFFER);
+    > 63 |  expect(q.posts.length).toBe(1);
+         |                         ^
+      64 |  }finally{q.end()}
+      65 | });
+      66 |
+
+      at toBe (../../../../data/a7u-S/o/lift.test.ts:63:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    [ 0, 1, 0, 1 ] 1
+
+      at Object.log (../../../../data/a7u-S/q/once.test.ts:31:10)
+
+FAIL ../../../../data/a7u-S/q/once.test.ts
+  ● a single success while another form is open, close, reopen and close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        0,
+        1,
+        0,
+    -   0,
+    +   1,
+      ]
+
+      29 |  await open(c,0);await c.e.type(WORDS,"a");await send(c,3000);await back(c);await open(c,1);await step(4000);
+      30 |  const counts=[count(c)]; await back(c);counts.push(count(c));await open(c,2);counts.push(count(c));await back(c);counts.push(count(c));
+    > 31 |  console.log(counts,c.reports().length);expect(counts).toEqual([0,1,0,0])
+         |                                                        ^
+      32 |  }finally{c.done()}
+      33 | })
+      34 |
+
+      at Object.toEqual (../../../../data/a7u-S/q/once.test.ts:31:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       3 failed, 6 passed, 9 total
+Snapshots:   0 total
+Time:        10.455 s
+Ran all test suites matching a7u-S/(o/lift|q/once|keys|o/pages).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

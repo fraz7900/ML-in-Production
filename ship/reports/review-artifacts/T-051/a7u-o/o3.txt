@@ -1,0 +1,56 @@
+    600 orders, loss 0: barred at the end 273, with a present 403 221, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    600 orders, loss 0.35: barred at the end 288, with a present 403 224, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+    questions 1 1 timers before/after sign-out 1 0 state signedOut
+    30 old refusals within 1.5 s: 4 questions
+FAIL ../../../../data/a7u-O/opus/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+    expect(received).toBe(expected) // Object.is equality
+    Expected: 0
+    Received: 1
+  ● loss 0.35: random orders (a third of the questions is lost)
+    expect(received).toBe(expected) // Object.is equality
+    Expected: 0
+    Received: 1
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 4 passed, 6 total
+Snapshots:   0 total
+Time:        4.011 s
+Ran all test suites matching a7u-O/(opus/q/o_refusal|astra/s/postlift).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

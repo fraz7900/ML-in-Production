@@ -1,0 +1,71 @@
+  console.log
+    [
+      'GET /v1/discovery?interests=music&limit=20',
+      'GET /v1/discovery?interests=music&limit=20'
+    ] [ 'G', 'H', 'J' ]
+
+      at log (../../../../data/a7u-O/astra/o/queue.test.ts:51:10)
+
+  console.log
+    [
+      'GET /v1/discovery?interests=music&limit=20',
+      'GET /v1/discovery?interests=music&cursor=acct_MMMMMMMMMMMMMMMMMMMMMM&limit=20',
+      'GET /v1/discovery?interests=music&limit=20'
+    ] [ 'G', 'H', 'J' ]
+
+      at log (../../../../data/a7u-O/astra/o/queue.test.ts:51:10)
+
+  console.log
+    Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/a7u-O/astra/o/remount.test.ts:47:10)
+
+  console.log
+    Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/a7u-O/astra/o/session.test.ts:43:10)
+
+
+FAIL ../../../../data/a7u-O/astra/extra.test.ts
+  ● 579: closing a practice report preserves unrelated chat drafts
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "practice"
+
+      37 |  o.setDraftFor(FRIEND,"profile\0","practice");o.draftShownAt(FRIEND,cardPlace("r1"));
+      38 |  o.giveUpDraft(FRIEND,cardPlace("r1"));
+    > 39 |  expect(o.draftFor(FRIEND,"profile\0")).toBe("");
+         |                                         ^
+      40 |  expect(o.draftFor(FRIEND,"chat\0m1")).toBe("first");expect(o.draftFor(FRIEND,"chat\0m2")).toBe("second")
+      41 | });
+      42 |
+
+      at Object.toBe (../../../../data/a7u-O/astra/extra.test.ts:39:41)
+
+FAIL ../../../../data/a7u-O/astra/bursts.test.ts
+  ● new refusal while a doubt check is outstanding needs a fresh question even when the first times out
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 2
+    Received number of calls: 1
+
+      46 |  auth.suspended(a.sessionToken,mark);auth.suspended(a.sessionToken,mark);
+      47 |  expect(status).toHaveBeenCalledTimes(1);reject(new Error("offline"));await tick();
+    > 48 |  expect(status).toHaveBeenCalledTimes(2)
+         |                 ^
+      49 | });
+      50 |
+
+      at Object.toHaveBeenCalledTimes (../../../../data/a7u-O/astra/bursts.test.ts:48:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 3 passed, 5 total
+Tests:       2 failed, 9 passed, 11 total
+Snapshots:   0 total
+Time:        8.11 s
+Ran all test suites matching a7u-O/astra/(extra|bursts|o/session|o/remount|o/queue).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

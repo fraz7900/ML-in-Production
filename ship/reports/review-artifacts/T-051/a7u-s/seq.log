@@ -1,0 +1,28 @@
+fault seq put in viewmodel/askedRequests.ts
+FAIL __tests__/a7uRound2.test.ts
+  ● 7. u7: a list started before send answered and resolving after does not wipe memory › keeps remembered hello when an older pre-answer list resolves after send succeeds
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      194 |       oldList.resolve({ items: [] });
+      195 |       await s2.pass();
+    > 196 |       expect(wasAsked(api, FRIEND)).toBe(true);
+          |                                     ^
+      197 |       expect(s2.text()).not.toContain("Send friend request");
+      198 |       expect(s2.text()).not.toContain("Ask a question");
+      199 |     } finally {
+
+      at Object.toBe (__tests__/a7uRound2.test.ts:196:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 3 passed, 4 total
+Tests:       1 failed, 27 passed, 28 total
+Snapshots:   0 total
+Time:        6.048 s
+Ran all test suites matching __tests__/(a7u.*|a7sRound2|a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
