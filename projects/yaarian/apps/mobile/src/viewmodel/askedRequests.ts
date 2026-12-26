@@ -1,6 +1,6 @@
 import type { AccountId } from "@yaarian/shared";
 
-/** People asked in the current sign-in, scoped to `api` (F-T-054-73, 146). Cleared when the scope closes. */
+/** Confirmed requests and pending attempts in the current sign-in (F-T-054-73, 146). */
 const bySession = new WeakMap<object, Set<AccountId>>();
 const inFlight = new WeakMap<object, Set<AccountId>>();
 const doneAt = new WeakMap<object, Map<AccountId, number>>();
@@ -28,14 +28,15 @@ export const subscribeAsked = (api: object, fn: () => void): (() => void) => {
   group.add(fn);
   return () => void group.delete(fn);
 };
-export const wasAsked = (api: object, id: AccountId): boolean => bySession.get(api)?.has(id) ?? false;
+export const confirmedAsked = (api: object, id: AccountId): boolean => bySession.get(api)?.has(id) ?? false;
+export const wasAsked = (api: object, id: AccountId): boolean => confirmedAsked(api, id) || (inFlight.get(api)?.has(id) ?? false);
 export const rememberAsked = (api: object, id: AccountId): void => { setOf(bySession, api).add(id); notify(api); };
 export const forgetAsked = (api: object, id: AccountId): void => { bySession.get(api)?.delete(id); notify(api); };
-export const startSendingAsked = (api: object, id: AccountId): void => { setOf(bySession, api).add(id); setOf(inFlight, api).add(id); notify(api); };
+export const startSendingAsked = (api: object, id: AccountId): void => { setOf(inFlight, api).add(id); notify(api); };
 export const finishSendingAsked = (api: object, id: AccountId, keep: boolean): void => {
   inFlight.get(api)?.delete(id);
-  if (!keep) bySession.get(api)?.delete(id);
-  else {
+  if (keep) {
+    setOf(bySession, api).add(id);
     const map = doneAt.get(api) ?? new Map<AccountId, number>();
     map.set(id, bump(api));
     doneAt.set(api, map);
@@ -45,6 +46,7 @@ export const finishSendingAsked = (api: object, id: AccountId, keep: boolean): v
 export const nextAskedReadSeq = (api: object): number => bump(api);
 export const canForgetAsked = (api: object, id: AccountId, readSeq: number): boolean =>
   !(inFlight.get(api)?.has(id) ?? false) && readSeq > (doneAt.get(api)?.get(id) ?? 0);
+export const cancelSendingAsked = (api: object): void => { inFlight.delete(api); notify(api); };
 export const clearAskedRequests = (api: object): void => {
   for (const map of [bySession, inFlight, doneAt, seq]) map.delete(api);
   notify(api);

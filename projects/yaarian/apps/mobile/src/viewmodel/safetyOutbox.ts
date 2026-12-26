@@ -105,11 +105,11 @@ export class SafetyOutbox implements ScopeOwned {
   private closed = false;
   private reportOnWay = false;
   /** Words for a report that the server does not have yet, by person (T-053 S9). In memory only, like all here. */
-  private readonly drafts = new Map<AccountId, string>();
+  private readonly drafts = new Map<AccountId, { words: string }>();
   /** Per-form drafts keyed by person, place, and message (F-T-048-579). */
-  private readonly scopedDrafts = new Map<string, string>();
+  private readonly scopedDrafts = new Map<string, { words: string }>();
   /** Exact draft shown at each place, so Close drops only that form's text (F-T-048-579). */
-  private readonly placeDraft = new Map<string, { scopeKey?: string; text: string }>();
+  private readonly placeDraft = new Map<string, { scopedKey?: string; draft: { words: string } }>();
   /** Which message's report form is currently showing the person's draft (579). */
   private readonly openMessageForm = new Map<AccountId, string>();
   /** Every open report form (with or without a messageId), by instance token (661). */
@@ -153,19 +153,20 @@ export class SafetyOutbox implements ScopeOwned {
 
   getReportOnWay = (): boolean => this.reportOnWay;
 
-  draft = (accountId: AccountId): string => this.drafts.get(accountId) ?? "";
+  draft = (accountId: AccountId): string => this.drafts.get(accountId)?.words ?? "";
 
   draftFor = (accountId: AccountId, scopeKey: string): string => {
     const key = `${accountId}\0${scopeKey}`;
-    return this.scopedDrafts.has(key) ? this.scopedDrafts.get(key)! : (this.drafts.get(accountId) ?? "");
+    return this.scopedDrafts.get(key)?.words ?? this.draft(accountId);
   };
 
   setDraftFor(accountId: AccountId, scopeKey: string, words: string): void {
     if (this.closed) return;
     const key = `${accountId}\0${scopeKey}`;
-    this.scopedDrafts.set(key, words);
+    const draft = { words };
+    this.scopedDrafts.set(key, draft);
     if (words === "") this.forgetDraft(accountId);
-    else this.drafts.set(accountId, words);
+    else this.drafts.set(accountId, draft);
     this.publish(this.people);
   }
 
@@ -173,15 +174,17 @@ export class SafetyOutbox implements ScopeOwned {
   setDraft(accountId: AccountId, words: string): void {
     if (this.closed) return;
     if (words === "") this.forgetDraft(accountId);
-    else this.drafts.set(accountId, words);
+    else this.drafts.set(accountId, { words });
     this.publish(this.people);
   }
 
   /** A form at `place` shows the words about this person, or they were typed there. */
   draftShownAt(accountId: AccountId, place: string, scopeKey?: string): void {
-    const shown = scopeKey === undefined ? this.draft(accountId) : this.draftFor(accountId, scopeKey);
-    if (shown === "") return;
-    this.placeDraft.set(`${accountId}\0${place}`, { ...(scopeKey === undefined ? {} : { scopeKey }), text: shown });
+    const key = `${accountId}\0${place}`;
+    const scopedKey = scopeKey === undefined ? undefined : `${accountId}\0${scopeKey}`;
+    const draft = (scopedKey === undefined ? undefined : this.scopedDrafts.get(scopedKey)) ?? this.drafts.get(accountId);
+    if (!draft?.words) this.placeDraft.delete(key);
+    else this.placeDraft.set(key, { ...(scopedKey === undefined ? {} : { scopedKey }), draft });
   }
 
   /** "Close" at `place`: it gives up only words that were typed or shown there (F-T-048-579). */
@@ -190,11 +193,8 @@ export class SafetyOutbox implements ScopeOwned {
     const held = this.placeDraft.get(key);
     if (held === undefined) return;
     this.placeDraft.delete(key);
-    if (held.scopeKey !== undefined) {
-      const scopedKey = `${accountId}\0${held.scopeKey}`;
-      if (this.scopedDrafts.get(scopedKey) === held.text) this.scopedDrafts.set(scopedKey, "");
-    }
-    if (this.draft(accountId) === held.text) this.setDraft(accountId, "");
+    if (held.scopedKey !== undefined && this.scopedDrafts.get(held.scopedKey) === held.draft) this.scopedDrafts.set(held.scopedKey, { words: "" });
+    if (this.drafts.get(accountId) === held.draft) this.setDraft(accountId, "");
     else this.publish(this.people);
   }
 
@@ -224,7 +224,7 @@ export class SafetyOutbox implements ScopeOwned {
     if (request.kind !== "report" || request.report.text === undefined) return;
     const person = request.report.targetAccountId;
     const scopeKey = `${person}\0${request.report.context}\0${request.report.messageId ?? ""}`;
-    if (this.scopedDrafts.get(scopeKey)?.trim() === request.report.text) this.scopedDrafts.set(scopeKey, "");
+    if (this.scopedDrafts.get(scopeKey)?.words.trim() === request.report.text) this.scopedDrafts.set(scopeKey, { words: "" });
     const shownMsg = this.openMessageForm.get(person);
     if (shownMsg !== undefined && request.report.messageId !== undefined && shownMsg !== request.report.messageId) return;
     if (this.draft(person).trim() === request.report.text) this.forgetDraft(person);

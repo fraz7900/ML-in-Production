@@ -40,7 +40,8 @@ import { CHAT_GONE_TEXT } from "./viewmodel/goneTexts";
 import { createLatestOnly } from "./viewmodel/latestOnly";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
-import { clearAskedRequests } from "./viewmodel/askedRequests";
+import { cancelSendingAsked, clearAskedRequests } from "./viewmodel/askedRequests";
+import { useSpoken } from "./ui/useSpoken";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -118,6 +119,11 @@ function WaitScreen({ title, state, onSignOut, onBack }: { title: string; state:
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
+function LateReportThanks({ text }: { text: string | null }) {
+  useSpoken(text);
+  return text === null ? null : <Notice text={text} live />;
+}
+
 export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onStood, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined, follows = null, callsOut = false }: SignedInAppProps) {
   const styles = useStyles();
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
@@ -140,7 +146,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     setEditSaving(saving);
   };
   useEffect(() => {
-    scope?.owned("askedRequests", () => ({ close: () => clearAskedRequests(api), finish: () => Promise.resolve() }));
+    scope?.owned("askedRequests", () => {
+      const clear = () => { clearAskedRequests(scope); clearAskedRequests(api); };
+      return { hold: () => cancelSendingAsked(scope), close: clear, finish: async () => clear() };
+    });
   }, [scope, api]);
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
   const loadEditProfile = () => {
@@ -243,12 +252,19 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const notices = outbox === null ? null : <SafetyNotices outbox={outbox} covered={covered} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   const [reportNotice, setReportNotice] = useState<string | null>(null);
   const [, setFormTick] = useState(0);
+  const visibleThanks = outbox?.hasOpenForm() === true ? null : reportNotice;
+  const thanksShown = useRef(false);
+  useEffect(() => { thanksShown.current = visibleThanks !== null; }, [visibleThanks]);
   useEffect(() => {
     setReportNotice(null);
   }, [tab, chatWith]);
   useEffect(
     () =>
       outbox?.subscribe(() => {
+        if (thanksShown.current && outbox.hasOpenForm()) {
+          thanksShown.current = false;
+          setReportNotice(null);
+        }
         setFormTick((t) => t + 1);
       }),
     [outbox],
@@ -405,7 +421,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const banner = (
     <>
       <Notice text={notice} tone={noticeTone} />
-      {reportNotice === null || outbox?.hasOpenForm() === true ? null : <Notice text={reportNotice} live />}
+      <LateReportThanks text={visibleThanks} />
     </>
   );
 
@@ -495,7 +511,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
           catalog.data === null ? (
             <WaitScreen title="Find friends" state={catalog} onSignOut={onSignOut} />
           ) : (
-            <DiscoveryScreen api={api} resyncs={resyncs} catalog={catalog.data} own={profile.data} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />
+            <DiscoveryScreen api={api} scope={scope} resyncs={resyncs} catalog={catalog.data} own={profile.data} outbox={outbox} practice={practice} {...(blockPeer === undefined ? {} : { blockPeer })} />
           )
         ) : null}
         {tab === "requests" ? <RequestsScreen api={api} resyncs={resyncs} me={session.accountId} bus={bus} onFriendsChanged={reloadFriends} onAcceptedQuestion={acceptedQuestion} scope={scope} /> : null}

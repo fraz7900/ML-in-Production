@@ -1,6 +1,6 @@
 import { mount, type Mounted } from "../test-support/realApp/mount";
 import React from "react";
-import { Platform } from "react-native";
+import { AccessibilityInfo, Platform } from "react-native";
 import { AppRoot } from "../App";
 import { EventBus } from "../src/events/bus";
 import { appOwnerFor } from "../src/session/appOwner";
@@ -8,6 +8,7 @@ import { SessionStore } from "../src/session/sessionStore";
 import { PracticeReport } from "../src/ui/PracticeReport";
 import { REPORT_THANKS_TEXT, SafetyPanel } from "../src/ui/ReportPanel";
 import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
+import { wasAsked } from "../src/viewmodel/askedRequests";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeMessage, makeRequest } from "../test-support/fixtures";
 import { memoryStorage, sessionOf } from "../test-support/storageFakes";
 
@@ -56,6 +57,7 @@ function action(app: Mounted, label: string, index = 0) {
 }
 
 async function press(app: Mounted, label: string, index = 0) {
+  await app.pass(650);
   const button = action(app, label, index);
   if (button === undefined) throw new Error(`No ${label} in ${app.text()}`);
   button.props.onClick!(event);
@@ -185,6 +187,11 @@ test.each(["sent", "held", "off"] as const)("73: same sign-in suspension then ac
       await q.app.pass();
     }
     expect(action(q.app, OFFER) !== undefined).toBe(how !== "sent");
+    if (how === "sent") {
+      expect(wasAsked(scope!, FRIEND)).toBe(true);
+      await auth.signOut();
+      expect(wasAsked(scope!, FRIEND)).toBe(false);
+    }
   } finally {
     q.app.unmount();
   }
@@ -238,7 +245,9 @@ test.each([[FRIEND, ME], [ME, FRIEND]])("147: no hello after an accepted request
 });
 
 // Opus R1: after a late thanks has appeared, opening and closing another form does not replay it.
-test("710: a visible thanks does not return after later report forms", async () => {
+test.each([false, true])("710: late thanks appears and is spoken once (arrives with a form open: %s)", async (whileOpen) => {
+  if (whileOpen) jest.replaceProperty(Platform, "OS", "ios");
+  const spoken = jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
   const q = await phoneApp();
   const post = deferred<Response>();
   try {
@@ -256,8 +265,14 @@ test("710: a visible thanks does not return after later report forms", async () 
     await press(q.app, "Send report");
     expect(q.sent).toContain("POST /v1/reports");
     await press(q.app, "Back");
+    if (whileOpen) await press(q.app, "Report message", 1);
     post.resolve(new Response(null, { status: 204 }));
     await q.app.pass();
+    if (whileOpen) {
+      expect(q.app.text()).not.toContain(REPORT_THANKS_TEXT);
+      expect(spoken.mock.calls.filter(([line]) => line === REPORT_THANKS_TEXT)).toHaveLength(0);
+      await press(q.app, "Back");
+    }
     const first = q.app.text().includes(REPORT_THANKS_TEXT);
     await press(q.app, "Report message", 1);
     const beside = q.app.text().includes(REPORT_THANKS_TEXT);
@@ -266,6 +281,7 @@ test("710: a visible thanks does not return after later report forms", async () 
     await press(q.app, "Report message", 2);
     await press(q.app, "Back");
     expect([first, beside, second, q.app.text().includes(REPORT_THANKS_TEXT)]).toEqual([true, false, false, false]);
+    if (whileOpen) expect(spoken.mock.calls.filter(([line]) => line === REPORT_THANKS_TEXT)).toHaveLength(1);
   } finally {
     q.app.unmount();
   }
