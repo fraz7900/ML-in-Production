@@ -322,10 +322,7 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
       const pool = {
         connect: async () => fakeClient,
       } as unknown as typeof suite.pool;
-      const cleanMod = await import("./small-clean.js");
       let heldStarted = false;
-      const origRun = vi.spyOn(cleanMod, "runSmallCleanOnce");
-      void origRun;
       // Wrap pool so pass 1 fails (connect throw), pass 2 succeeds (2 connects), pass 3 is held on step 1.
       let connectCount = 0;
       const trackedPool = {
@@ -385,10 +382,17 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
       await closing;
       expect(closed).toBe(true);
 
-      // No further pass runs after close().
+      // No further pass runs after close(), and no timer is left behind (closeLeavesTimers).
+      expect(vi.getTimerCount()).toBe(0);
       const afterClose = connectCount;
       await vi.advanceTimersByTimeAsync(10 * 60_000);
       expect(connectCount).toBe(afterClose);
+
+      // Closing before the first pass also leaves zero timers behind.
+      const beforeFirst = startSmallClean(trackedPool, (code) => warnings.push(code));
+      expect(vi.getTimerCount()).toBeGreaterThan(0);
+      await beforeFirst.close();
+      expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();
       await suite.close();
