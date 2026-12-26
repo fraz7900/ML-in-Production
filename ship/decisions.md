@@ -6857,3 +6857,10 @@ six are the recommended options"). The operator's message, quoted:
 - Routing rules: the orchestrator has written a draft (local). It is not a rule. A change of who builds or reviews needs a PROJECT.md PR that the user merges.
 - Wish, not a decision yet: once the product is built, open-weight models through OpenCode take over maintenance. The draft has a stage for it, with conditions.
 - Unchanged from D-574: Gemini Neon reads five of the old cases first (new Gemini week from Dec 28).
+
+## D-577 (2026-12-26, 18:12 EST): the user: question 66 yes; open-weight models should write most of the code over time
+
+- Channel: relayed by the operator session. It showed the user the reason and the risks and said: "I'd say yes, on those limits: only the code under review, only Kimi and GLM, read-only. Reply "66 yes" if you agree. Question 67, whether I set it up, you can answer separately." The user answered: "yes no worries, send that code, we need open weight models to write most of the code gradually as we phase out our work. Would paseo be able to integrate the agents from open weight models too?"
+- 66: yes, for the trial and within these limits: only the code under review, only Kimi and GLM, read-only.
+- 67 (may the operator session install and configure it) is NOT answered. Nothing is sent before the account exists and 67 is answered, and the Gemini comparison comes first (D-574).
+- Direction, not a change of roles yet: open-weight models should write more and more of the code. The trial stays read-only. Building with open models needs the command guard proven, a PROJECT.md change that the user merges, and their own yes.
