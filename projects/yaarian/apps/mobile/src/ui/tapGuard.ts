@@ -11,7 +11,7 @@ export type TapGuard = (() => boolean) & {
   pressIn: () => void;
   pressOut: () => void;
   touchStart?: () => void;
-  touchEnd?: () => void;
+  touchEnd?: (event?: { nativeEvent?: { touches?: readonly unknown[] } }) => void;
   touchCancel?: () => void;
 };
 
@@ -38,15 +38,20 @@ export function useTapGuard(now: () => number, since: { readonly current: number
       else active.current = { at: active.current.at, count: active.current.count + 1 };
       ended.current = null;
     },
-    touchEnd: () => {
-      if (active.current === null) return;
-      if (active.current.count > 1) {
-        active.current = { at: active.current.at, count: active.current.count - 1 };
+    touchEnd: (event?: { nativeEvent?: { touches?: readonly unknown[] } }) => {
+      const remaining = event?.nativeEvent?.touches?.length;
+      if (active.current === null) {
+        began.current = null;
+        return;
+      }
+      if (remaining !== undefined && remaining > 0) {
+        active.current = { at: active.current.at, count: remaining };
         return;
       }
       const mine = { at: active.current.at };
       ended.current = mine;
       active.current = null;
+      began.current = null;
       // Drop ended one turn later so a touch without a tap never blocks a screen reader (F-T-052-411).
       setTimeout(() => {
         if (ended.current === mine) ended.current = null;

@@ -33,16 +33,24 @@ export interface RequestsScreenProps {
 export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuestion, scope, resyncs = 0 }: RequestsScreenProps) {
   const look = useText();
   const styles = useStyles();
-  const changedDuringLoad = useRef(new Map<string, ReadableFriendRequest>());
+  const eventSeq = useRef(0);
+  const readStartSeq = useRef(0);
+  const changedEvents = useRef(new Map<string, { req: ReadableFriendRequest; seq: number }>());
+  const recordChange = (req: ReadableFriendRequest) => {
+    eventSeq.current += 1;
+    changedEvents.current.set(req.id, { req, seq: eventSeq.current });
+  };
   const inbox = useLoader(
     () => {
-      changedDuringLoad.current.clear();
-      return api.listFriendRequests().then((list) => list.items);
+      const startedAt = eventSeq.current;
+      return api.listFriendRequests().then((list) => {
+        readStartSeq.current = startedAt;
+        return list.items;
+      });
     },
     {
       merge: (loaded) => {
-        const recent = [...changedDuringLoad.current.values()];
-        changedDuringLoad.current.clear();
+        const recent = [...changedEvents.current.values()].filter((e) => e.seq > readStartSeq.current).map((e) => e.req);
         return [...mergeRequests(loaded, recent)];
       },
     },
@@ -59,7 +67,7 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
     () =>
       bus.subscribe((event) => {
         if (event.type === "friend.request.received" || event.type === "friend.request.updated") {
-          changedDuringLoad.current.set(event.request.id, event.request);
+          recordChange(event.request);
           set((current) => [...applyRequestEvent(current ?? [], event.request, me)]);
         }
       }),
@@ -72,7 +80,7 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
     const input: FriendRequestAction = { requestId: row.id, action };
     try {
       const updated = await api.actOnFriendRequest(input);
-      changedDuringLoad.current.set(updated.id, updated);
+      recordChange(updated);
       set((current) => [...applyRequestEvent(current ?? [], updated, me)]);
       if (updated.status === "accepted") {
         onFriendsChanged();
