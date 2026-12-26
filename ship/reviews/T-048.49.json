@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "9c5c62103c8722cb7846bb5fb2e49e2df744010e",
+  "base": "5bc63404c60c450cc01fde1a3f8222a59468dbbb",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e3727097-17bc-4539-88e6-97237a656e38"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:44:09.287046+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-048 A7k 5bc63404..9c5c6210, fresh Opus, round 1, whole app with the real React in virtual time. What the slice is for works: Block asks once on the chat, in the person's form and in the message's form (F-T-048-576 fixed; F-T-054-36 has the same repair, seen on the chat and by the builder's own profile test). In all three places: one tap sends nothing, five quick taps send nothing, the red button sends one block about the person shown, a double tap on red sends one, a failed block is said on the screen and aloud, Android's back closes only the question, a person who goes meanwhile is no longer named. In 40 random orders with 93 reports, 71 of them about a message, the id was always that of the message shown. But points 2 and 3 of the brief are not met although the text says so: 577 is not touched, 578 comes back as soon as words were typed, 579 is unchanged on the way it was reported (Back, then another message), and one older promise was lost (626). Severity of 577 to 579 raised to MAJOR, because each is now a written acceptance criterion with a reproduction. Own faults k1 to k19, each loaded: 13 noticed, 6 not (629). Checks: the 16 changed test files with 322 tests green, typecheck clean, lint of the changed files clean. The changed older tests only wait for the guards and tap Block twice, except F-T-033-862 (see 626). Two taps that React handles before it draws again send the same block twice; seen in the probe only, not raised. Not verified: a phone, the layout after the new look, the profile's question by a probe of my own, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-048-576",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 98,
+        "title": "The second tap of a double tap on \"Report message\" blocks the friend",
+        "evidence": "[missing context] Block now opens a question whose red button waits half a second, and the form's own buttons wait half a second. Five taps 60 ms apart send nothing in all three places.",
+        "test": "data/app-last-q/q/block.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-577",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 166,
+        "title": "A double tap on the form's \"Back\" still leaves the chat and loses the half-written message",
+        "evidence": "[ordinary mistake] ChatScreen.tsx is not in the diff. Two taps on Back within 60 ms end in the list of friends and the half-written message is gone. Point 2 of the brief: 'a double tap on the form's \"Back\" does not leave the chat, and a half-written message stays'; the builder's text names 577 as done and has no test for it. Severity raised from MINOR: now a written criterion. Repair: let the chat's Back (and the form's) wait with `useTapGuard` from the moment the form opened or closed.",
+        "test": "data/app-last-q/q/report.test.ts, '577'; data/app-last-q/hij/layout.test.ts, 'the taps themselves'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-578",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 268,
+        "title": "After the thanks a second tap sends a second report as soon as words were typed",
+        "evidence": "[ordinary mistake] `sentSnapshot` holds the words that were sent; then the words are emptied, so the snapshot differs and \"Send report\" is on again. A second tap sends the same reason and message once more without the words. The same after a success that comes late, after the failure was said (578c): `lateThanks` never sets the snapshot. Without words it is repaired, and that is all the new test tries. Point 3 of the brief: off 'until something new is written or chosen'. Severity raised from MINOR. Repair: remember the state AFTER the success (reason, message, empty words), in both places that say thanks.",
+        "test": "data/app-last-q/q/report.test.ts, '578b' and '578c'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-579",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 178,
+        "title": "Another message's form still says thanks and loses its words",
+        "evidence": "[missing context] Report about m1 on its way, Back, form of m2: when the answer comes, the words vanish in m2's form and \"Thanks, we received your report.\" is said there. Back takes the panel away, so the new check (`chosen.current !== tapped`) is never reached in the form that is shown; its `onSent` listener compares only the words (line 178), and `outbox.sent` empties the draft of the person. The new test changes the message inside one mounted panel, which the app never does. Point 3 of the brief asks for exactly this. Severity raised from MINOR. Repair: compare message and place in the listener, and keep the draft for each message or say for which message the thanks is.",
+        "test": "data/app-last-q/q/report.test.ts, '579'; data/app-last-q/hij/report.test.ts, T7",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-561",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 86,
+        "title": "The phone's clock set back delays the reconnection",
+        "evidence": "[ordinary mistake] Judged by `performance.now()`; seen again at A7k2 with the clock set back by a minute and an hour, and set forward: the same waits.",
+        "test": "data/app-last-q/hij/clock.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-626",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 204,
+        "title": "A report that arrives after another reason was tapped is not confirmed at all, and the older test was changed to expect that",
+        "evidence": "[missing context] Send a report with words, tap another reason in the same form while it is under way: the server has it, the words vanish, no thanks on the screen or aloud, and \"Send report\" is on. The person must think it failed and sends it again. Before the slice the thanks was said and the form stayed open (F-T-033-862); the test for it now expects no line for 'another reason' and 'another message'. Point 3 of the brief says that ANOTHER MESSAGE's form says no thanks; this is the form that sent it. An older test may not be weakened (review protocol). Repair: bind to panel and message, not to the reason; put the 862 test for the reason back.",
+        "test": "data/app-last-q/q/report.test.ts, '862: another reason'; __tests__/t033-s3f-one-report.test.ts:245",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-627",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 352,
+        "title": "On a call, Block does nothing in the first half second after \"Report\" was opened, without a word",
+        "evidence": "[missing context] Report, then Block 200 ms later on a call's panel: no block, the call goes on, nothing is said; the next tap works. Point 1 of the brief says 'During a call nothing changes: there Block works at one tap'; point 2 asks for the guard on the form's buttons and names no exception, so MINOR. On a call the row with Block does not move when the form opens, so the guard protects nothing there. Repair: `if (isOpen && !inCall && !formGuard())`.",
+        "test": "data/app-last-q/q/block2.test.ts, first test",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-628",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 313,
+        "title": "The Block question says nothing to a screen reader",
+        "evidence": "[missing context] The question takes the place of the button that was activated; nothing is announced, on iOS neither the title nor 'You can't undo this'. ConfirmScreen, whose style the brief names, says its text with `useSpoken`. Not tried with a real screen reader. Repair: `useSpoken(BLOCK_CONFIRM_TEXT)` in `BlockBack`.",
+        "test": "data/app-last-q/q/block.test.ts, 'the question is told to a screen reader'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-629",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7kGuards.test.ts",
+        "line": 140,
+        "title": "Six breaks go unnoticed, among them the guard of the message form that was 576",
+        "evidence": "[ordinary mistake] k6: a form that is open from its first drawing (\"Report message\") has no guard any more. k7: Android's back does not close the question. k13, k14: the start of the touch is not handed on, for the red button and for \"Send report\". k17: the time at which the waiting reconnection is due uses the phone's clock again. k9: the second lock in `submitReport` (harmless). The code is right in all six. Most wanted: k6 and k7.",
+        "test": "data/app-last-q/faults.js, k6, k7, k9, k13, k14, k17; k-faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-630",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 354,
+        "title": "A screen that lay over the question gives its red button no new half second",
+        "evidence": "[missing context] The question is open, a call rings and is given up, the person closes the ended call: a second tap 60 ms later at the place of the red button sends the block. The guard counts only from the moment the question opened. Whether both buttons lie at one place was not measured; ConfirmScreen has the same gap from before. Suggestion: start the time anew when a cover goes (`CoveredContext`).",
+        "test": "data/app-last-q/q/block2.test.ts, second test",
+        "decision": null
+      }
+    ]
+  }
+}

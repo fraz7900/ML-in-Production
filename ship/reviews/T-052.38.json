@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "3eaee6134747b52d3ad3ced5f6d2c0dc9179892e",
+  "base": "45e9a5ed326afe9d33bdfabbee19133cdf8c2c6e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "e3727097-17bc-4539-88e6-97237a656e38"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:44:09.520190+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-052 A7m 45e9a5ed..3eaee613, fresh Opus, round 1, whole app and the real Pressable with React Native's own order of events. Good: the end of a sign-in. The first 401, heard by a status question, a renewal or a list, with no deletion, while one is sent and while its end is unknown, closes everything at once: no request and no connection in an hour (F-T-048-591 and 606 fixed), and late answers of the former session do not touch a new sign-in. Sliding off and back, once or five times, and a second finger no longer get past the half second (406, 421 fixed). An older answer no longer overwrites a newer one in requests, friends, search and an open chat, an event between two readings stays, and a closed chat takes nothing back (401, 402 fixed). Bad: (454) the practice card can go dead for good, (455) the one rule for old answers says less than the brief: a newer reading that FAILS throws away the older good answer, now in the requests too, where it worked before; 416 is still red by its own probe, 403 by its own. The table of reads is not complete (458). F-T-048-601 is not done: the test only looks whether App is a function; a default export that throws, or draws an empty view, is not noticed. Own faults m1 to m22 with m3b and m4b, planted one by one and each loaded: 8 noticed, 16 not (457; m10 was run on four of the nine files only). Checks: the changed tests and eight neighbouring files green (189), typecheck and lint clean. Not verified: a phone; that iOS really reports two lifted fingers as one end was read in React Native's source, not seen; screens for a practice request were driven through the card with a model of its door, not through two servers; the full app run.",
+    "findings": [
+      {
+        "id": "F-T-052-401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx",
+        "line": 55,
+        "title": "The first loading of the requests overwrites a newer refresh",
+        "evidence": "[missing context] The second reviewer's probe is green; an event between two readings stays in every order, a declined request does not come back. What the repair broke is 455.",
+        "test": "data/app-last-q/a10/requests.test.ts; data/app-last-q/q/reads.test.ts, INBOX 2 and 3",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 56,
+        "title": "A late sending restores the cleared chat",
+        "evidence": "[missing context] Late sending, late reading and late event after the chat has gone: nothing comes back. No test of the app notices when the checks are taken out (457).",
+        "test": "data/app-last-q/a10/peer.test.ts; data/app-last-q/q/reads2.test.ts, CHAT 3",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-403",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 171,
+        "title": "A late failure puts the removed name back on Friends",
+        "evidence": "[missing context] The text calls it done; the probe is still red: \"Your report about calm_fox may not have been sent\". `run` keeps the name from the moment of sending.",
+        "test": "data/app-last-q/a10/peer.test.ts, first test",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-406",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/tapGuard.ts",
+        "line": 36,
+        "title": "A touch that slides off and back gets past the guard",
+        "evidence": "[missing context] Once, five times, with a second finger, held across the end of the guard: nothing is sent; a new tap works.",
+        "test": "data/app-last-q/q/touch.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-411",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "regressed",
+        "file": "projects/yaarian/apps/mobile/src/ui/tapGuard.ts",
+        "line": 47,
+        "title": "A touch without a tap leaves something behind: the next activation by a screen reader is refused",
+        "evidence": "[ordinary mistake] `ended` is never dropped when no tap follows, and at a cancel `began` stays because `pressOut` came while the touch was still active. After a touch that was cancelled after 170 ms, slid off and lifted outside, taken over, or two fingers lifted at once, one activation by a screen reader is refused without a word; all four worked at the base. Point 3: 'A cancelled touch leaves nothing behind (411)'. The next one works. On the practice card it is worse: 454. Repair: drop `ended` one turn after the touch ended, clear `began` at a cancel.",
+        "test": "data/app-last-q/q/touch.test.ts, last group, four rows red",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-416",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 83,
+        "title": "A manual Browse can still undo a newer state",
+        "evidence": "[missing context] Its own probe is still red. While Browse is out, the refresh at a new connection is skipped and never made up; Browse then draws the old list, with the person who is gone. The other order (refresh out, Browse newer) is right now.",
+        "test": "data/app-last-q/a10/profile.test.ts, 'manual Browse pending'; data/app-last-q/q/reads.test.ts, SEARCH 2",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-421",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 143,
+        "title": "One touch on \"Yes\" that slides off and back answers",
+        "evidence": "[missing context] Nothing is answered any more. The repair brought 454.",
+        "test": "data/app-last-q/q/practice.test.ts, 'off and back'",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-454",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 188,
+        "title": "The practice card goes dead: neither \"Yes\" nor \"Not now\" ever works again",
+        "evidence": "[missing context] `active` is cleared only by an end or a cancel of the same touch. If the card goes away while a finger is on it (withdrawn, run out, replaced), React Native has nobody to tell the end to. `active` then keeps the old place for as long as the app's practice layer lives, every later touch only counts up and down on it, and `free()` says no: on the NEXT card, after its second, five taps on Yes and five on Not now did nothing (5 and 5 worked at the base). The same after two fingers whose ends come as one event. And after one ordinary tap in the first second `ended` stays, so a screen reader's activations are refused every time. No word, no way out but closing the app or opening the report panel, if that is still free. Breaks point 3 ('it ends when the finger is lifted or the touch is taken away'; a screen reader's activation 'counts as today'). Repair: start a touch anew when its first finger comes down on another place (`active.place !== place`), clear `active` and `ended` in `guard()` and after an answer, and drop `ended` one turn later.",
+        "test": "data/app-last-q/q/practice.test.ts, three rows red; green at 45e9a5ed and 9c5c6210",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-455",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts",
+        "line": 57,
+        "title": "A newer reading that fails throws away the older good answer",
+        "evidence": "[missing context] First loading out, connection opens, second reading fails (no network, or 500), then the first answers well: it is dropped. The screen says \"Can't reach Yaarian\" and \"No requests waiting.\" though a request came. Requests did this right at the base; the same is true, from before, for friends, an open chat and the search (two refreshes; refresh and Browse). Point 1: 'an answer counts only if nothing newer was started AND answered'. `LoaderStore` and `createLatestOnly` compare only with what was STARTED. The builder's test for it runs the two readings one after the other. Repair: remember the number of the last reading that ANSWERED; take an answer if its number is higher; say an error only if no older one is still out.",
+        "test": "data/app-last-q/q/reads.test.ts, INBOX 1, 1b, SEARCH 3, 4; data/app-last-q/q/reads2.test.ts, FRIENDS 1, CHAT 1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-456",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx",
+        "line": 55,
+        "title": "A refresh that fails now puts an error over a good list of requests",
+        "evidence": "[ordinary mistake] Before, a refresh by itself failed silently and the list stayed; now \"Can't reach Yaarian\" stands above it after every short loss of network. The list stays. Friends and chat did so before. Decide one way for all.",
+        "test": "data/app-last-q/q/reads.test.ts, INBOX 4",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-457",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7mOldAnswers.test.ts",
+        "line": 103,
+        "title": "Sixteen of 24 breaks go unnoticed, and two tests test nothing",
+        "evidence": "[ordinary mistake] m5 to m9: each check that keeps a gone chat empty, and all of them together. m14 to m19: `onTouchStart` not handed on, on every screen, in the button itself and on the practice card, and the card's old rule. m2, m3: changes by an event or an answer while a reading is out. m10: a second finger starts the time anew. m21, m22: the default App throws or is empty. The search test calls itself a 'Smoke guard' and asks for more than no nodes; the App test asks for `typeof App === \"function\"`. The text's table of faults has no result for a single planted fault.",
+        "test": "data/app-last-q/faults.js, m1 to m22; m-faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-458",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 313,
+        "title": "The table of reads leaves some out, one of them writes without an order",
+        "evidence": "[missing context] Missing: the reading of friends after an accepted question (`acceptedQuestion`), which writes what it gets into the friends without a number, so an older answer could add somebody again who is gone meanwhile; the own profile in the edit form; the names (HandleBook); the practice lists; the account status. Point 1 asks for EVERY read. The race of the first was read, not reproduced.",
+        "test": "read",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+  console.log
+    events refused, person active: 11 status, 11 requests, at most 1 at once, least gap 307.949 s, barred false
+    no network: 11 status, 11 requests, at most 1 at once, least gap 60.02 s, barred false
+    events refused, every answer after 9.9 s: 10 status, 10 requests, at most 1 at once, least gap 301.784 s, barred false
+    events refused, every answer after 11 s: 11 status, 11 requests, at most 1 at once, least gap 70 s, barred false
+    events refused, renewals refused and due: 11 status, 11 requests, at most 1 at once, least gap 306.055 s, barred false
+    events accepted and closed at once: 60 status, 224 requests, at most 1 at once, least gap 60 s, barred false
+
+      at Object.log (../../../../data/app-last-q/hij/watch.test.ts:111:11)
+
+  console.log
+    rounds 25; learned 24; longest awake wait 322 s; questions 135; busiest hour 7; at once: [[1,21],[2,4]]
+    late:
+    
+    wrong:
+
+      at Object.log (../../../../data/app-last-q/hij/watch.test.ts:155:11)
+
+PASS ../../../../data/app-last-q/hij/watch.test.ts (9.52 s)
+  ✓ one hour of refused connections: how many questions, and never two at once (3950 ms)
+  ✓ random orders: a suspended person learns, an active one is never kept out (4080 ms)
+
+  console.log
+    ten returns in ten seconds, all good: 0 connections, 0 status questions (least gap - s); 20 requests [["GET /v1/friendships",10],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",10]]
+    ten returns in ten seconds, no network: 5 connections, 1 status questions (least gap - s); 21 requests [["GET /v1/friendships",10],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",10],["GET /v1/account/status",1]]
+    ten returns in ten seconds, events refused: 6 connections, 1 status questions (least gap - s); 21 requests [["GET /v1/account/status",1],["GET /v1/friendships",10],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",10]]
+    an hour, a look every 10 s, all good: 0 connections, 0 status questions (least gap - s); 720 requests [["GET /v1/friendships",360],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",360]]
+    an hour, a look every 10 s, events refused: 993 connections, 52 status questions (least gap 70 s); 772 requests [["GET /v1/account/status",52],["GET /v1/friendships",360],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",360]]
+    an hour, a look every 10 s, cut after 11 s: 254 connections, 60 status questions (least gap 60 s); 1288 requests [["GET /v1/friendships",614],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",614],["GET /v1/account/status",60]]
+    an hour, a look every 13 s, cut after 11 s: 253 connections, 59 status questions (least gap 60 s); 1119 requests [["GET /v1/friendships",530],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",530],["GET /v1/account/status",59]]
+    closed, then the return: 60 status questions in an hour, least gap 60 s
+    the return, then closed: 60 status questions in an hour, least gap 60 s
+    missed message, good network, connection open: 50 to 50 ms
+    missed message, good network, connection found dead: 50 to 50 ms
+    missed message, slow network (3 s an answer), connection found dead: 3000 to 5800 ms
+
+      at Object.log (../../../../data/app-last-q/hij/returns.test.ts:8:24)
+
+FAIL ../../../../data/app-last-q/hij/returns.test.ts (20.84 s)
+  ✓ ten returns in ten seconds, and an hour of looking in, on several networks (17382 ms)
+  ✓ the connection is found dead at each return, every 20 s for an hour: the 60 s between two questions (2575 ms)
+  ✕ a missed message after a return: ms until it is seen (735 ms)
+
+  ● a missed message after a return: ms until it is seen
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 3100
+    Received:    5800
+
+  console.log
+    no return, the clock is right: live events after 25, 18.5, 24.5, 16.5, 21, 21.5, 20.5, 29.5 s
+    a return, the clock is right: live events after 4, 2.5, 5, 2, 3.5, 1.5, 2.5, 4.5 s
+    a return, the clock was set back by a minute: live events after 4, 2.5, 5, 2, 3.5, 1.5, 2.5, 4.5 s
+    a return, the clock was set back by an hour: live events after 4, 2.5, 5, 2, 3.5, 1.5, 2.5, 4.5 s
+    no return, the clock was set back by an hour: live events after 25, 18.5, 24.5, 16.5, 21, 21.5, 20.5, 29.5 s
+    a return, the clock was set forward by an hour (or: the phone slept an hour, its timers standing still): live events after 4, 2.5, 5, 2, 3.5, 1.5, 2.5, 4.5 s
+    two returns after the clock was set back: live events after 2.5 s
+
+      at Object.log (../../../../data/app-last-q/hij/clock.test.ts:27:24)
+
+PASS ../../../../data/app-last-q/hij/clock.test.ts
+  ✓ no return, the clock is right (905 ms)
+  ✓ a return, the clock is right (679 ms)
+  ✓ a return, the clock was set back by a minute (693 ms)
+  ✓ a return, the clock was set back by an hour (642 ms)
+  ✓ no return, the clock was set back by an hour (637 ms)
+  ✓ a return, the clock was set forward by an hour (or: the phone slept an hour, its timers standing still) (958 ms)
+  ✓ clock set back by an hour while the first wait of a lost connection runs: the return makes it an hour (34 ms)
+
+  console.log
+    0 short connections before; suspended 0.5 s after the opening: learns it after 0.5 to 59.5 s
+    0 short connections before; suspended 3 s after the opening: learns it after 0.5 to 59.5 s
+    0 short connections before; suspended 9.5 s after the opening: learns it after 47.5 to 56.5 s
+    0 short connections before; suspended 10.5 s after the opening: learns it after 46.5 to 57.5 s
+    0 short connections before; suspended 60 s after the opening: learns it after 2 to 10 s
+    6 short connections before; suspended 0.5 s after the opening: learns it after 18 to 44 s
+    6 short connections before; suspended 3 s after the opening: learns it after 24.5 to 45.5 s
+    6 short connections before; suspended 9.5 s after the opening: learns it after 11.5 to 40.5 s
+    6 short connections before; suspended 10.5 s after the opening: learns it after 8.5 to 35.5 s
+    6 short connections before; suspended 60 s after the opening: learns it after 3 to 10 s
+
+      at Object.log (../../../../data/app-last-q/hij/moments.test.ts:27:11)
+
+  console.log
+    waits for live events at each visit: 3, 5, 2, 3.5, 4.5, 4, 3, 3, 2, 3.5, 1.5 s
+    waits for live events at each visit: 2.5, 2.5, 2.5, 2, 4.5, 1, 2, 2, 5.5, 2, 2.5 s
+    waits for live events at each visit: 2, 1.5, 3.5, 1.5, 1, 5, 1.5, 3, 2, 1, 1 s
+    waits for live events at each visit: 1.5, 1, 3, 3, 4.5, 3.5, 1.5, 1.5, 3.5, 2.5, 1 s
+    waits for live events at each visit: 4.5, 2, 1.5, 3, 2.5, 1, 2.5, 1.5, 2, 3, 4 s
+    waits for live events at each visit: 5, 1.5, 4, 1.5, 1.5, 1, 2, 5, 3.5, 2, 1 s
+
+      at Object.log (../../../../data/app-last-q/hij/moments.test.ts:49:11)
+
+PASS ../../../../data/app-last-q/hij/moments.test.ts (6.131 s)
+  ✓ suspended N ms after the opening, with a short and with a long wait behind it (5611 ms)
+  ✓ ten visits of 6 s each on a good network, then a longer one: how long without live events (397 ms)
+
+  console.log
+    answer after 3000 ms: shown as suspended false; an hour later, untouched, false
+    FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/app-last-q/hij/old-answer.test.ts:32:11)
+
+  console.log
+    answer after 9800 ms: shown as suspended false; an hour later, untouched, false
+    FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/app-last-q/hij/old-answer.test.ts:32:11)
+
+PASS ../../../../data/app-last-q/hij/old-answer.test.ts
+  ✓ closed by the suspension, asked, lifted, open again, then the older answer (249 ms)
+  ✓ the same with an answer that is still under way when the connection has stood (193 ms)
+
+PASS ../../../../data/app-last-q/hij/rule.test.ts
+  ✎ todo see hours0-3 and random0-3
+
+Test Suites: 1 failed, 5 passed, 6 total
+Tests:       1 failed, 1 todo, 15 passed, 17 total
+Snapshots:   0 total
+Time:        42.097 s
+Ran all test suites matching app-last-q/hij/(clock|returns|old-answer|rule|watch|moments).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+real	0m42.568s
+user	0m50.701s
+sys	0m5.204s
