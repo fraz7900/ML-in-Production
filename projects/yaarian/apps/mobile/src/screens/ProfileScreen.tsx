@@ -47,6 +47,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const [asking, setAsking] = useState(false);
   const [questionKey, setQuestionKey] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const sendLock = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
   const choice = choices.find((item) => item.key === choiceKey) ?? choices[0] ?? null;
@@ -84,6 +85,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
     setSending(true);
     try {
       await api.sendFriendRequest({ to: profile.accountId, ...picked.selection });
+      setSent(true);
       setNotice("Friend request sent.");
       setAsking(false);
     } catch (failure) {
@@ -126,7 +128,9 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
               <Text style={look.body}>{profile.bio}</Text>
             </View>
           )}
-          {asking ? (
+          {sent ? (
+            <Notice text={notice} live />
+          ) : asking ? (
             <>
               {question === null ? null : (
                 <View style={styles.preview}>
@@ -135,10 +139,11 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
                 </View>
               )}
               <Button label="Send this question" disabled={question === null || sending} busy={sending} onPress={() => void send(question)} />
+              <Notice text={notice} live />
               <Button label="Ask a question" kind="secondary" expanded={asking} disabled={sending} onPress={() => setAsking(false)} />
               <Row>
                 {questions.map((item) => (
-                  <Chip key={item.key} label={item.label} selected={questionKey === item.key} onPress={() => setQuestionKey(item.key)} />
+                  <Chip key={item.key} label={item.label} selected={questionKey === item.key} disabled={sending} onPress={() => setQuestionKey(item.key)} />
                 ))}
               </Row>
             </>
@@ -151,6 +156,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
                 </View>
               )}
               <Button label={DISCOVERY_LABELS.sendRequest} disabled={choice === null || sending} busy={sending} onPress={() => void send(choice)} />
+              <Notice text={notice} live />
               <Row>
                 <Button label="Choose other words" kind="link" expanded={choosingHello} disabled={sending} onPress={() => setChoosingHello((open) => !open)} />
                 <Button label="Ask a question" kind="secondary" expanded={asking} disabled={sending} onPress={() => {
@@ -163,14 +169,13 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
                   <Text style={look.strong}>{DISCOVERY_LABELS.chooseIntro}</Text>
                   <Row>
                     {choices.map((item) => (
-                      <Chip key={item.key} label={item.label} selected={choice?.key === item.key} onPress={() => setChoiceKey(item.key)} />
+                      <Chip key={item.key} label={item.label} selected={choice?.key === item.key} disabled={sending} onPress={() => setChoiceKey(item.key)} />
                     ))}
                   </Row>
                 </>
               ) : null}
             </>
           )}
-          <Notice text={notice} live />
           {practice === null ? null : <PracticePart key={profile.accountId} door={practice} profile={profile} own={own} />}
         </>
       )}

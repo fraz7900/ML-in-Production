@@ -165,7 +165,7 @@ export function Notice({ text, tone = "info", live = false, selectable = false }
 export function Chip({ label, selected, onPress, disabled = false }: { label: string; selected: boolean; onPress: () => void; disabled?: boolean }) {
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress} style={[styles.chip, selected && styles.chipOn, disabled && styles.disabledFilled]}>
+    <Pressable accessibilityRole="button" accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress} style={[styles.chip, selected && styles.chipOn, disabled && styles.disabledFilled, selected && disabled && styles.chipOnDisabled]}>
       <Text style={[styles.chipText, selected && styles.chipTextOn, disabled && styles.disabledText]}>{label}</Text>
     </Pressable>
   );
@@ -206,9 +206,9 @@ const useStyles = themed((c) => ({
   body: { padding: space.large, paddingTop: space.small, gap: space.large },
   button: { minHeight: TOUCH_HEIGHT, paddingVertical: space.small, paddingHorizontal: space.large, borderRadius: radius.round, alignItems: "center", justifyContent: "center" },
   primary: { backgroundColor: c.action },
-  secondary: { backgroundColor: "transparent" },
+  secondary: { backgroundColor: "transparent", borderWidth: 1, borderColor: "transparent" },
   danger: { backgroundColor: c.danger },
-  link: { backgroundColor: "transparent", paddingHorizontal: 0 },
+  link: { backgroundColor: "transparent", paddingHorizontal: 0, borderWidth: 1, borderColor: "transparent" },
   disabledFilled: { backgroundColor: c.tint, borderWidth: 1, borderColor: c.fieldEdge },
   disabledPlain: { backgroundColor: "transparent", borderWidth: 1, borderStyle: "dashed", borderColor: c.fieldEdge },
   buttonText: { color: c.onAction, fontSize: type.body, fontWeight: "600" },
@@ -231,6 +231,7 @@ const useStyles = themed((c) => ({
   // The chosen one has an edge as well: colour is not its only sign. The other keeps the room, so nothing moves.
   chip: { minHeight: TOUCH_HEIGHT, maxWidth: "100%", justifyContent: "center", borderWidth: 2, borderColor: "transparent", borderRadius: radius.tile, paddingVertical: space.small, paddingHorizontal: space.medium, backgroundColor: c.tint },
   chipOn: { backgroundColor: c.chosen, borderColor: c.text },
+  chipOnDisabled: { borderColor: c.greyText },
   chipText: { color: c.text, fontSize: type.body, flexShrink: 1 },
   chipTextOn: { color: c.onChosen, fontWeight: "600" },
   row: { flexDirection: "row", flexWrap: "wrap", gap: space.small, alignItems: "center" },

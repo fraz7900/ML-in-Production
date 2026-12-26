@@ -37,11 +37,17 @@ const type = async (app: ReturnType<typeof mount>, label: string, value: string)
 };
 
 it("F-T-055-101 & 103: hardware back asks when dirty and dismisses keyboard; waits while saving", async () => {
-  let backListener: (() => boolean) | null = null;
+  const backListeners: (() => boolean)[] = [];
   jest.spyOn(BackHandler, "addEventListener").mockImplementation(((_e: string, fn: () => boolean) => {
-    backListener = fn;
-    return { remove: () => void (backListener = null) };
+    backListeners.push(fn);
+    return {
+      remove: () => {
+        const idx = backListeners.indexOf(fn);
+        if (idx >= 0) backListeners.splice(idx, 1);
+      },
+    };
   }) as never);
+  const fireBack = () => backListeners.at(-1)?.() ?? false;
   const dismiss = jest.spyOn(Keyboard, "dismiss").mockImplementation(() => undefined);
   const onBack = jest.fn();
   const app = mount(
@@ -54,17 +60,17 @@ it("F-T-055-101 & 103: hardware back asks when dirty and dismisses keyboard; wai
     }),
   );
   await app.pass(50);
-  expect(backListener).not.toBeNull();
+  expect(backListeners.length).toBeGreaterThan(0);
   // Changed form: hardware back opens confirmation and dismisses keyboard.
   await type(app, "About you", "new");
-  expect(backListener!()).toBe(true);
+  expect(fireBack()).toBe(true);
   await app.pass(50);
   expect(app.text()).toContain("Your changes are not saved.");
   expect(dismiss).toHaveBeenCalled();
   // Keep editing, then start saving: hardware back waits.
   await press(app, "Keep editing");
   await press(app, "Save profile");
-  expect(backListener!()).toBe(true);
+  expect(fireBack()).toBe(true);
   await app.pass(50);
   expect(app.text()).not.toContain("Your changes are not saved.");
   expect(onBack).not.toHaveBeenCalled();

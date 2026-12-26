@@ -1,11 +1,12 @@
 import type { ProfileCard } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
 import type { Catalog } from "../catalog";
 import { messageFor } from "../hooks/useLoader";
 import { Button, Chip, Field, Notice, Row, Screen } from "../ui/kit";
+import { useBackButton } from "../ui/useBackButton";
 import { useSpoken } from "../ui/useSpoken";
 import { useText } from "../ui/useStyles";
 import { interestName, languageName } from "../viewmodel/displayNames";
@@ -109,6 +110,14 @@ export function ProfileSetupScreen({
 
   const askingLeave = (confirmLeave && onBack !== undefined) || pendingLeave;
   const handleBack = onBack === undefined ? undefined : () => (busy ? undefined : dirty ? setConfirmLeave(true) : onBack());
+  // Dismiss keyboard when leave confirmation opens over the form (F-T-055-103).
+  useEffect(() => {
+    if (askingLeave) Keyboard.dismiss();
+  }, [askingLeave]);
+  // Hardware back follows the same rule as "Back" while the form is visible (F-T-055-101).
+  useBackButton(() => {
+    if (!askingLeave) handleBack?.();
+  });
 
   return (
     <View style={styles.root}>
@@ -127,7 +136,10 @@ export function ProfileSetupScreen({
                 label={languageName(code)}
                 selected={draft.languages.includes(code)}
                 disabled={busy}
-                onPress={() => setDraft(toggleDraftLanguage(draft, code, catalog))}
+                onPress={() => {
+                  setError(null);
+                  setDraft(toggleDraftLanguage(draft, code, catalog));
+                }}
               />
             ))}
           </Row>
@@ -139,7 +151,10 @@ export function ProfileSetupScreen({
                 label={interestName(slug)}
                 selected={draft.interests.includes(slug)}
                 disabled={busy}
-                onPress={() => setDraft(toggleDraftInterest(draft, slug, catalog))}
+                onPress={() => {
+                  setError(null);
+                  setDraft(toggleDraftInterest(draft, slug, catalog));
+                }}
               />
             ))}
           </Row>

@@ -363,13 +363,13 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     return (
       <Root follows={follows}>
         <Underneath calls={calls} panel={covered}>
+          {updateLine}
           {catalog.data === null ? (
             <WaitScreen title="Set up your profile" state={catalog} onSignOut={onSignOut} />
           ) : (
             <ProfileSetupScreen api={api} catalog={catalog.data} onSaved={(saved) => profile.set(saved)} onSignOut={onSignOut} />
           )}
           {banner}
-          {updateLine}
         </Underneath>
         {callLayer}
         {question}
@@ -380,9 +380,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     return (
       <Root follows={follows}>
         <Underneath calls={calls} panel={covered}>
+          {updateLine}
           <WaitScreen title="Yaarian" state={profile} onSignOut={onSignOut} />
           {banner}
-          {updateLine}
         </Underneath>
         {callLayer}
         {question}
@@ -396,6 +396,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     return (
       <Root follows={follows}>
         <Underneath calls={calls} practice={practice} panel={reported !== null || covered}>
+          {updateLine}
           <ChatScreen
             api={api}
             me={session.accountId}
@@ -411,7 +412,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
             {...(onCall === undefined ? {} : { onCall })}
           />
           {banner}
-          {updateLine}
         </Underneath>
         {practiceLayer}
         {callLayer}
