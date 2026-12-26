@@ -45,9 +45,10 @@ export async function makeInvitation(
         if (row.status === "suspended" || row.status === "banned") return { answer: "barred" };
         if (row.status !== "closed") return { answer: "still_living" };
         if (row.line_id !== null) {
-          if (await one(db, "SELECT 1 FROM accounts WHERE line_id = $1 AND status <> 'closed'", [row.line_id])) {
-            return { answer: "still_living" };
-          }
+          // Whichever account of the line was named: what the living one is, is what staff are told (F-T-053-534).
+          const living = await one<{ status: string }>(db,
+            "SELECT status FROM accounts WHERE line_id = $1 AND status <> 'closed'", [row.line_id]);
+          if (living) return { answer: living.status === "active" ? "still_living" : "barred" };
           target = (await one<{ id: string }>(db,
             "SELECT id FROM accounts WHERE line_id = $1 AND status = 'closed' ORDER BY closed_at DESC NULLS LAST, id DESC LIMIT 1",
             [row.line_id]))!.id;
@@ -88,7 +89,8 @@ export async function closeForPerson(services: Services, staff: string, accountI
       const SILENT: Deliver = Object.assign(() => undefined, { required: () => undefined });
       const closed = await closeAccount({ db, deliver: SILENT, services }, key, {
         onlyIf: "not-closed",
-        heldCall: "wait",
+        // As for a suspension: the running server ends the call and tells, woken by what `sayEnded` says (F-T-053-532).
+        heldCall: "leave",
         mark: "none",
         erase: "nothing",
         between: async () => {
