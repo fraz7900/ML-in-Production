@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { Bio } from "./bio.js";
 import { AccountId, Cursor, DisplayHandle } from "./common.js";
 
 /**
@@ -32,8 +33,21 @@ export const ProfileCard = z.strictObject({
   handle: DisplayHandle,
   interests: z.array(InterestSlug).max(MAX_INTERESTS),
   languages: z.array(LanguageCode).min(1).max(MAX_LANGUAGES),
+  /** Left out when the person has written none. */
+  bio: Bio.optional(),
 });
 export type ProfileCard = z.infer<typeof ProfileCard>;
+
+/**
+ * `PUT /v1/me/profile`; the answer is the new ProfileCard. `bio`: a text replaces the old one, `null` takes it away, and
+ * without the key it stays as it is, so that an app that knows no bio does not erase one.
+ */
+export const ProfileUpdate = z.strictObject({
+  interests: z.array(InterestSlug).max(MAX_INTERESTS),
+  languages: z.array(LanguageCode).min(1).max(MAX_LANGUAGES),
+  bio: Bio.nullable().optional(),
+});
+export type ProfileUpdate = z.infer<typeof ProfileUpdate>;
 
 export const DISCOVERY_PAGE_DEFAULT = 20;
 export const DISCOVERY_PAGE_MAX = 50;
