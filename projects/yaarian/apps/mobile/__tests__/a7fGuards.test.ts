@@ -16,6 +16,7 @@ import { SaidError } from "../src/ui/SaidError";
 import { CoveredContext } from "../src/ui/Underneath";
 import { Button, Field, Notice } from "../src/ui/kit";
 import * as callUi from "../src/viewmodel/callUi";
+import { createPracticeCard } from "../src/viewmodel/practiceCard";
 import { CODE_MISSING_TEXT } from "../src/viewmodel/invitationTexts";
 import { req } from "../test-support/askHarness";
 import { FakeClock, incoming, ringing } from "../test-support/callFakes";
@@ -184,6 +185,45 @@ describe("303: a touch that began inside a guard of one second does not count af
     button()["onPress"]();
     await flush();
     expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it("a touch that was dragged away leaves nothing behind for a screen reader", async () => {
+    const clock = new FakeClock();
+    const card = req({ requester: FRIEND, recipient: ME });
+    const snapshot = { card, name: "calm_fox", more: 0, inCall: false, answering: null, connecting: false, text: null };
+    const door = { notNow: jest.fn(), snapshot: () => snapshot, subscribe: () => () => undefined };
+    const model = createPracticeCard(door as never, clock.setTimer);
+    model.start();
+    model.touch(); // inside the first second, and no tap comes of it
+    model.lift();
+    await new Promise((turn) => setTimeout(turn, 5));
+    clock.advance(1_000);
+    model.notNow(card.id);
+    expect(door.notNow).toHaveBeenCalledTimes(1);
+  });
+
+  it("'Report or block' on a card that has moved under the finger", () => {
+    const clock = new FakeClock();
+    const card = req({ requester: FRIEND, recipient: ME });
+    let snapshot = { card, name: "calm_fox", more: 0, inCall: false, answering: null, connecting: false, text: null };
+    let heard: () => void = () => undefined;
+    const door = { snapshot: () => snapshot, subscribe: (next: () => void) => ((heard = next), () => undefined) };
+    const model = createPracticeCard(door as never, clock.setTimer);
+    model.start();
+    clock.advance(1_000);
+    snapshot = { ...snapshot, inCall: true }; // a line comes above the button
+    heard();
+    model.touch();
+    clock.advance(1_000);
+    expect(model.reported(card.id)).toBeNull();
+    model.touch();
+    expect(model.reported(card.id)).toBe(card);
+  });
+
+  it("the panel's Block tells its guard when a touch begins and ends", () => {
+    const blockReady = Object.assign(() => true, { pressIn: jest.fn(), pressOut: jest.fn() });
+    const panel = mountShimmed(SafetyPanel, { api: {} as never, target: { accountId: FRIEND, context: "profile" }, onBlocked: jest.fn(), blockReady });
+    expect(find(panel.render(), Button, "Block")).toMatchObject({ onPressIn: blockReady.pressIn, onPressOut: blockReady.pressOut });
   });
 
   it("'Block' on the report of a request", () => {
