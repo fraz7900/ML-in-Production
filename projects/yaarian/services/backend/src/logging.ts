@@ -25,7 +25,9 @@ export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_f
   // A talk request that ended without its event (F-T-041-2027, 2041).
   | "talk_event_failed" | "talk_delete_failed"
   // A friend request that ended without its event (F-T-053-288).
-  | "friend_event_failed";
+  | "friend_event_failed"
+  // Erasing loop fixed words (T-052 F6).
+  | "erase_failed" | "erase_waits_for_clock" | "erase_late";
 // A flood of drops or job failures logs once per interval per code (F-T-029-1591).
 export const NOTICE_WARN_INTERVAL_MS = 60_000;
 

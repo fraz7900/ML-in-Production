@@ -116,6 +116,7 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `CONSENT_ERA` | staging | `1` in development | lower than the database's: no start (see "Restoring from a backup"); higher: every consent goes off, for good, so raise it only after a restore | `consent_era_behind`, `consent_era_blocked`, `startup_failed` |
 | `INVITATION_REQUIRED` | staging | `false` in development | `true` or `false` | `invitation_setting_required`, `startup_failed` |
 | `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false`; `true` in staging with a `.invalid` LiveKit host: no start | `friend_calls_setting_required`, `friend_calls_need_livekit`, `startup_failed` |
+| `ERASING` | staging | `off` in development | `off`, `chats` or `all` (`all` is refused until part 2 exists) | `erasing_setting_required`, `erasing_all_not_built`, `startup_failed` |
 | `MIN_CLIENT_VERSION` | optional | none | not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | `startup_failed`, `min_client_version_unset` |
 | `LIVEKIT_URL` | staging | `ws://localhost:7880` | must be `wss://` with a DNS name; a host that does not exist: the start is good, calls answer 503 | `startup_failed` |
 | `LIVEKIT_API_KEY` | staging | `devkey` | wrong: calls fail at LiveKit | `startup_failed` |
@@ -169,6 +170,7 @@ DISCOVERY_CURSOR_SECRET=<random, 32 characters or more>
 CONSENT_ERA=1
 INVITATION_REQUIRED=true
 FRIEND_CALLS_ENABLED=false
+ERASING=off
 MIN_CLIENT_VERSION=0.1.0
 LIVEKIT_URL=wss://livekit.example.invalid
 LIVEKIT_API_KEY=<any word>
@@ -432,6 +434,20 @@ The requests that a suspension or ban ends are told to the others by the running
 `accounts.bio` (migration 040) is empty or the person's own short text. `PUT /v1/me/profile` replaces it, empties it with `null`, and leaves it as it is without the key; writes that carry the key are limited to 20 an hour per account. It is on a card by the same rules as the rest of the card, and it is in no log line, event or push. An accepted request that carried a question leaves it on the friendship (`opener_*`), which `GET /v1/friendships` gives to both; it is no message and counts for no warm-up. A report from a profile keeps the bio of that moment in `reports.bio`, for as long as the report. A server older than 040 reads and writes none of these columns. Stop the server for migrations from 040 on, and never start a server from before the bio (T-055) on that database again: it answers 500 for the request lists of both people once one of the ten questions has been sent (Astra A13).
 
 Migration 042 (`042_erase_ground.sql`, T-052 F1) adds `accounts.barred_at` with its trigger, the singleton `erase_line`, `friendships.chat_erased_at`, the report-evidence backfill and drop of `reports_message_id_fkey`, indexes and disabled column/index statistics; nothing is erased by it yet. Stop the server for migration 042 (as for 040).
+
+### Erasing loop and operator commands (T-052 F6)
+
+`ERASING=off|chats|all` must be set in staging and production (`off` in development and test). `erase_line` advances once a minute in all modes so that report cutoffs match for every reason even while erasing is off. Set `ERASING=chats` before the first outside tester joins: it erases messages (500 per transaction, 1 s budget, 250 ms lock timeout, 20 ms pause) and clears `opener_*` + sets `chat_erased_at` for pairs that ended for good before `erase_line`. `ERASING=all` is refused (`erasing_all_not_built`) until part 2 exists.
+
+The machine clock must come from a time service (NTP): a jump ahead of less than 24 hours moves the line immediately and shortens the 48-hour report window by that amount (F-T-052-478).
+
+Fixed log words (at most once a minute each, no id, no count):
+- `erase_waits_for_clock`: the clock moved back past 24 hours, or jumped ahead / the server was down for more than 24 hours. Check the host clock and time service; for a forward jump or long downtime, run `erase go-on`.
+- `erase_late`: at least one due chat is more than 60 hours past its permanent end. Run `erase check` and inspect logs/database load.
+- `erase_failed`: a step failed and that pair moved to the end of the queue.
+
+Operator command (run beside the server with the same environment; prints counts and timestamps only, never names, text or ids):
+`node dist/safety/erase/main.js check` (exits 1 if any chat is late), `dry-run` (counts due chats and messages, changes nothing), `go-on` (allows a forward jump past 24 hours; never moves the line back).
 
 ## Safety and privacy
 

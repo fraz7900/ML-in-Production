@@ -314,13 +314,13 @@ async function walkTs(dir: string): Promise<string[]> {
   return out;
 }
 
-describe("no caller guard for eraseChatStep", () => {
-  it("nothing in src/ imports or calls eraseChatStep", async () => {
+describe("caller guard for eraseChatStep", () => {
+  it("only safety/erase/loop.ts imports or calls eraseChatStep", async () => {
     const srcRoot = new URL("../../", import.meta.url).pathname;
     const files = await walkTs(srcRoot);
     const callers: string[] = [];
     for (const file of files) {
-      if (file.endsWith("/safety/erase/chat-step.ts")) continue;
+      if (file.endsWith("/safety/erase/chat-step.ts") || file.endsWith("/safety/erase/loop.ts")) continue;
       const text = await readFile(file, "utf8");
       if (/\beraseChatStep\b/.test(text)) callers.push(file);
     }
