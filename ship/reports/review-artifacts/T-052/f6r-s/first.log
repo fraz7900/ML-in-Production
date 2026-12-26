@@ -1,0 +1,170 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6r-s/services/backend
+
+ ✓ src/talk-schema.test.ts (17 tests) 10171ms
+   ✓ 026 on a database that already has calls (3)
+     ✓ keeps friend calls in every state, and a second run changes nothing 1944ms
+     ✓ does not deadlock with a transaction that holds a live call row and then inserts a call 2065ms
+     ✓ deadlocks with a transaction that updated an account and then reads a call, and applies on the next run 3119ms
+   ✓ 026 constraints (14)
+     ✓ refuses every change of a fixed column, and every change after pending 600ms
+ ✓ src/calls-off.test.ts (21 tests) 18198ms
+   ✓ T-051 J2a friend calls switched off (requires compose) (15)
+     ✓ refuses a new call with one answer and the same statements for every id, before anything about a pair 1107ms
+     ✓ refuses to accept a ring from before the switch, and to repeat an accept, and makes no room 335ms
+     ✓ has a script that reaches a room, a token and a ring while calls are on 3108ms
+     ✓ leads from no route to a room, a token or a ring with both kinds off 3216ms
+     ✓ accepts a request on every writing route with both kinds off, and none leads to a room, a token or a ring 1664ms
+   ✓ T-051 J2a: the friend-calls setting (6)
+     ✓ stops the start of staging with a fixed code when unsaid 3465ms
+     ✓ stops the start of production with a fixed code when unsaid 2406ms
+ ✓ src/auth/invitations.test.ts (28 tests) 10008ms
+   ✓ T-051 H10: the invitation setting (7)
+     ✓ stops the start of staging with a fixed code when unsaid 1603ms
+     ✓ stops the start of production with a fixed code when unsaid 1611ms
+   ✓ T-051 H10: a new phone registers only with a code (21)
+     ✓ refuses a code that runs out while its row is waited for 2015ms
+     ✓ judges a code's time at the claim, not at the start of the transaction (F-T-051-84) 510ms
+     ✓ counts a new code's time from the moment it is made, inside a long transaction too 1209ms
+     ✓ counts the wait for a code's row in the time of the registration 336ms
+ ✓ src/safety/erase/f6b.test.ts (9 tests) 10696ms
+   ✓ F6b start settings and logger clock (588, 594) (3)
+     ✓ refuses to start staging without ERASING and with ERASING=all (588) 2284ms
+     ✓ refuses to start production without ERASING and with ERASING=all (588) 2424ms
+   ✓ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     ✓ writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 1241ms
+     ✓ counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 1076ms
+     ✓ refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 464ms
+     ✓ does not start a step if closed while dueCandidates is in flight (605) 1075ms
+     ✓ createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 997ms
+     ✓ leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 1130ms
+stdout | ../../other-person.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+SEEN 47h
+  GET /v1/friendships 200 {"items":[]}
+  GET /v1/friend-requests 200 {"items":[{"id":"<R>","from":"<L>","to":"<D>","introPromptId":"new_here","status":"accepted","createdA
+  GET /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  POST /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  GET /v1/profiles/<D> 404 {"error":"not_found"}
+  GET /v1/discovery 400 {"error":"invalid_request"}
+  GET /v1/calls/<C> 500 {"error":"internal"}
+  GET /v1/talk-requests 200 {"items":[]}
+  POST /v1/calls 404 {"error":"not_found"}
+  PUT /v1/friendships/<F>/call-consent 404 {"error":"not_found"}
+  POST /v1/friend-requests 404 {"error":"not_found"}
+  POST /v1/reports 204 
+  POST /v1/reports 204 
+  POST /v1/reports 204 
+  DIFFERENT: []
+
+stdout | ../../other-person.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+SEEN 49h
+  GET /v1/friendships 200 {"items":[]}
+  GET /v1/friend-requests 200 {"items":[{"id":"<R>","from":"<L>","to":"<D>","introPromptId":"new_here","status":"accepted","createdA
+  GET /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  POST /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  GET /v1/profiles/<D> 404 {"error":"not_found"}
+  GET /v1/discovery 400 {"error":"invalid_request"}
+  GET /v1/calls/<C> 500 {"error":"internal"}
+  GET /v1/talk-requests 200 {"items":[]}
+  POST /v1/calls 404 {"error":"not_found"}
+  PUT /v1/friendships/<F>/call-consent 404 {"error":"not_found"}
+  POST /v1/friend-requests 404 {"error":"not_found"}
+  POST /v1/reports 404 {"error":"not_found"}
+  POST /v1/reports 404 {"error":"not_found"}
+  POST /v1/reports 204 
+  DIFFERENT: []
+
+stdout | ../../other-person.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+ERASED [] ROWS GONE {} ROWS NEW {}
+
+stdout | ../../other-person.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+REPORTS WITH A MESSAGE [{"n":9,"copies":9}]
+
+stdout | ../../other-person.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+SEEN after erasing
+  GET /v1/friendships 200 {"items":[]}
+  GET /v1/friend-requests 200 {"items":[{"id":"<R>","from":"<L>","to":"<D>","introPromptId":"new_here","status":"accepted","createdA
+  GET /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  POST /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  GET /v1/profiles/<D> 404 {"error":"not_found"}
+  GET /v1/discovery 400 {"error":"invalid_request"}
+  GET /v1/calls/<C> 500 {"error":"internal"}
+  GET /v1/talk-requests 200 {"items":[]}
+  POST /v1/calls 404 {"error":"not_found"}
+  PUT /v1/friendships/<F>/call-consent 404 {"error":"not_found"}
+  POST /v1/friend-requests 404 {"error":"not_found"}
+  POST /v1/reports 404 {"error":"not_found"}
+  POST /v1/reports 404 {"error":"not_found"}
+  POST /v1/reports 204 
+  DIFFERENT: []
+
+stdout | ../../other-person.probe.ts > boundary and disturbance > a COMMIT that fails and a statement past its budget leave everything, the word is said, the next pair is erased
+DISTURBED minute took ms: 1057
+
+ ❯ ../../other-person.probe.ts (4 tests | 2 failed) 9251ms
+   ❯ the other person (1)
+     × gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes 4358ms
+   ❯ boundary and disturbance (3)
+     ✓ at the line itself: reportable and kept; a microsecond before it: refused and erased 1184ms
+     × a real report that has read its message keeps the copy although all is erased before it is stored 1174ms
+     ✓ a COMMIT that fails and a statement past its budget leave everything, the word is said, the next pair is erased 2534ms
+ ✓ src/calls-must-end-app.test.ts (4 tests) 14669ms
+   ✓ T-041 S5c1 the loop in the app (requires compose) (4)
+     ✓ the app's own loop ends a call, and logs failing passes without an id, at most once a minute 12240ms
+     ✓ a close of the app waits for the loop's pass that is under way 1096ms
+ ✓ ../../start-setting.probe.ts (2 tests) 3673ms
+   ✓ staging says what is wrong with ERASING 1993ms
+   ✓ production says what is wrong with ERASING 1678ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../other-person.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+AssertionError: expected [] to deeply equal [ 'blockedByOther', …(5) ]
+
+- Expected
++ Received
+
+- [
+-   "blockedByOther",
+-   "deletedThenLifted",
+-   "deletes",
+-   "deletesWhileSuspended",
+-   "samePhone",
+-   "staffClose",
+- ]
++ []
+
+ ❯ ../../other-person.probe.ts:120:28
+    118|       console.log("REPORTS WITH A MESSAGE", JSON.stringify(reports));
+    119|       const later = await say("after erasing");
+    120|       expect(names.sort()).toEqual(["blockedByOther", "deletedThenLift…
+       |                            ^
+    121|       expect.soft(at47).toEqual([]);
+    122|       expect.soft(at49).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../other-person.probe.ts > boundary and disturbance > a real report that has read its message keeps the copy although all is erased before it is stored
+AssertionError: expected 'not_due' to be 'erased' // Object.is equality
+
+Expected: "erased"
+Received: "not_due"
+
+ ❯ ../../other-person.probe.ts:157:68
+    155|           await w.q("UPDATE erase_line SET line = clock_timestamp() + …
+    156|           await eraseChatStep(w.suite.pool, p.fr);
+    157|           expect((await eraseChatStep(w.suite.pool, p.fr)).status).toB…
+       |                                                                    ^
+    158|         });
+    159|       expect(reply.statusCode).toBe(204);
+ ❯ Object.whileHeld src/test-call-ends.ts:96:7
+ ❯ ../../other-person.probe.ts:152:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  2 failed | 83 passed (85)
+   Start at  14:58:41
+   Duration  80.10s (tests 97%, import 2%, transform 1%)
+

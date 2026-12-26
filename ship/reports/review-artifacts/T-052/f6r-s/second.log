@@ -1,0 +1,163 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6r-s/services/backend
+
+ ✓ src/safety/erase/f6b-hold.test.ts (5 tests) 4919ms
+   ✓ F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) (4)
+     ✓ enforces exact microsecond boundary for report (message and call) and chat step (556/563) 1427ms
+     ✓ keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564) 1120ms
+     ✓ refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579) 1089ms
+     ✓ erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 1246ms
+ ✓ src/safety/erase/f6c.test.ts (4 tests) 20822ms
+   ✓ F6c: line, step, deadline, queue (598, 546, 578, 602) (4)
+     ✓ 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 1118ms
+     ✓ 546: preserves exact microseconds across two consecutive 24-hour advances 967ms
+     ✓ 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 991ms
+     ✓ 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 17744ms
+stdout | ../../aged.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+SEEN 47h
+  GET /v1/friendships 200 {"items":[]}
+  GET /v1/friend-requests 200 {"items":[{"id":"<R>","from":"<L>","to":"<D>","introPromptId":"new_here","status":"accepted","createdA
+  GET /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  POST /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  GET /v1/profiles/<D> 404 {"error":"not_found"}
+  GET /v1/discovery 400 {"error":"invalid_request"}
+  GET /v1/calls/<C> 500 {"error":"internal"}
+  GET /v1/talk-requests 200 {"items":[]}
+  POST /v1/calls 404 {"error":"not_found"}
+  PUT /v1/friendships/<F>/call-consent 404 {"error":"not_found"}
+  POST /v1/friend-requests 404 {"error":"not_found"}
+  POST /v1/reports 204 
+  POST /v1/reports 204 
+  POST /v1/reports 204 
+  DIFFERENT: []
+
+stdout | ../../aged.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+SEEN 49h
+  GET /v1/friendships 200 {"items":[]}
+  GET /v1/friend-requests 200 {"items":[{"id":"<R>","from":"<L>","to":"<D>","introPromptId":"new_here","status":"accepted","createdA
+  GET /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  POST /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  GET /v1/profiles/<D> 404 {"error":"not_found"}
+  GET /v1/discovery 400 {"error":"invalid_request"}
+  GET /v1/calls/<C> 500 {"error":"internal"}
+  GET /v1/talk-requests 200 {"items":[]}
+  POST /v1/calls 404 {"error":"not_found"}
+  PUT /v1/friendships/<F>/call-consent 404 {"error":"not_found"}
+  POST /v1/friend-requests 404 {"error":"not_found"}
+  POST /v1/reports 404 {"error":"not_found"}
+  POST /v1/reports 404 {"error":"not_found"}
+  POST /v1/reports 204 
+  DIFFERENT: []
+
+stdout | ../../aged.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+ERASED [
+  'blockedByOther',
+  'deletes',
+  'staffClose',
+  'samePhone',
+  'deletesWhileSuspended',
+  'deletedThenLifted'
+] ROWS GONE { friendships: 6, messages: 18 } ROWS NEW { friendships: 6 }
+
+stdout | ../../aged.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+REPORTS WITH A MESSAGE [{"n":9,"copies":9}]
+
+stdout | ../../aged.probe.ts > the other person > gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes
+SEEN after erasing
+  GET /v1/friendships 200 {"items":[]}
+  GET /v1/friend-requests 200 {"items":[{"id":"<R>","from":"<L>","to":"<D>","introPromptId":"new_here","status":"accepted","createdA
+  GET /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  POST /v1/friendships/<F>/messages 404 {"error":"not_found"}
+  GET /v1/profiles/<D> 404 {"error":"not_found"}
+  GET /v1/discovery 400 {"error":"invalid_request"}
+  GET /v1/calls/<C> 500 {"error":"internal"}
+  GET /v1/talk-requests 200 {"items":[]}
+  POST /v1/calls 404 {"error":"not_found"}
+  PUT /v1/friendships/<F>/call-consent 404 {"error":"not_found"}
+  POST /v1/friend-requests 404 {"error":"not_found"}
+  POST /v1/reports 404 {"error":"not_found"}
+  POST /v1/reports 404 {"error":"not_found"}
+  POST /v1/reports 204 
+  DIFFERENT: []
+
+stdout | ../../aged.probe.ts > boundary and disturbance > a COMMIT that fails and a statement past its budget leave everything, the word is said, the next pair is erased
+DISTURBED minute took ms: 1064
+
+ ✓ ../../aged.probe.ts (4 tests) 9218ms
+   ✓ the other person (1)
+     ✓ gets the same answers for every reason at 47 h, at 49 h and after the erasing, and nothing else changes 4441ms
+   ✓ boundary and disturbance (3)
+     ✓ at the line itself: reportable and kept; a microsecond before it: refused and erased 1033ms
+     ✓ a real report that has read its message keeps the copy although all is erased before it is stored 1186ms
+     ✓ a COMMIT that fails and a statement past its budget leave everything, the word is said, the next pair is erased 2557ms
+stdout | ../../words-check.probe.ts > a chat that ended 100 hours ago while the line stands > erase check says late and exits 1; the loop says erase_late
+CHECK-WHILE-WAITING {"code":1,"out":["clock=2026-12-26T20:02:01.770Z line=2026-12-22T08:02:01.762Z would_move_hours=60.0 due=0 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=100.0"],"words":["erase_waits_for_clock","erase_late"]}
+
+stdout | ../../words-check.probe.ts > a chat that ended 100 hours ago while the line stands > mode off: a late chat is named
+OFF-LATE []
+
+stdout | ../../words-check.probe.ts > the loop's own clock > a word is said again after the machine's clock was set back
+CLOCK-BACK words in 11 waiting minutes: 1
+
+stdout | ../../words-check.probe.ts > the commands in a hurry > prints what each does
+CLI check {"status":1,"stdout":"clock=2026-12-26T20:02:05.223Z line=2026-12-24T20:02:05.016Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=90.0\n","stderr":""}
+CLI nothing {"status":1,"stdout":"usage: erase check | dry-run | go-on [--yes]\n","stderr":""}
+CLI no DEPLOY_ENV {"status":1,"stdout":"","stderr":"deploy_env_required\n"}
+CLI ERASING=all {"status":1,"stdout":"","stderr":"erasing_all_not_built\n"}
+CLI bad setting {"status":1,"stdout":"","stderr":"settings_invalid\n"}
+CLI through another path {"status":1,"stdout":"clock=2026-12-26T20:02:06.046Z line=2026-12-24T20:02:05.016Z would_move_hours=0.0 due=1 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=90.0\n","stderr":""}
+
+stdout | ../../words-check.probe.ts > the commands in a hurry > prints what each does
+CLI go-on ["status=preview clock=2026-12-26T20:02:06.062Z line=2026-12-24T20:02:05.016Z would_move_hours=0.0 hint=pass --yes to move"]
+
+stdout | ../../words-check.probe.ts > the queue > 60 pairs that fail do not keep a good one from being erased for ever
+QUEUE erased after minutes: 7
+
+ ❯ ../../words-check.probe.ts (10 tests | 1 failed) 25950ms
+   ✓ words in the log (5)
+     ✓ erase_failed is written by the server's own log 4ms
+     ✓ erase_waits_for_clock is written by the server's own log 0ms
+     ✓ erase_late is written by the server's own log 1ms
+     ✓ control: call_must_end_failed is written 2ms
+     ✓ the loop with the server's log says that it waits for the clock 1037ms
+   ✓ a chat that ended 100 hours ago while the line stands (2)
+     ✓ erase check says late and exits 1; the loop says erase_late 956ms
+     ✓ mode off: a late chat is named 1117ms
+   ❯ the loop's own clock (1)
+     × a word is said again after the machine's clock was set back 1104ms
+   ✓ the commands in a hurry (1)
+     ✓ prints what each does 2059ms
+   ✓ the queue (1)
+     ✓ 60 pairs that fail do not keep a good one from being erased for ever 19666ms
+ ✓ src/safety/erase/f6c-ab.test.ts (3 tests) 4548ms
+   ✓ F6c A & B: transact deadline fixes (3)
+     ✓ A: releases client exactly once with the expiry error when an answer arrives after the deadline 1226ms
+     ✓ B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s 2154ms
+     ✓ 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT 1166ms
+ ✓ src/safety/erase/f6c-d.test.ts (1 test) 5348ms
+   ✓ F6c D: pre-LIMIT ranking and bounded failure map (1)
+     ✓ ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 5346ms
+ ✓ src/safety/erase/app-wiring.test.ts (1 test) 451ms
+   ✓ app.ts wires createEraseLoop (behavioral, 589/606) (1)
+     ✓ creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 450ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../words-check.probe.ts > the loop's own clock > a word is said again after the machine's clock was set back
+AssertionError: expected 1 to be greater than 5
+ ❯ ../../words-check.probe.ts:102:28
+    100|       await loop.close();
+    101|       console.log("CLOCK-BACK words in 11 waiting minutes:", words.len…
+    102|       expect(words.length).toBeGreaterThan(5);
+       |                            ^
+    103|     } finally { await suite.close(); }
+    104|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 27 passed (28)
+   Start at  15:01:22
+   Duration  75.20s (tests 96%, import 3%, transform 1%)
+

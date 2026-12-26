@@ -1,0 +1,16 @@
+race 4 3 [ 'ok', 'ok' ] [ { line: '2026-01-02 00:00:00.123456+00' } ]
+race 5 4 [ 'clock_ahead', 'ok' ] [ { line: '2026-01-02 00:00:00.123456+00' } ]
+race 4 10 [ 'ok', 'ok' ] [ { line: '2026-01-08 00:00:00.123456+00' } ]
+race 10 4 [ 'ok', 'clock_behind' ] [ { line: '2026-01-08 00:00:00.123456+00' } ]
+race 4 5 [ 'ok', 'ok' ] [ { line: '2026-01-03 00:00:00.123456+00' } ]
+{"error":"erase_failed"}
+{"error":"erase_late"}
+back [ { count: '0' } ]
+back between delete and count { status: 'deleted_batch', deleted: 1, remaining: 0 }
+back before final update { status: 'not_due', deleted: 0, remaining: 0 } [ { chat_erased_at: null } ]
+production simulation { ERASING: 'invalid' } 1  settings_invalid
+ [ { line: '2026-12-23 12:03:38.883795+00' } ]
+production simulation {} 0 status=ok before=2026-12-23T12:03:38.883Z after=2026-12-24T20:03:39.225Z would_move_hours=32.0
+  [ { line: '2026-12-24 20:03:39.225781+00' } ]
+production simulation { ERASING: 'off' } 0 status=ok before=2026-12-24T20:03:39.225Z after=2026-12-24T20:03:39.394Z would_move_hours=0.0
+  [ { line: '2026-12-24 20:03:39.394941+00' } ]

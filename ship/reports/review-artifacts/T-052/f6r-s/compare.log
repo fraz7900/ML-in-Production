@@ -1,0 +1,28 @@
+identical pg config default {"calls":[["BEGIN",12500],["SELECT 1",12500],["COMMIT",12500]],"releases":["ok"],"result":"ok"}
+identical pg config ok {"calls":[["BEGIN",1250],["SET LOCAL statement_timeout = 750",1250],["SELECT 1",1250],["COMMIT",1250]],"releases":["ok"],"result":"ok"}
+identical pg config commitErr {"calls":[["BEGIN",1250],["SET LOCAL statement_timeout = 750",1250],["SELECT 1",1250],["COMMIT",1250]],"releases":["ok"],"result":"conflict"}
+identical pg config hook {"calls":[["BEGIN",1250],["SET LOCAL statement_timeout = 750",1250],["SELECT 1",1250],["ROLLBACK",1250]],"releases":["ok"],"result":"hook"}
+identical pg config throw {"calls":[["BEGIN",1250],["SET LOCAL statement_timeout = 750",1250],["SELECT 1",1250],["ROLLBACK",1250]],"releases":["ok"],"result":"operation"}
+identical pg config timeout {"calls":[["BEGIN",1250],["SET LOCAL statement_timeout = 750",1250],["SELECT 1",1250]],"releases":["Query read timeout"],"result":"Query read timeout"}
+identical pg config broken {"calls":[["BEGIN",1250],["SET LOCAL statement_timeout = 750",1250],["SELECT 1",1250],["ROLLBACK",1250]],"releases":["broken"],"result":"broken"}
+identical pg config lostCommit {"calls":[["BEGIN",1250],["SET LOCAL statement_timeout = 750",1250],["SELECT 1",1250],["COMMIT",1250]],"releases":["Query read timeout"],"result":"Query read timeout"}
+identical pg config rb {"calls":[["BEGIN",1250],["SET LOCAL statement_timeout = 750",1250],["SELECT 1",1250],["ROLLBACK",1250]],"releases":["Query read timeout"],"result":"Query read timeout"}
+identical wrapper default {"calls":[["BEGIN",null],["SELECT 1",null],["COMMIT",null]],"releases":["ok"],"result":"ok"}
+identical wrapper ok {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SELECT 1",null],["COMMIT",null]],"releases":["ok"],"result":"ok"}
+identical wrapper commitErr {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SELECT 1",null],["COMMIT",null]],"releases":["ok"],"result":"conflict"}
+identical wrapper hook {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["ok"],"result":"hook"}
+identical wrapper throw {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["ok"],"result":"operation"}
+identical wrapper timeout {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SELECT 1",null]],"releases":["Query read timeout"],"result":"Query read timeout"}
+identical wrapper broken {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["broken"],"result":"broken"}
+identical wrapper lostCommit {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SELECT 1",null],["COMMIT",null]],"releases":["Query read timeout"],"result":"Query read timeout"}
+identical wrapper rb {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["Query read timeout"],"result":"Query read timeout"}
+option commitErr {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null],["SELECT 1",null],["COMMIT",null]],"releases":["ok"],"result":"conflict"}
+option set {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null]],"releases":["Query read timeout"],"result":"Query read timeout"}
+option lateSet {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null]],"releases":["Query read timeout"],"result":"Query read timeout"}
+option rb {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["Query read timeout"],"result":"operation"}
+option rbHang {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["Query read timeout"],"result":"operation"}
+option timeout {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null],["SELECT 1",null]],"releases":["Query read timeout"],"result":"Query read timeout"}
+option broken {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["broken"],"result":"broken"}
+option lostCommit {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null],["SELECT 1",null],["COMMIT",null]],"releases":["Query read timeout"],"result":"Query read timeout"}
+option throw {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["ok"],"result":"operation"}
+option hook {"calls":[["BEGIN",null],["SET LOCAL statement_timeout = 750",null],["SET LOCAL statement_timeout = 39",null],["SELECT 1",null],["ROLLBACK",null]],"releases":["ok"],"result":"hook"}

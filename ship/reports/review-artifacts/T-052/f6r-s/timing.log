@@ -1,0 +1,11 @@
+check 0 clock=2026-12-26T20:06:25.491Z line=2026-12-25T19:06:25.322Z would_move_hours=0.0 due=1 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=30.0
+ 
+dry-run 0 due_chats=1 due_messages=1
+ 
+step { status: 'not_due', deleted: 0, remaining: 0 }
+delete waiting true
+back during lock wait { status: 'deleted_batch', deleted: 1, remaining: 0 } { status: 'not_due', deleted: 0, remaining: 0 } [ { chat_erased_at: null } ]
+lost reply Query read timeout [ 'Query read timeout' ]
+after lost [ { count: '0' } ] retry { status: 'erased', deleted: 0, remaining: 0 }
+SET delayed 1433 canceling statement due to statement timeout
+second connection got row lock 1434

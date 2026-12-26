@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6r-s/services/backend
+
+ ❯ src/safety/erase/f6c.test.ts (4 tests | 1 failed | 3 skipped) 1056ms
+   ❯ F6c: line, step, deadline, queue (598, 546, 578, 602) (4)
+     × 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 1054ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  15:05:21
+   Duration  2.22s (tests 50%, transform 33%, import 17%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead
+AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+
+Expected: "not_due"
+Received: "deleted_batch"
+
+ ❯ src/safety/erase/f6c.test.ts:49:30
+     47|       // Step MUST refuse to erase (both delete and final update).
+     48|       const stepRes = await eraseChatStep(suite.pool, fr);
+     49|       expect(stepRes.status).toBe("not_due");
+       |                              ^
+     50|       expect((await one<{ c: number }>(suite.pool, "SELECT count(*)::i…
+     51|       expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

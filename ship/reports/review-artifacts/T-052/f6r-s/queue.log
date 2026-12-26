@@ -1,0 +1,8 @@
+[ { autovacuum: 'on' } ] [ { autovacuum_naptime: '1min' } ]
+[ 'check' ] off 0 clock=2026-12-26T19:57:42.937Z line=2026-12-23T11:57:42.517Z would_move_hours=32.0 due=0 late=0 old_hashes=0 waiting_for_clock=true oldest_hours=none 0 stderr bytes
+[ 'go-on', '--help' ] off 1 usage: erase check | dry-run | go-on [--yes] 0 stderr bytes
+[ 'check' ] off 0 clock=2026-12-26T19:57:43.412Z line=2026-12-23T11:57:42.517Z would_move_hours=32.0 due=0 late=0 old_hashes=0 waiting_for_clock=true oldest_hours=none 0 stderr bytes
+[ 'check' ] all 1  22 stderr bytes
+[ 'go-on', '--yes' ] off 0 status=ok before=2026-12-23T11:57:42.517Z after=2026-12-24T19:57:44.056Z would_move_hours=32.0 0 stderr bytes
+ticks 80 different 64 attempted unlocked 65 true tried first twice 2
+single failure retry position 64 of 64 last 00002

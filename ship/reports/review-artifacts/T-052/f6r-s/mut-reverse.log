@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6r-s/services/backend
+
+ ❯ src/safety/erase/f6b-hold.test.ts (5 tests | 1 failed | 4 skipped) 1423ms
+   ❯ F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) (4)
+     × erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 1422ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  15:05:28
+   Duration  2.32s (tests 63%, transform 24%, import 12%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606)
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/f6b-hold.test.ts:287:134
+    285|       await chatsLoop.tick();
+    286|       await chatsLoop.close();
+    287|       expect((await one<{ c: number }>(suite.pool, "SELECT count(*)::i…
+       |                                                                                                                                      ^
+    288|       expect((await one<{ c: number }>(suite.pool, "SELECT count(*)::i…
+    289|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

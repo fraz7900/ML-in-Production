@@ -1,0 +1,28 @@
+del 1 Tests  1 failed | 3 skipped (4) AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+final 1 Tests  1 failed | 3 skipped (4) AssertionError: expected 'erased' to be 'not_due' // Object.is equality
+truncate 1 Tests  1 failed | 3 skipped (4) AssertionError: expected '2026-05-31 12:00:00.123+00' to contain '12:00:00.123987'
+reverse 1 Tests  1 failed | 4 skipped (5) AssertionError: expected 1 to be +0 // Object.is equality
+appNoStart 1 Tests  1 failed (1) AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+stepNoRecount 1 Tests  1 failed | 4 skipped (5) AssertionError: expected 'erased' to be 'messages_remain' // Object.is equality
+callAfterLine 1 Tests  1 failed | 4 skipped (5) AssertionError: call 0 microseconds: expected 404 to be 204 // Object.is equality
+reportAfterLine 1 Tests  1 failed | 4 skipped (5) AssertionError: msg 0 microseconds: expected 404 to be 204 // Object.is equality
+lateOff 1 Tests  1 failed | 8 skipped (9) AssertionError: expected [ Array(1) ] to include '{"error":"erase_late"}\n'
+noWaitLate 1 Tests  1 failed | 8 skipped (9) AssertionError: expected [ Array(1) ] to include '{"error":"erase_late"}\n'
+staleCommit 1 Tests  1 failed | 2 skipped (3) AssertionError: expected [ 1000 ] to deeply equal [ 400 ]
+noSet 1 Tests  1 failed | 2 skipped (3) AssertionError: expected 1558.245656 to be less than 1350
+list 1 Tests  2 failed | 3 passed | 17 skipped (22) AssertionError: expected 1 to be +0 // Object.is equality
+count 0 Tests  4 passed | 10 skipped (14) 
+countAfter 1 Tests  1 failed | 3 passed | 10 skipped (14) AssertionError: expected 'messages_remain' to be 'not_due' // Object.is equality
+atLine 1 Tests  1 failed | 3 passed | 10 skipped (14) AssertionError: expected 'erased' to be 'not_due' // Object.is equality
+forGoodNoAskedA 0 Tests  2 passed | 5 skipped (7) 
+forGoodNoClosedB 0 Tests  2 passed | 5 skipped (7) 
+listOnly 0 Tests  5 passed | 17 skipped (22) 
+equalOnly 0 Tests  4 passed | 10 skipped (14) 
+insertAgain 0 Tests  1 passed | 4 skipped (5) 
+noTx 0 Tests  4 passed | 8 skipped (12) 
+rollback 0 Tests  3 passed (3) 
+lateSet 0 Tests  3 passed (3) 
+rank 1 Tests  1 failed (1) AssertionError: expected null to be an instance of Date
+evict 1 Tests  1 failed (1) AssertionError: expected 3 to be less than or equal to 2
+appNoClose 1 Tests  1 failed (1) AssertionError: expected "vi.fn()" to be called 1 times, but got 0 times
+loopOffErases 1 Tests  1 failed | 4 skipped (5) AssertionError: expected +0 to be 2 // Object.is equality

@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6r-s/services/backend
+
+ ❯ src/safety/erase/f6b-hold.test.ts (5 tests | 1 failed | 4 skipped) 1412ms
+   ❯ F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) (4)
+     × erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 1411ms
+ ❯ src/safety/erase/loop.test.ts (4 tests | 1 failed | 2 skipped) 1727ms
+   ❯ erase loop and CLI (T-052 F6) (3)
+     × erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 835ms
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  2 failed | 3 passed | 17 skipped (22)
+   Start at  15:06:29
+   Duration  7.25s (tests 73%, import 17%, transform 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606)
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/f6b-hold.test.ts:287:134
+    285|       await chatsLoop.tick();
+    286|       await chatsLoop.close();
+    287|       expect((await one<{ c: number }>(suite.pool, "SELECT count(*)::i…
+       |                                                                                                                                      ^
+    288|       expect((await one<{ c: number }>(suite.pool, "SELECT count(*)::i…
+    289|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names
+AssertionError: expected [] to include 20
+ ❯ src/safety/erase/loop.test.ts:167:22
+    165|       await Promise.all([loopA.tick(), loopB.tick()]);
+    166|       expect(words).toContain("erase_late");
+    167|       expect(pauses).toContain(CHAT_ERASE_PAUSE_MS);
+       |                      ^
+    168|       await loopA.close();
+    169|       await loopB.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

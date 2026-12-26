@@ -1,0 +1,4 @@
+actual wait [ { blockers: 1 } ]
+error 1022 Query read timeout
+lock free 1565 [ { stamped: true } ]
+retry { status: 'not_due', deleted: 0, remaining: 0 }

@@ -1,0 +1,31 @@
+{"error":"erase_late"}
+1 remembered 0 page 00001 00500
+{"error":"erase_failed"}
+2 remembered 500 page 00501 01000
+3 remembered 1000 page 01001 01500
+4 remembered 1500 page 01501 02000
+5 remembered 2000 page 02001 02500
+6 remembered 2500 page 02501 03000
+7 remembered 3000 page 03001 03500
+8 remembered 3500 page 03501 04000
+9 remembered 4000 page 04001 04500
+10 remembered 4500 page 04501 05000
+11 remembered 5000 page 05001 05500
+12 remembered 5000 page 00001 00500
+failed IDs so far 5500
+13 remembered 5000 page 00501 01000
+14 remembered 5000 page 01001 01500
+15 remembered 5000 page 01501 02000
+16 remembered 5000 page 02001 02500
+17 remembered 5000 page 02501 03000
+18 remembered 5000 page 03001 03500
+19 remembered 5000 page 03501 04000
+20 remembered 5000 page 04001 04500
+21 remembered 5000 page 04501 05000
+22 remembered 5000 page 05001 05500
+23 remembered 5000 page 00001 00500
+same ordered memory at rounds 12 and 23 true
+unique failures 5500 healthy pending [ { pending: true } ]
+clock=2026-12-26T20:00:43.599Z line=2026-12-24T20:00:43.496Z would_move_hours=0.0 due=5501 late=5501 old_hashes=0 waiting_for_clock=false oldest_hours=65.0
+check exit 1
+healthy control stamped [ { stamped: true } ]

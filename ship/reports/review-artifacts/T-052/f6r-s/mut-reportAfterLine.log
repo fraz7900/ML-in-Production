@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6r-s/services/backend
+
+ ❯ src/safety/erase/f6b-hold.test.ts (5 tests | 1 failed | 4 skipped) 1374ms
+   ❯ F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) (4)
+     × enforces exact microsecond boundary for report (message and call) and chat step (556/563) 1372ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  15:05:38
+   Duration  2.26s (tests 63%, transform 26%, import 11%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > enforces exact microsecond boundary for report (message and call) and chat step (556/563)
+AssertionError: msg 0 microseconds: expected 404 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 404
+
+ ❯ src/safety/erase/f6b-hold.test.ts:88:54
+     86|         const rMsg = await people.send("POST", "/v1/reports", l, { tar…
+     87|         const rCall = await people.send("POST", "/v1/reports", l, { ta…
+     88|         expect(rMsg.statusCode, `msg ${row.offset}`).toBe(row.reportSt…
+       |                                                      ^
+     89|         expect(rCall.statusCode, `call ${row.offset}`).toBe(row.report…
+     90|         expect((await eraseChatStep(suite.pool, fr)).status, `step ${r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6r-s/services/backend
+
+ ❯ src/safety/erase/f6c-ab.test.ts (3 tests | 1 failed | 2 skipped) 1125ms
+   ❯ F6c A & B: transact deadline fixes (3)
+     × 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT 1123ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  15:05:46
+   Duration  2.24s (tests 53%, transform 28%, import 18%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT
+AssertionError: expected [ 1000 ] to deeply equal [ 400 ]
+
+- Expected
++ Received
+
+  [
+-   400,
++   1000,
+  ]
+
+ ❯ src/safety/erase/f6c-ab.test.ts:118:30
+    116|       });
+    117|       await transact(wrappedPool, async (db) => { await db.query("SELE…
+    118|       expect(commitTimeouts).toEqual([400]);
+       |                              ^
+    119|     } finally {
+    120|       perfSpy.mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

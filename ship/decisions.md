@@ -6769,3 +6769,10 @@ six are the recommended options"). The operator's message, quoted:
 - 760: a report has no answer for more than 30 seconds, the person taps "Try again", the first attempt is accepted and the second fails: the app says "Thanks, we received your report." twice. The orchestrator has read it in the code: true. The report itself arrives once and nothing is lost.
 - F5c was the last planned narrow pass (D-269). Question 60: may there be one more repair of one line (F5d, brief `T-052/f5d-brief.md`)? (a) (recommended) yes, with the two test points; then a fresh Opus and a fresh Astra review of only that; (b) no: it stays as a known point, and T-048 waits, because the rule that both newest records are PASS before a merge into main holds in both cases.
 - The Opus review of F5c on claude5 waits for the answer, so that it looks at the last version once.
+
+## D-565 (2026-12-26, 15:08 EST): the user: questions 59 and 60, both (a)
+
+- Channel: relayed by the operator session. It showed the user both questions with their options and its recommendation of (a) for both, then asked: "Should the orchestrator build both repairs? Reply "59 a, 60 a" for yes to both." The user answered: "go with the recommendations".
+- 59 (a), answers D-563: K3l as in `T-053/k3l-brief.md`; then a fresh Opus and a fresh Astra review.
+- 60 (a), answers D-564: F5d as in `T-052/f5d-brief.md`, with the two test points; then a fresh Opus and a fresh Astra review of only that.
+- Builders: Gemini Helium (D-237, D-281), both in their own folders. The unfinished Opus review of K3k (079e393e) is not continued: the Opus review of K3l takes its place, and its five saved MINOR points stay in the backlog.

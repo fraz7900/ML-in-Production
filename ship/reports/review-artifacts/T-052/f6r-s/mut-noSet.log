@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6r-s/services/backend
+
+ ❯ src/safety/erase/f6c-ab.test.ts (3 tests | 1 failed | 2 skipped) 2605ms
+   ❯ F6c A & B: transact deadline fixes (3)
+     × B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s 2604ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  15:05:49
+   Duration  3.86s (tests 70%, transform 20%, import 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s
+AssertionError: expected 1558.245656 to be less than 1350
+ ❯ src/safety/erase/f6c-ab.test.ts:76:23
+     74|       ).rejects.toThrow(/statement timeout/i);
+     75|       const elapsed = performance.now() - start;
+     76|       expect(elapsed).toBeLessThan(1_350);
+       |                       ^
+     77|     } finally {
+     78|       await suite.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

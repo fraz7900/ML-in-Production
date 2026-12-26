@@ -1,0 +1,19 @@
+stalled with late chat
+clock=2026-12-26T19:57:08.569Z line=2026-12-23T16:57:08.556Z would_move_hours=27.0 due=0 late=1 old_hashes=0 waiting_for_clock=true oldest_hours=65.0
+exit 1
+missing
+status=erase_waits_for_clock reason=missing_line due=0 late=1 old_hashes=0 oldest_hours=65.0
+exit 1
+off [ { count: '1', moved: true } ]
+words vs logs [ 'erase_waits_for_clock', 'erase_late', 'erase_failed' ] [
+  '{"error":"erase_waits_for_clock"}\n',
+  '{"error":"erase_late"}\n',
+  '{"error":"erase_failed"}\n'
+]
+26h receipt alone
+clock=2026-12-26T19:57:08.635Z line=2026-12-24T19:57:08.587Z would_move_hours=0.0 due=0 late=0 old_hashes=1 waiting_for_clock=false oldest_hours=none
+exit 1
+attempts per 10s tick with 1s charged per attempt 60 51 true
+close requested before step { id: '00001' }
+after stop [ { id: '00051' } ]
+load ms 10027 live reads 321 p95 ms 1.5458269999980985 finished [ { count: '254' } ]
