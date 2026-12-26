@@ -1,0 +1,80 @@
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { describe, expect, it } from "vitest";
+
+import { skipDbTests } from "../test-db.js";
+import { readFixtures } from "./test-read-fixtures.js";
+
+const backend = new URL("../../", import.meta.url).pathname;
+
+describe.skipIf(skipDbTests)("711: leaving while the invitation write waits in a real terminal", { timeout: 30_000 }, () => {
+  const t = readFixtures();
+
+  it.each([
+    ["plain", "Ctrl-C"], ["linked", "Ctrl-C"],
+    ["plain", "SIGTERM"], ["linked", "SIGTERM"], ["plain", "terminal closed"],
+  ] as const)("%s code, %s", async (kind, departure) => {
+    const linked = kind === "linked";
+    const person = linked ? await t.account() : undefined;
+    const name = `k3k_${randomUUID()}`;
+    const url = new URL(t.url);
+    url.searchParams.set("application_name", name);
+    const tmux = (...args: string[]) => execFileSync("tmux", ["-L", name, "-f", "/dev/null", ...args], { encoding: "utf8" });
+    const send = (...args: string[]) => tmux("send-keys", "-t", "t", ...args);
+    const type = (line: string) => { send("-l", line); send("Enter"); };
+    const pane = () => tmux("capture-pane", "-p", "-t", "t");
+    const waitFor = async (text: string) => expect.poll(pane, { timeout: 8_000 }).toContain(text);
+
+    const holder = await t.pool.connect();
+    let terminalExists = false;
+    try {
+      tmux("new-session", "-d", "-s", "t", "-x", "160", "-y", "30", "-c", backend, "env", "-i",
+        `PATH=${process.env.PATH}`, "TERM=tmux-256color", "DEPLOY_ENV=test", `DATABASE_URL=${url.href}`,
+        "INVITATION_REQUIRED=true", "STAFF_NAME=s1", "PS1=K3K$ ", "bash", "--norc", "--noprofile");
+      terminalExists = true;
+      await waitFor("K3K$");
+      type("node --import tsx src/staff/main.ts; echo staff-exit=$?");
+      await waitFor("1 open reports");
+      type(linked ? "4" : "3");
+      await waitFor(linked ? "Type the exact handle" : "Did this person have an account before?");
+      type(person?.handle ?? "no");
+      await waitFor(linked ? "Type close" : "Type new");
+
+      await holder.query("BEGIN");
+      await holder.query("LOCK TABLE invitations IN SHARE MODE");
+      type(linked ? "close" : "new");
+      await expect.poll(async () => (await t.sql(`SELECT 1 FROM pg_stat_activity
+        WHERE datname = current_database() AND application_name = $1 AND wait_event_type = 'Lock'`, [name])).length).toBe(1);
+      if (departure === "Ctrl-C") {
+        send("C-c");
+      } else if (departure === "SIGTERM") {
+        const parent = tmux("display-message", "-p", "-t", "t", "#{pane_pid}").trim();
+        const pid = Number(execFileSync("ps", ["--ppid", parent, "-o", "pid="], { encoding: "utf8" }).trim().split("\n")[0]);
+        expect(pid).toBeGreaterThan(1);
+        process.kill(pid, "SIGTERM");
+      } else {
+        tmux("kill-server");
+        terminalExists = false;
+      }
+      await delay(220);
+      await holder.query("COMMIT");
+
+      if (terminalExists) {
+        await waitFor(departure === "Ctrl-C" ? "staff-exit=130" : "staff-exit=1");
+        expect.soft(pane()).toContain("No code was made.");
+        if (linked) expect.soft(pane()).toContain("The old account is closed.");
+      }
+      await expect.poll(async () => (await t.sql(`SELECT 1 FROM pg_stat_activity
+        WHERE datname = current_database() AND application_name = $1`, [name])).length).toBe(0);
+      expect.soft(await t.sql("SELECT after_account_id FROM invitations")).toHaveLength(0);
+      const actions = (await t.lines()).map((line) => line.action);
+      expect.soft(actions).not.toContain("invite");
+      if (linked) expect(actions).toContain("close_account");
+    } finally {
+      await holder.query("ROLLBACK").catch(() => undefined);
+      holder.release();
+      if (terminalExists) tmux("kill-server");
+    }
+  });
+});
