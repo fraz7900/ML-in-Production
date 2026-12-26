@@ -6746,3 +6746,12 @@ six are the recommended options"). The operator's message, quoted:
 - J3h was the last planned narrow pass (D-269), so the user decides. Question 58: (a) (recommended) one more very small repair: the scan judges the text with AND without its comments, and either one counts; together with the MINOR test points 551, 552, 561 and 563 and a new Opus and a new Astra review of only that; (b) accept 560 as a known point for now and repair it in the next server slice. The rule that both newest records are PASS before a merge into main holds in both cases.
 - Until the answer J3h does not go into the joined server branch; the staff command and the erasing job go on.
 - K3k: the seat codex-work reached its limit at about 10:29; a fresh Sol on codex-academic finishes the tests (`T-053/k3k-handover.md`). Nothing was bought.
+
+## D-562 (2026-12-26, 10:54 EST): the user: questions 55, 56, 57 and 58, all (a)
+
+- Channel: relayed by the operator session. It asked: "May the orchestrator go ahead with option (a) on all four: move the five app faults into the next app work, drop its three test databases, repair the narrow-window fault, and do one more small lock checker repair? Reply "55a 56a 57a 58a" (or change any letter), and I'll send it your answer." The user answered: "Yes". The operator adds: "This answers those four questions only."
+- 55 (a), answers D-556: F-T-048-579 (rest), F-T-054-73 (rest), F-T-048-710, F-T-054-170 and F-T-054-147 are the first item of the next app slice F5, which gets its own full Opus and Astra reviews before main.
+- 56 (a), answers D-558: the folder is made first, the script is written with the file tool, and exactly `yaarian_orch_a_test`, `yaarian_orch_b_test` and `yaarian_orch_c_test` are dropped.
+- 57 (a), answers D-560: K3k also repairs F-T-053-465 together with 712; both reviewers look again.
+- 58 (a), answers D-561: one more very small repair, J3i (`T-051/j3i-brief.md`): 560 = 550, with 551, 552 = 562, 561 and 563; then a new Opus and a new Astra review of only that. F-T-051-553 is not repaired: it needs a jump of the clock between two starts.
+- Builder of J3i: Sol on codex-academic, thinking medium; the reason in D-559 still holds (Gemini closed until 11:29, the rest of its week kept for the erasing job).
