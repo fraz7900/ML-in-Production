@@ -38,6 +38,7 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
   };
   const clearScreen = () => { output.write("\x1b[2J\x1b[3J\x1b[H"); };
   let lastLines: string[] = [];
+  let lastLinesWidth = 0;
   let lastPrompt = "";
   const width = () => output.columns || 80;
   let questionWidth = 0;
@@ -57,9 +58,11 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
     reader.setPrompt("");
     process.emit("SIGWINCH");
     clearScreen();
-    if (waiting && width() !== questionWidth) {
+    const currentWidth = width();
+    if ((waiting && currentWidth !== questionWidth) || (lastLines.length > 0 && currentWidth !== lastLinesWidth)) {
       questionWidth = 0;
       lastLines = [];
+      lastLinesWidth = 0;
       lastPrompt = "";
       output.write("Press Enter to go back because the window width changed.\n");
       return;
@@ -78,9 +81,9 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
   for (const stream of [input, output]) stream.on("error", () => leave("closed"));
   return {
     width,
-    print: (lines) => { lastLines = lines; output.write(`${lines.join("\n")}\n`); },
+    print: (lines) => { lastLines = lines; lastLinesWidth = width(); output.write(`${lines.join("\n")}\n`); },
     // Screen first (2J), scrollback last (3J), so terminals that push 2J into scrollback leave nothing behind (F-T-053-461).
-    clear: () => { lastLines = []; lastPrompt = ""; clearScreen(); },
+    clear: () => { lastLines = []; lastLinesWidth = 0; lastPrompt = ""; clearScreen(); },
     ask: (prompt, confirmedWord) => new Promise((resolve, reject) => {
       if (left) return reject(new Left(left));
       lastPrompt = prompt;

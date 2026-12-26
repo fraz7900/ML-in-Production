@@ -20,6 +20,7 @@ import type { Terminal } from "./terminal.js";
 const NOTE_MAX = 500;
 
 export type DecisionProgress = "idle" | "running" | "done" | "not_done" | "not_known" | "code_not_made"
+  | "already_closed_code_route"
   | "closed_no_code" | "closed_code_unknown" | "closed_code_unavailable" | "closed_code_lookup"
   | "code_unseen" | "linked_code_unseen" | "closed_code_unseen";
 export interface ExpectedReport { preserved: boolean; closed: boolean }

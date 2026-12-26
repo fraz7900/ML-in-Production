@@ -38,7 +38,7 @@ const INVITE_ERRORS = {
   not_stored: "It did not work. No code was made.",
   unsure: "It is not known whether a code was made; nobody can see it. Make a new one.",
   left: "No code was made.",
-  changed: "This person has had another account since. Nothing was done. Look the handle up again.",
+  changed: "This person has had another account since. No code was made. Look the handle up again.",
 };
 const CLOSED_RETRY = "Make one from Somebody lost their phone with the same handle.";
 const stillHere = (session: Session) => () => !session.isInterrupted?.();
@@ -101,11 +101,12 @@ async function issueLinkedCode(state: MenuState, accountId: string, afterClose: 
   return remember(state, INVITE_ERRORS[result.answer]);
 }
 
-function closedMeanwhile(person: FoundByHandle): string {
+function closedMeanwhile(session: Session, person: FoundByHandle): string {
   const closed = person.closedByStaff ? "A colleague has closed this account meanwhile."
     : person.deletedByPerson ? "The person has deleted this account." : "That account is already closed.";
-  const next = person.status === "closed" && person.newerStatus === null
-    ? " Look up the same handle in Somebody lost their phone and type code." : "";
+  const canCode = person.status === "closed" && person.newerStatus === null;
+  if (canCode) session.onDecision?.("already_closed_code_route");
+  const next = canCode ? " Look up the same handle in Somebody lost their phone and type code." : "";
   return `${closed} Nothing was done.${next}`;
 }
 
@@ -168,7 +169,7 @@ async function lostPhone(state: MenuState): Promise<string> {
   if (again.answer === "not_found") return ACCOUNT_GONE;
   if (again.answer !== "shown") return WORDS[again.answer];
   if (again.view.accountId !== person.accountId) return "That account changed meanwhile. Nothing was done.";
-  if (again.view.deletedByPerson || again.view.status === "closed") return closedMeanwhile(again.view);
+  if (again.view.deletedByPerson || again.view.status === "closed") return closedMeanwhile(session, again.view);
   if (again.view.status !== "active") return "That account is suspended or banned. Nothing was done.";
   const closed = await track(session, "done", () => session.act.closeAccount(person.accountId));
   if (closed.answer === "done") return issueLinkedCode(state, person.accountId, true);
@@ -177,7 +178,7 @@ async function lostPhone(state: MenuState): Promise<string> {
   }
   if (closed.answer === "already") {
     const now = await findByHandle(pool, reader, handle, { log: false });
-    return now.answer === "shown" && now.view.accountId === person.accountId ? closedMeanwhile(now.view)
+    return now.answer === "shown" && now.view.accountId === person.accountId ? closedMeanwhile(session, now.view)
       : "That account is already closed. Nothing was done. Look the handle up again.";
   }
   if (closed.answer === "barred") return "That account is suspended or banned. Nothing was done.";
@@ -350,7 +351,10 @@ async function report(state: MenuState, id: string): Promise<string> {
     let chosen;
     do {
       typed = await terminal.ask(`${offered}b back: `);
-      if (!typed) continue screen;
+      if (!typed) {
+        answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
+        continue screen;
+      }
       chosen = choices.find((choice) => choice.letter === typed);
     } while (typed !== "b" && !(typed === "m" && others.length > 0) && !chosen);
     if (typed === "m" && others.length > 0) {

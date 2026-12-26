@@ -47,6 +47,29 @@ describe.skipIf(skipDbTests)("Staff command K3l reproductions", { timeout: 60_00
     expect(await decisionsOn(t.pool, staff).closeAccount(account.id)).toEqual({ answer: "done" });
   }
 
+  function loseCommit(write: string, after: () => Promise<void> | void, offline = () => false) {
+    return { connect: async () => {
+      if (offline()) throw new Error("offline after COMMIT");
+      const client = await t.pool.connect();
+      const query = client.query.bind(client);
+      let wrote = false;
+      return Object.create(client, {
+        release: { value: client.release.bind(client) },
+        query: { writable: true, value: async (sql: string, args?: unknown[]) => {
+          const result = await query(sql, args);
+          if (sql.includes(write)) wrote = true;
+          if (wrote && sql === "COMMIT") {
+            await after();
+            throw new Error("COMMIT acknowledgement lost");
+          }
+          return result;
+        } },
+      });
+    } } as unknown as Pool;
+  }
+
+  const CODE_PATTERN = /\b[0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4}\b/g;
+
   it("743: empty Enter on an open report reads again after a colleague closes the account", async () => {
     const reporter = await t.account();
     const target = await t.account();
@@ -152,5 +175,89 @@ describe.skipIf(skipDbTests)("Staff command K3l reproductions", { timeout: 60_00
     } finally {
       await app.close();
     }
+  });
+
+  it("742: prints the code exactly once and not after Enter", async () => {
+    const pages = await play(["3", "no", "new", "", "q"]);
+    const codePage = pages.findIndex((page) => page.includes("Invitation code (valid"));
+    expect(codePage).toBeGreaterThanOrEqual(0);
+    expect(pages[codePage]!.match(CODE_PATTERN)).toHaveLength(1);
+    const afterEnter = pages.slice(codePage + 1).join("\n");
+    expect(afterEnter.match(CODE_PATTERN) ?? []).toHaveLength(0);
+    expect(afterEnter).toContain("A code was made.");
+  });
+
+  it("742: shows and stores 14 days for a plain invitation code", async () => {
+    const before = Date.now();
+    const pages = await play(["3", "no", "new", "", "q"]);
+    const output = pages.join("\n");
+    expect(output).toContain("Invitation code (valid 14 days):");
+    const rows = await t.sql("SELECT expires_at FROM invitations");
+    expect(rows).toHaveLength(1);
+    const days = (new Date(String(rows[0]!.expires_at)).getTime() - before) / 86_400_000;
+    expect(days).toBeGreaterThan(13.9);
+    expect(days).toBeLessThan(14.1);
+  });
+
+  it("742: keeps the plain code sentence across a failed reading until a reading is shown", async () => {
+    let offline = false;
+    const pool = {
+      connect: async () => {
+        if (offline) throw new Error("offline");
+        return t.pool.connect();
+      },
+    } as unknown as Pool;
+    const pages = await play(["3", "no", "new", async () => {
+      offline = true;
+      return "";
+    }, "2", async () => {
+      offline = false;
+      return "1";
+    }, "b", "q"], pool);
+    const menus = pages.filter((page) => page.includes("q leave"));
+    expect(menus).toHaveLength(4);
+    expect(menus[1]).toContain("A code was made.");
+    expect(menus[2]).toContain("A code was made.");
+    expect(menus[2]).toContain("It could not be read. Nothing is shown.");
+    const listPage = pages.find((page) => !page.includes("q leave") && page.includes("A code was made."));
+    expect(listPage).toBeDefined();
+    expect(menus[3]).not.toContain("A code was made.");
+  });
+
+  it("391: lost reply on emptying bio states the present state for a deleted account", async () => {
+    const app = appFor(false);
+    try {
+      const people = callPeople(app, t.pool);
+      const person = await people.person();
+      const reporter = await t.account();
+      await t.sql("UPDATE accounts SET bio = 'Present bio' WHERE id = $1", [person.accountId]);
+      await t.report(reporter, { id: person.accountId, handle: person.handle });
+      let lost = false;
+      const pool = loseCommit("UPDATE accounts SET bio", async () => {
+        lost = true;
+        expect((await people.send("DELETE", "/v1/account", person)).statusCode).toBe(200);
+      });
+      const output = (await play(["1", "1", "e", "empty", "b", "b", "q"], pool)).join("\n");
+      expect(lost).toBe(true);
+      expect(output).toContain("not known");
+      expect(output).toContain("The person no longer has an account.");
+      expect(output).not.toContain("Nothing was done.");
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("391: lost reply on emptying bio states the present state for a living account", async () => {
+    const reporter = await t.account();
+    const person = await t.account();
+    await t.sql("UPDATE accounts SET bio = 'Living bio' WHERE id = $1", [person.id]);
+    await t.report(reporter, person);
+    let lost = false;
+    const pool = loseCommit("UPDATE accounts SET bio", () => { lost = true; });
+    const output = (await play(["1", "1", "e", "empty", "b", "b", "q"], pool)).join("\n");
+    expect(lost).toBe(true);
+    expect(output).toContain("not known");
+    expect(output).toContain("Now the bio is empty.");
+    expect(output).not.toContain("Nothing was done.");
   });
 });

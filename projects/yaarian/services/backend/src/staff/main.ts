@@ -18,6 +18,8 @@ const FINAL_DECISION: Partial<Record<import("./decisions.js").DecisionProgress, 
   done: "The last decision was done.",
   not_done: "The last decision was not done.",
   code_not_made: "No code was made.",
+  already_closed_code_route: "That account is closed. Nothing was done. "
+    + "Look up the same handle in Somebody lost their phone and type code.",
   closed_no_code: "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle.",
   closed_code_unavailable: "The old account is closed. No code was made.",
   closed_code_lookup: "The old account is closed. No code was made. Look the handle up again.",
