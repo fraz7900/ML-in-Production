@@ -1,0 +1,28 @@
+fault hold put in SignedInApp.tsx
+FAIL __tests__/f5App.test.ts (5.162 s)
+  ● 73: same sign-in suspension then active, POST held
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      201 |       await q.app.pass();
+      202 |     }
+    > 203 |     expect(action(q.app, OFFER) !== undefined).toBe(how !== "sent");
+          |                                                ^
+      204 |     if (how === "sent") {
+      205 |       expect(wasAsked(scope!, FRIEND)).toBe(true);
+      206 |       await auth.signOut();
+
+      at toBe (__tests__/f5App.test.ts:203:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 81 passed, 82 total
+Snapshots:   0 total
+Time:        7.133 s
+Ran all test suites matching __tests__/(a7bFixes|deleteAccount|f5App).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

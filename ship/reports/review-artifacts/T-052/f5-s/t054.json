@@ -1,0 +1,65 @@
+{
+  "summary": "PASS. All three F5 offer cases repaired. Three unchanged probes stay red for the reasons under 73. Actual conflict and interrupted send followed by a replacement pass in more.log. Astra S, 652270b8..2763e844. Evidence under data/f5-s/. Simulated app only, no device, live services or full suite.",
+  "findings": [
+    {
+      "id": "F-T-054-73",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+      "line": 143,
+      "title": "Keep a completed send across a suspension",
+      "evidence": "[missing context] Completed send and new sign-in controls pass unchanged. The held case gets two posts as F5 intends, contrary to the old expectation of one. N4 manually reinstates the removed API owner and calls finish after clear without the production generation guard. The actual app drops the interrupted send. The old simultaneous activation case 180 still sends twice before redraw, unchanged and outside this repair.",
+      "test": "o/lift.test.ts, q/n_profile.test.ts N4, q/real.test.ts, old.log, touched.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-147",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 123,
+      "title": "Accepted in either direction suppresses the offer",
+      "evidence": "[ordinary mistake] Both directions pass, including while revisiting with a held read and own profile absent in the isolated cases.",
+      "test": "q/friends.test.ts, q/o_profile.test.ts V5, old.log, touched.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-170",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 214,
+      "title": "List confirmation survives a lost send answer",
+      "evidence": "[missing context] N1 prints false on this profile and the next. The matching F5 assertions pass.",
+      "test": "q/n_profile.test.ts N1, old.log, touched.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-200",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/askedRequests.ts",
+      "line": 33,
+      "title": "An older empty list in a second profile can undo a newer confirmation",
+      "evidence": "[ordinary mistake] Two mounted profiles. Hold A's empty read. B sends and refreshes to pending, then the POST fails. Release A. A offers again while B still says sent. rememberAsked does not advance doneAt, so canForgetAsked accepts the older read after failure. Base also fails. No evidence of two simultaneously interactive profiles in ordinary navigation.",
+      "test": "probe.test.ts older list from another profile, probe.log, base.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 130,
+      "title": "An accepted request still tells the viewer to answer it",
+      "evidence": "[ordinary mistake] A pending incoming row becomes accepted on reconnect. The profile correctly suppresses the offer and warns about the chat but still says ‘Answer under Requests.’ The accepted branch preserves ASKED_YOU_TEXT. On revisit without a new answer the generic fallback instead claims I sent it, as seen in 052-671. Replace the stale pending notice when learning acceptance.",
+      "test": "more.test.ts profile known incoming, more.log, q/friends.test.ts, verbose.log",
+      "decision": null
+    }
+  ]
+}

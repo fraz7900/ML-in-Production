@@ -1,0 +1,333 @@
+  console.log
+    timeout 1 BackReportAbout this message:hello m1BlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send reportThanks, we received your report.
+
+      at log (../../../../data/f5-s/probe.test.ts:135:72)
+
+  console.log
+    timeout 2 Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendReportBlockThanks, we received your report.
+
+      at log (../../../../data/f5-s/probe.test.ts:137:29)
+
+  console.log
+    paired 1 Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendReportBlockThanks, we received your report.
+
+      at log (../../../../data/f5-s/probe.test.ts:135:72)
+
+  console.log
+    paired 1 Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendReportBlockThanks, we received your report.
+
+      at log (../../../../data/f5-s/probe.test.ts:137:29)
+
+  console.log
+    reopened 1 true 2 Backquiet_owlVoice calls are coming soon.hello m1Report messagehello m2Report messagehello m3Report messageMessageSendReportBlockThanks, we received your report.
+
+      at log (../../../../data/f5-s/probe.test.ts:181:36)
+
+  console.log
+    draft success abc abc
+
+      at log (../../../../data/f5-s/probe.test.ts:210:10)
+
+  console.log
+    draft refusal abc abc
+
+      at log (../../../../data/f5-s/probe.test.ts:210:10)
+
+  console.log
+    after stale Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock Backquiet_owlYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock
+
+      at Object.log (../../../../data/f5-s/probe.test.ts:223:10)
+
+FAIL ../../../../data/f5-s/probe.test.ts (6.011 s)
+  ● real report receipts timeout
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+    -   1,
+    +   2,
+      ]
+
+      136 |  if(mode==="paired")posts[1].resolve(ok());else await press(q.app,"Back")
+      137 |  await q.app.pass();console.log(mode,count(),q.app.text())
+    > 138 |  expect([first,count()]).toEqual([1,mode==="paired"?2:1])
+          |                          ^
+      139 |  }finally{q.app.unmount()}
+      140 | })
+      141 | test("no words lost when a sent draft was erased and retyped in another profile form",async()=>{
+
+      at toEqual (../../../../data/f5-s/probe.test.ts:138:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● real report receipts paired
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+    -   2,
+    +   1,
+      ]
+
+      136 |  if(mode==="paired")posts[1].resolve(ok());else await press(q.app,"Back")
+      137 |  await q.app.pass();console.log(mode,count(),q.app.text())
+    > 138 |  expect([first,count()]).toEqual([1,mode==="paired"?2:1])
+          |                          ^
+      139 |  }finally{q.app.unmount()}
+      140 | })
+      141 | test("no words lost when a sent draft was erased and retyped in another profile form",async()=>{
+
+      at toEqual (../../../../data/f5-s/probe.test.ts:138:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● no words lost when a sent draft was erased and retyped in another profile form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "same",
+    -   "same",
+    +   "",
+    +   "",
+      ]
+
+      144 |  box.setDraftFor(FRIEND,k,"same");box.draftShownAt(FRIEND,"card r1",k);box.started(r)
+      145 |  box.setDraftFor(FRIEND,k,"");box.draftShownAt(FRIEND,"card r1",k);box.setDraftFor(FRIEND,k,"same")
+    > 146 |  box.sent(r,true);expect([box.draftFor(FRIEND,k),box.draft(FRIEND)]).toEqual(["same","same"])
+          |                                                                      ^
+      147 | })
+      148 | test("identical replacement while card collapsed survives Close",()=>{
+      149 |  const box=new SafetyOutbox({} as never,new EventBus())
+
+      at Object.toEqual (../../../../data/f5-s/probe.test.ts:146:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● known friend revisit, list pending
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your chat disappears for both of you and is erased within 3 days."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.You won't see or reach each other any more. You can't undo this.Block quiet_owl?Go backBlockFriendsFind friendsRequestsSettings"
+
+      162 |  q.answers.set(LIST,()=>mode==="pending"?deferred<Response>().promise:jsonResponse({error:"internal"},500))
+      163 |  await q.visit();expect(action(q.app,OFFER)).toBeUndefined();await press(q.app,"Block")
+    > 164 |  expect(q.app.text()).toContain(CHAT_WARNING)
+          |                       ^
+      165 |  }finally{q.app.unmount()}
+      166 | })
+      167 | test.each(["same","other","edit","return","inflight"])("advice and receipts %s",async mode=>{
+
+      at toContain (../../../../data/f5-s/probe.test.ts:164:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● known friend revisit, list failed
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your chat disappears for both of you and is erased within 3 days."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.You won't see or reach each other any more. You can't undo this.Block quiet_owl?Go backBlockFriendsFind friendsRequestsSettings"
+
+      162 |  q.answers.set(LIST,()=>mode==="pending"?deferred<Response>().promise:jsonResponse({error:"internal"},500))
+      163 |  await q.visit();expect(action(q.app,OFFER)).toBeUndefined();await press(q.app,"Block")
+    > 164 |  expect(q.app.text()).toContain(CHAT_WARNING)
+          |                       ^
+      165 |  }finally{q.app.unmount()}
+      166 | })
+      167 | test.each(["same","other","edit","return","inflight"])("advice and receipts %s",async mode=>{
+
+      at toContain (../../../../data/f5-s/probe.test.ts:164:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● advice and receipts same
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      180 |  const first=count();const said=q.app.text().includes(REPORT_THANKS_TEXT)
+      181 |  await press(q.app,"Back");console.log("reopened",first,said,count(),q.app.text())
+    > 182 |  expect(count()).toBe(1);return}
+          |                  ^
+      183 |  expect(q.app.text()).toContain(REPORT_THANKS_TEXT)
+      184 |  if(mode==="edit"){field(q.app).onChangeText!("extra");await q.app.pass()}
+      185 |  if(mode==="return"){await press(q.app,"Back");await press(q.app,"Report message")}
+
+      at toBe (../../../../data/f5-s/probe.test.ts:182:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● advice and receipts other
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      174 |  if(mode==="other"){await press(q.app,"Back");await press(q.app,"Report message",1)}
+      175 |  await press(q.app,"Block");expect(q.app.text()).toContain(CHAT_WARNING)
+    > 176 |  expect(q.app.text().includes(REPORT_FIRST)).toBe(mode==="other");return}
+          |                                              ^
+      177 |  if(mode==="same"){await press(q.app,"Back");await press(q.app,"Report message")}
+      178 |  post.resolve(ok());await q.app.pass()
+      179 |  if(mode==="same"){
+
+      at toBe (../../../../data/f5-s/probe.test.ts:176:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● advice and receipts edit
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlock"
+
+      184 |  if(mode==="edit"){field(q.app).onChangeText!("extra");await q.app.pass()}
+      185 |  if(mode==="return"){await press(q.app,"Back");await press(q.app,"Report message")}
+    > 186 |  await press(q.app,"Block");expect(q.app.text()).toContain(CHAT_WARNING);expect(q.app.text()).not.toContain(REPORT_FIRST)
+          |                                                                                                   ^
+      187 |  }finally{q.app.unmount()}
+      188 | })
+      189 | test("two distinct receipts in a row",async()=>{
+
+      at toContain (../../../../data/f5-s/probe.test.ts:186:99)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● advice and receipts return
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlock"
+
+      184 |  if(mode==="edit"){field(q.app).onChangeText!("extra");await q.app.pass()}
+      185 |  if(mode==="return"){await press(q.app,"Back");await press(q.app,"Report message")}
+    > 186 |  await press(q.app,"Block");expect(q.app.text()).toContain(CHAT_WARNING);expect(q.app.text()).not.toContain(REPORT_FIRST)
+          |                                                                                                   ^
+      187 |  }finally{q.app.unmount()}
+      188 | })
+      189 | test("two distinct receipts in a row",async()=>{
+
+      at toContain (../../../../data/f5-s/probe.test.ts:186:99)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two distinct receipts in a row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      193 |  for(const messageId of ["m1","m2"]){
+      194 |  box.sent({kind:"report",report:{context:"chat",category:"harassment",targetAccountId:FRIEND,messageId}},true);await q.app.pass();expect(q.app.text()).toContain(REPORT_THANKS_TEXT)}
+    > 195 |  expect(count()).toBe(2)
+          |                  ^
+      196 |  }finally{q.app.unmount()}
+      197 | })
+      198 | test("cover remains silent",async()=>{
+
+      at Object.toBe (../../../../data/f5-s/probe.test.ts:195:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same words retyped on different message before success
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "abc",
+    -   "abc",
+    +   "",
+      ]
+
+      209 |  const box=safetyOutboxFor(q.owner.scopes.current()!)!;const fallback=box.draft(FRIEND);await press(q.app,"Report message",1)
+      210 |  console.log("draft",mode,inherited,field(q.app).value,fallback)
+    > 211 |  expect([field(q.app).value,fallback]).toEqual(["abc","abc"])
+          |                                        ^
+      212 |  }finally{q.app.unmount()}
+      213 | })
+      214 | test("older list from another profile versus confirmed list then send failure",async()=>{
+
+      at toEqual (../../../../data/f5-s/probe.test.ts:211:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same words retyped on different message before refusal
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "abc",
+    -   "abc",
+    +   "",
+      ]
+
+      209 |  const box=safetyOutboxFor(q.owner.scopes.current()!)!;const fallback=box.draft(FRIEND);await press(q.app,"Report message",1)
+      210 |  console.log("draft",mode,inherited,field(q.app).value,fallback)
+    > 211 |  expect([field(q.app).value,fallback]).toEqual(["abc","abc"])
+          |                                        ^
+      212 |  }finally{q.app.unmount()}
+      213 | })
+      214 | test("older list from another profile versus confirmed list then send failure",async()=>{
+
+      at toEqual (../../../../data/f5-s/probe.test.ts:211:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● older list from another profile versus confirmed list then send failure
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   false,
+    +   true,
+        false,
+      ]
+
+      221 |  try{await b.pass();await press(b,OFFER);refresh();await b.pass();expect(i).toBe(3)
+      222 |  post.reject(new Error("lost"));await b.pass();first.resolve({items:[]});await a.pass();await b.pass()
+    > 223 |  console.log("after stale",a.text(),b.text());expect([!!action(a,OFFER),!!action(b,OFFER)]).toEqual([false,false])}finally{a.unmount();b.unmount()}
+          |                                                                                             ^
+      224 | })
+      225 |
+      226 |
+
+      at Object.toEqual (../../../../data/f5-s/probe.test.ts:223:93)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       13 failed, 3 passed, 16 total
+Snapshots:   0 total
+Time:        6.082 s
+Ran all test suites matching f5-s/probe.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

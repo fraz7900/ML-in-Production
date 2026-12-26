@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/index-shutdown.test.ts (3 tests | 1 failed | 2 skipped) 927ms
+   ❯ T-051 J3g index.ts shutdown exit (F-T-051-490) (3)
+     × exits 0 promptly after a healthy SIGTERM close 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+Error: first failure while writing
+ ❯ runChild src/index-shutdown.test.ts:116:52
+    115|       await writeFile(preloadPath, preload);
+    116|       if (mode === "silent") {
+    117|         proxy = await startProxy(Number(dbUrl.port || 5432));
+       |                     ^
+    118|         dbUrl.port = String(proxy.port);
+    119|       }
+ ❯ src/index-shutdown.test.ts:205:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+Error: second failure while unlinking
+ ❯ src/index-shutdown.test.ts:194:50
+    192|       }
+    193|       await unlink(preloadPath).catch((error: NodeJS.ErrnoException) =…
+    194|         if (error.code !== "ENOENT") errors.push(error);
+       |                                                  ^
+    195|       });
+    196|       await rmdir(folder).catch((error: unknown) => { errors.push(erro…
+ ❯ cleanUp src/index-shutdown.test.ts:194:7
+ ❯ runChild src/index-shutdown.test.ts:182:7
+ ❯ src/index-shutdown.test.ts:205:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:27:53
+   Duration  2.00s (tests 49%, transform 35%, import 16%)
+

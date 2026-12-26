@@ -1,0 +1,8 @@
+{"file":"staff/read.ts","comment":"-- Read only, do not update the account\n","before":[],"after":[{"rule":"T-052 account_erasures mutated outside auth/small-clean.ts","file":"staff/read.ts","line":0,"text":"staff/read.ts"}]}
+{"file":"staff/read.ts","comment":"/* no UPDATE needed */ ","before":[],"after":[{"rule":"T-052 account_erasures mutated outside auth/small-clean.ts","file":"staff/read.ts","line":0,"text":"staff/read.ts"}]}
+{"file":"staff/read.ts","comment":"-- Read only; no update needed\n","before":[],"after":[{"rule":"T-052 account_erasures mutated outside auth/small-clean.ts","file":"staff/read.ts","line":0,"text":"staff/read.ts"}]}
+{"file":"staff/read.ts","comment":"-- Read only; no changes needed\n","before":[],"after":[]}
+{"file":"auth/small-clean.ts","comment":"-- Rows are locked; clear the expired hashes\n       ","before":[],"after":[{"rule":"T-052 account_erasures update without FOR UPDATE SKIP LOCKED","file":"auth/small-clean.ts","line":0,"text":"auth/small-clean.ts"}]}
+{"file":"auth/small-clean.ts","comment":"-- Rows are locked, clear the expired hashes\n       ","before":[],"after":[]}
+{"file":"auth/small-clean.ts","comment":"/* do not wait for another worker */ ","before":[],"after":[{"rule":"T-052 account_erasures update without FOR UPDATE SKIP LOCKED","file":"auth/small-clean.ts","line":0,"text":"auth/small-clean.ts"}]}
+{"file":"staff/read.ts","comment":"-- Does not check invitations\n","before":[],"after":[{"rule":"T-051 the invitations table outside auth/invitations.ts and the registration","file":"staff/read.ts","line":0,"text":"staff/read.ts"}]}

@@ -1,0 +1,65 @@
+fault replayThanks put in SignedInApp.tsx
+FAIL __tests__/f5App.test.ts (5.145 s)
+  ● 710: late thanks appears and is spoken once (arrives with a form open: false)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        true,
+        false,
+    -   false,
+    -   false,
+    +   true,
+    +   true,
+      ]
+
+      305 |     await press(q.app, "Report message", 2);
+      306 |     await press(q.app, "Back");
+    > 307 |     expect([first, beside, second, q.app.text().includes(REPORT_THANKS_TEXT)]).toEqual([true, false, false, false]);
+          |                                                                                ^
+      308 |     if (whileOpen) expect(spoken.mock.calls.filter(([line]) => line === REPORT_THANKS_TEXT)).toHaveLength(1);
+      309 |   } finally {
+      310 |     q.app.unmount();
+
+      at toEqual (__tests__/f5App.test.ts:307:80)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 710: late thanks appears and is spoken once (arrives with a form open: true)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        true,
+        false,
+    -   false,
+    -   false,
+    +   true,
+    +   true,
+      ]
+
+      305 |     await press(q.app, "Report message", 2);
+      306 |     await press(q.app, "Back");
+    > 307 |     expect([first, beside, second, q.app.text().includes(REPORT_THANKS_TEXT)]).toEqual([true, false, false, false]);
+          |                                                                                ^
+      308 |     if (whileOpen) expect(spoken.mock.calls.filter(([line]) => line === REPORT_THANKS_TEXT)).toHaveLength(1);
+      309 |   } finally {
+      310 |     q.app.unmount();
+
+      at toEqual (__tests__/f5App.test.ts:307:80)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       2 failed, 80 passed, 82 total
+Snapshots:   0 total
+Time:        7.29 s
+Ran all test suites matching __tests__/(a7bFixes|deleteAccount|f5App).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

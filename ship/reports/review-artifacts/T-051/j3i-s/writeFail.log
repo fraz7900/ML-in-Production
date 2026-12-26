@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/index-shutdown.test.ts (3 tests | 1 failed | 2 skipped) 684ms
+   ❯ T-051 J3g index.ts shutdown exit (F-T-051-490) (3)
+     × exits 0 promptly after a healthy SIGTERM close 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+Error: simulated write failure
+ ❯ runChild src/index-shutdown.test.ts:116:13
+    114|     try {
+    115|       await writeFile(preloadPath, preload);
+    116|       if (mode === "silent") {
+       |             ^
+    117|         proxy = await startProxy(Number(dbUrl.port || 5432));
+    118|         dbUrl.port = String(proxy.port);
+ ❯ src/index-shutdown.test.ts:205:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:24:38
+   Duration  1.41s (tests 51%, transform 33%, import 16%)
+

@@ -1,0 +1,269 @@
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 1
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "about message one" m2 "about message two" own "typed at the card"
+
+      at log (../../../../data/f5-s/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "about message one" m2 "about message two" own "typed at the card"
+
+      at log (../../../../data/f5-s/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 1 friends 0 settings 0
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/f5-s/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/f5-s/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/f5-s/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/f5-s/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 1 words shown 1
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 1 words shown 1
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 1 form undefined | tail [
+      'Report message',
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/f5-s/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 1 announced 1 in a live region [ true, true ]
+
+      at log (../../../../data/f5-s/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 1 announced 0 in a live region [ true, true ]
+
+      at log (../../../../data/f5-s/q/o_report.test.ts:106:13)
+
+FAIL ../../../../data/f5-s/more.test.ts
+  ● Android same message timeout and return
+
+    ReferenceError: reports is not defined
+
+      134 | test("Android same message timeout and return",async()=>{
+      135 |  const q=await phoneApp(),post=deferred<Response>();try{
+    > 136 |  q.answers.set(reports,()=>post.promise);await openChat(q);await press(q.app,"Report message")
+          |                ^
+      137 |  await press(q.app,"Spam or scam");await press(q.app,"Send report");expect(q.sent).toContain(reports)
+      138 |  await q.app.pass(31000);post.resolve(ok());await q.app.pass()
+      139 |  const live=()=>q.app.drawn().filter(x=>x.type===Text&&x.props.accessibilityLiveRegion==="polite"&&x.words===REPORT_THANKS_TEXT).length
+
+      at Object.reports (../../../../data/f5-s/more.test.ts:136:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● profile known incoming becomes accepted
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Answer under Requests"
+    Received string:        "Backquiet_owlYou both like music and speak EnglishEnglishMusicThey've already asked you. Answer under Requests.You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlockFriendsFind friendsRequestsSettings"
+
+      153 |  q.data(LIST,{items:[request(FRIEND,ME)]});await q.browse();await q.visit();expect(q.app.text()).toContain("They've already asked")
+      154 |  q.data(LIST,{items:[request(FRIEND,ME,"accepted")]});await q.online();expect(action(q.app,OFFER)).toBeUndefined()
+    > 155 |  await press(q.app,"Block");expect(q.app.text()).toContain(CHAT_WARNING);expect(q.app.text()).not.toContain("Answer under Requests")
+          |                                                                                                   ^
+      156 |  }finally{q.app.unmount()}
+      157 | })
+      158 | test("post suspended and replaced, old late failure cannot release replacement",async()=>{
+
+      at Object.toContain (../../../../data/f5-s/more.test.ts:155:99)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    0 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/f5-s/q/o_landing.test.ts:33:13)
+
+  console.log
+    1 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/f5-s/q/o_landing.test.ts:33:13)
+
+  console.log
+    199 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/f5-s/q/o_landing.test.ts:33:13)
+
+  console.log
+    200 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/f5-s/q/o_landing.test.ts:33:13)
+
+  console.log
+    201 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/f5-s/q/o_landing.test.ts:33:13)
+
+  console.log
+    failed true old one true next whole list false true
+
+      at Object.log (../../../../data/f5-s/q/o_landing.test.ts:55:13)
+
+  console.log
+    3 open false gone said true
+
+      at Object.log (../../../../data/f5-s/q/o_landing.test.ts:60:149)
+
+  console.log
+    200 open true gone said false
+
+      at Object.log (../../../../data/f5-s/q/o_landing.test.ts:60:149)
+
+  console.log
+    hello: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5-s/q/o_landing.test.ts:64:141)
+
+  console.log
+    lost answer: RequestsCan't reach Yaarian. Check your connection.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5-s/q/o_landing.test.ts:72:229)
+
+  console.log
+    wrong friend: RequestsSomething went wrong. Please try again.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsReq
+
+      at Object.log (../../../../data/f5-s/q/o_landing.test.ts:75:169)
+
+  console.log
+    other draft and fallback chat [ 'same', 'same' ]
+
+      at log (../../../../data/f5-s/q/empty.test.ts:35:41)
+
+  console.log
+    other draft and fallback profile [ 'same', 'same' ]
+
+      at log (../../../../data/f5-s/q/empty.test.ts:35:41)
+
+  console.log
+    sent Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/f5-s/o/lift.test.ts:61:10)
+
+  console.log
+    held Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/f5-s/o/lift.test.ts:61:10)
+
+  console.log
+    off Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/f5-s/o/lift.test.ts:61:10)
+
+FAIL ../../../../data/f5-s/o/lift.test.ts
+  ● same sign-in suspension then active, POST held
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      62 |  if(how==="off"){expect(q.s.button(OFFER)).toBeDefined();return}
+      63 |  if(q.s.button(OFFER))await press(q.s,OFFER);
+    > 64 |  expect(q.posts.length).toBe(1);
+         |                         ^
+      65 |  }finally{q.end()}
+      66 | });
+      67 |
+
+      at toBe (../../../../data/f5-s/o/lift.test.ts:64:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    incoming false false Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/f5-s/q/friends.test.ts:35:10)
+
+  console.log
+    outgoing false false Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/f5-s/q/friends.test.ts:35:10)
+
+  console.log
+    Backquiet_owlQYou both like music and speak EnglishEnglishMusicThey've already asked you. Answer under Requests.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/f5-s/q/friends.test.ts:41:76)
+
+  console.log
+    R1 thanks first 1 beside the form 0 after it closed 0 after a third form 0
+
+      at Object.log (../../../../data/f5-s/q/n_report.test.ts:19:11)
+
+  console.log
+    [ 0, 1, 0, 0 ] 1
+
+      at Object.log (../../../../data/f5-s/q/once.test.ts:31:10)
+
+Test Suites: 2 failed, 6 passed, 8 total
+Tests:       3 failed, 44 passed, 47 total
+Snapshots:   0 total
+Time:        19.728 s
+Ran all test suites matching f5-s/(more|q/(o_report|o_landing|once|empty|n_report|friends)|o/lift).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

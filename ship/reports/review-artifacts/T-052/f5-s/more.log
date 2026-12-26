@@ -1,0 +1,51 @@
+FAIL ../../../../data/f5-s/more.test.ts (7.944 s)
+  ● Android same message timeout and return
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+    -   0,
+    +   1,
+      ]
+
+      139 |  await q.app.pass(31000);post.resolve(ok());await q.app.pass()
+      140 |  const live=()=>q.app.drawn().filter(x=>x.type===Text&&x.props.accessibilityLiveRegion==="polite"&&x.words===REPORT_THANKS_TEXT).length
+    > 141 |  const before=live();await press(q.app,"Back");expect([before,live()]).toEqual([1,0])
+          |                                                                        ^
+      142 |  }finally{q.app.unmount()}
+      143 | })
+      144 | test("acceptance via actual conflict read",async()=>{
+
+      at Object.toEqual (../../../../data/f5-s/more.test.ts:141:72)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● profile known incoming becomes accepted
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Answer under Requests"
+    Received string:        "Backquiet_owlYou both like music and speak EnglishEnglishMusicThey've already asked you. Answer under Requests.You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlockFriendsFind friendsRequestsSettings"
+
+      154 |  q.data(LIST,{items:[request(FRIEND,ME)]});await q.browse();await q.visit();expect(q.app.text()).toContain("They've already asked")
+      155 |  q.data(LIST,{items:[request(FRIEND,ME,"accepted")]});await q.online();expect(action(q.app,OFFER)).toBeUndefined()
+    > 156 |  await press(q.app,"Block");expect(q.app.text()).toContain(CHAT_WARNING);expect(q.app.text()).not.toContain("Answer under Requests")
+          |                                                                                                   ^
+      157 |  }finally{q.app.unmount()}
+      158 | })
+      159 | test("post suspended and replaced, old late failure cannot release replacement",async()=>{
+
+      at Object.toContain (../../../../data/f5-s/more.test.ts:156:99)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        8.072 s
+Ran all test suites matching f5-s/more.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

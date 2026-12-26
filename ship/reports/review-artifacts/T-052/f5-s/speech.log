@@ -1,0 +1,29 @@
+fault speech put in ui/ReportPanel.tsx
+FAIL __tests__/f5App.test.ts
+  ● 710: late thanks appears and is spoken once (arrives with a form open: true)
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      306 |     await press(q.app, "Back");
+      307 |     expect([first, beside, second, q.app.text().includes(REPORT_THANKS_TEXT)]).toEqual([true, false, false, false]);
+    > 308 |     if (whileOpen) expect(spoken.mock.calls.filter(([line]) => line === REPORT_THANKS_TEXT)).toHaveLength(1);
+          |                                                                                              ^
+      309 |   } finally {
+      310 |     q.app.unmount();
+      311 |   }
+
+      at toHaveLength (__tests__/f5App.test.ts:308:94)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 81 passed, 82 total
+Snapshots:   0 total
+Time:        6.856 s
+Ran all test suites matching __tests__/(a7bFixes|deleteAccount|f5App).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

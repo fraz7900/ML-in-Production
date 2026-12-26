@@ -1,0 +1,66 @@
+fault stranger put in screens/ProfileScreen.tsx
+FAIL __tests__/f5App.test.ts (5.176 s)
+  ● block profile warning: non-friend
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      365 |     await press(q.app, "Block");
+      366 |     expect(q.app.text()).toContain("You won't see or reach each other any more.");
+    > 367 |     expect(q.app.text().includes(CHAT_WARNING)).toBe(status === "incoming" || status === "outgoing");
+          |                                                 ^
+      368 |   } finally {
+      369 |     q.app.unmount();
+      370 |   }
+
+      at toBe (__tests__/f5App.test.ts:367:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● block profile warning: loading
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      365 |     await press(q.app, "Block");
+      366 |     expect(q.app.text()).toContain("You won't see or reach each other any more.");
+    > 367 |     expect(q.app.text().includes(CHAT_WARNING)).toBe(status === "incoming" || status === "outgoing");
+          |                                                 ^
+      368 |   } finally {
+      369 |     q.app.unmount();
+      370 |   }
+
+      at toBe (__tests__/f5App.test.ts:367:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● block profile warning: failed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      365 |     await press(q.app, "Block");
+      366 |     expect(q.app.text()).toContain("You won't see or reach each other any more.");
+    > 367 |     expect(q.app.text().includes(CHAT_WARNING)).toBe(status === "incoming" || status === "outgoing");
+          |                                                 ^
+      368 |   } finally {
+      369 |     q.app.unmount();
+      370 |   }
+
+      at toBe (__tests__/f5App.test.ts:367:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       3 failed, 79 passed, 82 total
+Snapshots:   0 total
+Time:        7.221 s
+Ran all test suites matching __tests__/(a7bFixes|deleteAccount|f5App).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

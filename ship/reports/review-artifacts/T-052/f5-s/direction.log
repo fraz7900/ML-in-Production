@@ -1,0 +1,94 @@
+fault direction put in screens/ProfileScreen.tsx
+FAIL __tests__/f5App.test.ts (5.852 s)
+  ● 147: no hello after an accepted request from acct_BBBBBBBBBBBBBBBBBBBBBB to acct_AAAAAAAAAAAAAAAAAAAAAA or on revisit
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   false,
+    -   false,
+    -   false,
+    +   true,
+    +   true,
+    +   true,
+      ]
+
+      253 |     q.answers.set(LIST, () => deferred<Response>().promise);
+      254 |     await q.visit();
+    > 255 |     expect([first, after, action(q.app, OFFER) !== undefined]).toEqual([false, false, false]);
+          |                                                                ^
+      256 |   } finally {
+      257 |     q.app.unmount();
+      258 |   }
+
+      at toEqual (__tests__/f5App.test.ts:255:64)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 147: accepted request from acct_BBBBBBBBBBBBBBBBBBBBBB to acct_AAAAAAAAAAAAAAAAAAAAAA is recognized with own profile unloaded
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "You're already connected"
+    Received string:    "Backquiet_owlEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      267 |   try {
+      268 |     await app.pass();
+    > 269 |     expect(app.text()).toContain("You're already connected");
+          |                        ^
+      270 |     expect(action(app, OFFER)).toBeUndefined();
+      271 |   } finally {
+      272 |     app.unmount();
+
+      at toContain (__tests__/f5App.test.ts:269:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● block profile warning: incoming
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      365 |     await press(q.app, "Block");
+      366 |     expect(q.app.text()).toContain("You won't see or reach each other any more.");
+    > 367 |     expect(q.app.text().includes(CHAT_WARNING)).toBe(status === "incoming" || status === "outgoing");
+          |                                                 ^
+      368 |   } finally {
+      369 |     q.app.unmount();
+      370 |   }
+
+      at toBe (__tests__/f5App.test.ts:367:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● an open Block question keeps the known chat warning through a failed list refresh and says it once
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your chat disappears for both of you and is erased within 3 days."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionYou won't see or reach each other any more. You can't undo this.Block quiet_owl?Go backBlockFriendsFind friendsRequestsSettings"
+
+      381 |     await q.visit();
+      382 |     await press(q.app, "Block");
+    > 383 |     expect(q.app.text()).toContain(CHAT_WARNING);
+          |                          ^
+      384 |     const readsBefore = q.sent.filter((key) => key === LIST).length;
+      385 |     q.answers.set(LIST, () => refresh.promise);
+      386 |     await q.online();
+
+      at Object.toContain (__tests__/f5App.test.ts:383:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       4 failed, 78 passed, 82 total
+Snapshots:   0 total
+Time:        8.135 s
+Ran all test suites matching __tests__/(a7bFixes|deleteAccount|f5App).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

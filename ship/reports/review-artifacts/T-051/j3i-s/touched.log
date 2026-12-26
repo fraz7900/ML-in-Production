@@ -1,0 +1,89 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+(node:4169758) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at warnMaxListenersExceeded (node:events:602:13)
+    at _addListener (node:events:593:7)
+    at BoundPool.addListener (node:events:616:10)
+    at buildApp (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/app.ts:236:15)
+    at build (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/upgrade.test.ts:45:17)
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/upgrade.test.ts:103:17
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26
+(node:4169758) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at warnMaxListenersExceeded (node:events:602:13)
+    at _addListener (node:events:593:7)
+    at BoundPool.addListener (node:events:616:10)
+    at buildApp (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/app.ts:237:15)
+    at build (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/upgrade.test.ts:45:17)
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/upgrade.test.ts:103:17
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26
+(node:4169758) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at warnMaxListenersExceeded (node:events:602:13)
+    at _addListener (node:events:593:7)
+    at BoundPool.addListener (node:events:616:10)
+    at buildApp (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/app.ts:238:15)
+    at build (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/upgrade.test.ts:45:17)
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/upgrade.test.ts:113:17
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26
+(node:4169758) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at warnMaxListenersExceeded (node:events:602:13)
+    at _addListener (node:events:593:7)
+    at BoundPool.addListener (node:events:616:10)
+    at buildApp (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/app.ts:239:15)
+    at build (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/upgrade.test.ts:45:17)
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/upgrade.test.ts:113:17
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35
+    at file:///home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26
+(node:4169758) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at warnMaxListenersExceeded (node:events:602:13)
+    at _addListener (node:events:593:7)
+    at Client.addListener (node:events:616:10)
+    at BoundPool.guardClient (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/app.ts:233:12)
+    at BoundPool.emit (node:events:526:24)
+    at BoundPool._acquireClient (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:337:12)
+    at BoundPool._afterConnect (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:331:17)
+    at Client.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:306:21)
+(node:4169758) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at warnMaxListenersExceeded (node:events:602:13)
+    at _addListener (node:events:593:7)
+    at Client.addListener (node:events:616:10)
+    at BoundPool.guardClient (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/app.ts:233:12)
+    at BoundPool.emit (node:events:526:24)
+    at BoundPool._acquireClient (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:337:12)
+    at BoundPool._afterConnect (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:331:17)
+    at Client.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:306:21)
+(node:4169758) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at warnMaxListenersExceeded (node:events:602:13)
+    at _addListener (node:events:593:7)
+    at Client.addListener (node:events:616:10)
+    at BoundPool.guardClient (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/app.ts:233:12)
+    at BoundPool.emit (node:events:526:24)
+    at BoundPool._acquireClient (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:337:12)
+    at BoundPool._afterConnect (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:331:17)
+    at Client.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg-pool/index.js:306:21)
+
+[T-029 S0 scan] 69 lock sites, 0 S0 violations (enforced)
+
+
+ Test Files  21 passed (21)
+      Tests  546 passed (546)
+   Start at  11:16:51
+   Duration  460.18s (tests 99%)
+

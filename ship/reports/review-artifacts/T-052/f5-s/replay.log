@@ -1,0 +1,242 @@
+FAIL ../../../../data/f5-s/q/o_report.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/f5-s/q/o_report.test.ts'
+
+      1 | // Review O (579, 661): words and thanks in the whole app; then Close at the card and at the ended call on the real outbox.
+      2 | import { AccessibilityInfo, Platform } from "react-native";
+    > 3 | import { begin, end, step, FRIENDS } from "../hij/phone2";
+        | ^
+      4 | import { FRIEND, jsonResponse, no } from "../hij/app";
+      5 | import { FRIENDSHIP } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/apps/mobile/test-support/fixtures";
+      6 | import { SafetyOutbox, cardPlace, callPlace } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/f5-s/q/o_report.test.ts:3:1)
+
+FAIL ../../../../data/f5-s/q/o_more.test.ts
+  ● Test suite failed to run
+
+    Cannot find native module 'ExpoCrypto'
+
+      1 | import { InstallId, TalkRequestCreate } from "@yaarian/shared";
+    > 2 | import { randomUUID } from "expo-crypto";
+        | ^
+      3 |
+      4 | /** The device cannot create a secure install id (the native random source failed), so there is no fallback. */
+      5 | export class InstallIdUnavailableError extends Error {
+
+      at requireNativeModule (../../../../../t-041-197-review-astra/projects/yaarian/node_modules/expo-modules-core/build/requireNativeModule.ts:20:11)
+      at Object.<anonymous> (../../../../../t-041-197-review-astra/projects/yaarian/node_modules/expo-crypto/build/ExpoCrypto.ts:3:16)
+      at Object.require (../../../../../t-041-197-review-astra/projects/yaarian/node_modules/expo-crypto/build/Crypto.ts:5:1)
+      at Object.require (../../../../../t-041-197-review-astra/projects/yaarian/apps/mobile/src/session/installId.ts:2:1)
+      at Object.require (../../../../../t-041-197-review-astra/projects/yaarian/apps/mobile/src/session/authController.ts:11:1)
+      at Object.require (../../../../data/f5-s/q/o_more.test.ts:5:1)
+
+FAIL ../../../../data/f5-s/q/n_profile.test.ts
+  ● Console
+
+    console.log
+      N1 list read while sending true | offered after the lost answer false | next visit while the list loads false
+
+      at Object.log (../../../../data/f5-s/q/n_profile.test.ts:36:13)
+
+    console.log
+      N2 [ false, true ] true true
+
+      at Object.log (../../../../data/f5-s/q/n_profile.test.ts:45:13)
+
+    console.log
+      N3 true true false false posts 2
+
+      at Object.log (../../../../data/f5-s/q/n_profile.test.ts:53:13)
+
+  ● N4 a suspension that comes and goes, and a sign-out, during a send
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      59 |   const own = () => { const api = scope.api; return scope.owned("askedRequests", () => ({ close: () => clearAskedRequests(api), finish: () => Promise.resolve() })); };
+      60 |   const old = scope.api; own(); startSendingAsked(old, FRIEND as never); scope.suspend(true);
+    > 61 |   expect(wasAsked(old, FRIEND as never)).toBe(false); finishSendingAsked(old, FRIEND as never, true); expect(wasAsked(old, FRIEND as never)).toBe(false);
+         |                                                                                                                                              ^
+      62 |   scope.suspend(false); expect(scope.api).not.toBe(old); expect(own()).not.toBeNull();
+      63 |   startSendingAsked(scope.api, FRIEND as never); expect(canForgetAsked(scope.api, FRIEND as never, nextAskedReadSeq(scope.api))).toBe(false);
+      64 |   const last = scope.api; scope.close(); finishSendingAsked(last, FRIEND as never, true); expect(wasAsked(last, FRIEND as never)).toBe(false);
+
+      at Object.toBe (../../../../data/f5-s/q/n_profile.test.ts:61:142)
+
+FAIL ../../../../data/f5-s/q/real.test.ts
+  ● Console
+
+    console.log
+      together Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock
+
+      at log (../../../../data/f5-s/q/real.test.ts:45:10)
+
+    console.log
+      after render Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlock
+
+      at log (../../../../data/f5-s/q/real.test.ts:45:10)
+
+  ● Panel wiring profile
+
+    TypeError: outbox.setDraftFor is not a function
+
+      26 |  const outbox = new SafetyOutbox({ block: jest.fn(), report: jest.fn() }, new EventBus());
+      27 |  const scope=context+"\0";const message="chat\0m1";
+    > 28 |  outbox.setDraftFor(FRIEND,message,"first");
+         |         ^
+      29 |  const form=()=>mount(React.createElement(SafetyPanel,{api:{},outbox,openOnly:true,onBlocked:jest.fn(),place,target:{accountId:FRIEND,context}}));
+      30 |  const s=form();await turn();expect(input(s).value).toBe("first");
+      31 |  input(s).onChangeText("words");await turn();s.render(null);await turn();
+
+      at setDraftFor (../../../../data/f5-s/q/real.test.ts:28:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/f5-s/q/real.test.ts:36:2)
+
+  ● Panel wiring call
+
+    TypeError: outbox.setDraftFor is not a function
+
+      26 |  const outbox = new SafetyOutbox({ block: jest.fn(), report: jest.fn() }, new EventBus());
+      27 |  const scope=context+"\0";const message="chat\0m1";
+    > 28 |  outbox.setDraftFor(FRIEND,message,"first");
+         |         ^
+      29 |  const form=()=>mount(React.createElement(SafetyPanel,{api:{},outbox,openOnly:true,onBlocked:jest.fn(),place,target:{accountId:FRIEND,context}}));
+      30 |  const s=form();await turn();expect(input(s).value).toBe("first");
+      31 |  input(s).onChangeText("words");await turn();s.render(null);await turn();
+
+      at setDraftFor (../../../../data/f5-s/q/real.test.ts:28:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/f5-s/q/real.test.ts:36:2)
+
+  ● two offers together
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      43 |  await turn();a.tap("Send friend request");if(delay==="after render")await turn();
+      44 |  if(b.button("Send friend request"))b.tap("Send friend request");await turn();
+    > 45 |  console.log(delay,a.text(),b.text());expect(api.sendFriendRequest).toHaveBeenCalledTimes(1)
+         |                                                                     ^
+      46 |  }finally{a.render(null);b.render(null)}
+      47 | })
+      48 |
+
+      at toHaveBeenCalledTimes (../../../../data/f5-s/q/real.test.ts:45:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/f5-s/q/empty.test.ts
+  ● empty practice Close after another chat form typed the same words
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      22 |
+      23 | import {ProfileScreen} from "../../projects/yaarian/apps/mobile/src/screens/ProfileScreen";
+    > 24 | const input = (s: any) => s.hosts().find((h: any) => typeof h.props.onChangeText === "function")!.props as any;
+         |                                                                                                 ^
+      25 |
+      26 | test.each(["chat","profile"])("empty practice Close after another %s form typed the same words",async context=>{
+      27 |  const outbox = new SafetyOutbox({block:jest.fn(),report:jest.fn()},new EventBus());const api={block:jest.fn(),report:jest.fn()};
+
+      at input (../../../../data/f5-s/q/empty.test.ts:24:97)
+      at input (../../../../data/f5-s/q/empty.test.ts:34:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● empty practice Close after another profile form typed the same words
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      22 |
+      23 | import {ProfileScreen} from "../../projects/yaarian/apps/mobile/src/screens/ProfileScreen";
+    > 24 | const input = (s: any) => s.hosts().find((h: any) => typeof h.props.onChangeText === "function")!.props as any;
+         |                                                                                                 ^
+      25 |
+      26 | test.each(["chat","profile"])("empty practice Close after another %s form typed the same words",async context=>{
+      27 |  const outbox = new SafetyOutbox({block:jest.fn(),report:jest.fn()},new EventBus());const api={block:jest.fn(),report:jest.fn()};
+
+      at input (../../../../data/f5-s/q/empty.test.ts:24:97)
+      at input (../../../../data/f5-s/q/empty.test.ts:34:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/f5-s/o/lift.test.ts
+  ● Console
+
+    console.log
+      sent Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/f5-s/o/lift.test.ts:61:10)
+
+    console.log
+      held Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/f5-s/o/lift.test.ts:61:10)
+
+    console.log
+      off Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/f5-s/o/lift.test.ts:61:10)
+
+  ● same sign-in suspension then active, POST held
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      62 |  if(how==="off"){expect(q.s.button(OFFER)).toBeDefined();return}
+      63 |  if(q.s.button(OFFER))await press(q.s,OFFER);
+    > 64 |  expect(q.posts.length).toBe(1);
+         |                         ^
+      65 |  }finally{q.end()}
+      66 | });
+      67 |
+
+      at toBe (../../../../data/f5-s/o/lift.test.ts:64:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/f5-s/q/once.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/f5-s/q/once.test.ts'
+
+    However, Jest was able to find:
+    	'../hij/phone2.ts'
+
+    You might want to include a file extension in your import, or update your 'moduleFileExtensions', which is currently ['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx', 'json', 'node'].
+
+    See https://jestjs.io/docs/configuration#modulefileextensions-arraystring
+
+      1 | // Review O (579, 661): words and thanks in the whole app; then Close at the card and at the ended call on the real outbox.
+      2 | import { AccessibilityInfo, Platform } from "react-native";
+    > 3 | import { begin, end, step, FRIENDS } from "../hij/phone2";
+        | ^
+      4 | import { FRIEND, jsonResponse, no } from "../hij/app";
+      5 | import { FRIENDSHIP } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/apps/mobile/test-support/fixtures";
+      6 | import { SafetyOutbox, cardPlace, callPlace } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/f5-s/q/once.test.ts:3:1)
+
+
+Test Suites: 7 failed, 7 passed, 14 total
+Tests:       7 failed, 43 passed, 50 total
+Snapshots:   0 total
+Time:        28.438 s
+Ran all test suites matching f5-s/(draft|q/(empty|once|friends|real|o_(landing|report|profile|more)|n_.*)|o/(lift|session|remount)).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

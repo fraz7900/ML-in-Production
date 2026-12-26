@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/index-shutdown.test.ts (3 tests | 1 failed | 2 skipped) 4372ms
+   ❯ T-051 J3g index.ts shutdown exit (F-T-051-490) (3)
+     × exits 0 about 2 s after close when the DB falls silent and a handle stays open 3495ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+AssertionError: expected 0 to be greater than 0
+ ❯ src/index-shutdown.test.ts:213:26
+    211|     const res = await runChild("silent");
+    212|     expect(res.heldBack).toBeGreaterThan(0);
+    213|     expect(res.code).toBe(0);
+       |                          ^
+    214|     expect(res.signal).toBeNull();
+    215|     expect(res.postCloseMs).toBeGreaterThanOrEqual(1_500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:24:33
+   Duration  5.35s (tests 83%, transform 12%, import 5%)
+

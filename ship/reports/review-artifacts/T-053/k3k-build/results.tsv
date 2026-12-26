@@ -1,0 +1,65 @@
+who-closed-always-person	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio
+who-closed-never-said	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio
+idle-not-set-plain-code	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance
+idle-not-set-lost-phone	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance
+plain-code-untracked	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance
+linked-code-untracked	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance
+closing-untracked	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance
+running-untracked	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance
+refused-state-unsaid	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred)
+interrupted-state-unsaid	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made
+newer-suspended-is-living	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend)
+closed-handle-raw	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates
+closed-no-age	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates
+barred-between-unsaid	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt
+idle-not-set-bar	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer
+idle-not-set-close	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer
+idle-not-set-lift	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer
+idle-not-set-preserve	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer
+idle-not-set-empty	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer
+throw-is-not-tracked	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain
+sticky-kept-at-idle	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence
+sticky-not-in-main-menu	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display
+sticky-not-in-list	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display
+sticky-stays-in-list	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display
+sticky-not-in-bars	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed
+sticky-stays-in-bars	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed
+sticky-not-set-by-lift	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads
+sticky-only-for-done	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads
+sticky-stays-on-report	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list
+preserve-closed-not-compared	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction
+preserved-closed-not-compared	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag
+preserve-without-flags	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction
+fg-draws-narrow	red	src/staff/k3k-resume.test.ts > 696: foregrounding does not replay cached text in a narrow terminal at an unchanged width
+fg-shows-cleared-lines	red	src/staff/k3k-resume.test.ts > 696: foregrounding does not replay a cleared line at an unchanged width
+empty-any-shown-text	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation
+empty-offers-deleted	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread
+in-force-total-of-rows	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page
+barred	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend)
+falseOwner	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens
+noPlainTrack	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance
+noRecheck	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation
+unmarked	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself
+wrongTotal	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page
+noClosed	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report
+714-stale-binding	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed
+330-contradictory-result	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account
+694-unrelated-report	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first
+after-close-hint	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing
+newer-status-any	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account
+found-oldest	green	a living account with a reused handle
+own-line-lift	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted
+narrow-bars-lift	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted
+state-reason-unsaid	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer
+state-end-unsaid	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer
+live-pair-closed-too	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling)
+live-pair-of-one-account	red	src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account)
+main-invitation-not-given	red	src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (gate off)
+main-line-when-left-only	red	src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (normal exit)
+main-code-unknown-unknown	red	src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (uncertain linked code)
+711-no-last-check	red	src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, Ctrl-C
+692-shows-after-commit	red	src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 692: a linked code committed after Ctrl-C is never displayed
+712-size-not-refreshed	red	src/staff/k3k-resize.test.ts > staff command width after foregrounding > 712: resumes the staff command at 80 columns
+712-width-not-compared	red	src/staff/k3k-resize.test.ts > staff command width after foregrounding > 712: resumes the staff command at 80 columns
+465-word-still-taken	red	src/staff/k3k-resize.test.ts > staff command width after foregrounding > 712: resumes the staff command at 80 columns
+465-reason-takes-default	red	src/staff/k3k-resize.test.ts > staff command width after foregrounding > reason choice: resumes the staff command at 80 columns

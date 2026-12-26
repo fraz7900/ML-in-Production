@@ -1,0 +1,79 @@
+{
+  "summary": "PASS. T-051 J3i Astra 7fae2485a0c1acac801ed3827c88445f75e53bdb..e13b55f13e7c6f463c14c1dc8ea54c8fbceec7b0. All seven prior IDs fixed. No server change. Only tests import lock-sites.ts and the server build excludes all three changed files. The two readings preserve every 27c2e354 invitations and J3h hit by construction. The comparison probes lost none, including 483 substitutions in actual sources. No new timing failure observed. Workspace typecheck and lint passed. All 546 tests in 21 touched files passed with a single worker, 69 sites and 0 enforced violations. Listener warnings predate this range (j3h-s/touched.log). Traces in touched.log show upgrade.test.ts:45,103 building apps on the same suite pool and app.ts:233,236-239 adding listeners to clients and that pool. The five-second fallback failed at 5024 ms after close and the missing fallback timed out at 40000 ms. All Vitest faults used fsModuleCache false and have file marks. Each DB run ended with zero suite schemas and DROP DATABASE yaarian_j3is_test. Scratch retained for collection. Not verified: full suite, CI, exhaustive scheduling or genuine OS failure to terminate a child.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-051-580",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 660,
+      "title": "SQL comments can make permitted reads and locked updates fail the scan",
+      "evidence": "[ordinary mistake] The raw reading treats comment words as SQL and splits on semicolons in comments. Adding /* no UPDATE needed */ before the existing SELECT at staff/read.ts:71 produces T-052 account_erasures mutated outside auth/small-clean.ts at staff/read.ts:0. Adding -- Rows are locked; clear the expired hashes after the lock at auth/small-clean.ts:34 produces T-052 account_erasures update without FOR UPDATE SKIP LOCKED at auth/small-clean.ts:0. Replacing the semicolon with a comma clears that violation. A comment between UPDATE and SKIP also trips it. J3h accepted all three. The enforced test fails and gives the file but no useful line. This follows the explicit either-reading requirement and affects future SQL only. Moving comments outside the literal avoids it.",
+      "test": "data/j3i-s/comments.mjs and comments.log, locks.mjs and locks.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-581",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+      "line": 64,
+      "title": "The silent case can pass on outgoing Terminate packets alone",
+      "evidence": "[ordinary mistake] All four held chunks in the observed normal run were five-byte PostgreSQL Terminate messages going to the DB. A proxy forwarding all other data, including every database reply, still passed. This meets the required count on open connections, but does not demonstrate a stalled query or missing reply. The injected interval independently forces the fallback. For stronger coverage the busy probe shows how to interrupt a real query and observe a withheld response.",
+      "test": "data/j3i-s/extra.py traffic and onlyTerminate cases, loaded.log, traffic.log and onlyTerminate.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-582",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+      "line": 187,
+      "title": "A synchronous child kill exception skips independent proxy cleanup",
+      "evidence": "[ordinary mistake] After a setup error with the WebSocket open, a simulated throw from child.kill left the proxy listening and the child alive when cleanUp finished. Both errors appeared in order and folder cleanup ran. The probe then stopped the child and closed the proxy. The shared try block skips proxy.end and the close wait on this path. J3h had the same ordering. This requires an unusual failure of the cleanup operation itself. Attempt proxy shutdown independently even if signalling fails.",
+      "test": "data/j3i-s/extra.py killError case, loaded.log and killError.log",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {
+      "id": "F-T-051-550",
+      "status": "fixed",
+      "evidence": "The raw reading restores same-line quoted markers, including a quoted dash before the table in SELECT and WITH. See locks.log."
+    },
+    {
+      "id": "F-T-051-560",
+      "status": "fixed",
+      "evidence": "The old scan.mjs cases again flag DELETE following quoted -- or between quoted /* and */ on both tables. PostgreSQL executed the statements. The stripped-only fault failed four new tests. See scan.log, postgres.log and strippedOnly.log."
+    },
+    {
+      "id": "F-T-051-551",
+      "status": "fixed",
+      "evidence": "Both comment-only lock cases failed with the raw reading alone. The other 52 tests passed. See logs/commentsKept.log."
+    },
+    {
+      "id": "F-T-051-561",
+      "status": "fixed",
+      "evidence": "Removing proxy.silence() failed at heldBack = 0. The unmodified case counted traffic from previously open connections. See noSilence.log and loaded.log."
+    },
+    {
+      "id": "F-T-051-552",
+      "status": "fixed",
+      "evidence": "midNoFile reported disk is full with zero leftover children or folders. midNoProxy, midDies and midNoStart also left none. See opus.log."
+    },
+    {
+      "id": "F-T-051-562",
+      "status": "fixed",
+      "evidence": "writeFail reported the original simulated write failure without an ENOENT or a leftover folder. Simultaneous write and unlink errors appeared in order and the folder removal mark was present. See writeFail.log, cleanupError.log and loaded.log."
+    },
+    {
+      "id": "F-T-051-563",
+      "status": "fixed",
+      "evidence": "The 40 s guard passed with room_cleanup in flight. The wider control measured 19520 ms from SIGTERM and 2012 ms from close. The 90 s test timeout and original post-close assertions are present. See busy.log, busyControl.log and loaded.log."
+    }
+  ]
+}

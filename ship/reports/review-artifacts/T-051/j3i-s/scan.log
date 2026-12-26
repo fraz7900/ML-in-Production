@@ -1,0 +1,47 @@
+27c2e354 e25fc882 7fae2485 head
+sites 69 violations 0
+sites 69 violations 0
+sites 69 violations 0
+sites 69 violations 0
+"-- tidy up\nDELETE FROM invitations WHERE false" friends.ts 1 0 1 1
+"-- tidy up\\nDELETE FROM invitations WHERE false" friends.ts 1 0 1 1
+"DELETE FROM -- expire old codes\ninvitations WHERE false" friends.ts 1 0 1 1
+"DELETE FROM -- expire old codes\\ninvitations WHERE false" friends.ts 1 0 1 1
+"-- clear old rows\nUPDATE invitations SET sign_in_hash=NULL" friends.ts 1 0 1 1
+"SELECT 1 -- note\nFROM invitations" friends.ts 1 0 1 1
+"UPDATE ONLY invitations SET x=1" friends.ts 1 1 1 1
+"UPDATE /*x*/ public.invitations SET x=1" friends.ts 1 1 1 1
+"DELETE FROM invi\\\ntations" friends.ts 1 1 1 1
+"SELECT * FROM invitations FOR UPDATE SKIP LOCKED; DELETE FROM invitations WHERE false" friends.ts 1 1 1 1
+"SELECT '--'; DELETE FROM invitations WHERE false" friends.ts 1 1 0 1
+"SELECT '--' FROM invitations" friends.ts 1 0 0 1
+"SELECT '/*'; DELETE FROM invitations WHERE false; SELECT '*/'" friends.ts 1 1 0 1
+"SELECT '--;' FROM invitations" friends.ts 1 1 0 1
+"SELECT '/*' FROM invitations" friends.ts 1 1 1 1
+"SELECT ${flag ? \"'--'\" : \"''\"} FROM invitations" friends.ts 1 0 0 1
+"-- foo\\rDELETE FROM invitations WHERE false" friends.ts 1 0 1 1
+"-- foo\\x0aDELETE FROM invitations WHERE false" friends.ts 1 0 0 1
+"-- foo\\\n still comment\nDELETE FROM invitations WHERE false" friends.ts 1 0 1 1
+"-- foo\nDELETE FROM invitations WHERE false /*unfinished" friends.ts 1 0 1 1
+"SELECT 1 /* invitations */" friends.ts 1 0 0 1
+"-- tidy up\nDELETE FROM account_erasures WHERE false" friends.ts 0 0 1 1 staff/read.ts 0 0 1 1 auth/small-clean.ts 0 0 1 1
+"-- tidy up\\nDELETE FROM account_erasures WHERE false" friends.ts 0 0 1 1 staff/read.ts 0 0 1 1 auth/small-clean.ts 0 0 1 1
+"DELETE FROM -- expire old codes\naccount_erasures WHERE false" friends.ts 0 0 1 1 staff/read.ts 0 0 1 1 auth/small-clean.ts 0 0 1 1
+"DELETE FROM -- expire old codes\\naccount_erasures WHERE false" friends.ts 0 0 1 1 staff/read.ts 0 0 1 1 auth/small-clean.ts 0 0 1 1
+"-- clear old rows\nUPDATE account_erasures SET sign_in_hash=NULL" friends.ts 0 0 1 1 staff/read.ts 0 0 1 1 auth/small-clean.ts 0 0 1 1
+"SELECT 1 -- note\nFROM account_erasures" friends.ts 0 0 1 1 staff/read.ts 0 0 0 0 auth/small-clean.ts 0 0 0 0
+"UPDATE ONLY account_erasures SET x=1" friends.ts 0 1 1 1 staff/read.ts 0 1 1 1 auth/small-clean.ts 0 1 1 1
+"UPDATE /*x*/ public.account_erasures SET x=1" friends.ts 0 1 1 1 staff/read.ts 0 1 1 1 auth/small-clean.ts 0 1 1 1
+"DELETE FROM acco\\\nunt_erasures" friends.ts 0 1 1 1 staff/read.ts 0 1 1 1 auth/small-clean.ts 0 1 1 1
+"SELECT * FROM account_erasures FOR UPDATE SKIP LOCKED; DELETE FROM account_erasures WHERE false" friends.ts 0 1 1 1 staff/read.ts 0 1 1 1 auth/small-clean.ts 0 1 1 1
+"SELECT '--'; DELETE FROM account_erasures WHERE false" friends.ts 0 1 0 1 staff/read.ts 0 1 0 1 auth/small-clean.ts 0 1 0 1
+"SELECT '--' FROM account_erasures" friends.ts 0 0 0 1 staff/read.ts 0 0 0 0 auth/small-clean.ts 0 0 0 0
+"SELECT '/*'; DELETE FROM account_erasures WHERE false; SELECT '*/'" friends.ts 0 1 0 1 staff/read.ts 0 1 0 1 auth/small-clean.ts 0 1 0 1
+"SELECT '--;' FROM account_erasures" friends.ts 0 1 0 1 staff/read.ts 0 0 0 0 auth/small-clean.ts 0 0 0 0
+"SELECT '/*' FROM account_erasures" friends.ts 0 1 1 1 staff/read.ts 0 0 0 0 auth/small-clean.ts 0 0 0 0
+"SELECT ${flag ? \"'--'\" : \"''\"} FROM account_erasures" friends.ts 0 0 0 1 staff/read.ts 0 0 0 0 auth/small-clean.ts 0 0 0 0
+"-- foo\\rDELETE FROM account_erasures WHERE false" friends.ts 0 0 1 1 staff/read.ts 0 0 1 1 auth/small-clean.ts 0 0 1 1
+"-- foo\\x0aDELETE FROM account_erasures WHERE false" friends.ts 0 0 0 1 staff/read.ts 0 0 0 0 auth/small-clean.ts 0 0 0 0
+"-- foo\\\n still comment\nDELETE FROM account_erasures WHERE false" friends.ts 0 0 1 1 staff/read.ts 0 0 1 1 auth/small-clean.ts 0 0 1 1
+"-- foo\nDELETE FROM account_erasures WHERE false /*unfinished" friends.ts 0 0 1 1 staff/read.ts 0 0 1 1 auth/small-clean.ts 0 0 1 1
+"SELECT 1 /* account_erasures */" friends.ts 0 0 0 1 staff/read.ts 0 0 0 0 auth/small-clean.ts 0 0 0 0

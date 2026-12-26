@@ -1,0 +1,34 @@
+fault failure put in viewmodel/askedRequests.ts
+FAIL __tests__/f5App.test.ts
+  ● 170: a list naming the request wins over the lost POST, including at the next visit
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        false,
+    -   false,
+    +   true,
+      ]
+
+      232 |     q.answers.set(LIST, () => deferred<Response>().promise);
+      233 |     await q.visit();
+    > 234 |     expect([offeredNow, action(q.app, OFFER) !== undefined]).toEqual([false, false]);
+          |                                                              ^
+      235 |   } finally {
+      236 |     q.app.unmount();
+      237 |   }
+
+      at Object.toEqual (__tests__/f5App.test.ts:234:62)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 81 passed, 82 total
+Snapshots:   0 total
+Time:        6.976 s
+Ran all test suites matching __tests__/(a7bFixes|deleteAccount|f5App).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

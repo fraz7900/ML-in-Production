@@ -1,0 +1,8 @@
+commentsKept: red (want red) loaded=true 1.9s [2 failed | 52 passed (54)] left={"processes":0,"folders":[]} AssertionError: expected [] to deep equally contain ObjectContaining{…}
+midNoFile: red (want red) loaded=true 2.1s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} Error: disk is full
+midNoProxy: red (want red) loaded=true 3.1s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} Error: in the middle
+midDies: red (want red) loaded=true 3.4s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} Error: child did not start: 
+none: green (want green) loaded=true 8.2s [3 passed (3)] left={"processes":0,"folders":[]} 
+p542_five: red (want red) loaded=true 9s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} AssertionError: expected 5024.170654296875 to be less than 4000
+p542_none: red (want red) loaded=true 44.3s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} Error: child did not exit within 40000 ms: {"commit":"unknown"}
+midNoStart: red (want red) loaded=true 22.7s [1 failed | 2 skipped (3)] left={"processes":0,"folders":[]} Error: child did not start: 

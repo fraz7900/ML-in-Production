@@ -1,0 +1,48 @@
+
+> test
+> vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/j3i-s/vitest.config.mjs src/index-shutdown.test.ts -t falls silent --reporter=verbose --maxWorkers=1
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+ × src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open 41657ms
+   → child did not exit within 40000 ms: {"commit":"unknown"}
+{"error":"friend_calls_without_webhook"}
+{"method":"POST","route":"/v1/accounts","status":201,"duration":45.08}
+APP_CLOSED 1798302311808.9524
+
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:25:08
+   Duration  43.84s (tests 98%, transform 2%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+Error: child did not exit within 40000 ms: {"commit":"unknown"}
+{"error":"friend_calls_without_webhook"}
+{"method":"POST","route":"/v1/accounts","status":201,"duration":45.08}
+APP_CLOSED 1798302311808.9524
+
+ ❯ runChild src/index-shutdown.test.ts:172:39
+    170|         pause(SIGNAL_EXIT_LIMIT_MS, "timeout" as const, { ref: false }…
+    171|       ]);
+    172|       if (result === "timeout") throw new Error(`child did not exit wi…
+       |                                       ^
+    173|       await childClosed;
+    174|       const closedAt = /^APP_CLOSED (\d+(?:\.\d+)?)$/m.exec(out)?.[1];
+ ❯ src/index-shutdown.test.ts:211:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/j3i-s/vitest.config.mjs src/index-shutdown.test.ts -t 'falls silent' --reporter=verbose --maxWorkers=1

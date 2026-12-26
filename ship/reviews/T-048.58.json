@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "2763e844858103471bc875ec55d253e3600b8046",
+  "base": "652270b8902dd593a2d528c4d9c0e8050e958a21",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "39df80b7-5a8b-4b72-9670-78a0b9998c86"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T16:31:35.336826+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Original 579 and 710 sequences pass, but one late success now triggers two iOS announcements. Two late answers can also merge. Astra S, 652270b8..2763e844. Evidence under data/f5-s/. Simulated app only, no device, live services or full suite.",
+    "findings": [
+      {
+        "id": "F-T-048-579",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 185,
+        "title": "Closing an erased card preserves a later identical draft",
+        "evidence": "[ordinary mistake] Both profile and chat preserve the other field and fallback through the real card. R2 also passes 4000 draft and Close orders.",
+        "test": "q/empty.test.ts, draft.test.ts, q/n_report.test.ts R2, old.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-710",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 257,
+        "title": "A later form no longer replays the thanks",
+        "evidence": "[ordinary mistake] The ready and deferred timelines pass, with and without an intervening form. iOS announces and Android starts with an empty live line.",
+        "test": "q/once.test.ts, q/n_report.test.ts R1, q/o_report.test.ts T6, old.log, touched.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-740",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5App.test.ts",
+        "line": 76,
+        "title": "The erased-card test does not require a draft identity check",
+        "evidence": "[ordinary mistake] Replacing only the fallback identity comparison with equal words survives all 82 touched tests. Test a collapsed card with nonempty words followed by an identical new draft in another form.",
+        "test": "faults.js equal, equal.log, probe.test.ts identical replacement",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-741",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 418,
+        "title": "One report is thanked aloud twice when its own form also handles the late answer",
+        "evidence": "[ordinary mistake] F5 Part 1 requires the late thanks once. Send a message report, stay in the form through the 30 s timeout, then return 204. The panel says thanks once. Back mounts LateReportThanks and says it again. Also reproduces without a timeout by leaving and reopening the same message with its words before success. iOS spy counts 1 then 2 at head versus 1 then 1 on base. The panel handles the receipt locally at ReportPanel.tsx:208 or 217 but SignedInApp also saves it as unseen. Assign each receipt to one presenter. Android exposes one live thanks in the form and a new live thanks after Back. Actual TalkBack speech was not measured.",
+        "test": "probe.test.ts real report receipts timeout and advice and receipts same, probe.log, base.log, more.test.ts Android same message, more.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-742",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 270,
+        "title": "Two distinct late successes share one banner and one announcement",
+        "evidence": "[ordinary mistake] Send for m1, Back, wait past 30 s, send for m2 and Back. Resolve both POSTs in turn with 204. The first is announced, the second has no text change or new iOS announcement. Both store the same string. Base also collapsed the banner and announced neither. Use distinct delivery identities.",
+        "test": "probe.test.ts real report receipts paired and two distinct receipts, probe.log, base.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-743",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 227,
+        "title": "Success or dismissal still clears drafts by equal words",
+        "evidence": "[ordinary mistake] Both revisions. Send m1, leave, erase and retype identical words on m2, leave. A late success on m1 or refusal followed by box Close empties the fallback although m2 retains its own words. With the same profile key a late success clears both. The place Close fix holds, but forgetDraftOf still compares trimmed words. A new message form also inherits the per-person draft by design.",
+        "test": "probe.test.ts same words retyped and no words lost, probe.log, base.log",
+        "decision": null
+      }
+    ]
+  }
+}
