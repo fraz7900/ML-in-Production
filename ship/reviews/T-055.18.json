@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "52d340eb09d15b318db0f634c1ec8039f7a335cc",
+  "base": "18fa131e72ad42cd751cc14f2c50f305a129f1eb",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "247557a2-4d6a-431d-8ab3-7497fa395563"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T08:58:31.525064+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PASS. T-055 slice 0, delta 18fa131e..52d340eb, read and tried at 52d340eb. No BLOCKER, no MAJOR; 4 new MINOR (261 to 264). 231 to 236 are fixed; 153 stays open as a whole until the server and the app use the answer, as the brief says. 231: numbers of 10, 11 and 12 digits were cut into every form that the rules know, 800 random numbers for each of 4 shapes: without a year or round hours none passes. The pairs of 231 were tried with 12 dashes and 22 signs between (26,400 texts) and in 72 rows of digits (2,160 texts): none passes. The sentence in the head of bio.ts is true, with the two sizes in 263. Honest sentences: of the 258 of round 4 none is newly refused and 30 are newly taken (38 refused, before 68); of 141 of mine 11 are newly refused and 12 newly taken, on a list picked to press on the rules. 236: all 20 prompts, taken through the server's own openerOf and requestView of agent/T-051-j4b-server-in, are accepted by the new rule, also two prompts with a language and an interest when they are made questions in memory. The changed example in contracts.test.ts hides nothing: the hello is tested with an opener (refused) and without (taken). Checks: 644 shared tests passed, typecheck clean, eslint clean on packages/shared. Planted faults in the new lines: 81, each proven loaded, 57 caught, 24 missed (262). All runs had vitest's module cache on disk off, the plain one too, and the cache folder was the same before and after. The Hermes compiler accepts all 46 patterns (20 built at run time) and refuses a wrong property as control. Time: 8,268 texts of 320 units, slowest 2.1 ms in Node. Not verified: a running Hermes (only its compiler; not its answers and times), a phone, the server and app slices of 153, a real HTTP answer (the server's functions were run without a database), scripts/check.sh, the full 'npm run lint', database tests. The 40 older faults were not run again.",
+    "findings": [
+      {
+        "id": "F-T-055-261",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 179,
+        "title": "The limit of ten digits newly refuses honest lists: large round numbers, two short dates, long tennis scores",
+        "evidence": "[missing context] Taken at 18fa131e, refused now: 'Rs 10,000, 20,000, 50,000', 'Ran 5,000, 10,000, 21,000 m', '1,000,000, 2,000,000, 3,000,000', '12.05.90, 03.06.15', '12.05.90, 03.06.15, 2 kids' (also in Hindi digits), 'Tennis 6-4, 6-7, 7-6, 6-3, 7-5', 'Won 21-19, 18-21, 21-15', 'Open 10:12-13:47, 15:03-19:58', and the named price '10-12, 14-16, 18-20' in Urdu and Arabic digits. Refused before and still: two long verses ('Quran 2:255, 2:285-286', 'Psalm 119:105, 121:1-2'), '1,00,00,000', '1 500 000', '1.500.000', 'Laugh.Live'. Most of this is the accepted price. The round numbers are the cheap exception: whole thousands carry almost no digit of the writer's choice. As a form that does not count ('[1-9]\\\\d{0,2}(?:${COMMA}000)+' in HONEST) the three lists pass and the numbers of 231 that were tried stay refused; 0.65 % of mobile numbers have such a group in them at all.",
+        "test": "data/contract-r5-opus/honest.mjs, witness.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-262",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.test.ts",
+        "line": 23,
+        "title": "24 of 81 planted faults in the new lines are not caught; the round hours have no test at all",
+        "evidence": "[ordinary mistake] Most useful to close, each with a text that changes its answer. Round hours: the form can go ('Open 10:00-13:00, 15:00-19:00' must pass), take any minutes on both sides or on one ('03:00-12:34, 567' must be refused: this fault opens the way to numbers again), or only full tens ('Open 10:15-13:45, 15:15-19:45'). The second count over everything instead of the doubtful parts ('Teacher 2010-2015, 9-5, 24/7, 365 days' must pass). Round numbers with any digits before two zeros ('3001234500' must be refused). Verses: chapter of any three digits ('999:12, 34'), chapters over 99 ('Psalm 119:105, 2 kids'), verses from 300 ('2:300-999'). Lakhs with any end ('12,34,567') or only with 000 ('10,00,500 rupees'). Hours with minutes that are not round ('Open 10:12-13:47, 2 cats'), hours with a 0 in front of round minutes ('Open 08.30-12.30, 13.30-17.30'). A session with a long dash ('2019–23, 3 kids') or with any sign ('2019.23, 3 kids'). A full date with two different signs ('12/05.1990, 0300 12'; the line is older). Addresses: '.192.0.2.1', and two words before or behind an IPv6 address ('ip:my:2001:db8::1', '2001:db8::1:port:ip'). The opener with another language or interest: no question has one today, so this cannot happen yet. No changed text was found for three: hoursAny, hoursTo23, yearsFar.",
+        "test": "data/contract-r5-opus/faults.mjs, fault-list.mjs, witness.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-263",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 7,
+        "title": "The head is true, but does not say how large the two holes are that remain by intent",
+        "evidence": "[missing context] (1) 'Hidden behind years or round hours' sounds as if something had to be added. In 18 to 19 % of random mobile numbers of 10 to 12 digits the year, the date or the round hours are digits of the number itself, so it is written in order with nothing added: '03219242595' as '03-2, 1924, 2.5.95', '03024000928' as '0.30-2.40, 00928'. About as many passed at 43390d9d (17 to 18 %), so this is not new. (2) 'Under ten digits' is every number of eight or nine digits: 100 % of the random ones pass ('5-0, 1-2, 3-4, 5-6, 7'), about 43 % at 43390d9d. Mobile numbers in the Emirates and Saudi Arabia have nine digits when the 0 is left out; with the 0 or 971 in front they are refused. Both are named and there are reports, so no fault of the code; one half sentence in the head is enough.",
+        "test": "data/contract-r5-opus/numbers.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-264",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 127,
+        "title": "The price of the mottos: a site of three words with capitals passes at the end of the bio",
+        "evidence": "[missing context] Refused at 18fa131e, taken now: 'Insta.Chai.Me', 'My.Chai.Club', 'My.Shop.Online', 'My.Shop.In', 'MY.CHAI.ME', 'Chai.Store.Me!'. In small letters, with www or with a stroke behind they stay refused, and 'Chai.Me', 'My Chai.Club' too. All of these passed at 43390d9d. They cannot be told from 'Eat.Sleep.Live', and a phone sets only the first letter large, so leaving it is right; it belongs beside 'rare web endings' in the head. In the same way 'D.COM', 'I.COM' and 'I. COM' are degrees now, and 'face::1' and 'dead:beef::1' are no addresses; no public address begins like that.",
+        "test": "data/contract-r5-opus/ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-231",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 179,
+        "title": "Every phone number passes when it is written in pairs, because each pair counts as working hours",
+        "evidence": "[ordinary mistake] Fixed. All named forms are refused, also in Urdu digits. 0 of 26,400 texts in pairs with other dashes and signs pass, 0 of 2,160 in 72 rows of digits. A search over all forms (hours, minutes, verses, short dates, thousands, lakhs, plain digits) writes no number of ten digits or more unless a year or round hours are in it. What remains stands in 263.",
+        "test": "data/contract-r5-opus/numbers.mjs, ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-232",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 92,
+        "title": "An IP address passes behind a point, and an IPv6 address when a word or two colons touch it",
+        "evidence": "[ordinary mistake] Fixed for a word and a point, three points and words with colons. Still taken, rare and not claimed as done: spaces after the points ('192. 0. 2. 1'), points in brackets, the Urdu full stop.",
+        "test": "data/contract-r5-opus/ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-233",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 127,
+        "title": "Honest text that was taken before is refused: 'B.Sc.IT' and mottos of single words at the end of the bio",
+        "evidence": "[missing context] Fixed: B.Sc.IT, B.Tech.IT, all mottos of three words, 'Dad::2 kids', years with stars. Four numbers with points ('1.2.3.4') stay refused and are named in the head. The price stands in 264.",
+        "test": "data/contract-r5-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-234",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 157,
+        "title": "Honest sentences that were refused before and still are: numbers in lakh, verses, scores, ages, degrees in other letters",
+        "evidence": "[missing context] Fixed for what the brief names: lakhs, 12,500,000, 1250000, the Arabic comma, single verses up to three digits, B.COM, also in Urdu, Hindi and Arabic digits. What was left out on purpose stays refused. Two long verses together stand in 261.",
+        "test": "data/contract-r5-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-235",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.test.ts",
+        "line": 41,
+        "title": "30 of 65 planted faults in the new lines are not caught",
+        "evidence": "[ordinary mistake] The tests that were named are there (strict answer, request to oneself, octets, IPv6 bounds, endings, degrees). The orchestrator's run of the old faults was not repeated. The faults in the lines of this delta stand in 262.",
+        "test": "data/contract-r5-opus/faults.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-236",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 185,
+        "title": "The answer to an acceptance says nothing about the order of the rollout, and does not tie the opener to the request",
+        "evidence": "[missing context] Fixed. The server copies sender, prompt, language and interest from the request's row into the friendship and leaves the opener out for a hello or a prompt that it no longer knows; the rule takes all of that. For the app slice: an unknown later question fails this schema already at the request's own prompt, so the app must put both aside in one answer.",
+        "test": "data/contract-r5-opus/answer.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-153",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 202,
+        "title": "Accepting a question with 200 existing friends cannot open the new chat",
+        "evidence": "[missing context] The contract part is sound and does not hold this slice back. Open as a whole: no T-051 to T-055 branch uses FriendRequestAnswer in the server or the app yet.",
+        "test": "data/contract-r5-opus/answer.mjs",
+        "decision": null
+      }
+    ]
+  },
+  "gate_disagrees": true
+}
