@@ -6,6 +6,8 @@ import { AppRoot } from "../App";
 import * as kit from "../src/ui/kit";
 import { SessionStore } from "../src/session/sessionStore";
 import { appOwnerFor } from "../src/session/appOwner";
+import { EventBus } from "../src/events/bus";
+import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 import { REPORT_THANKS_TEXT } from "../src/ui/ReportPanel";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeMessage } from "../test-support/fixtures";
 import { memoryStorage, sessionOf } from "../test-support/storageFakes";
@@ -251,6 +253,84 @@ test("F-T-048-760: two real report acceptances still say thanks twice", async ()
     retry.resolve(ok());
     await q.app.pass();
     expect(said()).toBe(2);
+  } finally {
+    q.app.unmount();
+  }
+});
+
+// Block deliveredAfter: a failed block retry whose block.applied already arrived still notifies listeners with unseen=true.
+test("F-T-048-760: failed Block retry after deliveredAfter still passes unseen=true", async () => {
+  const bus = new EventBus();
+  const block = jest.fn(async () => {
+    bus.publish({ type: "block.applied", accountId: FRIEND, at: "2026-12-26T12:00:00.000Z" } as never);
+    throw new Error("offline");
+  });
+  const box = new SafetyOutbox({ block, report: jest.fn() }, bus);
+  const seen: boolean[] = [];
+  box.onSent((request, unseen) => {
+    if (request.kind === "block") seen.push(unseen);
+  });
+  box.keep({ kind: "block", accountId: FRIEND }, "quiet_owl");
+  await box.retry(FRIEND);
+  expect(seen).toEqual([false, true]);
+  box.close();
+});
+
+// F-T-048-762: covered profile form does not unconditionally close or lose sent snapshot.
+test.each(["words", "reason", "none"] as const)("F-T-048-762: covered profile late receipt respects edit=%s and keeps sent snapshot", async (change) => {
+  const said = spyThanks("ios");
+  const q = await phoneApp();
+  const post = deferred<Response>();
+  try {
+    q.answers.set(REPORTS, () => post.promise);
+    await q.browse();
+    await q.visit();
+    await press(q.app, "Report");
+    field(q.app).onChangeText!("first");
+    await q.app.pass();
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await q.app.pass(31000);
+    if (change === "words") {
+      field(q.app).onChangeText!("second");
+      await q.app.pass();
+    }
+    if (change === "reason") await press(q.app, "Hate");
+    await showUpdateCover(q);
+    post.resolve(ok());
+    await q.app.pass();
+    await press(q.app, "Not now");
+    const open = action(q.app, "Send report") !== undefined;
+    expect(open).toBe(change !== "none");
+    if (change === "words") expect(field(q.app).value).toBe("second");
+    if (open) await press(q.app, "Report");
+    expect(said()).toBe(1);
+    if (change === "none") {
+      await press(q.app, "Report");
+      expect((action(q.app, "Send report")?.props.accessibilityState as { disabled?: boolean } | undefined)?.disabled).toBe(true);
+    }
+  } finally {
+    q.app.unmount();
+  }
+});
+
+// F-T-052-700 (m11_onlyUnseen with !unseen): late success after Back keeps report-first advice away on reopen.
+test("F-T-052-700/m11_onlyUnseen: late success after Back keeps report-first advice hidden on reopen", async () => {
+  const q = await phoneApp();
+  const post = deferred<Response>();
+  try {
+    q.answers.set(REPORTS, () => post.promise);
+    await openChat(q);
+    await press(q.app, "Report message", 0);
+    await press(q.app, "Harassment");
+    await press(q.app, "Send report");
+    await press(q.app, "Back");
+    post.resolve(ok());
+    await q.app.pass();
+    await press(q.app, "Report message", 0);
+    await press(q.app, "Block");
+    expect(q.app.text()).toContain(CHAT_WARNING);
+    expect(q.app.text()).not.toContain(REPORT_FIRST);
   } finally {
     q.app.unmount();
   }
