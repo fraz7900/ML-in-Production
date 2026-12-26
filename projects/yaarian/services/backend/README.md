@@ -425,6 +425,10 @@ The requests that a suspension or ban ends are told to the others by the running
 
 **After "It is not known whether it was done"** the database gave no answer in time. The command reads again and says what is true at that moment. A write may still arrive later, so look once more, after a little, before doing it again; doing the same decision again changes nothing and says that it is already so.
 
+## Bio and the question on a friendship
+
+`accounts.bio` (migration 040) is empty or the person's own short text. `PUT /v1/me/profile` replaces it, empties it with `null`, and leaves it as it is without the key; writes that carry the key are limited to 20 an hour per account. It is on a card by the same rules as the rest of the card, and it is in no log line, event or push. An accepted request that carried a question leaves it on the friendship (`opener_*`), which `GET /v1/friendships` gives to both; it is no message and counts for no warm-up. A report from a profile keeps the bio of that moment in `reports.bio`, for as long as the report. A server older than 040 reads and writes none of these columns.
+
 ## Safety and privacy
 
 Profile and intro catalog values come from checked-in lists. The small handle moderation list catches selected obvious names and places. It misses variations and other personal information. Reports accept the shared length-bounded text for moderator review, including names and places. Accepted friends can share contact details in chat.

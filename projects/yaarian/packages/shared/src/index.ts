@@ -5,6 +5,7 @@
 export * from "./access.js";
 export * from "./account-status.js";
 export * from "./auth.js";
+export * from "./bio.js";
 export * from "./calls.js";
 export * from "./chat.js";
 export * from "./common.js";

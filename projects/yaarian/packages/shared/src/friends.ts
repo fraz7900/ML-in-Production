@@ -24,19 +24,40 @@ export type FriendRequestStatus = z.infer<typeof FriendRequestStatus>;
 
 type IntroPlaceholder = "language" | "interest" | null;
 
-/** The closed list of intro prompts. `{language}` / `{interest}` come from the sender's profile only. */
+/**
+ * The closed list of intro prompts. `{language}` / `{interest}` come from the sender's profile only.
+ *
+ * Two kinds (T-055): a `hello` says something, a `question` (the app calls sending one a poke) asks something that is easy to
+ * answer. Both are the same friend request with the same rules. After the acceptance a question stands on top of the
+ * new chat (`Friendship.opener`), so that the first message has something to answer. Questions ask for nothing that tells
+ * where or who somebody is, and take nothing for granted about home, faith or family.
+ *
+ * The list grows. The server knows a new prompt first, then the apps. An app that meets an id it does not know, in a list, an
+ * answer to an action, an event or an opener, keeps the request or friendship and reads it as a request without words
+ * ("Would like to connect") or as a friendship without an opener; one unknown id never costs a whole list.
+ */
 export const INTRO_PROMPTS = {
-  hi_connect: { text: "Hi! I'd like to connect", placeholder: null },
-  say_salaam: { text: "Salaam! Nice to meet you", placeholder: null },
-  new_here: { text: "I'm new here and happy to make a friend", placeholder: null },
-  culture_chat: { text: "Want to chat about culture and everyday life?", placeholder: null },
-  voice_later: { text: "Up for a voice chat once we're friends?", placeholder: null },
-  practise_language: { text: "Want to practise {language} together?", placeholder: "language" },
-  same_language: { text: "We both speak {language}!", placeholder: "language" },
-  language_exchange: { text: "Happy to help with {language} if you help with yours", placeholder: "language" },
-  shared_interest: { text: "We share an interest in {interest}", placeholder: "interest" },
-  interest_tips: { text: "Would love your {interest} recommendations", placeholder: "interest" },
-} as const satisfies Record<string, { text: string; placeholder: IntroPlaceholder }>;
+  hi_connect: { kind: "hello", text: "Hi! I'd like to connect", placeholder: null },
+  say_salaam: { kind: "hello", text: "Salaam! Nice to meet you", placeholder: null },
+  new_here: { kind: "hello", text: "I'm new here and happy to make a friend", placeholder: null },
+  culture_chat: { kind: "hello", text: "Want to chat about culture and everyday life?", placeholder: null },
+  voice_later: { kind: "hello", text: "Up for a voice chat once we're friends?", placeholder: null },
+  practise_language: { kind: "hello", text: "Want to practise {language} together?", placeholder: "language" },
+  same_language: { kind: "hello", text: "We both speak {language}!", placeholder: "language" },
+  language_exchange: { kind: "hello", text: "Happy to help with {language} if you help with yours", placeholder: "language" },
+  shared_interest: { kind: "hello", text: "We share an interest in {interest}", placeholder: "interest" },
+  interest_tips: { kind: "hello", text: "Would love your {interest} recommendations", placeholder: "interest" },
+  ask_song: { kind: "question", text: "Which song do you never get tired of?", placeholder: null },
+  ask_word: { kind: "question", text: "What is your favourite word in any language?", placeholder: null },
+  ask_food: { kind: "question", text: "What do you like to cook, or to eat?", placeholder: null },
+  ask_film: { kind: "question", text: "Which film could you watch again and again?", placeholder: null },
+  ask_day: { kind: "question", text: "Which day of the year do you look forward to?", placeholder: null },
+  ask_smile: { kind: "question", text: "What made you smile this week?", placeholder: null },
+  ask_learn: { kind: "question", text: "What would you like to learn this year?", placeholder: null },
+  ask_day_off: { kind: "question", text: "What does your perfect day off look like?", placeholder: null },
+  ask_tea: { kind: "question", text: "Tea or coffee, and how do you make it?", placeholder: null },
+  ask_saying: { kind: "question", text: "Which saying did you hear most when you grew up?", placeholder: null },
+} as const satisfies Record<string, { kind: "hello" | "question"; text: string; placeholder: IntroPlaceholder }>;
 
 export type IntroPromptId = keyof typeof INTRO_PROMPTS;
 export const INTRO_PROMPT_IDS = Object.keys(INTRO_PROMPTS) as [IntroPromptId, ...IntroPromptId[]];
@@ -104,6 +125,12 @@ export const FriendRequestAction = z.strictObject({
 });
 export type FriendRequestAction = z.infer<typeof FriendRequestAction>;
 
+export const FriendshipOpener = z
+  .strictObject({ askedBy: AccountId, ...introFields })
+  .refine(introPlaceholderShapeOk, INTRO_SHAPE_MESSAGE)
+  .refine((opener) => INTRO_PROMPTS[opener.introPromptId].kind === "question", "only a question opens a chat");
+export type FriendshipOpener = z.infer<typeof FriendshipOpener>;
+
 /**
  * Friendships: `GET /v1/friendships` lists the caller's active friendships.
  *
@@ -141,5 +168,12 @@ export const Friendship = z.strictObject({
   friend: AccountId,
   friendHandle: DisplayHandle,
   since: UtcTimestamp,
+  /**
+   * The question that the accepted request carried (T-055). `askedBy` is one of the two friends: the caller or `friend`
+   * (the server's promise; an app that meets anybody else shows no opener). Left out for a `hello`. It belongs to this
+   * friendship and goes with it: a later friendship of the same two has its own or none. It is no chat message: it has no
+   * id, counts for no warm-up and cannot be reported as one.
+   */
+  opener: FriendshipOpener.optional(),
 });
 export type Friendship = z.infer<typeof Friendship>;
