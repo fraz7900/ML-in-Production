@@ -10,6 +10,7 @@ import { DiscoveryScreen } from "../src/screens/DiscoveryScreen";
 import { ProfileScreen } from "../src/screens/ProfileScreen";
 import { ProfileSetupScreen } from "../src/screens/ProfileSetupScreen";
 import { SignedInApp } from "../src/SignedInApp";
+import { questionChoices } from "../src/viewmodel/discovery";
 import { FRIEND, FRIENDSHIP, ME, TOKEN, jsonResponse, makeRequest } from "../test-support/fixtures";
 import { sessionOf } from "../test-support/storageFakes";
 
@@ -187,10 +188,11 @@ it("F-T-054-137, 138, p6, p11: error replaced on standing request, accepted stay
 
   reqs = [];
   let setR6!: (n: number) => void;
+  const api6 = { ...api137 };
   const Host6 = () => {
     const [r, set] = React.useState(0);
     setR6 = set;
-    return React.createElement(ProfileScreen, { api: api137, profile: OWL, own: CATALOG, onBack: jest.fn(), resyncs: r });
+    return React.createElement(ProfileScreen, { api: api6, profile: OWL, own: CATALOG, onBack: jest.fn(), resyncs: r });
   };
   const app6 = mount(React.createElement(Host6));
   await app6.pass(50);
@@ -214,9 +216,10 @@ it("F-T-054-137, 138, p6, p11: error replaced on standing request, accepted stay
   const appQ = mount(React.createElement(ProfileScreen, { api: apiQ, profile: OWL, own: CATALOG, onBack: jest.fn() }));
   await appQ.pass(50);
   await press(appQ, "Ask a question");
-  await press(appQ, "Tea or coffee, and how do you make it?");
+  const [qFirst, qSecond] = questionChoices();
+  await press(appQ, qFirst!.label);
   (rawButton(appQ, "Send this question")!.props.onPressIn as (() => void) | undefined)?.();
-  await press(appQ, "What book or song has stayed with you?");
+  await press(appQ, qSecond!.label);
   await press(appQ, "Send this question");
   expect(qSent).toHaveLength(1);
   appQ.unmount();
@@ -266,7 +269,8 @@ it("F-T-054-73 (p2, p7, p8): an old list that resolves after send or conflict do
   app.unmount();
 
   conflict = true;
-  const app2 = mount(React.createElement(ProfileScreen, { api, profile: OWL, own: CATALOG, onBack: jest.fn() }));
+  const apiConflict = { ...api };
+  const app2 = mount(React.createElement(ProfileScreen, { api: apiConflict, profile: OWL, own: CATALOG, onBack: jest.fn() }));
   await app2.pass(50);
   await press(app2, "Send friend request");
   held[1]!.resolve({ items: [] });

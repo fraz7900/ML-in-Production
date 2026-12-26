@@ -39,6 +39,7 @@ import { CHAT_GONE_TEXT } from "./viewmodel/goneTexts";
 import { createLatestOnly } from "./viewmodel/latestOnly";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
 import { UPDATE_LINE } from "./viewmodel/updateTexts";
+import { clearAskedRequests } from "./viewmodel/askedRequests";
 
 type Tab = "friends" | "discover" | "requests" | "settings";
 const TABS: readonly { key: Tab; label: string }[] = [
@@ -132,6 +133,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     editDirtyRef.current = dirty;
   };
   const [editSaving, setEditSaving] = useState(false);
+  const editSavingRef = useRef(false);
+  const updateEditSaving = (saving: boolean) => {
+    editSavingRef.current = saving;
+    setEditSaving(saving);
+  };
+  useEffect(() => () => clearAskedRequests(api), [api]);
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
   const loadEditProfile = () => {
     const mine = (editSession.current += 1);
@@ -323,9 +330,13 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   };
   useEffect(() => {
     const target = pendingLanding.current;
-    if (target === null || friends.data === null) return;
+    if (target === null) return;
     if (navGen.current !== target.gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) {
       pendingLanding.current = null;
+      return;
+    }
+    if (friends.data === null) {
+      if (!friends.loading) pendingLanding.current = null;
       return;
     }
     const created = friends.data.items.find((item) => item.friend === target.from);
@@ -335,7 +346,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
       return;
     }
     if (!friends.loading) pendingLanding.current = null;
-  }, [friends.data, friends.loading]);
+  }, [friends.data, friends.loading, friends.error]);
   const closeGoneChat = () => {
     const gone = chatWith?.id;
     friends.set((current) => ({ items: (current?.items ?? []).filter((item) => item.id !== gone) }));
@@ -458,7 +469,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
                 initial={editProfile.profile}
                 onBack={closeEditProfile}
                 onDirtyChange={updateEditDirty}
-                onSavingChange={setEditSaving}
+                onSavingChange={updateEditSaving}
                 pendingLeave={pendingTab !== null}
                 onCancelLeave={() => setPendingTab(null)}
                 onConfirmLeave={() => {
@@ -490,7 +501,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
               label={item.label}
               selected={tab === item.key}
               onPress={() => {
-                if (editingProfile && editSaving) return;
+                if (editingProfile && (editSaving || editSavingRef.current)) return;
                 if (editingProfile && editDirtyRef.current) {
                   setPendingTab(item.key);
                   return;

@@ -127,7 +127,7 @@ export function ProfileSetupScreen({
   };
 
   const askingLeave = (confirmLeave && onBack !== undefined) || pendingLeave;
-  const handleBack = onBack === undefined ? undefined : () => (busy ? undefined : isDirty(latestDraft.current) ? setConfirmLeave(true) : onBack());
+  const handleBack = onBack === undefined ? undefined : () => (saving.current ? undefined : isDirty(latestDraft.current) ? setConfirmLeave(true) : onBack());
   // Dismiss keyboard when leave confirmation opens over the form (F-T-055-103).
   useEffect(() => {
     if (askingLeave) Keyboard.dismiss();

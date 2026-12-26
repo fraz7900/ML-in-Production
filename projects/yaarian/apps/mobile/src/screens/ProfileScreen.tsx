@@ -22,6 +22,7 @@ import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { helloChoices, questionChoices, type IntroChoice } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { createLatestOnly } from "../viewmodel/latestOnly";
+import { forgetAsked, rememberAsked, wasAsked } from "../viewmodel/askedRequests";
 
 export interface ProfileScreenProps {
   api: ApiClient;
@@ -44,6 +45,8 @@ export interface ProfileScreenProps {
 }
 
 const SENT_REQUEST_TEXT = "You've sent a request. You'll be friends when they accept.";
+const ASKED_YOU_TEXT = "They've already asked you. Answer under Requests.";
+const CONFLICT_NEUTRAL_TEXT = "You're already connected, or a request is open. Look under Requests and Chats.";
 
 export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack, onBlocked = onBack, now = elapsed }: ProfileScreenProps) {
   const look = useText();
@@ -56,7 +59,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const [asking, setAsking] = useState(false);
   const [questionKey, setQuestionKey] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(() => wasAsked(api, profile.accountId));
   const sendLock = useRef(false);
   const pressOffer = useRef<string | null>(null);
   const sendExposedAt = useRef(Number.NEGATIVE_INFINITY);
@@ -82,18 +85,56 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   }, []);
   const reads = useRef(createLatestOnly());
   const outgoingReads = useRef(createLatestOnly());
-  const checkOutgoing = () => {
-    if (typeof api.listFriendRequests !== "function") return;
+  const applyConflictFromList = (items: readonly { from: AccountId; to: AccountId; status: string }[]) => {
+    const incoming = items.some((r) => r.from === profile.accountId && r.status === "pending");
+    const outgoing = items.some((r) => r.to === profile.accountId && r.status === "pending");
+    if (incoming) {
+      setNotice(ASKED_YOU_TEXT);
+      return;
+    }
+    if (outgoing) {
+      rememberAsked(api, profile.accountId);
+      setNotice(SENT_REQUEST_TEXT);
+      return;
+    }
+    setNotice(CONFLICT_NEUTRAL_TEXT);
+  };
+  const checkOutgoing = (forConflict = false) => {
+    if (typeof api.listFriendRequests !== "function") {
+      if (forConflict) setNotice(CONFLICT_NEUTRAL_TEXT);
+      return;
+    }
     const mine = outgoingReads.current.begin();
     void api
       .listFriendRequests()
       .then((reply) => {
         if (!mounted.current || !outgoingReads.current.isCurrent(mine) || !Array.isArray(reply?.items)) return;
-        const standing = reply.items.some((r) => r.to === profile.accountId && r.status === "pending");
-        setSent(standing);
-        if (!standing) setNotice((currentNotice) => (currentNotice === SENT_REQUEST_TEXT || currentNotice === "Friend request sent." ? null : currentNotice));
+        if (forConflict) {
+          applyConflictFromList(reply.items);
+          return;
+        }
+        const mineOutgoing = reply.items.find((r) => r.to === profile.accountId);
+        if (mineOutgoing?.status === "pending") {
+          rememberAsked(api, profile.accountId);
+          setSent(true);
+          setAsking(false);
+          setNotice((currentNotice) => (currentNotice === "Friend request sent." ? currentNotice : SENT_REQUEST_TEXT));
+          return;
+        }
+        if (mineOutgoing?.status === "accepted") {
+          forgetAsked(api, profile.accountId);
+          setSent(true);
+          setAsking(false);
+          setNotice((currentNotice) => currentNotice ?? SENT_REQUEST_TEXT);
+          return;
+        }
+        forgetAsked(api, profile.accountId);
+        setSent(false);
+        setNotice((currentNotice) => (currentNotice === SENT_REQUEST_TEXT || currentNotice === "Friend request sent." ? null : currentNotice));
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (forConflict && mounted.current && outgoingReads.current.isCurrent(mine)) setNotice(CONFLICT_NEUTRAL_TEXT);
+      });
   };
   const check = () => {
     const mine = reads.current.begin();
@@ -130,6 +171,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
     try {
       await api.sendFriendRequest({ to: profile.accountId, ...picked.selection });
       outgoingReads.current.invalidate();
+      rememberAsked(api, profile.accountId);
       setSent(true);
       setNotice("Friend request sent.");
       setAsking(false);
@@ -137,8 +179,9 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
       if (failure instanceof ApiError && failure.code === "conflict") {
         outgoingReads.current.invalidate();
         setSent(true);
-        setNotice(SENT_REQUEST_TEXT);
+        setNotice(CONFLICT_NEUTRAL_TEXT);
         setAsking(false);
+        checkOutgoing(true);
       } else {
         setNotice(messageFor(failure));
       }

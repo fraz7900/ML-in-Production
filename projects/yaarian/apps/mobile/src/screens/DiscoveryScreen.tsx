@@ -41,6 +41,8 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
   const [gone, setGone] = useState(false);
   /** How many pages the list on screen was made of. */
   const pages = useRef(0);
+  /** Cursor at the end of the list currently on screen; a next page is added only if it matches (F-T-052-497, 516). */
+  const listCursor = useRef<string | null>(null);
 
   // Each browse gets a number; changing the filters bumps it so a response for OLD filters is ignored.
   const latest = useRef(createLatestOnly());
@@ -63,6 +65,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     refreshDue.current = false;
     pendingBrowseError.current = null;
     pages.current = 0;
+    listCursor.current = null;
     setGone(false);
     setFilters(next);
     setList(EMPTY_DISCOVERY);
@@ -78,15 +81,20 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     pendingBrowseError.current = null;
     try {
       const page = await api.discover(query);
-      if (latest.current.isCurrent(mine)) browsing.current = false;
+      const isNewest = latest.current.isCurrent(mine);
+      if (isNewest) browsing.current = false;
       if (!latest.current.answer(mine)) return;
-      browsing.current = false;
       pendingBrowseError.current = null;
+      if (cursor !== undefined && listCursor.current !== cursor) return;
       pages.current = cursor === undefined ? 1 : pages.current + 1;
-      setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, withoutBlocked(page)));
+      listCursor.current = page.nextCursor;
+      setList((current) => {
+        if (cursor !== undefined && current.nextCursor !== cursor) return current;
+        return appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, withoutBlocked(page));
+      });
       setSearched(true);
       setError(null);
-      if (refreshDue.current && pages.current === 1) {
+      if (refreshDue.current && !browsing.current && pages.current === 1) {
         refreshDue.current = false;
         void reread().catch(() => undefined);
       }
@@ -126,7 +134,9 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
         refreshDue.current = true;
         return;
       }
+      if (pages.current !== 1) return;
       pendingBrowseError.current = null;
+      listCursor.current = page.nextCursor;
       setList(appendPage(EMPTY_DISCOVERY, withoutBlocked(page)));
     } catch {
       if (latest.current.fail(mine) && pendingBrowseError.current !== null) {
