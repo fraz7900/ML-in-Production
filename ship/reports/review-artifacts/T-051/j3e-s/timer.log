@@ -1,0 +1,71 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend[39m
+
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of a bad URL
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of an over-long parameter
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of a refused old app
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one that arrives while the server closes, and the server stops
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of a route that wants a sign-in
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of the events socket without a key
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of an unknown path
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of a POST
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of OPTIONS
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mleaves no socket after many refused upgrades, and stops soon
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of a client that does not read its short answer, as soon as the answer is out
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go after the time limit where the answer never goes out: a long answer that is never read
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go after the time limit where the answer never goes out: no answer at all
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mkeeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer
+ [31m×[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mends a permitted sign-in that takes longer than the limit, as a slow database can make it[33m 5721[2mms[22m[39m
+[31m   → expected [ false, '', 1 ] to deeply equal [ true, '', 1 ][39m
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22manswers an ordinary refused request and leaves its kept-alive connection usable
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one packet with a plain request, then an upgrade, and the server stops
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one packet with an upgrade, then a plain request, and the server stops
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one packet with several plain requests, then an upgrade, and the server stops
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one packet with a plain request, then two upgrades, and the server stops
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mstops when such a packet arrives while the server closes
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mopens a real WebSocket on a connection whose earlier request is answered
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22msends the whole of a long answer to a slow reader, past the time limit
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgives a whole request a limit, and says so to the client (F-T-051-135)
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mdoes not let that limit touch an answer under way
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mstops although a request never ends, for Node's own check stops at the close (F-T-051-135)
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mtakes the timer of the cut away after the close (F-T-051-144)
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mstops soon after the last answer of a request that was under way (F-T-051-135)
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go at once of an unknown Expect header, then an upgrade (F-T-051-132)
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go at once of a bad URL and an upgrade (F-T-051-134)
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go at once of an answered request, then a plain one and an upgrade (F-T-051-134)
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22manswers 417 to an unknown Expect header and 100 to the one it knows
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mforgets an answered request (F-T-051-133)
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mkeeps the later answer in mind when an earlier one is done
+ [2m[90m↓[39m[22m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mstill gets every upgrade through app.routing
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m34 skipped[39m[90m (35)[39m
+[2m   Start at [22m 07:40:45
+[2m   Duration [22m 6.93s[2m (tests 93%, transform 4%, import 3%)[22m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mends a permitted sign-in that takes longer than the limit, as a slow database can make it
+[31m[1mAssertionError[22m: expected [ false, '', 1 ] to deeply equal [ true, '', 1 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   true,[39m
+[31m+   false,[39m
+[2m    "",[22m
+[2m    1,[22m
+[2m  ][22m
+
+[36m [2m❯[22m src/upgrade.test.ts:[2m171:113[22m[39m
+    [90m169|[39m       await pause(500); // the server has the connection, and the sign…
+    [90m170|[39m       [35mconst[39m after [33m=[39m [35mawait[39m [34mletGo[39m(app[33m,[39m [33mTEST_UPGRADE_LIMIT_MS[39m [33m+[39m [34m2_000[39m)[33m;[39m
+    [90m171|[39m       expect([after !== null && after > TEST_UPGRADE_LIMIT_MS - 1_000,…
+    [90m   |[39m                                                                                                                 [31m^[39m
+    [90m172|[39m     } [35mfinally[39m {
+    [90m173|[39m       listen[33m.[39m[34mmockRestore[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

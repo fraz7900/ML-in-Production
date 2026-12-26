@@ -1,0 +1,33 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend[39m
+
+ [31m×[39m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m480: stops in under 2 s after a healthy events socket using its own pools[33m 2171[2mms[22m[39m
+[31m   → expected 'timeout' to be 'stopped' // Object.is equality[39m
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m481/451: cuts an unread long upgrade response at requestTimeout when stopping
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22mJ3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 07:40:26
+[2m   Duration [22m 3.61s[2m (tests 83%, transform 11%, import 6%)[22m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m480: stops in under 2 s after a healthy events socket using its own pools
+[31m[1mAssertionError[22m: expected 'timeout' to be 'stopped' // Object.is equality[39m
+
+Expected: [32m"stopped"[39m
+Received: [31m"timeout"[39m
+
+[36m [2m❯[22m src/stop-shutdown.test.ts:[2m84:23[22m[39m
+    [90m 82|[39m       [90m// Release if timed out so the pool doesn't hang vitest teardown.[39m
+    [90m 83|[39m       [35mif[39m (outcome [33m!==[39m [32m"stopped"[39m) [35mawait[39m captured[[34m0[39m][33m?.[39m[34mclose[39m()[33m;[39m
+    [90m 84|[39m       [34mexpect[39m(outcome)[33m.[39m[34mtoBe[39m([32m"stopped"[39m)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 85|[39m       [34mexpect[39m(elapsed)[33m.[39m[34mtoBeLessThan[39m([34m2_000[39m)[33m;[39m
+    [90m 86|[39m       [34mexpect[39m(unhandled)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

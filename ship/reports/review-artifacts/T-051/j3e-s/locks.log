@@ -1,0 +1,350 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend[39m
+
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mthe real production sources pass with zero violations[33m 1294[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mallows the reviewed own-row FOR NO KEY UPDATE, profile UPDATE, account INSERT and lockMembership[33m 614[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects SELECT ... FOR UPDATE in a non-exempt file[33m 589[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects SELECT ... FOR NO KEY UPDATE in a non-exempt file[33m 617[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects SELECT ... FOR SHARE in a non-exempt file[33m 604[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects SELECT ... FOR KEY SHARE in a non-exempt file[33m 605[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects DELETE FROM accounts (2521, 2541) in a non-exempt file[33m 621[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects DELETE FROM ONLY accounts (2541) in a non-exempt file[33m 594[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects DELETE FROM public.accounts in a non-exempt file[33m 591[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects LOCK TABLE accounts in a non-exempt file[33m 591[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects LOCK TABLE calls, accounts (2521) in a non-exempt file[33m 597[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects LOCK calls, public.accounts in a non-exempt file[33m 605[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects unaliased first table followed by JOIN accounts (2465) in a non-exempt file[33m 591[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects comma join with FOR UPDATE (2521) in a non-exempt file[33m 589[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects unaliased comma join in a non-exempt file[33m 606[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects schema-qualified public.accounts (2521) in a non-exempt file[33m 595[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects quoted schema-qualified name in a non-exempt file[33m 598[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects upsert ON CONFLICT DO UPDATE (2521) in a non-exempt file[33m 584[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects comma join after a bracketed FROM item (merged table readers)[33m 591[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects comma join inside a CTE (merged table readers)[33m 603[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects starred table (F-T-029-2621) (merged table readers)[33m 608[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects schema-qualified alias reused in a subquery (merged table readers)[33m 602[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mS0-9 and S5c-1 reject POST /v1/calls with control: SELECT ... FOR UPDATE[33m 1161[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mS0-9 and S5c-1 reject POST /v1/calls with DELETE FROM accounts (2521, 2541)[33m 1100[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mS0-9 and S5c-1 reject POST /v1/calls with DELETE FROM ONLY accounts (2541)[33m 1104[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mS0-9 and S5c-1 reject POST /v1/calls with LOCK TABLE calls, accounts (2521)[33m 1135[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mS0-9 and S5c-1 reject POST /v1/calls with comma join (2521)[33m 1155[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mS0-9 and S5c-1 reject POST /v1/calls with schema-qualified public.accounts (2521)[33m 1224[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mS0-9 and S5c-1 reject POST /v1/calls with upsert (2521)[33m 1725[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mF-T-029-2601: rejects a CTE UPDATE accounts in calls/** and rooms/**[33m 1863[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mS5b-1 catches unaliased first table followed by JOIN accounts (F-T-029-2465)[33m 716[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects a new lockAccounts caller in chat.ts (F-T-029-2522)[33m 650[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects a new lockAccounts caller in profiles.ts (F-T-029-2522)[33m 587[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects a new lockAccounts caller in rooms/media.ts (F-T-029-2522)[33m 580[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects a new lockAccounts caller in rooms/sweep.ts (F-T-029-2522)[33m 579[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects deleted helper lockAccounts anywhere, including aliased[33m 1191[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects deleted helper lockFriendship anywhere, including aliased[33m 1184[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects deleted helper lockActiveFriendship anywhere, including aliased[33m 1209[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects deleted helper activeFriendship anywhere, including aliased[33m 1347[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects deleted helper shareAccountRows anywhere, including aliased[33m 1406[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mfollows calls inside deliver() callbacks[33m 658[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mrejects shareAccountRows restored in safety/routes.ts or lockMembership[33m 1318[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mignores DELETE/LOCK/accounts mentioned only in comments or plain SELECTs[33m 682[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): backend-wide no account row lock[2m > [22mF-T-029-2604: accepts ordinary text such as 'could not lock both accounts'[33m 1497[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mF-T-029-2721: a comma after a filtered derived table, with and without the inner WHERE[33m 1814[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses public.accounts[33m 603[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses ONLY (accounts)[33m 626[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses comma after a subquery[33m 624[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses comma after JOIN ... ON[33m 613[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses comma after JOIN ... USING[33m 617[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses LOCK TABLE calls, accounts[33m 609[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses alias of a starred table[33m 657[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses starred table before accounts[33m 656[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses a comment inside the clause[33m 805[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses a line comment inside the clause[33m 641[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses ';' between the table and the clause[33m 599[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses LOCK after a block comment[33m 598[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses LOCK after a line comment[33m 596[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses LOCK in a DO block[33m 615[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses LOCK after a statement and a comment[33m 621[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses LOCK after a placeholder[33m 614[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses LOCK in a function body[33m 598[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses quotes as the only separators[33m 601[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses a second LOCK beside the own-row statement in the same literal[33m 639[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22maccepts a read of accounts without a lock[33m 610[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22maccepts a lock on calls that mentions account_id[33m 599[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22maccepts the own-row statement in its own function[33m 608[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses the own-row statement in any other function (chat.ts)[33m 625[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mS5d-2 (P-static): a lock that mentions accounts is refused[2m > [22mrefuses the own-row statement in any other function (consent/routes.ts)[33m 640[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects an exclusive account key in a route[33m 813[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects an exclusive account key in a second helper[33m 722[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects the try form[33m 584[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects casts[33m 598[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects an exclusive account key beside the replacement key[33m 616[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects the replacement key elsewhere[33m 629[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects the replacement key in the one closing (T-052 E2)[33m 589[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects a key passed as two values[33m 594[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects two values with casts[33m 633[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects a value and a column (F-T-048-166)[33m 611[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects two columns[33m 615[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects a CAST of a value[33m 620[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects a negated value outside its helper[33m 613[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects upper case[33m 797[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects the key ($1, $2) in the status helper (F-T-048-203)[33m 618[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects the key ($1::int, lock_seq) in the status helper (F-T-048-203)[33m 621[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(0, 0) in another file[33m 713[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses PG_ADVISORY_XACT_LOCK(0, 0) in another file[33m 757[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses Pg_Advisory_Xact_Lock(0, $1) in another file[33m 734[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses PG_ADVISORY_XACT_LOCK(0, $1) in another file[33m 734[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(0 ::int, $1) in another file[33m 711[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(0:: int, $1) in another file[33m 727[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(0 :: int4, 0 ::int) in another file[33m 725[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(0, $1) in another file[33m 697[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(0, lock_seq) in another file[33m 667[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock_shared(0, 0) in another file[33m 677[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock_shared(0 ::int, 0:: int) in another file[33m 698[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses PG_ADVISORY_XACT_LOCK_SHARED(0, 0) in another file[33m 670[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_try_advisory_xact_lock(0, 0) in another file[33m 701[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_try_advisory_xact_lock_shared(0, 0) in another file[33m 754[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses PG_TRY_ADVISORY_XACT_LOCK(0, $1) in another file[33m 749[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_catalog.pg_advisory_xact_lock(0, 0) in another file[33m 716[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock($1, $2) in another file[33m 710[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses PG_ADVISORY_XACT_LOCK($1, $2) in another file[33m 749[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_try_advisory_xact_lock($1, $2) in another file[33m 718[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(${ZERO}, 0) in another file[33m 703[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(${a}, ${b}) in another file[33m 703[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(${f(a, b)}, 0) in another file[33m 680[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(a.lock_seq, b.lock_seq) in another file[33m 694[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(0, a.lock_seq) in another file[33m 715[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock($1, a.lock_seq) in another file[33m 656[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(CAST($1 AS int), $2) in another file[33m 654[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(least($1, $2), 5) in another file[33m 646[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock((0), 0) in another file[33m 641[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(/* c */ 0, 0) in another file[33m 626[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock('0', '0') in another file[33m 623[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock(- 0, 0) in another file[33m 627[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses pg_advisory_xact_lock((SELECT lock_seq FROM accounts WHERE id = $1), 0) in another file[33m 641[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses a key of two values that is written outside every function[33m 625[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses the session form PG_ADVISORY_LOCK[33m 665[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses the session form PG_ADVISORY_LOCK_SHARED[33m 620[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses the session form PG_TRY_ADVISORY_LOCK[33m 623[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrefuses the session form Pg_Advisory_Unlock_All[33m 641[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mreads the one media send fence in any letter case too[33m 1312[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts pg_advisory_xact_lock_shared(0, $1)[33m 708[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts pg_advisory_xact_lock_shared(0 ::int, lock_seq)[33m 672[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts pg_advisory_xact_lock_shared($1, $2)[33m 682[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts PG_ADVISORY_XACT_LOCK_SHARED(0, $1)[33m 683[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in auth/replace.ts pg_advisory_xact_lock_shared(0, 0)[33m 672[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts pg_advisory_xact_lock(786195022)[33m 720[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts pg_advisory_xact_lock(hashtext($1))[33m 699[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts pg_advisory_xact_lock(hashtextextended($1, 0))[33m 700[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts pg_advisory_xact_lock(($1)::bigint)[33m 693[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mallows in chat.ts pg_advisory_xact_lock((least($1, $2))::bigint)[33m 667[2mms[22m[39m
+ [32m✓[39m src/lock-sites.pstatic-s5d2.test.ts[2m > [22mT-048 S3a: the replacement key and the exclusive account key[2m > [22mrejects the replacement key in the status helper, and allows the shared account key anywhere[33m 1321[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22maccepts the real sources[33m 726[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mrejects INSERT INTO calls without ON CONFLICT DO NOTHING[33m 690[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mrejects INSERT INTO calls outside POST /V1/CALLS[33m 694[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mrejects UPDATE calls SET state outside calls/[33m 655[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mrejects a new UPDATE calls SET state in calls/ whose WHERE does not name a state[33m 706[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mrejects dropping state predicate from finishCall UPDATE[33m 679[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mF-T-041-405: rejects safety/routes.ts (UPDATE calls AS c SET state = 'ended' WHERE c.id = $1)[33m 667[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mF-T-041-405: rejects safety/routes.ts (UPDATE calls c SET state = 'ended' WHERE c.id = $1)[33m 665[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mF-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING state)[33m 679[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mF-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 /* state = 'accepted' */)[33m 672[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mF-T-041-405: rejects DO NOTHING only inside an SQL comment in POST /V1/CALLS[33m 661[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mF-T-041-406: allows a room write in rooms/ that names state only in WHERE[33m 627[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: calls INSERT and state UPDATE sites[2m > [22mignores missing known S3b UPDATEs when the source set does not contain calls/routes.ts[33m 552[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)[33m 674[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls c SET state = 'ended' FROM due WHERE c.id = due.id[33m 696[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: WITH t AS (SELECT id FROM calls WHERE id = $1) UPDATE calls SET state = 'ended' FROM t WHERE calls.id = t.id[33m 629[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)[33m 673[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE state = 'accepted') UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due)[33m 640[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2[33m 661[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'[33m 650[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'[33m 641[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: WITH a AS (UPDATE calls SET room_ready_at = NULL WHERE id = $1 RETURNING id) UPDATE calls SET state = 'ended' WHERE id = $2[33m 651[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: UPDATE calls SET room_ready_at = NULL, state = 'ended' WHERE id = $1[33m 718[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: UPDATE calls SET state = CASE WHEN state = 'accepted' THEN 'ended' END WHERE id = $1[33m 649[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports safety/routes.ts: -- end on block
+UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted'[33m 637[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports safety/routes.ts: -- old /*
+UPDATE calls SET state = 'ended' WHERE id = $1
+-- */[33m 666[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: UPDATE calls SET state = 'ended' -- AND state = 'accepted'
+ WHERE id = $1[33m 685[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\t state = 'ended' WHERE id = $1[33m 648[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\r state = 'ended' WHERE id = $1[33m 659[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\
+  state = 'ended' WHERE id = $1[33m 651[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted'[33m 729[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_cleanup SET retry_at = now() WHERE state = 'x'[33m 728[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: ${x ? "UPDATE calls SET state = 'ended' WHERE id = $1" : "UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'"} RETURNING *[33m 691[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $$)$$), state = 'ended' WHERE id = $1[33m 640[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $x$)$x$), state = 'ended' WHERE id = $1[33m 635[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended', end_kind = $$it's$$ WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted'[33m 671[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = \'ended\' WHERE id = $1) SELECT id FROM calls WHERE state = \'accepted\'[33m 672[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $${n}) SELECT id FROM calls WHERE id = $${m} AND state = 'accepted'[33m 659[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: -- old room \\
+UPDATE calls SET state = 'ended' WHERE id = $1[33m 652[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: -- old room \\
+INSERT INTO calls SELECT * FROM pending_calls[33m 631[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports rooms/media.ts: UPDATE calls SET room_ready_at = NULL -- path \\
+ , state = 'ended' WHERE id = $1[33m 673[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- x \\\
+ AND state = 'ringing'[33m 644[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND room_sid <> '$$') SELECT * FROM calls WHERE room_sid <> '$$' AND state = 'accepted'[33m 629[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mreports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- a \\n AND state = 'ringing'[33m 630[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) AND state = 'accepted'[33m 617[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'[33m 626[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses rooms/media.ts: UPDATE calls SET room_ready_at = CASE WHEN state = 'accepted' THEN clock_timestamp() END WHERE id = $1[33m 631[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses rooms/media.ts: -- never: UPDATE calls SET state = 'ended'
+UPDATE calls SET room_ready_at = NULL WHERE id = $1[33m 629[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only
+ WHERE id = $1 AND state = 'ringing'[33m 652[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only\n WHERE id = $1 AND state = 'ringing'[33m 634[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses calls/routes.ts: UPDATE calls SET state = 'ended' -- one; call
+ WHERE id = $1 AND state = 'accepted'[33m 643[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses rooms/media.ts: UPDATE calls SET room_ready_at = CASE\t WHEN\
+ state = 'accepted' THEN clock_timestamp() END WHERE id = $1[33m 653[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM calls WHERE id = $1) AND state = 'accepted') SELECT 1[33m 605[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mpasses calls/routes.ts: UPDATE calls SET state = 'ended', end_kind = ')' WHERE id = $1 AND state = 'accepted'[33m 636[2mms[22m[39m
+ [32m✓[39m src/lock-sites.one-live-call.test.ts[2m > [22mS0-12: forms the reviewers found (F-T-041-601, 602, 621, 622)[2m > [22mallows a line comment before ON CONFLICT DO NOTHING in POST /V1/CALLS (621)[33m 633[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22maccepts the create: pair keys, talk keys, then the rows[33m 1420[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys after a row lock[33m 643[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys after a write[33m 661[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys before the pair keys[33m 672[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys without the pair keys[33m 659[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys for one person only, twice named[33m 646[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys for one person only[33m 679[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys twice[33m 692[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys beside the call key[33m 669[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys behind them: other pair keys[33m 678[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys behind them: an exclusive pair key[33m 654[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys behind them: an account key[33m 705[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys behind them: a notice key[33m 711[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys behind them: the call and its keys[33m 668[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys for others than the pair keys[33m 668[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys after the pair keys of one[33m 689[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys behind them: a shared account key written out[33m 671[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys behind them: a shared pair key written out[33m 664[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys after a table lock[33m 692[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys after a merge[33m 659[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys after an insert[33m 660[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys after a delete[33m 640[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses the talk keys after a row lock with a comment in it[33m 630[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22maccepts two people named as members[33m 644[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22maccepts two people named as elements[33m 678[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22maccepts two people named as marked as there[33m 639[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22maccepts two people named as on lines of their own[33m 644[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mreads a statement kept in a constant, and follows calls and other names[33m 5369[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mkeeps them out of a notice job and out of the path that ends a call[33m 1295[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses a helper with a second, shared call beside the right one[33m 646[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mfollows the callers of a function that takes them[33m 1930[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses them outside talk/, and the key shape outside its helper[33m 2180[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses a helper that takes them descending[33m 704[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses a helper that takes them descending, spaced out[33m 729[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses a helper that takes them for the first key only[33m 708[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses a helper that takes them reversed[33m 659[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mtalk keys in the lock-site scan (S0-13)[2m > [22mrefuses a helper that takes them shared[33m 657[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mlockTalkKeys in the database (requires compose)[2m > [22mtakes (lock_seq, 0) exclusive for each of the two, and nothing for an id with no account[32m 14[2mms[22m[39m
+ [32m✓[39m src/lock-sites.talk.test.ts[2m > [22mlockTalkKeys in the database (requires compose)[2m > [22masks for the lower key first, whichever person is named first[32m 72[2mms[22m[39m
+
+[T-029 S0 scan] 67 lock sites, 0 S0 violations (enforced)
+
+db.ts:165 advisory-xact await db.query("SELECT pg_advisory_xact_lock(786195022)");
+db.ts:199 advisory-xact await db.query("SELECT pg_advisory_xact_lock_shared(0, $1)", [seq]);
+db.ts:203 advisory-xact await db.query(pair === "shared" ? "SELECT pg_advisory_xact_lock_shared($1, $2)" : "SELECT pg_adviso
+db.ts:214 advisory-xact await db.query(mode === "shared" ? "SELECT pg_advisory_xact_lock_shared($1::int, -$2::int)" : "SELEC
+db.ts:225 advisory-xact await db.query("SELECT pg_advisory_xact_lock(-$1::int, $2::int)", seqs);
+db.ts:237 advisory-xact for (const seq of seqs) await db.query("SELECT pg_advisory_xact_lock($1::int, 0)", [seq]);
+db.ts:269 advisory-xact const { rows } = await db.query("SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHERE id = 
+delivery.ts:429 row-lock if (!await one(client, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR SHARE", [session.tokenHash]
+friends.ts:136 row-lock ORDER BY id FOR UPDATE SKIP LOCKED
+friends.ts:158 row-lock SELECT id FROM friend_requests WHERE status = 'pending' AND (sender = $1 OR recipient = $1) ORDER BY
+friends.ts:254 row-lock const row = (await one<RequestRow>(db, "SELECT * FROM friend_requests WHERE id = $1 FOR UPDATE", [id
+profiles.ts:50 implicit-update UPDATE accounts SET interests = $2, languages = $3, profile_set = true, bio = COALESCE($4, bio)
+auth/close-account.ts:123 implicit-update UPDATE accounts SET status = 'closed', closed_at = clock_timestamp(), install_hash = NULL,
+auth/close-account.ts:138 row-lock const select = `SELECT * FROM calls WHERE state IN ('ringing', 'accepted') AND (caller = $1 OR calle
+auth/replace.ts:110 implicit-update "UPDATE accounts SET line_id = COALESCE(line_id, gen_random_uuid()) WHERE id = $1 RETURNING line_id"
+auth/replace.ts:126 advisory-xact await db.query("SELECT pg_advisory_xact_lock(0, 0)");
+auth/replace.ts:159 implicit-update UPDATE accounts SET handle = 'closed.' || id WHERE line_id = $1 AND status = 'closed' AND lower(hand
+auth/routes.ts:76 row-lock const locked = await one(db, "SELECT 1 FROM sessions WHERE token_hash = $1 FOR NO KEY UPDATE", [sess
+calls/must-end.ts:44 helper-call const locked = await lockCall(db, id, undefined, true);
+calls/routes.ts:113 row-lock "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDA
+calls/routes.ts:241 row-lock ORDER BY ring_expires_at LIMIT 25 FOR UPDATE SKIP LOCKED
+calls/routes.ts:291 helper-call const { call: current } = await lockCall(db, call.id);
+calls/routes.ts:298 helper-call const { call, now } = await lockCall(db, id);
+calls/routes.ts:346 helper-call const locked = await lockCall(db, callId, undefined, true);
+calls/routes.ts:534 row-lock AND kind = 'friend' AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) ORDER BY id
+calls/routes.ts:570 helper-call const locked = await lockCall(db, result, me, true);
+calls/routes.ts:600 helper-call const locked = await lockCall(db, id, me, true);
+calls/terminal.ts:23 row-lock return one<CallRow>(db, "SELECT * FROM calls WHERE id = $1 AND state IN ('ended','expired','declined
+consent/confirmation.ts:19 row-lock const current = (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1 FOR NO KEY UPDATE
+consent/confirmation.ts:30 implicit-update UPDATE friendships SET consent_confirmed_revision_${side} = $2, consent_confirmed_value_${side} = $3
+consent/era.ts:86 implicit-update UPDATE friendships SET consent_confirmed_revision_a = NULL, consent_confirmed_value_a = NULL,
+consent/era.ts:117 row-lock const stored = Number((await lockWithin(db, deadline, "SELECT era::text FROM consent_era FOR UPDATE"
+consent/era.ts:133 row-lock const row = await one<{ era: string }>(db, "SELECT era::text FROM consent_era FOR SHARE");
+consent/notice.ts:193 row-lock await db.query("SELECT 1 FROM pair_notice WHERE friendship_id = $1 FOR NO KEY UPDATE", [friendshipId
+consent/off.ts:33 row-lock await db.query("SELECT id FROM calls WHERE friendship_id = $1 AND state IN ('ringing', 'accepted') O
+consent/ordering.ts:47 row-lock SELECT own_version::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE
+consent/ordering.ts:51 row-lock SELECT high::text FROM consent_writers WHERE friendship_id = $1 AND account_id = $2 AND writer = $3 
+consent/routes.ts:57 implicit-update const row = await one<FriendRow>(db, "UPDATE friendships SET warmed_up_at = $2 WHERE id = $1 AND war
+consent/routes.ts:132 row-lock const own = await one<{ status: string }>(db, "SELECT status FROM accounts WHERE id = $1 FOR NO KEY 
+consent/routes.ts:136 implicit-update UPDATE accounts SET receive_calls = $2, quiet_hours = $3::jsonb, call_settings_revision = call_setti
+consent/routes.ts:189 row-lock if (body.enabled) await db.query("SELECT 1 FROM pair_notice WHERE friendship_id = $1 FOR NO KEY UPDA
+consent/routes.ts:196 implicit-update await db.query(`UPDATE friendships SET ${stamp} = ${stamp} + 1 WHERE id = $1`, [id]);
+consent/v3.ts:196 row-lock WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE
+rooms/attendance.ts:76 row-lock LIMIT $2 FOR UPDATE OF o SKIP LOCKED)
+rooms/join-check.ts:92 helper-call const { call, now } = await lockCall(db, row.room_name);
+rooms/join-check.ts:116 helper-call const { call, accounts, friendship, now } = await lockCall(db, row.room_name);
+rooms/join-check.ts:225 row-lock FROM livekit_inbox WHERE event_id = $1 AND state = 'pending' FOR UPDATE`, [eventId]);
+rooms/join-check.ts:238 row-lock await db.query("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE", [locked.room_name]);
+rooms/join-check.ts:411 helper-call await lockCall(db, item.roomName);
+rooms/media.ts:216 advisory-session await client.query(`SELECT pg_advisory_lock(${SEND_LOCK})`, [callId]);
+rooms/media.ts:231 advisory-session await client.query(`SELECT pg_advisory_unlock(${SEND_LOCK})`, [callId])
+rooms/media.ts:269 row-lock await db.query("SELECT id FROM calls WHERE id = $1 FOR NO KEY UPDATE", [callId]);
+rooms/media.ts:271 row-lock if (!await one(db, "SELECT 1 FROM room_cleanup WHERE call_id = $1 AND retry_at <= clock_timestamp() 
+rooms/occupancy.ts:125 helper-call const locked = await lockCall(db, call.id, undefined, true);
+rooms/routes.ts:45 helper-call const locked = await lockCall(db, id, me, true);
+safety/routes.ts:55 implicit-update UPDATE friendships SET removed_at = clock_timestamp()
+safety/routes.ts:65 row-lock AND ((caller = $1 AND callee = $2) OR (caller = $2 AND callee = $1)) FOR UPDATE SKIP LOCKED
+staff/decide.ts:120 implicit-update await db.query("UPDATE accounts SET status = $2, status_reason = $3, suspended_until = $4 WHERE id =
+staff/store.ts:74 row-lock "SELECT opened_at IS NOT NULL AS opened, closed_at IS NOT NULL AS closed, preserved FROM reports WHE
+talk/accept.ts:33 row-lock const row = await one<TalkRow>(db, "SELECT * FROM talk_requests WHERE id = $1 FOR UPDATE", [id]);
+talk/accept.ts:59 helper-call const locked = made && await lockCall(db, made.id, session.accountId, true);
+talk/end.ts:42 row-lock const row = await one<TalkRow>(db, "SELECT * FROM talk_requests WHERE id = $1 FOR UPDATE", [id]);
+talk/end.ts:65 row-lock SELECT id FROM talk_requests WHERE status = 'pending' AND (${where}) ORDER BY id FOR UPDATE)
+talk/end.ts:109 row-lock ORDER BY r.id LIMIT 100 FOR UPDATE OF r SKIP LOCKED)
+talk/retention.ts:16 row-lock LIMIT $2 FOR UPDATE OF r SKIP LOCKED)`;
+talk/routes.ts:50 row-lock AND (requester = $1 OR (requester = $2 AND recipient = $1 AND NOT held)) ORDER BY id FOR UPDATE`, [a
+talk/routes.ts:83 implicit-update const stored = await one(db, `UPDATE accounts SET practice_requests = $2 WHERE id = $1 AND status = 
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[scanner] finds explicit locks, advisory forms, helper calls and implicit shared-row updates[32m 2[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] accept a complete fence[32m 7[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] accept a multi-line key on the transaction's own client and a plain pool read[32m 2[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control)[32m 3[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166)[32m 4[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461)[32m 16[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] ignore comments when walking a membership route (F-T-029-462)[32m 13[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject no shared account key[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject pair key skipped (Opus 323 mutation i)[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject shared P removed from the pair helper (Astra 303, 323)[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject exclusive P removed from the pair helper[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject a transaction key on the pool across lines (Astra 303)[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject a transaction key on the pool in a template literal[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject P taken before A[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject account FOR UPDATE before the keys[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject direct account FOR UPDATE in block (Opus 323 mutation ii)[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject direct account FOR UPDATE in a membership route[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject old helper through an alias[32m 3[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject old helper through a local wrapper[32m 2[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject membership with a shared pair key only[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject a second session lock[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject a second session lock in media.ts[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject pg_advisory_unlock_all[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22m[S0 rules] reject a transaction key on the pool[32m 1[2mms[22m[39m
+ [32m✓[39m src/lock-sites.test.ts[2m > [22mT-029 S0a static lock-site scan (P-static)[2m > [22mreports the S0 rules against the backend sources (enforced once the fence lands)[33m 723[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mthe real sources pass, and both judged functions exist[33m 726[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects the restored legacy prelock (lockAccounts in place of the pair keys)[33m 525[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with the account key share restored (shareAccountRows)[33m 517[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with lockAccounts (account FOR UPDATE)[33m 511[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with lockMembership (account key share)[33m 641[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with a raw FOR UPDATE[33m 506[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with a raw FOR UPDATE split over lines[33m 546[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with a FOR UPDATE split over two string literals (F-T-029-2561)[33m 679[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with a FOR NO KEY UPDATE split over two string literals (F-T-029-2561)[33m 703[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with a raw FOR NO KEY UPDATE[33m 520[2mms[22m[39m
+ [32m✓[39m src/lock-sites.rooms-s4.test.ts[2m > [22mS0-10: join check prelock and mint probe[2m > [22mrejects a prelock with a raw FOR SHARE[33m 484[2mms[22m[39m

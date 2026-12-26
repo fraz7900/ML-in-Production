@@ -1,0 +1,13 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend[39m
+
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m480: stops in under 2 s after a healthy events socket using its own pools
+ [32m✓[39m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)[33m 11170[2mms[22m[39m
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m481/451: cuts an unread long upgrade response at requestTimeout when stopping
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22mJ3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 07:40:11
+[2m   Duration [22m 12.74s[2m (tests 94%, transform 5%, import 2%)[22m
+

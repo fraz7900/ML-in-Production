@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "383cd2bc64b24b389560bf4fc634542415a01866",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "85e1841b-6ef5-46ed-a193-07985d87d209"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T12:53:11.593046+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS 383cd2bc. Shared build and backend typecheck passed. Raw SIGTERM to src/index.ts after a healthy events socket exited 0 in 24 ms, client code 1005 as at d4c1ef37. Empty, checkout, between LISTENs, nine open sockets, concurrent close twice, listener transport loss and silent LISTEN (pg stream paused, 12502 ms) all stopped, no late checkout, double listener release or unhandled rejection observed. Injected notice.close failure exited 1 in 16 ms with runtime_failed. A never-settling replacement still held the process at 61001 ms and required killing my child. In both injections the listener was already released. The same unbounded await before Redis disconnect exists at base, no natural indefinite notice job demonstrated. See data/j3e-s/{run.mjs,original.log,signal.log}. 17 shutdown/events/delivery and 37 upgrade cases passed, including both original supplemental probes. Upgrade suite emitted MaxListenersExceededWarning on reused pools and clients. Production scan 67 sites, 0 violations. Broader lock run timed out at 180 s after four complete files (253 passed). Remaining 13 files rerun offline including the interrupted file, 213 passed, one DB-only C-key test skipped. Image self-check and simulated comparisons behaved as expected. Opus results arrived mid-run and are included. First DROP timed out, cleanup-only retry verified yaarian_j3es_test absent. D-549 test commit before repair, assertions intact. All 13 Vitest variants loaded separately with caches disabled, one worker. Late release, no release, missing preClose, missing cut, blocking preClose, 2.1 s stall, 5.1 s setup delay, missing upgrade timer and ignored override failed. Immediate disconnect and missing second channel passed their targeted cases. Removing the explicit await and memoization separately also passed, as pool.end waits and close clears the client. No full run, container, CI, live DB outage or verbatim late Opus probe rerun. No open gating issue. Tracked worktree clean.",
+    "findings": [
+      {
+        "id": "F-T-051-451",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 150,
+        "title": "Unread upgrade response is cut at shutdown",
+        "evidence": "[missing context] The original 8 MiB unread response probe passed with the 1 s cut and a live socket on the new server. Removing the upgraded socket cut failed the new test.",
+        "test": "data/j3e-s/{upgrade.txt,upgrade.log,cut.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-452",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 16,
+        "title": "Shorter limit and one check of the production number",
+        "evidence": "[ordinary mistake] All 35 tracked and two original extra cases passed. Removing the timer and ignoring the override each failed the sign-in case. index.ts does not pass the override. See 471 for remaining test gaps.",
+        "test": "data/j3e-s/{upgrade.log,timer.log,override.log,loaded.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-461",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 103,
+        "title": "Comment describes the aggregate limit and retry",
+        "evidence": "[ordinary mistake] The comment now accounts for both LISTEN replies and does not guarantee all individual waits fit.",
+        "test": "Read app.ts and auth/revocations.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-462",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 193,
+        "title": "Historical and real comparisons use one function",
+        "evidence": "[ordinary mistake] Self-check and simulated HEAD passed. Label 5973c66e on current migrations failed on 038 through 040. The loaded checkout-only comparison failed the historical assertion.",
+        "test": "data/j3e-s/{offline.sh,image.mjs,self.log,head.log,old.log,imagefault.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-463",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 361,
+        "title": "Both delayed LISTEN replies finish within the stop budget",
+        "evidence": "[missing context] Unchanged stop.mts waited for both 11.6 s replies and finished in 23204 ms with no listener held and zero unhandled rejections.",
+        "test": "data/j3e-s/{run.mjs,stop.mts,stop.log,base.mjs,base.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-470",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 361,
+        "title": "Own-pool stop and events-stop both complete",
+        "evidence": "[missing context] Same issue as 480. SIGTERM after one socket exited 0 in 24 ms. events-stop passed 3/3 including the in-flight sign-in. Independent probes because the Opus files arrived after the run began.",
+        "test": "data/j3e-s/{signal.log,green.log,run.mjs,stop.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-471",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 1,
+        "title": "Production upgrade timeout wiring and set cleanup still lack assertions",
+        "evidence": "[ordinary mistake] Partial repair. 481/451 caught removal of the upgrade cut and 463 caught blocking preClose. The tests still check the exported constant and shortened override separately, without checking the actual timeout on a default upgrade or removal from the tracking set after socket close. Both production lines look correct.",
+        "test": "data/j3e-s/{cut.log,blocking.log,override.log}, src/app.ts:139-141, src/upgrade.test.ts:158 and round-one srv3-o/faults-j3d.mjs.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-472",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 318,
+        "title": "Two comments still say that the preClose hook of registerEvents can wait for a database connection",
+        "evidence": "[ordinary mistake] Lines 311 and 318 still describe waiting on the database in preClose. delivery.ts:361 now initiates release without waiting. app.ts:451 awaits it in onClose.",
+        "test": "Read app.ts:310-322,451 and delivery.ts:358-361.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-480",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/delivery.ts",
+        "line": 361,
+        "title": "Server-owned pools stop after a healthy events socket",
+        "evidence": "[ordinary mistake] Unchanged reproduction with own pools and maintenance stopped in 12 ms, code 1005, same as d4c1ef37. preClose starts release and app.ts:451 awaits that same promise before pool shutdown.",
+        "test": "data/j3e-s/{run.mjs,stop.mts,stop.log,base.mjs,base.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-481",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 60,
+        "title": "Own-pool shutdown and unread upgrade regressions now have tests",
+        "evidence": "[ordinary mistake] Tests preceded the product repair (a892ba79 then 944124f6). Harness changes kept assertions intact. All four passed. Moving release back to onClose or omitting it timed out the healthy case. Omitting preClose failed J3e-3. Removing upgraded socket destruction timed out 481/451.",
+        "test": "data/j3e-s/{run.mjs,config.mjs,green.log,loaded.log,late.log,none.log,mark.log,cut.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-500",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 152,
+        "title": "Unread-response test passes even when the server drops the upgrade immediately",
+        "evidence": "[ordinary mistake] The case sleeps 300 ms and checks only an upper bound. Replacing upgraded.add(socket) with socket.destroy() passed 481/451 in 428 ms total, well before the 2 s cut. Wait for handler entry and a held response, then verify the connection survives to the cut as in upgrade.txt.",
+        "test": "From projects/yaarian run node --import tsx ../../data/j3e-s/run.mjs. See data/j3e-s/{config.mjs,loaded.log,nohook.log,cut.log,upgrade.txt}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-501",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 132,
+        "title": "The slow test can pass below the plugin deadline with only one LISTEN",
+        "evidence": "[ordinary mistake] Skipping the second subscription passed 463 in 5777 ms total. The assertion accepts one reply, so the test can lose its >10 s condition. Assert both channels completed in order. Awaiting release in preClose instead failed with AVV_ERR_READY_TIMEOUT when both were present.",
+        "test": "From projects/yaarian run node --import tsx ../../data/j3e-s/run.mjs. See data/j3e-s/{config.mjs,loaded.log,second.log,blocking.log}",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 124,
+        "title": "A 5 s setup timeout can fail before slow shutdown is exercised",
+        "evidence": "[ordinary mistake] Delaying entry to revocations.listen by 5100 ms produced 'LISTEN never started' before close, despite a 30 s handshake allowance. A setup timeout also skips app.close in finally. Give setup more margin and close on failure. A separate 2100 ms shutdown stall tripped the explicit 2 s acceptance target as intended. No spontaneous flake measured.",
+        "test": "From projects/yaarian run node --import tsx ../../data/j3e-s/run.mjs. See data/j3e-s/{config.mjs,loaded.log,delay.log,stall.log}",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend[39m
+
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of a bad URL[33m 462[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of an over-long parameter[33m 408[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of a refused old app[33m 406[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one that arrives while the server closes, and the server stops[33m 1108[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of a route that wants a sign-in[33m 407[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of the events socket without a key[33m 404[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of an unknown path[33m 405[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of a POST[33m 406[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgoes on letting go of OPTIONS[33m 406[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mleaves no socket after many refused upgrades, and stops soon[33m 607[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of a client that does not read its short answer, as soon as the answer is out[33m 407[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go after the time limit where the answer never goes out: a long answer that is never read[33m 6138[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go after the time limit where the answer never goes out: no answer at all[33m 3115[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mkeeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer[33m 5207[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mends a permitted sign-in that takes longer than the limit, as a slow database can make it[33m 3131[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22manswers an ordinary refused request and leaves its kept-alive connection usable[33m 706[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one packet with a plain request, then an upgrade, and the server stops[33m 605[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one packet with an upgrade, then a plain request, and the server stops[33m 607[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one packet with several plain requests, then an upgrade, and the server stops[33m 607[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go of one packet with a plain request, then two upgrades, and the server stops[33m 605[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mstops when such a packet arrives while the server closes[33m 1107[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mopens a real WebSocket on a connection whose earlier request is answered[33m 1416[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22msends the whole of a long answer to a slow reader, past the time limit[33m 32967[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mgives a whole request a limit, and says so to the client (F-T-051-135)[33m 2117[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mdoes not let that limit touch an answer under way[33m 3606[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mstops although a request never ends, for Node's own check stops at the close (F-T-051-135)[33m 1408[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mtakes the timer of the cut away after the close (F-T-051-144)[32m 105[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mstops soon after the last answer of a request that was under way (F-T-051-135)[33m 2109[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go at once of an unknown Expect header, then an upgrade (F-T-051-132)[33m 605[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go at once of a bad URL and an upgrade (F-T-051-134)[33m 606[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mlets go at once of an answered request, then a plain one and an upgrade (F-T-051-134)[33m 604[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22manswers 417 to an unknown Expect header and 100 to the one it knows[33m 406[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mforgets an answered request (F-T-051-133)[33m 407[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mkeeps the later answer in mind when an earlier one is done[33m 654[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mupgrade requests that get no upgrade (requires compose)[2m > [22mstill gets every upgrade through app.routing[33m 404[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mS waiting for sign in gets 503 without a new lease[33m 756[2mms[22m[39m
+ [32m✓[39m src/upgrade.test.ts[2m > [22mS-unread, next server untouched[33m 1709[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m37 passed[39m[22m[90m (37)[39m
+[2m   Start at [22m 07:41:00
+[2m   Duration [22m 78.38s[2m (tests 99%)[22m
+
+(node:3607002) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3607002) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3607002) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3607002) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3607002) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3607002) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3607002) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit

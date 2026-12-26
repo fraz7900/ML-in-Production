@@ -1,0 +1,30 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend[39m
+
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m480: stops in under 2 s after a healthy events socket using its own pools
+ [31m×[39m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)[33m 5149[2mms[22m[39m
+[31m   → LISTEN never started[39m
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m481/451: cuts an unread long upgrade response at requestTimeout when stopping
+ [2m[90m↓[39m[22m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22mJ3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m3 skipped[39m[90m (4)[39m
+[2m   Start at [22m 07:40:29
+[2m   Duration [22m 6.34s[2m (tests 91%, transform 5%, import 3%)[22m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)
+[31m[1mError[22m: LISTEN never started[39m
+[36m [2m❯[22m src/stop-shutdown.test.ts:[2m124:66[22m[39m
+    [90m122|[39m       const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["y…
+    [90m123|[39m       ws[33m.[39monerror [33m=[39m () [33m=>[39m undefined[33m;[39m
+    [90m124|[39m       await Promise.race([ready, pause(5_000).then(() => { throw new E…
+    [90m   |[39m                                                                  [31m^[39m
+    [90m125|[39m       [35mconst[39m start [33m=[39m performance[33m.[39m[34mnow[39m()[33m;[39m
+    [90m126|[39m       [35mconst[39m outcome [33m=[39m [35mawait[39m [33mPromise[39m[33m.[39m[34mrace[39m([
+[90m [2m❯[22m src/stop-shutdown.test.ts:[2m124:7[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+

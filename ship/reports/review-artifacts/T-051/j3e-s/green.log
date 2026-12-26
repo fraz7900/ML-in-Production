@@ -1,0 +1,26 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend[39m
+
+ [32m✓[39m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m480: stops in under 2 s after a healthy events socket using its own pools[32m 197[2mms[22m[39m
+ [32m✓[39m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)[33m 11092[2mms[22m[39m
+ [32m✓[39m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22m481/451: cuts an unread long upgrade response at requestTimeout when stopping[33m 2363[2mms[22m[39m
+ [32m✓[39m src/stop-shutdown.test.ts[2m > [22mT-051 J3e shutdown with own pools (requires compose)[2m > [22mJ3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection[33m 1603[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22mprovider call budget (T-016 fix pass 1)[2m > [22mF-T-016-10: shares one outstanding-provider budget across standard and VoIP pushes until promises settle[33m 2755[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22mprovider call budget (T-016 fix pass 1)[2m > [22mF-T-016-3: an abort-honouring provider that rejects on timeout does not drop the next push to the same recipient[33m 1512[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22mprovider call budget (T-016 fix pass 1)[2m > [22mF-T-016-3: an abort-honouring provider that resolves on timeout does not drop the next push to the same recipient[33m 1517[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22mprovider call budget (T-016 fix pass 1)[2m > [22mF-T-016-3: an abort-honouring provider that rejects-late on timeout does not drop the next push to the same recipient[33m 1563[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22mprovider call budget (T-016 fix pass 1)[2m > [22mF-T-016-3: an abort-honouring provider that resolves-late on timeout does not drop the next push to the same recipient[33m 1564[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22mprovider call budget (T-016 fix pass 1)[2m > [22mF-T-016-3: a stalled chat push does not drop the next incoming-call VoIP push for that recipient[33m 1563[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22mprovider call budget (T-016 fix pass 1)[2m > [22mF-T-016-4: conformance, repeated standard timeouts from an abort-honouring provider never stop later pushes[33m 3076[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22mprovider call budget (T-016 fix pass 1)[2m > [22mF-T-016-4: conformance, repeated voip timeouts from an abort-honouring provider never stop later pushes[33m 3121[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22msocket authorization gate (T-016 fix pass 1, F-T-016-9)[2m > [22mnever runs more than its limit at once and still completes every task[32m 31[2mms[22m[39m
+ [32m✓[39m src/delivery.test.ts[2m > [22msocket authorization gate (T-016 fix pass 1, F-T-016-9)[2m > [22mreleases a slot when a task throws[32m 1[2mms[22m[39m
+ [32m✓[39m src/events-stop.test.ts[2m > [22mthe subscriptions while they close[2m > [22mtakes no connection once the closing has begun, and refuses[32m 2[2mms[22m[39m
+ [32m✓[39m src/events-stop.test.ts[2m > [22mthe subscriptions while they close[2m > [22mgives back a connection that was just being made, and refuses whoever waited for it[32m 1[2mms[22m[39m
+ [32m✓[39m src/events-stop.test.ts[2m > [22ma sign-in to /v1/events that is on its way when the server stops[2m > [22mleaves no connection leased[32m 298[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 07:39:04
+[2m   Duration [22m 34.84s[2m (tests 97%, import 1%, transform 1%)[22m
+
