@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
 
 const BACKEND = new URL("../../", import.meta.url).pathname;
-const CLOSED_NO_CODE = "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle.";
+const CLOSED_NO_CODE = "The old account is closed. No code was made. Look the handle up again in Somebody lost their phone.";
 const CODE = /\b[0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4}\b/;
 const lastScreen = (out: string) => {
   const parts = out.split("\x1b[H");

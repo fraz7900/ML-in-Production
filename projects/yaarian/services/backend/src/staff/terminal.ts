@@ -11,7 +11,7 @@ export class Left extends Error {
 export class QuestionResized extends Error {}
 export interface Terminal {
   width(): number;
-  print(lines: string[]): void;
+  print(lines: string[], opts?: { replay?: boolean }): void;
   clear(): void;
   ask(prompt: string, confirmedWord?: boolean): Promise<string>;
 }
@@ -38,7 +38,7 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
   };
   const clearScreen = () => { output.write("\x1b[2J\x1b[3J\x1b[H"); };
   let lastLines: string[] = [];
-  let lastLinesWidth = 0;
+  let lastLinesReplayable = false;
   let lastPrompt = "";
   const width = () => output.columns || 80;
   let questionWidth = 0;
@@ -58,20 +58,23 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
     reader.setPrompt("");
     process.emit("SIGWINCH");
     clearScreen();
-    const currentWidth = width();
-    if ((waiting && currentWidth !== questionWidth) || (lastLines.length > 0 && currentWidth !== lastLinesWidth)) {
+    if (!lastLinesReplayable && output.columns !== undefined && output.columns < MIN_WIDTH) {
       questionWidth = 0;
       lastLines = [];
-      lastLinesWidth = 0;
+      lastLinesReplayable = false;
       lastPrompt = "";
-      output.write("Press Enter to go back because the window width changed.\n");
-      return;
-    }
-    reader.setPrompt(lastPrompt);
-    if (output.columns !== undefined && output.columns < MIN_WIDTH) {
       output.write(`${TOO_NARROW}\n`);
       return;
     }
+    if (!lastLinesReplayable && (lastLines.length > 0 || (waiting && width() !== questionWidth))) {
+      questionWidth = 0;
+      lastLines = [];
+      lastLinesReplayable = false;
+      lastPrompt = "";
+      output.write("Press Enter to read the page again.\n");
+      return;
+    }
+    reader.setPrompt(lastPrompt);
     if (lastLines.length > 0) output.write(`${lastLines.join("\n")}\n`);
     if (lastPrompt) output.write(lastPrompt);
   });
@@ -81,9 +84,9 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
   for (const stream of [input, output]) stream.on("error", () => leave("closed"));
   return {
     width,
-    print: (lines) => { lastLines = lines; lastLinesWidth = width(); output.write(`${lines.join("\n")}\n`); },
+    print: (lines, opts) => { lastLines = lines; lastLinesReplayable = opts?.replay === true; output.write(`${lines.join("\n")}\n`); },
     // Screen first (2J), scrollback last (3J), so terminals that push 2J into scrollback leave nothing behind (F-T-053-461).
-    clear: () => { lastLines = []; lastLinesWidth = 0; lastPrompt = ""; clearScreen(); },
+    clear: () => { lastLines = []; lastLinesReplayable = false; lastPrompt = ""; clearScreen(); },
     ask: (prompt, confirmedWord) => new Promise((resolve, reject) => {
       if (left) return reject(new Left(left));
       lastPrompt = prompt;

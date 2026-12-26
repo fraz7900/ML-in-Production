@@ -214,7 +214,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
       await close(person, "s2");
       return "close";
     }, "q"])).join("\n");
-    expect(output).toContain("Look up the same handle in Somebody lost their phone and type code.");
+    expect(output).toContain("Look the handle up again in Somebody lost their phone.");
   });
 
   it("320: a refused decision on a different account with the same bio never claims the text changed", async () => {

@@ -163,17 +163,26 @@ describe.skipIf(skipDbTests)("Staff command K3m one-rule reproductions", { timeo
     await t.sql("UPDATE accounts SET bio = 'HiddenAfterFail' WHERE id = $1", [target.id]);
     await t.report(reporter, target);
     await t.report(reporter, target);
-    let offline = false;
+    let offlineAfterDecline = false;
+    let sawDecline = false;
     const pool = {
       connect: async () => {
-        if (offline) throw new Error("offline");
-        return t.pool.connect();
+        if (offlineAfterDecline) throw new Error("offline");
+        const client = await t.pool.connect();
+        const query = client.query.bind(client);
+        return Object.create(client, {
+          release: { value: client.release.bind(client) },
+          query: { writable: true, value: async (sql: string, args?: unknown[]) => {
+            const res = await query(sql, args);
+            if (typeof sql === "string" && Array.isArray(args) && args.includes("refused")) sawDecline = true;
+            if (sawDecline && typeof sql === "string" && sql === "COMMIT") offlineAfterDecline = true;
+            return res;
+          } },
+        });
       },
     } as unknown as Pool;
-    const pages = await play(["1", "1", "yes", "m", () => {
-      offline = true;
-      return Promise.resolve("no");
-    }, "q"], pool, {}, { account: reporter.id });
+    const pages = await play(["1", "1", "yes", "m", "no", "q"], pool, {}, { account: reporter.id });
+    expect(sawDecline).toBe(true);
     const afterDecline = pages.slice(pages.findIndex((page) => page.includes("HiddenAfterFail")) + 1).join("\n");
     expect(afterDecline).toContain("Not read.");
     expect(afterDecline).toContain("It could not be read. Nothing is shown.");
@@ -193,7 +202,7 @@ describe.skipIf(skipDbTests)("Staff command K3m one-rule reproductions", { timeo
         const joined = await app.inject({
           method: "POST", url: "/v1/accounts",
           headers: { [INVITATION_HEADER]: inv.code },
-          payload: { installId: randomUUID(), handle: `other_${randomUUID().slice(0, 6)}`, clientVersion: "1.0.0",
+          payload: { installId: randomUUID(), handle: "othername1", clientVersion: "1.0.0",
             acceptedTermsVersion: "2026-12-16", declaredAdult: true },
         });
         expect(joined.statusCode).toBe(201);
@@ -208,5 +217,25 @@ describe.skipIf(skipDbTests)("Staff command K3m one-rule reproductions", { timeo
     } finally {
       await app.close();
     }
+  });
+
+  it("753: the actual invitation code appears exactly once across ALL pages, with or without spaces", async () => {
+    let rawCode = "";
+    const real = decisionsOn(t.pool, "s1");
+    const pages = await play(["3", "no", "new", "", "q"], t.pool, {
+      invite: async (...args) => {
+        const result = await real.invite(...args);
+        if (result.answer === "done") rawCode = result.code;
+        return result;
+      },
+    });
+    expect(rawCode).not.toBe("");
+    const compact = rawCode.replace(/[^A-Za-z0-9]/g, "");
+    const strippedAll = pages.join("\n").replace(/[\s-]/g, "");
+    const matches = strippedAll.match(new RegExp(compact, "g")) ?? [];
+    expect(matches).toHaveLength(1);
+    const matchingPages = pages.filter((page) => page.replace(/[\s-]/g, "").includes(compact));
+    expect(matchingPages).toHaveLength(1);
+    expect(matchingPages[0]).toContain("Invitation code (valid 14 days):");
   });
 });

@@ -74,7 +74,7 @@ describe.skipIf(skipDbTests)("staff command K3l terminal reproductions", { timeo
       }
       tty.type("fg");
       await delay(600);
-      await expect.poll(tty.pane, { timeout: 5_000 }).toContain("Press Enter to go back");
+      await expect.poll(() => tty.pane().replace(/\s+/g, " "), { timeout: 5_000 }).toContain("Press Enter to read the page again.");
       expect(tty.pane()).not.toContain("abcdefghijklmnopqrstuvDone.");
       if (mode === "delete") {
         tty.send("Enter");
@@ -102,10 +102,10 @@ describe.skipIf(skipDbTests)("staff command K3l terminal reproductions", { timeo
       expect((await decisionsOn(t.pool, "s2").closeAccount(a.id)).answer).toBe("done");
       tty.type("close");
       await expect.poll(tty.pane, { timeout: 5_000 }).toContain("A colleague has closed");
-      expect(tty.pane()).toContain("type code.");
+      expect(tty.pane()).toContain("Look the handle up again in Somebody lost their phone.");
       tty.send("C-c");
       await expect.poll(tty.pane, { timeout: 5_000 }).toContain("staff-exit=130");
-      expect(tty.all().split("\n").filter(Boolean).join(" ")).toContain("type code.");
+      expect(tty.all().split("\n").filter(Boolean).join(" ")).toContain("Look the handle up again in Somebody lost their phone.");
     } finally {
       tty.kill();
     }

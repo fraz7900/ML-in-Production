@@ -69,14 +69,20 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
         expect(pane()).toContain("Done.");
         expect(pane()).not.toContain("Nothing was done.");
         expect((await actions()).filter((action) => action === "preserve")).toHaveLength(1);
-      } else if (width === 160 || finding === "ordinary resize") {
+      } else if (width === 160) {
+        expect(resumed).toContain("Press Enter to read the page again.");
+        expect(resumed).not.toContain("Type close");
+        expect(resumed).not.toContain(person.handle);
+        send("Enter");
+        await expect.poll(() => /Nothing was done/.test(pane())).toBe(true);
+      } else if (finding === "ordinary resize") {
         expect(resumed).toContain("Type close");
         expect(resumed).toContain(person.handle);
         type("close");
         await waitFor("Press Enter when you have written it down");
         expect(await actions()).toContain("close_account");
       } else {
-        expect.soft(resumed).toContain("Press Enter to go back");
+        expect.soft(resumed).toContain(width === 18 ? "Window is too narrow" : "Press Enter to read the page again.");
         expect.soft(resumed).not.toContain(person.handle);
         expect.soft(resumed).not.toContain("Type close");
         // The old question must stay cancelled even after returning to its original width.

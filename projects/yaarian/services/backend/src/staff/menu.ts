@@ -1,6 +1,6 @@
 // T-053 K3b: the menu. It reads; what changes something is in decisions.ts (a test holds that nothing else reaches it).
 import { framed, MIN_WIDTH } from "./clean-text.js";
-import { decideOnReport, liftFrom, reportChoices, track, uncertainOutcome, type Deciding, type DecisionProgress } from "./decisions.js";
+import { decideOnReportOutcome, liftFromOutcome, reportChoices, track, uncertainOutcomeParts, type Deciding, type DecisionOutcome, type DecisionProgress } from "./decisions.js";
 import { findByHandle, inForce, listReports, PAGE_SIZE, type FoundByHandle } from "./read.js";
 import { declineReport, livePairOf, readReport } from "./report.js";
 import { inForceScreen, listScreen, reportScreen, TOO_NARROW, tooNarrow } from "./screens.js";
@@ -11,11 +11,11 @@ const formatCode = (code: string) => code.replace(/[^A-Za-z0-9]/g, "").replace(/
 const day = (date: Date | null) => date ? `${date.toISOString().slice(0, 10)} UTC` : "not known";
 
 async function showCodeOnce(state: MenuState, code: string,
-  unseen: "code_unseen" | "linked_code_unseen" | "closed_code_unseen"): Promise<string> {
+  unseen: "code_unseen" | "linked_code_unseen" | "closed_code_unseen"): Promise<DecisionOutcome> {
   const { session } = state;
   if (session.isInterrupted?.()) {
     session.onDecision?.(unseen);
-    return "";
+    return EMPTY_NOTICE;
   }
   const { terminal } = session;
   terminal.clear();
@@ -23,10 +23,10 @@ async function showCodeOnce(state: MenuState, code: string,
     `Invitation code (valid ${INVITE_DAYS} days):`,
     formatCode(code),
     "Write it down or send it now. It is not shown again.",
-  ]);
+  ], { replay: true });
   await terminal.ask("Press Enter when you have written it down: ");
   terminal.clear();
-  return remember(state, unseen === "code_unseen" ? "A code was made."
+  return rememberOnly(state, unseen === "code_unseen" ? "A code was made."
     : `${unseen === "closed_code_unseen" ? "The old account is closed. " : ""}A linked code was made.`);
 }
 
@@ -40,7 +40,7 @@ const INVITE_ERRORS = {
   left: "No code was made.",
   changed: "This person has had another account since. No code was made. Look the handle up again.",
 };
-const CLOSED_RETRY = "Make one from Somebody lost their phone with the same handle.";
+const CLOSED_RETRY = "Look the handle up again in Somebody lost their phone.";
 const stillHere = (session: Session) => () => !session.isInterrupted?.();
 
 async function askConfirmedWord(session: Session, lines: string[], word: string): Promise<"ok" | "narrow" | "cancelled"> {
@@ -52,11 +52,11 @@ async function askConfirmedWord(session: Session, lines: string[], word: string)
   return typed === word ? "ok" : "cancelled";
 }
 
-async function inviteCode(state: MenuState): Promise<string> {
+async function inviteCode(state: MenuState): Promise<DecisionOutcome> {
   const { session } = state;
   session.onDecision?.("idle");
   const { terminal } = session;
-  if (tooNarrow(terminal.width())) return TOO_NARROW;
+  if (tooNarrow(terminal.width())) return happenedOnly(TOO_NARROW);
   for (;;) {
     const before = (await terminal.ask("Did this person have an account before? (yes/no) ")).toLowerCase();
     if (before === "y" || before === "yes") return lostPhone(state);
@@ -65,19 +65,19 @@ async function inviteCode(state: MenuState): Promise<string> {
   const confirmed = await askConfirmedWord(session, [
     "A plain code brings no blocks along. If they had an account before, go back and answer yes.",
   ], "new");
-  if (confirmed === "narrow") return TOO_NARROW;
-  if (confirmed !== "ok") return "Nothing was done.";
+  if (confirmed === "narrow") return happenedOnly(TOO_NARROW);
+  if (confirmed !== "ok") return happenedOnly("Nothing was done.");
   const result = await track(session, "done", () => session.act.invite("nobody", INVITE_DAYS, { stillHere: stillHere(session) }));
   if (result.answer === "left") session.onDecision?.("code_not_made");
-  if (result.answer !== "done") return remember(state, INVITE_ERRORS[result.answer]);
+  if (result.answer !== "done") return rememberOnly(state, INVITE_ERRORS[result.answer]);
   return showCodeOnce(state, result.code, "code_unseen");
 }
 
-async function issueLinkedCode(state: MenuState, accountId: string, afterClose: boolean): Promise<string> {
+async function issueLinkedCode(state: MenuState, accountId: string, afterClose: boolean): Promise<DecisionOutcome> {
   const { session } = state;
   if (session.isInterrupted?.()) {
     if (afterClose) session.onDecision?.("closed_no_code");
-    return remember(state, afterClose ? `The old account is closed. No code was made. ${CLOSED_RETRY}` : INVITE_ERRORS.left);
+    return rememberOnly(state, afterClose ? `The old account is closed. No code was made. ${CLOSED_RETRY}` : INVITE_ERRORS.left);
   }
   const result = await track(session, "done", () => session.act.invite(accountId, INVITE_DAYS, {
     shownAccountId: accountId, stillHere: stillHere(session),
@@ -86,62 +86,59 @@ async function issueLinkedCode(state: MenuState, accountId: string, afterClose: 
   if (result.answer === "left" && !afterClose) session.onDecision?.("code_not_made");
   if (afterClose && result.answer === "unsure") {
     session.onDecision?.("closed_code_unknown");
-    return remember(state, "The old account is closed. It is not known whether a code was made; nobody can see it. "
-      + "Make a new one from Somebody lost their phone.");
+    return rememberOnly(state, `The old account is closed. It is not known whether a code was made; nobody can see it. ${CLOSED_RETRY}`);
   }
   if (afterClose && (result.answer === "busy" || result.answer === "not_stored")) {
     session.onDecision?.("closed_no_code");
-    return remember(state, "The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.");
+    return rememberOnly(state, `The old account is closed. No code could be made now. ${CLOSED_RETRY}`);
   }
   if (afterClose) {
     session.onDecision?.(result.answer === "left" ? "closed_no_code"
       : result.answer === "changed" || result.answer === "not_found" ? "closed_code_lookup" : "closed_code_unavailable");
-    return remember(state, `The old account is closed. ${INVITE_ERRORS[result.answer]}`);
+    return rememberOnly(state, `The old account is closed. ${INVITE_ERRORS[result.answer]}`);
   }
-  return remember(state, INVITE_ERRORS[result.answer]);
+  return rememberOnly(state, INVITE_ERRORS[result.answer]);
 }
 
 function closedMeanwhile(session: Session, person: FoundByHandle): string {
+  session.onDecision?.("already_closed");
   const closed = person.closedByStaff ? "A colleague has closed this account meanwhile."
     : person.deletedByPerson ? "The person has deleted this account." : "That account is already closed.";
-  const canCode = person.status === "closed" && person.newerStatus === null;
-  if (canCode) session.onDecision?.("already_closed_code_route");
-  const next = canCode ? " Look up the same handle in Somebody lost their phone and type code." : "";
-  return `${closed} Nothing was done.${next}`;
+  return `${closed} Nothing was done. ${CLOSED_RETRY}`;
 }
 
 const ACCOUNT_GONE = "That account is not there any more. Nothing was done. Look the handle up again.";
 
-async function lostPhone(state: MenuState): Promise<string> {
+async function lostPhone(state: MenuState): Promise<DecisionOutcome> {
   const { session } = state;
   session.onDecision?.("idle");
   const { terminal, pool, reader } = session;
-  if (tooNarrow(terminal.width())) return TOO_NARROW;
+  if (tooNarrow(terminal.width())) return happenedOnly(TOO_NARROW);
   if (session.invitationRequired === false) {
-    return "INVITATION_REQUIRED is off, so linked codes are not read and blocks would not carry over. Nothing was done.";
+    return happenedOnly("INVITATION_REQUIRED is off, so linked codes are not read and blocks would not carry over. Nothing was done.");
   }
   const handle = await terminal.ask("Type the exact handle: ");
-  if (!handle) return "";
+  if (!handle) return EMPTY_NOTICE;
   const found = await findByHandle(pool, reader, handle);
   if (found.answer === "not_found") {
     const notice = [state.sticky, "No account has that handle."].filter(Boolean).join(" ");
     state.sticky = "";
-    return notice;
+    return happenedOnly(notice);
   }
-  if (found.answer !== "shown") return WORDS[found.answer];
+  if (found.answer !== "shown") return happenedOnly(WORDS[found.answer]);
   if (state.sticky) terminal.print([state.sticky]);
   state.sticky = "";
   const person = found.view;
-  if (person.own) return "That is your own account. No decision about it is made here.";
-  if (person.status === "suspended") return "That account is suspended. A lost phone cannot be closed this way.";
-  if (person.status === "banned") return "That account is banned. A lost phone cannot be closed this way.";
+  if (person.own) return happenedOnly("That is your own account. No decision about it is made here.");
+  if (person.status === "suspended") return happenedOnly("That account is suspended. A lost phone cannot be closed this way.");
+  if (person.status === "banned") return happenedOnly("That account is banned. A lost phone cannot be closed this way.");
   if (person.status === "closed") {
     if (person.newerStatus !== null) {
-      return person.newerStatus === "suspended"
+      return happenedOnly(person.newerStatus === "suspended"
         ? "That account is closed, and this person has a newer account that is suspended."
         : person.newerStatus === "banned"
           ? "That account is closed, and this person has a newer account that is banned."
-          : "That account is closed, and this person already has a newer living account.";
+          : "That account is closed, and this person already has a newer living account.");
     }
     const confirmed = await askConfirmedWord(session, [
       "This account is already closed. Make a linked invitation code for it.",
@@ -151,8 +148,8 @@ async function lostPhone(state: MenuState): Promise<string> {
       "Only go on if you know this person and they asked you themselves.",
       "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
     ], "code");
-    if (confirmed === "narrow") return TOO_NARROW;
-    return confirmed === "ok" ? issueLinkedCode(state, person.accountId, false) : "Nothing was done.";
+    if (confirmed === "narrow") return happenedOnly(TOO_NARROW);
+    return confirmed === "ok" ? issueLinkedCode(state, person.accountId, false) : happenedOnly("Nothing was done.");
   }
   const confirmed = await askConfirmedWord(session, [
     "Close this account because the person lost their phone.",
@@ -162,29 +159,29 @@ async function lostPhone(state: MenuState): Promise<string> {
     "Only go on if you know this person and they asked you themselves.",
     "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
   ], "close");
-  if (confirmed === "narrow") return TOO_NARROW;
-  if (confirmed !== "ok") return "Nothing was done.";
+  if (confirmed === "narrow") return happenedOnly(TOO_NARROW);
+  if (confirmed !== "ok") return happenedOnly("Nothing was done.");
   // Re-check before closing without writing a second list line (F-T-053-677).
   const again = await findByHandle(pool, reader, handle, { log: false });
-  if (again.answer === "not_found") return ACCOUNT_GONE;
-  if (again.answer !== "shown") return WORDS[again.answer];
-  if (again.view.accountId !== person.accountId) return "That account changed meanwhile. Nothing was done.";
-  if (again.view.deletedByPerson || again.view.status === "closed") return closedMeanwhile(session, again.view);
-  if (again.view.status !== "active") return "That account is suspended or banned. Nothing was done.";
+  if (again.answer === "not_found") return happenedOnly(ACCOUNT_GONE);
+  if (again.answer !== "shown") return happenedOnly(WORDS[again.answer]);
+  if (again.view.accountId !== person.accountId) return happenedOnly("That account changed meanwhile. Nothing was done.");
+  if (again.view.deletedByPerson || again.view.status === "closed") return happenedOnly(closedMeanwhile(session, again.view));
+  if (again.view.status !== "active") return happenedOnly("That account is suspended or banned. Nothing was done.");
   const closed = await track(session, "done", () => session.act.closeAccount(person.accountId));
   if (closed.answer === "done") return issueLinkedCode(state, person.accountId, true);
   if (closed.answer === "unsure") {
-    return remember(state, (await uncertainOutcome(session, { accountId: person.accountId, lostPhone: true })).join(" "));
+    return remember(state, await uncertainOutcomeParts(session, { accountId: person.accountId, lostPhone: true }));
   }
   if (closed.answer === "already") {
     const now = await findByHandle(pool, reader, handle, { log: false });
-    return now.answer === "shown" && now.view.accountId === person.accountId ? closedMeanwhile(session, now.view)
-      : "That account is already closed. Nothing was done. Look the handle up again.";
+    return happenedOnly(now.answer === "shown" && now.view.accountId === person.accountId ? closedMeanwhile(session, now.view)
+      : (() => { session.onDecision?.("already_closed"); return `That account is already closed. Nothing was done. ${CLOSED_RETRY}`; })());
   }
-  if (closed.answer === "barred") return "That account is suspended or banned. Nothing was done.";
-  if (closed.answer === "not_found") return ACCOUNT_GONE;
-  if (closed.answer === "busy") return "Busy. Nothing was done. Try again.";
-  return "It did not work. Nothing was done.";
+  if (closed.answer === "barred") return happenedOnly("That account is suspended or banned. Nothing was done.");
+  if (closed.answer === "not_found") return happenedOnly(ACCOUNT_GONE);
+  if (closed.answer === "busy") return happenedOnly("Busy. Nothing was done. Try again.");
+  return happenedOnly("It did not work. Nothing was done.");
 }
 
 const WORDS = {
@@ -209,13 +206,20 @@ interface MenuState {
   sticky: string;
 }
 
-function remember(state: MenuState, notice: string): string {
+const EMPTY_NOTICE: DecisionOutcome = { happened: [], found: [] };
+const happenedOnly = (text: string): DecisionOutcome => ({ happened: text ? [text] : [], found: [] });
+const joinNotice = (notice: DecisionOutcome) => [...notice.happened, ...notice.found].filter(Boolean);
+const afterEnter = (notice: DecisionOutcome): DecisionOutcome => ({ happened: notice.happened, found: [] });
+
+function remember(state: MenuState, notice: DecisionOutcome): DecisionOutcome {
   if (state.lastState === "done" || state.lastState === "not_known" || state.lastState.startsWith("closed_")) {
-    state.sticky = notice;
-    return "";
+    state.sticky = notice.happened.join(" ");
+    return { happened: [], found: notice.found };
   }
   return notice;
 }
+
+const rememberOnly = (state: MenuState, text: string): DecisionOutcome => remember(state, happenedOnly(text));
 
 export async function runMenu(outerSession: Session): Promise<void> {
   const state: MenuState = {
@@ -231,28 +235,31 @@ export async function runMenu(outerSession: Session): Promise<void> {
     sticky: "",
   };
   const { terminal, reader } = state.session;
-  let notice = "";
+  let notice: DecisionOutcome = EMPTY_NOTICE;
   for (;;) {
     terminal.clear();
-    const shown = [state.sticky, notice].filter(Boolean).join(" ");
+    const shown = [state.sticky, ...joinNotice(notice)].filter(Boolean).join(" ");
     terminal.print([
       ...reader.account === undefined
         ? ["Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden."] : [],
       ...shown ? [shown] : [],
       "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
-    ]);
+    ], { replay: !shown });
     try {
       const choice = await terminal.ask("> ");
-      if (!choice) continue;
-      notice = "";
+      if (!choice) {
+        notice = afterEnter(notice);
+        continue;
+      }
+      notice = EMPTY_NOTICE;
       if (choice === "q") return;
-      if (choice === "1") notice = await reports(state);
-      if (choice === "2") notice = await bars(state);
+      if (choice === "1") notice = happenedOnly(await reports(state));
+      if (choice === "2") notice = happenedOnly(await bars(state));
       if (choice === "3") notice = await inviteCode(state);
       if (choice === "4") notice = await lostPhone(state);
     } catch (error) {
       if (!(error instanceof QuestionResized)) throw error;
-      notice = "Nothing was done.";
+      notice = happenedOnly("Nothing was done.");
     }
   }
 }
@@ -268,23 +275,26 @@ async function reports(state: MenuState): Promise<string> {
   const { session } = state;
   const { terminal, pool, reader } = session;
   let page = 0;
-  let notice = "";
+  let notice: DecisionOutcome = EMPTY_NOTICE;
   for (;;) {
     let answer = await listReports(pool, reader, page);
-    if (answer.answer !== "shown") return [...notice ? [notice] : [], WORDS[answer.answer]].join(" ");
+    if (answer.answer !== "shown") return [...notice.happened, WORDS[answer.answer]].join(" ");
     const clamped = clampPage(page, answer.view.lines);
     if (clamped !== page) {
       page = clamped;
       answer = await listReports(pool, reader, page);
-      if (answer.answer !== "shown") return [...notice ? [notice] : [], WORDS[answer.answer]].join(" ");
+      if (answer.answer !== "shown") return [...notice.happened, WORDS[answer.answer]].join(" ");
     }
-    const header = [state.sticky, notice].filter(Boolean).join(" ");
+    const header = [state.sticky, ...joinNotice(notice)].filter(Boolean).join(" ");
     terminal.clear();
     terminal.print([...header ? [header] : [], ...listScreen(answer.view, session.retentionDays)]);
     state.sticky = "";
     const choice = await terminal.ask("Number to open, n next, p previous, b back: ");
-    if (!choice) continue;
-    notice = "";
+    if (!choice) {
+      notice = afterEnter(notice);
+      continue;
+    }
+    notice = EMPTY_NOTICE;
     if (choice === "b") return "";
     if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.lines) page += 1;
     if (choice === "p" && page > 0) page -= 1;
@@ -320,29 +330,30 @@ function nextInPair(pair: string[], currentId: string, seen: Set<string>): strin
   return pair[0]!;
 }
 
-async function report(state: MenuState, id: string): Promise<string> {
+async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
   const { session } = state;
   const { terminal, pool, reader } = session;
   const opened = await openWithQuestion(session, id);
-  if ("declined" in opened) return opened.declined;
+  if ("declined" in opened) return happenedOnly(opened.declined);
   let answer = opened.answer;
-  let notice: string[] = [];
+  let notice: DecisionOutcome = EMPTY_NOTICE;
   let decisionOnThisReport = false;
   const seen = new Set<string>([id]);
   // Every screen that follows clears first, and so does leaving.
   screen: for (;;) {
     if (answer.answer !== "shown") {
       if (decisionOnThisReport) {
-        return "Only the report could not be shown.";
+        return happenedOnly("Only the report could not be shown.");
       }
-      return [...notice, answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer]].join(" ");
+      return happenedOnly([...notice.happened, answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer]].join(" "));
     }
     const { view } = answer;
     const narrow = tooNarrow(terminal.width());
     const choices = narrow ? [] : reportChoices(view);
     const others = narrow ? [] : view.samePair.filter((other) => other !== id);
     terminal.clear();
-    const lines = [...reportScreen(view, terminal.width()), ...notice.length ? ["", ...notice] : []];
+    const shownNotice = joinNotice(notice);
+    const lines = [...reportScreen(view, terminal.width()), ...shownNotice.length ? ["", ...shownNotice] : []];
     terminal.print(lines);
     state.sticky = "";
     const offered = choices.map((choice) => `${choice.letter} ${choice.word === "empty" ? "empty bio" : choice.word}, `).join("")
@@ -352,6 +363,7 @@ async function report(state: MenuState, id: string): Promise<string> {
     do {
       typed = await terminal.ask(`${offered}b back: `);
       if (!typed) {
+        notice = afterEnter(notice);
         decisionOnThisReport = false;
         answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
         continue screen;
@@ -360,7 +372,7 @@ async function report(state: MenuState, id: string): Promise<string> {
     } while (typed !== "b" && !(typed === "m" && others.length > 0) && !chosen);
     if (typed === "m" && others.length > 0) {
       // Clear the previous report's notice, re-read the live pair (556), and route through the same question (577, 623).
-      notice = [];
+      notice = EMPTY_NOTICE;
       decisionOnThisReport = false;
       const live = await livePairOf(pool, reader, id);
       const pair = live.answer === "shown" && live.view.length > 0 ? live.view : view.samePair;
@@ -368,17 +380,18 @@ async function report(state: MenuState, id: string): Promise<string> {
       seen.add(nextId);
       const nextOpened = await openWithQuestion(session, nextId);
       if ("declined" in nextOpened) {
-        // Stay on the current report so m advances past the declined one (F-T-053-623).
-        notice = [nextOpened.declined];
+        // Re-read the current report without a second open_report line (F-T-053-754 / F-T-055-394).
+        notice = happenedOnly(nextOpened.declined);
+        answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
         continue;
       }
       id = nextId;
       answer = nextOpened.answer;
       continue;
     }
-    if (!chosen) return "";
-    notice = await decideOnReport(session, view, chosen.word);
-    decisionOnThisReport = remember(state, notice.join(" ")) === "" && notice.length > 0;
+    if (!chosen) return EMPTY_NOTICE;
+    notice = await decideOnReportOutcome(session, view, chosen.word);
+    decisionOnThisReport = notice.happened.length > 0 && remember(state, notice).happened.length === 0;
     // Read the same open report again without a second open_report log line (T-053 K3d2 / 483).
     answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
   }
@@ -388,19 +401,19 @@ async function bars(state: MenuState): Promise<string> {
   const { session } = state;
   const { terminal, pool, reader } = session;
   let page = 0;
-  let notice: string[] = [];
+  let notice: DecisionOutcome = EMPTY_NOTICE;
   for (;;) {
     let answer = await inForce(pool, reader, page);
-    if (answer.answer !== "shown") return [...notice, WORDS[answer.answer]].join(" ");
+    if (answer.answer !== "shown") return [...notice.happened, WORDS[answer.answer]].join(" ");
     const clamped = clampPage(page, answer.view.total);
     if (clamped !== page) {
       page = clamped;
       answer = await inForce(pool, reader, page);
-      if (answer.answer !== "shown") return [...notice, WORDS[answer.answer]].join(" ");
+      if (answer.answer !== "shown") return [...notice.happened, WORDS[answer.answer]].join(" ");
     }
     const narrow = tooNarrow(terminal.width());
     terminal.clear();
-    const header = [state.sticky, ...notice].filter(Boolean);
+    const header = [state.sticky, ...joinNotice(notice)].filter(Boolean);
     terminal.print([
       ...inForceScreen(answer.view, terminal.width()),
       ...narrow ? [] : ["Type the number of a line to lift it."],
@@ -408,17 +421,20 @@ async function bars(state: MenuState): Promise<string> {
     ]);
     state.sticky = "";
     const choice = await terminal.ask("n next, p previous, b back: ");
-    if (!choice) continue;
-    notice = [];
+    if (!choice) {
+      notice = afterEnter(notice);
+      continue;
+    }
+    notice = EMPTY_NOTICE;
     if (choice === "b") return "";
     if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.total) page += 1;
     if (choice === "p" && page > 0) page -= 1;
     if (narrow) continue;
     const line = answer.view.list[Number(choice) - 1];
     if (line) {
-      notice = line.own ? ["That is your own account. No decision about it is made here."]
-        : await liftFrom(session, line);
-      if (!remember(state, notice.join(" "))) notice = [];
+      notice = line.own ? happenedOnly("That is your own account. No decision about it is made here.")
+        : await liftFromOutcome(session, line);
+      notice = remember(state, notice);
     }
   }
 }
