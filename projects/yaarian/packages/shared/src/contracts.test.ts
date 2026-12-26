@@ -284,10 +284,10 @@ describe("friend requests and chat", () => {
     const accepted = { ...hello, introPromptId: "ask_tea", introInterest: undefined };
     expect(FriendRequestAnswer.parse({ ...accepted, friendship })).toEqual({ ...accepted, friendship });
     expect(FriendRequestAnswer.safeParse(accepted).success).toBe(false);
-    expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, friend: bob } }).success).toBe(false);
+    for (const friend of [bob, id("acct", "c")]) expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, friend } }).success, friend).toBe(false);
     for (const status of ["pending", "declined", "cancelled", "expired"]) {
       expect(FriendRequestAnswer.safeParse({ ...friendRequest, status }).success, status).toBe(true);
-      expect(FriendRequestAnswer.safeParse({ ...friendRequest, status, friendship }).success, status).toBe(false);
+      expect(FriendRequestAnswer.safeParse({ ...accepted, status, friendship }).success, status).toBe(false);
     }
     expect(FriendRequestAnswer.safeParse({ ...friendRequest, introInterest: undefined }).success).toBe(false);
     expect(FriendRequestAnswer.safeParse({ ...friendRequest, to: alice }).success).toBe(false);

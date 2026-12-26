@@ -104,13 +104,12 @@ function ipV6(word: string): boolean {
   const sides = address.split("::");
   const groups = sides.flatMap((side) => (side === "" ? [] : side.split(":")));
   if (!/\d/u.test(groups[0] ?? "") || !groups.every((group) => HEX_GROUP.test(group))) return false;
-  return sides.length === 1 ? groups.length === 8 : sides.length === 2 && groups.length >= 2 && groups.length < 8;
+  return sides.length === 1 ? groups.length === 8 : groups.length >= 2;
 }
 const ipAddress = (read: string): boolean => IP_V4.test(read) || read.split(/[^\p{L}\p{N}:]+/u).some(ipV6);
 
-// Degrees look like sites ("B.Com", "B.Sc/M.Sc", "B.Sc.IT"), so each counts as one plain letter. "b.com" and "B.Sc.com" are none.
-const DEGREE =
-  /(^|[^\p{L}\p{N}.\u3002])[BDFIM]\.\s?(?:Sc|Ed|Tech|Phil|Com|COM|Pharm|Arch|Eng|Des|Voc|Lib|Litt|Plan)(?![\p{L}\p{N}]|[.\u3002](?!(?:IT|Ed)(?![\p{L}\p{N}]))[\p{L}\p{N}])/gu;
+// One degree looks like a site ("B.Com", "M. Com", "I.Com"), so it counts as one plain letter. "b.com" and "B.Com.me" are none.
+const DEGREE = /(^|[^\p{L}\p{N}.\u3002])[BDIM]\.\s?(?:Com|COM)(?![\p{L}\p{N}]|[.\u3002][\p{L}\p{N}])/gu;
 const WORDS = "in|me|us|de|ca|es|se|ch|br|au|pl|tr|fm|mx|online|chat|link|site|page|bio|club|live|shop|store|blog|world";
 // People forget the space after a full stop ("music.In my free time"), so not every "word.word" is a site.
 const SITES = [
@@ -154,16 +153,16 @@ const HONEST = whole([
 // round numbers in thousands or lakhs. They are honest too, but only while all of them together are shorter than a mobile
 // number.
 const VERSE = "(?:[12]\\d\\d|[1-9]\\d?)";
+const COMMA = "[,\\u060c\\u066c]";
 const HONEST_IF_FEW = whole([
   `${HOUR}\\s?${DASH}\\s?${HOUR}`,
   `${FULL_HOUR}\\s?${DASH}\\s?${FULL_HOUR}`,
   "24/7",
   `${DAY}([./])${MONTH}\\1\\d\\d`,
   `(?:1[0-5]\\d|[1-9]\\d?):${VERSE}(?:${DASH}${VERSE})?`,
-  "\\d{1,3}(?:[\\s,.\\u060c\\u066c]000)+",
-  "[1-9],\\d{3},\\d00",
-  "[1-9]\\d?,\\d00,000",
-  "[1-9]\\d?[,\\u060c]\\d\\d[,\\u060c]\\d00",
+  `\\d{1,3}(?:[\\s.]000|${COMMA}000)+`,
+  `[1-9]\\d?${COMMA}\\d\\d0${COMMA}000`,
+  `[1-9]\\d?${COMMA}\\d\\d${COMMA}\\d00`,
   "[1-9]\\d{0,2}0{4,}",
 ]);
 /** A mobile number without its first 0 or country code: so many digits in short honest things are one too many. */
@@ -185,8 +184,8 @@ export function bioProblem(text: string): BioProblem | null {
   if (text.length > MAX_UNITS) return "too_long";
   if (!plainCharacters(text)) return "characters";
   const read = asRead(text);
-  const sentence = read.replace(DEGREE, "$1x");
-  if (ADDRESS.test(sentence) || SITES.some((site) => site.test(sentence)) || ipAddress(read) || phoneNumber(read)) return "contact";
+  const withoutDegrees = read.replace(DEGREE, "$1x");
+  if (ADDRESS.test(read) || SITES.some((site) => site.test(withoutDegrees)) || ipAddress(read) || phoneNumber(read)) return "contact";
   return bioLength(text) > BIO_MAX_LENGTH ? "too_long" : null;
 }
 
