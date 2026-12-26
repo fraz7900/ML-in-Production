@@ -300,51 +300,49 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
   });
 
   it("611/620: repeats after success and after failure, and close() waits for a pass under way", async () => {
+    const suite = await isolatedDatabase();
     vi.useFakeTimers();
     try {
-      const suite = await isolatedDatabase();
-      try {
-        let passes = 0;
-        let releasePass!: () => void;
-        let passStarted!: () => void;
-        let holdPass = false;
-        const started = new Promise<void>((resolve) => { passStarted = resolve; });
-        const pool = {
-          connect: async () => {
-            passes += 1;
-            if (holdPass) {
-              passStarted();
-              await new Promise<void>((resolve) => { releasePass = resolve; });
-            }
-            // Fail first pass (connect error), succeed on subsequent passes.
-            if (passes === 1) throw new Error("first pass fails");
-            return suite.pool.connect();
-          },
-        } as unknown as typeof suite.pool;
-        const warnings: string[] = [];
-        const handle = startSmallClean(pool, (code) => warnings.push(code));
-        // First delay (60 s): runs pass 1 (fails, logs once).
-        await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS);
-        expect(passes).toBe(1);
-        expect(warnings).toEqual(["small_clean_failed"]);
-        // Next interval (5 min): repeats after failure and runs pass 2.
-        holdPass = true;
-        await vi.advanceTimersByTimeAsync(5 * 60_000);
-        await started;
-        expect(passes).toBe(2);
-        // close() waits for pass 2 to finish before resolving.
-        let closed = false;
-        const closing = handle.close().then(() => { closed = true; });
-        await Promise.resolve();
-        expect(closed).toBe(false);
-        releasePass();
-        await closing;
-        expect(closed).toBe(true);
-      } finally {
-        await suite.close();
-      }
+      let passes = 0;
+      let releasePass!: () => void;
+      let passStarted!: () => void;
+      let holdPass = false;
+      const started = new Promise<void>((resolve) => { passStarted = resolve; });
+      const pool = {
+        connect: async () => {
+          passes += 1;
+          if (holdPass) {
+            holdPass = false;
+            passStarted();
+            await new Promise<void>((resolve) => { releasePass = resolve; });
+          }
+          // Fail first pass (connect error), succeed on subsequent passes.
+          if (passes === 1) throw new Error("first pass fails");
+          return suite.pool.connect();
+        },
+      } as unknown as typeof suite.pool;
+      const warnings: string[] = [];
+      const handle = startSmallClean(pool, (code) => warnings.push(code));
+      // First delay (60 s): runs pass 1 (fails, logs once).
+      await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS);
+      expect(passes).toBe(1);
+      expect(warnings).toEqual(["small_clean_failed"]);
+      // Next interval (5 min): repeats after failure and runs pass 2.
+      holdPass = true;
+      await vi.advanceTimersByTimeAsync(5 * 60_000);
+      await started;
+      expect(passes).toBe(2);
+      // close() waits for pass 2 to finish before resolving.
+      let closed = false;
+      const closing = handle.close().then(() => { closed = true; });
+      await Promise.resolve();
+      expect(closed).toBe(false);
+      releasePass();
+      await closing;
+      expect(closed).toBe(true);
     } finally {
       vi.useRealTimers();
+      await suite.close();
     }
   });
 

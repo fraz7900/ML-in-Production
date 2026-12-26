@@ -43,13 +43,21 @@ export async function cleanExpiredErasureHashes(
   }, { statementTimeoutMs: budgetMs });
 }
 
-/** Runs both steps independently: a failure in one logs `small_clean_failed` and never stops the other. */
+/** Runs both steps independently: a failure to get a connection stops the pass (F-T-052-622); any other failure logs and continues. */
 export async function runSmallCleanOnce(pool: Pool, warn: (code: NoticeCode) => void): Promise<void> {
+  let connectFailed = false;
+  const checked = {
+    connect: () => pool.connect().catch((error: unknown) => {
+      connectFailed = true;
+      throw error;
+    }),
+  } as Pool;
   try {
-    await cleanExpiredErasureHashes(pool);
+    await cleanExpiredErasureHashes(checked);
   } catch {
     warn("small_clean_failed");
   }
+  if (connectFailed) return;
   try {
     await deleteExpiredInvitations(pool, SMALL_CLEAN_BATCH_SIZE, SMALL_CLEAN_LOCK_TIMEOUT_MS, SMALL_CLEAN_BUDGET_MS);
   } catch {

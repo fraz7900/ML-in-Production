@@ -665,6 +665,17 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "T-051 the invitations table outside auth/invitations.ts and the registration", file, line: 0, text: file });
     }
   }
+  // T-052 F4: account_erasures rows are only updated/deleted in auth/small-clean.ts, with FOR UPDATE SKIP LOCKED.
+  for (const [file, source] of sources) {
+    const code = stripComments(source);
+    const mutates = sqlStatements(code).some(({ text }) => /\b(?:UPDATE|DELETE\s+FROM)\s+account_erasures\b/i.test(text));
+    if (!mutates) continue;
+    if (file !== "auth/small-clean.ts") {
+      out.push({ rule: "T-052 account_erasures updated or deleted outside auth/small-clean.ts", file, line: 0, text: file });
+    } else if (!/FOR\s+UPDATE\s+SKIP\s+LOCKED/i.test(code)) {
+      out.push({ rule: "T-052 account_erasures update without FOR UPDATE SKIP LOCKED", file, line: 0, text: file });
+    }
+  }
   const registration = all.find((segment) => segment.file === "auth/replace.ts" && segment.name === "attempt");
   if (registration) {
     const text = stripComments(registration.text);
