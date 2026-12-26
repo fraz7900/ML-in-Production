@@ -262,6 +262,13 @@ describe("friend requests and chat", () => {
     }
   });
 
+  it("reads a card with a bio of an earlier rule, and writes only one of today's", () => {
+    const card = { accountId: bob, handle: "Bilal_99", interests: [], languages: ["ur"], bio: "see example.com" };
+    expect(ProfileCard.parse(card)).toEqual(card);
+    expect(DiscoveryPage.safeParse({ items: [card], nextCursor: null }).success).toBe(true);
+    expect(ProfileUpdate.safeParse({ interests: [], languages: ["ur"], bio: card.bio }).success).toBe(false);
+  });
+
   it("opens a chat only with a question", () => {
     expect(FriendshipOpener.safeParse({ askedBy: alice, introPromptId: "hi_connect" }).success).toBe(false);
     expect(FriendshipOpener.safeParse({ askedBy: alice, introPromptId: "ask_song", introLanguage: "ur" }).success).toBe(false);

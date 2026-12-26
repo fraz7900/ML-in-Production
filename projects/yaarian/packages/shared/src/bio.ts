@@ -1,22 +1,28 @@
 /**
  * The bio (T-055): a few words of a person about themselves, on the profile card, for everybody who sees that card.
  *
- * It is the only free text that strangers read, so it is short, plain and carries no way to reach the person outside
- * the app. The rules below stop what is written openly (links, addresses, long numbers). They cannot see what is spelled
- * out or hinted at: a report from the profile brings the bio to staff, who can empty it.
+ * It is the only free text that strangers read before a friendship, so it is one short, plain line. The rules below stop
+ * the ways of reaching a person outside the app that are written openly: links, addresses, long numbers, in any script and
+ * with signs between them. They do NOT stop what is hinted at or spelled out: a name in another app ("insta ..."), "WhatsApp
+ * me", an address or a number in words, look-alike letters, rare web endings, a bio that claims to speak for us. For those
+ * there are reports: a report from the profile brings the bio to staff, who can empty it.
  *
- * The app calls `tidyBio` and `bioProblem` while the person writes and says what is wrong; the server applies the same rules
- * to what it gets and answers 400 `invalid_request`. A stored bio is always tidy.
+ * Writing: the app makes the text tidy (`tidyBio`) when it is saved, says what is wrong (`bioProblem`) and sends it only if
+ * the person changed it. The server applies the same rules and answers 400 `invalid_request`.
+ * Reading: a card carries a `StoredBio`. A bio that was stored under earlier rules stays as it is until the person or staff
+ * change it, and is shown as plain text; it never makes a card or a page unreadable.
  */
 import { z } from "zod";
 
-/** Counted as `bioLength` counts: a letter with its marks may be more than one. */
+/** Counted as `bioLength` counts, on the tidy text: a letter with its marks may be more than one. */
 export const BIO_MAX_LENGTH = 160;
+/** No tidy bio has more UTF-16 units; a longer text is too long without a look at it. */
+const MAX_UNITS = BIO_MAX_LENGTH * 2;
 
 /** Digits that look like a phone number: this many, with only spaces and signs of a number between them. */
 const PHONE_DIGITS = 7;
-/** Marks on one letter: Arabic script needs up to three, piles of them climb over other people's lines. */
-const MAX_MARKS = 4;
+/** Marks on one letter: the scripts that people write with need up to five, piles of them climb over other lines. */
+const MAX_MARKS = 5;
 
 export type BioProblem = "too_long" | "characters" | "contact";
 
@@ -24,71 +30,96 @@ export function bioLength(text: string): number {
   return Array.from(text).length;
 }
 
-/** One line: every run of spaces, tabs and line breaks becomes one space, none at the ends, letters composed (NFC). */
+// Signs that nobody sees and that come along when text is copied: soft hyphen, zero width space, direction signs.
+const CAME_ALONG = /[\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/gu;
+
+/**
+ * One line: unseen signs of copied text go, every run of spaces, tabs and line breaks becomes one space, none at the ends,
+ * letters composed (NFC).
+ */
 export function tidyBio(text: string): string {
-  return text.normalize("NFC").replace(/\s+/gu, " ").trim();
+  return text.replace(CAME_ALONG, "").normalize("NFC").replace(/\s+/gu, " ").trim();
 }
 
-// Control characters, direction signs, and characters without width or picture. The joiners U+200C and U+200D stay: Urdu,
-// Persian and many emoji are written with them. Private use, lone halves of a pair, and the object and replacement
-// characters go too. Ranges of code points, both ends included.
-const NOT_ALLOWED: readonly (readonly [number, number])[] = [
-  [0x0000, 0x001f], [0x007f, 0x009f], [0x00ad, 0x00ad], [0x034f, 0x034f], [0x061c, 0x061c], [0x115f, 0x1160],
-  [0x17b4, 0x17b5], [0x180b, 0x180f], [0x200b, 0x200b], [0x200e, 0x200f], [0x2028, 0x202e], [0x2060, 0x206f],
-  [0x2800, 0x2800], [0x3164, 0x3164], [0xd800, 0xdfff], [0xe000, 0xf8ff], [0xfeff, 0xfeff], [0xffa0, 0xffa0],
-  [0xfff0, 0xffff], [0xe0000, 0xe0fff], [0xf0000, 0x10ffff],
-];
-const MARKS: typeof NOT_ALLOWED = [
-  [0x0300, 0x036f], [0x0483, 0x0489], [0x0591, 0x05c7], [0x0610, 0x061a], [0x064b, 0x065f], [0x0670, 0x0670],
-  [0x06d6, 0x06ed], [0x1ab0, 0x1aff], [0x1dc0, 0x1dff], [0x20d0, 0x20ff], [0xfe20, 0xfe2f],
-];
-const JOINERS_ALONE = /(?:\u200c|\u200d){2}|^(?:\u200c|\u200d|\s)+$/u;
-const ANY_JOINER = /\u200c|\u200d/gu;
-
-const isIn = (ranges: typeof NOT_ALLOWED, letter: string): boolean => {
-  const code = letter.codePointAt(0)!;
-  return ranges.some(([first, last]) => code >= first && code <= last);
-};
+// Never in a bio: control, private and format characters, lone halves of a pair. The joiners U+200C and U+200D are format
+// characters too, but Urdu, Persian and many emoji are written with them.
+const NOT_ALLOWED = /[\p{Cc}\p{Cs}\p{Co}]|(?!\u200c|\u200d)\p{Cf}/u;
+// Letters and signs without a picture that the classes above do not know, and the object and replacement characters.
+const EMPTY = /\u034f|\u115f|\u1160|\u17b4|\u17b5|[\u180b-\u180d]|\u180f|\u2800|\u3164|\uffa0|\ufffc|\ufffd|\u{16fe4}|\u{1d159}|[\u{e0100}-\u{e01ef}]/u;
+const JOINER = /\u200c|\u200d/u;
+const VARIATION = /^[\ufe00-\ufe0f]$/u;
+const MARK = /^\p{M}$/u;
+const VISIBLE = /[^\p{M}\u200c\u200d\s]/u;
 
 function plainCharacters(text: string): boolean {
+  if (NOT_ALLOWED.test(text) || EMPTY.test(text) || !VISIBLE.test(text)) return false;
   let marks = 0;
+  let before = "";
   for (const letter of text) {
-    if (isIn(NOT_ALLOWED, letter)) return false;
-    marks = isIn(MARKS, letter) ? marks + 1 : 0;
+    const joiner = JOINER.test(letter);
+    if ((joiner && JOINER.test(before)) || (VARIATION.test(letter) && VARIATION.test(before))) return false;
+    // A joiner or a variation sign between marks does not begin a new letter.
+    if (MARK.test(letter)) marks += 1;
+    else if (!joiner) marks = 0;
     if (marks > MAX_MARKS) return false;
+    before = letter;
   }
-  return !JOINERS_ALONE.test(text);
+  return true;
 }
 
-// The digits of Arabic, Persian and Urdu, Hindi and Bengali, each block from its zero on. NFKC has made the wide and the
-// ringed ones plain before.
-const DIGIT_ZEROS = [0x0660, 0x06f0, 0x0966, 0x09e6];
-function plainDigits(text: string): string {
-  return Array.from(text, (letter) => {
-    const zero = DIGIT_ZEROS.find((first) => letter.codePointAt(0)! >= first && letter.codePointAt(0)! < first + 10);
-    return zero === undefined ? letter : String(letter.codePointAt(0)! - zero);
-  }).join("");
+const DIGIT = /^\p{Nd}$/u;
+/** The digits of one script stand in a row from 0 to 9, and no row touches another one from below. */
+function plainDigit(letter: string): string {
+  const code = letter.codePointAt(0)!;
+  let value = 0;
+  while (value < 9 && DIGIT.test(String.fromCodePoint(code - value - 1))) value += 1;
+  return String(value);
 }
 
-const ADDRESS = /@|:\/\/|\bwww\b/iu;
-// Not every "word.word": people forget the space after a full stop. These endings, with nothing of a word behind them, and
-// with a space only if one stands before the point too ("in peace. Me too" is a sentence, "example . com" is not).
-const SITE = /[a-z0-9](?:\.|\s\.\s?)(?:com|net|org|info|biz|app|dev|io|me|co|tv|gg|ly|xyz|link|site|online|chat|pk|in|uk|us|ca|de|ae)(?![a-z0-9])/iu;
-const PHONE = new RegExp(`\\d(?:[\\s().+/\\-\\u2010-\\u2015]*\\d){${PHONE_DIGITS - 1}}`, "u");
+/** The text as an eye reads it: wide, ringed and accented letters plain, no marks (an emoji digit is a digit and marks). */
+const asRead = (text: string): string => text.normalize("NFKD").replace(/[\p{M}\u200c\u200d]/gu, "").replace(/\p{Nd}/gu, plainDigit);
+
+// "tea @ 5 pm" is no address: the sign counts only right before a letter or digit.
+const ADDRESS = /@[\p{L}\p{N}_]|:\/\/|\bwww\b/iu;
+// People forget the space after a full stop ("music.In my free time"), so not every "word.word" is a site. Endings that are
+// no English word count in any letters, also with spaces round the point if one stands before it ("example . com") ...
+const SITE =
+  /[\p{L}\p{N}](?:[.\u3002]|\s[.\u3002]\s?)(?:com|net|org|info|biz|app|dev|io|co|tv|gg|ly|xyz|ee|ai|pk|uk|ru|ir|sa|ae|gov|edu)(?![\p{L}\p{N}])|(?:^|[^\p{L}\p{N}])t\.me(?![\p{L}\p{N}])/iu;
+// ... and those that are one count only in small letters, right behind the point.
+const SITE_IN_SMALL_LETTERS =
+  /[\p{L}\p{N}]{2}[.\u3002](?:in|me|us|de|ca|online|chat|link|site|page|bio|club|live|shop|store|blog|world)(?![\p{L}\p{N}])/u;
+
+const NUMBER_SIGNS = "[\\s().,:'\\u2019+/_\\-\\u2010-\\u2015\\u2212\\u00b7\\u06d4]*";
+const LONG_NUMBER = new RegExp(`\\d(?:${NUMBER_SIGNS}\\d){${PHONE_DIGITS - 1},}`, "gu");
+// What people write about themselves with many digits: years, dates, hours, a round number. The WHOLE run must be one.
+const YEAR = "(?:19|20)\\d\\d";
+const HONEST = [
+  `${YEAR}(?:[\\s,/\\-\\u2013]+${YEAR})*`,
+  `\\d{1,2}([./\\-])\\d{1,2}\\1${YEAR}`,
+  `${YEAR}-\\d\\d-\\d\\d`,
+  "[0-2]?\\d[.:][0-5]\\d\\s?[\\-\\u2013]\\s?[0-2]?\\d[.:][0-5]\\d",
+  "\\d{1,3}(?:[\\s,.]000)+",
+].map((one) => new RegExp(`^${one}$`, "u"));
+const phoneNumber = (read: string): boolean => (read.match(LONG_NUMBER) ?? []).some((run) => !HONEST.some((one) => one.test(run)));
 
 /** What is wrong with a tidy text, or null. An empty text is no bio: `null` in `ProfileUpdate` takes the bio away. */
 export function bioProblem(text: string): BioProblem | null {
+  if (text.length > MAX_UNITS) return "too_long";
   if (!plainCharacters(text)) return "characters";
-  const plain = plainDigits(text.normalize("NFKC").replace(ANY_JOINER, ""));
-  if (ADDRESS.test(plain) || SITE.test(plain) || PHONE.test(plain)) return "contact";
+  const read = asRead(text);
+  if (ADDRESS.test(read) || SITE.test(read) || SITE_IN_SMALL_LETTERS.test(read) || phoneNumber(read)) return "contact";
   return bioLength(text) > BIO_MAX_LENGTH ? "too_long" : null;
 }
 
+/** A bio as it is written: the rules of today. */
 export const Bio = z
   .string()
   .min(1)
-  // A bound that needs no counting; the rules never look at a longer text.
-  .max(BIO_MAX_LENGTH * 2, { abort: true })
-  .refine((text) => tidyBio(text) === text, "must be tidy: one line, single spaces, none at the ends, NFC")
-  .refine((text) => bioProblem(text) === null, "must be short, plain and without a way to reach the person outside the app");
+  .max(MAX_UNITS, { abort: true })
+  .refine((text) => tidyBio(text) === text, "must be tidy: one line, single spaces, none at the ends, NFC, no unseen signs")
+  .refine((text) => bioProblem(text) === null, "must be short and plain, without a link, an address or a phone number");
 export type Bio = z.infer<typeof Bio>;
+
+/** A bio as it is read: whatever rule it was stored under. */
+export const StoredBio = z.string().min(1).max(MAX_UNITS);
+export type StoredBio = z.infer<typeof StoredBio>;
