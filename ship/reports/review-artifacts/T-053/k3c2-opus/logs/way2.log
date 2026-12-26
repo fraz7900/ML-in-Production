@@ -1,0 +1,71 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+WAY SCREENS [
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [4]",
+ "Type the exact handle: [END_1]",
+ "",
+ "Close this account because the person lost their phone.",
+ "│ end_1",
+ "Account since: 2026-12-26 UTC.",
+ "Last used on this phone: about 2026-12-26 UTC.",
+ "Only go on if you know this person and they asked you themselves.",
+ "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+ "Type close to do it, or anything else to go back: [close]",
+ "<clear>",
+ "Invitation code (valid 14 days):",
+ "<code>",
+ "Write it down or send it now. It is not shown again.",
+ "Press Enter when you have written it down: []",
+ "<clear>",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+WAY CODE {
+ "good": {
+  "days": 14
+ },
+ "linked": true,
+ "form": "xxxx xxxx xxxx xxxx"
+}
+WAY FACTS {
+ "withBlanksInTheHeader": 403,
+ "sameHandleAgain": "end_1",
+ "usedTwice": 403,
+ "blocks": [
+  true,
+  false
+ ],
+ "restriction": [
+  {
+   "kind": "practice",
+   "kept": true
+  }
+ ],
+ "friendships": 0,
+ "blockerLooks": 404,
+ "blockedLooks": 404,
+ "strangerLooks": 200,
+ "anewLooksAtBlocker": 404,
+ "anewAsksBlocker": 404,
+ "anewAsksStranger": 201,
+ "friendSees": false,
+ "oldSignIn": 401
+}
+WAY LOG [
+ "close_account account",
+ "invite "
+]
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 13 skipped (14)
+   Start at  04:02:54
+   Duration  1.84s (tests 56%, transform 31%, import 12%)
+
+
+exit 0

@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+CUT close | drop before | pg_advisory_xact_lock | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | pg_advisory_xact_lock | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | DELETE FROM sessions | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | DELETE FROM sessions | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | UPDATE accounts SET status | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | UPDATE accounts SET status | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | INSERT INTO account_erasures | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | INSERT INTO account_erasures | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | INSERT INTO staff_log | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | INSERT INTO staff_log | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | pg_notify | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | pg_notify | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | COMMIT | hit true | closed false code 0 | It is not known whether it was closed. Now the person is active. Look again in a minute.
+CUT close | drop after | COMMIT | hit true | closed true code 0 | It is not known whether it was closed. Now the person is closed. Look again in a minute.
+CUT code | drop before | INSERT INTO invitations | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop after | INSERT INTO invitations | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop before | INSERT INTO staff_log | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop after | INSERT INTO staff_log | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop before | COMMIT | hit true | closed true code 0 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT code | drop after | COMMIT | hit true | closed true code 1 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT close | answer never | COMMIT | hit true | closed true code 0 | It is not known whether it was closed. Now the person is closed. Look again in a minute.
+CUT code | answer never | COMMIT | hit true | closed true code 1 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT plain | drop before | COMMIT | hit true | code 0 | It is not known whether a code was made. Look again in a minute.
+CUT plain | drop after | COMMIT | hit true | code 1 | It is not known whether a code was made. Look again in a minute.
+CUT second look | hit true | active | It could not be read. Nothing is shown. / 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave / > [q]
+
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  04:01:16
+   Duration  28.37s (tests 96%, transform 2%, import 1%)
+
+
+exit 0

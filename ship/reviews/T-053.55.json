@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "c27bec2fdb979a656117352d35698d74039b4064",
+  "base": "232255410e9f0164580db9e3f171ecfd3c52f5e4",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "a02995af-4eba-468c-9496-c13ee01637a0"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T09:09:25.727871+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-053 K3c2, round 1, fresh Opus, diff 23225541..c27bec2f and the merge 23225541. Two MAJOR (676, 677), eight MINOR (678 to 685). The merge brings exactly the 341 changed lines of d4c1ef37..8fbfe94f, nothing lost or doubled. The closing and the code themselves are right: whole way over HTTP, 25 cuts of the database, 8 races, code never left on the screen, in the scrollback, the server's log or the shell's history. Own run of src/staff, auth/invit*, replace*, close*, one worker: Test Files  27 passed (27), Tests  433 passed (433). Typecheck clean. 16 faults of my own in the slice, all loaded, 3 red. No full backend run.",
+    "findings": [
+      {
+        "id": "F-T-053-676",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 95,
+        "title": "After a closing that was done, Ctrl-C says \"The last decision was not done.\", or nothing at all",
+        "evidence": "[ordinary mistake] menu.ts calls act.closeAccount and act.invite itself and never tells onDecision, which every decision in decisions.ts does through track(). main.ts prints its last line from that state. Real command in tmux: a ban answered \"It changed meanwhile\", then a lost phone, `close`, the code is on the screen, Ctrl-C: the terminal says \"The last decision was not done.\" and the account is closed. Second case: Ctrl-C while the closing waits for the key of the account: the command goes on, closes the account, makes a code that nobody ever sees, and ends with 130 without a word. With SIGTERM and a closed terminal it is the same state. This is what must never happen: the screen says \"not done\" when it was done. Proposal: run both through track() (exported from decisions.ts), set \"idle\" on entering both menus, and after Ctrl-C make no code any more.",
+        "test": "data/k3c2-opus/terminal.probe.test.ts (LAST DECISION, CTRL-C WHILE CLOSING), way.probe.test.ts (PROGRESS); data/k3c2-opus/logs/terminal.log, way.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-677",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 239,
+        "title": "Looking a person up by handle leaves no line in the staff log",
+        "evidence": "[missing context] findByHandle shows whether a handle exists, its status, since when, and the day the person last used the app, and writes nothing: 0 lines after two look-ups. K3 brief, K3a point 6: \"First the log, then the screen. No line, no text.\" read.ts lines 2 to 4 say it of every answer, and store.ts lines 11 to 13 name the only exceptions (reading again what is on the screen already), which this is not. Anybody with the command can look through handles without a trace. Against MAJOR: k3c-brief does not repeat the rule for this screen, and I found no decision that lifts it. A `list` line (no account, no migration) would keep the rule; a line with the account needs a migration and a decision. The second look before the closing needs no line.",
+        "test": "data/k3c2-opus/way.probe.test.ts (LOOKUP LOG); data/k3c2-opus/logs/way.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-678",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 72,
+        "title": "For an account that is closed already a linked code is one \"yes\" away, with nothing that helps to be sure who it is",
+        "evidence": "[missing context] The reader sees only \"That account is already closed. Make a linked invitation code now? Type yes\": not the handle as stored, not since when, not that the person deleted it, not \"Only go on if you know this person and they asked you themselves\", not what comes back. A slip in the handle that meets another closed account gives the code of a stranger's line: whoever uses it gets the stranger's blocks and restrictions, and the stranger can get no code any more (\"already has a newer living account\"). The same screen as for a living account would do.",
+        "test": "data/k3c2-opus/way.probe.test.ts (CLOSED ACCOUNT)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-679",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 37,
+        "title": "The first question does not say why it matters, and \"no\" in a hurry lets a blocked person back to those who blocked them",
+        "evidence": "[missing context] Tried over HTTP: with \"no\" the new account has 0 blocks and 0 restrictions, sees the profile of a person who had blocked it (200) and can send a friend request (201); the old account stays active. The brief asks for this question only, so it is no broken criterion, but the sentence is not enough. Proposal: before a plain code say \"A plain code brings no blocks along. If they had an account, go back and answer yes.\" and ask for the word `new`. \"y\", \"Yes\", \"NO\", \"n\" go back to the menu without a word; this errs on the safe side but looks like a fault.",
+        "test": "data/k3c2-opus/way.probe.test.ts (WRONG FIRST ANSWER); data/k3c2-opus/logs/way.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-680",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 71,
+        "title": "Where the newer account is suspended or banned the screen says \"already has a newer living account\"",
+        "evidence": "[ordinary mistake] hasLivingOnLine is true for every account that is not closed. The reader who typed the old handle of somebody banned is not told of the ban, and may think a plain code harmless, which brings the person back in. makeInvitation tells barred from still_living since F-T-053-534; the screen returns before it asks. Give the status of the newer account.",
+        "test": "data/k3c2-opus/way.probe.test.ts (BARRED NEWER)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-681",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 100,
+        "title": "Three sentences after an unknown or refused step do not show the way on",
+        "evidence": "[ordinary mistake] (a) Closing unknown, account closed: \"It is not known whether it was closed. Now the person is closed. Look again in a minute.\" Nothing says that no code was made and that \"Somebody lost their phone\" with the same handle makes it. (b) Plain code unknown: \"Look again in a minute\", but there is no place to look; line 31. Say as line 49 does that nobody can see it and a new one is to be made. (c) Line 53 says \"You can make a linked code again\" for every refusal after the closing, also for still_living and barred, where that cannot work. What the screen says about done and not done was right at all 25 cuts.",
+        "test": "data/k3c2-opus/cuts.probe.test.ts; data/k3c2-opus/logs/cuts.log; way.probe.test.ts (THE PHONE REGISTERS BETWEEN)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-682",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts",
+        "line": 71,
+        "title": "13 of 16 planted faults leave the slice's tests green, among them closing by the first letters of a handle and a code that is not linked",
+        "evidence": "[ordinary mistake] All loaded. Green: the handle matched by its beginning (the wrong account is closed), any word but \"no\" closes, the code after a closing is a plain one (blocks are lost), one day instead of 14, unknown closing told as \"Nothing was done\", unknown code told as \"No code was made\", the handle printed without its frame, no sentence on what comes back, no account age, the newer account ignored, capitals matter, the second look without the id, no clearing before the code. Only this file goes through the two menus. The code is right today at each of them. K3c asks for one fault for each promise.",
+        "test": "data/k3c2-opus/faults.mjs, run-faults.mjs; data/k3c2-opus/logs/faults-slice.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-683",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 424,
+        "title": "The README says that the command cannot make codes or close an account, and names a column that does not exist",
+        "evidence": "[ordinary mistake] Line 424: \"It cannot ... make invitation codes or close an account\"; both are in the menu now and are described nowhere, nor what to do after an unknown closing. Line 68, new in this slice: `linked_account_id`; migration 039 has `after_account_id`.",
+        "test": "Read beside migrations/039_linked_invitations.sql:3",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-684",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 254,
+        "title": "The look-up by handle goes out without the strict shape, and its handle is a plain string",
+        "evidence": "[ordinary mistake] read.ts lines 3 and 4: every answer is parsed by a strict shape. findByHandle returns the row as it came, FoundByHandle.handle is a string and not `Theirs`, so the compiler no longer refuses to print it unframed (fault handle-unframed is green), and read-shape.test.ts does not call it. Nothing too much comes out today.",
+        "test": "Read; data/k3c2-opus/logs/faults-slice.log (handle-unframed)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-685",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 83,
+        "title": "With INVITATION_REQUIRED off the screen promises blocks that do not come along",
+        "evidence": "[missing context] \"Blocks and call restrictions carry over with the linked code\" is untrue while the setting is off: the server does not read the code (README line 66, D-547). The command has the server's settings and does not look. Read, not run. Refuse the linked code, or say so on the screen, while the setting is off.",
+        "test": "Read: auth/replace.ts:92 to 105, main.ts:33",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-601",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/codes.test.ts",
+        "line": 267,
+        "title": "Concurrent tests can release the wrong lock barrier or time out",
+        "evidence": "Fixed in k3c1b.test.ts: both polls name the database and the key. Not done in codes.test.ts: the loops at 267, 317 and 361 still go on after 200 turns without a match.",
+        "test": "data/k3c2-opus/logs/faults-slice.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-602",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3c1b.test.ts",
+        "line": 249,
+        "title": "The call test accepts a missed immediate wake-up",
+        "evidence": "Not fixed. With `decided` taken out of sayEnded (loaded) k3c1b.test.ts stays green, 18 of 18. A wait of 2.5 s still meets the periodic pass of 3 s most of the time, because that pass may come at any moment. The builder's text says that it now proves the immediate wake-up; it does not. Same gap as F-T-053-662, which K3h repairs: expect the event within a few hundred ms and in several rounds, or stop the timer in the test. See logs/fault-602.log.",
+        "test": "data/k3c2-opus/logs/faults-slice.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/codes.ts",
+        "line": 53,
+        "title": "Issuance and registration use different definitions of newest",
+        "evidence": "Fixed: both by lock_seq. No test holds it: with the old order planted again (loaded) codes.test.ts and k3c1b.test.ts stay green, 32 of 32. Registration looks at the line again, so nothing follows from it.",
+        "test": "data/k3c2-opus/logs/faults-slice.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-604",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 68,
+        "title": "The invitation storage and deletion notes still describe plain codes only",
+        "evidence": "The linked exception and the order of the rollout are in. The column has a wrong name, see F-T-053-683.",
+        "test": "data/k3c2-opus/logs/faults-slice.log",
+        "decision": null
+      }
+    ]
+  }
+}

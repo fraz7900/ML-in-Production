@@ -1,0 +1,320 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+WAY SCREENS [
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [4]",
+ "Type the exact handle: [END_1]",
+ "",
+ "Close this account because the person lost their phone.",
+ "│ end_1",
+ "Account since: 2026-12-26 UTC.",
+ "Last used on this phone: about 2026-12-26 UTC.",
+ "Only go on if you know this person and they asked you themselves.",
+ "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+ "Type close to do it, or anything else to go back: [close]",
+ "<clear>",
+ "Invitation code (valid 14 days):",
+ "<code>",
+ "Write it down or send it now. It is not shown again.",
+ "Press Enter when you have written it down: []",
+ "<clear>",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+WAY CODE {
+ "good": {
+  "days": 14
+ },
+ "linked": true,
+ "form": "xxxx xxxx xxxx xxxx"
+}
+WAY FACTS {
+ "withBlanksInTheHeader": 403,
+ "sameHandleAgain": "end_1",
+ "usedTwice": 403,
+ "blocks": [
+  false,
+  true
+ ],
+ "restriction": [
+  {
+   "kind": "practice",
+   "kept": true
+  }
+ ],
+ "friendships": 0,
+ "blockerLooks": 404,
+ "blockedLooks": 404,
+ "strangerLooks": 200,
+ "anewLooksAtBlocker": 404,
+ "anewAsksBlocker": 404,
+ "anewAsksStranger": 201,
+ "friendSees": false,
+ "oldSignIn": 404
+}
+WAY LOG [
+ "close_account account",
+ "invite "
+]
+NO SCREENS [
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [3]",
+ "Did this person have an account before? (yes/no) [no]",
+ "<clear>",
+ "Invitation code (valid 14 days):",
+ "<code>",
+ "Write it down or send it now. It is not shown again.",
+ "Press Enter when you have written it down: []",
+ "<clear>",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+NO FACTS {
+ "blocks": 0,
+ "restrictions": 0,
+ "looksAtBlocker": 200,
+ "asksBlocker": 201,
+ "old": "active"
+}
+FIRST QUESTION "y" -> ["> [3]","Did this person have an account before? (yes/no) [y]","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [q]"]
+FIRST QUESTION "Yes" -> ["> [3]","Did this person have an account before? (yes/no) [Yes]","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [q]"]
+FIRST QUESTION "YES" -> ["> [3]","Did this person have an account before? (yes/no) [YES]","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [q]"]
+FIRST QUESTION "NO" -> ["> [3]","Did this person have an account before? (yes/no) [NO]","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [q]"]
+FIRST QUESTION "n" -> ["> [3]","Did this person have an account before? (yes/no) [n]","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [q]"]
+FIRST QUESTION "" -> ["> [3]","Did this person have an account before? (yes/no) []","<clear>","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [q]"]
+BARRED NEWER [
+ "> [4]",
+ "Type the exact handle: [end_11]",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "That account is closed, and this person already has a newer living account.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+CLOSED ACCOUNT [
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [4]",
+ "Type the exact handle: [end_13]",
+ "That account is already closed. Make a linked invitation code now? Type yes: [yes]",
+ "<clear>",
+ "Invitation code (valid 14 days):",
+ "<code>",
+ "Write it down or send it now. It is not shown again.",
+ "Press Enter when you have written it down: []",
+ "<clear>",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+CLOSED ACCOUNT AFTER [
+ "> [4]",
+ "Type the exact handle: [end_13]",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "That account is closed, and this person already has a newer living account.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+LOOKUP LOG {
+ "lines": 0,
+ "shown": [
+  "│ end_14",
+  "Account since: 2026-12-26 UTC.",
+  "Last used on this phone: about 2026-12-26 UTC."
+ ]
+}
+RACE {
+ "what": "suspended",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is suspended or banned. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> []",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "suspended",
+   "handle": "end_15"
+  }
+ ]
+}
+RACE {
+ "what": "deleted",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is already closed. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> []",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed",
+   "handle": "end_16"
+  }
+ ]
+}
+RACE {
+ "what": "replaced",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is already closed. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> []",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed",
+   "handle": "closed.acct_wqPCTdRFeYJup2BRctnFxYON"
+  },
+  {
+   "status": "active",
+   "handle": "end_17"
+  }
+ ]
+}
+RACE {
+ "what": "renewed",
+ "said": [
+  "<clear>",
+  "Invitation code (valid 14 days):",
+  "<code>",
+  "Write it down or send it now. It is not shown again.",
+  "Press Enter when you have written it down: []",
+  "<clear>",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed",
+   "handle": "end_18"
+  }
+ ]
+}
+RACE {
+ "what": "own word",
+ "said": [
+  "<clear>",
+  "Invitation code (valid 14 days):",
+  "<code>",
+  "Write it down or send it now. It is not shown again.",
+  "Press Enter when you have written it down: []",
+  "<clear>",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed",
+   "handle": "end_19"
+  }
+ ]
+}
+RACE EARLY {
+ "what": "deleted",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "The person has deleted this account. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed"
+  }
+ ]
+}
+RACE EARLY {
+ "what": "replaced",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account changed meanwhile. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed"
+  },
+  {
+   "status": "active"
+  }
+ ]
+}
+REGISTERED BETWEEN [
+ "The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+PROGRESS []
+ ❯ ../../../../data/k3c2-opus/way.probe.test.ts (14 tests | 2 failed) 1930ms
+   × LOOKUP LOG: looking a person up leaves no line in the staff log 16ms
+   × PROGRESS: what the command is told about a closing and a code (main.ts says it after Ctrl-C) 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3c2-opus/way.probe.test.ts > LOOKUP LOG: looking a person up leaves no line in the staff log
+AssertionError: expected 0 to be greater than 0
+ ❯ ../../../../data/k3c2-opus/way.probe.test.ts:109:26
+    107|   const after = (await k.lines()).length;
+    108|   say("LOOKUP LOG", { lines: after - before, shown: printed.filter((li…
+    109|   expect(after - before).toBeGreaterThan(0);
+       |                          ^
+    110| });
+    111|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3c2-opus/way.probe.test.ts > PROGRESS: what the command is told about a closing and a code (main.ts says it after Ctrl-C)
+AssertionError: expected [] to include 'done'
+ ❯ ../../../../data/k3c2-opus/way.probe.test.ts:158:18
+    156|   say("PROGRESS", states);
+    157|   expect(await k.status(person.accountId)).toBe("closed");
+    158|   expect(states).toContain("done");
+       |                  ^
+    159| });
+    160|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  04:01:09
+   Duration  2.71s (tests 74%, transform 17%, import 9%)
+
+
+exit 1
