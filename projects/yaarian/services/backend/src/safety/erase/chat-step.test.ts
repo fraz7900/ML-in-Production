@@ -93,10 +93,14 @@ describe.skipIf(skipDbTests)("eraseChatStep (T-052 F3)", { timeout: 60_000 }, ()
       expect((await suspend(staffServices, "s1", dSusp.accountId, { reason: "rules", until: new Date(Date.now() + 86_400_000) })).answer).toBe("done");
       expect((await ban(staffServices, "s1", dBan.accountId, { reason: "rules" })).answer).toBe("done");
 
-      // Advance line past frDue's removed_at (and past barred_at of susp/ban), while frNotDue stays open until blocked later.
+      // Advance line past frDue's removed_at AND past barred_at of susp/ban, while frNotDue stays after line.
       await suite.pool.query(
-        "UPDATE erase_line SET line = (SELECT removed_at FROM friendships WHERE id = $1) + interval '1 hour' WHERE id = 1",
-        [frDue],
+        `UPDATE erase_line SET line = GREATEST(
+           (SELECT removed_at FROM friendships WHERE id = $1),
+           (SELECT barred_at FROM accounts WHERE id = $2),
+           (SELECT barred_at FROM accounts WHERE id = $3)
+         ) + interval '1 hour' WHERE id = 1`,
+        [frDue, dSusp.accountId, dBan.accountId],
       );
       // Block frNotDue AFTER the line so it is ended-for-good but NOT yet before the line.
       expect((await people.block(l, dNotDue)).statusCode).toBe(204);
