@@ -1,0 +1,54 @@
+loaded GREEN ship-latest-end short 21s 
+loaded red   ship-closings-first short 2s |fault-ship-closings-first| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing)
+loaded GREEN confirm-never-newer short 20s 
+loaded GREEN bar-is-any-line short 21s 
+loaded GREEN in-force-reports-of-one short 24s 
+loaded GREEN in-force-block-of-one short 23s 
+loaded red   in-force-total-of-page short 3s |fault-in-force-total-of-page| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 462: stops at the last page for open reports and in force
+loaded GREEN in-force-deleted-never short 21s 
+loaded red   bar-not-compared short 6s |fault-bar-not-compared| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason
+loaded GREEN expected-no-until short 22s 
+loaded red   expected-no-deleted short 4s |fault-expected-no-deleted| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPe
+loaded red   preserve-closed-not-compared short 19s |fault-preserve-closed-not-compared| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 571: preserve carries closed as well as preserved
+loaded GREEN end-before-log short 22s 
+loaded red   empty-any-text short 10s |fault-empty-any-text| src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen
+loaded red   empty-of-the-deleted short 11s |fault-empty-of-the-deleted| src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line
+loaded red   empty-unlogged short 9s |fault-empty-unlogged| src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account
+loaded red   suspend-carries-nothing short 6s |fault-suspend-carries-nothing| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision r
+loaded red   close-carries-nothing short 5s |fault-close-carries-nothing| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision res
+loaded red   changed-no-state short 8s |fault-changed-no-state| src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen
+loaded red   deleted-unsaid short 19s |fault-deleted-unsaid| src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 572: suspension after deletion during reason choice discloses the deletion
+loaded GREEN newer-unsaid-in-bar short 20s 
+loaded GREEN lift-newer-unsaid short 21s 
+loaded GREEN end-unsaid-in-bar short 21s 
+loaded red   never-tracked short 6s |fault-never-tracked| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle
+loaded red   close-tracked-as-not-done short 7s |fault-close-tracked-as-not-done| src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision
+loaded red   ban-review-offered short 4s |fault-ban-review-offered| src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 479: ban does not offer review
+loaded red   narrow-word-asked short 18s |fault-narrow-word-asked| src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: if window narrows before confirmation, confirmation shows no handle
+loaded red   m-asks-nothing short 18s |fault-m-asks-nothing| src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 577: m asks you_know_them when a new friendship appears after the first report opened
+loaded red   m-notice-stays short 14s |fault-m-notice-stays| src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m
+loaded red   m-to-and-fro short 12s |fault-m-to-and-fro| src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 3 reports: m visits all in time order with X of Y
+loaded red   page-stays short 14s |fault-page-stays| src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 559: closing the only line on the last page moves back to the last page that exists
+loaded GREEN unsure-lost short 20s 
+loaded red   answered-swapped short 5s |fault-answered-swapped| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and susp
+loaded red   caller-swapped short 4s |fault-caller-swapped| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspen
+loaded red   block-swapped short 4s |fault-block-swapped| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspend
+loaded GREEN unknown-block-is-no short 22s 
+loaded GREEN own-line-hidden short 20s 
+loaded red   newer-unsaid short 1s |fault-newer-unsaid| src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for newer account line
+loaded red   in-force-deleted-unsaid short 4s |fault-in-force-deleted-unsaid| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned a
+loaded red   message-raw short 4s |fault-message-raw| src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspended
+loaded red   bio-raw short 7s |fault-bio-raw| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ
+loaded red   kept-bio-raw short 8s |fault-kept-bio-raw| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ
+JOINED red 33s [ship-latest-end, confirm-never-newer, bar-is-any-line, in-force-reports-of-one, in-force-block-of-one, in-force-deleted-never, unknown-block-is-no, own-line-hidden] files staff/screens.ts staff/read.ts |fault-joined| src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block || |fault-joined| src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+loaded GREEN ship-latest-end rest 30s 
+loaded GREEN confirm-never-newer rest 31s 
+loaded GREEN bar-is-any-line rest 35s 
+loaded red   in-force-reports-of-one rest 21s |fault-in-force-reports-of-one| src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block
+loaded red   in-force-block-of-one rest 24s |fault-in-force-block-of-one| src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block
+loaded red   in-force-deleted-never rest 18s |fault-in-force-deleted-never| src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories
+loaded GREEN unknown-block-is-no rest 35s 
+loaded GREEN own-line-hidden rest 30s 
+JOINED GREEN 39s [expected-no-until, end-before-log] files staff/decide.ts 
+JOINED GREEN 25s [newer-unsaid-in-bar, lift-newer-unsaid, end-unsaid-in-bar, unsure-lost] files staff/decisions.ts staff/menu.ts 
+END

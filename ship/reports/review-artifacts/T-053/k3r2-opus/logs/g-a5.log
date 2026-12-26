@@ -1,0 +1,82 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ ../../../../data/k3r2o/a5/a5.test.ts (14 tests | 3 failed) 6905ms
+   ❯ A5 (14)
+     × 573 keep done after loss through both reads 400ms
+     × 573 keep unsure after loss through both reads 366ms
+     × 574 in force does not present an active account as suspended 340ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3r2o/a5/a5.test.ts > A5 > 573 keep done after loss through both reads
+AssertionError: expected [ 'idle', 'running', 'done' ] to deeply equal [ 'running', 'done' ]
+
+- Expected
++ Received
+
+  [
++   "idle",
+    "running",
+    "done",
+  ]
+
+ ❯ ../../../../data/k3r2o/a5/a5.test.ts:78:18
+     76|   const text=await play(["1","1","x","1","ban","q"],{pool,act:decision…
+     77|   expect(commits).toBe(1);
+     78|   expect(states).toEqual(["running",mode==="done"?"done":"not_known"]);
+       |                  ^
+     79|   expect(hits).toBeGreaterThanOrEqual(2);
+     80|   expect(await actions()).toEqual(["ban"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  ../../../../data/k3r2o/a5/a5.test.ts > A5 > 573 keep unsure after loss through both reads
+AssertionError: expected [ 'idle', 'running', 'not_known' ] to deeply equal [ 'running', 'not_known' ]
+
+- Expected
++ Received
+
+  [
++   "idle",
+    "running",
+    "not_known",
+  ]
+
+ ❯ ../../../../data/k3r2o/a5/a5.test.ts:78:18
+     76|   const text=await play(["1","1","x","1","ban","q"],{pool,act:decision…
+     77|   expect(commits).toBe(1);
+     78|   expect(states).toEqual(["running",mode==="done"?"done":"not_known"]);
+       |                  ^
+     79|   expect(hits).toBeGreaterThanOrEqual(2);
+     80|   expect(await actions()).toEqual(["ban"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  ../../../../data/k3r2o/a5/a5.test.ts > A5 > 574 in force does not present an active account as suspended
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3r2o/a5/a5.test.ts:103:23
+    101|   const hook=afterStatement("ORDER BY lower(x.handle)",async()=>{expec…
+    102|   const view=await t.shown(inForce(hook.pool,staff));
+    103|   expect(hook.hits()).toBe(1);
+       |                       ^
+    104|   console.log(574,view.total,view.list.map(l=>l.status),inForceScreen(…
+    105|   expect(view.list.every(l=>["suspended","banned"].includes(l.status))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 11 passed (14)
+   Start at  02:26:26
+   Duration  8.21s (tests 85%, transform 10%, import 5%)
+
+
+exit 1

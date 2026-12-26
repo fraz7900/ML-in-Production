@@ -1,0 +1,80 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+TIMES linked: median 9.9 ms, 80 % 12.4 ms; 201 accountId,handle,sessionToken,expiresAt,ageAssurance [cache-control,connection,content-length,content-type,date,vary]
+TIMES plain: median 5.1 ms, 80 % 6.1 ms; 201 accountId,handle,sessionToken,expiresAt,ageAssurance [cache-control,connection,content-length,content-type,date,vary]
+TIMES linked, line lives again: median 5.2 ms, 80 % 5.9 ms; 403 {"error":"invitation_required"} [cache-control,connection,content-length,content-type,date,vary]
+TIMES used linked: median 2.5 ms, 80 % 2.8 ms; 403 {"error":"invitation_required"} [cache-control,connection,content-length,content-type,date,vary]
+TIMES expired: median 2.3 ms, 80 % 2.9 ms; 403 {"error":"invitation_required"} [cache-control,connection,content-length,content-type,date,vary]
+TIMES wrong: median 2.2 ms, 80 % 2.8 ms; 403 {"error":"invitation_required"} [cache-control,connection,content-length,content-type,date,vary]
+LOGS code in log: false, hash: false, account: false; invite line: {"n":127,"at":"2026-12-26T07:06:03.729747+00:00","staff":"s1","action":"invite","account_id":null,"report_id":null,"reason":null,"suspended_until":null}
+LOST ANSWER: again 201; line closed,closed,active
+DELETED WHILE suspend: code barred, close barred; after a lift: code done
+DELETED WHILE ban: code barred, close barred; after a lift: code done
+NEWEST OF THE LINE SUSPENDED: a code after the older one is answered barred; the second code gives 403
+SUSPENSION RUN OUT: row suspended, closeForPerson barred
+GATE OFF: blocks carried over 0, code still there 1
+039: 3 ms on 20000 accounts and 5000 codes, 5000 kept; deleting an account named by an expired code: 23503
+SAMEPHONE ordinary 201; linked 409 {"error":"conflict"}; again 201  line {"line_id":"dd3d4f94-b515-4ae3-b1f2-cd96fe7e720a","status":"active"} old line {"line_id":"72ac0adc-a80f-4926-a5f8-63e5322c240f","status":"closed"}
+BLOCKRACE 201/204/404 201/204/404 201/204/404 201/204/404 201/204/404 201/204/404 201/204/404 201/204/404 201/204/404 201/204/404 201/204/404 201/204/404
+DELETEDBARRED delete 200; still 403; lift {"answer":"done"}; after 201; blocks 1
+KIND none: median 2.2 ms; 403 {"error":"invitation_required"} cache-control,connection,content-length,content-type,vary
+KIND malformed: median 1.9 ms; 403 {"error":"invitation_required"} cache-control,connection,content-length,content-type,vary
+KIND wrong: median 2.4 ms; 403 {"error":"invitation_required"} cache-control,connection,content-length,content-type,vary
+KIND used: median 2.3 ms; 403 {"error":"invitation_required"} cache-control,connection,content-length,content-type,vary
+KIND expired: median 2.3 ms; 403 {"error":"invitation_required"} cache-control,connection,content-length,content-type,vary
+KIND expired linked: median 2.3 ms; 403 {"error":"invitation_required"} cache-control,connection,content-length,content-type,vary
+KIND newest barred: median 4.8 ms; 403 {"error":"invitation_required"} cache-control,connection,content-length,content-type,vary
+KIND newest living: median 5.1 ms; 403 {"error":"invitation_required"} cache-control,connection,content-length,content-type,vary
+KIND good plain: median 4.7 ms; 201 {"ageAssurance":"declared"} cache-control,connection,content-length,content-type,vary
+KIND good linked: median 9.6 ms; 201 {"ageAssurance":"declared"} cache-control,connection,content-length,content-type,vary
+LOG 284 lines, leaked 0
+DOWN while down accepted; ended 3032 ms after start
+PAIR one code, two phones: 8x 403 invitation_required + joined | 6x joined + 403 invitation_required
+PAIR one code, one phone: 14x joined + joined
+PAIR two codes, two phones: 7x 403 invitation_required + joined | 7x joined + 403 invitation_required
+PAIR two codes, one phone: 14x joined + joined
+PAIR codes for two accounts of one line: 9x 403 invitation_required + joined | 5x joined + 403 invitation_required
+PAIR make + use: 6x still_living + joined | 8x done + joined
+PAIR make + close: 9x done + done | 5x still_living + done
+PAIR make + deletion: 10x still_living + DELETE 200 | 4x done + DELETE 200
+PAIR make + suspend: 7x barred + done | 7x still_living + done
+PAIR make + replacement: 14x still_living + register 201
+PAIR use + suspend of the old one: 9x joined + no_living_account | 5x joined + done
+PAIR use + block of the old one: 14x joined + block 204; then the new one asks the blocker: 404
+PAIR use + replacement of one who is blocked both ways: 14x joined + register 201
+PAIR two uses, old ones blocked both ways, handles taken again: 14x joined + joined
+PAIR close + close: 8x already + done | 6x done + already
+PAIR close + deletion: 6x already + DELETE 200 | 8x done + DELETE 401
+PAIR close + suspend: 6x barred + done | 8x done + no_living_account
+PAIR close + replacement: 4x already + register 201 | 10x done + register 201
+PAIR close + friend request: 2x done + ask 201 | 12x done + ask 404
+PAIR close + message, then + call: 7x done + call 404 | 3x done + message 201 | 4x done + message 404
+DEADLOCKS in this database so far: 0; codes left in logs: 0
+FOUND older code: {"sameLine":true,"restriction":1,"blocks":2,"whomIBlockedSeesMe":404,"whomIBlockedAsksMe":404,"whoBlockedMeSeesMe":404,"iSeeWhoBlockedMe":404}
+FOUND new code (control): {"sameLine":true,"restriction":1,"blocks":2,"whomIBlockedSeesMe":404,"whomIBlockedAsksMe":404,"whoBlockedMeSeesMe":404,"iSeeWhoBlockedMe":404}
+HEARD accepted caller block: stored ended; call.ended@37ms
+HEARD accepted caller suspend: stored ended; call.ended@85ms
+HEARD accepted caller closeForPerson: stored ended; call.ended@36ms
+HEARD accepted callee block: stored ended; call.ended@27ms
+HEARD accepted callee suspend: stored ended; call.ended@82ms
+HEARD accepted callee closeForPerson: stored ended; call.ended@32ms
+HEARD ringing caller block: stored cancelled; call.cancelled@32ms
+HEARD ringing caller suspend: stored cancelled; call.cancelled@40ms
+HEARD ringing caller closeForPerson: stored cancelled; call.cancelled@46ms
+HEARD ringing callee block: stored declined; call.declined@44ms
+HEARD ringing callee suspend: stored declined; call.declined@46ms
+HEARD ringing callee closeForPerson: stored declined; call.declined@32ms
+HEARD request block: friend.request.updated@30ms
+HEARD request suspend: friend.request.updated@33ms
+HEARD request closeForPerson: friend.request.updated@29ms
+
+ Test Files  5 passed (5)
+      Tests  48 passed (48)
+   Start at  02:05:59
+   Duration  125.28s (tests 98%, import 1%)
+
+
+--- stderr
+
+exit 0

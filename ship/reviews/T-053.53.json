@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "8d9319ae7ad02c7d7b2f3f42ee8555ba0b527c11",
+  "base": "8fa069b55b433262496baedb633e06dd99c53f91",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "50577808-63ee-47f6-8bc2-7858a7e605f6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-26T08:13:07.860668+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "PASS. T-053 K3f and K3g, round 2 (delta), fresh Opus, diff 8fa069b5..8d9319ae. The four MAJOR 571, 572, 574 and 576 are fixed in what they were about. 575, 546, 547 and 479 are fixed. Open and MINOR: 548 (not done but for the end), 550 (not for `empty bio`), 551, 468 and 491 (faults that no test notices), and one new, 621: the total of an empty page of `in force`. Point 13 of k3e-brief.md asks for one statement for a list and its total; 621 breaks that sentence. I set it as MINOR because nobody is shown wrongly and nothing can be decided on it; whoever reads the sentence by its letter comes to MAJOR, so please look at that grade. Astra's a5 unchanged but for the database name: 11 of 14; the three red rows (573 twice, 574 once) hook on a list of states and on SQL text that changed, and the promise behind each holds. Old probes now, flood, histories, terminal, sentences: 68 of 70; the two red rows are scripts of the older screen (one never types m, one counts a lock that is no longer taken). histories: 7645 comparisons, 0 wrong. A lift works for a bar from before the log, for a suspension that has run out and for a bar without a line after a lift: nothing is refused for ever. src/staff, src/safety, src/lock-sites, src/pair-lock, one worker: 42 files, 773 of 773; 68 lock sites, 0 violations; typecheck 0, lint 0. Planted faults: 42, all loaded, 31 red, 11 green (named under 551, 468, 491). T-055: F-T-055-81 and F-T-055-126 are fixed by the sentences in the README; F-T-055-82 is open, src/bio-opener.test.ts has not changed since 6296d1a4 (both files of T-055 are in t055-b2-opus-r1.json). No full backend run.",
+    "findings": [
+      {
+        "id": "F-T-053-571",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 238,
+        "title": "Preserve still commits after a second reader closes the report",
+        "evidence": "Fixed. Preserve carries `closed` and the UPDATE compares it in the same statement; closed meanwhile gives changed and stores nothing, in both directions. Close carries `preserved`. The fault preserve-closed-not-compared is red.",
+        "test": "data/k3r2o/a5/a5.test.ts, logs/g-a5.log; data/k3r2o/logs/g-faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-572",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 296,
+        "title": "A pending suspension can change the reason on a deleted account without saying it was deleted",
+        "evidence": "Fixed. The deletion is said for suspend, ban and lift from the reading just before the question. A deletion after that reading gives changed.",
+        "test": "data/k3r2o/a5/a5.test.ts, logs/g-a5.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-574",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 242,
+        "title": "One list can say zero in force and label an active account suspended",
+        "evidence": "Fixed. The rows of `in force`, their standing and the total come from one statement, and so does the list of open reports. In 60 readings beside another reader who bars and lifts, no active person was listed. The rows agree with the readings one by one (reports, block of a reporter, deletion) for lines of several accounts. What is left for an empty page is 621.",
+        "test": "data/k3r2o/a5/a5.test.ts, logs/g-a5.log; data/k3r2o/k3/own.probe.test.ts (574 ROWS, OWN, NOISE)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-576",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 102,
+        "title": "A pending lift removes a new ban with the same reason",
+        "evidence": "Fixed. The number of the bar's line in the staff log is read with the status and compared under the key; a new ban with the same reason gives changed. bar-not-compared is red. Bars without a line can still be lifted (three cases, each Done.).",
+        "test": "data/k3r2o/a5/a5.test.ts, logs/g-a5.log; data/k3r2o/k3/own.probe.test.ts (576 LIFTS)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-575",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 210,
+        "title": "A report can close with a note displayed as no text",
+        "evidence": "Fixed: judged as framed judges it.",
+        "test": "data/k3r2o/a5/a5.test.ts, logs/g-a5.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-546",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 104,
+        "title": "With three accounts of one phone an older friendship is told instead of the last one",
+        "evidence": "Fixed: ordered by the real end. histories.probe.test.ts: 7645 comparisons, 0 wrong. ship-closings-first is red.",
+        "test": "data/k3r2o/k3/histories.probe.test.ts; data/k3r2o/logs/g-old.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-547",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 298,
+        "title": "The confirmation shows the old name when the person has registered anew under another one",
+        "evidence": "Fixed for suspend, ban and lift: the name comes from the reading just before the question. For `empty bio` see t055-b2-opus-r1.json.",
+        "test": "data/k3r2o/k3/now.probe.test.ts; data/k3r2o/logs/g-old.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-548",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 151,
+        "title": "After 'It changed meanwhile' the screen does not say what changed",
+        "evidence": "[ordinary mistake] Done: the end stands on the confirmation. Not done: what is different. Seen at 8d9319ae: preserve refused because the report was closed says 'Now the report is not preserved.'; another reason says 'Now the person is suspended.'; a new ban says 'Now the person is banned.' - each time what the reader knew already. Point 4 of k3e-brief.md asks for reason, end, preserved and closed. Nothing wrong is stored. stateNow reads neither reason nor end, and for a report the view has both words but only one is said. Proposal: say reason and end, both report words, and 'It is a new ban' where the number of the line differs.",
+        "test": "data/k3r2o/k3/own.probe.test.ts (548); data/k3r2o/logs/g-own.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-550",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 266,
+        "title": "Ctrl-C at the confirmation of a second decision says 'The last decision was done.'",
+        "evidence": "[ordinary mistake] Fixed for close, preserve, suspend, ban and lift. Not for `empty bio`: emptyFrom never sets idle. After a preserve that was done, the state while 'Type empty' is asked is still done, so Ctrl-C there prints 'The last decision was done.' although the bio is not emptied. One line at the top of emptyFrom, or once in decideOnReport.",
+        "test": "data/k3r2o/k3/own.probe.test.ts (550); data/k3r2o/logs/g-own.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-551",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3g-closings.test.ts",
+        "line": 1,
+        "title": "Several repairs of this slice are held by no test",
+        "evidence": "[ordinary mistake] Better: suspend and close carry the expected state, never-tracked, close-tracked-as-not-done, changed-no-state and the deletion are held now. Planted at 8d9319ae, loaded, and all tests listed for them green: expected-no-until (the end is not compared), confirm-never-newer, newer-unsaid-in-bar, lift-newer-unsaid and end-unsaid-in-bar (lines of the confirmation), ship-latest-end, unsure-lost (menu.ts: 'It is not known whether it was done.' is not kept), and bar-is-any-line. The last is the one to hold first: with the FIRST line of a bar read in place of the newest, somebody barred a second time could not be lifted from the menu (always 'changed'; this consequence is from reading), and no test says so. The code is right today.",
+        "test": "data/k3r2o/k3/faults-r2.mjs; data/k3r2o/logs/g-faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-468",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3g-closings.test.ts",
+        "line": 39,
+        "title": "Almost no sentence of the screens is held by a test",
+        "evidence": "Mostly done: of the ten sentences planted again eight turn a test red. Still green in screens.ts: unknown-block-is-no (not known is told as no) and own-line-hidden (the line that says that it is the reader's own account).",
+        "test": "data/k3r2o/k3/faults-r2.mjs; data/k3r2o/logs/g-faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-479",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 111,
+        "title": "A ban is offered with the reason review, and the person then reads that they broke the rules",
+        "evidence": "Fixed: review is offered for a suspension only, 4 at a ban does nothing, and the words that the person reads stand beside each reason. ban-review-offered is red.",
+        "test": "data/k3r2o/k3/sentences.probe.test.ts (BAN FOR REVIEW); data/k3r2o/logs/g-old.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-491",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/lift-and-end.test.ts",
+        "line": 1,
+        "title": "No test sees the end judged before the log line is written",
+        "evidence": "Not done: with the clock looked at before writeStaffLog in place of after it, decide, lift-and-end and all nine newer files stay green. The code is right.",
+        "test": "data/k3r2o/k3/faults-r2.mjs (end-before-log); data/k3r2o/logs/g-faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-621",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/read.ts",
+        "line": 275,
+        "title": "An empty page of `in force` takes its total from a second statement: 'In force now: 1' with nobody under it",
+        "evidence": "[ordinary mistake] When the one statement gives no row, the total is counted by another one. Somebody barred between the two gives total 1 with an empty list; the screen is only 'In force now: 1. Page 1.' Shown once with a hook between the two statements, and by itself in 4 and 7 of 60 readings beside a reader who bars and lifts; every one had an empty list. The next reading is right, and no line can be chosen, so nothing wrong can be decided. It is the rest of 574 (k3e-brief.md point 13). Proposal: take the total in the same statement also for no rows, for example FROM tot LEFT JOIN chosen ON true. [Orchestrator, 2026-12-26: the reviewer graded this MINOR and asked. Point 13 of k3e-brief.md asks for list and totals from one snapshot; the point is broken and a reproduction is saved, so by the rubric it is MAJOR and K3g is a FAIL.]",
+        "test": "data/k3r2o/k3/own.probe.test.ts (574 EMPTY PAGE, 574 NOISE); data/k3r2o/logs/g-574.log",
+        "decision": null
+      }
+    ]
+  }
+}

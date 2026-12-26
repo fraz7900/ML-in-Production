@@ -1,0 +1,33 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL onlyTea ./a14.test.ts
+  ● ten previews and sends match, only one request per double click
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"introPromptId": "ask_song", "to": "acct_BBBBBBBBBBBBBBBBBBBBBB"}
+    Received: undefined
+
+      144 |  const w=await visit();for(const [id,q] of Object.entries(INTRO_PROMPTS))if(q.kind==="question"){
+      145 |    await tap("Ask a question");await tap(q.text);expect(app.text()).toContain("You will send:"+q.text+"Send this question");
+    > 146 |    click("Send this question");click("Send this question");await app.pass();expect(w.posts.at(-1)).toEqual({to:FRIEND,introPromptId:id})
+          |                                                                                                    ^
+      147 |  } expect(w.posts).toHaveLength(10);expect(app.problems).toEqual([])
+      148 | });
+      149 | it("draft and profile update agree",()=>{
+
+      at Object.toEqual (../../../../data/astra-a14/a14.test.ts:146:100)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 21 skipped, 22 total
+Snapshots:   0 total
+Time:        4.963 s
+Ran all test suites with tests matching "ten previews".

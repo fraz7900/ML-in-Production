@@ -1,0 +1,59 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+  console.info
+    the app deals with the phone's back button on the changed form: true | asks: true
+
+      at Object.info (../../../../data/last3-opus/app-last-p/bio-r2/form7.test.ts:86:11)
+
+  console.info
+    a space more: [{"interests":["music"],"languages":["en"],"bio":"first words"}]
+
+      at Object.info (../../../../data/last3-opus/app-last-p/bio-r2/form7.test.ts:188:13)
+
+  console.info
+    Keyboard.dismiss calls at the question: 1
+
+      at Object.info (../../../../data/last3-opus/app-last-p/bio-r2/form7.test.ts:198:11)
+
+  console.info
+    the sentence is still there after the chip was taken away: false
+
+      at Object.info (../../../../data/last3-opus/app-last-p/bio-r2/form7.test.ts:206:11)
+
+  console.info
+    still in the list after a late 'gone': true
+
+      at Object.info (../../../../data/last3-opus/app-last-p/bio-r2/form7.test.ts:254:13)
+
+FAIL none ./form7.test.ts (7.032 s)
+  ● two savings: the first fails, more is changed, the second takes all; twice tapped goes once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      135 |     expect([name, w.app.text().includes(ASKS), w.field()]).toEqual([name, false, `${TEXT}!`]);
+      136 |   }
+    > 137 |   expect(await phoneBack()).toBe(false);
+          |                             ^
+      138 |   w.held[0]!.answer(await w.held[0]!.now());
+      139 |   await w.app.pass();
+      140 |   expect(w.server.saved).toEqual([{ languages: ["en", "ur"], interests: ["chess"], bio: `${TEXT}!` }]);
+
+      at Object.toBe (../../../../data/last3-opus/app-last-p/bio-r2/form7.test.ts:137:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 25 passed, 26 total
+Snapshots:   0 total
+Time:        7.115 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

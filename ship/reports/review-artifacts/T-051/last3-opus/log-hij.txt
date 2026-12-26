@@ -1,0 +1,768 @@
+  console.log
+    foreground, connection lost and possible again at once (Wi-Fi to mobile, server restart): median 4200, 90% 5650, longest 5850 ms
+    return, the connection still open: median 50, 90% 50, longest 50 ms
+    return, the closing is noticed at the return: median 50, 90% 50, longest 50 ms
+    return, REST works and events never open: median 50, 90% 50, longest 50 ms
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:100:11)
+
+  console.log
+    return, connected: [["GET /v1/friendships",1],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",1]] first at 0,0
+    return and closing together: [["GET /v1/account/status",1],["GET /v1/friendships",2],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",2]] first at 0,0,0,1300,1300
+    reconnection alone: [["GET /v1/friendships",1],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",1],["GET /v1/account/status",1]] first at 950,950,4326
+    return, away, return within 3 s: [["GET /v1/friendships",3],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",3]] first at 0,0,1500,1500,3000,3000
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:119:11)
+
+  console.log
+    after a sleep: 1 readings of the history; shown: true
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:131:11)
+
+  console.log
+    before 0, one second after the return 0, 2.5 s after it 0:
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:153:11)
+
+  console.log
+    longer lists left alone and not up to date 0, taps on somebody who is gone 0; old 81
+    0: reconnect > return > more > more > goes > comes
+    1: goes > more > return > comes > return > reconnect
+    2: reconnect > reconnect > reconnect > goes > comes > reconnect
+    3: return > reconnect > goes > reconnect > more > comes
+    6: more > goes > comes > reconnect > more > reconnect
+    gaps 200
+    0:  after reconnect > return > more > more > goes > comes
+    1:  after goes > more > return > comes > return > reconnect
+    2:  after reconnect > reconnect > reconnect > goes > comes > reconnect
+    3:  after return > reconnect > goes > reconnect > more > comes
+    4:  after goes > return > return > reconnect > return > reconnect
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:207:11)
+
+  console.log
+    told after: median 64500, longest 70000 ms
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:245:11)
+
+FAIL ../../../../data/last3-opus/app-last-q/hij/timed.test.ts (15.389 s)
+  ● page 4 of a search, a second away: what is on the screen
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      54 |   const front = async () => { [...fronts].forEach((heard) => heard("active")); await settle(); };
+      55 |   const press = async (label: string) => { s.tap(label); await step(slow + 10); };
+    > 56 |   const card = async (name: string) => { s.hosts().find((h) => typeof h.props.onClick === "function" && s.words(h).startsWith(name))!.props.onClick({ nativeEvent: {}, stopPropagation() {}, preventDefault() {}, persist() {} }); await step(slow + 10); };
+         |                                                                                                                                     ^
+      57 |   /** Milliseconds until `there`; the network lets a waiting socket open `connect` ms after it was made. */
+      58 |   const until = async (there: () => boolean, connect: number | null, limit = 40_000) => {
+      59 |     const from = Date.now(); const made = new Map<Socket, number>();
+
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:56:133)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as card] (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:56:13)
+      at Object.card (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:154:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 'Show more' on its way when the first page is read anew: nobody is left out
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 11
+    + Received  +  1
+
+    - Array [
+    -   0,
+    -   1,
+    -   2,
+    -   3,
+    -   4,
+    -   5,
+    -   6,
+    -   7,
+    -   8,
+    - ]
+    + Array []
+
+      159 | test("'Show more' on its way when the first page is read anew: nobody is left out", async () => {
+      160 |   const p = await phone(); await p.open(); await step(10_000); await searching(p, 2);
+    > 161 |   expect(shown(p)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+          |                    ^
+      162 |   p.w.slow = () => 3_000; // the next page is slow
+      163 |   p.s.tap("Show more"); await settle();
+      164 |   p.w.slow = () => 50; // the reading is quick
+
+      at Object.toEqual (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:161:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● orders: 200 random orders of readings and pages, nothing old wins and no gap
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 83
+
+    - Array []
+    + Array [
+    +   "0: reconnect > return > more > more > goes > comes",
+    +   "1: goes > more > return > comes > return > reconnect",
+    +   "2: reconnect > reconnect > reconnect > goes > comes > reconnect",
+    +   "3: return > reconnect > goes > reconnect > more > comes",
+    +   "6: more > goes > comes > reconnect > more > reconnect",
+    +   "10: more > goes > return > more > return > comes",
+    +   "11: more > goes > comes > reconnect > reconnect > more",
+    +   "15: return > return > goes > reconnect > comes > more",
+    +   "16: more > goes > more > comes > more > more",
+    +   "17: more > goes > comes > reconnect > reconnect > reconnect",
+    +   "20: more > goes > comes > return > reconnect > reconnect",
+    +   "21: goes > more > reconnect > more > more > comes",
+    +   "23: return > goes > return > more > comes > return",
+    +   "24: reconnect > return > more > goes > comes > more",
+    +   "34: goes > comes > goes > more > reconnect > comes",
+    +   "40: return > reconnect > goes > reconnect > more > comes",
+    +   "42: reconnect > return > more > return > more > return",
+    +   "45: goes > comes > reconnect > goes > more > comes",
+    +   "53: reconnect > reconnect > return > more > return > more",
+    +   "55: goes > more > comes > goes > comes > return",
+    +   "56: more > return > more > reconnect > return > reconnect",
+    +   "61: return > reconnect > goes > more > return > comes",
+    +   "63: return > more > return > reconnect > return > return",
+    +   "66: more > return > reconnect > reconnect > more > reconnect",
+    +   "67: more > more > reconnect > goes > comes > reconnect",
+    +   "70: more > reconnect > goes > comes > return > more",
+    +   "71: goes > more > reconnect > return > more > comes",
+    +   "75: goes > comes > goes > reconnect > comes > reconnect",
+    +   "78: goes > more > comes > goes > comes > reconnect",
+    +   "81: more > return > return > reconnect > reconnect > return",
+    +   "82: goes > more > reconnect > comes > reconnect > return",
+    +   "84: goes > more > reconnect > more > return > comes",
+    +   "87: reconnect > goes > return > comes > more > reconnect",
+    +   "91: reconnect > more > reconnect > goes > more > comes",
+    +   "98: goes > return > more > return > more > comes",
+    +   "99: reconnect > more > reconnect > more > reconnect > more",
+    +   "102: more > goes > return > reconnect > return > comes",
+    +   "103: reconnect > reconnect > goes > comes > reconnect > more",
+    +   "104: goes > return > comes > more > more > more",
+    +   "106: return > reconnect > goes > more > comes > more",
+    +   "107: goes > reconnect > more > comes > more > more",
+    +   "109: reconnect > more > return > return > reconnect > more",
+    +   "110: reconnect > goes > comes > return > more > more",
+    +   "111: more > more > more > more > reconnect > return",
+    +   "112: goes > comes > goes > comes > return > return",
+    +   "117: reconnect > return > return > goes > comes > reconnect",
+    +   "118: goes > more > comes > more > return > return",
+    +   "119: more > return > reconnect > more > return > more",
+    +   "122: reconnect > goes > comes > more > goes > comes",
+    +   "123: goes > comes > reconnect > goes > comes > return",
+    +   "124: goes > more > comes > reconnect > reconnect > reconnect",
+    +   "125: reconnect > return > goes > reconnect > return > comes",
+    +   "126: more > goes > more > comes > reconnect > more",
+    +   "127: reconnect > more > return > goes > comes > reconnect",
+    +   "128: reconnect > goes > comes > return > return > more",
+    +   "129: more > more > goes > comes > goes > comes",
+    +   "140: goes > more > reconnect > reconnect > reconnect > comes",
+    +   "141: goes > comes > goes > comes > reconnect > reconnect",
+    +   "145: reconnect > more > more > reconnect > reconnect > return",
+    +   "149: goes > reconnect > reconnect > reconnect > comes > reconnect",
+    +   "150: return > goes > comes > return > return > return",
+    +   "152: goes > more > return > comes > return > more",
+    +   "153: return > return > return > more > goes > comes",
+    +   "154: goes > more > more > return > comes > return",
+    +   "155: goes > return > reconnect > reconnect > comes > reconnect",
+    +   "158: goes > reconnect > return > reconnect > reconnect > comes",
+    +   "162: return > return > reconnect > reconnect > goes > comes",
+    +   "163: return > more > reconnect > goes > reconnect > comes",
+    +   "164: goes > return > reconnect > return > more > comes",
+    +   "167: more > return > goes > more > comes > reconnect",
+    +   "168: reconnect > reconnect > return > more > reconnect > return",
+    +   "175: return > reconnect > reconnect > more > more > reconnect",
+    +   "179: goes > reconnect > return > comes > reconnect > return",
+    +   "183: reconnect > more > return > goes > comes > reconnect",
+    +   "184: return > reconnect > reconnect > return > goes > comes",
+    +   "185: more > reconnect > more > return > more > reconnect",
+    +   "188: goes > comes > goes > comes > reconnect > more",
+    +   "190: more > reconnect > more > goes > comes > reconnect",
+    +   "196: more > goes > reconnect > reconnect > more > comes",
+    +   "198: return > goes > comes > more > return > reconnect",
+    +   "199: goes > return > more > more > comes > more",
+    + ]
+
+      206 |   }
+      207 |   console.log(`longer lists left alone and not up to date ${left.length}, taps on somebody who is gone ${taps}; old ${old.length}\n${old.slice(0, 5).join("\n")}\ngaps ${gap.length}\n${gap.slice(0, 5).join("\n")}`);
+    > 208 |   expect(old).toEqual([]); expect(gap).toEqual([]);
+          |               ^
+      209 | }, 200_000);
+      210 |
+      211 | test("requests list, friends list, chat, profile: an old answer that comes last changes nothing", async () => {
+
+      at Object.toEqual (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:208:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● requests list, friends list, chat, profile: an old answer that comes last changes nothing
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      54 |   const front = async () => { [...fronts].forEach((heard) => heard("active")); await settle(); };
+      55 |   const press = async (label: string) => { s.tap(label); await step(slow + 10); };
+    > 56 |   const card = async (name: string) => { s.hosts().find((h) => typeof h.props.onClick === "function" && s.words(h).startsWith(name))!.props.onClick({ nativeEvent: {}, stopPropagation() {}, preventDefault() {}, persist() {} }); await step(slow + 10); };
+         |                                                                                                                                     ^
+      57 |   /** Milliseconds until `there`; the network lets a waiting socket open `connect` ms after it was made. */
+      58 |   const until = async (there: () => boolean, connect: number | null, limit = 40_000) => {
+      59 |     const from = Date.now(); const made = new Map<Socket, number>();
+
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:56:133)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as card] (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:56:13)
+      at Object.card (../../../../data/last3-opus/app-last-q/hij/timed.test.ts:225:91)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    after sending, still at the form: about hello m2; buttons Back | Block | Harassment | Hate | Sexual content | Someone under 18 | Threats or violence | Self-harm | Spam or scam | Impersonation | Other; said ["Thanks, we received your report."]
+    after thanks, report about the message: "Send report" can be tapped: false; reports sent: [{"category":"harassment","text":"they were rude","messageId":"msg_m1XXXXXXXXXXXXXXXXXXXX"}]; said ["Thanks, we received your report."]
+    after thanks, report about the person: "Send report" can be tapped: false; reports sent: [{"category":"harassment","text":"they were rude"}]; said ["Thanks, we received your report."]
+    two messages in one tick: shown hello m3, sent msg_m3XXXXXXXXXXXXXXXXXXXX
+    m1 on its way at m2's form: words "words about m1" then "words about m1"; texts ["What happened? (optional)","Please do not write names, addresses or phone numbers.","Send report"]; said []; sent ["msg_m1XXXXXXXXXXXXXXXXXXXX"]
+    failed: ["Please do not write names, addresses or phone numbers.","Send report","Something went wrong. Please try again."]; said ["Something went wrong. Please try again."]
+    failed, after Back: ["Block","Your report about calm_fox may not have been sent. Try again.","Try again","Close"]
+    failed, then m3: about hello m3, words "words about m2"
+    Try again at m3's form: sent msg_m2XXXXXXXXXXXXXXXXXXXX,msg_m2XXXXXXXXXXXXXXXXXXXX; words now "words about m2"; texts ["What happened? (optional)","Please do not write names, addresses or phone numbers.","Send report"]
+    a return at the form: 1 readings of the messages, 1 of the friends; said []
+    call over the form: buttons during ["Back","Block","Harassment","Hate","Sexual content","Someone under 18","Threats or violence","Self-harm","Spam or scam","Impersonation","Other","Send report","Report","Block","Decline"]; after: about hello m2, words "half", buttons ["Back","Block","Harassment","Hate","Sexual content","Someone under 18","Threats or violence","Self-harm","Spam or scam","Impersonation","Other","Send report","Report","Block","Close"]
+    too old: texts ["Please update Yaarian","This version is too old and no longer works properly. Get the new version the same way you got this one.","Not now"]; buttons ["Not now"]
+    after Not now: about hello m2, words "half"
+    suspended at the form: ["Yaarian","Your account is suspended.\nReason: our rules were broken.","Check again","Sign out"]; buttons ["Check again","Sign out","Delete my account"]
+    lifted: ["Friends","C","calm_fox","Friends","Find friends","Requests"]; buttons ["Ccalm_fox","Friends","Find friends","Requests","Settings","Try again","Close"]
+    gone, words "": ["Back","Report","This chat is no longer available. You can still send your report.","About this message:","hello m2","Block","What is the problem?","Harassment","Hate","Sexual content","Someone under 18","Threats or violence","Self-harm","Spam or scam","Impersonation","Other","What happened? (optional)","Please do not write names, addresses or phone numbers.","Send report"]; said ["This chat is no longer available. You can still send your report."]
+    gone, sent: ["Send report","Thanks, we received your report."]; after Back ["Friends","This chat is no longer available. Anything you had not sent in it is gone.","No friends yet. Browse to find people and send a request."]
+    gone, words "half": ["Back","Report","This chat is no longer available. You can still send your report.","About this message:","hello m2","Block","What is the problem?","Harassment","Hate","Sexual content","Someone under 18","Threats or violence","Self-harm","Spam or scam","Impersonation","Other","What happened? (optional)","Please do not write names, addresses or phone numbers.","Send report"]; said ["This chat is no longer available. You can still send your report."]
+    gone, sent: ["Send report","Thanks, we received your report."]; after Back ["Friends","This chat is no longer available. Anything you had not sent in it is gone.","No friends yet. Browse to find people and send a request."]
+    401 at the form: ["Welcome to Yaarian","Make friends and chat now; voice calls are coming soon.","Choose a handle","Pick a nickname. Don't use your real name."]
+    Block from the form: requests 0, then ["Back","Report","About this message:","hello m2"]
+    failed Block: ["Report","Block","We don't know if this person is blocked. Please try again."]; at the form ["Send report","We don't know if calm_fox is blocked. Try again.","Try again","Close"]
+    random orders: 112 reports, 104 with a message; wrong: 0
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/report.test.ts:12:24)
+
+FAIL ../../../../data/last3-opus/app-last-q/hij/report.test.ts (6.761 s)
+  ● T4 words typed for one message, then another message
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1
+    Received:   0
+
+      51 |   await e.tap("calm_fox"); await step(100);
+      52 |   const reports = () => t.bodies.filter(({ line }) => line === REPORTS).map(({ body }) => body);
+    > 53 |   const form = async (n: number) => { const at = e.buttons().filter((one) => one === "Report message").length; expect(at).toBeGreaterThan(n); await e.tap("Report message", n); };
+         |                                                                                                                           ^
+      54 |   return { t, e, reports, form };
+      55 | }
+      56 |
+
+      at Object.toBeGreaterThan (../../../../data/last3-opus/app-last-q/hij/report.test.ts:53:123)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as form] (../../../../data/last3-opus/app-last-q/hij/report.test.ts:53:13)
+      at Object.form (../../../../data/last3-opus/app-last-q/hij/report.test.ts:96:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T2 the hidden chat: goes on reading, new messages are there after Back, nothing is said
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "hello m5"
+    Received string:    "Back,Report,About this message:,hello m1,Block,What is the problem?,Harassment,Hate,Sexual content,Someone under 18,Threats or violence,Self-harm,Spam or scam,Impersonation,Other,What happened? (optional),Please do not write names, addresses or phone numbers.,Send report"
+
+      137 |   rows.push(`a return at the form: ${c.t.count(HISTORY) - before} readings of the messages, ${c.t.count(FRIENDS) - friends} of the friends; said ${JSON.stringify(said)}`);
+      138 |   expect(c.e.about()).toBe("hello m1");
+    > 139 |   await c.e.tap("Back"); expect(c.e.texts().join()).toContain("hello m5");
+          |                                                     ^
+      140 |   // A message of one's own that fails while the form is open.
+      141 |   c.t.w.special.set("POST /v1/friendships", () => no(500, "internal"));
+      142 |   const line = [...new Set(c.t.all.map((one) => one.line))].join(); void line;
+
+      at Object.toContain (../../../../data/last3-opus/app-last-q/hij/report.test.ts:139:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T12 the own account is deleted on another phone; T14 Block from the form
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      202 |   const d = await chat(); await d.form(1); await d.e.type(WORDS, "half"); await d.e.tap("Block"); await step(200);
+      203 |   rows.push(`Block from the form: requests ${d.t.count("POST /v1/blocks")}, then ${JSON.stringify(d.e.texts().slice(0, 4))}`);
+    > 204 |   expect(d.t.count("POST /v1/blocks")).toBe(1); expect(d.e.about()).toBeNull(); d.t.s.render(null);
+          |                                        ^
+      205 | });
+      206 |
+      207 | test("T17 a Block that failed in the chat, then Report message", async () => {
+
+      at Object.toBe (../../../../data/last3-opus/app-last-q/hij/report.test.ts:204:40)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last3-opus/app-last-q/hij/more.test.ts
+  ● search: 'Show more' was tapped, the app went away and came back: no pages are missing in the middle
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 11
+    + Received  +  1
+
+    - Array [
+    -   0,
+    -   1,
+    -   2,
+    -   3,
+    -   4,
+    -   5,
+    -   6,
+    -   7,
+    -   8,
+    - ]
+    + Array []
+
+      58 |   const shown = () => [...new Set(p.s.text().match(/person_\d+?(?=en)/g) ?? [])].map((one) => Number(one.slice(7)));
+      59 |   await p.press("Find friends"); await p.press("music"); await p.press("Browse"); await p.press("Show more"); await p.press("Show more");
+    > 60 |   expect(shown()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+         |                   ^
+      61 |   p.slow(5_000); p.s.tap("Show more"); await settle(); // page 4 takes five seconds
+      62 |   p.slow(50); await p.front(); await step(3_000); console.log("after the return:", shown().join(","));
+      63 |   await step(3_000); console.log("after page 4 has come:", shown().join(","));
+
+      at Object.toEqual (../../../../data/last3-opus/app-last-q/hij/more.test.ts:60:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 289 on ios › the open profile ends beneath a ringing call: said once, when it is seen, and never again
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      49 |   const front = async () => { [...fronts].forEach((heard) => heard("active")); await settle(); };
+      50 |   const press = async (label: string) => { s.tap(label); await step(60); };
+    > 51 |   const card = async (name: string) => { s.hosts().find((h) => typeof h.props.onClick === "function" && s.words(h).startsWith(name))!.props.onClick({ nativeEvent: {}, stopPropagation() {}, preventDefault() {}, persist() {} }); await step(60); };
+         |                                                                                                                                     ^
+      52 |   return { s, answers, good, owner, front, press, card, slow: (ms: number) => void (slow = ms) };
+      53 | }
+      54 |
+
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-q/hij/more.test.ts:51:133)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as card] (../../../../data/last3-opus/app-last-q/hij/more.test.ts:51:13)
+      at card (../../../../data/last3-opus/app-last-q/hij/more.test.ts:73:171)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 289 on android › the open profile ends beneath a ringing call: said once, when it is seen, and never again
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      49 |   const front = async () => { [...fronts].forEach((heard) => heard("active")); await settle(); };
+      50 |   const press = async (label: string) => { s.tap(label); await step(60); };
+    > 51 |   const card = async (name: string) => { s.hosts().find((h) => typeof h.props.onClick === "function" && s.words(h).startsWith(name))!.props.onClick({ nativeEvent: {}, stopPropagation() {}, preventDefault() {}, persist() {} }); await step(60); };
+         |                                                                                                                                     ^
+      52 |   return { s, answers, good, owner, front, press, card, slow: (ms: number) => void (slow = ms) };
+      53 | }
+      54 |
+
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-q/hij/more.test.ts:51:133)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as card] (../../../../data/last3-opus/app-last-q/hij/more.test.ts:51:13)
+      at card (../../../../data/last3-opus/app-last-q/hij/more.test.ts:73:171)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 303 by a finger › the panel's Block: the second tap of a double tap, begun inside and held past the second
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    - ]
+    + Array []
+
+      132 |     const s = mount(React.createElement(PracticeReport, { reporting: reporting as never, reported: { requestId: "r", accountId: FRIEND, name: "calm_fox" } as never, covered: () => false }));
+      133 |     await step(300); const finger = down(s, "Block"); await step(1_000); await finger.up(); expect(blocked).toEqual([]);
+    > 134 |     await down(s, "Block").up(); expect(blocked).toEqual([FRIEND]); expect(s.errors).toEqual([]); s.render(null);
+          |                                                  ^
+      135 |   });
+      136 | });
+      137 |
+
+      at Object.toEqual (../../../../data/last3-opus/app-last-q/hij/more.test.ts:134:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    events refused, person active: 11 status, 11 requests, at most 1 at once, least gap 308.926 s, barred false
+    no network: 11 status, 11 requests, at most 1 at once, least gap 60.02 s, barred false
+    events refused, every answer after 9.9 s: 11 status, 11 requests, at most 1 at once, least gap 301.57 s, barred false
+    events refused, every answer after 11 s: 11 status, 11 requests, at most 1 at once, least gap 70 s, barred false
+    events refused, renewals refused and due: 10 status, 10 requests, at most 1 at once, least gap 304.545 s, barred false
+    events accepted and closed at once: 60 status, 222 requests, at most 1 at once, least gap 60 s, barred false
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/watch.test.ts:111:11)
+
+  console.log
+    rounds 25; learned 21; longest awake wait 344.5 s; questions 126; busiest hour 7; at once: [[1,21],[2,4]]
+    late:
+    
+    wrong:
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/watch.test.ts:155:11)
+
+  console.log
+    the update notice: beneath 0, after 1; drawn true
+
+      at log (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:51:11)
+
+  console.log
+    a call: beneath 0, after 1; drawn true
+
+      at log (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:51:11)
+
+  console.log
+    after Back: "never sent" | FriendsThis chat is no longer available. Anything you had not sent in it is gone.No friend
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:104:11)
+
+  console.log
+    said: ["This chat is no longer available. Anything you had not sent in it is gone."] live lines: 1
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:165:11)
+
+FAIL ../../../../data/last3-opus/app-last-q/hij/joined.test.ts (6.63 s)
+  ● an open chat, then suspended and lifted: nothing of the chat stays, the list is read again
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "suspended"
+    Received string:    "Backcalm_foxVoice calls are coming soon.hello abcReport messageMessageSendReportBlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send report"
+
+      71 |   a.server.barred = { status: "suspended", reason: "rules", until: null };
+      72 |   Socket.all.at(-1)!.onclose?.(); await turn(); await turn();
+    > 73 |   expect(s.text()).toContain("suspended"); expect(s.text()).not.toContain("hello abc");
+         |                    ^
+      74 |   gone(a); a.server.barred = null;
+      75 |   await press(s, "Check again"); await turn();
+      76 |   expect(s.text()).toContain("No friends yet"); expect(s.text()).not.toContain("half written");
+
+      at Object.toContain (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:73:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the report's words, form open, the person goes under a call: kept, sent to that person, gone after
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   ObjectContaining {
+    -     "category": "harassment",
+    -     "context": "chat",
+    -     "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     "text": "what they did",
+    -   },
+    - ]
+    + Array []
+
+      91 |   if (/disabled/.test("") || a.count("POST /v1/reports") === 0) { await press(s, "Send report"); if (a.count("POST /v1/reports") === 0) { await press(s, "Harassment"); await press(s, "Send report"); } }
+      92 |   const bodies = a.sent.filter(({ line }) => line === "POST /v1/reports").map(({ body }) => JSON.parse(body as string));
+    > 93 |   expect(bodies).toEqual([expect.objectContaining({ targetAccountId: FRIEND, context: "chat", category: "harassment", text: "what they did" })]);
+         |                  ^
+      94 |   expect(box(a).draft(FRIEND)).toBe("");
+      95 |   await press(s, "Back");
+      96 |   expect(s.text()).toContain(CHAT_GONE_TEXT); expect(s.text()).not.toContain("calm_fox");
+
+      at toEqual (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:93:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the report's words, form closed, the person goes under a call: kept, sent to that person, gone after
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   ObjectContaining {
+    -     "category": "harassment",
+    -     "context": "chat",
+    -     "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     "text": "what they did",
+    -   },
+    - ]
+    + Array []
+
+      91 |   if (/disabled/.test("") || a.count("POST /v1/reports") === 0) { await press(s, "Send report"); if (a.count("POST /v1/reports") === 0) { await press(s, "Harassment"); await press(s, "Send report"); } }
+      92 |   const bodies = a.sent.filter(({ line }) => line === "POST /v1/reports").map(({ body }) => JSON.parse(body as string));
+    > 93 |   expect(bodies).toEqual([expect.objectContaining({ targetAccountId: FRIEND, context: "chat", category: "harassment", text: "what they did" })]);
+         |                  ^
+      94 |   expect(box(a).draft(FRIEND)).toBe("");
+      95 |   await press(s, "Back");
+      96 |   expect(s.text()).toContain(CHAT_GONE_TEXT); expect(s.text()).not.toContain("calm_fox");
+
+      at toEqual (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:93:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a report on its way when the person goes, its answer late: no words left, no report view that stays
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "sent just now"
+
+      123 |   gone(a); await a.front(); await turn();
+      124 |   late.resolve(new Response(null, { status: 204 })); await turn(); await turn();
+    > 125 |   expect(box(a).draft(FRIEND)).toBe("");
+          |                                ^
+      126 |   expect(s.text()).toContain("Thanks, we received your report.");
+      127 |   await press(s, "Back"); expect(s.text()).toContain(CHAT_GONE_TEXT);
+      128 | });
+
+      at Object.toBe (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:125:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a profile with words, form closed, the person goes; the other person's profile next
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+      135 |   a.answers.set("POST /v1/reports", () => new Response(null, { status: 204 }));
+      136 |   const s = await a.start(); roots.push(s); await a.online();
+    > 137 |   const card = async (name: string) => { s.hosts().find((h) => typeof h.props.onClick === "function" && s.words(h).startsWith(name))!.props.onClick({ nativeEvent: {}, stopPropagation() {}, preventDefault() {}, persist() {} }); await turn(); await turn(); };
+          |                                                                                                                                     ^
+      138 |   await press(s, "Find friends"); await press(s, "music"); await press(s, "Browse"); await card("calm_fox");
+      139 |   await press(s, "Report"); await type(s, "about the fox"); await press(s, "Report");
+      140 |   gone(a); await a.front(); await turn();
+
+      at ../../../../data/last3-opus/app-last-q/hij/joined.test.ts:137:133
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:137:13)
+      at Object.card (../../../../data/last3-opus/app-last-q/hij/joined.test.ts:138:92)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    signs out [] closed twice by the probe: ; sockets with the old key in:
+
+      at log (../../../../data/last3-opus/app-last-q/hij/silence.test.ts:101:11)
+
+  console.log
+    401 [] closed twice by the probe: ; sockets with the old key in:
+
+      at log (../../../../data/last3-opus/app-last-q/hij/silence.test.ts:101:11)
+
+  console.log
+    deletes [] closed twice by the probe: ; sockets with the old key in:
+
+      at log (../../../../data/last3-opus/app-last-q/hij/silence.test.ts:101:11)
+
+  console.log
+    suspended [] closed twice by the probe: ; sockets with the old key in:
+
+      at log (../../../../data/last3-opus/app-last-q/hij/silence.test.ts:101:11)
+
+  console.log
+    suspended, then signs out [] closed twice by the probe: ; sockets with the old key in:
+
+      at log (../../../../data/last3-opus/app-last-q/hij/silence.test.ts:101:11)
+
+  console.log
+    watched false, Not now: scope none, deletion unknown, before ["Keep my account (off)","Delete for good (off)"], sending: Delete your account?Your profile disappears at once, and you ["Keep my account (off)","Delete for good (off)"]
+       an hour: [], sockets 0 not closed by the app, buttons ["Not now","Delete for good"]
+       then: signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. I
+    watched false, Delete for good: scope none, deletion unknown, before ["Keep my account (off)","Delete for good (off)"], sending: Delete your account?Your profile disappears at once, and you ["Keep my account (off)","Delete for good (off)"]
+       an hour: [], sockets 0 not closed by the app, buttons ["Not now","Delete for good"]
+       then: signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. I
+    watched false, back at the end: scope none, deletion unknown, before ["Keep my account (off)","Delete for good (off)"], sending: Delete your account?Your profile disappears at once, and you ["Keep my account (off)","Delete for good (off)"]
+       an hour: [], sockets 0 not closed by the app, buttons ["Not now","Delete for good"]
+       then: signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. I
+    watched true, Not now: scope none, deletion unknown, before ["Keep my account (off)","Delete for good (off)"], sending: Delete your account?Your profile disappears at once, and you ["Keep my account (off)","Delete for good (off)"]
+       an hour: [], sockets 3 not closed by the app, buttons ["Not now","Delete for good"]
+       then: signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. I
+    watched true, Delete for good: scope none, deletion unknown, before ["Keep my account (off)","Delete for good (off)"], sending: Delete your account?Your profile disappears at once, and you ["Keep my account (off)","Delete for good (off)"]
+       an hour: [], sockets 2 not closed by the app, buttons ["Not now","Delete for good"]
+       then: signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. I
+    watched true, back at the end: scope none, deletion unknown, before ["Keep my account (off)","Delete for good (off)"], sending: Delete your account?Your profile disappears at once, and you ["Keep my account (off)","Delete for good (off)"]
+       an hour: [], sockets 2 not closed by the app, buttons ["Not now","Delete for good"]
+       then: signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. I
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/silence.test.ts:136:11)
+
+  console.log
+    [ 'Stay signed in', 'Sign out for good', 'Delete it instead' ]
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/guards.test.ts:73:11)
+
+  console.log
+    ended [ 'Report', 'Block', 'Close' ]
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/guards.test.ts:89:11)
+
+FAIL ../../../../data/last3-opus/app-last-q/hij/guards.test.ts
+  ● a touch that was dragged off one call's button, long before, and a screen reader on the next call
+
+    no button "Decline" in: FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      54 |   const tap = (label: string) => {
+      55 |     const found = button(label);
+    > 56 |     if (found === undefined) throw new Error(`no button "${label}" in: ${words(root)}`);
+         |                                    ^
+      57 |     (found.props.onClick ?? found.props.onPress)({ nativeEvent: {}, stopPropagation: nothing, preventDefault: nothing, persist: nothing });
+      58 |     return found;
+      59 |   };
+
+      at Object.tap (../../../../data/last3-opus/app-last-q/hij/mount.ts:56:36)
+      at tap (../../../../data/last3-opus/app-last-q/hij/app.ts:96:72)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/app-last-q/hij/app.ts:96:19)
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-q/hij/guards.test.ts:96:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    active
+    Not now: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent []; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Android back: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent []; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: 200: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: 401: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: no answer, then Not now: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+
+      at log (../../../../data/last3-opus/app-last-q/hij/deadkey.test.ts:67:11)
+
+  console.log
+    suspended
+    Not now: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 0, after 0; the tap sent []; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Android back: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 0, after 0; the tap sent []; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: 200: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 0, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: 401: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 0, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: no answer, then Not now: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 0, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+
+      at log (../../../../data/last3-opus/app-last-q/hij/deadkey.test.ts:67:11)
+
+  console.log
+    too old
+    Not now: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent []; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Android back: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent []; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: 200: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: 401: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: no answer, then Not now: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianPlease update YaarianThis version is too old and no longer works properl
+
+      at log (../../../../data/last3-opus/app-last-q/hij/deadkey.test.ts:67:11)
+
+  console.log
+    offline
+    Not now: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent []; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Android back: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent []; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: 200: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: 401: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+    Delete: no answer, then Not now: by itself in a day [], new sockets 0, buttons ["Not now","Delete for good"], beneath while sending 3, after 0; the tap sent ["DELETE /v1/account"]; then signedOut: Welcome to YaarianMake friends and chat now; voice calls are coming soon.Choose a handlePi
+
+      at log (../../../../data/last3-opus/app-last-q/hij/deadkey.test.ts:67:11)
+
+  console.log
+    ten returns in ten seconds, all good: 0 connections, 0 status questions (least gap - s); 20 requests [["GET /v1/friendships",10],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",10]]
+    ten returns in ten seconds, no network: 5 connections, 1 status questions (least gap - s); 21 requests [["GET /v1/friendships",10],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",10],["GET /v1/account/status",1]]
+    ten returns in ten seconds, events refused: 6 connections, 1 status questions (least gap - s); 21 requests [["GET /v1/account/status",1],["GET /v1/friendships",10],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",10]]
+    an hour, a look every 10 s, all good: 0 connections, 0 status questions (least gap - s); 720 requests [["GET /v1/friendships",360],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",360]]
+    an hour, a look every 10 s, events refused: 993 connections, 52 status questions (least gap 70 s); 772 requests [["GET /v1/account/status",52],["GET /v1/friendships",360],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",360]]
+    an hour, a look every 10 s, cut after 11 s: 254 connections, 60 status questions (least gap 60 s); 1288 requests [["GET /v1/friendships",614],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",614],["GET /v1/account/status",60]]
+    an hour, a look every 13 s, cut after 11 s: 253 connections, 59 status questions (least gap 60 s); 1119 requests [["GET /v1/friendships",530],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",530],["GET /v1/account/status",59]]
+    closed, then the return: 60 status questions in an hour, least gap 60 s
+    the return, then closed: 60 status questions in an hour, least gap 60 s
+    missed message, good network, connection open: 50 to 50 ms
+    missed message, good network, connection found dead: 50 to 50 ms
+    missed message, slow network (3 s an answer), connection found dead: 3000 to 3000 ms
+    missed message, events refused, REST good: 50 to 50 ms
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/returns.test.ts:8:24)
+
+  console.log
+    no return, the clock is right: live events after 25, 18.5, 24.5, 16.5, 21, 21.5, 20.5, 29.5 s
+    a return, the clock is right: live events after 4, 2.5, 5, 2, 3.5, 1.5, 2.5, 4.5 s
+    a return, the clock was set back by a minute: live events after 4, 2.5, 5, 2, 3.5, 1.5, 2.5, 4.5 s
+    a return, the clock was set back by an hour: live events after 4, 2.5, 5, 2, 3.5, 1.5, 2.5, 4.5 s
+    no return, the clock was set back by an hour: live events after 25, 18.5, 24.5, 16.5, 21, 21.5, 20.5, 29.5 s
+    a return, the clock was set forward by an hour (or: the phone slept an hour, its timers standing still): live events after 4, 2.5, 5, 2, 3.5, 1.5, 2.5, 4.5 s
+    two returns after the clock was set back: live events after 2.5 s
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/clock.test.ts:27:24)
+
+  console.log
+    0 short connections before; suspended 0.5 s after the opening: learns it after 0.5 to 59.5 s
+    0 short connections before; suspended 3 s after the opening: learns it after 0.5 to 59.5 s
+    0 short connections before; suspended 9.5 s after the opening: learns it after 47.5 to 56.5 s
+    0 short connections before; suspended 10.5 s after the opening: learns it after 46.5 to 57.5 s
+    0 short connections before; suspended 60 s after the opening: learns it after 2 to 10 s
+    6 short connections before; suspended 0.5 s after the opening: learns it after 18 to 44 s
+    6 short connections before; suspended 3 s after the opening: learns it after 24.5 to 45.5 s
+    6 short connections before; suspended 9.5 s after the opening: learns it after 11.5 to 40.5 s
+    6 short connections before; suspended 10.5 s after the opening: learns it after 8.5 to 35.5 s
+    6 short connections before; suspended 60 s after the opening: learns it after 3 to 10 s
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/moments.test.ts:27:11)
+
+  console.log
+    waits for live events at each visit: 3, 5, 2, 3.5, 4.5, 4, 3, 3, 2, 3.5, 1.5 s
+    waits for live events at each visit: 2.5, 2.5, 2.5, 2, 4.5, 1, 2, 2, 5.5, 2, 2.5 s
+    waits for live events at each visit: 2, 1.5, 3.5, 1.5, 1, 5, 1.5, 3, 2, 1, 1 s
+    waits for live events at each visit: 1.5, 1, 3, 3, 4.5, 3.5, 1.5, 1.5, 3.5, 2.5, 1 s
+    waits for live events at each visit: 4.5, 2, 1.5, 3, 2.5, 1, 2.5, 1.5, 2, 3, 4 s
+    waits for live events at each visit: 5, 1.5, 4, 1.5, 1.5, 1, 2, 5, 3.5, 2, 1 s
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/moments.test.ts:49:11)
+
+  console.log
+    answer after 3000 ms: shown as suspended false; an hour later, untouched, false
+    FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last3-opus/app-last-q/hij/old-answer.test.ts:32:11)
+
+  console.log
+    answer after 9800 ms: shown as suspended false; an hour later, untouched, false
+    FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last3-opus/app-last-q/hij/old-answer.test.ts:32:11)
+
+Test Suites: 5 failed, 9 passed, 14 total
+Tests:       17 failed, 1 todo, 99 passed, 117 total
+Snapshots:   0 total
+Time:        70.306 s
+Ran all test suites matching app-last-q/hij/(report|clock|returns|moments|old-answer|silence|deadkey|way-out|guards|joined|more|timed|watch|rule)\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,50 @@
+FAIL ../../../../data/last3-opus/astra-a10/peer.test.ts (9.093 s)
+  ● a failed report hands a gone name to the safety hint
+
+    no button "calm_fox" in: FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+  ● a late chat send should not restore cleared message history under the kept report
+
+    no button "calm_fox" in: FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+FAIL ../../../../data/last3-opus/astra-a10/practice.test.ts
+  ● one continuous touch on Yes leaves and returns
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+FAIL ../../../../data/last3-opus/astra-a10/profile.test.ts
+  ● manual Browse pending, later refresh wins
+
+    no button "music" in: Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseFriendsFind friendsRequestsSettings
+
+  ● same account opened again after a newer successful search
+
+    no button "music" in: Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseFriendsFind friendsRequestsSettings
+
+FAIL ../../../../data/last3-opus/astra-a10/touch.test.ts
+  ● one continuous touch from inside the guard, leave and reenter = true
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+FAIL ../../../../data/last3-opus/astra-a10/access.test.ts
+  ● cancelled touch before accessibility click with wall adjustment -60000
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+Test Suites: 5 failed, 2 passed, 7 total
+Tests:       7 failed, 5 passed, 12 total
+Snapshots:   0 total
+Time:        14.306 s
+Ran all test suites matching astra-a10/(access|practice|dead|peer|touch|requests|profile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

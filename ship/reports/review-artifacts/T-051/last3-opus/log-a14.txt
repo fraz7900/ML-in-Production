@@ -1,0 +1,165 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL none ./a14.test.ts (6.175 s)
+  ● control, leaving and coming back during GET
+
+    no Settings in: Backquiet_owlVoice calls are coming soon.quiet_owl asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (../../../../data/last3-opus/astra-a14/a14.test.ts:18:33)
+      at click (../../../../data/last3-opus/astra-a14/a14.test.ts:19:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/astra-a14/a14.test.ts:19:10)
+      at Object.tap (../../../../data/last3-opus/astra-a14/a14.test.ts:74:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one successful read containing the new friendship suffices
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      75 | });
+      76 | it("one successful read containing the new friendship suffices",async()=>{
+    > 77 |  const w=await accept({fault:true});expect(w.reads).toBe(2);const landing=app.text();await tap("Friends");expect(app.text()).toContain("quiet_owl");expect(landing).toContain("quiet_owl asked:")
+         |                                                     ^
+      78 | });
+      79 | it("the 201st accepted friend gets the question too",async()=>{
+      80 |  const listed=Array.from({length:200},(_,i)=>({friend:"acct_"+String(i).padStart(22,"Z"),id:"fshp_"+String(i).padStart(22,"Z"),friendHandle:"fox_"+i,since:"2026-12-01T00:00:00.000Z"}));
+
+      at Object.toBe (../../../../data/last3-opus/astra-a14/a14.test.ts:77:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the 201st accepted friend gets the question too
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      80 |  const listed=Array.from({length:200},(_,i)=>({friend:"acct_"+String(i).padStart(22,"Z"),id:"fshp_"+String(i).padStart(22,"Z"),friendHandle:"fox_"+i,since:"2026-12-01T00:00:00.000Z"}));
+      81 |  listed.forEach(x=>Friendship.parse(x));
+    > 82 |  const w=await accept({listed});expect(w.reads).toBe(2);expect(app.problems).toEqual([]);expect(app.text()).toContain("quiet_owl asked:")
+         |                                                 ^
+      83 | });
+      84 | it("a profile read that removes the bio supersedes the search result",async()=>{
+      85 |  await visit({liveBio:null});expect(app.text()).toContain("Ask a question");expect(app.text()).not.toContain("Old words")
+
+      at Object.toBe (../../../../data/last3-opus/astra-a14/a14.test.ts:82:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● block clears the visible bio on return to search
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -   },
+    - ]
+    + Array []
+
+      86 | });
+      87 | it("block clears the visible bio on return to search",async()=>{
+    > 88 |  const w=await visit();await tap("Block");expect(w.posts).toEqual([{accountId:FRIEND}]);expect(app.text()).toContain("Browse");expect(app.text()).not.toContain("Old words")
+         |                                                           ^
+      89 | });
+      90 | it("late list cannot reopen a friendship already gone on foreground refresh",async()=>{
+      91 |  const w=await accept({delay:waitFor()});expect(w.reads).toBe(2);w.gone=true;await w.returned();expect(w.reads).toBe(3);expect(w.gets).toHaveLength(0);
+
+      at Object.toEqual (../../../../data/last3-opus/astra-a14/a14.test.ts:88:59)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● late list cannot reopen a friendship already gone on foreground refresh
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      89 | });
+      90 | it("late list cannot reopen a friendship already gone on foreground refresh",async()=>{
+    > 91 |  const w=await accept({delay:waitFor()});expect(w.reads).toBe(2);w.gone=true;await w.returned();expect(w.reads).toBe(3);expect(w.gets).toHaveLength(0);
+         |                                                          ^
+      92 |  w.delay.go();await app.pass();expect(app.text()).not.toContain("quiet_owl asked:")
+      93 | });
+      94 | it("successful foreground resync removes staff-cleared bio",async()=>{
+
+      at Object.toBe (../../../../data/last3-opus/astra-a14/a14.test.ts:91:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● typing and tapping a tab in one React batch asks
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Keep editing"
+    Received string:    "FriendsNo friends yet. Browse to find people and send a request.FriendsFind friendsRequestsSettings"
+
+      131 | });
+      132 | it("typing and tapping a tab in one React batch asks",async()=>{
+    > 133 |  await edit();field().onChangeText("Final word");click("Friends");await app.pass();expect(app.text()).toContain("Keep editing")
+          |                                                                                                       ^
+      134 | });
+      135 | it("control, separated edits, retry and missing vs null",async()=>{
+      136 |  const w=await edit({fail:true});field().onChangeText("New\n word");await app.pass();await tap("Urdu");await tap("Save profile");expect(field().value).toBe("New\n word");w.fail=false;await tap("Save profile");expect(w.puts[1].bio).toBe("New word");
+
+      at Object.toContain (../../../../data/last3-opus/astra-a14/a14.test.ts:133:103)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ten previews and sends match, only one request per double click
+
+    no Ask a question in: Backquiet_owlYou both like music and speak EnglishEnglishMusicIn their own wordsOld wordsFriend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (../../../../data/last3-opus/astra-a14/a14.test.ts:18:33)
+      at click (../../../../data/last3-opus/astra-a14/a14.test.ts:19:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/astra-a14/a14.test.ts:19:10)
+      at Object.tap (../../../../data/last3-opus/astra-a14/a14.test.ts:145:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 15 passed, 22 total
+Snapshots:   0 total
+Time:        6.266 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+EMPTY NAME {"old":"end_2","confirmation":["Empty the bio of this person. It is not brought back. The person can write a new one.","A copy kept with a report stays with the report.","About:","│ end_2","The bio that is emptied:","│ The same text","Type empty to do it, or anything else to go back: [empty]","<clear>"],"after":["This person has a newer account.","Done.","The decision is about the newer account of the person."],"newBio":{"handle":"newend_2","bio":""}}
+041 LINES {"empty_bio account":"taken","empty_bio nothing":"23514 staff_log_ids_check","empty_bio report":"23514 staff_log_ids_check","empty_bio both":"23514 staff_log_ids_check","lift account":"taken","preserve account":"23514 staff_log_ids_check","list":"taken","unknown word":"23514 staff_log_action_check"}
+B2 DONE ["Bio kept with this report:","Bio now: none.","The bio now is not the one that was reported.","  2026-12-26 08:02 UTC: empty bio","Done."]
+B2 CHANGED ["another text",["Bio now:","It changed meanwhile. Nothing was done.","Now the bio has other text."],{"logged":0,"bio":"Something else now"}]
+B2 CHANGED ["emptied by the person",["Bio now: none.","Already so. Nothing was done."],{"logged":0,"bio":""}]
+B2 CHANGED ["deleted",["Bio now: not shown.","The person no longer has an account. Nothing was done."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["suspended",["Bio now: none.","Done."],{"logged":1,"bio":""}]
+B2 CHANGED ["banned",["Bio now: none.","Done."],{"logged":1,"bio":""}]
+B2 CHANGED ["suspended, then deleted",["Bio now: not shown.","It changed meanwhile. Nothing was done.","Now the bio has other text."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["registered anew, same text",["Bio now: none.","This person has a newer account.","Done.","The decision is about the newer account of the person."],{"logged":1,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["registered anew, no text",["Bio now: none.","This person has a newer account.","Already so. Nothing was done.","The decision is about the newer account of the person."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["another reader",["Bio now: none.","Already so. Nothing was done."],{"logged":0,"bio":""}]
+B2 TWO ["15x already+done/1; changed -> A later text"]
+B2 EVIL ["Bio kept with this report:","│ a[2Jb<U+202E>c","│ Done.","│ Now: active1;1Hd","Bio now:","│ a[2Jb<U+202E>c","│ Done.","│ Now: active1;1Hd","The bio now is the one that was reported."]
+B2 FRIEND DECLINED {"shown":false,"last":["1 open reports   2 in force now   q leave","> [q]"]}
+B2 DELETED ["Bio kept with this report:","Bio now: not shown."]
+
+ Test Files  2 passed (2)
+      Tests  8 passed | 13 skipped (21)
+   Start at  03:02:39
+   Duration  5.77s (tests 73%, transform 17%, import 10%)
+
+
+exit 0

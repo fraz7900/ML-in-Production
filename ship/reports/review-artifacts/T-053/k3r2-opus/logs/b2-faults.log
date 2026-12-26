@@ -1,0 +1,18 @@
+loaded red   b2-bio-of-the-deleted short 4s |fault-b2-bio-of-the-deleted| src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account
+loaded GREEN b2-bio-of-the-old-account short 7s 
+loaded red   b2-earlier-without-bio short 4s |fault-b2-earlier-without-bio| src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account
+loaded red   b2-kept-is-now short 3s |fault-b2-kept-is-now| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ
+loaded red   b2-differ-swapped short 3s |fault-b2-differ-swapped| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ
+loaded red   b2-bio-raw short 3s |fault-b2-bio-raw| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ
+loaded red   b2-kept-bio-raw short 3s |fault-b2-kept-bio-raw| src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ
+loaded red   b2-hidden-is-none short 4s |fault-b2-hidden-is-none| src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account
+loaded red   b2-any-text short 4s |fault-b2-any-text| src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen
+loaded red   b2-of-the-deleted short 5s |fault-b2-of-the-deleted| src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line
+loaded red   b2-unlogged short 4s |fault-b2-unlogged| src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account
+loaded GREEN b2-logged-old-account short 7s 
+loaded red   b2-changed-is-already short 4s |fault-b2-changed-is-already| src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen
+loaded red   b2-bio-state-swapped short 5s |fault-b2-bio-state-swapped| src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen
+loaded GREEN b2-newer-unsaid short 7s 
+loaded GREEN b2-text-not-in-question short 7s 
+JOINED GREEN 43s [b2-bio-of-the-old-account, b2-logged-old-account, b2-newer-unsaid, b2-text-not-in-question] files staff/decisions.ts staff/decide.ts staff/report.ts 
+END

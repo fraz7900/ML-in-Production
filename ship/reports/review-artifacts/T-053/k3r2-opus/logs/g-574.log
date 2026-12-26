@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+574 ROWS {"total":4,"rows":[{"reports":2,"blocked":true,"alone":true,"deleted":false},{"reports":1,"blocked":true,"alone":true,"deleted":false},{"reports":0,"blocked":null,"alone":null,"deleted":true},{"reports":2,"blocked":false,"alone":false,"deleted":false}]}
+574 OWN [[true,null,null],[false,1,true],[false,0,null],[false,2,false]]
+574 EMPTY PAGE {"hits":1,"total":1,"list":0,"screen":["In force now: 1. Page 1."]}
+574 NOISE {"seen":["0","1"],"wrong":4,"active":0,"empty":4}
+ ❯ |probe-own| ../../../../data/k3r2o/k3/own.probe.test.ts (14 tests | 2 failed | 11 skipped) 1774ms
+   ❯ K3f, K3g (6)
+     × 574: the total of an empty page comes from a later statement 33ms
+     × 574: many readings while another reader bars and lifts: never a contradiction 423ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2o/k3/own.probe.test.ts > K3f, K3g > 574: the total of an empty page comes from a later statement
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ ../../../../data/k3r2o/k3/own.probe.test.ts:130:30
+    128|     say("574 EMPTY PAGE", { hits, total: shown.view.total, list: shown…
+    129|     expect(hits).toBe(1);
+    130|     expect(shown.view.total).toBe(shown.view.list.length);
+       |                              ^
+    131|   });
+    132|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2o/k3/own.probe.test.ts > K3f, K3g > 574: many readings while another reader bars and lifts: never a contradiction
+AssertionError: expected 4 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 4
+
+ ❯ ../../../../data/k3r2o/k3/own.probe.test.ts:151:19
+    149|     await noise;
+    150|     say("574 NOISE", { seen: [...seen].sort(), wrong, active, empty });
+    151|     expect(wrong).toBe(0);
+       |                   ^
+    152|   });
+    153| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 11 skipped (14)
+   Start at  02:29:08
+   Duration  2.57s (tests 71%, transform 19%, import 9%)
+
+
+exit 1

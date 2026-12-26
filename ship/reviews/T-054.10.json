@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "FAIL",
+  "reviewed_head": "258e6b2fa44979ba22111591c9f5595dee576a2c",
+  "base": "da1d7c6a58ef0163f24f805beb0fb9bf3237f9b3",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "f19f6d62-312a-4fa7-9ca3-212bf088465e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T07:56:39.049816+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL, by one written criterion with little harm (73). T-054 in the joined app da1d7c6a..258e6b2f, fresh Opus, round 2 (delta), whole app with the real React in virtual time. The MAJOR point 91 is repaired: what goes out is what stood above the button when the finger came down, also when the saved profile changes the hello under it. 92, 93, 94, 95, 72 and 74 are repaired. 73 is repaired on the open screen only: go Back and open the same person again, and the hello is offered once more, while the request still stands. b9-brief point 2 says 'nothing is offered to the same person any more while that request stands', and with a reproduction the rubric makes that MAJOR; the builder's text says it is done and does not name the second visit. The harm is small: the server refuses the second request, but the person reads \"Something went wrong\" for it. If the orchestrator meant 'as long as the profile stays open', as the first finding's own repair did, 73 is MINOR and this part PASSES; everything else holds. Of the older unnoticed breaks three are noticed now (75). Not verified: a phone, a real screen reader, native hit areas, the drawing probes of the earlier rounds (`dark`, `draw`) at this head.",
+    "findings": [
+      {
+        "id": "F-T-054-91",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 105,
+        "title": "A delayed profile save can substitute the default hello under a held Send button",
+        "evidence": "[missing context] The offer is noted at the touch and compared at the tap, and the button has a key for each offer; either alone is enough. A changed offer sends nothing, and a new tap sends what is shown.",
+        "test": "data/last3-opus/log-a15.txt; data/last3-opus/app-last-q/q/meet3.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-92",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 63,
+        "title": "Closing an empty question list puts Send friend request under the same finger",
+        "evidence": "[missing context] Half a second from the moment the list closes; a tap at 700 ms goes.",
+        "test": "data/last3-opus/log-a15.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-93",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 196,
+        "title": "Ask a question loses its original focus target when the list opens",
+        "evidence": "[missing context] The same button stays in its place and says open or closed.",
+        "test": "data/last3-opus/log-a15.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-94",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/test-support/lookWalk.ts",
+        "line": 49,
+        "title": "The contrast walk misses invisible text in a filled input",
+        "evidence": "[missing context] Values and placeholders of the fields are measured too.",
+        "test": "read; data/last3-opus/log-touched.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-95",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 227,
+        "title": "An open report leaves two enabled filled actions on the profile",
+        "evidence": "[missing context] Settled as 'one filled button for each form'; the comment in the code says so. The older probe that counts for the whole screen stays red for that reason.",
+        "test": "data/last3-opus/log-a15.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-72",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 159,
+        "title": "'Friend request sent.' and every error stand below the open list, out of sight",
+        "evidence": "[missing context] Both stand where the button was, and are spoken.",
+        "test": "data/last3-opus/app-last-q/q/meet3.test.ts, H1 and H2",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-73",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 57,
+        "title": "After a sent hello or question the same person is offered a hello again at the next visit",
+        "evidence": "[missing context] Send friend request, \"Friend request sent.\", Back, tap the same card: \"You will send: ...\" and \"Send friend request\" are there again, though the request stands. `sent` is a state of this screen and dies with it. The server answers a second request with `conflict`, for which the app says \"Something went wrong. Please try again.\", so the person is even told to try once more. Severity raised from MINOR, because it is now a written criterion (b9-brief, point 2) and is broken by a reproduction; see the summary for the other reading. On the open screen it is repaired. Repair: keep the ids of those who were asked where the search keeps `blockedIds`, or ask the list of outgoing requests; and give `conflict` words of its own here.",
+        "test": "data/last3-opus/app-last-q/q/meet3.test.ts, H1 (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-74",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 209,
+        "title": "While a request is on its way the words under 'You will send:' can still be changed",
+        "evidence": "[missing context] The chips of both lists are off while sending.",
+        "test": "data/last3-opus/log-a15.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-75",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 1,
+        "title": "Seven faults in the repairs of the look stay unnoticed",
+        "evidence": "[ordinary mistake] The two that were wanted first are noticed now (the hello above the button while the question goes out; a search result without its frame), and so is the missing fall back to the first hello. Still unnoticed: the words of the tabs three times as large, the field that jumps when it gets the focus, the heading 'Choose an intro' gone. The message field only 20 high was not planted again.",
+        "test": "data/last3-opus/app-last-q/faults2.js; log-f2a.txt to log-f2d.txt (88 test files of the app for each fault)",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 105,
+        "title": "After a finger slid off Send, one activation by a screen reader is swallowed",
+        "evidence": "[ordinary mistake] The touch notes the offer (line 174 or 179); sliding off and lifting outside does not clear it, only a cancel does (line 184). If another hello is chosen after that, the first activation without a touch is compared with the old offer and sends nothing, without a word; the second one goes. A finger is not affected, because each touch notes the offer anew. Needs a finger and a screen reader in one visit, so rare. Repair: clear `pressOffer` when the choice changes.",
+        "test": "data/last3-opus/app-last-q/q/meet3.test.ts, H4 (observed, H3 for the finger)",
+        "decision": null
+      }
+    ]
+  }
+}

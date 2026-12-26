@@ -1,0 +1,1451 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault lineOver put in SignedInApp.tsx
+fault noDash put in ui/kit.tsx
+fault dimChosen put in ui/kit.tsx
+fault emptyUnread put in screens/RequestsScreen.tsx
+fault thirdPerson put in viewmodel/chat.ts
+fault staleUnmounted put in screens/DiscoveryScreen.tsx
+fault staleUnmounted put in screens/ProfileScreen.tsx
+fault staleVisit put in screens/DiscoveryScreen.tsx
+fault oldBioChecked put in screens/ProfileSetupScreen.tsx
+fault bioAlways put in screens/ProfileSetupScreen.tsx
+FAIL bioAlways ../../../projects/yaarian/apps/mobile/__tests__/walk.test.ts (8.471 s)
+  ● writes, edits, clears, and reads a bio (two lines in search, the whole text on the profile)
+
+    no button "Edit your profile" in: Leave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/walk.test.ts:88:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/walk.test.ts:87:12)
+      at Object.press (__tests__/walk.test.ts:369:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● has pressed every button and typed into every field that it drew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "ConfirmScreen: Keep editing",
+    +   "ConfirmScreen: Leave",
+    + ]
+
+      419 |
+      420 | it("has pressed every button and typed into every field that it drew", () => {
+    > 421 |   expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+          |                                                                             ^
+      422 |   app = startApp(); // for the common end
+      423 | });
+      424 |
+
+      at Object.toEqual (__tests__/walk.test.ts:421:77)
+
+fault backWhileSaving put in screens/ProfileSetupScreen.tsx
+fault tabWhileSaving put in SignedInApp.tsx
+fault waitNoBack put in SignedInApp.tsx
+fault bareCode put in SignedInApp.tsx
+fault pendingStays put in SignedInApp.tsx
+fault settingsTabQuiet put in SignedInApp.tsx
+fault keepLoses put in screens/ProfileSetupScreen.tsx
+fault formShown put in screens/ProfileSetupScreen.tsx
+fault formGone put in SignedInApp.tsx
+fault otherWordsIgnored put in screens/ProfileScreen.tsx
+fault noWords put in screens/ProfileScreen.tsx
+fault strictEvents put in events/serverEvents.ts
+fault saveSilent put in screens/ProfileSetupScreen.tsx
+fault unlistedHidden put in screens/ProfileSetupScreen.tsx
+fault editFromOld put in SignedInApp.tsx
+fault leaveStays put in SignedInApp.tsx
+fault backAsksNothing put in screens/ProfileSetupScreen.tsx
+fault tabAsksNothing put in SignedInApp.tsx
+FAIL emptyUnread ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "No requests waiting."
+    Received string:        "RequestsCan't reach Yaarian. Check your connection.ReceivedNo requests waiting.Sent"
+
+      200 |   );
+      201 |   await reqApp.pass(50);
+    > 202 |   expect(reqApp.text()).not.toContain("No requests waiting.");
+          |                             ^
+      203 |   expect(reqApp.text()).not.toContain("No pending requests.");
+      204 |   reqApp.unmount();
+      205 | });
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:202:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL thirdPerson ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty
+
+    expect(received).toBeNull()
+
+    Received: "calm_fox asked: Tea or coffee, and how do you make it?"
+
+      165 |   // 68: opener by a third person returns null
+      166 |   const third = { ...FOX, opener: { askedBy: OTHER, introPromptId: "ask_tea" } } as never;
+    > 167 |   expect(openerLine(third, ME as never)).toBeNull();
+          |                                          ^
+      168 |
+      169 |   // 66: Back on Edit your profile WaitScreen, no Sign out on this phone
+      170 |   const w = world({ bio: "old words" });
+
+      at Object.toBeNull (__tests__/b7Fixes.test.ts:167:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL staleUnmounted ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● F-T-052-446: a stale 404 from an earlier profile visit does not close a reopened profile
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Ask a question"
+    Received string:    "Find friendsThis profile is no longer available.Pick at least one interest or language, then browse.InterestsMusicLanguagesEnglishUrduBrowseNo one fits these filters yet.FriendsFind friendsRequestsSettings"
+
+      157 |   w.profileChecks[0]!.resolve(jsonResponse({ error: "not_found" }, 404));
+      158 |   await w.app.pass(50);
+    > 159 |   expect(w.app.text()).toContain("Ask a question");
+          |                        ^
+      160 |   expect(w.app.text()).not.toContain("no longer available");
+      161 |   w.app.unmount();
+      162 | });
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:159:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL bioAlways ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 65: changing bio and changing it back is not treated as changed
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Your changes are not saved."
+    Received string:        "Leave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings"
+
+      136 |   await w.type("About you", "old words");
+      137 |   await w.press("Back");
+    > 138 |   expect(w.app.text()).not.toContain("Your changes are not saved.");
+          |                            ^
+      139 |   expect(w.app.text()).toContain("Edit your profile");
+      140 |   w.app.unmount();
+      141 | });
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:138:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL waitNoBack ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Back"
+    Received string:    "Edit your profileCan't reach Yaarian. Check your connection.Try againFriendsFind friendsRequestsSettings"
+
+      173 |   w.setFailMyProfile(new ApiError("network", 0));
+      174 |   await w.press("Edit your profile");
+    > 175 |   expect(w.app.text()).toContain("Back");
+          |                        ^
+      176 |   expect(w.app.text()).not.toContain("Sign out on this phone");
+      177 |   await w.press("Back");
+      178 |
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:175:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL bareCode ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 62: failed profile read shows friendly sentence, never bare error code
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "network"
+    Received string:        "BackEdit your profilenetworkTry againFriendsFind friendsRequestsSettings"
+
+      108 |   w.setFailMyProfile(new ApiError("network", 0));
+      109 |   await w.press("Edit your profile");
+    > 110 |   expect(w.app.text()).not.toContain("network");
+          |                            ^
+      111 |   expect(w.app.text()).toContain("Try again");
+      112 |   w.setFailMyProfile(jsonResponse({ error: "internal" }, 500));
+      113 |   await w.press("Try again");
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:110:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL settingsTabQuiet ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 63: tapping the Settings tab while editing asks before discarding changes
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your changes are not saved."
+    Received string:    "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneFriendsFind friendsRequestsSettings"
+
+      124 |   await w.type("About you", "new words");
+      125 |   await w.press("Settings");
+    > 126 |   expect(w.app.text()).toContain("Your changes are not saved.");
+          |                        ^
+      127 |   w.app.unmount();
+      128 | });
+      129 |
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:126:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL keepLoses ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 61: another tab then 'Keep editing' keeps typed bio and toggled language
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "new words"
+    Received: "old words"
+
+       96 |   expect(w.app.text()).toContain("Your changes are not saved.");
+       97 |   await w.press("Keep editing");
+    >  98 |   expect(w.bioValue()).toBe("new words");
+          |                        ^
+       99 |   const urChip = w.app.drawn().find(({ props, words }) => words === "Urdu" && props.accessibilityRole === "button");
+      100 |   expect((urChip?.props.accessibilityState as { selected?: boolean } | undefined)?.selected).toBe(true);
+      101 |   w.app.unmount();
+
+      at Object.toBe (__tests__/b7Fixes.test.ts:98:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL formGone ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 61: another tab then 'Keep editing' keeps typed bio and toggled language
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "new words"
+    Received: "old words"
+
+       96 |   expect(w.app.text()).toContain("Your changes are not saved.");
+       97 |   await w.press("Keep editing");
+    >  98 |   expect(w.bioValue()).toBe("new words");
+          |                        ^
+       99 |   const urChip = w.app.drawn().find(({ props, words }) => words === "Urdu" && props.accessibilityRole === "button");
+      100 |   expect((urChip?.props.accessibilityState as { selected?: boolean } | undefined)?.selected).toBe(true);
+      101 |   w.app.unmount();
+
+      at Object.toBe (__tests__/b7Fixes.test.ts:98:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL tabAsksNothing ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 61: another tab then 'Keep editing' keeps typed bio and toggled language
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your changes are not saved."
+    Received string:    "Friendscalm_foxFriendsFind friendsRequestsSettings"
+
+      94 |   await w.press("Urdu");
+      95 |   await w.press("Friends");
+    > 96 |   expect(w.app.text()).toContain("Your changes are not saved.");
+         |                        ^
+      97 |   await w.press("Keep editing");
+      98 |   expect(w.bioValue()).toBe("new words");
+      99 |   const urChip = w.app.drawn().find(({ props, words }) => words === "Urdu" && props.accessibilityRole === "button");
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:96:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 63: tapping the Settings tab while editing asks before discarding changes
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your changes are not saved."
+    Received string:    "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneFriendsFind friendsRequestsSettings"
+
+      124 |   await w.type("About you", "new words");
+      125 |   await w.press("Settings");
+    > 126 |   expect(w.app.text()).toContain("Your changes are not saved.");
+          |                        ^
+      127 |   w.app.unmount();
+      128 | });
+      129 |
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:126:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      57 |   const press = async (label: string, match: (words: string, label: unknown) => boolean = (w, l) => (l ?? w) === label) => {
+      58 |     const found = app.drawn().find(({ props, words }) => typeof props.onPress === "function" && match(words, props.label));
+    > 59 |     expect(found).toBeDefined();
+         |                   ^
+      60 |     (found!.props.onPress as () => void)();
+      61 |     await app.pass(50);
+      62 |   };
+
+      at toBeDefined (__tests__/b7Fixes.test.ts:59:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply (__tests__/b7Fixes.test.ts:57:14)
+      at Object.press (__tests__/b7Fixes.test.ts:185:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL oldBioChecked ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 17: a saved bio refused by today's rules is shown as-is and not erased by saving an interest
+
+    expect(received).not.toHaveProperty(path)
+
+    Matcher error: received value must not be null nor undefined
+
+    Received has value: undefined
+
+      113 |   await w.press("Music");
+      114 |   await w.press("Save profile");
+    > 115 |   expect(w.saved[0]).not.toHaveProperty("bio");
+          |                          ^
+      116 |   expect(w.getProfile().bio).toBe(stored);
+      117 |   w.app.unmount();
+      118 | });
+
+      at Object.toHaveProperty (__tests__/b5Fixes.test.ts:115:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL bioAlways ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 16: changing an interest does not restore a bio emptied on the server
+
+    expect(received).not.toHaveProperty(path)
+
+    Expected path: not "bio"
+
+    Received value: null
+
+       97 |   await w.press("Music");
+       98 |   await w.press("Save profile");
+    >  99 |   expect(w.saved[0]).not.toHaveProperty("bio");
+          |                          ^
+      100 |   expect(w.getProfile().bio).toBeUndefined();
+      101 |   w.app.unmount();
+      102 | });
+
+      at Object.toHaveProperty (__tests__/b5Fixes.test.ts:99:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 17: a saved bio refused by today's rules is shown as-is and not erased by saving an interest
+
+    expect(received).not.toHaveProperty(path)
+
+    Matcher error: received value must not be null nor undefined
+
+    Received has value: undefined
+
+      113 |   await w.press("Music");
+      114 |   await w.press("Save profile");
+    > 115 |   expect(w.saved[0]).not.toHaveProperty("bio");
+          |                          ^
+      116 |   expect(w.getProfile().bio).toBe(stored);
+      117 |   w.app.unmount();
+      118 | });
+
+      at Object.toHaveProperty (__tests__/b5Fixes.test.ts:115:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL backWhileSaving ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 18: saving disables fields and its late reply does not close a newer edit form
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "second words"
+    Received: undefined
+
+      151 |   await w.press("Back");
+      152 |   // F-T-055-67: Back and tabs wait while saving runs.
+    > 153 |   expect(w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("second words");
+          |                                                                                                                     ^
+      154 |   await w.press("Friends");
+      155 |   expect(w.app.text()).toContain("Edit your profile");
+      156 |   w.held[0]!.give({ accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"], bio: "second words" });
+
+      at Object.toBe (__tests__/b5Fixes.test.ts:153:117)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL tabWhileSaving ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 18: saving disables fields and its late reply does not close a newer edit form
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Edit your profile"
+    Received string:    "Leave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings"
+
+      153 |   expect(w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("second words");
+      154 |   await w.press("Friends");
+    > 155 |   expect(w.app.text()).toContain("Edit your profile");
+          |                        ^
+      156 |   w.held[0]!.give({ accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"], bio: "second words" });
+      157 |   await w.app.pass(50);
+      158 |   expect(w.app.text()).not.toContain("About you");
+
+      at Object.toContain (__tests__/b5Fixes.test.ts:155:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL lineOver ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● F-T-054-51: lifted update reminder is in flow, not position absolute
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "absolute"
+
+      161 |   expect(reminder).toBeDefined();
+      162 |   const pos = StyleSheet.flatten(reminder!.props.style as never) as { position?: string } | undefined;
+    > 163 |   expect(pos?.position).not.toBe("absolute");
+          |                             ^
+      164 |   app.unmount();
+      165 | });
+      166 |
+
+      at Object.toBe (__tests__/b8Guards.test.ts:163:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL noDash ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● disabled selected Chip uses disabledText and disabled plain Button has a dashed border (F-T-054-59)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "dashed"
+    Received: undefined
+
+      136 |   const buttons = app.drawn().filter(({ props }) => (props.accessibilityState as { disabled?: boolean } | undefined)?.disabled === true && props.accessibilityRole === "button");
+      137 |   const plainStyle = StyleSheet.flatten(buttons.at(-1)!.props.style as never) as { borderStyle?: string };
+    > 138 |   expect(plainStyle.borderStyle).toBe("dashed");
+          |                                  ^
+      139 |   app.unmount();
+      140 | });
+      141 |
+
+      at Object.toBe (__tests__/b8Guards.test.ts:138:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL dimChosen ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● disabled selected Chip uses disabledText and disabled plain Button has a dashed border (F-T-054-59)
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "#1D1B1A"
+
+      133 |   const texts = app.drawn().filter(({ type, words }) => type === "Text" && words === "English");
+      134 |   const chipStyle = StyleSheet.flatten(texts[0]!.props.style as never) as { color?: string };
+    > 135 |   expect(chipStyle.color).not.toBe("#1D1B1A");
+          |                               ^
+      136 |   const buttons = app.drawn().filter(({ props }) => (props.accessibilityState as { disabled?: boolean } | undefined)?.disabled === true && props.accessibilityRole === "button");
+      137 |   const plainStyle = StyleSheet.flatten(buttons.at(-1)!.props.style as never) as { borderStyle?: string };
+      138 |   expect(plainStyle.borderStyle).toBe("dashed");
+
+      at Object.toBe (__tests__/b8Guards.test.ts:135:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL otherWordsIgnored ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 76 & 22: ProfileScreen shows 'In their own words' before bio and sends chosen other words
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      Object {
+    -   "introLanguage": "ur",
+    -   "introPromptId": "practise_language",
+    +   "introPromptId": "hi_connect",
+        "to": "acct_FFFFFFFFFFFFFFFFFFFFFF",
+      },
+
+    Number of calls: 1
+
+      117 |   await press(chosen.label);
+      118 |   await press("Send friend request");
+    > 119 |   expect(sendFriendRequest).toHaveBeenCalledWith({ to: OTHER, ...chosen.selection });
+          |                             ^
+      120 |   app.unmount();
+      121 | });
+      122 |
+
+      at Object.toHaveBeenCalledWith (__tests__/b8Guards.test.ts:119:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL noWords ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 76 & 22: ProfileScreen shows 'In their own words' before bio and sends chosen other words
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 0
+    Received:    -1
+
+      105 |   await app.pass(50);
+      106 |   const text = app.text();
+    > 107 |   expect(text.indexOf("In their own words")).toBeGreaterThanOrEqual(0);
+          |                                              ^
+      108 |   expect(text.indexOf("In their own words")).toBeLessThan(text.indexOf("Tea lover"));
+      109 |   const press = async (label: string) => {
+      110 |     const found = app.drawn().find(({ props, words }) => typeof props.onPress === "function" && (props.label ?? words) === label);
+
+      at Object.toBeGreaterThanOrEqual (__tests__/b8Guards.test.ts:107:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL strictEvents ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: tolerates unknown introPromptId on friend.request.received event
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "event"
+    Received: "ignored"
+
+      89 |   };
+      90 |   const parsed = parseServerFrame(JSON.stringify(frame));
+    > 91 |   expect(parsed.kind).toBe("event");
+         |                       ^
+      92 | });
+      93 |
+      94 | it("76 & 22: ProfileScreen shows 'In their own words' before bio and sends chosen other words", async () => {
+
+      at Object.toBe (__tests__/b8Guards.test.ts:91:23)
+
+FAIL saveSilent ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is shown and Save refuses visibly
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "no longer available"
+    Received string:    "BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishUrdusdInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileFriendsFind friendsRequestsSettings"
+
+      69 |   // Save with unlisted value shows error instead of silent return.
+      70 |   await press("Save profile");
+    > 71 |   expect(app.text()).toContain("no longer available");
+         |                      ^
+      72 |   // Back asks before discarding changes, and Leave leaves Edit your profile.
+      73 |   await type("About you", "changed");
+      74 |   await press("Back");
+
+      at Object.toContain (__tests__/b8Guards.test.ts:71:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL unlistedHidden ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is shown and Save refuses visibly
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "sd"
+    Received string:    "BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishUrduInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileFriendsFind friendsRequestsSettings"
+
+      66 |   // Fresh reading (not stale) and unlisted language "sd" shown as removable chip.
+      67 |   expect(app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("fresh");
+    > 68 |   expect(app.text()).toContain("sd");
+         |                      ^
+      69 |   // Save with unlisted value shows error instead of silent return.
+      70 |   await press("Save profile");
+      71 |   expect(app.text()).toContain("no longer available");
+
+      at Object.toContain (__tests__/b8Guards.test.ts:68:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL editFromOld ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is shown and Save refuses visibly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "fresh"
+    Received: "stale"
+
+      65 |   await press("Edit your profile");
+      66 |   // Fresh reading (not stale) and unlisted language "sd" shown as removable chip.
+    > 67 |   expect(app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("fresh");
+         |                                                                                                                   ^
+      68 |   expect(app.text()).toContain("sd");
+      69 |   // Save with unlisted value shows error instead of silent return.
+      70 |   await press("Save profile");
+
+      at Object.toBe (__tests__/b8Guards.test.ts:67:115)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL backAsksNothing ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is shown and Save refuses visibly
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your changes are not saved."
+    Received string:    "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneFriendsFind friendsRequestsSettings"
+
+      73 |   await type("About you", "changed");
+      74 |   await press("Back");
+    > 75 |   expect(app.text()).toContain("Your changes are not saved.");
+         |                      ^
+      76 |   await app.pass(1_000);
+      77 |   await press("Leave");
+      78 |   expect(app.text()).not.toContain("About you");
+
+      at Object.toContain (__tests__/b8Guards.test.ts:75:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/walk.test.ts (8.471 s)
+  ● writes, edits, clears, and reads a bio (two lines in search, the whole text on the profile)
+
+    no button "Edit your profile" in: Leave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (__tests__/walk.test.ts:88:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/walk.test.ts:87:12)
+      at Object.press (__tests__/walk.test.ts:369:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● has pressed every button and typed into every field that it drew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "ConfirmScreen: Keep editing",
+    +   "ConfirmScreen: Leave",
+    + ]
+
+      419 |
+      420 | it("has pressed every button and typed into every field that it drew", () => {
+    > 421 |   expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+          |                                                                             ^
+      422 |   app = startApp(); // for the common end
+      423 | });
+      424 |
+
+      at Object.toEqual (__tests__/walk.test.ts:421:77)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "No requests waiting."
+    Received string:        "RequestsCan't reach Yaarian. Check your connection.ReceivedNo requests waiting.Sent"
+
+      200 |   );
+      201 |   await reqApp.pass(50);
+    > 202 |   expect(reqApp.text()).not.toContain("No requests waiting.");
+          |                             ^
+      203 |   expect(reqApp.text()).not.toContain("No pending requests.");
+      204 |   reqApp.unmount();
+      205 | });
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:202:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty
+
+    expect(received).toBeNull()
+
+    Received: "calm_fox asked: Tea or coffee, and how do you make it?"
+
+      165 |   // 68: opener by a third person returns null
+      166 |   const third = { ...FOX, opener: { askedBy: OTHER, introPromptId: "ask_tea" } } as never;
+    > 167 |   expect(openerLine(third, ME as never)).toBeNull();
+          |                                          ^
+      168 |
+      169 |   // 66: Back on Edit your profile WaitScreen, no Sign out on this phone
+      170 |   const w = world({ bio: "old words" });
+
+      at Object.toBeNull (__tests__/b7Fixes.test.ts:167:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● F-T-052-446: a stale 404 from an earlier profile visit does not close a reopened profile
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Ask a question"
+    Received string:    "Find friendsThis profile is no longer available.Pick at least one interest or language, then browse.InterestsMusicLanguagesEnglishUrduBrowseNo one fits these filters yet.FriendsFind friendsRequestsSettings"
+
+      157 |   w.profileChecks[0]!.resolve(jsonResponse({ error: "not_found" }, 404));
+      158 |   await w.app.pass(50);
+    > 159 |   expect(w.app.text()).toContain("Ask a question");
+          |                        ^
+      160 |   expect(w.app.text()).not.toContain("no longer available");
+      161 |   w.app.unmount();
+      162 | });
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:159:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 65: changing bio and changing it back is not treated as changed
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Your changes are not saved."
+    Received string:        "Leave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings"
+
+      136 |   await w.type("About you", "old words");
+      137 |   await w.press("Back");
+    > 138 |   expect(w.app.text()).not.toContain("Your changes are not saved.");
+          |                            ^
+      139 |   expect(w.app.text()).toContain("Edit your profile");
+      140 |   w.app.unmount();
+      141 | });
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:138:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Back"
+    Received string:    "Edit your profileCan't reach Yaarian. Check your connection.Try againFriendsFind friendsRequestsSettings"
+
+      173 |   w.setFailMyProfile(new ApiError("network", 0));
+      174 |   await w.press("Edit your profile");
+    > 175 |   expect(w.app.text()).toContain("Back");
+          |                        ^
+      176 |   expect(w.app.text()).not.toContain("Sign out on this phone");
+      177 |   await w.press("Back");
+      178 |
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:175:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 62: failed profile read shows friendly sentence, never bare error code
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "network"
+    Received string:        "BackEdit your profilenetworkTry againFriendsFind friendsRequestsSettings"
+
+      108 |   w.setFailMyProfile(new ApiError("network", 0));
+      109 |   await w.press("Edit your profile");
+    > 110 |   expect(w.app.text()).not.toContain("network");
+          |                            ^
+      111 |   expect(w.app.text()).toContain("Try again");
+      112 |   w.setFailMyProfile(jsonResponse({ error: "internal" }, 500));
+      113 |   await w.press("Try again");
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:110:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 63: tapping the Settings tab while editing asks before discarding changes
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your changes are not saved."
+    Received string:    "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneFriendsFind friendsRequestsSettings"
+
+      124 |   await w.type("About you", "new words");
+      125 |   await w.press("Settings");
+    > 126 |   expect(w.app.text()).toContain("Your changes are not saved.");
+          |                        ^
+      127 |   w.app.unmount();
+      128 | });
+      129 |
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:126:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 61: another tab then 'Keep editing' keeps typed bio and toggled language
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "new words"
+    Received: "old words"
+
+       96 |   expect(w.app.text()).toContain("Your changes are not saved.");
+       97 |   await w.press("Keep editing");
+    >  98 |   expect(w.bioValue()).toBe("new words");
+          |                        ^
+       99 |   const urChip = w.app.drawn().find(({ props, words }) => words === "Urdu" && props.accessibilityRole === "button");
+      100 |   expect((urChip?.props.accessibilityState as { selected?: boolean } | undefined)?.selected).toBe(true);
+      101 |   w.app.unmount();
+
+      at Object.toBe (__tests__/b7Fixes.test.ts:98:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 61: another tab then 'Keep editing' keeps typed bio and toggled language
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "new words"
+    Received: "old words"
+
+       96 |   expect(w.app.text()).toContain("Your changes are not saved.");
+       97 |   await w.press("Keep editing");
+    >  98 |   expect(w.bioValue()).toBe("new words");
+          |                        ^
+       99 |   const urChip = w.app.drawn().find(({ props, words }) => words === "Urdu" && props.accessibilityRole === "button");
+      100 |   expect((urChip?.props.accessibilityState as { selected?: boolean } | undefined)?.selected).toBe(true);
+      101 |   w.app.unmount();
+
+      at Object.toBe (__tests__/b7Fixes.test.ts:98:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 61: another tab then 'Keep editing' keeps typed bio and toggled language
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your changes are not saved."
+    Received string:    "Friendscalm_foxFriendsFind friendsRequestsSettings"
+
+      94 |   await w.press("Urdu");
+      95 |   await w.press("Friends");
+    > 96 |   expect(w.app.text()).toContain("Your changes are not saved.");
+         |                        ^
+      97 |   await w.press("Keep editing");
+      98 |   expect(w.bioValue()).toBe("new words");
+      99 |   const urChip = w.app.drawn().find(({ props, words }) => words === "Urdu" && props.accessibilityRole === "button");
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:96:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 63: tapping the Settings tab while editing asks before discarding changes
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your changes are not saved."
+    Received string:    "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneFriendsFind friendsRequestsSettings"
+
+      124 |   await w.type("About you", "new words");
+      125 |   await w.press("Settings");
+    > 126 |   expect(w.app.text()).toContain("Your changes are not saved.");
+          |                        ^
+      127 |   w.app.unmount();
+      128 | });
+      129 |
+
+      at Object.toContain (__tests__/b7Fixes.test.ts:126:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 64, 66, 68, and F-T-048-618: no stale leave prompt, Back on edit WaitScreen, third-party opener dropped, unread inbox not empty
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      57 |   const press = async (label: string, match: (words: string, label: unknown) => boolean = (w, l) => (l ?? w) === label) => {
+      58 |     const found = app.drawn().find(({ props, words }) => typeof props.onPress === "function" && match(words, props.label));
+    > 59 |     expect(found).toBeDefined();
+         |                   ^
+      60 |     (found!.props.onPress as () => void)();
+      61 |     await app.pass(50);
+      62 |   };
+
+      at toBeDefined (__tests__/b7Fixes.test.ts:59:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply (__tests__/b7Fixes.test.ts:57:14)
+      at Object.press (__tests__/b7Fixes.test.ts:185:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 17: a saved bio refused by today's rules is shown as-is and not erased by saving an interest
+
+    expect(received).not.toHaveProperty(path)
+
+    Matcher error: received value must not be null nor undefined
+
+    Received has value: undefined
+
+      113 |   await w.press("Music");
+      114 |   await w.press("Save profile");
+    > 115 |   expect(w.saved[0]).not.toHaveProperty("bio");
+          |                          ^
+      116 |   expect(w.getProfile().bio).toBe(stored);
+      117 |   w.app.unmount();
+      118 | });
+
+      at Object.toHaveProperty (__tests__/b5Fixes.test.ts:115:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 16: changing an interest does not restore a bio emptied on the server
+
+    expect(received).not.toHaveProperty(path)
+
+    Expected path: not "bio"
+
+    Received value: null
+
+       97 |   await w.press("Music");
+       98 |   await w.press("Save profile");
+    >  99 |   expect(w.saved[0]).not.toHaveProperty("bio");
+          |                          ^
+      100 |   expect(w.getProfile().bio).toBeUndefined();
+      101 |   w.app.unmount();
+      102 | });
+
+      at Object.toHaveProperty (__tests__/b5Fixes.test.ts:99:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 17: a saved bio refused by today's rules is shown as-is and not erased by saving an interest
+
+    expect(received).not.toHaveProperty(path)
+
+    Matcher error: received value must not be null nor undefined
+
+    Received has value: undefined
+
+      113 |   await w.press("Music");
+      114 |   await w.press("Save profile");
+    > 115 |   expect(w.saved[0]).not.toHaveProperty("bio");
+          |                          ^
+      116 |   expect(w.getProfile().bio).toBe(stored);
+      117 |   w.app.unmount();
+      118 | });
+
+      at Object.toHaveProperty (__tests__/b5Fixes.test.ts:115:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 18: saving disables fields and its late reply does not close a newer edit form
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "second words"
+    Received: undefined
+
+      151 |   await w.press("Back");
+      152 |   // F-T-055-67: Back and tabs wait while saving runs.
+    > 153 |   expect(w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("second words");
+          |                                                                                                                     ^
+      154 |   await w.press("Friends");
+      155 |   expect(w.app.text()).toContain("Edit your profile");
+      156 |   w.held[0]!.give({ accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"], bio: "second words" });
+
+      at Object.toBe (__tests__/b5Fixes.test.ts:153:117)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 18: saving disables fields and its late reply does not close a newer edit form
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Edit your profile"
+    Received string:    "Leave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings"
+
+      153 |   expect(w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("second words");
+      154 |   await w.press("Friends");
+    > 155 |   expect(w.app.text()).toContain("Edit your profile");
+          |                        ^
+      156 |   w.held[0]!.give({ accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"], bio: "second words" });
+      157 |   await w.app.pass(50);
+      158 |   expect(w.app.text()).not.toContain("About you");
+
+      at Object.toContain (__tests__/b5Fixes.test.ts:155:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● F-T-054-51: lifted update reminder is in flow, not position absolute
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "absolute"
+
+      161 |   expect(reminder).toBeDefined();
+      162 |   const pos = StyleSheet.flatten(reminder!.props.style as never) as { position?: string } | undefined;
+    > 163 |   expect(pos?.position).not.toBe("absolute");
+          |                             ^
+      164 |   app.unmount();
+      165 | });
+      166 |
+
+      at Object.toBe (__tests__/b8Guards.test.ts:163:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● disabled selected Chip uses disabledText and disabled plain Button has a dashed border (F-T-054-59)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "dashed"
+    Received: undefined
+
+      136 |   const buttons = app.drawn().filter(({ props }) => (props.accessibilityState as { disabled?: boolean } | undefined)?.disabled === true && props.accessibilityRole === "button");
+      137 |   const plainStyle = StyleSheet.flatten(buttons.at(-1)!.props.style as never) as { borderStyle?: string };
+    > 138 |   expect(plainStyle.borderStyle).toBe("dashed");
+          |                                  ^
+      139 |   app.unmount();
+      140 | });
+      141 |
+
+      at Object.toBe (__tests__/b8Guards.test.ts:138:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● disabled selected Chip uses disabledText and disabled plain Button has a dashed border (F-T-054-59)
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "#1D1B1A"
+
+      133 |   const texts = app.drawn().filter(({ type, words }) => type === "Text" && words === "English");
+      134 |   const chipStyle = StyleSheet.flatten(texts[0]!.props.style as never) as { color?: string };
+    > 135 |   expect(chipStyle.color).not.toBe("#1D1B1A");
+          |                               ^
+      136 |   const buttons = app.drawn().filter(({ props }) => (props.accessibilityState as { disabled?: boolean } | undefined)?.disabled === true && props.accessibilityRole === "button");
+      137 |   const plainStyle = StyleSheet.flatten(buttons.at(-1)!.props.style as never) as { borderStyle?: string };
+      138 |   expect(plainStyle.borderStyle).toBe("dashed");
+
+      at Object.toBe (__tests__/b8Guards.test.ts:135:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 76 & 22: ProfileScreen shows 'In their own words' before bio and sends chosen other words
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      Object {
+    -   "introLanguage": "ur",
+    -   "introPromptId": "practise_language",
+    +   "introPromptId": "hi_connect",
+        "to": "acct_FFFFFFFFFFFFFFFFFFFFFF",
+      },
+
+    Number of calls: 1
+
+      117 |   await press(chosen.label);
+      118 |   await press("Send friend request");
+    > 119 |   expect(sendFriendRequest).toHaveBeenCalledWith({ to: OTHER, ...chosen.selection });
+          |                             ^
+      120 |   app.unmount();
+      121 | });
+      122 |
+
+      at Object.toHaveBeenCalledWith (__tests__/b8Guards.test.ts:119:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 76 & 22: ProfileScreen shows 'In their own words' before bio and sends chosen other words
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 0
+    Received:    -1
+
+      105 |   await app.pass(50);
+      106 |   const text = app.text();
+    > 107 |   expect(text.indexOf("In their own words")).toBeGreaterThanOrEqual(0);
+          |                                              ^
+      108 |   expect(text.indexOf("In their own words")).toBeLessThan(text.indexOf("Tea lover"));
+      109 |   const press = async (label: string) => {
+      110 |     const found = app.drawn().find(({ props, words }) => typeof props.onPress === "function" && (props.label ?? words) === label);
+
+      at Object.toBeGreaterThanOrEqual (__tests__/b8Guards.test.ts:107:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: tolerates unknown introPromptId on friend.request.received event
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "event"
+    Received: "ignored"
+
+      89 |   };
+      90 |   const parsed = parseServerFrame(JSON.stringify(frame));
+    > 91 |   expect(parsed.kind).toBe("event");
+         |                       ^
+      92 | });
+      93 |
+      94 | it("76 & 22: ProfileScreen shows 'In their own words' before bio and sends chosen other words", async () => {
+
+      at Object.toBe (__tests__/b8Guards.test.ts:91:23)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is shown and Save refuses visibly
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "no longer available"
+    Received string:    "BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishUrdusdInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileFriendsFind friendsRequestsSettings"
+
+      69 |   // Save with unlisted value shows error instead of silent return.
+      70 |   await press("Save profile");
+    > 71 |   expect(app.text()).toContain("no longer available");
+         |                      ^
+      72 |   // Back asks before discarding changes, and Leave leaves Edit your profile.
+      73 |   await type("About you", "changed");
+      74 |   await press("Back");
+
+      at Object.toContain (__tests__/b8Guards.test.ts:71:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is shown and Save refuses visibly
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "sd"
+    Received string:    "BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishUrduInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileFriendsFind friendsRequestsSettings"
+
+      66 |   // Fresh reading (not stale) and unlisted language "sd" shown as removable chip.
+      67 |   expect(app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("fresh");
+    > 68 |   expect(app.text()).toContain("sd");
+         |                      ^
+      69 |   // Save with unlisted value shows error instead of silent return.
+      70 |   await press("Save profile");
+      71 |   expect(app.text()).toContain("no longer available");
+
+      at Object.toContain (__tests__/b8Guards.test.ts:68:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is shown and Save refuses visibly
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "fresh"
+    Received: "stale"
+
+      65 |   await press("Edit your profile");
+      66 |   // Fresh reading (not stale) and unlisted language "sd" shown as removable chip.
+    > 67 |   expect(app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("fresh");
+         |                                                                                                                   ^
+      68 |   expect(app.text()).toContain("sd");
+      69 |   // Save with unlisted value shows error instead of silent return.
+      70 |   await press("Save profile");
+
+      at Object.toBe (__tests__/b8Guards.test.ts:67:115)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b8Guards.test.ts
+  ● 69: edit reads fresh profile, Back asks and Leave leaves, unlisted value is shown and Save refuses visibly
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Your changes are not saved."
+    Received string:    "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneFriendsFind friendsRequestsSettings"
+
+      73 |   await type("About you", "changed");
+      74 |   await press("Back");
+    > 75 |   expect(app.text()).toContain("Your changes are not saved.");
+         |                      ^
+      76 |   await app.pass(1_000);
+      77 |   await press("Leave");
+      78 |   expect(app.text()).not.toContain("About you");
+
+      at Object.toContain (__tests__/b8Guards.test.ts:75:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 25 failed, 83 passed, 108 total
+Tests:       29 failed, 754 passed, 783 total
+Snapshots:   0 total
+Time:        263.84 s
+Ran all test suites in 27 projects.
+Jest did not exit one second after the test run has completed.
+
+'This usually means that there are asynchronous operations that weren't stopped in your tests. Consider running Jest with `--detectOpenHandles` to troubleshoot this issue.

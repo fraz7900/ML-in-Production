@@ -1,0 +1,303 @@
+  console.log
+    foreground, connection lost and possible again at once (Wi-Fi to mobile, server restart): median 3750, 90% 5800, longest 6000 ms
+    return, the connection still open: median 50, 90% 50, longest 50 ms
+    return, the closing is noticed at the return: median 50, 90% 50, longest 50 ms
+    return, REST works and events never open: median 50, 90% 50, longest 50 ms
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:100:11)
+
+  console.log
+    return, connected: [["GET /v1/friendships",1],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",1]] first at 0,0
+    return and closing together: [["GET /v1/account/status",1],["GET /v1/friendships",2],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",2]] first at 0,0,0,2450,2450
+    reconnection alone: [["GET /v1/friendships",1],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",1],["GET /v1/account/status",1]] first at 3450,3450,8136
+    return, away, return within 3 s: [["GET /v1/friendships",3],["GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages",3]] first at 0,0,1500,1500,3000,3000
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:119:11)
+
+  console.log
+    after a sleep: 1 readings of the history; shown: true
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:131:11)
+
+  console.log
+    before 12, one second after the return 12, 2.5 s after it 12: 0,1,2,3,4,5,6,7,8,9,10,11
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:153:11)
+
+  console.log
+    on the screen: 0,1,2,3,4,5,6,7,8,9,10,11
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:168:11)
+
+  console.log
+    round 0 0,1,2,3,4,5,6,7,8 reconnect > return > more > more > goes > comes
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 1 0,1,2,3,4,5 goes > more > return > comes > return > reconnect
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 2 0,1,2 reconnect > reconnect > reconnect > goes > comes > reconnect
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 3 0,1,2,3,4,5 return > reconnect > goes > comes > more > reconnect
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 4 0,1,2,3,4,5 reconnect > more > goes > comes > more > return
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 5 0,1,2,3,4,5 more > goes > comes > return > goes > reconnect
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 6 0,1,2 reconnect > return > goes > comes > reconnect > return
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 7 0,1,2,3,4,5,6,7,8,9,10,11 more > goes > reconnect > more > more > reconnect
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 8 0,1,2,3,4,5 goes > comes > more > return > return > goes
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 9 0,1,2,3,4,5,6,7,8 goes > more > comes > reconnect > more > goes
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 10 0,1,2,3,4,5,6,7,8 goes > more > comes > return > more > return
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 11 0,1,2,3,4,5,6,7,8 goes > more > comes > goes > reconnect > more
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    round 12 0,1,2,3,4,5 more > reconnect > goes > comes > return > goes
+
+      at log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:199:60)
+          at _loop3.next (<anonymous>)
+
+  console.log
+    longer lists left alone and not up to date 91, taps on somebody who is gone 83; old 0
+    
+    gaps 0
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:208:11)
+
+  console.log
+    told after: median 65500, longest 70500 ms
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/timed-look.test.ts:246:11)
+
+  console.log
+    after the return: 0,1,2,3,4,5,6,7,8
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/more-look.test.ts:62:59)
+
+  console.log
+    after page 4 has come: 0,1,2,3,4,5,6,7,8,9,10,11
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/more-look.test.ts:63:30)
+
+  console.log
+    after one more: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/more-look.test.ts:64:39)
+
+FAIL ../../../../data/last3-opus/app-last-q/hij/more-look.test.ts
+  ● 303 by a finger › the panel's Block: the second tap of a double tap, begun inside and held past the second
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    - ]
+    + Array []
+
+      132 |     const s = mount(React.createElement(PracticeReport, { reporting: reporting as never, reported: { requestId: "r", accountId: FRIEND, name: "calm_fox" } as never, covered: () => false }));
+      133 |     await step(300); const finger = down(s, "Block"); await step(1_000); await finger.up(); expect(blocked).toEqual([]);
+    > 134 |     await down(s, "Block").up(); expect(blocked).toEqual([FRIEND]); expect(s.errors).toEqual([]); s.render(null);
+          |                                                  ^
+      135 |   });
+      136 | });
+      137 |
+
+      at Object.toEqual (../../../../data/last3-opus/app-last-q/hij/more-look.test.ts:134:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    the update notice: beneath 0, after 1; drawn true
+
+      at log (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:51:11)
+
+  console.log
+    a call: beneath 0, after 1; drawn true
+
+      at log (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:51:11)
+
+  console.log
+    after Back: "never sent" | FriendsThis chat is no longer available. Anything you had not sent in it is gone.No friend
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:104:11)
+
+  console.log
+    said: ["This chat is no longer available. Anything you had not sent in it is gone."] live lines: 1
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:165:11)
+
+FAIL ../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts (6.36 s)
+  ● an open chat, then suspended and lifted: nothing of the chat stays, the list is read again
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "suspended"
+    Received string:    "Backcalm_foxVoice calls are coming soon.hello abcReport messageMessageSendReportBlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send report"
+
+      71 |   a.server.barred = { status: "suspended", reason: "rules", until: null };
+      72 |   Socket.all.at(-1)!.onclose?.(); await turn(); await turn();
+    > 73 |   expect(s.text()).toContain("suspended"); expect(s.text()).not.toContain("hello abc");
+         |                    ^
+      74 |   gone(a); a.server.barred = null;
+      75 |   await press(s, "Check again"); await turn();
+      76 |   expect(s.text()).toContain("No friends yet"); expect(s.text()).not.toContain("half written");
+
+      at Object.toContain (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:73:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the report's words, form open, the person goes under a call: kept, sent to that person, gone after
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   ObjectContaining {
+    -     "category": "harassment",
+    -     "context": "chat",
+    -     "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     "text": "what they did",
+    -   },
+    - ]
+    + Array []
+
+      91 |   if (/disabled/.test("") || a.count("POST /v1/reports") === 0) { await press(s, "Send report"); if (a.count("POST /v1/reports") === 0) { await press(s, "Harassment"); await press(s, "Send report"); } }
+      92 |   const bodies = a.sent.filter(({ line }) => line === "POST /v1/reports").map(({ body }) => JSON.parse(body as string));
+    > 93 |   expect(bodies).toEqual([expect.objectContaining({ targetAccountId: FRIEND, context: "chat", category: "harassment", text: "what they did" })]);
+         |                  ^
+      94 |   expect(box(a).draft(FRIEND)).toBe("");
+      95 |   await press(s, "Back");
+      96 |   expect(s.text()).toContain(CHAT_GONE_TEXT); expect(s.text()).not.toContain("calm_fox");
+
+      at toEqual (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:93:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the report's words, form closed, the person goes under a call: kept, sent to that person, gone after
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 8
+    + Received  + 1
+
+    - Array [
+    -   ObjectContaining {
+    -     "category": "harassment",
+    -     "context": "chat",
+    -     "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     "text": "what they did",
+    -   },
+    - ]
+    + Array []
+
+      91 |   if (/disabled/.test("") || a.count("POST /v1/reports") === 0) { await press(s, "Send report"); if (a.count("POST /v1/reports") === 0) { await press(s, "Harassment"); await press(s, "Send report"); } }
+      92 |   const bodies = a.sent.filter(({ line }) => line === "POST /v1/reports").map(({ body }) => JSON.parse(body as string));
+    > 93 |   expect(bodies).toEqual([expect.objectContaining({ targetAccountId: FRIEND, context: "chat", category: "harassment", text: "what they did" })]);
+         |                  ^
+      94 |   expect(box(a).draft(FRIEND)).toBe("");
+      95 |   await press(s, "Back");
+      96 |   expect(s.text()).toContain(CHAT_GONE_TEXT); expect(s.text()).not.toContain("calm_fox");
+
+      at toEqual (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:93:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a report on its way when the person goes, its answer late: no words left, no report view that stays
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "sent just now"
+
+      123 |   gone(a); await a.front(); await turn();
+      124 |   late.resolve(new Response(null, { status: 204 })); await turn(); await turn();
+    > 125 |   expect(box(a).draft(FRIEND)).toBe("");
+          |                                ^
+      126 |   expect(s.text()).toContain("Thanks, we received your report.");
+      127 |   await press(s, "Back"); expect(s.text()).toContain(CHAT_GONE_TEXT);
+      128 | });
+
+      at Object.toBe (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:125:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a profile with words, form closed, the person goes; the other person's profile next
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "This profile is no longer available. You can still send your report."
+    Received string:    "Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings"
+
+      139 |   await press(s, "Report"); await type(s, "about the fox"); await press(s, "Report");
+      140 |   gone(a); await a.front(); await turn();
+    > 141 |   expect(s.text()).toContain(PROFILE_GONE_REPORT_TEXT);
+          |                    ^
+      142 |   await press(s, "Report"); expect(words(s)!.props.value).toBe("about the fox");
+      143 |   await press(s, "Back"); expect(s.text()).toContain(PROFILE_GONE_TEXT);
+      144 |   await card("other_7"); await press(s, "Report"); expect(words(s)!.props.value).toBe("");
+
+      at Object.toContain (../../../../data/last3-opus/app-last-q/hij/joined-look.test.ts:141:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       6 failed, 31 passed, 37 total
+Snapshots:   0 total
+Time:        22.709 s
+Ran all test suites matching app-last-q/hij/(timed|more|joined|way-out)-look\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,78 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+548 preserve, closed meanwhile ["Closed by s2 on 2026-12-26 07:27 UTC: passed on","It changed meanwhile. Nothing was done.","Now the report is not preserved."]
+548 ban, other reason meanwhile ["Now: suspended until lifted, reason: spam","It changed meanwhile. Nothing was done.","Now the person is suspended."]
+548 lift, a new ban meanwhile ["It changed meanwhile. Nothing was done.","Now the person is banned."]
+550 state while `empty` is asked {"atEmpty":"done","states":["idle","running","done"]}
+576 LIFTS [["Done."],["Done."],["Done."]]
+576 ROWS [{"status":"active","reason":null,"until":null},{"status":"active","reason":null,"until":null}]
+574 ROWS {"total":4,"rows":[{"reports":2,"blocked":true,"alone":true,"deleted":false},{"reports":1,"blocked":true,"alone":true,"deleted":false},{"reports":0,"blocked":null,"alone":null,"deleted":true},{"reports":2,"blocked":false,"alone":false,"deleted":false}]}
+574 OWN [[true,null,null],[false,1,true],[false,0,null],[false,2,false]]
+574 NOISE {"seen":["0","1"],"wrong":7}
+556 TWELVE {"missing":[8,10],"positions":["1 of 12","2 of 12","2 of 11","3 of 11","4 of 10","5 of 11","6 of 10","7 of 10","8 of 10","9 of 10","10 of 10","1 of 10","2 of 10","3 of 10","4 of 10","5 of 10","6 of 10","7 of 10","8 of 10"]}
+465 NARROW AT THE WORD {"status":"suspended","last":["","Done.","b back: ","Open reports: 1 in 1 lines. Page 1.","1. other, profile, 0 h old, opened","Number to open, n next, p previous, b back: ","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   q leave","> "]}
+B2 DONE ["Bio kept with this report:","Bio now: none.","The bio now is not the one that was reported.","  2026-12-26 07:27 UTC: empty bio","Done."]
+B2 CHANGED ["another text",["Bio now:","It changed meanwhile. Nothing was done.","Now the bio has other text."],{"logged":0,"bio":"Something else now"}]
+B2 CHANGED ["emptied by the person",["Bio now: none.","Already so. Nothing was done."],{"logged":0,"bio":""}]
+B2 CHANGED ["deleted",["Bio now: not shown.","The person no longer has an account. Nothing was done."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["suspended",["Bio now: none.","Done."],{"logged":1,"bio":""}]
+B2 CHANGED ["banned",["Bio now: none.","Done."],{"logged":1,"bio":""}]
+B2 CHANGED ["suspended, then deleted",["Bio now: not shown.","It changed meanwhile. Nothing was done.","Now the bio has other text."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["registered anew, same text",["Bio now: none.","This person has a newer account.","Done.","The decision is about the newer account of the person."],{"logged":1,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["registered anew, no text",["Bio now: none.","This person has a newer account.","Already so. Nothing was done.","The decision is about the newer account of the person."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["another reader",["Bio now: none.","Already so. Nothing was done."],{"logged":0,"bio":""}]
+B2 TWO ["15x already+done/1; changed -> A later text"]
+B2 EVIL ["Bio kept with this report:","│ a[2Jb<U+202E>c","│ Done.","│ Now: active1;1Hd","Bio now:","│ a[2Jb<U+202E>c","│ Done.","│ Now: active1;1Hd","The bio now is the one that was reported."]
+B2 FRIEND DECLINED {"shown":false,"last":["1 open reports   2 in force now   q leave","> [q]"]}
+B2 DELETED ["Bio kept with this report:","Bio now: not shown."]
+ ❯ |probe-own| ../../../../data/k3r2o/k3/own.probe.test.ts (13 tests | 2 failed) 5849ms
+   ❯ K3f, K3g (5)
+     × 550: a decision on a bio begins anew too 125ms
+     × 574: many readings while another reader bars and lifts: never a contradiction 383ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2o/k3/own.probe.test.ts > K3f, K3g > 550: a decision on a bio begins anew too
+AssertionError: expected 'done' to be 'idle' // Object.is equality
+
+Expected: "idle"
+Received: "done"
+
+ ❯ ../../../../data/k3r2o/k3/own.probe.test.ts:61:21
+     59|       } } } as never);
+     60|     say("550 state while `empty` is asked", { atEmpty, states });
+     61|     expect(atEmpty).toBe("idle");
+       |                     ^
+     62|   });
+     63|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |probe-own| ../../../../data/k3r2o/k3/own.probe.test.ts > K3f, K3g > 574: many readings while another reader bars and lifts: never a contradiction
+AssertionError: expected 7 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 7
+
+ ❯ ../../../../data/k3r2o/k3/own.probe.test.ts:130:19
+    128|     await noise;
+    129|     say("574 NOISE", { seen: [...seen].sort(), wrong });
+    130|     expect(wrong).toBe(0);
+       |                   ^
+    131|   });
+    132| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  02:27:21
+   Duration  6.51s (tests 91%, transform 6%, import 3%)
+
+
+exit 1

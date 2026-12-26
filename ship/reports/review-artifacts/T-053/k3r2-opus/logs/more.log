@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+573 LONG done 1 {"row":{"status":"banned","reason":"rules","until":null},"menus":[[],["Done. Only the report could not be shown. It could not be read. Nothing is shown."],["It could not be read. Nothing is shown."]]}
+573 LONG done 2 {"row":{"status":"banned","reason":"rules","until":null},"menus":[[],["Done. Only the report could not be shown. It could not be read. Nothing is shown."],["It could not be read. Nothing is shown."]]}
+573 LONG unsure 1 {"row":{"status":"banned","reason":"rules","until":null},"menus":[[],["It is not known whether it was done. What is true now cannot be read. Look again before doing anything. Look again in a minute. Only the report could not be shown. It could not be read. Nothing is shown."],["It could not be read. Nothing is shown."]]}
+573 LONG unsure 2 {"row":{"status":"banned","reason":"rules","until":null},"menus":[[],["It is not known whether it was done. What is true now cannot be read. Look again before doing anything. Look again in a minute. Only the report could not be shown. It could not be read. Nothing is shown."],["It could not be read. Nothing is shown."]]}
+DECLINED {"seen":[1],"last":["<clear>","Not read.","Open reports: 3 in 1 lines. Page 1.","1. other, profile, 0 h old, 2 not opened, 3 reports by one person about one other","Number to open, n next, p previous, b back: [b]","<clear>","1 open reports   2 in force now   q leave","> [q]"]}
+EMPTY NAME {"old":"end_13","confirmation":["Empty the bio of this person. It is not brought back. The person can write a new one.","A copy kept with a report stays with the report.","About:","│ end_13","The bio that is emptied:","│ The same text","Type empty to do it, or anything else to go back: [empty]","<clear>"],"after":["This person has a newer account.","Done.","The decision is about the newer account of the person."],"newBio":{"handle":"newend_13","bio":""}}
+041 LINES {"empty_bio account":"taken","empty_bio nothing":"23514 staff_log_ids_check","empty_bio report":"23514 staff_log_ids_check","empty_bio both":"23514 staff_log_ids_check","lift account":"taken","preserve account":"23514 staff_log_ids_check","list":"taken","unknown word":"23514 staff_log_action_check"}
+ ❯ |probe-more| ../../../../data/k3r2o/k3/more.probe.test.ts (7 tests | 4 failed) 1753ms
+   ❯ K3e 573: the database is away for longer than one try (4)
+     × done, then 1 is typed while it is still away 149ms
+     × done, then 2 is typed while it is still away 73ms
+     × unsure, then 1 is typed while it is still away 69ms
+     × unsure, then 2 is typed while it is still away 104ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |probe-more| ../../../../data/k3r2o/k3/more.probe.test.ts > K3e 573: the database is away for longer than one try > done, then 1 is typed while it is still away
+ FAIL  |probe-more| ../../../../data/k3r2o/k3/more.probe.test.ts > K3e 573: the database is away for longer than one try > done, then 2 is typed while it is still away
+AssertionError: expected 'It could not be read. Nothing is show…' to contain 'Done.'
+
+Expected: "Done."
+Received: "It could not be read. Nothing is shown."
+
+ ❯ ../../../../data/k3r2o/k3/more.probe.test.ts:37:42
+     35|     const known = mode === "done" ? "Done." : "Look again in a minute.…
+     36|     expect(menus.at(-2)!.join(" ")).toContain(known);
+     37|     expect.soft(menus.at(-1)!.join(" ")).toContain(known);
+       |                                          ^
+     38|   });
+     39| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |probe-more| ../../../../data/k3r2o/k3/more.probe.test.ts > K3e 573: the database is away for longer than one try > unsure, then 1 is typed while it is still away
+ FAIL  |probe-more| ../../../../data/k3r2o/k3/more.probe.test.ts > K3e 573: the database is away for longer than one try > unsure, then 2 is typed while it is still away
+AssertionError: expected 'It could not be read. Nothing is show…' to contain 'Look again in a minute.'
+
+Expected: "Look again in a minute."
+Received: "It could not be read. Nothing is shown."
+
+ ❯ ../../../../data/k3r2o/k3/more.probe.test.ts:37:42
+     35|     const known = mode === "done" ? "Done." : "Look again in a minute.…
+     36|     expect(menus.at(-2)!.join(" ")).toContain(known);
+     37|     expect.soft(menus.at(-1)!.join(" ")).toContain(known);
+       |                                          ^
+     38|   });
+     39| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  02:54:37
+   Duration  2.51s (tests 73%, transform 17%, import 10%)
+
+
+exit 1

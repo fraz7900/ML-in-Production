@@ -1,0 +1,707 @@
+
+## register
+T "Welcome to Yaarian" accessibilityRole="header"
+RCTScrollView "Make friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet.I confirm that I am 18 or olderI accept the terms of serviceContinue" keyboardShouldPersistTaps="handled"
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "Make friends and chat now; voice calls are coming soon." 
+T "Choose a handle" 
+TextInput "" accessibilityLabel="Choose a handle" editable=true autoCapitalize="none" autoCorrect=false maxLength=20
+T "Pick a nickname. Don't use your real name." selectable=false
+T "Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet." selectable=false
+TAP View "I confirm that I am 18 or older" accessibilityRole="checkbox" accessibilityLabel="I confirm that I am 18 or older" accessibilityState={"checked":false,"disabled":false}
+T "I confirm that I am 18 or older" 
+TAP View "I accept the terms of service" accessibilityRole="checkbox" accessibilityLabel="I accept the terms of service" accessibilityState={"checked":false,"disabled":false}
+T "I accept the terms of service" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=true
+TAP View "Continue" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Continue" 
+
+## register, refused
+T "Welcome to Yaarian" accessibilityRole="header"
+RCTScrollView "Make friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet.I confirm that I am 18 or olderI accept the terms of serviceContinue" keyboardShouldPersistTaps="handled"
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "Make friends and chat now; voice calls are coming soon." 
+T "Choose a handle" 
+TextInput "" accessibilityLabel="Choose a handle" editable=true autoCapitalize="none" autoCorrect=false maxLength=20
+T "Pick a nickname. Don't use your real name." selectable=false
+T "Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet." selectable=false
+TAP View "I confirm that I am 18 or older" accessibilityRole="checkbox" accessibilityLabel="I confirm that I am 18 or older" accessibilityState={"checked":false,"disabled":false}
+T "I confirm that I am 18 or older" 
+TAP View "I accept the terms of service" accessibilityRole="checkbox" accessibilityLabel="I accept the terms of service" accessibilityState={"checked":false,"disabled":false}
+T "I accept the terms of service" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=true
+TAP View "Continue" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Continue" 
+
+## locked
+T "Yaarian" accessibilityRole="header"
+RCTScrollView "This phone can't open your account right now. Unlock or restart the phone and try again first. If you go on, you lose the account with its friends and chats.Try againMake a new account" keyboardShouldPersistTaps="handled"
+T "This phone can't open your account right now. Unlock or restart the phone and try again first. If you go on, you lose the account with its friends and chats." selectable=false
+TAP View "Try again" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Try again" 
+TAP View "Make a new account" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Make a new account" 
+
+## locked, new account
+T "Yaarian" accessibilityRole="header"
+RCTScrollView "This phone can't open your account right now. Unlock or restart the phone and try again first. If you go on, you lose the account with its friends and chats.Try againGive up this account" keyboardShouldPersistTaps="handled"
+T "This phone can't open your account right now. Unlock or restart the phone and try again first. If you go on, you lose the account with its friends and chats." accessibilityLiveRegion="polite" selectable=false
+TAP View "Try again" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Try again" 
+TAP View "Give up this account" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Give up this account" 
+
+## offline
+View "YaarianCan't reach Yaarian. Check your connection.Try againSign out on this phone" importantForAccessibility="auto"
+T "Yaarian" accessibilityRole="header"
+RCTScrollView "Can't reach Yaarian. Check your connection.Try againSign out on this phone" keyboardShouldPersistTaps="handled"
+T "Can't reach Yaarian. Check your connection." selectable=false
+TAP View "Try again" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Try again" 
+TAP View "Sign out on this phone" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out on this phone" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## settings
+View "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my accountFriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+T "Settings" accessibilityRole="header"
+RCTScrollView "Call settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my account" keyboardShouldPersistTaps="handled"
+T "Call settings and quiet hours aren't available yet. Voice calls are coming soon." selectable=false
+TAP View "Edit your profile" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Edit your profile" 
+TAP View "Sign out on this phone" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out on this phone" 
+TAP View "Delete my account" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Delete my account" 
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":true}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## sign out
+HIDDEN View "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my accountFriendsFind friendsRequestsSettings" importantForAccessibility="no-hide-descendants"
+T "Settings" accessibilityRole="header"
+RCTScrollView "Call settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my account" keyboardShouldPersistTaps="handled"
+T "Call settings and quiet hours aren't available yet. Voice calls are coming soon." selectable=false
+TAP View "Edit your profile" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Edit your profile" 
+TAP View "Sign out on this phone" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out on this phone" 
+TAP View "Delete my account" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Delete my account" 
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":true}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="no-hide-descendants" pointerEvents="none"
+T "" accessibilityLiveRegion="polite"
+T "Sign out for good?" accessibilityRole="header"
+RCTScrollView "You can't get back into this account. Most people will no longer see your profile. Your friends, and people with an open friend request, still can. Friends can write to you, but you won't get it. Signing out doesn't delete your account. If you only want a break, just close the app, don't delete it.Stay signed inSign out for goodDelete it instead" keyboardShouldPersistTaps="handled"
+T "You can't get back into this account. Most people will no longer see your profile. Your friends, and people with an open friend request, still can. Friends can write to you, but you won't get it. Signing out doesn't delete your account. If you only want a break, just close the app, don't delete it." accessibilityLiveRegion="polite" selectable=false
+TAP View "Stay signed in" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Stay signed in" 
+TAP View "Sign out for good" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out for good" 
+TAP View "Delete it instead" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Delete it instead" 
+
+## delete
+HIDDEN View "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my accountFriendsFind friendsRequestsSettings" importantForAccessibility="no-hide-descendants"
+T "Settings" accessibilityRole="header"
+RCTScrollView "Call settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my account" keyboardShouldPersistTaps="handled"
+T "Call settings and quiet hours aren't available yet. Voice calls are coming soon." selectable=false
+TAP View "Edit your profile" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Edit your profile" 
+TAP View "Sign out on this phone" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out on this phone" 
+TAP View "Delete my account" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Delete my account" 
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":true}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="no-hide-descendants" pointerEvents="none"
+T "" accessibilityLiveRegion="polite"
+T "Delete your account?" accessibilityRole="header"
+RCTScrollView "Your profile disappears at once, and you are signed out.Your friends are not told, and your chats disappear for them too.After that we erase your profile, chats, calls and requests, and tell you by when.This can't be undone.We can't bring the account back.If somebody reported you, we keep that report and the message it is about for a limited time.Reports you sent stay too, for a limited time.A report that we must keep, such as one passed to the police, stays longer.A suspension or ban stays.To come back later you may need a new invitation code.Keep my accountDelete for good" keyboardShouldPersistTaps="handled"
+T "Your profile disappears at once, and you are signed out." accessibilityLiveRegion="polite" selectable=false
+T "Your friends are not told, and your chats disappear for them too." accessibilityLiveRegion="polite" selectable=false
+T "After that we erase your profile, chats, calls and requests, and tell you by when." accessibilityLiveRegion="polite" selectable=false
+T "This can't be undone." accessibilityLiveRegion="polite" selectable=false
+T "We can't bring the account back." accessibilityLiveRegion="polite" selectable=false
+T "If somebody reported you, we keep that report and the message it is about for a limited time." accessibilityLiveRegion="polite" selectable=false
+T "Reports you sent stay too, for a limited time." accessibilityLiveRegion="polite" selectable=false
+T "A report that we must keep, such as one passed to the police, stays longer." accessibilityLiveRegion="polite" selectable=false
+T "A suspension or ban stays." accessibilityLiveRegion="polite" selectable=false
+T "To come back later you may need a new invitation code." accessibilityLiveRegion="polite" selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Keep my account" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Keep my account" 
+TAP View "Delete for good" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Delete for good" 
+
+## delete failed
+HIDDEN View "SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my accountWe don't know if your account was deleted. Please try again.FriendsFind friendsRequestsSettings" importantForAccessibility="no-hide-descendants"
+T "Settings" accessibilityRole="header"
+RCTScrollView "Call settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my account" keyboardShouldPersistTaps="handled"
+T "Call settings and quiet hours aren't available yet. Voice calls are coming soon." selectable=false
+TAP View "Edit your profile" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Edit your profile" 
+TAP View "Sign out on this phone" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out on this phone" 
+TAP View "Delete my account" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Delete my account" 
+T "We don't know if your account was deleted. Please try again." selectable=false
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":true}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="no-hide-descendants" pointerEvents="none"
+T "" accessibilityLiveRegion="polite"
+T "Delete your account?" accessibilityRole="header"
+RCTScrollView "Your profile disappears at once, and you are signed out.Your friends are not told, and your chats disappear for them too.After that we erase your profile, chats, calls and requests, and tell you by when.This can't be undone.We can't bring the account back.If somebody reported you, we keep that report and the message it is about for a limited time.Reports you sent stay too, for a limited time.A report that we must keep, such as one passed to the police, stays longer.A suspension or ban stays.To come back later you may need a new invitation code.We don't know if your account was deleted. Please try again.Not nowDelete for good" keyboardShouldPersistTaps="handled"
+T "Your profile disappears at once, and you are signed out." accessibilityLiveRegion="polite" selectable=false
+T "Your friends are not told, and your chats disappear for them too." accessibilityLiveRegion="polite" selectable=false
+T "After that we erase your profile, chats, calls and requests, and tell you by when." accessibilityLiveRegion="polite" selectable=false
+T "This can't be undone." accessibilityLiveRegion="polite" selectable=false
+T "We can't bring the account back." accessibilityLiveRegion="polite" selectable=false
+T "If somebody reported you, we keep that report and the message it is about for a limited time." accessibilityLiveRegion="polite" selectable=false
+T "Reports you sent stay too, for a limited time." accessibilityLiveRegion="polite" selectable=false
+T "A report that we must keep, such as one passed to the police, stays longer." accessibilityLiveRegion="polite" selectable=false
+T "A suspension or ban stays." accessibilityLiveRegion="polite" selectable=false
+T "To come back later you may need a new invitation code." accessibilityLiveRegion="polite" selectable=false
+T "We don't know if your account was deleted. Please try again." accessibilityLiveRegion="polite" selectable=false
+TAP View "Not now" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Not now" 
+TAP View "Delete for good" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Delete for good" 
+
+## profile setup
+View "Set up your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.0 of 160Save profileSign out on this phone" importantForAccessibility="auto"
+View "Set up your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.0 of 160Save profileSign out on this phone" importantForAccessibility="auto"
+T "Set up your profile" accessibilityRole="header"
+RCTScrollView "Pick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.0 of 160Save profileSign out on this phone" keyboardShouldPersistTaps="handled"
+T "Pick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them." selectable=false
+T "Languages (pick at least one)" 
+TAP View "English" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "English" 
+T "Interests" 
+TAP View "Music" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Music" 
+T "About you" 
+TextInput "" accessibilityLabel="About you" editable=true autoCapitalize="none" autoCorrect=false multiline=true
+T "A few words. Everybody who finds you can read this. Please leave out your full name and where you live." selectable=false
+T "0 of 160" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Save profile" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Save profile" 
+TAP View "Sign out on this phone" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out on this phone" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## profile setup, chosen
+View "Set up your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.0 of 160Save profileSign out on this phone" importantForAccessibility="auto"
+View "Set up your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.0 of 160Save profileSign out on this phone" importantForAccessibility="auto"
+T "Set up your profile" accessibilityRole="header"
+RCTScrollView "Pick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.0 of 160Save profileSign out on this phone" keyboardShouldPersistTaps="handled"
+T "Pick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them." selectable=false
+T "Languages (pick at least one)" 
+TAP View "English" accessibilityRole="button" accessibilityState={"disabled":false,"selected":true}
+T "English" 
+T "Interests" 
+TAP View "Music" accessibilityRole="button" accessibilityState={"disabled":false,"selected":true}
+T "Music" 
+T "About you" 
+TextInput "" accessibilityLabel="About you" editable=true autoCapitalize="none" autoCorrect=false multiline=true
+T "A few words. Everybody who finds you can read this. Please leave out your full name and where you live." selectable=false
+T "0 of 160" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Save profile" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Save profile" 
+TAP View "Sign out on this phone" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out on this phone" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## suspended
+T "Yaarian" accessibilityRole="header"
+RCTScrollView "Your account is suspended.
+Reason: advertising or unwanted messages.Check againSign outDelete my account" keyboardShouldPersistTaps="handled"
+T "Your account is suspended.
+Reason: advertising or unwanted messages." accessibilityLiveRegion="polite" selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Check again" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Check again" 
+TAP View "Sign out" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Sign out" 
+TAP View "Delete my account" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Delete my account" 
+
+## client_too_old
+HIDDEN View "RequestsPlease update Yaarian.ReceivedSentFriendsFind friendsRequestsSettings" importantForAccessibility="no-hide-descendants"
+T "Requests" accessibilityRole="header"
+RCTScrollView "Please update Yaarian.ReceivedSent" keyboardShouldPersistTaps="handled"
+T "Please update Yaarian." selectable=false
+T "Received" 
+T "Sent" 
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":true}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="no-hide-descendants" pointerEvents="none"
+T "" accessibilityLiveRegion="polite"
+T "Please update Yaarian" accessibilityRole="header"
+RCTScrollView "This version is too old and no longer works properly. Get the new version the same way you got this one.Not now" keyboardShouldPersistTaps="handled"
+T "This version is too old and no longer works properly. Get the new version the same way you got this one." accessibilityLiveRegion="polite" selectable=false
+TAP View "Not now" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Not now" 
+
+## unauthorized
+T "Welcome to Yaarian" accessibilityRole="header"
+RCTScrollView "Make friends and chat now; voice calls are coming soon.Choose a handlePick a nickname. Don't use your real name.Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet.I confirm that I am 18 or olderI accept the terms of serviceThis phone can no longer open your account, and there is no way back into it yet. You may be able to make a new account.Continue" keyboardShouldPersistTaps="handled"
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "Make friends and chat now; voice calls are coming soon." 
+T "Choose a handle" 
+TextInput "" accessibilityLabel="Choose a handle" editable=true autoCapitalize="none" autoCorrect=false maxLength=20
+T "Pick a nickname. Don't use your real name." selectable=false
+T "Only this phone can open your account. If you sign out, delete the app or lose the phone, you may not get back in, and we can't help you with that yet." selectable=false
+TAP View "I confirm that I am 18 or older" accessibilityRole="checkbox" accessibilityLabel="I confirm that I am 18 or older" accessibilityState={"checked":false,"disabled":false}
+T "I confirm that I am 18 or older" 
+TAP View "I accept the terms of service" accessibilityRole="checkbox" accessibilityLabel="I accept the terms of service" accessibilityState={"checked":false,"disabled":false}
+T "I accept the terms of service" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "This phone can no longer open your account, and there is no way back into it yet. You may be able to make a new account." accessibilityLiveRegion="polite" selectable=true
+TAP View "Continue" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Continue" 
+
+## friends
+View "FriendsCcalm_foxFriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+T "Friends" accessibilityRole="header"
+RCTScrollView "Ccalm_fox" keyboardShouldPersistTaps="handled"
+TAP View "Ccalm_fox" accessibilityRole="button" accessibilityState={}
+View "C" importantForAccessibility="no-hide-descendants"
+T "C" 
+T "calm_fox" 
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":true}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## search
+View "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseFriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+T "Find friends" accessibilityRole="header"
+RCTScrollView "Pick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowse" keyboardShouldPersistTaps="handled"
+T "Pick at least one interest or language, then browse." selectable=false
+T "Interests" 
+TAP View "Music" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Music" 
+T "Languages" 
+TAP View "English" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "English" 
+TAP View "Browse" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Browse" 
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":true}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## results
+View "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseQquiet_owlYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+T "Find friends" accessibilityRole="header"
+RCTScrollView "Pick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseQquiet_owlYou both like music and speak EnglishEnglishMusicShow more" keyboardShouldPersistTaps="handled"
+T "Pick at least one interest or language, then browse." selectable=false
+T "Interests" 
+TAP View "Music" accessibilityRole="button" accessibilityState={"disabled":false,"selected":true}
+T "Music" 
+T "Languages" 
+TAP View "English" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "English" 
+TAP View "Browse" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Browse" 
+TAP View "Qquiet_owlYou both like music and speak EnglishEnglishMusic" accessibilityRole="button" accessibilityState={}
+View "Q" importantForAccessibility="no-hide-descendants"
+T "Q" 
+T "quiet_owl" 
+T "You both like music and speak English" 
+T "English" 
+T "Music" 
+TAP View "Show more" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Show more" 
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":true}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## profile
+View "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+TAP View "Back" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Back" 
+T "quiet_owl" accessibilityRole="header"
+RCTScrollView "QYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock" keyboardShouldPersistTaps="handled"
+View "Q" importantForAccessibility="no-hide-descendants"
+T "Q" 
+T "You both like music and speak English" 
+T "English" 
+T "Music" 
+T "You will send:" 
+T "Hi! I'd like to connect" 
+TAP View "Send friend request" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Send friend request" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Choose other words" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false,"expanded":false}
+T "Choose other words" 
+TAP View "Ask a question" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false,"expanded":false}
+T "Ask a question" 
+TAP View "Report" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Report" 
+TAP View "Block" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Block" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":true}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## profile, question
+View "Backquiet_owlQYou both like music and speak EnglishEnglishMusicSend this questionAsk a questionWhich song do you never get tired of?What is your favourite word in any language?What do you like to cook, or to eat?Which film could you watch again and again?Which day of the year do you look forward to?What made you smile this week?What would you like to learn this year?What does your perfect day off look like?Tea or coffee, and how do you make it?Which saying did you hear most when you grew up?ReportBlockFriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+TAP View "Back" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Back" 
+T "quiet_owl" accessibilityRole="header"
+RCTScrollView "QYou both like music and speak EnglishEnglishMusicSend this questionAsk a questionWhich song do you never get tired of?What is your favourite word in any language?What do you like to cook, or to eat?Which film could you watch again and again?Which day of the year do you look forward to?What made you smile this week?What would you like to learn this year?What does your perfect day off look like?Tea or coffee, and how do you make it?Which saying did you hear most when you grew up?ReportBlock" keyboardShouldPersistTaps="handled"
+View "Q" importantForAccessibility="no-hide-descendants"
+T "Q" 
+T "You both like music and speak English" 
+T "English" 
+T "Music" 
+TAP View "Send this question" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Send this question" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Ask a question" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false,"expanded":true}
+T "Ask a question" 
+TAP View "Which song do you never get tired of?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Which song do you never get tired of?" 
+TAP View "What is your favourite word in any language?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What is your favourite word in any language?" 
+TAP View "What do you like to cook, or to eat?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What do you like to cook, or to eat?" 
+TAP View "Which film could you watch again and again?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Which film could you watch again and again?" 
+TAP View "Which day of the year do you look forward to?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Which day of the year do you look forward to?" 
+TAP View "What made you smile this week?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What made you smile this week?" 
+TAP View "What would you like to learn this year?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What would you like to learn this year?" 
+TAP View "What does your perfect day off look like?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What does your perfect day off look like?" 
+TAP View "Tea or coffee, and how do you make it?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Tea or coffee, and how do you make it?" 
+TAP View "Which saying did you hear most when you grew up?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Which saying did you hear most when you grew up?" 
+TAP View "Report" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Report" 
+TAP View "Block" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Block" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":true}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## profile, report
+View "Backquiet_owlQYou both like music and speak EnglishEnglishMusicSend this questionAsk a questionWhich song do you never get tired of?What is your favourite word in any language?What do you like to cook, or to eat?Which film could you watch again and again?Which day of the year do you look forward to?What made you smile this week?What would you like to learn this year?What does your perfect day off look like?Tea or coffee, and how do you make it?Which saying did you hear most when you grew up?ReportBlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send reportFriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+TAP View "Back" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Back" 
+T "quiet_owl" accessibilityRole="header"
+RCTScrollView "QYou both like music and speak EnglishEnglishMusicSend this questionAsk a questionWhich song do you never get tired of?What is your favourite word in any language?What do you like to cook, or to eat?Which film could you watch again and again?Which day of the year do you look forward to?What made you smile this week?What would you like to learn this year?What does your perfect day off look like?Tea or coffee, and how do you make it?Which saying did you hear most when you grew up?ReportBlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send report" keyboardShouldPersistTaps="handled"
+View "Q" importantForAccessibility="no-hide-descendants"
+T "Q" 
+T "You both like music and speak English" 
+T "English" 
+T "Music" 
+TAP View "Send this question" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Send this question" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Ask a question" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false,"expanded":true}
+T "Ask a question" 
+TAP View "Which song do you never get tired of?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Which song do you never get tired of?" 
+TAP View "What is your favourite word in any language?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What is your favourite word in any language?" 
+TAP View "What do you like to cook, or to eat?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What do you like to cook, or to eat?" 
+TAP View "Which film could you watch again and again?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Which film could you watch again and again?" 
+TAP View "Which day of the year do you look forward to?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Which day of the year do you look forward to?" 
+TAP View "What made you smile this week?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What made you smile this week?" 
+TAP View "What would you like to learn this year?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What would you like to learn this year?" 
+TAP View "What does your perfect day off look like?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "What does your perfect day off look like?" 
+TAP View "Tea or coffee, and how do you make it?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Tea or coffee, and how do you make it?" 
+TAP View "Which saying did you hear most when you grew up?" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Which saying did you hear most when you grew up?" 
+TAP View "Report" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Report" 
+TAP View "Block" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Block" 
+T "What is the problem?" 
+TAP View "Harassment" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Harassment" 
+TAP View "Hate" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Hate" 
+TAP View "Sexual content" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Sexual content" 
+TAP View "Someone under 18" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Someone under 18" 
+TAP View "Threats or violence" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Threats or violence" 
+TAP View "Self-harm" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Self-harm" 
+TAP View "Spam or scam" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Spam or scam" 
+TAP View "Impersonation" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Impersonation" 
+TAP View "Other" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Other" 
+T "What happened? (optional)" 
+TextInput "" accessibilityLabel="What happened? (optional)" autoCapitalize="sentences" maxLength=1000 multiline=true
+T "Please do not write names, addresses or phone numbers." 
+TAP View "Send report" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Send report" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":true}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":false}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## requests
+View "RequestsReceivedQquiet_owlHi! I'd like to connectAcceptDeclineQquiet_owlHi! I'd like to connectAcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+T "Requests" accessibilityRole="header"
+RCTScrollView "ReceivedQquiet_owlHi! I'd like to connectAcceptDeclineQquiet_owlHi! I'd like to connectAcceptDeclineSentNo pending requests." keyboardShouldPersistTaps="handled"
+T "Received" 
+View "Q" importantForAccessibility="no-hide-descendants"
+T "Q" 
+T "quiet_owl" accessibilityLabel="From quiet_owl"
+T "Hi! I'd like to connect" 
+TAP View "Accept" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Accept" 
+TAP View "Decline" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Decline" 
+View "Q" importantForAccessibility="no-hide-descendants"
+T "Q" 
+T "quiet_owl" accessibilityLabel="From quiet_owl"
+T "Hi! I'd like to connect" 
+TAP View "Accept" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Accept" 
+TAP View "Decline" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Decline" 
+T "Sent" 
+T "No pending requests." selectable=false
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":true}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## requests, after accept
+View "RequestsReceivedQquiet_owlHi! I'd like to connectAcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings" importantForAccessibility="auto"
+T "Requests" accessibilityRole="header"
+RCTScrollView "ReceivedQquiet_owlHi! I'd like to connectAcceptDeclineSentNo pending requests." keyboardShouldPersistTaps="handled"
+T "Received" 
+View "Q" importantForAccessibility="no-hide-descendants"
+T "Q" 
+T "quiet_owl" accessibilityLabel="From quiet_owl"
+T "Hi! I'd like to connect" 
+TAP View "Accept" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Accept" 
+TAP View "Decline" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Decline" 
+T "Sent" 
+T "No pending requests." selectable=false
+TAP View "Friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Friends" 
+TAP View "Find friends" accessibilityRole="button" accessibilityState={"selected":false}
+T "Find friends" 
+TAP View "Requests" accessibilityRole="button" accessibilityState={"selected":true}
+T "Requests" 
+TAP View "Settings" accessibilityRole="button" accessibilityState={"selected":false}
+T "Settings" 
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## chat
+View "Backcalm_foxVoice calls are coming soon.hello abcReport messageMessageSendReportBlock" importantForAccessibility="auto"
+View "Backcalm_foxVoice calls are coming soon.hello abcReport messageMessageSendReportBlock" importantForAccessibility="auto"
+TAP View "Back" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Back" 
+T "calm_fox" accessibilityRole="header"
+RCTScrollView "Voice calls are coming soon.hello abcReport messageMessageSendReportBlock" keyboardShouldPersistTaps="handled"
+T "Voice calls are coming soon." 
+T "hello abc" 
+TAP View "Report message" accessibilityRole="button" accessibilityState={}
+T "Report message" 
+T "Message" 
+TextInput "" accessibilityLabel="Message" autoCapitalize="none" autoCorrect=false multiline=true
+TAP View "Send" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Send" 
+TAP View "Report" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Report" 
+TAP View "Block" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Block" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## chat, draft
+View "Backcalm_foxVoice calls are coming soon.hello abcReport messageMessageSendReportBlock" importantForAccessibility="auto"
+View "Backcalm_foxVoice calls are coming soon.hello abcReport messageMessageSendReportBlock" importantForAccessibility="auto"
+TAP View "Back" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Back" 
+T "calm_fox" accessibilityRole="header"
+RCTScrollView "Voice calls are coming soon.hello abcReport messageMessageSendReportBlock" keyboardShouldPersistTaps="handled"
+T "Voice calls are coming soon." 
+T "hello abc" 
+TAP View "Report message" accessibilityRole="button" accessibilityState={}
+T "Report message" 
+T "Message" 
+TextInput "" accessibilityLabel="Message" autoCapitalize="none" autoCorrect=false multiline=true
+TAP View "Send" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Send" 
+TAP View "Report" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Report" 
+TAP View "Block" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Block" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"
+
+## chat, report
+View "Backcalm_foxVoice calls are coming soon.hello abcReport messageMessageSendBackReportAbout this message:hello abcBlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send report" importantForAccessibility="auto"
+HIDDEN View "Backcalm_foxVoice calls are coming soon.hello abcReport messageMessageSend" importantForAccessibility="no-hide-descendants"
+TAP View "Back" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Back" 
+T "calm_fox" accessibilityRole="header"
+RCTScrollView "Voice calls are coming soon.hello abcReport messageMessageSend" keyboardShouldPersistTaps="handled"
+T "Voice calls are coming soon." 
+T "hello abc" 
+TAP View "Report message" accessibilityRole="button" accessibilityState={}
+T "Report message" 
+T "Message" 
+TextInput "" accessibilityLabel="Message" autoCapitalize="none" autoCorrect=false multiline=true
+TAP View "Send" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Send" 
+TAP View "Back" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Back" 
+T "Report" accessibilityRole="header"
+RCTScrollView "About this message:hello abcBlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send report" keyboardShouldPersistTaps="handled"
+T "About this message:" 
+T "hello abc" 
+TAP View "Block" accessibilityRole="button" accessibilityState={"busy":false,"disabled":false}
+T "Block" 
+T "What is the problem?" 
+TAP View "Harassment" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Harassment" 
+TAP View "Hate" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Hate" 
+TAP View "Sexual content" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Sexual content" 
+TAP View "Someone under 18" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Someone under 18" 
+TAP View "Threats or violence" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Threats or violence" 
+TAP View "Self-harm" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Self-harm" 
+TAP View "Spam or scam" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Spam or scam" 
+TAP View "Impersonation" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Impersonation" 
+TAP View "Other" accessibilityRole="button" accessibilityState={"disabled":false,"selected":false}
+T "Other" 
+T "What happened? (optional)" 
+TextInput "" accessibilityLabel="What happened? (optional)" autoCapitalize="sentences" maxLength=1000 multiline=true
+T "Please do not write names, addresses or phone numbers." 
+TAP View "Send report" accessibilityRole="button" accessibilityState={"busy":false,"disabled":true}
+T "Send report" 
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+T "" accessibilityLiveRegion="polite" accessible=false selectable=false
+RCTScrollView "" keyboardShouldPersistTaps="handled" importantForAccessibility="auto" pointerEvents="auto"
+T "" accessibilityLiveRegion="polite"

@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "258e6b2fa44979ba22111591c9f5595dee576a2c",
+  "base": "da1d7c6a58ef0163f24f805beb0fb9bf3237f9b3",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "f19f6d62-312a-4fa7-9ca3-212bf088465e"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T07:56:39.112878+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 in the joined app da1d7c6a..258e6b2f, fresh Opus, round 2 (delta), whole app with the real React in virtual time. The MAJOR point 151 is repaired: a question that this app does not know comes through a real event, is shown as a question that the app cannot read yet, and all other fields are still checked strictly. 101 to 105, 156, 157, 159 and 160 are repaired. 158 is repaired for a chip and for \"Save\", not for a tab: typing and a tap on a tab in one and the same turn still leaves without asking (MINOR as before). One new MINOR point, 191. 153 (200 friends), 141 to 143 and 96 to 99 come later by the brief and were not judged. The breaks of 116, 117 and 118 are all noticed now, and so are my own six (t1, t2, t6 to t9). Told only, from before this diff: Android's back closes the app from a chat, a profile and the form of a message; nobody promised otherwise yet. Not verified: a phone, a real keyboard, the older `contract` probes at this head.",
+    "findings": [
+      {
+        "id": "F-T-055-151",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/serverEvents.ts",
+        "line": 19,
+        "title": "Unknown questions are still dropped from real request events",
+        "evidence": "[missing context] The two kinds of request event come through with an unknown question; an unknown field is dropped, a wrong one still refuses the event. The older test no longer uses a field that no server sends.",
+        "test": "data/last3-opus/log-touched.txt; read",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-101",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 131,
+        "title": "The phone's back button on the open, changed form asks nothing",
+        "evidence": "[missing context] It does what \"Back\" does: asks if changed, goes back if not, waits during a saving. At the first set-up it now does nothing at all: 191.",
+        "test": "data/last3-opus/log-p-form7.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 358,
+        "title": "The reminder of the update stands at the bottom edge in the chat, at set-up and while waiting",
+        "evidence": "[missing context] It has a place of its own in the flow of each screen.",
+        "test": "data/last3-opus/log-touched.txt; read",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 127,
+        "title": "The keyboard is not put away when the question comes over the field",
+        "evidence": "[missing context] Put away when the question opens, by Back, a tab or the phone's back.",
+        "test": "data/last3-opus/log-p-form7.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-104",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 78,
+        "title": "'Please remove any language or interest ...' stays after the wrong chip was taken away",
+        "evidence": "[missing context] It goes with the change.",
+        "test": "data/last3-opus/log-touched.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 227,
+        "title": "A plain button jumps by a point when it is switched off, and chosen chips are hard to tell while saving",
+        "evidence": "[missing context] The edge is there in both states, and a chosen chip that is off keeps an edge of its own.",
+        "test": "read; data/last3-opus/log-touched.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-116",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b9bFaults.test.ts",
+        "line": 1,
+        "title": "'Leave' that stays on Settings instead of going to the tab that was asked for is not noticed",
+        "evidence": "[ordinary mistake] Noticed now by a test of its own.",
+        "test": "data/last3-opus/app-last-q/faults2.js; log-f2a.txt to log-f2d.txt (88 test files of the app for each fault)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-117",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b9bFaults.test.ts",
+        "line": 1,
+        "title": "A button that is dead on one screen only passes the walk",
+        "evidence": "[ordinary mistake] Both planted ones (the reasons where only the report is left, 'About you' at set-up) are noticed now, by tests beside the walk. The walk still counts most buttons once for all screens.",
+        "test": "data/last3-opus/app-last-q/faults2.js; log-f2a.txt to log-f2d.txt (88 test files of the app for each fault)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-118",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b9bFaults.test.ts",
+        "line": 1,
+        "title": "Three wrong states that a screen reader hears are noticed by no suite",
+        "evidence": "[ordinary mistake] Open said as closed, open never said, and no tab said to be chosen: all three are noticed.",
+        "test": "data/last3-opus/app-last-q/faults2.js; log-f2a.txt to log-f2d.txt (88 test files of the app for each fault)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-156",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 88,
+        "title": "A successful profile refresh leaves a removed bio on screen",
+        "evidence": "[missing context] The card on the screen is replaced by the fresh one.",
+        "test": "data/last3-opus/log-a14.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-157",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 142,
+        "title": "A successful Block returns to the blocked person's bio in search",
+        "evidence": "[missing context] The person goes from the list, and no late page brings them back while the search is on the screen. After a change of tab the list is read anew.",
+        "test": "data/last3-opus/log-a14.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-158",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 491,
+        "title": "A final input and a tap delivered before the next render can lose the word",
+        "evidence": "[missing context] Fixed for a chip and for \"Save\", which read the newest draft. A tap on a tab still reads `editDirty` of the last drawing: a first letter and the tab in one turn leave the form without the question, and the letter is lost. Repair: let the form tell its state at the change itself (a ref), not after the drawing.",
+        "test": "data/last3-opus/log-a14.txt, 'typing and tapping a tab in one React batch asks' (red)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-159",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/chat.ts",
+        "line": 11,
+        "title": "A friend named You produces the same opener attribution as the viewer",
+        "evidence": "[missing context] The two are told apart.",
+        "test": "data/last3-opus/log-a14.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-160",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b9bFaults.test.ts",
+        "line": 172,
+        "title": "The walk selects ten questions but only checks sending tea",
+        "evidence": "[missing context] A test of its own sends each of the ten questions and looks at the id that goes out. The walk itself still sends one, which is enough now.",
+        "test": "read; data/last3-opus/log-touched.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-191",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 131,
+        "title": "At the first set-up the phone's back button does nothing any more, without a word",
+        "evidence": "[missing context] `useBackButton` always says that it has dealt with the press. At the first set-up there is no `onBack`, so nothing follows. At da1d7c6a the phone took the app to the background, as on every first screen. Not written down anywhere, and nobody is locked in (the home gesture works), so MINOR. b9 asks only for the form that has a \"Back\". Repair: listen only if there is an `onBack`.",
+        "test": "data/last3-opus/app-last-q/q/meet3.test.ts, the first set-up (observed)",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL none ./form.test.ts (7.368 s)
+  ● reading the profile when the form opens › Save, 'Back' and open again before the server has saved: the first saving is not undone by the second
+
+    no button "Edit your profile" in: BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishUrduInterestsMusicChessAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.11 of 160Save profileFriendsFind friendsRequestsSettings
+
+       96 |   const press = async (label: string, nth = 0, ms = 1_000) => {
+       97 |     const one = buttons(label)[nth];
+    >  98 |     if (one === undefined) throw new Error(`no button "${label}" in: ${app.text()}`);
+          |                                  ^
+       99 |     if (one.props.disabled === true) throw new Error(`button "${label}" is off`);
+      100 |     (one.props.onPressIn as undefined | (() => void))?.();
+      101 |     (one.props.onPress as () => void)();
+
+      at ../../../../data/app-last-p/bio-r2/kit.ts:98:34
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply (../../../../data/app-last-p/bio-r2/kit.ts:96:14)
+      at Object.press (../../../../data/app-last-p/bio-r2/form.test.ts:197:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the rest of the form › the same mistake twice is said twice on an iPhone
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [["Please leave out links, addresses and phone numbers. You can share them in a chat with a friend.", {"queue": true}]]
+
+      257 |     await w.press("Save profile");
+      258 |     await w.press("Save profile");
+    > 259 |     expect(said.mock.calls.filter(([words]) => String(words).includes("leave out links"))).toHaveLength(2);
+          |                                                                                            ^
+      260 |   });
+      261 |   it("counts what the rule counts", async () => {
+      262 |     await start();
+
+      at Object.toHaveLength (../../../../data/app-last-p/bio-r2/form.test.ts:259:92)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.info
+    the app deals with the phone's back button on the changed form: false | asks: false
+
+      at Object.info (../../../../data/app-last-p/bio-r2/form7.test.ts:86:11)
+
+  console.info
+    a space more: [{"interests":["music"],"languages":["en"],"bio":"first words"}]
+
+      at Object.info (../../../../data/app-last-p/bio-r2/form7.test.ts:188:13)
+
+  console.info
+    Keyboard.dismiss calls at the question: 0
+
+      at Object.info (../../../../data/app-last-p/bio-r2/form7.test.ts:198:11)
+
+  console.info
+    the sentence is still there after the chip was taken away: true
+
+      at Object.info (../../../../data/app-last-p/bio-r2/form7.test.ts:206:11)
+
+  console.info
+    still in the list after a late 'gone': true
+
+      at Object.info (../../../../data/app-last-p/bio-r2/form7.test.ts:254:13)
+
+FAIL none ./people.test.ts (9.387 s)
+  ● the profile of somebody, joined › a bio, other words, then a question: each sends what is chosen
+
+    no button "Send" in: Backquiet_owlYou both speak EnglishEnglishChessIn their own wordstea, booksYou will send:Which day of the year do you look forward to?Send this questionAsk a questionWhich song do you never get tired of?What is your favourite word in any language?What do you like to cook, or to eat?Which film could you watch again and again?Which day of the year do you look forward to?What made you smile this week?What would you like to learn this year?What does your perfect day off look like?Tea or coffee, and how do you make it?Which saying did you hear most when you grew up?Friend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+       96 |   const press = async (label: string, nth = 0, ms = 1_000) => {
+       97 |     const one = buttons(label)[nth];
+    >  98 |     if (one === undefined) throw new Error(`no button "${label}" in: ${app.text()}`);
+          |                                  ^
+       99 |     if (one.props.disabled === true) throw new Error(`button "${label}" is off`);
+      100 |     (one.props.onPressIn as undefined | (() => void))?.();
+      101 |     (one.props.onPress as () => void)();
+
+      at ../../../../data/app-last-p/bio-r2/kit.ts:98:34
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply (../../../../data/app-last-p/bio-r2/kit.ts:96:14)
+      at Object.press (../../../../data/app-last-p/bio-r2/people.test.ts:145:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL none ./late.test.ts
+  ● words typed while the first saving is on its way are not thrown away by its answer
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "second words, and a third sentence"
+    Received: undefined
+
+      89 |   held[0]!.give(CARD);
+      90 |   await app.pass();
+    > 91 |   expect(shownBio()).toBe("second words, and a third sentence");
+         |                      ^
+      92 | });
+      93 |
+      94 | it("the answer to a saving that was left does not close the form that was opened after it", async () => {
+
+      at Object.toBe (../../../../data/app-last-p/bio-r2/late.test.ts:91:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the answer to a saving that was left does not close the form that was opened after it
+
+    no button "Edit your profile" in: BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.12 of 160Save profileFriendsFind friendsRequestsSettings
+
+      55 |   const press = async (label: string, nth = 0) => {
+      56 |     const all = app.drawn().filter(({ props, words }) => typeof props.onPress === "function" && props.label === undefined && words === label);
+    > 57 |     if (all[nth] === undefined) throw new Error(`no button "${label}" in: ${app.text()}`);
+         |                                       ^
+      58 |     all[nth]!.props.onPress!();
+      59 |     await app.pass();
+      60 |   };
+
+      at ../../../../data/app-last-p/bio-r2/late.test.ts:57:39
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/app-last-p/bio-r2/late.test.ts:55:14)
+      at Object.press (../../../../data/app-last-p/bio-r2/late.test.ts:102:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 3 failed, 2 passed, 5 total
+Tests:       5 failed, 71 passed, 76 total
+Snapshots:   0 total
+Time:        19.477 s
+Ran all test suites.

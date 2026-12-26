@@ -1,0 +1,51 @@
+  console.log
+    the update notice: beneath 0, after 1; drawn true
+
+      at log (../../../../data/last3-opus/app-last-q/hij/joined-slow.test.ts:51:11)
+
+  console.log
+    a call: beneath 0, after 1; drawn true
+
+      at log (../../../../data/last3-opus/app-last-q/hij/joined-slow.test.ts:51:11)
+
+  console.log
+    after the lift the words are: "half written"
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/joined-slow.test.ts:77:11)
+
+  console.log
+    after Back: "never sent" | FriendsThis chat is no longer available. Anything you had not sent in it is gone.No friend
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/joined-slow.test.ts:104:11)
+
+  console.log
+    said: ["This chat is no longer available. Anything you had not sent in it is gone."] live lines: 1
+
+      at Object.log (../../../../data/last3-opus/app-last-q/hij/joined-slow.test.ts:165:11)
+
+FAIL ../../../../data/last3-opus/app-last-q/hij/joined-slow.test.ts (116.097 s)
+  ● a profile with words, form closed, the person goes; the other person's profile next
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "This profile is no longer available. You can still send your report."
+    Received string:    "Backcalm_foxCYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings"
+
+      139 |   await press(s, "Report"); await type(s, "about the fox"); await press(s, "Report");
+      140 |   gone(a); await a.front(); await turn(); await new Promise((r) => setTimeout(r, 8_000));
+    > 141 |   expect(s.text()).toContain(PROFILE_GONE_REPORT_TEXT);
+          |                    ^
+      142 |   await press(s, "Report"); expect(words(s)!.props.value).toBe("about the fox");
+      143 |   await press(s, "Back"); expect(s.text()).toContain(PROFILE_GONE_TEXT);
+      144 |   await card("other_7"); await press(s, "Report"); expect(words(s)!.props.value).toBe("");
+
+      at Object.toContain (../../../../data/last3-opus/app-last-q/hij/joined-slow.test.ts:141:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 11 passed, 12 total
+Snapshots:   0 total
+Time:        116.17 s
+Ran all test suites matching app-last-q/hij/joined-slow\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,151 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL none ./late.test.ts (5.86 s)
+  ● words typed while the first saving is on its way are not thrown away by its answer
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "second words, and a third sentence"
+    Received: undefined
+
+      89 |   held[0]!.give(CARD);
+      90 |   await app.pass();
+    > 91 |   expect(shownBio()).toBe("second words, and a third sentence");
+         |                      ^
+      92 | });
+      93 |
+      94 | it("the answer to a saving that was left does not close the form that was opened after it", async () => {
+
+      at Object.toBe (../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:91:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the answer to a saving that was left does not close the form that was opened after it
+
+    no button "Edit your profile" in: BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.12 of 160Save profileFriendsFind friendsRequestsSettings
+
+      55 |   const press = async (label: string, nth = 0) => {
+      56 |     const all = app.drawn().filter(({ props, words }) => typeof props.onPress === "function" && props.label === undefined && words === label);
+    > 57 |     if (all[nth] === undefined) throw new Error(`no button "${label}" in: ${app.text()}`);
+         |                                       ^
+      58 |     all[nth]!.props.onPress!();
+      59 |     await app.pass();
+      60 |   };
+
+      at ../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:57:39
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:55:14)
+      at Object.press (../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:102:9)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › opens the chat when nothing came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      145 |     now.hold.add("GET /v1/friendships");
+      146 |     await now.press("Accept");
+    > 147 |     expect(now.held.length).toBe(2);
+          |                             ^
+      148 |   };
+      149 |   const answer = async () => {
+      150 |     for (const one of now.held) one.give({ items: [FOX, WITH_A] });
+
+      at toBe (../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:147:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another tab came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      145 |     now.hold.add("GET /v1/friendships");
+      146 |     await now.press("Accept");
+    > 147 |     expect(now.held.length).toBe(2);
+          |                             ^
+      148 |   };
+      149 |   const answer = async () => {
+      150 |     for (const one of now.held) one.give({ items: [FOX, WITH_A] });
+
+      at toBe (../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:147:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another tab and back came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      145 |     now.hold.add("GET /v1/friendships");
+      146 |     await now.press("Accept");
+    > 147 |     expect(now.held.length).toBe(2);
+          |                             ^
+      148 |   };
+      149 |   const answer = async () => {
+      150 |     for (const one of now.held) one.give({ items: [FOX, WITH_A] });
+
+      at toBe (../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:147:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another chat came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      145 |     now.hold.add("GET /v1/friendships");
+      146 |     await now.press("Accept");
+    > 147 |     expect(now.held.length).toBe(2);
+          |                             ^
+      148 |   };
+      149 |   const answer = async () => {
+      150 |     for (const one of now.held) one.give({ items: [FOX, WITH_A] });
+
+      at toBe (../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:147:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › a cover came between, and goes again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      145 |     now.hold.add("GET /v1/friendships");
+      146 |     await now.press("Accept");
+    > 147 |     expect(now.held.length).toBe(2);
+          |                             ^
+      148 |   };
+      149 |   const answer = async () => {
+      150 |     for (const one of now.held) one.give({ items: [FOX, WITH_A] });
+
+      at toBe (../../../../data/last3-opus/app-last-p/bio-r2/late.test.ts:147:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 2 passed, 9 total
+Snapshots:   0 total
+Time:        5.941 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "8fa069b55b433262496baedb633e06dd99c53f91",
+  "base": "d4c1ef37273e8bde13e9dc8fd345f3927492f750",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "50577808-63ee-47f6-8bc2-7858a7e605f6"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T08:13:07.973323+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL, for one point: 573 is still open as MAJOR. T-053 K3e, round 2 (delta), fresh Opus, diff d4c1ef37..8fa069b5 (the merge of 01803ec2 in it is judged in t055-b2-opus-r1.json). The MAJOR 556 and 577 are fixed; 557, 558, 559 and 549 too. 573 is kept over the first failed readings, and lost at the next one: the known outcome is dropped when the reader tries again while the database is still away. Point 8 of k3e-brief.md says 'through every failed reading ... until a reading worked and was shown'. It is a small repair. 465 is open for a window that becomes narrow while the word is asked. Two new MINOR: 622 (letters typed before Ctrl-Z count but are not shown after fg) and 623 (whoever declines one report of a line with m does not get to the later ones). menu.ts and terminal.ts are the same at 8d9319ae, so everything open here is open there too. Faults planted at 8d9319ae in these two files and in the narrow guard: 6, all loaded, 5 red, green: unsure-lost. Own test run at 8fa069b5, one worker, src/staff and the lock scans: Test Files 40 passed (40) Tests 759 passed (759); typecheck 0, lint 0. No full backend run.",
+    "findings": [
+      {
+        "id": "F-T-053-573",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 31,
+        "title": "A sustained database outage drops both confirmed and uncertain decision notices",
+        "evidence": "[ordinary mistake] Fixed for the first failed readings: 'Done. Only the report could not be shown. It could not be read. Nothing is shown.' stands on the main menu. But runMenu empties the notice when anything is typed, and reports() and bars() know only their own. The database goes away with the COMMIT of a ban; the reader types 1 (or 2) once more while it is still away: the menu then says only 'It could not be read. Nothing is shown.' For unsure the words 'It is not known whether it was done ... Look again in a minute.' are gone in the same way, although that very try was the look that they ask for. 4 of 4 rows. The reader has seen the outcome once, and the ledger is right; what breaks is point 8 of the brief: it stays through every failed reading, also back in the list, until a reading worked and was shown. Beside it: menu.ts recognises what is to be kept by the sentence, and with the unsure sentence taken out no test is red (unsure-lost). Proposal: keep what is known of the last decision in the session, and empty it only where a list or a report was printed.",
+        "test": "data/k3r2o/k3/more.probe.test.ts (573 LONG, four rows); data/k3r2o/logs/e-probes.log; the first failure: data/k3r2o/a5/a5.test.ts, logs/g-a5.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-556",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 81,
+        "title": "m reaches only the first two reports of a flood line",
+        "evidence": "Fixed. Lines of 2, 3 and 5 are gone through in order. Twelve reports, one closed by the reader, one closed by another, one deleted and one added on the way: every report that was still open was shown, with 'n of m'. m-to-and-fro is red. See 623 for a reader who declines one.",
+        "test": "data/k3r2o/k3/flood.probe.test.ts, own.probe.test.ts (556 TWELVE); data/k3r2o/logs/e-probes.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-577",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 123,
+        "title": "More reports assumes the reader already answered yes even when no question was asked",
+        "evidence": "Fixed. Every report that m opens goes through the same question, and declining writes its own line. m-asks-nothing is red.",
+        "test": "data/k3r2o/a5/a5.test.ts, logs/g-a5.log; data/k3r2o/k3/more.probe.test.ts (DECLINED)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-557",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 120,
+        "title": "After a decision and m, 'Done.' stands under the next report",
+        "evidence": "Fixed. m-notice-stays is red.",
+        "test": "data/k3r2o/k3/flood.probe.test.ts; data/k3r2o/logs/e-probes.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-558",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 114,
+        "title": "m at a report without others leaves the report",
+        "evidence": "Fixed: it asks again, as for an unknown word.",
+        "test": "data/k3r2o/k3/flood.probe.test.ts; data/k3r2o/logs/e-probes.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-559",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 39,
+        "title": "After the only line of the last page is closed, an empty page 2 stands there",
+        "evidence": "Fixed for both lists. page-stays is red.",
+        "test": "data/k3r2o/k3/flood.probe.test.ts; data/k3r2o/logs/e-probes.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-465",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 127,
+        "title": "In a window under 24 columns a person's words can begin a line without the bar",
+        "evidence": "[missing context] Fixed where the window is narrow already: no decision is offered, and a confirmation shows only the wish for a wider window. Open: the width is looked at before the question is printed and not after the word is typed. The confirmation stands at 80 columns, the window becomes 18 wide, the reader types suspend: Done. Point 3 of the brief: 'This also holds if the window becomes narrow while a confirmation is open.' Look at the width once more after the answer, and do nothing when it is too narrow.",
+        "test": "data/k3r2o/k3/own.probe.test.ts (465 NARROW AT THE WORD); data/k3r2o/logs/e-probes.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-549",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+        "line": 40,
+        "title": "Ctrl-Z leaves the report on the screen, and the text says wrongly that nothing can be done",
+        "evidence": "Fixed. In tmux: nothing of the report is left while the command is stopped, also the second time, and after fg the report stands as before. See 622 for a question that was open.",
+        "test": "data/k3r2o/k3/terminal.probe.test.ts, fg.probe.test.ts (FG REPORT); data/k3r2o/logs/fg.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+        "line": 45,
+        "title": "Letters typed before Ctrl-Z are not shown after fg, but they count",
+        "evidence": "[ordinary mistake] At 'Type suspend to do it' the reader types suspend without Enter, then Ctrl-Z, then fg. The question stands there with nothing after it; Enter alone suspends the person. The listener writes the prompt again, but node:readline still holds the line. The reader did type the word, so it is small; but an empty question that acts is what the typed word is there to prevent. Also, only the last block printed is drawn again: at a confirmation the report above it is gone. Proposal: after SIGCONT empty the line (reader.write(null, { ctrl: true, name: 'u' })), or draw it with reader.prompt(true).",
+        "test": "data/k3r2o/k3/fg.probe.test.ts (FG CONFIRMATION); data/k3r2o/logs/fg.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-623",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 124,
+        "title": "Whoever declines one report of a line with m does not get to the later ones",
+        "evidence": "[missing context] Three reports of one person whom the reader knows. Yes to the first, m, no to the second: back in the list. Opening the line again starts at the first, and m asks about the second again. The third is reached only by reading the second, or by closing the first two. Point 1 says that m goes through all of them. Proposal: after 'Not read.' go on to the next report of the line, or stay at the one before with m offered.",
+        "test": "data/k3r2o/k3/more.probe.test.ts (DECLINED); data/k3r2o/logs/e-probes.log",
+        "decision": null
+      }
+    ]
+  }
+}

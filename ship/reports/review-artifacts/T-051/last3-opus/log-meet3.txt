@@ -1,0 +1,65 @@
+  console.log
+    reads 2
+
+      at Object.log (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:38:51)
+
+  console.log
+    after the first list: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSet
+
+      at Object.log (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:39:36)
+
+  console.log
+    after the second: Backslow_hareVoice calls are coming soon.slow_hare asked: Which song do you never get tire
+
+      at Object.log (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:40:59)
+
+  console.log
+    set-up: Set up your profilePick 1 to 5 languages and up to 10 interests. Friends and peo | listeners 1 | taken true
+
+      at Object.log (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:48:11)
+
+  console.log
+    H1 second visit: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:65:13)
+
+  console.log
+    H2: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestCan't reach Yaarian. Check your connection.Choose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:72:13)
+
+  console.log
+    H4 after one activation: 0
+
+      at Object.log (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:88:54)
+
+  console.log
+    H4 after two: 1
+
+      at Object.log (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:88:152)
+
+FAIL ../../../../data/last3-opus/app-last-q/q/meet3.test.ts
+  ● H1: sent, Back, opened again: is the hello offered once more?
+
+    expect(received).toBeUndefined()
+
+    Received: {"children": [{"children": [{"children": [], "id": 908, "props": {"said": "Send friend request"}, "type": "#text"}], "id": 909, "props": {"children": "Send friend request", "style": [{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}, "type": "Text"}], "id": 910, "props": {"accessibilityRole": "button", "accessibilityState": {"busy": false, "checked": undefined, "disabled": false, "expanded": undefined, "selected": undefined}, "accessibilityValue": {"max": undefined, "min": undefined, "now": undefined, "text": undefined}, "accessible": true, "children": [<Text style={[{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}>Send friend request</Text>, <PressabilityDebugView color="red" />], "collapsable": false, "focusable": true, "onBlur": [Function onBlur], "onClick": [Function onClick], "onFocus": [Function onFocus], "onResponderGrant": [Function onResponderGrant], "onResponderMove": [Function onResponderMove], "onResponderRelease": [Function onResponderRelease], "onResponderTerminate": [Function onResponderTerminate], "onResponderTerminationRequest": [Function onResponderTerminationRequest], "onStartShouldSetResponder": [Function onStartShouldSetResponder], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart], "style": [{"alignItems": "center", "borderRadius": 999, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 24, "paddingVertical": 8}, {"backgroundColor": "#B8431F"}, false]}, "type": "View"}
+
+      63 |     await press(q.s, "Send friend request"); q.posts[0]!.resolve(jsonResponse(makeRequest({ from: PROFILE.accountId as never, to: FRIEND as never }), 201)); await turn(); await turn();
+      64 |     expect(q.s.text()).toContain("Friend request sent."); await press(q.s, "Back"); await q.open();
+    > 65 |     console.log("H1 second visit:", q.s.text().slice(0, 260)); expect(q.s.button("Send friend request")).toBeUndefined();
+         |                                                                                                          ^
+      66 |   } finally { q.end(); }
+      67 | });
+      68 | test("H2: the sending fails: said, offered, and the next tap goes", async () => {
+
+      at Object.toBeUndefined (../../../../data/last3-opus/app-last-q/q/meet3.test.ts:65:106)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 9 passed, 10 total
+Snapshots:   0 total
+Time:        2.212 s
+Ran all test suites matching app-last-q/q/meet3.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

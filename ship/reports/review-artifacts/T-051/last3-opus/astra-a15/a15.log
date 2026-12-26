@@ -1,0 +1,139 @@
+FAIL ./a15.test.ts
+  ● fallback while send held
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "hi_connect",
+    + ]
+
+      50 |  expect(preview()).toBe(other);const up=down(at(app,hi));change({...own,languages:["ur"]});await app.pass();
+      51 |  expect(preview()).toBe(INTRO_PROMPTS.hi_connect.text);up();await app.pass();
+    > 52 |  expect(sent.map(x=>x.introPromptId)).toEqual([]);
+         |                                       ^
+      53 | });
+      54 | it("question disclosure keeps its focus target",async()=>{
+      55 |  await profile();const old=at(app,ask);expect(old.props.accessibilityState.expanded).toBe(false);
+
+      at Object.toEqual (../../../../data/astra-a15/check/a15.test.ts:52:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● question disclosure keeps its focus target
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      55 |  await profile();const old=at(app,ask);expect(old.props.accessibilityState.expanded).toBe(false);
+      56 |  await press(app,ask);const now=at(app,ask);expect(now.props.accessibilityState.expanded).toBe(true);
+    > 57 |  expect(old.props.onResponderRelease===now.props.onResponderRelease).toBe(true);
+         |                                                                      ^
+      58 | });
+      59 | it("one filled action with a question and report open",async()=>{
+      60 |  await profile();await press(app,ask);await press(app,INTRO_PROMPTS.ask_song.text);
+
+      at Object.toBe (../../../../data/astra-a15/check/a15.test.ts:57:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one filled action with a question and report open
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  ["Send this question", "Send report"]
+
+      61 |  await press(app,"Report");await press(app,"Spam or scam");
+      62 |  const actions=buttons(app).filter(b=>!off(b)&&flat(b.props.style).backgroundColor===colours.light.action);
+    > 63 |  expect(actions.map(x=>x.words)).toHaveLength(1);
+         |                                  ^
+      64 | });
+      65 | it("cover and dismissal, Back and tabs with open choices",async()=>{
+      66 |  app=startApp();await app.pass();await app.online();
+
+      at Object.toHaveLength (../../../../data/astra-a15/check/a15.test.ts:63:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the walk rejects an invisible typed draft
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      82 | it("the walk rejects an invisible typed draft",()=>{
+      83 |  const c=colours.dark;
+    > 84 |  expect(faults([{type:TextInput,props:{style:{color:c.field,backgroundColor:c.field},value:"my draft"},words:"",depth:1}],"dark")).toHaveLength(1);
+         |                                                                                                                                    ^
+      85 | });
+      86 | it("draw changes at 320",async()=>{
+      87 |  app=startApp();await app.pass();await app.online();const pages=[];
+
+      at Object.toHaveLength (../../../../data/astra-a15/check/a15.test.ts:84:132)
+
+  ● second tap at the measured center of the empty question toggle
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "POST /v1/friend-requests",
+    + ]
+
+      112 |  expect(x>=l&&x<=r&&y>=t&&y<=b).toBe(true);
+      113 |  down(at(app,hi))();await app.pass();
+    > 114 |  expect(app.server.asked.filter(s=>s==="POST /v1/friend-requests")).toEqual([]);
+          |                                                                     ^
+      115 | });
+      116 | it("35 hellos and 10 questions match their exact payloads and their displayed substitutions",async()=>{
+      117 |  const change=await profile();
+
+      at Object.toEqual (../../../../data/astra-a15/check/a15.test.ts:114:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ./sendRace.test.ts
+  ● does not substitute a default request during an active touch
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "introPromptId": "hi_connect",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   },
+    + ]
+
+      54 |     await app.pass();
+      55 |     expect(app.problems).toEqual([]);
+    > 56 |     expect(sent).toEqual([]);
+         |                  ^
+      57 |   } finally {
+      58 |     app.unmount();
+      59 |     globalThis.WebSocket=socket;
+
+      at Object.toEqual (../../../../data/astra-a15/check/sendRace.test.ts:56:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       6 failed, 5 passed, 11 total
+Snapshots:   0 total
+Time:        1.945 s, estimated 2 s
+Ran all test suites within paths "a15.test.ts", "sendRace.test.ts".

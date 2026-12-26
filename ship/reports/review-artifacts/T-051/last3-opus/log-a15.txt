@@ -1,0 +1,200 @@
+FAIL ./l4.test.ts (6.446 s)
+  ● Console
+
+    console.info
+      0 Back
+      1 quiet_owl
+      2 You both like music and speak English
+      3 Urdu
+      4 English
+      5 Music
+      6 In their own words
+      7 I miss the sea
+      8 Friend request sent.
+      9 Report
+      10 Block
+      11 
+      12
+
+      at Object.info (../../../../data/last3-opus/astra-a15/check/l4.test.ts:158:11)
+
+    console.info
+      ["Back",{"busy":false,"disabled":false}]
+      ["Report",{"busy":false,"disabled":false}]
+      ["Block",{"busy":false,"disabled":false}]
+
+      at Object.info (../../../../data/last3-opus/astra-a15/check/l4.test.ts:160:11)
+
+    console.info
+      friend tap function role button accessible true label undefined {"minHeight":56,"backgroundColor":"#FFFFFF","borderRadius":24,"padding":16,"flexDirection":"row","alignItems":"center","gap":16} stops inside: 0
+
+      at info (../../../../data/last3-opus/astra-a15/check/l4.test.ts:184:13)
+          at _loop.next (<anonymous>)
+
+    console.info
+      search tap function role button accessible true label undefined {"minHeight":48,"backgroundColor":"#FFFFFF","borderRadius":24,"padding":16,"gap":16} stops inside: 0
+
+      at info (../../../../data/last3-opus/astra-a15/check/l4.test.ts:184:13)
+          at _loop.next (<anonymous>)
+
+    console.info
+      results 1
+
+      at Object.info (../../../../data/last3-opus/astra-a15/check/l4.test.ts:189:11)
+
+    console.info
+      Back | quiet_owl | You both like music and speak English | English
+
+      at Object.info (../../../../data/last3-opus/astra-a15/check/l4.test.ts:193:11)
+
+  ● Q1: every state of the profile has one filled button, and it sends the words above it or nothing
+
+    no "Choose other words" in Back | Report | Block
+
+      13 | export const at = (app: Reach, label: string, nth = 0): Drawn => {
+      14 |   const one = buttons(app).filter((b) => b.words === label)[nth];
+    > 15 |   if (one === undefined) throw new Error(`no "${label}" in ${buttons(app).map((b) => b.words).join(" | ")}`);
+         |                                ^
+      16 |   return one;
+      17 | };
+      18 | export const press = async (app: Reach, label: string, nth = 0): Promise<void> => {
+
+      at at (../../../../data/last3-opus/astra-a15/check/hands.ts:15:32)
+      at at (../../../../data/last3-opus/astra-a15/check/hands.ts:19:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/astra-a15/check/hands.ts:18:19)
+      at Object.<anonymous> (../../../../data/last3-opus/astra-a15/check/l4.test.ts:79:14)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Q1: own profile changes: the chosen hello falls away, the first takes its place
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Hi! I'd like to connect"
+    Received: null
+
+      111 |   give(null);
+      112 |   await app.pass();
+    > 113 |   expect(above()).toBe(HELLO);
+          |                   ^
+      114 | });
+      115 |
+      116 | it("Q1: a failed question stays, and goes again; the hello is not offered", async () => {
+
+      at Object.toBe (../../../../data/last3-opus/astra-a15/check/l4.test.ts:113:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● FOURTH TAP: a tap that comes right after the answer to a sent question
+
+    TypeError: Cannot read properties of undefined (reading 'words')
+
+      132 |   await press(app, ASK);
+      133 |   const now = filled()[0]!;
+    > 134 |   console.info("after a sent question:", now.words, "off", off(now), "above", above());
+          |                                              ^
+      135 |   fail = new ApiError("conflict" as never, 409);
+      136 |   await press(app, now.words);
+      137 |   console.info("sent", JSON.stringify(sent), lines(app).slice(-6).join(" | "));
+
+      at Object.words (../../../../data/last3-opus/astra-a15/check/l4.test.ts:134:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● WHILE SENDING: another chip may be tapped, and the words above change though others are on their way
+
+    "We both speak English!" is off
+
+      18 | export const press = async (app: Reach, label: string, nth = 0): Promise<void> => {
+      19 |   const one = at(app, label, nth);
+    > 20 |   if (off(one)) throw new Error(`"${label}" is off`);
+         |                       ^
+      21 |   one.props.onClick?.(event);
+      22 |   await app.pass();
+      23 | };
+
+      at ../../../../data/last3-opus/astra-a15/check/hands.ts:20:23
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/astra-a15/check/hands.ts:18:19)
+      at Object.<anonymous> (../../../../data/last3-opus/astra-a15/check/l4.test.ts:146:14)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ./a15.test.ts
+  ● one filled action with a question and report open
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  ["Send this question", "Send report"]
+
+      61 |  await press(app,"Report");await press(app,"Spam or scam");
+      62 |  const actions=buttons(app).filter(b=>!off(b)&&flat(b.props.style).backgroundColor===colours.light.action);
+    > 63 |  expect(actions.map(x=>x.words)).toHaveLength(1);
+         |                                  ^
+      64 | });
+      65 | it("cover and dismissal, Back and tabs with open choices",async()=>{
+      66 |  app=startApp();await app.pass();await app.online();
+
+      at Object.toHaveLength (../../../../data/last3-opus/astra-a15/check/a15.test.ts:63:34)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 35 hellos and 10 questions match their exact payloads and their displayed substitutions
+
+    no "Salaam! Nice to meet you" in Back | Report | Block
+
+      13 | export const at = (app: Reach, label: string, nth = 0): Drawn => {
+      14 |   const one = buttons(app).filter((b) => b.words === label)[nth];
+    > 15 |   if (one === undefined) throw new Error(`no "${label}" in ${buttons(app).map((b) => b.words).join(" | ")}`);
+         |                                ^
+      16 |   return one;
+      17 | };
+      18 | export const press = async (app: Reach, label: string, nth = 0): Promise<void> => {
+
+      at at (../../../../data/last3-opus/astra-a15/check/hands.ts:15:32)
+      at at (../../../../data/last3-opus/astra-a15/check/hands.ts:19:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/astra-a15/check/hands.ts:18:19)
+      at Object.<anonymous> (../../../../data/last3-opus/astra-a15/check/a15.test.ts:130:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ./sendRace.test.ts
+  ● does not substitute a default request during an active touch
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      28 |   const down = (b: Drawn) => {
+      29 |     const props = b.props as Record<string, (e: object)=>unknown>;
+    > 30 |     expect(props.onStartShouldSetResponder!(touch)).toBe(true);
+         |                                                     ^
+      31 |     props.onResponderGrant!(touch);
+      32 |     return () => props.onResponderRelease!(touch);
+      33 |   };
+
+      at toBe (../../../../data/last3-opus/astra-a15/check/sendRace.test.ts:30:53)
+      at Object.down (../../../../data/last3-opus/astra-a15/check/sendRace.test.ts:41:7)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 3 failed, 3 total
+Tests:       7 failed, 12 passed, 19 total
+Snapshots:   0 total
+Time:        7.311 s
+Ran all test suites within paths "sendRace.test.ts", "a15.test.ts", "l4.test.ts".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

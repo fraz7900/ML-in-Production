@@ -1,0 +1,802 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault offUnsaid put in ui/kit.tsx
+fault expandedGone put in ui/kit.tsx
+fault expandedWrong put in ui/kit.tsx
+fault tabUnsaid2 put in SignedInApp.tsx
+fault tabsDeadInEdit put in SignedInApp.tsx
+fault bioDeadInSetup put in screens/ProfileSetupScreen.tsx
+fault chipDeadInEdit put in screens/ProfileSetupScreen.tsx
+fault catDeadChat put in ui/ReportPanel.tsx
+FAIL catDeadChat ../../../projects/yaarian/apps/mobile/__tests__/walk.test.ts (8.006 s)
+  ● registers, finds people, asks, answers, chats, reports and blocks
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Harassment",
+    -   false,
+    +   true,
+      ]
+
+      92 |   found.props.onClick?.({ nativeEvent: {}, persist: () => undefined, stopPropagation: () => undefined, preventDefault: () => undefined });
+      93 |   await look();
+    > 94 |   expect([label, picture() === before]).toEqual([label, nothing]);
+         |                                         ^
+      95 | };
+      96 | const field = (label: string) => app.find(`field "${label}"`, (one) => isField(one) && one.touchable && one.props["accessibilityLabel"] === label);
+      97 | /** Typed or switched on the part that the phone draws: it fails when the field does not then hold something else. */
+
+      at toEqual (__tests__/walk.test.ts:94:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● has pressed every button and typed into every field that it drew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "ChatScreen > SafetyPanel: Block",
+    +   "ChatScreen > SafetyPanel: Hate",
+    +   "ChatScreen > SafetyPanel: Impersonation",
+    +   "ChatScreen > SafetyPanel: Other",
+    +   "ChatScreen > SafetyPanel: Self-harm",
+    +   "ChatScreen > SafetyPanel: Send report",
+    +   "ChatScreen > SafetyPanel: Sexual content",
+    +   "ChatScreen > SafetyPanel: Someone under 18",
+    +   "ChatScreen > SafetyPanel: Spam or scam",
+    +   "ChatScreen > SafetyPanel: Threats or violence",
+    + ]
+
+      419 |
+      420 | it("has pressed every button and typed into every field that it drew", () => {
+    > 421 |   expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+          |                                                                             ^
+      422 |   app = startApp(); // for the common end
+      423 | });
+      424 |
+
+      at Object.toEqual (__tests__/walk.test.ts:421:77)
+
+fault catDeadLeft put in ui/ReportPanel.tsx
+FAIL offUnsaid ../../../projects/yaarian/apps/mobile/__tests__/t033-s3f-one-report.test.ts
+  ● a screen reader is told that the button is busy
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "busy": true,
+    -   "disabled": true,
+    +   "disabled": false,
+      }
+
+      110 | test("a screen reader is told that the button is busy", () => {
+      111 |   const drawn = Button({ label: "Sending…", onPress: jest.fn(), disabled: true, busy: true }) as Found;
+    > 112 |   expect(drawn.props.accessibilityState).toEqual({ disabled: true, busy: true });
+          |                                          ^
+      113 | });
+      114 |
+      115 | test("821, 841 sending another report does not make a failed one vanish: the box has both and shows each", async () => {
+
+      at Object.toEqual (__tests__/t033-s3f-one-report.test.ts:112:42)
+
+FAIL catDeadChat ../../../projects/yaarian/apps/mobile/__tests__/t033-s3f-one-report.test.ts
+  ● chat, then profile: while a report is on its way every button says Sending… and sends nothing; a Block goes
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "busy": true,
+    +   "busy": false,
+        "disabled": true,
+    -   "label": "Sending…",
+    +   "label": "Send report",
+      }
+
+      94 |   const chat = w.panel("chat");
+      95 |   chat.report();
+    > 96 |   expect(chat.send()!.props).toMatchObject({ label: "Sending…", disabled: true, busy: true });
+         |                              ^
+      97 |   chat.leave();
+      98 |   const profile = w.panel("profile");
+      99 |   profile.report("Hate");
+
+      at Object.toMatchObject (__tests__/t033-s3f-one-report.test.ts:96:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 821, 841 sending another report does not make a failed one vanish: the box has both and shows each
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      78 |   const more = () => JSON.stringify(find(box(), (element) => element.type === ScrollView)[0]!.props.children).match(/and \d+ more/)?.[0];
+      79 |   const fail = async (index: number) => {
+    > 80 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      81 |     await flush();
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:80:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3f-one-report.test.ts:79:13)
+      at Object.fail (__tests__/t033-s3f-one-report.test.ts:119:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● Try again beside an open form: one report at a time both ways, and a Block in the box is not held up
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      78 |   const more = () => JSON.stringify(find(box(), (element) => element.type === ScrollView)[0]!.props.children).match(/and \d+ more/)?.[0];
+      79 |   const fail = async (index: number) => {
+    > 80 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      81 |     await flush();
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:80:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3f-one-report.test.ts:79:13)
+      at Object.fail (__tests__/t033-s3f-one-report.test.ts:141:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● in the background: the button is freed by the answer or the limit alone, and the failure is held
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sending…"
+    Received: "Send report"
+
+      165 |   const chat = w.panel();
+      166 |   chat.report();
+    > 167 |   expect(chat.send()!.props.label).toBe("Sending…");
+          |                                    ^
+      168 |   await w.fail(0);
+      169 |   expect(chat.send()!.props.label).toBe("Send report");
+      170 |   chat.leave();
+
+      at Object.toBe (__tests__/t033-s3f-one-report.test.ts:167:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● after 30 seconds the button is free; a late success takes its own failure away and no other
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sending…"
+    Received: "Send report"
+
+      185 |   chat.report("Harassment");
+      186 |   await jest.advanceTimersByTimeAsync(SAFETY_ANSWER_LIMIT_MS - 1);
+    > 187 |   expect(chat.send()!.props.label).toBe("Sending…");
+          |                                    ^
+      188 |   await jest.advanceTimersByTimeAsync(1);
+      189 |   expect(chat.send()!.props.label).toBe("Send report");
+      190 |   chat.report("Hate");
+
+      at Object.toBe (__tests__/t033-s3f-one-report.test.ts:187:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out during a report: nothing is held, and the next session's button is free
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      78 |   const more = () => JSON.stringify(find(box(), (element) => element.type === ScrollView)[0]!.props.children).match(/and \d+ more/)?.[0];
+      79 |   const fail = async (index: number) => {
+    > 80 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      81 |     await flush();
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:80:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3f-one-report.test.ts:79:13)
+      at Object.fail (__tests__/t033-s3f-one-report.test.ts:205:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 862 another reason picked while sending: the thanks leaves the form open
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+    > 84 |     sent[index]!.reply.resolve();
+         |                  ^
+      85 |     await flush();
+      86 |   };
+      87 |   const held = () => outbox.getSnapshot().flatMap((person) => person.requests);
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:84:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3f-one-report.test.ts:83:16)
+      at succeed (__tests__/t033-s3f-one-report.test.ts:232:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/t033-s3f-one-report.test.ts:235:2)
+
+  ● 862 another message picked while sending: the thanks leaves the form open
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+    > 84 |     sent[index]!.reply.resolve();
+         |                  ^
+      85 |     await flush();
+      86 |   };
+      87 |   const held = () => outbox.getSnapshot().flatMap((person) => person.requests);
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:84:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3f-one-report.test.ts:83:16)
+      at succeed (__tests__/t033-s3f-one-report.test.ts:232:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/t033-s3f-one-report.test.ts:235:2)
+
+  ● 863 the screens are told that the place is taken, and that it is free again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+      241 |   w.outbox.subscribe(() => told.push(w.outbox.getReportOnWay()));
+      242 |   w.panel().report();
+    > 243 |   expect(told.at(-1)).toBe(true);
+          |                       ^
+      244 |   await w.succeed(0);
+      245 |   expect(told.at(-1)).toBe(false);
+      246 | });
+
+      at Object.toBe (__tests__/t033-s3f-one-report.test.ts:243:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 864 a report closed in the box does not come back after Back, also if the panel says it
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      78 |   const more = () => JSON.stringify(find(box(), (element) => element.type === ScrollView)[0]!.props.children).match(/and \d+ more/)?.[0];
+      79 |   const fail = async (index: number) => {
+    > 80 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      81 |     await flush();
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:80:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3f-one-report.test.ts:79:13)
+      at Object.fail (__tests__/t033-s3f-one-report.test.ts:252:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL chipDeadInEdit ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 61: another tab then 'Keep editing' keeps typed bio and toggled language
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       98 |   expect(w.bioValue()).toBe("new words");
+       99 |   const urChip = w.app.drawn().find(({ props, words }) => words === "Urdu" && props.accessibilityRole === "button");
+    > 100 |   expect((urChip?.props.accessibilityState as { selected?: boolean } | undefined)?.selected).toBe(true);
+          |                                                                                              ^
+      101 |   w.app.unmount();
+      102 | });
+      103 |
+
+      at Object.toBe (__tests__/b7Fixes.test.ts:100:94)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL tabsDeadInEdit ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 18: saving disables fields and its late reply does not close a newer edit form
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Edit your profile"
+    Received string:    "Leave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings"
+
+      153 |   expect(w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("second words");
+      154 |   await w.press("Friends");
+    > 155 |   expect(w.app.text()).toContain("Edit your profile");
+          |                        ^
+      156 |   w.held[0]!.give({ accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"], bio: "second words" });
+      157 |   await w.app.pass(50);
+      158 |   expect(w.app.text()).not.toContain("About you");
+
+      at Object.toContain (__tests__/b5Fixes.test.ts:155:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Summary of all failing tests
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/walk.test.ts (8.006 s)
+  ● registers, finds people, asks, answers, chats, reports and blocks
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Harassment",
+    -   false,
+    +   true,
+      ]
+
+      92 |   found.props.onClick?.({ nativeEvent: {}, persist: () => undefined, stopPropagation: () => undefined, preventDefault: () => undefined });
+      93 |   await look();
+    > 94 |   expect([label, picture() === before]).toEqual([label, nothing]);
+         |                                         ^
+      95 | };
+      96 | const field = (label: string) => app.find(`field "${label}"`, (one) => isField(one) && one.touchable && one.props["accessibilityLabel"] === label);
+      97 | /** Typed or switched on the part that the phone draws: it fails when the field does not then hold something else. */
+
+      at toEqual (__tests__/walk.test.ts:94:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● has pressed every button and typed into every field that it drew
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "ChatScreen > SafetyPanel: Block",
+    +   "ChatScreen > SafetyPanel: Hate",
+    +   "ChatScreen > SafetyPanel: Impersonation",
+    +   "ChatScreen > SafetyPanel: Other",
+    +   "ChatScreen > SafetyPanel: Self-harm",
+    +   "ChatScreen > SafetyPanel: Send report",
+    +   "ChatScreen > SafetyPanel: Sexual content",
+    +   "ChatScreen > SafetyPanel: Someone under 18",
+    +   "ChatScreen > SafetyPanel: Spam or scam",
+    +   "ChatScreen > SafetyPanel: Threats or violence",
+    + ]
+
+      419 |
+      420 | it("has pressed every button and typed into every field that it drew", () => {
+    > 421 |   expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+          |                                                                             ^
+      422 |   app = startApp(); // for the common end
+      423 | });
+      424 |
+
+      at Object.toEqual (__tests__/walk.test.ts:421:77)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/t033-s3f-one-report.test.ts
+  ● a screen reader is told that the button is busy
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "busy": true,
+    -   "disabled": true,
+    +   "disabled": false,
+      }
+
+      110 | test("a screen reader is told that the button is busy", () => {
+      111 |   const drawn = Button({ label: "Sending…", onPress: jest.fn(), disabled: true, busy: true }) as Found;
+    > 112 |   expect(drawn.props.accessibilityState).toEqual({ disabled: true, busy: true });
+          |                                          ^
+      113 | });
+      114 |
+      115 | test("821, 841 sending another report does not make a failed one vanish: the box has both and shows each", async () => {
+
+      at Object.toEqual (__tests__/t033-s3f-one-report.test.ts:112:42)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/t033-s3f-one-report.test.ts
+  ● chat, then profile: while a report is on its way every button says Sending… and sends nothing; a Block goes
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "busy": true,
+    +   "busy": false,
+        "disabled": true,
+    -   "label": "Sending…",
+    +   "label": "Send report",
+      }
+
+      94 |   const chat = w.panel("chat");
+      95 |   chat.report();
+    > 96 |   expect(chat.send()!.props).toMatchObject({ label: "Sending…", disabled: true, busy: true });
+         |                              ^
+      97 |   chat.leave();
+      98 |   const profile = w.panel("profile");
+      99 |   profile.report("Hate");
+
+      at Object.toMatchObject (__tests__/t033-s3f-one-report.test.ts:96:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 821, 841 sending another report does not make a failed one vanish: the box has both and shows each
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      78 |   const more = () => JSON.stringify(find(box(), (element) => element.type === ScrollView)[0]!.props.children).match(/and \d+ more/)?.[0];
+      79 |   const fail = async (index: number) => {
+    > 80 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      81 |     await flush();
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:80:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3f-one-report.test.ts:79:13)
+      at Object.fail (__tests__/t033-s3f-one-report.test.ts:119:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● Try again beside an open form: one report at a time both ways, and a Block in the box is not held up
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      78 |   const more = () => JSON.stringify(find(box(), (element) => element.type === ScrollView)[0]!.props.children).match(/and \d+ more/)?.[0];
+      79 |   const fail = async (index: number) => {
+    > 80 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      81 |     await flush();
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:80:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3f-one-report.test.ts:79:13)
+      at Object.fail (__tests__/t033-s3f-one-report.test.ts:141:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● in the background: the button is freed by the answer or the limit alone, and the failure is held
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sending…"
+    Received: "Send report"
+
+      165 |   const chat = w.panel();
+      166 |   chat.report();
+    > 167 |   expect(chat.send()!.props.label).toBe("Sending…");
+          |                                    ^
+      168 |   await w.fail(0);
+      169 |   expect(chat.send()!.props.label).toBe("Send report");
+      170 |   chat.leave();
+
+      at Object.toBe (__tests__/t033-s3f-one-report.test.ts:167:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● after 30 seconds the button is free; a late success takes its own failure away and no other
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Sending…"
+    Received: "Send report"
+
+      185 |   chat.report("Harassment");
+      186 |   await jest.advanceTimersByTimeAsync(SAFETY_ANSWER_LIMIT_MS - 1);
+    > 187 |   expect(chat.send()!.props.label).toBe("Sending…");
+          |                                    ^
+      188 |   await jest.advanceTimersByTimeAsync(1);
+      189 |   expect(chat.send()!.props.label).toBe("Send report");
+      190 |   chat.report("Hate");
+
+      at Object.toBe (__tests__/t033-s3f-one-report.test.ts:187:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● sign-out during a report: nothing is held, and the next session's button is free
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      78 |   const more = () => JSON.stringify(find(box(), (element) => element.type === ScrollView)[0]!.props.children).match(/and \d+ more/)?.[0];
+      79 |   const fail = async (index: number) => {
+    > 80 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      81 |     await flush();
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:80:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3f-one-report.test.ts:79:13)
+      at Object.fail (__tests__/t033-s3f-one-report.test.ts:205:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 862 another reason picked while sending: the thanks leaves the form open
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+    > 84 |     sent[index]!.reply.resolve();
+         |                  ^
+      85 |     await flush();
+      86 |   };
+      87 |   const held = () => outbox.getSnapshot().flatMap((person) => person.requests);
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:84:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3f-one-report.test.ts:83:16)
+      at succeed (__tests__/t033-s3f-one-report.test.ts:232:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/t033-s3f-one-report.test.ts:235:2)
+
+  ● 862 another message picked while sending: the thanks leaves the form open
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+    > 84 |     sent[index]!.reply.resolve();
+         |                  ^
+      85 |     await flush();
+      86 |   };
+      87 |   const held = () => outbox.getSnapshot().flatMap((person) => person.requests);
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:84:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as succeed] (__tests__/t033-s3f-one-report.test.ts:83:16)
+      at succeed (__tests__/t033-s3f-one-report.test.ts:232:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (__tests__/t033-s3f-one-report.test.ts:235:2)
+
+  ● 863 the screens are told that the place is taken, and that it is free again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+      241 |   w.outbox.subscribe(() => told.push(w.outbox.getReportOnWay()));
+      242 |   w.panel().report();
+    > 243 |   expect(told.at(-1)).toBe(true);
+          |                       ^
+      244 |   await w.succeed(0);
+      245 |   expect(told.at(-1)).toBe(false);
+      246 | });
+
+      at Object.toBe (__tests__/t033-s3f-one-report.test.ts:243:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● 864 a report closed in the box does not come back after Back, also if the panel says it
+
+    TypeError: Cannot read properties of undefined (reading 'reply')
+
+      78 |   const more = () => JSON.stringify(find(box(), (element) => element.type === ScrollView)[0]!.props.children).match(/and \d+ more/)?.[0];
+      79 |   const fail = async (index: number) => {
+    > 80 |     sent[index]!.reply.reject(new ApiError("network", 0));
+         |                  ^
+      81 |     await flush();
+      82 |   };
+      83 |   const succeed = async (index: number) => {
+
+      at Object.reply (__tests__/t033-s3f-one-report.test.ts:80:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as fail] (__tests__/t033-s3f-one-report.test.ts:79:13)
+      at Object.fail (__tests__/t033-s3f-one-report.test.ts:252:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b7Fixes.test.ts
+  ● 61: another tab then 'Keep editing' keeps typed bio and toggled language
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       98 |   expect(w.bioValue()).toBe("new words");
+       99 |   const urChip = w.app.drawn().find(({ props, words }) => words === "Urdu" && props.accessibilityRole === "button");
+    > 100 |   expect((urChip?.props.accessibilityState as { selected?: boolean } | undefined)?.selected).toBe(true);
+          |                                                                                              ^
+      101 |   w.app.unmount();
+      102 | });
+      103 |
+
+      at Object.toBe (__tests__/b7Fixes.test.ts:100:94)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts
+  ● 18: saving disables fields and its late reply does not close a newer edit form
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Edit your profile"
+    Received string:    "Leave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings"
+
+      153 |   expect(w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you")?.props.value).toBe("second words");
+      154 |   await w.press("Friends");
+    > 155 |   expect(w.app.text()).toContain("Edit your profile");
+          |                        ^
+      156 |   w.held[0]!.give({ accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"], bio: "second words" });
+      157 |   await w.app.pass(50);
+      158 |   expect(w.app.text()).not.toContain("About you");
+
+      at Object.toContain (__tests__/b5Fixes.test.ts:155:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 5 failed, 58 passed, 63 total
+Tests:       15 failed, 696 passed, 711 total
+Snapshots:   0 total
+Time:        75.938 s
+Ran all test suites in 9 projects.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

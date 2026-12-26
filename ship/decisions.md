@@ -6666,3 +6666,24 @@ six are the recommended options"). The operator's message, quoted:
 - Passed (Opus): the shared bio rules `43390d9d`, the look L4 `45e9a5ed`, the form b7 `3abecd70`, the walk b8 `da1d7c6a`; staff screens K3d1, the bio at the server b1, J3c (also Astra). Failed: A7k, A7k2, A7m, K3d2, K3c1. Repairs: A7n, A7p, K3e, K3c1b (built, `8fbfe94f`).
 - Several points stood as done in the builders' texts and were not. From now on a repair begins with the reviewer's reproduction as a red test through the real app or command, a point is done only when that test is green unchanged, and planted faults are run one by one with their result in the text.
 - F-T-055-96 to 99 (the bio rules refuse "B.Com student" and "Batch 2019-23, 3 kids"; a few rare links pass) wait for the next change of the contract, so that it is reviewed once.
+
+## D-550 (2026-12-26, relayed by the operator session, sent about 03:07 EST): human: clubs, who may speak, removal, voice quality, at most 2
+
+- The user's words, complete: "For the clubs feature, we need to only allow members who have joined the club and their requests have been approved or have been invited to speak in the club, people can be kicked out of the club by an admin or club owner. We need to make sure voice quality on the club is seamless and high so everyone can have a good conversation. One person can create at most 2 clubs for now"
+- Adds to D-248 to D-252 (the owner appoints admins; a removal names the broken rule; a creator has a confirmed email). A public club can be found by everybody, but joining always needs an approval or an invitation.
+- What it changes: future club tasks only; the first outside test does not move. `PROJECT.md` must be changed by a PR that the user merges before any club code, because members who are not friends would talk to each other. Design, sizes and voice targets are in the local plan (D-531).
+- Questions 47 to 51 (PENDING): listening by non-members; coming back after a removal; the follower rule of D-249; the size of a voice room; two members who blocked each other.
+
+## D-551 (2026-12-26, relayed by the operator session): human: questions 47 to 51, clubs
+
+- The operator showed questions 47 to 51 with the recommended option of each, the orchestrator's defaults and the voice targets. The answer, complete: "Go with the recommendations". No objection to the defaults or the targets was raised.
+- 47 (a): people who are not members cannot listen; they see name, description and rules, and can ask to join. 48 (a): a removed person may ask again after 30 days, the owner or an admin decides, and the owner can bar somebody for good. 49 (a): the follower rule of D-249 is dropped for now; a confirmed email and at most 2 clubs are enough. 50 (a): a voice room holds up to 20 people, all may speak, at most 8 microphones open at once. 51 (a): two members who blocked each other both stay, and neither sees or hears the other, also in the voice room.
+- Defaults that stand: the owner and admins approve and invite; only the owner removes an admin; closing a club frees one of the 2 places; if the owner goes, the longest-serving admin takes over, and without an admin the club closes.
+- `PROJECT.md` still needs the PR that the user merges before any club code.
+
+## D-552 (2026-12-26, 03:15 EST): orchestrator: the staff command after round 2; two answers of the user about blocked commands
+
+- Reviewer O (Opus): K3c1b `8fbfe94f` PASS, T-055 b2 `01803ec2` PASS, K3e `8fa069b5` FAIL (F-T-053-573), K3f/K3g `8d9319ae` FAIL. The reviewer graded F-T-053-621 as MINOR and asked: it is MAJOR, because point 13 of the brief (list and totals from one snapshot) is broken and reproduced. F-T-053-556 is fixed for Opus and open for Astra; it counts as open.
+- All of it goes into K3h, the last narrow pass (D-269); a MAJOR left afterwards goes to the user.
+- Question 46, relayed: the user answered "Yes" to moving the reviewer's test cache out of the ledger records into a local folder. Done; nothing was deleted.
+- Question 52, relayed: after a dcg block of a long command (code 439243) the user agreed to the same text changes with the file editing tool and short separate commands.

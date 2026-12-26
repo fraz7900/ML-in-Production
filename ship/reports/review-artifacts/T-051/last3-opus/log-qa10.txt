@@ -1,0 +1,92 @@
+FAIL ../../../../data/last3-opus/app-last-q/a11/look.test.ts
+  ● Console
+
+    console.log
+      [ '#B9AEA8', '#3D2D26' ]
+
+      at Object.log (../../../../data/last3-opus/app-last-q/a11/look.test.ts:34:10)
+
+  ● lifted update line fits above title at double size, even assuming one line of one em
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+FAIL ../../../../data/last3-opus/app-last-q/a11/check.test.ts
+  ● Console
+
+    console.log
+      {
+        attempts: 3844,
+        checks: 241,
+        first: [ 12253, 72253, 432253, 792253 ]
+      }
+
+      at Object.log (../../../../data/last3-opus/app-last-q/a11/check.test.ts:42:10)
+
+  ● D-528 only refusals, no return or acceptance, no second automatic check within five minutes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        5000,
+    +   65000,
+      ]
+
+FAIL ../../../../data/last3-opus/app-last-q/a10/peer.test.ts
+  ● a failed report hands a gone name to the safety hint
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+FAIL ../../../../data/last3-opus/app-last-q/a10/practice.test.ts
+  ● one continuous touch on Yes leaves and returns
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+FAIL ../../../../data/last3-opus/app-last-q/a10/profile.test.ts
+  ● manual Browse pending, later refresh wins
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+  ● same account opened again after a newer successful search
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+FAIL ../../../../data/last3-opus/app-last-q/a10/touch.test.ts
+  ● one continuous touch from inside the guard, leave and reenter = true
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+FAIL ../../../../data/last3-opus/app-last-q/a10/access.test.ts
+  ● cancelled touch before accessibility click with wall adjustment -60000
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+
+Test Suites: 7 failed, 4 passed, 11 total
+Tests:       8 failed, 12 passed, 20 total
+Snapshots:   0 total
+Time:        8.497 s
+Ran all test suites matching app-last-q/a1[01]/(access|practice|dead|peer|touch|requests|profile|look|offline|return|check).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,352 @@
+diff --git a/projects/yaarian/apps/mobile/src/SignedInApp.tsx b/projects/yaarian/apps/mobile/src/SignedInApp.tsx
++++ b/projects/yaarian/apps/mobile/src/SignedInApp.tsx
++  const pendingLanding = useRef<{ from: AccountId; gen: number } | null>(null);
++    pendingLanding.current = null;
++    // Reuse the single `friends` LoaderStore read triggered by `onFriendsChanged()` — zero extra GET (F-T-055-152, 155).
++    pendingLanding.current = { from: request.from, gen: navGen.current };
++  useEffect(() => {
++    const target = pendingLanding.current;
++    if (target === null || friends.data === null) return;
++    if (navGen.current !== target.gen || tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) {
++      pendingLanding.current = null;
++      return;
++    }
++    const created = friends.data.items.find((item) => item.friend === target.from);
++    if (created !== undefined) {
++      pendingLanding.current = null;
++      openChat(created);
++      return;
++    }
++    if (!friends.loading) pendingLanding.current = null;
++  }, [friends.data, friends.loading]);
++          {updateLine}
++          {updateLine}
++          {updateLine}
+diff --git a/projects/yaarian/apps/mobile/src/api/client.ts b/projects/yaarian/apps/mobile/src/api/client.ts
++++ b/projects/yaarian/apps/mobile/src/api/client.ts
++  /** Current status-question number at request send, passed back to `onSuspended` (F-T-048-565). */
++  getAsked?: () => number;
++   * As above, with the token of that request, the question number when it was sent, and before the caller hears anything.
++  onSuspended?: (token: string, asked?: number) => void;
++    const asked = this.options.getAsked?.();
++      this.options.onSuspended?.(token, asked);
+diff --git a/projects/yaarian/apps/mobile/src/events/eventSocket.ts b/projects/yaarian/apps/mobile/src/events/eventSocket.ts
++++ b/projects/yaarian/apps/mobile/src/events/eventSocket.ts
++  const elapsed = () => performance.now();
++
++    timerDueAt = elapsed() + delayMs;
++    let wasAccepted = false;
++    lastAttemptAt = elapsed();
++      wasAccepted = true;
++      // Wait floor after a loss counts from the loss of an accepted connection, never its old start (F-T-048-617).
++      if (wasAccepted) lastAttemptAt = elapsed();
++    const targetAt = Math.max(elapsed(), lastAttemptAt + firstWait());
++    scheduleOpen(Math.max(0, targetAt - elapsed()));
+diff --git a/projects/yaarian/apps/mobile/src/events/serverEvents.ts b/projects/yaarian/apps/mobile/src/events/serverEvents.ts
++++ b/projects/yaarian/apps/mobile/src/events/serverEvents.ts
++import { EventId, ServerEvent, ServerEventV2, SIGNALING_PROTOCOL_VERSION, SIGNALING_PROTOCOL_VERSION_V2 } from "@yaarian/shared";
+diff --git a/projects/yaarian/apps/mobile/src/hooks/useLoader.ts b/projects/yaarian/apps/mobile/src/hooks/useLoader.ts
++++ b/projects/yaarian/apps/mobile/src/hooks/useLoader.ts
++  reload: (options?: { silent?: boolean }) => void;
+diff --git a/projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx b/projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx
++++ b/projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx
++import { elapsed, useTapGuard } from "../ui/tapGuard";
++import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
++  const closed = useRef(false);
++    // A live message that arrived before the (slow) history response must survive it; nothing writes once gone (F-T-052-402).
++    merge: (loaded, current) => (closed.current ? [] : mergeMessages(loaded, current ?? [])),
++  if (gone) closed.current = true;
++            if (!closed.current && event.type === "chat.message") set((current) => [...applyChatEvent(current ?? [], friendship.id, event.message)]);
++    if (text === null || closed.current) return;
++      if (closed.current) return;
++      if (closed.current) return;
++  const backGuardSince = useRef(Number.NEGATIVE_INFINITY);
++  const wasReporting = useRef(reportingMessage);
++  if (reportingMessage !== wasReporting.current) {
++    backGuardSince.current = elapsed();
++    wasReporting.current = reportingMessage;
++  }
++  const backGuard = useTapGuard(elapsed, backGuardSince, CALL_TAP_GUARD_MS);
++          <Screen
++            title={gone ? "Report" : friendship.friendHandle}
++            onBack={gone ? onGone : () => { if (backGuard()) onBack(); }}
++            {...(gone ? {} : { backGuard })}
++          >
++        <Screen
++          title="Report"
++          onBack={gone ? onGone : () => { if (backGuard()) setReporting(null); }}
++          {...(gone ? {} : { backGuard })}
++          focusTitle
++        >
+diff --git a/projects/yaarian/apps/mobile/src/screens/ConfirmScreen.tsx b/projects/yaarian/apps/mobile/src/screens/ConfirmScreen.tsx
++++ b/projects/yaarian/apps/mobile/src/screens/ConfirmScreen.tsx
++      <Button
++        label={goLabel}
++        kind="danger"
++        onPress={go}
++        onPressIn={guard.pressIn}
++        onPressOut={guard.pressOut}
++        {...(guard.touchStart === undefined ? {} : { onTouchStart: guard.touchStart })}
++        {...(guard.touchEnd === undefined ? {} : { onTouchEnd: guard.touchEnd })}
++        {...(guard.touchCancel === undefined ? {} : { onTouchCancel: guard.touchCancel })}
++      />
+diff --git a/projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx b/projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx
++++ b/projects/yaarian/apps/mobile/src/screens/DeleteScreen.tsx
++      <Button
++        label={DELETE_FOR_GOOD}
++        kind="danger"
++        onPress={remove}
++        onPressIn={guard.pressIn}
++        onPressOut={guard.pressOut}
++        {...(guard.touchStart === undefined ? {} : { onTouchStart: guard.touchStart })}
++        {...(guard.touchEnd === undefined ? {} : { onTouchEnd: guard.touchEnd })}
++        {...(guard.touchCancel === undefined ? {} : { onTouchCancel: guard.touchCancel })}
++        disabled={sending}
++        busy={sending}
++      />
+diff --git a/projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx b/projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx
++++ b/projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx
++import { Keyboard, StyleSheet, Text, View } from "react-native";
++import { useBackButton } from "../ui/useBackButton";
++  const latestDraft = useRef(draft);
++  latestDraft.current = draft;
++  const isDirty = (value: ProfileDraft): boolean =>
++    (value.bio ?? "") !== (start.bio ?? "") || !sameSet(value.languages, start.languages) || !sameSet(value.interests, start.interests);
++  const applyDraft = (update: (current: ProfileDraft) => ProfileDraft) => {
++    const next = update(latestDraft.current);
++    latestDraft.current = next;
++    onDirtyChange?.(isDirty(next));
++    setDraft(next);
++  };
++
++  const dirty = isDirty(draft);
++    const current = latestDraft.current;
++    const currentBio = current.bio ?? "";
++    const currentBioChanged = currentBio !== (start.bio ?? "");
++    if (currentBioChanged) {
++      const bioCheck = validateBioDraft(currentBio);
++    const update = buildProfileUpdate({ ...current, ...(currentBioChanged ? { bio: currentBio } : {}) }, catalog, currentBioChanged);
++  const handleBack = onBack === undefined ? undefined : () => (busy ? undefined : isDirty(latestDraft.current) ? setConfirmLeave(true) : onBack());
++  // Dismiss keyboard when leave confirmation opens over the form (F-T-055-103).
++  useEffect(() => {
++    if (askingLeave) Keyboard.dismiss();
++  }, [askingLeave]);
++  // Hardware back follows the same rule as "Back" while the form is visible (F-T-055-101).
++  useBackButton(() => {
++    if (!askingLeave) handleBack?.();
++  });
++                onPress={() => {
++                  setError(null);
++                  applyDraft((current) => toggleDraftLanguage(current, code, catalog));
++                }}
++                onPress={() => {
++                  setError(null);
++                  applyDraft((current) => toggleDraftInterest(current, slug, catalog));
++                }}
++              const next = { ...latestDraft.current, bio: text };
++              latestDraft.current = next;
++              onDirtyChange?.(isDirty(next));
++              setDraft(next);
+diff --git a/projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx b/projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx
++++ b/projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx
++  const eventSeq = useRef(0);
++  const readStartSeq = useRef(0);
++  const changedEvents = useRef(new Map<string, { req: ReadableFriendRequest; seq: number }>());
++  const recordChange = (req: ReadableFriendRequest) => {
++    eventSeq.current += 1;
++    changedEvents.current.set(req.id, { req, seq: eventSeq.current });
++  };
++  const inbox = useLoader(
++    () => {
++      const startedAt = eventSeq.current;
++      return api.listFriendRequests().then((list) => {
++        readStartSeq.current = startedAt;
++        return list.items;
++      });
++    },
++    {
++      merge: (loaded) => {
++        const recent = [...changedEvents.current.values()].filter((e) => e.seq > readStartSeq.current).map((e) => e.req);
++        return [...mergeRequests(loaded, recent)];
++      },
++    },
++  );
++  const mounted = useRef(true);
++  useEffect(() => {
++    mounted.current = true;
++    return () => {
++      mounted.current = false;
++    };
++  }, []);
++  const { set, reload } = inbox;
++  // One counter for the inbox (mount and resync both go through LoaderStore.reload): older answers never overwrite newer ones (F-T-052-401).
++  // Background refresh failures stay silent over an existing list (F-T-052-456).
++  useResync(resyncs, () => reload({ silent: true }));
++          recordChange(event.request);
++      recordChange(updated);
++        if (mounted.current && action === "accept" && isQuestionPrompt(updated.introPromptId)) onAcceptedQuestion?.(updated);
+diff --git a/projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx b/projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx
++++ b/projects/yaarian/apps/mobile/src/screens/SuspendedScreen.tsx
++          <Button
++            key="yes"
++            label="Yes, sign out"
++            kind="danger"
++            onPress={signOut}
++            onPressIn={guard.pressIn}
++            onPressOut={guard.pressOut}
++            {...(guard.touchStart === undefined ? {} : { onTouchStart: guard.touchStart })}
++            {...(guard.touchEnd === undefined ? {} : { onTouchEnd: guard.touchEnd })}
++            {...(guard.touchCancel === undefined ? {} : { onTouchCancel: guard.touchCancel })}
++          />
+diff --git a/projects/yaarian/apps/mobile/src/session/appOwner.ts b/projects/yaarian/apps/mobile/src/session/appOwner.ts
++++ b/projects/yaarian/apps/mobile/src/session/appOwner.ts
++    // Our server's 403 `suspended` keeps the key: the app closes what runs and says it (T-053, F-T-048-565).
++    getAsked: () => controller?.currentAsked() ?? 0,
++    onSuspended: (token, asked) => controller?.suspended(token, asked),
+diff --git a/projects/yaarian/apps/mobile/src/session/authController.ts b/projects/yaarian/apps/mobile/src/session/authController.ts
++++ b/projects/yaarian/apps/mobile/src/session/authController.ts
++  /** Advances on every accepted connection or active status answer; ignores older 403 suspended replies (F-T-048-565). */
++  private liftMark = 0;
++    const since = (from: number, now: number) => now - from >= WATCH_ON_RETURN_MS;
++    const floor = this.lastAsked;
++    const cooled = floor === null || since(floor.elapsedMs, this.monotonicNow()) || since(floor.dateMs, this.now().getTime());
++    if (watch !== null && cooled && (past(watch.elapsedMs, this.monotonicNow()) || past(watch.dateMs, this.now().getTime()))) {
++      void this.askWhileRefused();
++    }
++    // Only lifting an active bar invalidates in-flight 403 suspended replies; otherwise open-triggered refreshes would drop their own 403.
++    if (this.view.barred !== null) this.liftMark += 1;
++  /** Current lift mark, so a slow request refused later can be ignored once a newer active state holds (F-T-048-565). */
++  currentAsked(): number {
++    return this.liftMark;
++  }
++
++   * closed before this returns, and the server is asked for more. A refusal from a request sent before `liftMark`
++   * (e.g. before a lift or an accepted connection) does not bar again (F-T-048-565).
++  suspended(token: string, asked?: number): void {
++    if (asked !== undefined && asked < this.liftMark) return;
++    if (answer !== TIMEOUT && answer.status === "active") {
++      this.liftMark += 1;
++      this.accountAlive(era);
++    }
++    // Close the live part of the session synchronously on the FIRST 401, whoever heard it (F-T-052-591, 606).
++    const ending = this.view.state.session;
++    void this.hooks.ending(ending, "rejected").catch(() => undefined);
+diff --git a/projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx b/projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx
++++ b/projects/yaarian/apps/mobile/src/ui/PracticeCard.tsx
++function CardButton({
++  label,
++  onPress,
++  quiet = false,
++  guarded,
++}: {
++  label: string;
++  onPress: () => void;
++  quiet?: boolean;
++  guarded?: { touch: () => void; lift: () => void; touchStart: () => void; touchEnd: () => void; touchCancel: () => void };
++}) {
++      {...(guarded === undefined
++        ? {}
++        : {
++            onPressIn: guarded.touch,
++            onPressOut: guarded.lift,
++            onTouchStart: guarded.touchStart,
++            onTouchEnd: guarded.touchEnd,
++            onTouchCancel: guarded.touchCancel,
++          })}
+diff --git a/projects/yaarian/apps/mobile/src/ui/kit.tsx b/projects/yaarian/apps/mobile/src/ui/kit.tsx
++++ b/projects/yaarian/apps/mobile/src/ui/kit.tsx
++import type { TapGuard } from "./tapGuard";
++export function Screen({ title, children, onBack, backGuard, focusTitle = false }: { title: string; children: ReactNode; onBack?: () => void; backGuard?: TapGuard; focusTitle?: boolean }) {
++        {onBack === undefined ? null : (
++          <Button
++            label="Back"
++            onPress={onBack}
++            kind="link"
++            {...(backGuard === undefined ? {} : {
++              onPressIn: backGuard.pressIn,
++              onPressOut: backGuard.pressOut,
++              onTouchStart: backGuard.touchStart,
++              onTouchEnd: backGuard.touchEnd,
++              onTouchCancel: backGuard.touchCancel,
++            })}
++          />
++        )}
++  /** Raw touch lifecycle passed through Pressable without being overwritten by usePressability. */
++  onTouchStart?: () => void;
++  onTouchEnd?: (event?: { nativeEvent?: { touches?: readonly unknown[] } }) => void;
++  onTouchCancel?: () => void;
++export function Button({ label, onPress, onPressIn, onPressOut, onTouchStart, onTouchEnd, onTouchCancel, disabled = false, busy = false, expanded, kind = "primary" }: ButtonProps) {
++      {...(onTouchStart === undefined ? {} : { onTouchStart })}
++      {...(onTouchEnd === undefined ? {} : { onTouchEnd })}
++      {...(onTouchCancel === undefined ? {} : { onTouchCancel })}
++    <Pressable accessibilityRole="button" accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress} style={[styles.chip, selected && styles.chipOn, disabled && styles.disabledFilled, selected && disabled && styles.chipOnDisabled]}>
++  secondary: { backgroundColor: "transparent", borderWidth: 1, borderColor: "transparent" },
++  link: { backgroundColor: "transparent", paddingHorizontal: 0, borderWidth: 1, borderColor: "transparent" },
++  chipOnDisabled: { borderColor: c.greyText },
+diff --git a/projects/yaarian/apps/mobile/src/viewmodel/chat.ts b/projects/yaarian/apps/mobile/src/viewmodel/chat.ts
++++ b/projects/yaarian/apps/mobile/src/viewmodel/chat.ts
++  const who =
++    askedBy === me
++      ? "You"
++      : friendship.friendHandle.trim().toLowerCase() === "you"
++        ? `@${friendship.friendHandle}`
++        : friendship.friendHandle;
+diff --git a/projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts b/projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts
++++ b/projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts
++  touchStart(): void;
++  touchEnd(): void;
++  touchCancel(): void;
++    // Only clear a held touch when the card itself goes away or is replaced; a shift on the same card must still reject the touch that began before it (F-T-052-303, 346, 454).
++    if (!onSameCard) {
++      active = null;
++      ended = null;
++      touched = null;
++    }
++  let active: { readonly place: number; count: number } | null = null;
++  let ended: { readonly place: number } | null = null;
++  /** The second is over, and was over when this touch began, for the card that is there now (F-T-052-303, 421). */
++  const free = (): boolean => {
++    const start = active?.place ?? ended?.place ?? touched?.place ?? null;
++    return ready && (start === null || start === place);
++  };
++    touchStart: () => {
++      // A finger that stayed down on a replaced card starts anew on the new card (F-T-052-454).
++      if (active === null || active.place !== place) active = { place: ready ? place : -1, count: 1 };
++      else active = { place: active.place, count: active.count + 1 };
++      ended = null;
++    },
++    touchEnd: (event?: { nativeEvent?: { touches?: readonly unknown[] } }) => {
++      if (active === null) return;
++      const remaining = event?.nativeEvent?.touches?.length;
++      if (remaining === undefined ? active.count > 1 : remaining > 0) {
++        active = { place: active.place, count: active.count - 1 };
++        return;
++      }
++      const mine = { place: active.place };
++      ended = mine;
++      active = null;
++      setTimeout(() => {
++        if (ended === mine) ended = null;
++      }, 0);
++    },
++    touchCancel: () => {
++      active = null;
++      ended = null;
++      touched = null;
++    },
++      if (active === null) touched = { place: ready ? place : -1 };
++      if (active !== null) return;
+diff --git a/projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts b/projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts
++++ b/projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts
++  /** Which message's report form is currently showing the person's draft (579). */
++  private readonly openMessageForm = new Map<AccountId, string>();
++  /** Tracks which message's report form is currently open for `accountId` (579). */
++  setOpenMessageForm(accountId: AccountId, messageId: string | null): void {
++    if (messageId === null) this.openMessageForm.delete(accountId);
++    else this.openMessageForm.set(accountId, messageId);
++  }
++
++  /** The words that were sent are done with; others that were typed since, or shown in another message's form (579), stay. */
++    const shownMsg = this.openMessageForm.get(person);
++    if (shownMsg !== undefined && request.report.messageId !== undefined && shownMsg !== request.report.messageId) return;
++    for (const held of [this.drafts, this.places, this.openMessageForm, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();

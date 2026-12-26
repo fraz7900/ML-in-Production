@@ -1,0 +1,37 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL none ./people.test.ts (13.514 s)
+  ● the profile of somebody, joined › a bio, other words, then a question: each sends what is chosen
+
+    no button "Ask a question" in: Backquiet_owlYou both speak EnglishEnglishChessIn their own wordstea, booksFriend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+       96 |   const press = async (label: string, nth = 0, ms = 1_000) => {
+       97 |     const one = buttons(label)[nth];
+    >  98 |     if (one === undefined) throw new Error(`no button "${label}" in: ${app.text()}`);
+          |                                  ^
+       99 |     if (one.props.disabled === true) throw new Error(`button "${label}" is off`);
+      100 |     (one.props.onPressIn as undefined | (() => void))?.();
+      101 |     (one.props.onPress as () => void)();
+
+      at ../../../../data/last3-opus/app-last-p/bio-r2/kit.ts:98:34
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply (../../../../data/last3-opus/app-last-p/bio-r2/kit.ts:96:14)
+      at Object.press (../../../../data/last3-opus/app-last-p/bio-r2/people.test.ts:143:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 7 passed, 8 total
+Snapshots:   0 total
+Time:        13.604 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "01803ec21070a63c7899d595c70e2e5e78cf90ea",
+  "base": "6296d1a4c8401aa28d99f7b3714db00db3de20af",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "50577808-63ee-47f6-8bc2-7858a7e605f6"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts"
+  ],
+  "written_at": "2026-12-26T08:13:08.089520+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 b2 and migration 041, round 1 (full), fresh Opus, diff 6296d1a4..01803ec2 (the K3d1 and K3d2 part of it came with the merge b37b29b4 and was judged in its own reviews; here only what b2 adds). No BLOCKER, no MAJOR, three new MINOR (171 to 173). Checked: the kept and the present bio stand behind the bar only, also with control signs, a line 'Done.' and U+202E in them; a declined question about a friend shows no bio; the bio of a person who deleted the account is not shown and `e` is not offered; the log line names the account and the reader, never the text; the copy with the report stays. While the word is asked: another text stays and gives changed; emptied by the person or by another reader gives already; suspended or banned gives done; deleted gives no account. Two readers at once: 15 of 15 times one done, one already, one line. A write of the person at the same moment: the later text stayed 15 of 15 times. The person can write a new one, and others see the card without the emptied one. 041: only the word empty_bio is new in both checks; the database takes it with an account alone and refuses it with nothing, with a report or with both. The old bio probe of b1: 26 of 26. Planted faults: 16, all loaded, 12 red, 4 green (173). Own test run at 01803ec2, one worker, src/staff, the lock scans, account-status and bio-opener: Test Files 40 passed (40) Tests 752 passed (752); typecheck 0, lint 0. No full backend run. The points of slice 1 are read at 8d9319ae.",
+    "findings": [
+      {
+        "id": "F-T-055-171",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 216,
+        "title": "Suspended, then deleted by the person: 'Now the bio has other text.', which is not true",
+        "evidence": "[ordinary mistake] The bio is on the screen; while the word is asked the person is suspended and then deletes the account. The answer is 'It changed meanwhile. Nothing was done.' and 'Now the bio has other text.' The text is the same; the account was deleted. An active person who deletes is told rightly ('The person no longer has an account.'). Nothing is stored and nothing is shown that should not be. emptyBio does not tell a deleted account from another text, and stateNow looks at bio = '' only. Proposal: answer no_living_account where account_erasures has a row.",
+        "test": "data/k3r2o/k3/own.probe.test.ts (B2 CHANGED, suspended, then deleted); data/k3r2o/logs/b2-own.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-172",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 264,
+        "title": "The question before a bio is emptied can name the old account, while the newer one is emptied",
+        "evidence": "[ordinary mistake] The report is open; the person registers anew under another name and writes the same text; the reader types e. The question says 'About:' with the old name and does not say that there is a newer account. Then the bio of the newer account is emptied, and only afterwards 'The decision is about the newer account of the person.' It is the right person and the text that was seen, so no wrong text is taken away. F-T-053-547 is the same for suspend, ban and lift, and is fixed there by a reading just before the question. The same at 8d9319ae. In the same function: the state of the last decision is not set back (F-T-053-550).",
+        "test": "data/k3r2o/k3/more.probe.test.ts (EMPTY NAME); data/k3r2o/logs/b2-own.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-173",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/bio.test.ts",
+        "line": 119,
+        "title": "Four faults of `empty bio` that no test notices, three of them about a newer account",
+        "evidence": "[ordinary mistake] Loaded, and every test listed for them green: b2-bio-of-the-old-account (the report shows the bio of the old account as the one now), b2-logged-old-account (the log line names the old account although the newer one was emptied), b2-newer-unsaid (the question does not say that it is a newer account), b2-text-not-in-question (the question does not show the text that is emptied). The code is right in all four. One row through the menu, with a person who registered anew before the report is opened, would hold them.",
+        "test": "data/k3r2o/k3/faults-b2.mjs; data/k3r2o/logs/b2-faults.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-81",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 432,
+        "title": "The migration can deadlock with a server that still runs, and the README says so only for older databases",
+        "evidence": "Fixed at f7566a07: the README says to stop the server for migrations from 040 on.",
+        "test": "README.md at 8d9319ae",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-126",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 432,
+        "title": "Rollback guidance misses the request lists that break after the first question",
+        "evidence": "Fixed at f7566a07: the README says never to start a server from before the bio on that database again, and why.",
+        "test": "README.md at 8d9319ae",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-82",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/bio-opener.test.ts",
+        "line": 92,
+        "title": "Five faults that no test notices",
+        "evidence": "[ordinary mistake] Not done. src/bio-opener.test.ts and the migration tests have not changed between 6296d1a4 and 8d9319ae, although point 6 of k3e-brief.md names this one. The five planted again at 01803ec2, loaded: all their tests green.",
+        "test": "data/k3r2o/k3/faults-b1.mjs; data/k3r2o/logs/b1-five.log",
+        "decision": null
+      }
+    ]
+  }
+}

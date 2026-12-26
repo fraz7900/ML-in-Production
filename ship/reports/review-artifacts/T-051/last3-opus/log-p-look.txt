@@ -1,0 +1,344 @@
+  console.info
+    0 Back
+    1 quiet_owl
+    2 You both like music and speak English
+    3 Urdu
+    4 English
+    5 Music
+    6 In their own words
+    7 I miss the sea
+    8 Friend request sent.
+    9 Report
+    10 Block
+    11 
+    12
+
+      at Object.info (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:158:11)
+
+  console.info
+    ["Back",{"busy":false,"disabled":false}]
+    ["Report",{"busy":false,"disabled":false}]
+    ["Block",{"busy":false,"disabled":false}]
+
+      at Object.info (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:160:11)
+
+  console.info
+    friend tap function role button accessible true label undefined {"minHeight":56,"backgroundColor":"#FFFFFF","borderRadius":24,"padding":16,"flexDirection":"row","alignItems":"center","gap":16} stops inside: 0
+
+      at info (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:184:13)
+          at _loop.next (<anonymous>)
+
+  console.info
+    search tap function role button accessible true label undefined {"minHeight":48,"backgroundColor":"#FFFFFF","borderRadius":24,"padding":16,"gap":16} stops inside: 0
+
+      at info (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:184:13)
+          at _loop.next (<anonymous>)
+
+  console.info
+    results 1
+
+      at Object.info (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:189:11)
+
+  console.info
+    Back | quiet_owl | You both like music and speak English | English
+
+      at Object.info (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:193:11)
+
+FAIL ./l4.test.ts
+  ● Q1: every state of the profile has one filled button, and it sends the words above it or nothing
+
+    no "Choose other words" in Back | Report | Block
+
+      13 | export const at = (app: Reach, label: string, nth = 0): Drawn => {
+      14 |   const one = buttons(app).filter((b) => b.words === label)[nth];
+    > 15 |   if (one === undefined) throw new Error(`no "${label}" in ${buttons(app).map((b) => b.words).join(" | ")}`);
+         |                                ^
+      16 |   return one;
+      17 | };
+      18 | export const press = async (app: Reach, label: string, nth = 0): Promise<void> => {
+
+      at at (../../../../data/last3-opus/app-last-p/look-r1/hands.ts:15:32)
+      at at (../../../../data/last3-opus/app-last-p/look-r1/hands.ts:19:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/app-last-p/look-r1/hands.ts:18:19)
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:79:14)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Q1: own profile changes: the chosen hello falls away, the first takes its place
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Hi! I'd like to connect"
+    Received: null
+
+      111 |   give(null);
+      112 |   await app.pass();
+    > 113 |   expect(above()).toBe(HELLO);
+          |                   ^
+      114 | });
+      115 |
+      116 | it("Q1: a failed question stays, and goes again; the hello is not offered", async () => {
+
+      at Object.toBe (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:113:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● FOURTH TAP: a tap that comes right after the answer to a sent question
+
+    TypeError: Cannot read properties of undefined (reading 'words')
+
+      132 |   await press(app, ASK);
+      133 |   const now = filled()[0]!;
+    > 134 |   console.info("after a sent question:", now.words, "off", off(now), "above", above());
+          |                                              ^
+      135 |   fail = new ApiError("conflict" as never, 409);
+      136 |   await press(app, now.words);
+      137 |   console.info("sent", JSON.stringify(sent), lines(app).slice(-6).join(" | "));
+
+      at Object.words (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:134:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● WHILE SENDING: another chip may be tapped, and the words above change though others are on their way
+
+    "We both speak English!" is off
+
+      18 | export const press = async (app: Reach, label: string, nth = 0): Promise<void> => {
+      19 |   const one = at(app, label, nth);
+    > 20 |   if (off(one)) throw new Error(`"${label}" is off`);
+         |                       ^
+      21 |   one.props.onClick?.(event);
+      22 |   await app.pass();
+      23 | };
+
+      at ../../../../data/last3-opus/app-last-p/look-r1/hands.ts:20:23
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last3-opus/app-last-p/look-r1/hands.ts:18:19)
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-p/look-r1/l4.test.ts:146:14)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    mute { effects: [], enabled: false, live: true, changes: [ false ] }
+
+      at log (__tests__/pr194AstraR2.test.ts:38:11)
+
+  console.log
+    close {
+      effects: [
+        'release:close',
+        'release:close',
+        'release:close',
+        'release:close'
+      ],
+      enabled: false,
+      live: false,
+      changes: [ false ]
+    }
+
+      at log (__tests__/pr194AstraR2.test.ts:38:11)
+
+  console.log
+    success publish_revoked [
+      'engine:addTrack',
+      'engine:createSender',
+      'engine:negotiate',
+      'track:stop:success',
+      'track:stop:success',
+      'room:disconnect',
+      'engine:pc-closed',
+      'track:stop:success',
+      'track:stop:success',
+      'track:stop:success',
+      'room:disconnect'
+    ]
+
+      at log (__tests__/pr194AstraR2.test.ts:84:10)
+
+  console.log
+    reject publish_revoked [
+      'engine:addTrack',
+      'engine:createSender',
+      'engine:negotiate',
+      'track:stop:reject',
+      'track:stop:reject',
+      'room:disconnect',
+      'engine:pc-closed',
+      'track:stop:reject',
+      'track:stop:reject',
+      'track:stop:reject',
+      'room:disconnect'
+    ]
+
+      at log (__tests__/pr194AstraR2.test.ts:84:10)
+
+  console.log
+    stall publish_revoked [
+      'engine:addTrack',  'engine:createSender',
+      'engine:negotiate', 'track:stop:stall',
+      'track:stop:stall', 'room:disconnect',
+      'engine:pc-closed', 'track:stop:stall',
+      'track:stop:stall', 'track:stop:stall',
+      'room:disconnect',  'track:stop:stall',
+      'track:stop:stall', 'room:disconnect',
+      'track:stop:stall', 'track:stop:stall',
+      'room:disconnect'
+    ]
+
+      at log (__tests__/pr194AstraR2.test.ts:84:10)
+
+  console.log
+    timeout publish_failed [
+      'engine:addTrack',
+      'engine:createSender',
+      'engine:negotiate',
+      'track:stop:timeout',
+      'track:stop:timeout',
+      'room:disconnect',
+      'track:stop:timeout',
+      'track:stop:timeout',
+      'room:disconnect',
+      'engine:pc-closed',
+      'track:stop:timeout',
+      'track:stop:timeout',
+      'track:stop:timeout',
+      'room:disconnect'
+    ]
+
+      at log (__tests__/pr194AstraR2.test.ts:84:10)
+
+  console.log
+    real-add publish_revoked [
+      'track:stop:real-add',
+      'track:stop:real-add',
+      'room:disconnect',
+      'engine:pc-closed',
+      'track:stop:real-add',
+      'track:stop:real-add',
+      'track:stop:real-add',
+      'room:disconnect'
+    ]
+
+      at log (__tests__/pr194AstraR2.test.ts:84:10)
+
+  console.log
+    on { result: 'publish_failed', live: false, closed: true, extra: -1 }
+
+      at log (__tests__/pr194AstraR2.test.ts:145:107)
+
+  console.log
+    publish { result: 'publish_failed', live: false, closed: true, extra: -1 }
+
+      at log (__tests__/pr194AstraR2.test.ts:145:107)
+
+  console.info
+    Back
+    quiet_owl
+    You both like music and speak English
+    Urdu
+    English
+    Music
+    In their own words
+    I miss the sea
+    You will send:
+    Hi! I'd like to connect
+    Send friend request
+    
+    Choose other words
+    Ask a question
+    Report
+    Block
+
+      at Object.info (../../../../data/last3-opus/app-last-p/look-r1/send.test.ts:43:11)
+
+  console.info
+    Back  transparent
+    Send this question  #B8431F
+    Ask a question  transparent
+    Which song do you never get tired of?  #F6C35B
+    What is your favourite word in any language?  #FCE6DA
+    What do you like to cook, or to eat?  #FCE6DA
+    Which film could you watch again and again?  #FCE6DA
+    Which day of the year do you look forward to?  #FCE6DA
+    What made you smile this week?  #FCE6DA
+    What would you like to learn this year?  #FCE6DA
+    What does your perfect day off look like?  #FCE6DA
+    Tea or coffee, and how do you make it?  #FCE6DA
+    Which saying did you hear most when you grew up?  #FCE6DA
+    Report  transparent
+    Block  transparent
+
+      at Object.info (../../../../data/last3-opus/app-last-p/look-r1/send.test.ts:46:11)
+
+  console.info
+    own changed: false Back | quiet_owl | You both like music and speak Urdu | Urdu | English | Music | In their own words | I miss the sea | You will send: | Hi! I'd like to connect | Send friend request |  | Choose other words | Ask a question | Choose an intro | Hi! I'd like to connect | Salaam! Nice to meet you | I'm new here and happy to make a friend | Want to chat about culture and everyday life? | Want to practise Urdu together? | We both speak Urdu! | Happy to help with Urdu if you help with yours | We share an interest in music | Would love your music recommendations | Report | Block |  |
+
+      at Object.info (../../../../data/last3-opus/app-last-p/look-r1/send.test.ts:114:11)
+
+FAIL ./send.test.ts
+  ● QUESTION: with a question picked, the big button does not send something else
+
+    no "Send friend request" in Back | Send this question | Ask a question | Which song do you never get tired of? | What is your favourite word in any language? | What do you like to cook, or to eat? | Which film could you watch again and again? | Which day of the year do you look forward to? | What made you smile this week? | What would you like to learn this year? | What does your perfect day off look like? | Tea or coffee, and how do you make it? | Which saying did you hear most when you grew up? | Report | Block
+
+      13 | export const at = (app: Reach, label: string, nth = 0): Drawn => {
+      14 |   const one = buttons(app).filter((b) => b.words === label)[nth];
+    > 15 |   if (one === undefined) throw new Error(`no "${label}" in ${buttons(app).map((b) => b.words).join(" | ")}`);
+         |                                ^
+      16 |   return one;
+      17 | };
+      18 | export const press = async (app: Reach, label: string, nth = 0): Promise<void> => {
+
+      at at (../../../../data/last3-opus/app-last-p/look-r1/hands.ts:15:32)
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-p/look-r1/send.test.ts:59:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● DOUBLE: two quick taps send one; a tap after the answer sends a second
+
+    no "Send friend request" in Back | Report | Block
+
+      13 | export const at = (app: Reach, label: string, nth = 0): Drawn => {
+      14 |   const one = buttons(app).filter((b) => b.words === label)[nth];
+    > 15 |   if (one === undefined) throw new Error(`no "${label}" in ${buttons(app).map((b) => b.words).join(" | ")}`);
+         |                                ^
+      16 |   return one;
+      17 | };
+      18 | export const press = async (app: Reach, label: string, nth = 0): Promise<void> => {
+
+      at at (../../../../data/last3-opus/app-last-p/look-r1/hands.ts:15:32)
+      at Object.<anonymous> (../../../../data/last3-opus/app-last-p/look-r1/send.test.ts:98:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.info
+    Block is drawn in [ 'transparent', '#B8431F' ] one tap blocks: false
+
+      at Object.info (../../../../data/last3-opus/app-last-p/look-r1/people.test.ts:49:11)
+
+FAIL ./people.test.ts
+  ● BLOCK: the tap that blocks is red (the error or danger colour) somewhere
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      48 |   app.unmount();
+      49 |   console.info("Block is drawn in", colour, "one tap blocks:", gone);
+    > 50 |   expect(gone).toBe(true); // one tap, and the friendship is gone
+         |                ^
+      51 |   expect(colour.some((one) => [c.danger, c.error].includes(one as string))).toBe(true);
+      52 | });
+      53 |
+
+      at Object.toBe (../../../../data/last3-opus/app-last-p/look-r1/people.test.ts:50:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
