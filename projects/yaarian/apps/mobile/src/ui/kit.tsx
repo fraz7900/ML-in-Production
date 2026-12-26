@@ -1,19 +1,36 @@
-import { useContext, useSyncExternalStore, type ReactNode } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { useContext, useEffect, useRef, useSyncExternalStore, type ComponentRef, type ReactNode } from "react";
+import { AccessibilityInfo, findNodeHandle, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 
 import { UPDATE_LINE } from "../viewmodel/updateTexts";
 import { UpdateContext } from "./updateContext";
 
 const never = () => () => undefined;
 
-export function Screen({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
+function FocusedTitle({ title }: { title: string }) {
+  const titleRef = useRef<ComponentRef<typeof Text>>(null);
+  useEffect(() => {
+    const node = findNodeHandle(titleRef.current);
+    if (node !== null && node !== undefined) AccessibilityInfo.setAccessibilityFocus(node);
+  }, []);
+  return (
+    <Text ref={titleRef} accessibilityRole="header" style={styles.title}>
+      {title}
+    </Text>
+  );
+}
+
+export function Screen({ title, children, onBack, focusTitle = false }: { title: string; children: ReactNode; onBack?: () => void; focusTitle?: boolean }) {
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
         {onBack === undefined ? null : <Button label="Back" onPress={onBack} kind="link" />}
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
+        {focusTitle ? (
+          <FocusedTitle title={title} />
+        ) : (
+          <Text accessibilityRole="header" style={styles.title}>
+            {title}
+          </Text>
+        )}
       </View>
       {/* The keyboard takes room from the screen instead of lying over what is below a field (T-053 S9). */}
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>

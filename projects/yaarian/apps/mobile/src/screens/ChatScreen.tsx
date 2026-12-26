@@ -1,6 +1,6 @@
 import type { AccountId, ChatMessage, Friendship } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
@@ -42,7 +42,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   });
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
-  const [reporting, setReporting] = useState<ChatMessage["id"] | null>(null);
+  const [reporting, setReporting] = useState<Pick<ChatMessage, "id" | "text"> | null>(null);
   const { set, reload } = history;
 
   // Gone for good once the list or the history says so (F-T-052-252); a read that fails says nothing.
@@ -89,36 +89,64 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     }
   };
 
+  const panel = (
+    <SafetyPanel
+      api={api}
+      target={{ accountId: friendship.friend, context: "chat", ...(reporting === null ? {} : { messageId: reporting.id }) }}
+      onBlocked={onBlocked}
+      name={gone ? null : friendship.friendHandle}
+      onOpenChange={(open) => (formOpen.current = open)}
+      outbox={outbox}
+      openOnly={reporting !== null}
+      {...(blockPeer === undefined ? {} : { blockPeer })}
+    />
+  );
+  const reportingMessage = reporting !== null;
+
   return (
-    <Screen title={gone ? "Report" : friendship.friendHandle} onBack={gone ? onGone : onBack}>
-      {gone ? (
-        reportOnly ? <SaidError text={CHAT_GONE_REPORT_TEXT} /> : null
-      ) : (
-        <>
-          <Notice text={FRIEND_CALLS_NOT_YET_TEXT} />
-          <Notice text={history.error ?? notice} tone="error" />
-          {(history.data ?? []).map((message) => (
-            <View key={message.id} style={{ alignSelf: isMine(message, me) ? "flex-end" : "flex-start", maxWidth: "85%", gap: 2 }}>
-              <Text>{message.text}</Text>
-              {isMine(message, me) ? null : <Button label="Report message" kind="link" onPress={() => setReporting(message.id)} />}
-            </View>
-          ))}
-          <Field label="Message" value={draft} onChangeText={setDraft} multiline autoCapitalize="sentences" />
-          <Row>
-            <Button label="Send" disabled={text === null} onPress={() => void send()} />
-            {onCall === undefined ? null : <Button label="Call" kind="secondary" onPress={onCall} />}
-          </Row>
-        </>
+    <View style={styles.root}>
+      {gone && reportingMessage ? null : (
+        <View
+          style={reportingMessage ? styles.hidden : styles.root}
+          accessibilityElementsHidden={reportingMessage}
+          importantForAccessibility={reportingMessage ? "no-hide-descendants" : "auto"}
+        >
+          <Screen title={gone ? "Report" : friendship.friendHandle} onBack={gone ? onGone : onBack}>
+            {gone ? (
+              reportOnly ? <SaidError text={CHAT_GONE_REPORT_TEXT} /> : null
+            ) : (
+              <>
+                <Notice text={FRIEND_CALLS_NOT_YET_TEXT} />
+                <Notice text={history.error ?? notice} tone="error" />
+                {(history.data ?? []).map((message) => (
+                  <View key={message.id} style={{ alignSelf: isMine(message, me) ? "flex-end" : "flex-start", maxWidth: "85%", gap: 2 }}>
+                    <Text>{message.text}</Text>
+                    {isMine(message, me) ? null : (
+                      <Button label="Report message" kind="link" onPress={() => setReporting({ id: message.id, text: message.text })} />
+                    )}
+                  </View>
+                ))}
+                <Field label="Message" value={draft} onChangeText={setDraft} multiline autoCapitalize="sentences" />
+                <Row>
+                  <Button label="Send" disabled={text === null} onPress={() => void send()} />
+                  {onCall === undefined ? null : <Button label="Call" kind="secondary" onPress={onCall} />}
+                </Row>
+              </>
+            )}
+            {reportingMessage ? null : panel}
+          </Screen>
+        </View>
       )}
-      <SafetyPanel
-        api={api}
-        target={{ accountId: friendship.friend, context: "chat", ...(reporting === null ? {} : { messageId: reporting }) }}
-        onBlocked={onBlocked}
-        name={gone ? null : friendship.friendHandle}
-        onOpenChange={(open) => (formOpen.current = open)}
-        outbox={outbox}
-        {...(blockPeer === undefined ? {} : { blockPeer })}
-      />
-    </Screen>
+      {reportingMessage ? (
+        <Screen title="Report" onBack={gone ? onGone : () => setReporting(null)} focusTitle>
+          {gone && reportOnly ? <SaidError text={CHAT_GONE_REPORT_TEXT} /> : null}
+          <Text>About this message:</Text>
+          <Text>{reporting.text}</Text>
+          {panel}
+        </Screen>
+      ) : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 }, hidden: { display: "none" } });

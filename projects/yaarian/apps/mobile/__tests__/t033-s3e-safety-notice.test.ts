@@ -647,7 +647,16 @@ describe("621 the person reads it by doing something with it", () => {
     const friendship = { id: FRIENDSHIP, friend: SAM, friendHandle: "Sam" };
     return mountShimmed(ChatScreen, { api: w.api as never, me: ME as AccountId, friendship: friendship as never, bus: new EventBus(), onBack: jest.fn(), onBlocked: jest.fn(), outbox: w.outbox });
   };
-  const backOf = (tree: unknown) => (tree as React.ReactElement<{ onBack: () => void }>).props.onBack;
+  const backOf = (tree: unknown): (() => void) => {
+    if (Array.isArray(tree)) return tree.map((child) => (child ? findBack(child) : undefined)).find(Boolean)!;
+    return findBack(tree)!;
+  };
+  const findBack = (node: unknown): (() => void) | undefined => {
+    if (Array.isArray(node)) return node.map(findBack).find(Boolean);
+    if (node === null || typeof node !== "object") return undefined;
+    const { props } = node as { props?: { onBack?: () => void; children?: unknown } };
+    return props?.onBack ?? findBack(props?.children);
+  };
 
   // 641, D-360, turns three tests round. Old rule: leaving a chat or a profile by Back or another tab counted as
   // reading what it said. New rule: going back is not reading; the box says it.

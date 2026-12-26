@@ -253,11 +253,12 @@ describe("an open chat", () => {
     const a = await app();
     await openChat(a);
     await a.press("Report message");
-    await a.press("Report");
     a.gone();
     await a.reconnect();
     expect(a.notices()).toContain(CHAT_GONE_REPORT_TEXT);
-    for (const left of ["hello abc", "calm_fox"]) expect(a.said()).not.toContain(left);
+    expect(a.said()).not.toContain("calm_fox");
+    expect(a.said()).toContain("About this message:");
+    expect(a.said()).toContain("hello abc");
     a.good("POST /v1/reports", {});
     await a.press("Harassment");
     await a.press("Send report");
