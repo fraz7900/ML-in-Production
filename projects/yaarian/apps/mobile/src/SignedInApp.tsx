@@ -127,12 +127,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     { kind: "loading" } | { kind: "error"; message: string } | { kind: "loaded"; profile: ProfileCard }
   >({ kind: "loading" });
   const editSession = useRef(0);
-  const [editDirty, setEditDirty] = useState(false);
+  const editDirtyRef = useRef(false);
+  const updateEditDirty = (dirty: boolean) => {
+    editDirtyRef.current = dirty;
+  };
   const [editSaving, setEditSaving] = useState(false);
   const [pendingTab, setPendingTab] = useState<Tab | null>(null);
   const loadEditProfile = () => {
     const mine = (editSession.current += 1);
-    setEditDirty(false);
+    updateEditDirty(false);
     setEditSaving(false);
     setPendingTab(null);
     setEditProfile({ kind: "loading" });
@@ -151,7 +154,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   };
   const closeEditProfile = () => {
     editSession.current += 1;
-    setEditDirty(false);
+    updateEditDirty(false);
     setEditSaving(false);
     setPendingTab(null);
     setEditingProfile(false);
@@ -454,7 +457,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
                 catalog={catalog.data}
                 initial={editProfile.profile}
                 onBack={closeEditProfile}
-                onDirtyChange={setEditDirty}
+                onDirtyChange={updateEditDirty}
                 onSavingChange={setEditSaving}
                 pendingLeave={pendingTab !== null}
                 onCancelLeave={() => setPendingTab(null)}
@@ -488,7 +491,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
               selected={tab === item.key}
               onPress={() => {
                 if (editingProfile && editSaving) return;
-                if (editingProfile && editDirty) {
+                if (editingProfile && editDirtyRef.current) {
                   setPendingTab(item.key);
                   return;
                 }

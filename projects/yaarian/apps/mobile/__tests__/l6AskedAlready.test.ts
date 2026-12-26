@@ -132,8 +132,14 @@ it("F-T-054-75: tab words stay normal size, Field reserves focus border, and Cho
   const fieldApp = mount(React.createElement(Field, { label: "About you", value: "" }));
   await fieldApp.pass(50);
   const input = fieldApp.drawn().find(({ type }) => type === TextInput)!;
-  const inputStyle = (StyleSheet.flatten(input.props.style as never) ?? {}) as { borderWidth?: number };
-  expect(inputStyle.borderWidth).toBe(2);
+  const idle = (StyleSheet.flatten(input.props.style as never) ?? {}) as { borderWidth?: number; paddingVertical?: number };
+  (input.props.onFocus as ((e: unknown) => void) | undefined)?.({ target: 1 });
+  await fieldApp.pass(50);
+  const focused = (StyleSheet.flatten(fieldApp.drawn().find(({ type }) => type === TextInput)!.props.style as never) ?? {}) as {
+    borderWidth?: number;
+    paddingVertical?: number;
+  };
+  expect((focused.borderWidth ?? 0) + (focused.paddingVertical ?? 0)).toBe((idle.borderWidth ?? 0) + (idle.paddingVertical ?? 0));
   fieldApp.unmount();
 
   const api = { getProfile: async () => OWL, listFriendRequests: async () => ({ items: [] }) } as unknown as ApiClient;
@@ -160,7 +166,7 @@ it("F-T-054-75: tab words stay normal size, Field reserves focus border, and Cho
     }),
   );
   await tabApp.pass(50);
-  const tabText = tabApp.drawn().find(({ type, words }) => type === "Text" && words === "Friends")!;
+  const tabText = tabApp.drawn().filter(({ type, words }) => type === "Text" && words === "Friends").at(-1)!;
   const tabStyle = (StyleSheet.flatten(tabText.props.style as never) ?? {}) as { fontSize?: number };
   expect(tabStyle.fontSize).toBeLessThanOrEqual(16);
   tabApp.unmount();

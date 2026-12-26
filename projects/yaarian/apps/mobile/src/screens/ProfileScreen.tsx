@@ -43,6 +43,8 @@ export interface ProfileScreenProps {
   now?: () => number;
 }
 
+const SENT_REQUEST_TEXT = "You've sent a request. You'll be friends when they accept.";
+
 export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack, onBlocked = onBack, now = elapsed }: ProfileScreenProps) {
   const look = useText();
   const styles = useStyles();
@@ -79,6 +81,20 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
     };
   }, []);
   const reads = useRef(createLatestOnly());
+  const outgoingReads = useRef(createLatestOnly());
+  const checkOutgoing = () => {
+    if (typeof api.listFriendRequests !== "function") return;
+    const mine = outgoingReads.current.begin();
+    void api
+      .listFriendRequests()
+      .then((reply) => {
+        if (!mounted.current || !outgoingReads.current.isCurrent(mine) || !Array.isArray(reply?.items)) return;
+        const standing = reply.items.some((r) => r.to === profile.accountId && r.status === "pending");
+        setSent(standing);
+        if (!standing) setNotice((currentNotice) => (currentNotice === SENT_REQUEST_TEXT || currentNotice === "Friend request sent." ? null : currentNotice));
+      })
+      .catch(() => undefined);
+  };
   const check = () => {
     const mine = reads.current.begin();
     void api
@@ -93,6 +109,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
         if (formOpen.current || (outbox?.draft(profile.accountId) ?? "") !== "") setReportOnly(true); // as in a chat
         else onGone(profile.accountId);
       });
+    checkOutgoing();
   };
   // At the tap too: a card of a list that was not read again can be of somebody who is gone (D-533).
   useEffect(() => {
@@ -112,11 +129,19 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
     setSending(true);
     try {
       await api.sendFriendRequest({ to: profile.accountId, ...picked.selection });
+      outgoingReads.current.invalidate();
       setSent(true);
       setNotice("Friend request sent.");
       setAsking(false);
     } catch (failure) {
-      setNotice(messageFor(failure));
+      if (failure instanceof ApiError && failure.code === "conflict") {
+        outgoingReads.current.invalidate();
+        setSent(true);
+        setNotice(SENT_REQUEST_TEXT);
+        setAsking(false);
+      } else {
+        setNotice(messageFor(failure));
+      }
     } finally {
       sendLock.current = false;
       setSending(false);
@@ -156,7 +181,7 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
             </View>
           )}
           {sent ? (
-            <Notice text={notice} live />
+            <Notice text={notice ?? SENT_REQUEST_TEXT} live />
           ) : (
             <>
               {active === null ? null : (
@@ -206,7 +231,16 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
               {asking ? (
                 <Row>
                   {questions.map((item) => (
-                    <Chip key={item.key} label={item.label} selected={questionKey === item.key} disabled={sending} onPress={() => setQuestionKey(item.key)} />
+                    <Chip
+                      key={item.key}
+                      label={item.label}
+                      selected={questionKey === item.key}
+                      disabled={sending}
+                      onPress={() => {
+                        pressOffer.current = null;
+                        setQuestionKey(item.key);
+                      }}
+                    />
                   ))}
                 </Row>
               ) : choosingHello ? (
@@ -214,7 +248,16 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
                   <Text style={look.strong}>{DISCOVERY_LABELS.chooseIntro}</Text>
                   <Row>
                     {choices.map((item) => (
-                      <Chip key={item.key} label={item.label} selected={choice?.key === item.key} disabled={sending} onPress={() => setChoiceKey(item.key)} />
+                      <Chip
+                        key={item.key}
+                        label={item.label}
+                        selected={choice?.key === item.key}
+                        disabled={sending}
+                        onPress={() => {
+                          pressOffer.current = null;
+                          setChoiceKey(item.key);
+                        }}
+                      />
                     ))}
                   </Row>
                 </>

@@ -28,6 +28,11 @@ import { ConfirmScreen } from "./ConfirmScreen";
 const UNLISTED_SELECTION_TEXT = "Please remove any language or interest that is no longer available.";
 const sameSet = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((v) => b.includes(v));
 
+function SetupBack({ onPress }: { onPress: () => void }) {
+  useBackButton(onPress);
+  return null;
+}
+
 /** Shown after registration, when the profile is missing, or from Settings ("Edit your profile"). */
 export function ProfileSetupScreen({
   api,
@@ -127,13 +132,10 @@ export function ProfileSetupScreen({
   useEffect(() => {
     if (askingLeave) Keyboard.dismiss();
   }, [askingLeave]);
-  // Hardware back follows the same rule as "Back" while the form is visible (F-T-055-101).
-  useBackButton(() => {
-    if (!askingLeave) handleBack?.();
-  });
-
+  // Hardware back follows the same rule as "Back" only when there is an `onBack` (F-T-055-101, 191).
   return (
     <View style={styles.root}>
+      {handleBack === undefined || askingLeave ? null : <SetupBack onPress={handleBack} />}
       <View
         style={askingLeave ? styles.hidden : styles.root}
         accessibilityElementsHidden={askingLeave}
