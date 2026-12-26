@@ -246,10 +246,10 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const notices = outbox === null ? null : <SafetyNotices outbox={outbox} covered={covered} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   const [reportNotice, setReportNotice] = useState<{ id: number; text: string } | null>(null);
   const nextReportNotice = useRef(0);
+  const lastSaidReportId = useRef<number | null>(null);
   const [, setFormTick] = useState(0);
   const visibleThanks = outbox?.hasOpenForm() === true ? null : reportNotice;
   const thanksShown = useRef(false);
-  useEffect(() => { thanksShown.current = visibleThanks !== null; }, [visibleThanks]);
   useEffect(() => {
     if (thanksShown.current) {
       thanksShown.current = false;
@@ -424,7 +424,18 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const banner = (
     <>
       <Notice text={notice} tone={noticeTone} />
-      {visibleThanks === null ? null : <LateReportThanks key={visibleThanks.id} text={visibleThanks.text} />}
+      {visibleThanks === null ? null : (
+        <LateReportThanks
+          key={visibleThanks.id}
+          id={visibleThanks.id}
+          text={visibleThanks.text}
+          alreadySaid={visibleThanks.id === lastSaidReportId.current}
+          onSaid={(id) => {
+            lastSaidReportId.current = id;
+            thanksShown.current = true;
+          }}
+        />
+      )}
     </>
   );
 

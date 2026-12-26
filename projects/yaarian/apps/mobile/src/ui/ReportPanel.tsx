@@ -71,15 +71,29 @@ export const REPORT_WORDS_REFUSED_TEXT =
 export const REPORT_WORDS_LONG_TEXT = "Your report was not sent: your words are too long. Please shorten them.";
 export const REPORT_THANKS_TEXT = "Thanks, we received your report.";
 
-export function LateReportThanks({ text }: { text: string }) {
+export function LateReportThanks({
+  id,
+  text,
+  alreadySaid = false,
+  onSaid,
+}: {
+  id?: number;
+  text: string;
+  alreadySaid?: boolean;
+  onSaid?: (id: number) => void;
+}) {
   const covered = useContext(CoveredContext);
   const hidden = covered();
+  const [saidAtMount] = useState(alreadySaid);
   const [shown, setShown] = useState(false);
   useEffect(() => {
-    if (!hidden) setShown(true);
-  }, [hidden]);
-  useSpoken(shown || !hidden ? text : null);
-  return <Notice text={shown ? text : null} live />;
+    if (!saidAtMount && !hidden) {
+      setShown(true);
+      if (id !== undefined) onSaid?.(id);
+    }
+  }, [saidAtMount, hidden, id, onSaid]);
+  useSpoken(!saidAtMount && (shown || !hidden) ? text : null);
+  return <Notice text={!saidAtMount && shown ? text : null} live />;
 }
 
 /** A request that is refused as it is, with words in it, is taken to be about the words: nothing else in it is typed. */
@@ -217,7 +231,10 @@ export function SafetyPanel({
           // It has worked since: the old failure is not true any more. A Block says so (D-449), except on an ended call (D-473).
           if (request.kind === "block" && blockFailureSeen === undefined) say(request, BLOCKED_TEXT);
           else if (request.kind === "block") put(request.kind, NO_LINE);
-          else if (reportFormKey(request) === formKeyRef.current && outbox.claimThanks()) lateThanks(request);
+          else if (reportFormKey(request) === formKeyRef.current) {
+            if (covered()) quietLateThanks(request);
+            else if (outbox.claimThanks()) lateThanks(request);
+          }
         } else if (
           unseen &&
           request.kind === "report" &&
@@ -226,7 +243,10 @@ export function SafetyPanel({
           reportFormKey(request) === formKeyRef.current
         ) {
           // Only the form for the same message and place shows late thanks (579).
-          if (request.report.text !== undefined && latestWords.current.trim() === request.report.text && outbox.claimThanks()) lateThanks(request);
+          if (request.report.text !== undefined && latestWords.current.trim() === request.report.text) {
+            if (covered()) quietLateThanks(request);
+            else if (outbox.claimThanks()) lateThanks(request);
+          }
         }
         // A success nobody else acts on does here what a successful Block does here.
         if (unseen && request.kind === "block" && shownFor(request.accountId)) onBlockedRef.current();
@@ -323,8 +343,7 @@ export function SafetyPanel({
   const lastSent = useRef("");
 
   /** An answer that comes after the failure was said: thanks, and the form goes if nothing was changed since. */
-  const lateThanks = (request: SafetyRequest) => {
-    say(request, REPORT_THANKS_TEXT);
+  const closeAfterLateThanks = (request: SafetyRequest) => {
     const formScope = request.kind === "report" ? `${request.report.context}\0${request.report.messageId ?? ""}` : draftScope;
     const cleared = outbox?.draftFor(personOf(request), formScope) === "" || outbox === null;
     if (request.kind === "report") {
@@ -332,6 +351,14 @@ export function SafetyPanel({
       setSentSnapshot(`${request.report.category} ${request.report.messageId} ${afterWords}`);
     }
     if (chosen.current === lastSent.current && formKeyRef.current === reportFormKey(request) && cleared) setOpen(false);
+  };
+  const quietLateThanks = (request: SafetyRequest) => {
+    put(request.kind, NO_LINE);
+    closeAfterLateThanks(request);
+  };
+  const lateThanks = (request: SafetyRequest) => {
+    say(request, REPORT_THANKS_TEXT);
+    closeAfterLateThanks(request);
   };
 
   const currentSnapshot = `${category} ${target.messageId} ${words.trim()}`;
