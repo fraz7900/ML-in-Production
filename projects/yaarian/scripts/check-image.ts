@@ -189,17 +189,23 @@ assert.deepEqual(wrongMigrations({ "1.sql": "a", "2.sql": "b" }, { "2.sql": "c",
 // The checkout and its own last commit, where nothing is being changed, read the same: the two ways to read agree.
 assert(Object.keys(committedMigrations("unknown")).length > 30);
 assert.deepEqual(wrongMigrations(committedMigrations("HEAD"), committedMigrations("unknown")), []);
-// F-T-051-415: an older commit must be read from git, not from the checkout.
+// Shared comparison taking the image's revision label and its actual migration hashes (F-T-051-462).
+function imageMigrationsProblem(label: string, applied: Record<string, string>): string[] {
+  return wrongMigrations(committedMigrations(label), applied);
+}
+
+// F-T-051-415, 462: an older commit (resolved to its full 40-char revision) must be read from git, not the checkout.
 const olderCommit = "5973c66e";
-let hasOlderCommit = false;
+let fullOlderCommit: string | undefined;
 try {
-  execFileSync("git", ["cat-file", "-e", `${olderCommit}^{commit}`], { cwd: fileURLToPath(new URL("..", import.meta.url)) });
-  hasOlderCommit = true;
+  fullOlderCommit = execFileSync("git", ["rev-parse", `${olderCommit}^{commit}`],
+    { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8" }).trim();
 } catch {
   // Shallow clones may not have the older commit.
 }
-if (hasOlderCommit) {
-  assert(wrongMigrations(committedMigrations(olderCommit), committedMigrations("unknown"))
+if (fullOlderCommit !== undefined) {
+  assert.equal(fullOlderCommit.length, 40);
+  assert(imageMigrationsProblem(fullOlderCommit, committedMigrations("unknown"))
     .includes("038_account_erasures.sql: only in the image"));
 }
 console.log("PASS the migration comparison names a missing, a changed and an added file");
@@ -240,6 +246,6 @@ if (image !== undefined) {
     fs.readdirSync(dir).map((name) => [name, require("node:crypto").createHash("sha256").update(fs.readFileSync(dir + "/" + name)).digest("hex")]))));`;
   const applied = JSON.parse(docker("run", "--rm", "--pull", "never", "--name", `${name}-migrations`, "--network", "none",
     "--read-only", "--entrypoint", "node", image, "-e", hashes));
-  assert.deepEqual(wrongMigrations(committedMigrations(label), applied), [], "the image holds other migrations than its commit");
+  assert.deepEqual(imageMigrationsProblem(label, applied), [], "the image holds other migrations than its commit");
   console.log("PASS the image holds the runtime packages in the lockfile's versions, the migrations of its commit, and nothing that may not be in it");
 }

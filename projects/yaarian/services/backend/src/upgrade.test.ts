@@ -12,6 +12,8 @@ import { Revocations } from "./auth/revocations.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+// Test-only short limit so the suite proves the timer without waiting 30 s per case (F-T-051-452).
+const TEST_UPGRADE_LIMIT_MS = 3_000;
 const upgradeRequest = (path: string, method = "GET") => [`${method} ${path} HTTP/1.1`, "Host: x", "Connection: Upgrade",
   "Upgrade: websocket", "Sec-WebSocket-Version: 13", `Sec-WebSocket-Key: ${Buffer.alloc(16).toString("base64")}`, "", ""].join("\r\n");
 const held = (app: FastifyInstance) => new Promise<number>((resolve) => app.server.getConnections((_error, count) => resolve(count)));
@@ -39,7 +41,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
   afterAll(async () => { await suite.close(); });
 
   const build = (lowest?: string) => {
-    const app = buildApp({ ...suite, config: { ...suite.config, MIN_CLIENT_VERSION: lowest } });
+    const app = buildApp({ ...suite, config: { ...suite.config, MIN_CLIENT_VERSION: lowest }, upgradeLimitMs: TEST_UPGRADE_LIMIT_MS });
     apps.push(app);
     return app;
   };
@@ -123,8 +125,8 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck"), false);
     await pause(500);
     expect(await held(app)).toBe(1);
-    const after = await letGo(app, 3 * UPGRADE_LIMIT_MS);
-    expect(after).toBeGreaterThan(UPGRADE_LIMIT_MS - 2_000);
+    const after = await letGo(app, 3 * TEST_UPGRADE_LIMIT_MS);
+    expect(after).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 1_000);
   });
 
   it("keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer", async () => {
@@ -144,7 +146,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     socket.onclose = () => { ended = true; };
     const opened = await new Promise((resolve) => { socket.onopen = () => resolve(true); socket.onerror = () => resolve(false); });
     for (let index = 0; index < 20; index += 1) client(port, upgradeRequest("/v1/discovery"));
-    await pause(UPGRADE_LIMIT_MS + 2_000);
+    await pause(TEST_UPGRADE_LIMIT_MS + 2_000);
     expect([opened, ended, socket.readyState, await held(app)]).toEqual([true, false, WebSocket.OPEN, 1]);
     expect(responses.filter(({ url }) => url === "/v1/events").map(({ finished }) => finished())).toEqual([false]);
     socket.close();
@@ -156,7 +158,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     expect(UPGRADE_LIMIT_MS).toBe(30_000);
     const app = build();
     const listen = vi.spyOn(Revocations.prototype, "listen")
-      .mockImplementation(() => pause(UPGRADE_LIMIT_MS + 3_000));
+      .mockImplementation(() => pause(TEST_UPGRADE_LIMIT_MS + 3_000));
     try {
       const port = await startServer(app, 0);
       const made = await app.inject({ method: "POST", url: "/v1/accounts", payload: { installId: randomUUID(),
@@ -165,8 +167,8 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
       const one = client(port, upgradeRequest("/v1/events").replace("\r\n\r\n",
         `\r\nSec-WebSocket-Protocol: yaarian.v1, ${sessionToken}\r\n\r\n`));
       await pause(500); // the server has the connection, and the sign-in waits
-      const after = await letGo(app, UPGRADE_LIMIT_MS + 2_000);
-      expect([after !== null && after > UPGRADE_LIMIT_MS - 2_000, one.answer(), listen.mock.calls.length]).toEqual([true, "", 1]);
+      const after = await letGo(app, TEST_UPGRADE_LIMIT_MS + 2_000);
+      expect([after !== null && after > TEST_UPGRADE_LIMIT_MS - 1_000, one.answer(), listen.mock.calls.length]).toEqual([true, "", 1]);
     } finally {
       listen.mockRestore();
     }
@@ -201,7 +203,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     client(await startServer(app, 0), packet);
     await pause(500);
     expect(routed).toEqual(reached);
-    expect(await letGo(app, UPGRADE_LIMIT_MS + 5_000)).not.toBeNull();
+    expect(await letGo(app, TEST_UPGRADE_LIMIT_MS + 5_000)).not.toBeNull();
     const closed = app.close().then(() => "stopped");
     expect(await Promise.race([closed, pause(3_000).then(() => "still open")])).toBe("stopped");
   });
@@ -247,7 +249,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     one.socket.resume();
     await new Promise((resolve) => one.socket.once("end", resolve));
     expect(bytes).toBeGreaterThan(24 * 1024 * 1024);
-    expect(performance.now() - start).toBeGreaterThan(UPGRADE_LIMIT_MS);
+    expect(performance.now() - start).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS);
   });
 
   const stops = (app: FastifyInstance, limit: number) =>

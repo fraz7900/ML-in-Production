@@ -59,6 +59,8 @@ interface Options {
   media?: Services["media"];
   log?: (line: string) => void;
   maintenance?: boolean;
+  /** Test-only override for UPGRADE_LIMIT_MS (F-T-051-452). Production uses UPGRADE_LIMIT_MS (30_000). */
+  upgradeLimitMs?: number;
 }
 
 const WEBHOOK_HOST = "127.0.0.1";
@@ -98,9 +100,10 @@ function safeStatusCode(error: unknown): number {
   }
 }
 
-// Matches REQUEST_TIMEOUT_MS (30 s): long enough for a permitted sign-in of the events socket even when the database is
-// slow (up to 2.5 s for a connection, then 12.5 s for the first LISTEN), while a stop still finishes within the 60 s
-// that the README names (F-T-051-311, F-T-051-414). A socket that is open has no such limit, however silent.
+// Matches REQUEST_TIMEOUT_MS (30 s): aggregate cutoff for signing in the events socket (app.ts subscribes to two
+// LISTEN channels after authentication, so worst-case individual delays stacked together can hit 30 s and the client
+// retries), while a stop still finishes within the 60 s that the README names (F-T-051-311, 414, 461). A socket that is
+// open has no such limit, however silent.
 export const UPGRADE_LIMIT_MS = 30_000;
 // For a request to arrive whole, headers and body. Fastify sets none, so a stranger could hold a connection for good. Our
 // bodies are a few kB; the 1 MiB that is accepted at most needs 35 kB/s within this time.
@@ -114,9 +117,11 @@ const TIMEOUT_CHECK_MS = 1_000;
 // WebSocket); (3) one sent while an earlier answer is still owed, a 417 too, is closed at once; (4) when the server closes,
 // later upgrades are ordinary requests, an idle connection goes about a second after its last answer, and what is still
 // open after the request limit is cut, because Node stops checking that limit at a close.
-function limitConnections(app: FastifyInstance): void {
+function limitConnections(app: FastifyInstance, upgradeLimitMs: number): void {
   // The newest answer of each connection, while it is not out.
   const latest = new WeakMap<Socket, ServerResponse>();
+  // Track upgraded sockets so a stop can destroy unread upgrade responses past requestTimeout (F-T-051-451).
+  const upgraded = new Set<Socket>();
   const owe = (request: IncomingMessage, response: ServerResponse) => {
     const { socket } = request;
     latest.set(socket, response);
@@ -130,15 +135,20 @@ function limitConnections(app: FastifyInstance): void {
   });
   // Registered before the plugin's own `upgrade` listener.
   app.server.on("upgrade", (_request: IncomingMessage, socket: Socket) => {
+    upgraded.add(socket);
+    socket.once("close", () => upgraded.delete(socket));
     // `injectWS` has no real connection.
-    socket.setTimeout?.(UPGRADE_LIMIT_MS, () => socket.destroy());
+    socket.setTimeout?.(upgradeLimitMs, () => socket.destroy());
     if (latest.get(socket)?.writableFinished === false) socket.destroy();
   });
   // The first `preClose` hook, ahead of the plugin's, which would leave ours as the only `upgrade` listener.
   app.addHook("preClose", async () => {
     app.server.removeAllListeners("upgrade");
     app.server.keepAliveTimeout = 1;
-    const cut = setTimeout(() => app.server.closeAllConnections(), app.server.requestTimeout);
+    const cut = setTimeout(() => {
+      app.server.closeAllConnections();
+      for (const socket of upgraded) socket.destroy();
+    }, app.server.requestTimeout);
     app.server.once("close", () => clearTimeout(cut));
   });
   const routing = app.routing;
@@ -231,7 +241,7 @@ export function buildApp(options: Options = {}) {
   }
   redis.on("error", () => logging.logger.error("cache"));
 
-  limitConnections(app);
+  limitConnections(app, options.upgradeLimitMs ?? UPGRADE_LIMIT_MS);
   app.addHook("onRoute", (route) => { logging.routes.add(route.url); });
   app.addHook("onRequest", async (request) => { markIngress(request); });
   // Before every route's own work, so that a refused app reads nothing and uses no limit (T-051 H12a).

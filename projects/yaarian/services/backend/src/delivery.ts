@@ -355,7 +355,9 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
   // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
   const authorizations = new Admission(WORKERS);
   const recipientAuthorizations = new Admission(SOCKET_AUTHORIZATION_SLOTS);
-  app.addHook("preClose", async () => revocations.close());
+  // Mark closed synchronously in preClose; await release in onClose before pool teardown (F-T-051-463).
+  app.addHook("preClose", async () => { revocations.markClosed(); });
+  app.addHook("onClose", async () => { await revocations.close(); });
   const sessions = new WeakMap<FastifyRequest, { session: Session; token: string; protocol: EventProtocol }>();
   void app.register(websocket, {
     options: { maxPayload: 1024, handleProtocols: eventProtocol },

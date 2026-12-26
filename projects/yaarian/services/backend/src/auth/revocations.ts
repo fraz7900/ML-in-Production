@@ -70,6 +70,11 @@ export class Revocations {
     };
   }
 
+  /** Mark closed synchronously in preClose so slow LISTEN replies do not reject shutdown (F-T-051-463). */
+  markClosed(): void {
+    this.closed = true;
+  }
+
   async close(): Promise<void> {
     this.closed = true;
     await this.connecting?.catch(() => undefined);
