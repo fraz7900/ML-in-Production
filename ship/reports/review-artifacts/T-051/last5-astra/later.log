@@ -1,0 +1,27 @@
+fault later put in SignedInApp.tsx
+FAIL __tests__/p2LandByAnswer.test.ts (7.979 s)
+  ● P2 (stale pre-accept read vs fresh post-accept read): pre-accept read without friend is not gone; post-accept read without friend is gone
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "no longer"
+    Received string:    "Backrace_owlVoice calls are coming soon.race_owl asked: Tea or coffee, and how do you make it?MessageSendReportBlock"
+
+      273 |   heldPostAccept.resolve(jsonResponse({ items: [olderFriend] }));
+      274 |   await app.pass(50);
+    > 275 |   expect(app.text()).toContain("no longer");
+          |                      ^
+      276 |   app.unmount();
+      277 | });
+      278 |
+
+      at Object.toContain (__tests__/p2LandByAnswer.test.ts:275:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 4 passed, 5 total
+Snapshots:   0 total
+Time:        8.071 s
+Ran all test suites matching __tests__/(p2LandByAnswer).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,28 @@
+fault newest put in screens/DiscoveryScreen.tsx
+FAIL __tests__/a7rSearchProfile.test.ts (7.052 s)
+  ● F-T-052-536: refresh waits while Show more is still out after an earlier Browse finishes
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 4
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}, {"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+      113 |   held[1]!.resolve({ items: [cardOf("acct_2", "two_bee")], nextCursor: "c2" });
+      114 |   await app.pass(50);
+    > 115 |   expect(held).toHaveLength(3);
+          |                ^
+      116 |   app.unmount();
+      117 | });
+      118 |
+
+      at Object.toHaveLength (__tests__/a7rSearchProfile.test.ts:115:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        7.178 s
+Ran all test suites matching __tests__/(a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

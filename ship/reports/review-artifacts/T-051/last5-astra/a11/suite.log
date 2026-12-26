@@ -1,0 +1,722 @@
+FAIL __tests__/phoneTestLiveKit.test.ts (12.172 s)
+  ● taken-over e2e-media-tcp.test.ts (T-039 S0) › passes via tsx --test
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      641 |       timeout: 30_000,
+      642 |     });
+    > 643 |     expect(res.status).toBe(0);
+          |                        ^
+      644 |   });
+      645 | });
+      646 |
+
+      at Object.toBe (__tests__/phoneTestLiveKit.test.ts:643:24)
+
+FAIL __tests__/generatedConfig.test.ts
+  ● Test suite failed to run
+
+    SyntaxError: Unexpected end of JSON input
+        at JSON.parse (<anonymous>)
+
+      15 |   });
+      16 |   if (result.status !== 0) throw new Error("expo config --type introspect failed");
+    > 17 |   return JSON.parse(result.stdout) as Introspected;
+         |               ^
+      18 | }
+      19 |
+      20 | const config = generatedConfig();
+
+      at parse (__tests__/generatedConfig.test.ts:17:15)
+      at Object.generatedConfig (__tests__/generatedConfig.test.ts:20:16)
+
+FAIL __tests__/phoneTestCleanup.test.ts
+  ● scripts/phone-test-cleanup.ts (T-039 S4.3a) › passes via tsx --test
+
+    phone-test-cleanup.test.ts failed:
+
+    node:net:2306
+          const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                        ^
+
+    Error: listen EPERM: operation not permitted /tmp/tsx-1000/2583.pipe
+
+      13 |     });
+      14 |     if (res.status !== 0) {
+    > 15 |       throw new Error(`phone-test-cleanup.test.ts failed:\n${res.stdout}\n${res.stderr}`);
+         |             ^
+      16 |     }
+      17 |     expect(res.status).toBe(0);
+      18 |   });
+
+      at file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32103
+      at createIpcServer (file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32081)
+      at async file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:55:542 {
+        code: 'EPERM',
+        errno: -1,
+        syscall: 'listen',
+        address: '/tmp/tsx-1000/2583.pipe',
+        port: -1
+      }
+      Node.js v24.21.0
+      at Object.<anonymous> (__tests__/phoneTestCleanup.test.ts:15:13)
+
+FAIL __tests__/phoneCallTest.test.ts
+  ● scripts/phone-call-test.ts (T-039 S4.3) › phone-call-test.test.ts passes via tsx --test
+
+    phone-call-test.test.ts failed:
+
+    node:net:2306
+          const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                        ^
+
+    Error: listen EPERM: operation not permitted /tmp/tsx-1000/2577.pipe
+
+      13 |     });
+      14 |     if (res.status !== 0) {
+    > 15 |       throw new Error(`${file} failed:\n${res.stdout}\n${res.stderr}`);
+         |             ^
+      16 |     }
+      17 |     expect(res.status).toBe(0);
+      18 |   });
+
+      at file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32103
+      at createIpcServer (file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32081)
+      at async file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:55:542 {
+        code: 'EPERM',
+        errno: -1,
+        syscall: 'listen',
+        address: '/tmp/tsx-1000/2577.pipe',
+        port: -1
+      }
+      Node.js v24.21.0
+      at __tests__/phoneCallTest.test.ts:15:13
+
+  ● scripts/phone-call-test.ts (T-039 S4.3) › phone-test-gaps.test.ts passes via tsx --test
+
+    phone-test-gaps.test.ts failed:
+
+    node:net:2306
+          const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                        ^
+
+    Error: listen EPERM: operation not permitted /tmp/tsx-1000/2595.pipe
+
+      13 |     });
+      14 |     if (res.status !== 0) {
+    > 15 |       throw new Error(`${file} failed:\n${res.stdout}\n${res.stderr}`);
+         |             ^
+      16 |     }
+      17 |     expect(res.status).toBe(0);
+      18 |   });
+
+      at file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32103
+      at createIpcServer (file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32081)
+      at async file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:55:542 {
+        code: 'EPERM',
+        errno: -1,
+        syscall: 'listen',
+        address: '/tmp/tsx-1000/2595.pipe',
+        port: -1
+      }
+      Node.js v24.21.0
+      at __tests__/phoneCallTest.test.ts:15:13
+
+FAIL __tests__/releaseBundle.test.ts (13.59 s)
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › has __DEV__ false and refuses to call itself a development or test build
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › does reach the SDK for a wss DNS origin (so the refusals below are not the harness failing)
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment development
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment test
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment staging
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment production
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment null
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › has __DEV__ false and refuses to call itself a development or test build
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › does reach the SDK for a wss DNS origin (so the refusals below are not the harness failing)
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment development
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment test
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment staging
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment production
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment null
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● control: the same entry built with dev: true connects over ws:// on loopback
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:102:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+Summary of all failing tests
+FAIL __tests__/phoneTestLiveKit.test.ts (12.172 s)
+  ● taken-over e2e-media-tcp.test.ts (T-039 S0) › passes via tsx --test
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      641 |       timeout: 30_000,
+      642 |     });
+    > 643 |     expect(res.status).toBe(0);
+          |                        ^
+      644 |   });
+      645 | });
+      646 |
+
+      at Object.toBe (__tests__/phoneTestLiveKit.test.ts:643:24)
+
+FAIL __tests__/generatedConfig.test.ts
+  ● Test suite failed to run
+
+    SyntaxError: Unexpected end of JSON input
+        at JSON.parse (<anonymous>)
+
+      15 |   });
+      16 |   if (result.status !== 0) throw new Error("expo config --type introspect failed");
+    > 17 |   return JSON.parse(result.stdout) as Introspected;
+         |               ^
+      18 | }
+      19 |
+      20 | const config = generatedConfig();
+
+      at parse (__tests__/generatedConfig.test.ts:17:15)
+      at Object.generatedConfig (__tests__/generatedConfig.test.ts:20:16)
+
+FAIL __tests__/phoneTestCleanup.test.ts
+  ● scripts/phone-test-cleanup.ts (T-039 S4.3a) › passes via tsx --test
+
+    phone-test-cleanup.test.ts failed:
+
+    node:net:2306
+          const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                        ^
+
+    Error: listen EPERM: operation not permitted /tmp/tsx-1000/2583.pipe
+
+      13 |     });
+      14 |     if (res.status !== 0) {
+    > 15 |       throw new Error(`phone-test-cleanup.test.ts failed:\n${res.stdout}\n${res.stderr}`);
+         |             ^
+      16 |     }
+      17 |     expect(res.status).toBe(0);
+      18 |   });
+
+      at file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32103
+      at createIpcServer (file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32081)
+      at async file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:55:542 {
+        code: 'EPERM',
+        errno: -1,
+        syscall: 'listen',
+        address: '/tmp/tsx-1000/2583.pipe',
+        port: -1
+      }
+      Node.js v24.21.0
+      at Object.<anonymous> (__tests__/phoneTestCleanup.test.ts:15:13)
+
+FAIL __tests__/phoneCallTest.test.ts
+  ● scripts/phone-call-test.ts (T-039 S4.3) › phone-call-test.test.ts passes via tsx --test
+
+    phone-call-test.test.ts failed:
+
+    node:net:2306
+          const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                        ^
+
+    Error: listen EPERM: operation not permitted /tmp/tsx-1000/2577.pipe
+
+      13 |     });
+      14 |     if (res.status !== 0) {
+    > 15 |       throw new Error(`${file} failed:\n${res.stdout}\n${res.stderr}`);
+         |             ^
+      16 |     }
+      17 |     expect(res.status).toBe(0);
+      18 |   });
+
+      at file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32103
+      at createIpcServer (file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32081)
+      at async file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:55:542 {
+        code: 'EPERM',
+        errno: -1,
+        syscall: 'listen',
+        address: '/tmp/tsx-1000/2577.pipe',
+        port: -1
+      }
+      Node.js v24.21.0
+      at __tests__/phoneCallTest.test.ts:15:13
+
+  ● scripts/phone-call-test.ts (T-039 S4.3) › phone-test-gaps.test.ts passes via tsx --test
+
+    phone-test-gaps.test.ts failed:
+
+    node:net:2306
+          const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                        ^
+
+    Error: listen EPERM: operation not permitted /tmp/tsx-1000/2595.pipe
+
+      13 |     });
+      14 |     if (res.status !== 0) {
+    > 15 |       throw new Error(`${file} failed:\n${res.stdout}\n${res.stderr}`);
+         |             ^
+      16 |     }
+      17 |     expect(res.status).toBe(0);
+      18 |   });
+
+      at file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32103
+      at createIpcServer (file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:53:32081)
+      at async file:/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s4-design/projects/yaarian/node_modules/tsx/dist/cli.mjs:55:542 {
+        code: 'EPERM',
+        errno: -1,
+        syscall: 'listen',
+        address: '/tmp/tsx-1000/2595.pipe',
+        port: -1
+      }
+      Node.js v24.21.0
+      at __tests__/phoneCallTest.test.ts:15:13
+
+FAIL __tests__/releaseBundle.test.ts (13.59 s)
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › has __DEV__ false and refuses to call itself a development or test build
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › does reach the SDK for a wss DNS origin (so the refusals below are not the harness failing)
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment development
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment test
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment staging
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment production
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=development › refuses every ws and loopback address even when the caller says environment null
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › has __DEV__ false and refuses to call itself a development or test build
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › does reach the SDK for a wss DNS origin (so the refusals below are not the harness failing)
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment development
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment test
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment staging
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment production
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● a release bundle built with EXPO_PUBLIC_APP_ENV=test › refuses every ws and loopback address even when the caller says environment null
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:78:15)
+
+  ● control: the same entry built with dev: true connects over ws:// on loopback
+
+    spawnSync /home/fraz79/.local/share/fnm/node-versions/v24.21.0/installation/bin/node EPERM
+
+      32 |
+      33 | function build(mode: "release" | "dev", appEnv: "development" | "test"): { probe: Probe; context: Record<string, unknown> } {
+    > 34 |   const code = execFileSync(process.execPath, [BUILDER, mode], {
+         |                            ^
+      35 |     encoding: "utf8",
+      36 |     timeout: BUILD_TIMEOUT_MS,
+      37 |     maxBuffer: 64 * 1024 * 1024,
+
+      at build (__tests__/releaseBundle.test.ts:34:28)
+      at Object.build (__tests__/releaseBundle.test.ts:102:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Test Suites: 5 failed, 251 passed, 256 total
+Tests:       19 failed, 10 todo, 3787 passed, 3816 total
+Snapshots:   0 total
+Time:        35.904 s
+Ran all test suites.

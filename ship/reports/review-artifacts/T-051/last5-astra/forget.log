@@ -1,0 +1,26 @@
+fault forget put in screens/ProfileScreen.tsx
+FAIL __tests__/a7rSearchProfile.test.ts (8.303 s)
+  ● F-T-054-73: after sending in this sign-in, reopening hides offers while list is still loading
+
+    expect(received).toBeUndefined()
+
+    Received: {"depth": 15, "owner": "", "props": {"busy": false, "disabled": false, "label": "Send friend request", "onPress": [Function onPress], "onPressIn": [Function onPressIn], "onPressOut": [Function pressOut], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart]}, "touchable": true, "type": [Function Button], "words": "Send friend request"}
+
+      243 |   const second = mount(React.createElement(ProfileScreen, { api: apiSlow, profile: OWL, own: CATALOG, onBack: jest.fn() }));
+      244 |   await second.pass(50);
+    > 245 |   expect(rawButton(second, "Send friend request")).toBeUndefined();
+          |                                                    ^
+      246 |   expect(second.text()).toContain(SENT_TEXT);
+      247 |   second.unmount();
+      248 | });
+
+      at Object.toBeUndefined (__tests__/a7rSearchProfile.test.ts:245:52)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        8.417 s
+Ran all test suites matching __tests__/(a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

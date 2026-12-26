@@ -1,0 +1,43 @@
+fault draft put in viewmodel/safetyOutbox.ts
+FAIL __tests__/a7sRefusalAndOutbox.test.ts (5.174 s)
+  ● F-T-048-579: drafts are keyed by person, place, and message › person report success does not clear another message form's draft, and editing m2 leaves person draft intact
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "same words"
+    Received: "edited m2"
+
+      124 |     api.setDraftFor!(FRIEND, "chat\0msg_2", "same words");
+      125 |     api.setDraftFor!(FRIEND, "chat\0msg_2", "edited m2");
+    > 126 |     expect(api.draftFor!(FRIEND, "profile\0")).toBe("same words");
+          |                                                ^
+      127 |     expect(api.draftFor!(FRIEND, "chat\0msg_2")).toBe("edited m2");
+      128 |     outbox.sent({ kind: "report", report: { targetAccountId: FRIEND, context: "profile", category: "harassment", text: "same words" } });
+      129 |     expect(api.draftFor!(FRIEND, "chat\0msg_2")).toBe("edited m2");
+
+      at Object.toBe (__tests__/a7sRefusalAndOutbox.test.ts:126:48)
+
+FAIL __tests__/a7sRound2.test.ts
+  ● 2. F-T-048-579 (a, b, c): scopedDrafts lifecycle › (c) a form explicitly emptied or sent keeps empty state instead of falling back to another form's draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "words for m1"
+
+      92 |     // Now another form is written, updating the person-level fallback.
+      93 |     outbox.setDraftFor(FRIEND, "chat\0m1", "words for m1");
+    > 94 |     expect(outbox.draftFor(FRIEND, "chat\0m2")).toBe("");
+         |                                                 ^
+      95 |     expect(outbox.draftFor(FRIEND, "chat\0m1")).toBe("words for m1");
+      96 |   });
+      97 | });
+
+      at Object.toBe (__tests__/a7sRound2.test.ts:94:49)
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       2 failed, 19 passed, 21 total
+Snapshots:   0 total
+Time:        7.998 s
+Ran all test suites matching __tests__/(a7s.*).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

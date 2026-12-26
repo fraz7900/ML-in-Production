@@ -1,0 +1,27 @@
+fault back put in screens/ProfileSetupScreen.tsx
+FAIL __tests__/a7rSearchProfile.test.ts (8.871 s)
+  ● F-T-055-206: hardware Back in the same turn as Save waits during save
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Your changes are not saved."
+    Received string:        "Leave?Your changes are not saved.Keep editingLeave"
+
+      307 |   listeners.at(-1)?.();
+      308 |   await app.pass(50);
+    > 309 |   expect(app.text()).not.toContain("Your changes are not saved.");
+          |                          ^
+      310 |   app.unmount();
+      311 |   spy.mockRestore();
+      312 | });
+
+      at Object.toContain (__tests__/a7rSearchProfile.test.ts:309:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        8.972 s
+Ran all test suites matching __tests__/(a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

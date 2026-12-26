@@ -1,0 +1,1306 @@
+FAIL ../../../../data/last5-astra/a14.test.ts
+  ● control, leaving and coming back during GET
+
+    no Settings in: Backquiet_owlVoice calls are coming soon.quiet_owl asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (../../../../data/last5-astra/a14.test.ts:18:33)
+      at click (../../../../data/last5-astra/a14.test.ts:19:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last5-astra/a14.test.ts:19:10)
+      at Object.tap (../../../../data/last5-astra/a14.test.ts:74:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one successful read containing the new friendship suffices
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      75 | });
+      76 | it("one successful read containing the new friendship suffices",async()=>{
+    > 77 |  const w=await accept({fault:true});expect(w.reads).toBe(2);const landing=app.text();await tap("Friends");expect(app.text()).toContain("quiet_owl");expect(landing).toContain("quiet_owl asked:")
+         |                                                     ^
+      78 | });
+      79 | it("the 201st accepted friend gets the question too",async()=>{
+      80 |  const listed=Array.from({length:200},(_,i)=>({friend:"acct_"+String(i).padStart(22,"Z"),id:"fshp_"+String(i).padStart(22,"Z"),friendHandle:"fox_"+i,since:"2026-12-01T00:00:00.000Z"}));
+
+      at Object.toBe (../../../../data/last5-astra/a14.test.ts:77:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the 201st accepted friend gets the question too
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      80 |  const listed=Array.from({length:200},(_,i)=>({friend:"acct_"+String(i).padStart(22,"Z"),id:"fshp_"+String(i).padStart(22,"Z"),friendHandle:"fox_"+i,since:"2026-12-01T00:00:00.000Z"}));
+      81 |  listed.forEach(x=>Friendship.parse(x));
+    > 82 |  const w=await accept({listed});expect(w.reads).toBe(2);expect(app.problems).toEqual([]);expect(app.text()).toContain("quiet_owl asked:")
+         |                                                 ^
+      83 | });
+      84 | it("a profile read that removes the bio supersedes the search result",async()=>{
+      85 |  await visit({liveBio:null});expect(app.text()).toContain("Ask a question");expect(app.text()).not.toContain("Old words")
+
+      at Object.toBe (../../../../data/last5-astra/a14.test.ts:82:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● block clears the visible bio on return to search
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -   },
+    - ]
+    + Array []
+
+      86 | });
+      87 | it("block clears the visible bio on return to search",async()=>{
+    > 88 |  const w=await visit();await tap("Block");expect(w.posts).toEqual([{accountId:FRIEND}]);expect(app.text()).toContain("Browse");expect(app.text()).not.toContain("Old words")
+         |                                                           ^
+      89 | });
+      90 | it("late list cannot reopen a friendship already gone on foreground refresh",async()=>{
+      91 |  const w=await accept({delay:waitFor()});expect(w.reads).toBe(2);w.gone=true;await w.returned();expect(w.reads).toBe(3);expect(w.gets).toHaveLength(0);
+
+      at Object.toEqual (../../../../data/last5-astra/a14.test.ts:88:59)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● late list cannot reopen a friendship already gone on foreground refresh
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      89 | });
+      90 | it("late list cannot reopen a friendship already gone on foreground refresh",async()=>{
+    > 91 |  const w=await accept({delay:waitFor()});expect(w.reads).toBe(2);w.gone=true;await w.returned();expect(w.reads).toBe(3);expect(w.gets).toHaveLength(0);
+         |                                                          ^
+      92 |  w.delay.go();await app.pass();expect(app.text()).not.toContain("quiet_owl asked:")
+      93 | });
+      94 | it("successful foreground resync removes staff-cleared bio",async()=>{
+
+      at Object.toBe (../../../../data/last5-astra/a14.test.ts:91:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ten previews and sends match, only one request per double click
+
+    no Ask a question in: Backquiet_owlYou both like music and speak EnglishEnglishMusicIn their own wordsOld wordsFriend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (../../../../data/last5-astra/a14.test.ts:18:33)
+      at click (../../../../data/last5-astra/a14.test.ts:19:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last5-astra/a14.test.ts:19:10)
+      at Object.tap (../../../../data/last5-astra/a14.test.ts:145:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/meet.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/meet.test.ts'
+
+      1 | // Review only (258e6b2f): where two repairs of the ordered reads meet. The real app, the real React; answers come when the test says so.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/meet.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/meet.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/meet.test.ts'
+
+      1 | // Review only (258e6b2f): where two repairs of the ordered reads meet. The real app, the real React; answers come when the test says so.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/meet.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/meet3.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/meet3.test.ts'
+
+      1 | // Review only (258e6b2f): the landing after an accepted question between tabs, covers and a second acceptance; the phone's back at set-up; the hello sent.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no, back, pressBack, PROFILE } from "../a10/app";
+        | ^
+      3 | import { finger } from "./finger";
+      4 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      5 | beforeEach(() => fakes("android"));
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/meet3.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/meet3.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/meet3.test.ts'
+
+      1 | // Review only (258e6b2f): the landing after an accepted question between tabs, covers and a second acceptance; the phone's back at set-up; the hello sent.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no, back, pressBack, PROFILE } from "../a10/app";
+        | ^
+      3 | import { finger } from "./finger";
+      4 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      5 | beforeEach(() => fakes("android"));
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/meet3.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/asked.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/asked.test.ts'
+
+      1 | // Review only (de22ac49): what a profile offers to somebody I have asked, who has asked me, or who is my friend. The real app, the real React.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no, PROFILE } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes("android"));
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/asked.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/hole.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/hole.test.ts'
+
+      1 | // Review only (de22ac49): "Show more" against every reading that can be out, with a server that answers as the real one does
+      2 | // (sorted by id, a page of three, the cursor is the last id of the page). The real app, the real React.
+    > 3 | import { app, fakes, unfake, press, turn, jsonResponse } from "../a10/app";
+        | ^
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+      6 | type Out = { line: string; ok: () => void; fail: () => void; done: boolean };
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/hole.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/dead.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/dead.test.ts'
+
+      2 | // virtual time. After it: an hour with returns, lost sockets and open screens; only the person's own tap may send. Then a
+      3 | // new sign-in works at once and nothing of the old one touches it.
+    > 4 | import { app, fakes, unfake, no, jsonResponse, sessionOf, DEL, Socket, deferred } from "../a10/app";
+        | ^
+      5 | import { mount } from "../a10/mount";
+      6 |
+      7 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/dead.test.ts:4:1)
+
+FAIL ../../../../data/last5-astra/o/dead.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/dead.test.ts'
+
+      2 | // virtual time. After it: an hour with returns, lost sockets and open screens; only the person's own tap may send. Then a
+      3 | // new sign-in works at once and nothing of the old one touches it.
+    > 4 | import { app, fakes, unfake, no, jsonResponse, sessionOf, DEL, Socket, deferred } from "../a10/app";
+        | ^
+      5 | import { mount } from "../a10/mount";
+      6 |
+      7 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/dead.test.ts:4:1)
+
+FAIL ../../../../data/last5-astra/o/reads.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/reads.test.ts'
+
+      1 | // Review only: old answers of the inbox and the search (A7m, points 401 and 416), on the real app with the real React.
+      2 | // Virtual time. `held` answers come when the test says so.
+    > 3 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      4 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      5 |
+      6 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/reads.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/meet2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/meet2.test.ts'
+
+      1 | // Review only (258e6b2f): guards of the report form, Back, Block and the late answers, one after the other; and a real suspension after a lift.
+    > 2 | import { begin, end, phone2, dice, step, FRIENDS, HISTORY, STATUS } from "../hij/phone2";
+        | ^
+      3 | import { no, said } from "../hij/app";
+      4 | import { finger } from "./finger";
+      5 | import { M, REPORTS, BLOCKS, WORDS, chat } from "./eyes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/meet2.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/meet2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/meet2.test.ts'
+
+      1 | // Review only (258e6b2f): guards of the report form, Back, Block and the late answers, one after the other; and a real suspension after a lift.
+    > 2 | import { begin, end, phone2, dice, step, FRIENDS, HISTORY, STATUS } from "../hij/phone2";
+        | ^
+      3 | import { no, said } from "../hij/app";
+      4 | import { finger } from "./finger";
+      5 | import { M, REPORTS, BLOCKS, WORDS, chat } from "./eyes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/meet2.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/reads.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/reads.test.ts'
+
+      1 | // Review only: old answers of the inbox and the search (A7m, points 401 and 416), on the real app with the real React.
+      2 | // Virtual time. `held` answers come when the test says so.
+    > 3 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      4 | import { makeRequest } from "../../projects/yaarian/apps/mobile/test-support/fixtures";
+      5 |
+      6 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/reads.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/o/block.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/block.test.ts'
+
+      1 | // Review only, A7k: Block asks once, in the whole app with the real React, in virtual time.
+    > 2 | import { begin, end, step, FRIENDS } from "../hij/phone2";
+        | ^
+      3 | import { FRIEND, back, jsonResponse, no, said } from "../hij/app";
+      4 | import { incoming, ringing } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/callFakes";
+      5 | import { BLOCKS, REPORTS, WORDS, chat } from "./eyes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/block.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/block.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/block.test.ts'
+
+      1 | // Review only, A7k: Block asks once, in the whole app with the real React, in virtual time.
+    > 2 | import { begin, end, step, FRIENDS } from "../hij/phone2";
+        | ^
+      3 | import { FRIEND, back, jsonResponse, no, said } from "../hij/app";
+      4 | import { incoming, ringing } from "../../projects/yaarian/apps/mobile/test-support/callFakes";
+      5 | import { BLOCKS, REPORTS, WORDS, chat } from "./eyes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/block.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/report.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/report.test.ts'
+
+      1 | // Review only, A7k: the report form (577, 578, 579), in the whole app with the real React, in virtual time.
+    > 2 | import { begin, end, step } from "../hij/phone2";
+        | ^
+      3 | import { no, said } from "../hij/app";
+      4 | import { M, REPORTS, WORDS, chat } from "./eyes";
+      5 |
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/report.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/report.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/report.test.ts'
+
+      1 | // Review only, A7k: the report form (577, 578, 579), in the whole app with the real React, in virtual time.
+    > 2 | import { begin, end, step } from "../hij/phone2";
+        | ^
+      3 | import { no, said } from "../hij/app";
+      4 | import { M, REPORTS, WORDS, chat } from "./eyes";
+      5 |
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/report.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/more.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/more.test.ts'
+
+      1 | // Review only (258e6b2f): where two repairs of the ordered reads meet. The real app, the real React; answers come when the test says so.
+    > 2 | import { app, pressBack, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes("android"));
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/more.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/unsaved.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/unsaved.test.ts'
+
+      1 | // Review only (de22ac49): is "Your changes are not saved." asked exactly when something is unsaved? The real app, the real React.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, no, PROFILE, back, pressBack } from "../a10/app";
+        | ^
+      3 | beforeEach(() => fakes("android"));
+      4 | afterEach(() => unfake());
+      5 | const ASKED = "Your changes are not saved.";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/unsaved.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/touch.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/touch.test.ts'
+
+      1 | // Review only: the finger helper of A7m on the real Pressable, with React Native's own order of events.
+    > 2 | import { app, fakes, unfake, press, turn, pass, DEL, no } from "../a10/app";
+        | ^
+      3 | import { finger, readerClick } from "./finger";
+      4 |
+      5 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/touch.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/touch.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/touch.test.ts'
+
+      1 | // Review only: the finger helper of A7m on the real Pressable, with React Native's own order of events.
+    > 2 | import { app, fakes, unfake, press, turn, pass, DEL, no } from "../a10/app";
+        | ^
+      3 | import { finger, readerClick } from "./finger";
+      4 |
+      5 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/touch.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/reads2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/reads2.test.ts'
+
+      1 | // Review only: overlapping reads of the friends and of an open chat (LoaderStore), and late events after a chat has gone.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { FRIENDSHIP, makeMessage } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/reads2.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/practice.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/practice.test.ts'
+
+      1 | // Review only: the practice card's answers on the real Pressable, with React Native's order of events (A7m, 406/411).
+      2 | import React from "react";
+    > 3 | import { fakes, unfake, pass, turn } from "../a10/app";
+        | ^
+      4 | import { mount } from "../a10/mount";
+      5 | import { finger, readerClick } from "./finger";
+      6 | import { FakeClock } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/callFakes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/practice.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/reads2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/reads2.test.ts'
+
+      1 | // Review only: overlapping reads of the friends and of an open chat (LoaderStore), and late events after a chat has gone.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { FRIENDSHIP, makeMessage } from "../../projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/reads2.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/practice.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/practice.test.ts'
+
+      1 | // Review only: the practice card's answers on the real Pressable, with React Native's order of events (A7m, 406/411).
+      2 | import React from "react";
+    > 3 | import { fakes, unfake, pass, turn } from "../a10/app";
+        | ^
+      4 | import { mount } from "../a10/mount";
+      5 | import { finger, readerClick } from "./finger";
+      6 | import { FakeClock } from "../../projects/yaarian/apps/mobile/test-support/callFakes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/practice.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/astra.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/astra.test.ts'
+
+    > 1 | import {begin,end,step,FRIENDS,STATUS,HISTORY} from "../hij/phone2";
+        | ^
+      2 | import {no,jsonResponse, FRIEND} from "../hij/app";
+      3 | import {chat,WORDS,REPORTS,M} from "./eyes";
+      4 | import {makeRequest,ME} from "../../projects/yaarian/apps/mobile/test-support/fixtures";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/astra.test.ts:1:1)
+
+FAIL ../../../../data/last5-astra/s/landing.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/landing.test.ts'
+
+      1 | // Review only (258e6b2f): the landing after an accepted question between tabs, covers and a second acceptance; the phone's back at set-up; the hello sent.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no, back, pressBack, PROFILE } from "../a10/app";
+        | ^
+      3 | import { finger } from "./finger";
+      4 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      5 | beforeEach(() => fakes("android"));
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/landing.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/block2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/block2.test.ts'
+
+      1 | // Review only, A7k: Block on a call's panel with the report form just opened; and a double tap on what lay over the question.
+      2 | import * as React from "react";
+    > 3 | import { begin, end, step } from "../hij/phone2";
+        | ^
+      4 | import { FRIEND, jsonResponse } from "../hij/app";
+      5 | import { mount } from "../hij/mount";
+      6 | import { SafetyPanel } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/src/ui/ReportPanel";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/block2.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/block2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/block2.test.ts'
+
+      1 | // Review only, A7k: Block on a call's panel with the report form just opened; and a double tap on what lay over the question.
+      2 | import * as React from "react";
+    > 3 | import { begin, end, step } from "../hij/phone2";
+        | ^
+      4 | import { FRIEND, jsonResponse } from "../hij/app";
+      5 | import { mount } from "../hij/mount";
+      6 | import { SafetyPanel } from "../../projects/yaarian/apps/mobile/src/ui/ReportPanel";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/block2.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/o/accepted.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/accepted.test.ts'
+
+      1 | // Review only (de22ac49): the profile stays open after the hello went out; the other person accepts; the app comes back to the front.
+    > 2 | import { app, fakes, unfake, press, turn, jsonResponse, FRIEND, PROFILE } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes("android"));
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/accepted.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/two.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/two.test.ts'
+
+      1 | // Review only: the practice card's answers on the real Pressable, with React Native's order of events (A7m, 406/411).
+      2 | import React from "react";
+    > 3 | import { fakes, unfake, pass, turn } from "../a10/app";
+        | ^
+      4 | import { mount } from "../a10/mount";
+      5 | import { finger, readerClick } from "./finger";
+      6 | import { FakeClock } from "../../projects/yaarian/apps/mobile/test-support/callFakes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/two.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/late403.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/late403.test.ts'
+
+      1 | // Review only, A7k2 (565): in the whole app, a request sent while suspended is refused late, after the lift is known.
+    > 2 | import { begin, end, phone2, dice, step, FRIENDS } from "../hij/phone2";
+        | ^
+      3 | beforeEach(() => { begin(); jest.spyOn(Math, "random").mockReturnValue(0.3); });
+      4 | afterEach(end);
+      5 | test.each([3_000, 6_000, 9_000])("the refusal arrives %i ms after it was asked for; the lift was known before", async (late) => {
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/late403.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/late403.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/late403.test.ts'
+
+      1 | // Review only, A7k2 (565): in the whole app, a request sent while suspended is refused late, after the lift is known.
+    > 2 | import { begin, end, phone2, dice, step, FRIENDS } from "../hij/phone2";
+        | ^
+      3 | beforeEach(() => { begin(); jest.spyOn(Math, "random").mockReturnValue(0.3); });
+      4 | afterEach(end);
+      5 | test.each([3_000, 6_000, 9_000])("the refusal arrives %i ms after it was asked for; the lift was known before", async (late) => {
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/late403.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/open565.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/open565.test.ts'
+
+    > 1 | import {begin,end,step,FRIENDS,HISTORY,STATUS} from "../hij/phone2";
+        | ^
+      2 | import {chat,WORDS} from "./eyes";
+      3 | beforeEach(()=>{begin();jest.spyOn(Math,"random").mockReturnValue(0.3)});
+      4 | afterEach(end);
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/open565.test.ts:1:1)
+
+FAIL ../../../../data/last5-astra/s/postlift.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/postlift.test.ts'
+
+    > 1 | import {begin,end,step} from "../hij/phone2";
+        | ^
+      2 | import {chat} from "./eyes";
+      3 | beforeEach(()=>{begin();jest.spyOn(Math,"random").mockReturnValue(0.3)});
+      4 | afterEach(end);
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/postlift.test.ts:1:1)
+
+Summary of all failing tests
+FAIL ../../../../data/last5-astra/a14.test.ts
+  ● control, leaving and coming back during GET
+
+    no Settings in: Backquiet_owlVoice calls are coming soon.quiet_owl asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (../../../../data/last5-astra/a14.test.ts:18:33)
+      at click (../../../../data/last5-astra/a14.test.ts:19:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last5-astra/a14.test.ts:19:10)
+      at Object.tap (../../../../data/last5-astra/a14.test.ts:74:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one successful read containing the new friendship suffices
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      75 | });
+      76 | it("one successful read containing the new friendship suffices",async()=>{
+    > 77 |  const w=await accept({fault:true});expect(w.reads).toBe(2);const landing=app.text();await tap("Friends");expect(app.text()).toContain("quiet_owl");expect(landing).toContain("quiet_owl asked:")
+         |                                                     ^
+      78 | });
+      79 | it("the 201st accepted friend gets the question too",async()=>{
+      80 |  const listed=Array.from({length:200},(_,i)=>({friend:"acct_"+String(i).padStart(22,"Z"),id:"fshp_"+String(i).padStart(22,"Z"),friendHandle:"fox_"+i,since:"2026-12-01T00:00:00.000Z"}));
+
+      at Object.toBe (../../../../data/last5-astra/a14.test.ts:77:53)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the 201st accepted friend gets the question too
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      80 |  const listed=Array.from({length:200},(_,i)=>({friend:"acct_"+String(i).padStart(22,"Z"),id:"fshp_"+String(i).padStart(22,"Z"),friendHandle:"fox_"+i,since:"2026-12-01T00:00:00.000Z"}));
+      81 |  listed.forEach(x=>Friendship.parse(x));
+    > 82 |  const w=await accept({listed});expect(w.reads).toBe(2);expect(app.problems).toEqual([]);expect(app.text()).toContain("quiet_owl asked:")
+         |                                                 ^
+      83 | });
+      84 | it("a profile read that removes the bio supersedes the search result",async()=>{
+      85 |  await visit({liveBio:null});expect(app.text()).toContain("Ask a question");expect(app.text()).not.toContain("Old words")
+
+      at Object.toBe (../../../../data/last5-astra/a14.test.ts:82:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● block clears the visible bio on return to search
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -   },
+    - ]
+    + Array []
+
+      86 | });
+      87 | it("block clears the visible bio on return to search",async()=>{
+    > 88 |  const w=await visit();await tap("Block");expect(w.posts).toEqual([{accountId:FRIEND}]);expect(app.text()).toContain("Browse");expect(app.text()).not.toContain("Old words")
+         |                                                           ^
+      89 | });
+      90 | it("late list cannot reopen a friendship already gone on foreground refresh",async()=>{
+      91 |  const w=await accept({delay:waitFor()});expect(w.reads).toBe(2);w.gone=true;await w.returned();expect(w.reads).toBe(3);expect(w.gets).toHaveLength(0);
+
+      at Object.toEqual (../../../../data/last5-astra/a14.test.ts:88:59)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● late list cannot reopen a friendship already gone on foreground refresh
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      89 | });
+      90 | it("late list cannot reopen a friendship already gone on foreground refresh",async()=>{
+    > 91 |  const w=await accept({delay:waitFor()});expect(w.reads).toBe(2);w.gone=true;await w.returned();expect(w.reads).toBe(3);expect(w.gets).toHaveLength(0);
+         |                                                          ^
+      92 |  w.delay.go();await app.pass();expect(app.text()).not.toContain("quiet_owl asked:")
+      93 | });
+      94 | it("successful foreground resync removes staff-cleared bio",async()=>{
+
+      at Object.toBe (../../../../data/last5-astra/a14.test.ts:91:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ten previews and sends match, only one request per double click
+
+    no Ask a question in: Backquiet_owlYou both like music and speak EnglishEnglishMusicIn their own wordsOld wordsFriend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+      127 |   const find = (what: string, fits: (one: Drawn) => boolean): Drawn => {
+      128 |     const one = drawn().find(fits);
+    > 129 |     if (one === undefined) throw new Error(`no ${what} in: ${text()}\n${problems.join("\n")}`);
+          |                                  ^
+      130 |     return one;
+      131 |   };
+      132 |   const unmount = (): void => {
+
+      at Object.find (test-support/realApp/mount.ts:129:34)
+      at find (../../../../data/last5-astra/a14.test.ts:18:33)
+      at click (../../../../data/last5-astra/a14.test.ts:19:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last5-astra/a14.test.ts:19:10)
+      at Object.tap (../../../../data/last5-astra/a14.test.ts:145:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last5-astra/s/meet.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/meet.test.ts'
+
+      1 | // Review only (258e6b2f): where two repairs of the ordered reads meet. The real app, the real React; answers come when the test says so.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/meet.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/meet.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/meet.test.ts'
+
+      1 | // Review only (258e6b2f): where two repairs of the ordered reads meet. The real app, the real React; answers come when the test says so.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/meet.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/meet3.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/meet3.test.ts'
+
+      1 | // Review only (258e6b2f): the landing after an accepted question between tabs, covers and a second acceptance; the phone's back at set-up; the hello sent.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no, back, pressBack, PROFILE } from "../a10/app";
+        | ^
+      3 | import { finger } from "./finger";
+      4 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      5 | beforeEach(() => fakes("android"));
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/meet3.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/meet3.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/meet3.test.ts'
+
+      1 | // Review only (258e6b2f): the landing after an accepted question between tabs, covers and a second acceptance; the phone's back at set-up; the hello sent.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no, back, pressBack, PROFILE } from "../a10/app";
+        | ^
+      3 | import { finger } from "./finger";
+      4 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      5 | beforeEach(() => fakes("android"));
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/meet3.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/asked.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/asked.test.ts'
+
+      1 | // Review only (de22ac49): what a profile offers to somebody I have asked, who has asked me, or who is my friend. The real app, the real React.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no, PROFILE } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes("android"));
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/asked.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/hole.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/hole.test.ts'
+
+      1 | // Review only (de22ac49): "Show more" against every reading that can be out, with a server that answers as the real one does
+      2 | // (sorted by id, a page of three, the cursor is the last id of the page). The real app, the real React.
+    > 3 | import { app, fakes, unfake, press, turn, jsonResponse } from "../a10/app";
+        | ^
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+      6 | type Out = { line: string; ok: () => void; fail: () => void; done: boolean };
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/hole.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/dead.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/dead.test.ts'
+
+      2 | // virtual time. After it: an hour with returns, lost sockets and open screens; only the person's own tap may send. Then a
+      3 | // new sign-in works at once and nothing of the old one touches it.
+    > 4 | import { app, fakes, unfake, no, jsonResponse, sessionOf, DEL, Socket, deferred } from "../a10/app";
+        | ^
+      5 | import { mount } from "../a10/mount";
+      6 |
+      7 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/dead.test.ts:4:1)
+
+FAIL ../../../../data/last5-astra/o/dead.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/dead.test.ts'
+
+      2 | // virtual time. After it: an hour with returns, lost sockets and open screens; only the person's own tap may send. Then a
+      3 | // new sign-in works at once and nothing of the old one touches it.
+    > 4 | import { app, fakes, unfake, no, jsonResponse, sessionOf, DEL, Socket, deferred } from "../a10/app";
+        | ^
+      5 | import { mount } from "../a10/mount";
+      6 |
+      7 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/dead.test.ts:4:1)
+
+FAIL ../../../../data/last5-astra/o/reads.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/reads.test.ts'
+
+      1 | // Review only: old answers of the inbox and the search (A7m, points 401 and 416), on the real app with the real React.
+      2 | // Virtual time. `held` answers come when the test says so.
+    > 3 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      4 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      5 |
+      6 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/reads.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/meet2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/meet2.test.ts'
+
+      1 | // Review only (258e6b2f): guards of the report form, Back, Block and the late answers, one after the other; and a real suspension after a lift.
+    > 2 | import { begin, end, phone2, dice, step, FRIENDS, HISTORY, STATUS } from "../hij/phone2";
+        | ^
+      3 | import { no, said } from "../hij/app";
+      4 | import { finger } from "./finger";
+      5 | import { M, REPORTS, BLOCKS, WORDS, chat } from "./eyes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/meet2.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/meet2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/meet2.test.ts'
+
+      1 | // Review only (258e6b2f): guards of the report form, Back, Block and the late answers, one after the other; and a real suspension after a lift.
+    > 2 | import { begin, end, phone2, dice, step, FRIENDS, HISTORY, STATUS } from "../hij/phone2";
+        | ^
+      3 | import { no, said } from "../hij/app";
+      4 | import { finger } from "./finger";
+      5 | import { M, REPORTS, BLOCKS, WORDS, chat } from "./eyes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/meet2.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/reads.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/reads.test.ts'
+
+      1 | // Review only: old answers of the inbox and the search (A7m, points 401 and 416), on the real app with the real React.
+      2 | // Virtual time. `held` answers come when the test says so.
+    > 3 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      4 | import { makeRequest } from "../../projects/yaarian/apps/mobile/test-support/fixtures";
+      5 |
+      6 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/reads.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/o/block.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/block.test.ts'
+
+      1 | // Review only, A7k: Block asks once, in the whole app with the real React, in virtual time.
+    > 2 | import { begin, end, step, FRIENDS } from "../hij/phone2";
+        | ^
+      3 | import { FRIEND, back, jsonResponse, no, said } from "../hij/app";
+      4 | import { incoming, ringing } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/callFakes";
+      5 | import { BLOCKS, REPORTS, WORDS, chat } from "./eyes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/block.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/block.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/block.test.ts'
+
+      1 | // Review only, A7k: Block asks once, in the whole app with the real React, in virtual time.
+    > 2 | import { begin, end, step, FRIENDS } from "../hij/phone2";
+        | ^
+      3 | import { FRIEND, back, jsonResponse, no, said } from "../hij/app";
+      4 | import { incoming, ringing } from "../../projects/yaarian/apps/mobile/test-support/callFakes";
+      5 | import { BLOCKS, REPORTS, WORDS, chat } from "./eyes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/block.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/report.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/report.test.ts'
+
+      1 | // Review only, A7k: the report form (577, 578, 579), in the whole app with the real React, in virtual time.
+    > 2 | import { begin, end, step } from "../hij/phone2";
+        | ^
+      3 | import { no, said } from "../hij/app";
+      4 | import { M, REPORTS, WORDS, chat } from "./eyes";
+      5 |
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/report.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/report.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/report.test.ts'
+
+      1 | // Review only, A7k: the report form (577, 578, 579), in the whole app with the real React, in virtual time.
+    > 2 | import { begin, end, step } from "../hij/phone2";
+        | ^
+      3 | import { no, said } from "../hij/app";
+      4 | import { M, REPORTS, WORDS, chat } from "./eyes";
+      5 |
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/report.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/more.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/more.test.ts'
+
+      1 | // Review only (258e6b2f): where two repairs of the ordered reads meet. The real app, the real React; answers come when the test says so.
+    > 2 | import { app, pressBack, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes("android"));
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/more.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/unsaved.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/unsaved.test.ts'
+
+      1 | // Review only (de22ac49): is "Your changes are not saved." asked exactly when something is unsaved? The real app, the real React.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, no, PROFILE, back, pressBack } from "../a10/app";
+        | ^
+      3 | beforeEach(() => fakes("android"));
+      4 | afterEach(() => unfake());
+      5 | const ASKED = "Your changes are not saved.";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/unsaved.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/touch.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/touch.test.ts'
+
+      1 | // Review only: the finger helper of A7m on the real Pressable, with React Native's own order of events.
+    > 2 | import { app, fakes, unfake, press, turn, pass, DEL, no } from "../a10/app";
+        | ^
+      3 | import { finger, readerClick } from "./finger";
+      4 |
+      5 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/touch.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/touch.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/touch.test.ts'
+
+      1 | // Review only: the finger helper of A7m on the real Pressable, with React Native's own order of events.
+    > 2 | import { app, fakes, unfake, press, turn, pass, DEL, no } from "../a10/app";
+        | ^
+      3 | import { finger, readerClick } from "./finger";
+      4 |
+      5 | beforeEach(() => fakes());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/touch.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/reads2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/reads2.test.ts'
+
+      1 | // Review only: overlapping reads of the friends and of an open chat (LoaderStore), and late events after a chat has gone.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { FRIENDSHIP, makeMessage } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/reads2.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/practice.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/practice.test.ts'
+
+      1 | // Review only: the practice card's answers on the real Pressable, with React Native's order of events (A7m, 406/411).
+      2 | import React from "react";
+    > 3 | import { fakes, unfake, pass, turn } from "../a10/app";
+        | ^
+      4 | import { mount } from "../a10/mount";
+      5 | import { finger, readerClick } from "./finger";
+      6 | import { FakeClock } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/callFakes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/practice.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/reads2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/reads2.test.ts'
+
+      1 | // Review only: overlapping reads of the friends and of an open chat (LoaderStore), and late events after a chat has gone.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no } from "../a10/app";
+        | ^
+      3 | import { FRIENDSHIP, makeMessage } from "../../projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes());
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/reads2.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/practice.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/practice.test.ts'
+
+      1 | // Review only: the practice card's answers on the real Pressable, with React Native's order of events (A7m, 406/411).
+      2 | import React from "react";
+    > 3 | import { fakes, unfake, pass, turn } from "../a10/app";
+        | ^
+      4 | import { mount } from "../a10/mount";
+      5 | import { finger, readerClick } from "./finger";
+      6 | import { FakeClock } from "../../projects/yaarian/apps/mobile/test-support/callFakes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/practice.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/astra.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/astra.test.ts'
+
+    > 1 | import {begin,end,step,FRIENDS,STATUS,HISTORY} from "../hij/phone2";
+        | ^
+      2 | import {no,jsonResponse, FRIEND} from "../hij/app";
+      3 | import {chat,WORDS,REPORTS,M} from "./eyes";
+      4 | import {makeRequest,ME} from "../../projects/yaarian/apps/mobile/test-support/fixtures";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/astra.test.ts:1:1)
+
+FAIL ../../../../data/last5-astra/s/landing.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/landing.test.ts'
+
+      1 | // Review only (258e6b2f): the landing after an accepted question between tabs, covers and a second acceptance; the phone's back at set-up; the hello sent.
+    > 2 | import { app, fakes, unfake, press, turn, deferred, jsonResponse, FRIEND, no, back, pressBack, PROFILE } from "../a10/app";
+        | ^
+      3 | import { finger } from "./finger";
+      4 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      5 | beforeEach(() => fakes("android"));
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/landing.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/block2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/block2.test.ts'
+
+      1 | // Review only, A7k: Block on a call's panel with the report form just opened; and a double tap on what lay over the question.
+      2 | import * as React from "react";
+    > 3 | import { begin, end, step } from "../hij/phone2";
+        | ^
+      4 | import { FRIEND, jsonResponse } from "../hij/app";
+      5 | import { mount } from "../hij/mount";
+      6 | import { SafetyPanel } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/src/ui/ReportPanel";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/block2.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/block2.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/block2.test.ts'
+
+      1 | // Review only, A7k: Block on a call's panel with the report form just opened; and a double tap on what lay over the question.
+      2 | import * as React from "react";
+    > 3 | import { begin, end, step } from "../hij/phone2";
+        | ^
+      4 | import { FRIEND, jsonResponse } from "../hij/app";
+      5 | import { mount } from "../hij/mount";
+      6 | import { SafetyPanel } from "../../projects/yaarian/apps/mobile/src/ui/ReportPanel";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/block2.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/o/accepted.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/o/accepted.test.ts'
+
+      1 | // Review only (de22ac49): the profile stays open after the hello went out; the other person accepts; the app comes back to the front.
+    > 2 | import { app, fakes, unfake, press, turn, jsonResponse, FRIEND, PROFILE } from "../a10/app";
+        | ^
+      3 | import { makeRequest } from "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/apps/mobile/test-support/fixtures";
+      4 | beforeEach(() => fakes("android"));
+      5 | afterEach(() => unfake());
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/accepted.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/two.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../a10/app' from '../../../../data/last5-astra/s/two.test.ts'
+
+      1 | // Review only: the practice card's answers on the real Pressable, with React Native's order of events (A7m, 406/411).
+      2 | import React from "react";
+    > 3 | import { fakes, unfake, pass, turn } from "../a10/app";
+        | ^
+      4 | import { mount } from "../a10/mount";
+      5 | import { finger, readerClick } from "./finger";
+      6 | import { FakeClock } from "../../projects/yaarian/apps/mobile/test-support/callFakes";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/two.test.ts:3:1)
+
+FAIL ../../../../data/last5-astra/s/late403.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/late403.test.ts'
+
+      1 | // Review only, A7k2 (565): in the whole app, a request sent while suspended is refused late, after the lift is known.
+    > 2 | import { begin, end, phone2, dice, step, FRIENDS } from "../hij/phone2";
+        | ^
+      3 | beforeEach(() => { begin(); jest.spyOn(Math, "random").mockReturnValue(0.3); });
+      4 | afterEach(end);
+      5 | test.each([3_000, 6_000, 9_000])("the refusal arrives %i ms after it was asked for; the lift was known before", async (late) => {
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/late403.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/o/late403.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/o/late403.test.ts'
+
+      1 | // Review only, A7k2 (565): in the whole app, a request sent while suspended is refused late, after the lift is known.
+    > 2 | import { begin, end, phone2, dice, step, FRIENDS } from "../hij/phone2";
+        | ^
+      3 | beforeEach(() => { begin(); jest.spyOn(Math, "random").mockReturnValue(0.3); });
+      4 | afterEach(end);
+      5 | test.each([3_000, 6_000, 9_000])("the refusal arrives %i ms after it was asked for; the lift was known before", async (late) => {
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/o/late403.test.ts:2:1)
+
+FAIL ../../../../data/last5-astra/s/open565.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/open565.test.ts'
+
+    > 1 | import {begin,end,step,FRIENDS,HISTORY,STATUS} from "../hij/phone2";
+        | ^
+      2 | import {chat,WORDS} from "./eyes";
+      3 | beforeEach(()=>{begin();jest.spyOn(Math,"random").mockReturnValue(0.3)});
+      4 | afterEach(end);
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/open565.test.ts:1:1)
+
+FAIL ../../../../data/last5-astra/s/postlift.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../hij/phone2' from '../../../../data/last5-astra/s/postlift.test.ts'
+
+    > 1 | import {begin,end,step} from "../hij/phone2";
+        | ^
+      2 | import {chat} from "./eyes";
+      3 | beforeEach(()=>{begin();jest.spyOn(Math,"random").mockReturnValue(0.3)});
+      4 | afterEach(end);
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-astra/s/postlift.test.ts:1:1)
+
+
+Test Suites: 35 failed, 9 passed, 44 total
+Tests:       6 failed, 357 passed, 363 total
+Snapshots:   0 total
+Time:        11.557 s
+Ran all test suites matching last5-astra/|__tests__/(a7rSearchProfile|a7sFinal|a7sRefusalAndOutbox|a7sRound2|l6AskedAlready|p2LandByAnswer|unknownFields).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

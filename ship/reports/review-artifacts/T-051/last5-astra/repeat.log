@@ -1,0 +1,27 @@
+fault repeat put in session/authController.ts
+FAIL __tests__/a7sRefusalAndOutbox.test.ts (5.333 s)
+  ● F-T-048-565, 662, 663: single proof-count rule and doubt re-check › 663: unanswered doubt check retries after 5 s and 15 s, then stops, and a fresh 403 after a lift bars at once
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+      105 |     for (let i = 0; i < 6; i += 1) await Promise.resolve();
+      106 |     const retry15 = timers.find((t) => !t.off && t.ms === 15_000);
+    > 107 |     expect(retry15).toBeDefined();
+          |                     ^
+      108 |     // Fresh 403 at current proof bars immediately.
+      109 |     auth.suspended(session.sessionToken, auth.currentAsked());
+      110 |     expect(auth.getView().barred).not.toBeNull();
+
+      at Object.toBeDefined (__tests__/a7sRefusalAndOutbox.test.ts:107:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 20 passed, 21 total
+Snapshots:   0 total
+Time:        8.729 s
+Ran all test suites matching __tests__/(a7s.*).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

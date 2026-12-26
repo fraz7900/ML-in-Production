@@ -1,0 +1,170 @@
+{
+ "tab": [
+  "SignedInApp.tsx",
+  " || editSavingRef.current",
+  "",
+  "a7rSearchProfile"
+ ],
+ "back": [
+  "screens/ProfileSetupScreen.tsx",
+  "saving.current ? undefined",
+  "busy ? undefined",
+  "a7rSearchProfile"
+ ],
+ "older": [
+  "SignedInApp.tsx",
+  "friendsAnsweredAt.current > chatOpenedAt.current",
+  "friendsAnsweredAt.current >= chatOpenedAt.current",
+  "p2LandByAnswer"
+ ],
+ "later": [
+  "SignedInApp.tsx",
+  "++friendsAsked.current",
+  "friendsAsked.current++",
+  "p2LandByAnswer"
+ ],
+ "noQuestion": [
+  "screens/RequestsScreen.tsx",
+  "isQuestionPrompt(updated.introPromptId)",
+  "true",
+  "p2LandByAnswer"
+ ],
+ "noCover": [
+  "SignedInApp.tsx",
+  "|| coveredRef.current || chatWithRef.current !== null) return",
+  "|| chatWithRef.current !== null) return",
+  "p2LandByAnswer"
+ ],
+ "landing": [
+  "SignedInApp.tsx",
+  "if (!friends.loading) pendingLanding.current = null;\n      return;",
+  "return;",
+  "a7rSearchProfile"
+ ],
+ "forget": [
+  "screens/ProfileScreen.tsx",
+  "rememberAsked(api, profile.accountId);\n      setSent(true);",
+  "setSent(true);",
+  "a7rSearchProfile"
+ ],
+ "reset": [
+  "SignedInApp.tsx",
+  "() => clearAskedRequests(api)",
+  "() => undefined",
+  "a7rSearchProfile"
+ ],
+ "scale": [
+  "SignedInApp.tsx",
+  "maxFontSizeMultiplier={1.3}",
+  "maxFontSizeMultiplier={3}",
+  "a7rSearchProfile"
+ ],
+ "incoming": [
+  "screens/ProfileScreen.tsx",
+  "if (incoming)",
+  "if (false)",
+  "a7rSearchProfile"
+ ],
+ "stale": [
+  "screens/ProfileScreen.tsx",
+  "!outgoingReads.current.isCurrent(mine) ||",
+  "",
+  "a7rSearchProfile"
+ ],
+ "conflict": [
+  "screens/ProfileScreen.tsx",
+  "checkOutgoing(true);",
+  "checkOutgoing(false);",
+  "a7rSearchProfile"
+ ],
+ "decline": [
+  "screens/ProfileScreen.tsx",
+  "forgetAsked(api, profile.accountId);\n        setSent(false);",
+  "setSent(false);",
+  "a7rSearchProfile"
+ ],
+ "cursor": [
+  "screens/DiscoveryScreen.tsx",
+  "if (cursor !== undefined && listCursor.current !== cursor) return;",
+  "",
+  "a7rSearchProfile"
+ ],
+ "refresh": [
+  "screens/DiscoveryScreen.tsx",
+  "if (pages.current !== 1) return;",
+  "",
+  "a7rSearchProfile"
+ ],
+ "newest": [
+  "screens/DiscoveryScreen.tsx",
+  "if (isNewest) browsing.current = false;\n      if (!latest",
+  "browsing.current = false;\n      if (!latest",
+  "a7rSearchProfile"
+ ],
+ "proof": [
+  "session/authController.ts",
+  "this.liftMark += 1;\n    void this.maybeRenew",
+  "void this.maybeRenew",
+  "a7s.*"
+ ],
+ "coalesce": [
+  "session/authController.ts",
+  "if (this.questionsOut > 0) return;",
+  "",
+  "a7s.*"
+ ],
+ "repeat": [
+  "session/authController.ts",
+  "[5_000, 15_000]",
+  "[5_000, 30_000]",
+  "a7s.*"
+ ],
+ "laterDoubt": [
+  "session/authController.ts",
+  "asked > this.doubtSince",
+  "asked >= this.doubtSince",
+  "a7s.*"
+ ],
+ "draft": [
+  "viewmodel/safetyOutbox.ts",
+  "this.scopedDrafts.set(key, words);",
+  "",
+  "a7s.*"
+ ],
+ "clear": [
+  "viewmodel/safetyOutbox.ts",
+  "this.scopedDrafts.set(scopeKey, \"\")",
+  "this.scopedDrafts.clear()",
+  "a7s.*"
+ ],
+ "notice": [
+  "SignedInApp.tsx",
+  "if (outbox.hasOpenForm()) setReportNotice(null);",
+  "",
+  "a7s.*"
+ ],
+ "block": [
+  "ui/ReportPanel.tsx",
+  " || blockSending.current",
+  "",
+  "a7s.*"
+ ],
+ "touch": [
+  "viewmodel/practiceCard.ts",
+  "active.place !== -1 && ",
+  "",
+  "a7s.*"
+ ],
+ "silent": [
+  "screens/ChatScreen.tsx",
+  "reload({ silent: true })",
+  "reload()",
+  "a7s.*"
+ ],
+ "pending": [
+  "hooks/loaderStore.ts",
+  " && this.pendingError === null",
+  "",
+  "a7s.*"
+ ]
+}

@@ -1,0 +1,27 @@
+fault laterDoubt put in session/authController.ts
+FAIL __tests__/a7sRound2.test.ts
+  ● 1. doubtSince: an older in-flight active answer never ends a doubt raised after it was sent › still asks a new accountStatus after an in-flight active answer finishes (without connectionAccepted)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 3
+    Received number of calls: 2
+
+      63 |     await secondDone;
+      64 |     for (let i = 0; i < 6; i += 1) await Promise.resolve();
+    > 65 |     expect(accountStatus).toHaveBeenCalledTimes(3);
+         |                           ^
+      66 |     third.resolve({ status: "suspended", until: null, reason: "spam" });
+      67 |     for (let i = 0; i < 6; i += 1) await Promise.resolve();
+      68 |     expect(auth.getView().barred).not.toBeNull();
+
+      at Object.toHaveBeenCalledTimes (__tests__/a7sRound2.test.ts:65:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 20 passed, 21 total
+Snapshots:   0 total
+Time:        8.191 s
+Ran all test suites matching __tests__/(a7s.*).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

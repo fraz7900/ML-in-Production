@@ -1,0 +1,52 @@
+fault touch put in viewmodel/practiceCard.ts
+FAIL __tests__/a7sRefusalAndOutbox.test.ts
+  ● F-T-052-517: touch begun in guard lasts until ALL fingers end on the same card › refuses Yes when finger 1 started in guard, timer expired, and finger 2 arrived before finger 1 lifted
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+      153 |     await Promise.resolve();
+      154 |     await Promise.resolve();
+    > 155 |     expect(yes).not.toHaveBeenCalled();
+          |                     ^
+      156 |   });
+      157 | });
+      158 |
+
+      at Object.toHaveBeenCalled (__tests__/a7sRefusalAndOutbox.test.ts:155:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/a7sFinal.test.ts
+  ● F-T-052-457: second-finger microphone wait and stale pendingError after a cleared failure › refuses Yes after finger 1 in guard + finger 2 after guard, waiting past microphone step
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+      175 |     model.yes(card.id);
+      176 |     for (let i = 0; i < 6; i += 1) await Promise.resolve();
+    > 177 |     expect(yes).not.toHaveBeenCalled();
+          |                     ^
+      178 |   });
+      179 |
+      180 |   it("clears pendingError once a newer read succeeds so a later silent failure stays silent", async () => {
+
+      at Object.toHaveBeenCalled (__tests__/a7sFinal.test.ts:177:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       2 failed, 19 passed, 21 total
+Snapshots:   0 total
+Time:        6.916 s
+Ran all test suites matching __tests__/(a7s.*).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

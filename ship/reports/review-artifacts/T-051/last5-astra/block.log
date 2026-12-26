@@ -1,0 +1,28 @@
+fault block put in ui/ReportPanel.tsx
+FAIL __tests__/a7sRefusalAndOutbox.test.ts
+  ● F-T-048-628 & 681: ReportPanel Block question live region and synchronous double-Block lock › 681: two synchronous activations of red Block send only one POST
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      243 |       (confirmBlock.props.onClick as (e: object) => void)(clickEvent);
+      244 |       (confirmBlock.props.onClick as (e: object) => void)(clickEvent);
+    > 245 |       expect(block).toHaveBeenCalledTimes(1);
+          |                     ^
+      246 |     } finally {
+      247 |       s.unmount();
+      248 |     }
+
+      at Object.toHaveBeenCalledTimes (__tests__/a7sRefusalAndOutbox.test.ts:245:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 20 passed, 21 total
+Snapshots:   0 total
+Time:        7.064 s
+Ran all test suites matching __tests__/(a7s.*).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

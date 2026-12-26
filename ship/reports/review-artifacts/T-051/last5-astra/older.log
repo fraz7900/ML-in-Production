@@ -1,0 +1,46 @@
+fault older put in SignedInApp.tsx
+FAIL __tests__/p2LandByAnswer.test.ts (10.195 s)
+  ● P2 (ordinary 1 friend): chat opened from accept answer is NOT gone while second read is held or after it arrives
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "asked:"
+    Received string:    "FriendsThis chat is no longer available. Anything you had not sent in it is gone.old_foxFriendsFind friendsRequestsSettings"
+
+      209 |
+      210 |   // While second read is held back: chat is open, NOT gone, and can be written in.
+    > 211 |   expect(app.text()).toContain("asked:");
+          |                      ^
+      212 |   expect(app.text()).not.toContain("no longer");
+      213 |   expect(app.drawn().some(({ props }) => props.accessibilityLabel === "Message")).toBe(true);
+      214 |
+
+      at Object.toContain (__tests__/p2LandByAnswer.test.ts:211:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 (stale pre-accept read vs fresh post-accept read): pre-accept read without friend is not gone; post-accept read without friend is gone
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "asked:"
+    Received string:    "FriendsThis chat is no longer available. Anything you had not sent in it is gone.old_foxFriendsFind friendsRequestsSettings"
+
+      267 |   heldPreAccept.resolve(jsonResponse({ items: [olderFriend] }));
+      268 |   await app.pass(50);
+    > 269 |   expect(app.text()).toContain("asked:");
+          |                      ^
+      270 |   expect(app.text()).not.toContain("no longer");
+      271 |
+      272 |   // Post-accept read arrives WITHOUT the new friend (really ended meanwhile) -> gone!
+
+      at Object.toContain (__tests__/p2LandByAnswer.test.ts:269:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        10.298 s
+Ran all test suites matching __tests__/(p2LandByAnswer).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

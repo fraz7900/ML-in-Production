@@ -1,0 +1,45 @@
+  console.log
+    S3 shown HJK missing
+
+      at Object.log (../../../../data/last5-astra/o/hole.test.ts:45:13)
+
+  console.log
+    S2 shown JKMNPQ missing
+
+      at Object.log (../../../../data/last5-astra/o/hole.test.ts:54:13)
+
+  console.log
+    2 readings, 72 cases
+
+      at Object.log (../../../../data/last5-astra/o/hole.test.ts:92:13)
+
+FAIL ../../../../data/last5-astra/o/hole.test.ts (198.8 s)
+  ● every order of 3 readings: no hole, a failure is said, the search goes on being read
+
+    thrown: "Exceeded timeout of 180000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 180000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          61 | const orders = (n: number): number[][] => (n === 0 ? [[]] : orders(n - 1).flatMap((o) => Array.from({ length: n }, (_, at) => [...o.slice(0, at), n - 1, ...o.slice(at)])));
+          62 | for (const n of [2, 3]) {
+        > 63 |   test(`every order of ${n} readings: no hole, a failure is said, the search goes on being read`, async () => {
+             |   ^
+          64 |     const bad = new Map<string, string[]>(); let cases = 0;
+          65 |     const note = (what: string, where: string) => void bad.set(what, [...(bad.get(what) ?? []), where]);
+          66 |     for (const plan of plans(n)) for (const order of orders(n)) for (let bits = 0; bits < 2 ** n; bits += 1) {
+
+          at test (../../../../data/last5-astra/o/hole.test.ts:63:3)
+          at Object._loop (../../../../data/last5-astra/o/hole.test.ts:62:23)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 3 passed, 4 total
+Snapshots:   0 total
+Time:        198.915 s
+Ran all test suites matching last5-astra/o/hole.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

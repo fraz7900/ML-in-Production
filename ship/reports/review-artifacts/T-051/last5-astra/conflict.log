@@ -1,0 +1,27 @@
+fault conflict put in screens/ProfileScreen.tsx
+FAIL __tests__/a7rSearchProfile.test.ts (8.421 s)
+  ● F-T-054-136/121 & p13: conflict copy matches incoming, neutral, and closes open question list
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "They've already asked you. Answer under Requests."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestYou're already connected, or a request is open. Look under Requests and Chats.Choose other wordsAsk a questionReportBlock"
+
+      129 |   await appInc.pass(50);
+      130 |   await press(appInc, "Send friend request");
+    > 131 |   expect(appInc.text()).toContain(ASKED_YOU_TEXT);
+          |                         ^
+      132 |   appInc.unmount();
+      133 |
+      134 |   listReply = [];
+
+      at Object.toContain (__tests__/a7rSearchProfile.test.ts:131:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        8.521 s
+Ran all test suites matching __tests__/(a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

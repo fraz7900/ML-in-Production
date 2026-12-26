@@ -1,0 +1,28 @@
+fault proof put in session/authController.ts
+FAIL __tests__/a7sRefusalAndOutbox.test.ts
+  ● F-T-048-565, 662, 663: single proof-count rule and doubt re-check › 565: accepted connection (no intervening bar) raises proof count; old 403 does not bar and asks status immediately
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      64 |     const sentBeforeProof = auth.currentAsked();
+      65 |     auth.connectionAccepted();
+    > 66 |     expect(auth.currentAsked()).toBeGreaterThan(sentBeforeProof);
+         |                                 ^
+      67 |     auth.suspended(session.sessionToken, sentBeforeProof);
+      68 |     expect(auth.getView().barred).toBeNull();
+      69 |     expect(accountStatus).toHaveBeenCalledTimes(1);
+
+      at Object.toBeGreaterThan (__tests__/a7sRefusalAndOutbox.test.ts:66:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 20 passed, 21 total
+Snapshots:   0 total
+Time:        8.455 s
+Ran all test suites matching __tests__/(a7s.*).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

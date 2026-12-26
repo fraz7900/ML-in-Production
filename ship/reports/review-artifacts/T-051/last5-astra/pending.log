@@ -1,0 +1,27 @@
+fault pending put in hooks/loaderStore.ts
+FAIL __tests__/a7sRefusalAndOutbox.test.ts
+  ● F-T-052-519 & 456: LoaderStore silent failure rules › 519: silent failure ending last does not hide a non-silent failure that happened while both were out
+
+    expect(received).not.toBeNull()
+
+    Received: null
+
+      175 |     await Promise.resolve();
+      176 |     await Promise.resolve();
+    > 177 |     expect(store.getSnapshot().error).not.toBeNull();
+          |                                           ^
+      178 |   });
+      179 |
+      180 |   it("456: silent failure keeps good data with no error, except not_found still exposes errorCode", async () => {
+
+      at Object.toBeNull (__tests__/a7sRefusalAndOutbox.test.ts:177:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 20 passed, 21 total
+Snapshots:   0 total
+Time:        8.423 s
+Ran all test suites matching __tests__/(a7s.*).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

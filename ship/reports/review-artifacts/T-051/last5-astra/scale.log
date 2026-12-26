@@ -1,0 +1,27 @@
+fault scale put in SignedInApp.tsx
+FAIL __tests__/a7rSearchProfile.test.ts (9.853 s)
+  ● F-T-054-75: tab words cap maxFontSizeMultiplier at 1.3
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1.3
+    Received: 3
+
+      370 |   await app.pass(50);
+      371 |   const tabText = app.drawn().filter(({ type, words }) => type === "Text" && words === "Friends").at(-1)!;
+    > 372 |   expect(tabText.props.maxFontSizeMultiplier).toBe(1.3);
+          |                                               ^
+      373 |   app.unmount();
+      374 | });
+      375 |
+
+      at Object.toBe (__tests__/a7rSearchProfile.test.ts:372:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        10.001 s
+Ran all test suites matching __tests__/(a7rSearchProfile).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
