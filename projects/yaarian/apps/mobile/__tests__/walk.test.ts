@@ -142,8 +142,8 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await enterCodes();
   await press("Sign out on this phone");
   await press(STAY_SIGNED_IN);
-  await press("en");
-  await press("music");
+  await press("English");
+  await press("Music");
   await press("Save profile");
   await online();
 

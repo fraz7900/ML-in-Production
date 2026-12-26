@@ -8,6 +8,7 @@ import { messageFor } from "../hooks/useLoader";
 import { Button, Chip, Field, Notice, Row, Screen } from "../ui/kit";
 import { useSpoken } from "../ui/useSpoken";
 import { useText } from "../ui/useStyles";
+import { interestName, languageName } from "../viewmodel/displayNames";
 import {
   BIO_FIELD_HINT,
   BIO_FIELD_LABEL,
@@ -120,7 +121,7 @@ export function ProfileSetupScreen({
         {languages.map((code) => (
           <Chip
             key={code}
-            label={code}
+            label={languageName(code)}
             selected={draft.languages.includes(code)}
             disabled={busy}
             onPress={() => setDraft(toggleDraftLanguage(draft, code, catalog))}
@@ -132,7 +133,7 @@ export function ProfileSetupScreen({
         {interests.map((slug) => (
           <Chip
             key={slug}
-            label={slug}
+            label={interestName(slug)}
             selected={draft.interests.includes(slug)}
             disabled={busy}
             onPress={() => setDraft(toggleDraftInterest(draft, slug, catalog))}

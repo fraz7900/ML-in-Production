@@ -94,7 +94,7 @@ it("16: changing an interest does not restore a bio emptied on the server", asyn
   w.setProfile({ accountId: ME, handle: "me_here", interests: ["music"], languages: ["en"] });
   await w.press("Settings");
   await w.press("Edit your profile");
-  await w.press("music");
+  await w.press("Music");
   await w.press("Save profile");
   expect(w.saved[0]).not.toHaveProperty("bio");
   expect(w.getProfile().bio).toBeUndefined();
@@ -110,7 +110,7 @@ it("17: a saved bio refused by today's rules is shown as-is and not erased by sa
   await w.press("Edit your profile");
   const bioField = w.app.drawn().find(({ props }) => (props.label ?? props.accessibilityLabel) === "About you");
   expect(bioField?.props.value).toBe(stored);
-  await w.press("music");
+  await w.press("Music");
   await w.press("Save profile");
   expect(w.saved[0]).not.toHaveProperty("bio");
   expect(w.getProfile().bio).toBe(stored);
