@@ -1,0 +1,46 @@
+FAIL __tests__/f5bApp.test.ts (6.908 s)
+  ● F-T-052-672/660: in-flight hides advice for this message, failure restores it, general chat keeps it
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlock"
+
+      260 |     await press(q.app, "Block");
+      261 |     expect(q.app.text()).toContain(CHAT_WARNING);
+    > 262 |     expect(q.app.text()).not.toContain(REPORT_FIRST);
+          |                              ^
+      263 |     await press(q.app, "Go back");
+      264 |     post.resolve(jsonResponse({ error: "internal" }, 500));
+      265 |     await q.app.pass();
+
+      at Object.toContain (__tests__/f5bApp.test.ts:262:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-052-672/660: Try again hides report-first advice while in flight and restores it on repeat failure
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlockYour report about quiet_owl may not have been sent. Try again.Try againClose"
+
+      342 |     await press(q.app, "Block");
+      343 |     expect(q.app.text()).toContain(CHAT_WARNING);
+    > 344 |     expect(q.app.text()).not.toContain(REPORT_FIRST);
+          |                              ^
+      345 |     await press(q.app, "Go back");
+      346 |     retryPost.resolve(jsonResponse({ error: "internal" }, 500));
+      347 |     await retrying;
+
+      at Object.toContain (__tests__/f5bApp.test.ts:344:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 35 passed, 37 total
+Snapshots:   0 total
+Time:        8.59 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

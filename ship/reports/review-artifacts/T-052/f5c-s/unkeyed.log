@@ -1,0 +1,26 @@
+FAIL __tests__/f5cApp.test.ts
+  ● F-T-052-700/f12: a stranger is not treated as a known friend after visiting a friend
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      276 |     await q.app.pass(650);
+      277 |     expect(isKnownFriend(q.owner.scopes.current()!, FRIEND)).toBe(true);
+    > 278 |     expect(isKnownFriend(q.owner.scopes.current()!, OTHER_ID)).toBe(false);
+          |                                                                ^
+      279 |     await press(q.app, "Back");
+      280 |     q.answers.set(LIST, () => deferred<Response>().promise);
+      281 |     const otherTile = q.app.find("slow_hare tile", ({ type, props, words }) =>
+
+      at Object.toBe (__tests__/f5cApp.test.ts:278:64)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        10.152 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

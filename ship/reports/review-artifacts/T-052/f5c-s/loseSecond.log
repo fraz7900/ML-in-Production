@@ -1,0 +1,160 @@
+FAIL __tests__/f5bApp.test.ts (8.38 s)
+  ● F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Thanks, we received your report."
+    Received string:    "FriendsNo friends yet. Browse to find people and send a request.FriendsFind friendsRequestsSettings"
+
+      493 |     expect(q.app.text()).not.toContain(REPORT_THANKS_TEXT);
+      494 |     await press(q.app, "Friends");
+    > 495 |     expect(q.app.text()).toContain(REPORT_THANKS_TEXT);
+          |                          ^
+      496 |     await press(q.app, "Settings");
+      497 |     expect(q.app.text()).not.toContain(REPORT_THANKS_TEXT);
+      498 |   } finally {
+
+      at Object.toContain (__tests__/f5bApp.test.ts:495:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/f5cApp.test.ts
+  ● F-T-048-750: late thanks under cover (ios, failed line up) is silent while covered and said once both are gone
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      160 |     await press(q.app, "Back");
+      161 |     await q.app.pass();
+    > 162 |     if (os === "ios") expect(said()).toBe(1);
+          |                                      ^
+      163 |     else expect(liveThanksCount(q.app)).toBe(1);
+      164 |   } finally {
+      165 |     q.app.unmount();
+
+      at toBe (__tests__/f5cApp.test.ts:162:38)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-750: late thanks under cover (ios, form opened again) is silent while covered and said once both are gone
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      160 |     await press(q.app, "Back");
+      161 |     await q.app.pass();
+    > 162 |     if (os === "ios") expect(said()).toBe(1);
+          |                                      ^
+      163 |     else expect(liveThanksCount(q.app)).toBe(1);
+      164 |   } finally {
+      165 |     q.app.unmount();
+
+      at toBe (__tests__/f5cApp.test.ts:162:38)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-750: late thanks under cover (android, failed line up) is silent while covered and said once both are gone
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      161 |     await q.app.pass();
+      162 |     if (os === "ios") expect(said()).toBe(1);
+    > 163 |     else expect(liveThanksCount(q.app)).toBe(1);
+          |                                         ^
+      164 |   } finally {
+      165 |     q.app.unmount();
+      166 |   }
+
+      at toBe (__tests__/f5cApp.test.ts:163:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-750: late thanks under cover (android, form opened again) is silent while covered and said once both are gone
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      161 |     await q.app.pass();
+      162 |     if (os === "ios") expect(said()).toBe(1);
+    > 163 |     else expect(liveThanksCount(q.app)).toBe(1);
+          |                                         ^
+      164 |   } finally {
+      165 |     q.app.unmount();
+      166 |   }
+
+      at toBe (__tests__/f5cApp.test.ts:163:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-753: thanks waiting under a cover survives the chat closing beneath it
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      219 |     await press(q.app, "Not now");
+      220 |     await q.app.pass();
+    > 221 |     expect(said()).toBe(1);
+          |                    ^
+      222 |     expect(q.app.text()).toContain(REPORT_THANKS_TEXT);
+      223 |   } finally {
+      224 |     q.app.unmount();
+
+      at Object.toBe (__tests__/f5cApp.test.ts:221:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-753: second late thanks replacing a shown thanks under cover survives chat closing (ios)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      371 |     await press(q.app, "Not now");
+      372 |     await q.app.pass();
+    > 373 |     if (os === "ios") expect(said()).toBe(2);
+          |                                      ^
+      374 |     else expect(liveThanksCount(q.app)).toBe(1);
+      375 |     expect(q.app.text()).toContain(REPORT_THANKS_TEXT);
+      376 |   } finally {
+
+      at toBe (__tests__/f5cApp.test.ts:373:38)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-048-753: second late thanks replacing a shown thanks under cover survives chat closing (android)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      372 |     await q.app.pass();
+      373 |     if (os === "ios") expect(said()).toBe(2);
+    > 374 |     else expect(liveThanksCount(q.app)).toBe(1);
+          |                                         ^
+      375 |     expect(q.app.text()).toContain(REPORT_THANKS_TEXT);
+      376 |   } finally {
+      377 |     q.app.unmount();
+
+      at toBe (__tests__/f5cApp.test.ts:374:41)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       8 failed, 29 passed, 37 total
+Snapshots:   0 total
+Time:        9.421 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

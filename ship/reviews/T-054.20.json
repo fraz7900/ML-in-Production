@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "PASS",
+  "reviewed_head": "881de50994e081d73cc659ce3747d61458092f6f",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c384a0b1-386e-4b6a-b210-d71d6d854747"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T19:30:59.608239+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Astra S, round 2 app delta 2763e844..881de50994e081d73cc659ce3747d61458092f6f. All four scoped points fixed. The incoming line survives send failure. Both directions of acceptance suppress the offer and pending copy on revisit. Evidence in data/f5c-s/. Simulated React app only. No phone, screen reader, live services, full suite, typecheck or lint rerun.",
+    "findings": [
+      {
+        "id": "F-T-054-190",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 243,
+        "title": "Their request is named while mine is out, mine fails: 'They've already asked you.' is replaced by a network error with no button",
+        "evidence": "[ordinary mistake] A1 retains the direction to Requests after the lost send, with no offer.",
+        "test": "o/p_asked.test.ts A1, log-replay2.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-191",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 284,
+        "title": "A friend's profile says 'You've sent a request. You'll be friends when they accept.' until the list answers",
+        "evidence": "[ordinary mistake] Four R1 directions and held/failed combinations have falseLine=false. M7 confirms the neutral text.",
+        "test": "o/p_last.test.ts R1, o/p_more.test.ts M7, log-replay2.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-192",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 590,
+        "title": "Two breaks of the new lines at a failed send go unnoticed",
+        "evidence": "[ordinary mistake] a7 and the equivalent of a11 with the new guard both fail their named tests, each loaded separately without cache.",
+        "test": "old_a7.log, old_a11.log, faults.js, marks.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-201",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 153,
+        "title": "An accepted request still tells the viewer to answer it",
+        "evidence": "[ordinary mistake] Incoming pending becomes neutral on acceptance. Removing ASKED_YOU_TEXT from that transition fails the regression test.",
+        "test": "s/more.test.ts, q1.test.ts P7, log-replay2.txt, missIncoming.log",
+        "decision": null
+      }
+    ]
+  }
+}

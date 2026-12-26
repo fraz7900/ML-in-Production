@@ -1,0 +1,94 @@
+  console.log
+    profile true words false 1
+
+      at Object.log (../../../../data/f5c-s/profile.test.ts:15:11)
+
+  console.log
+    profile true reason false 1
+
+      at Object.log (../../../../data/f5c-s/profile.test.ts:15:11)
+
+  console.log
+    profile true none false 1
+
+      at Object.log (../../../../data/f5c-s/profile.test.ts:15:11)
+
+  console.log
+    profile false words true 1
+
+      at Object.log (../../../../data/f5c-s/profile.test.ts:15:11)
+
+  console.log
+    profile false reason true 1
+
+      at Object.log (../../../../data/f5c-s/profile.test.ts:15:11)
+
+  console.log
+    profile false none false 1
+
+      at Object.log (../../../../data/f5c-s/profile.test.ts:15:11)
+
+FAIL ../../../../data/f5c-s/profile.test.ts (7.83 s)
+  ● profile cover true edit words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      14 |   const open=!!action(q.app,"Send report");
+      15 |   console.log("profile",cover,change,open,e.times(THANKS)-n);
+    > 16 |   expect(open).toBe(change!=="none");
+         |                ^
+      17 |   if(change==="words")expect(field(q.app).value).toBe("second");
+      18 |   if(open)await press(q.app,"Report");
+      19 |   expect(e.times(THANKS)-n).toBe(1);
+
+      at Object.toBe (../../../../data/f5c-s/profile.test.ts:16:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● profile cover true edit reason
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      14 |   const open=!!action(q.app,"Send report");
+      15 |   console.log("profile",cover,change,open,e.times(THANKS)-n);
+    > 16 |   expect(open).toBe(change!=="none");
+         |                ^
+      17 |   if(change==="words")expect(field(q.app).value).toBe("second");
+      18 |   if(open)await press(q.app,"Report");
+      19 |   expect(e.times(THANKS)-n).toBe(1);
+
+      at Object.toBe (../../../../data/f5c-s/profile.test.ts:16:16)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● profile cover true edit none
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      19 |   expect(e.times(THANKS)-n).toBe(1);
+      20 |   if(change==="none"){
+    > 21 |    await press(q.app,"Report");expect(action(q.app,"Send report")?.props.accessibilityState.disabled).toBe(true);
+         |                                                                                                       ^
+      22 |   }
+      23 |  }finally{q.app.unmount()}
+      24 | })
+
+      at Object.toBe (../../../../data/f5c-s/profile.test.ts:21:103)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 passed, 6 total
+Snapshots:   0 total
+Time:        7.971 s
+Ran all test suites matching f5c-s/profile.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,46 @@
+FAIL __tests__/f5bApp.test.ts (8.996 s)
+  ● F-T-054-190/201: failed send keeps incoming request line; accepted replaces it with neutral line
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "They've already asked you. Answer under Requests."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicCan't reach Yaarian. Check your connection.ReportBlockFriendsFind friendsRequestsSettings"
+
+      418 |     post.reject(new Error("offline"));
+      419 |     await q.app.pass();
+    > 420 |     expect(q.app.text()).toContain(ASKED_YOU_LINE);
+          |                          ^
+      421 |     q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
+      422 |     await q.online();
+      423 |     expect(q.app.text()).not.toContain(ASKED_YOU_LINE);
+
+      at Object.toContain (__tests__/f5bApp.test.ts:420:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-054-192/a11: failed send does not replace confirmed outgoing request line
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "You've sent a request. You'll be friends when they accept."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishMusicCan't reach Yaarian. Check your connection.ReportBlockFriendsFind friendsRequestsSettings"
+
+      626 |     post.reject(new Error("offline"));
+      627 |     await q.app.pass();
+    > 628 |     expect(q.app.text()).toContain(SENT_LINE);
+          |                          ^
+      629 |   } finally {
+      630 |     q.app.unmount();
+      631 |   }
+
+      at Object.toContain (__tests__/f5bApp.test.ts:628:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 35 passed, 37 total
+Snapshots:   0 total
+Time:        10.006 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

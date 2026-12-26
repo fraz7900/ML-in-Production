@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "881de50994e081d73cc659ce3747d61458092f6f",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c384a0b1-386e-4b6a-b210-d71d6d854747"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T19:30:59.402111+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. Astra S, round 2 app delta 2763e844..881de50994e081d73cc659ce3747d61458092f6f. All specified original sequences repaired. F-T-048-760 gates because a failed retry replays an already thanked receipt. The changed draft remains visible but disabled on both revisions. The 753 disposition covers only its first half. Evidence in data/f5c-s/. Simulated React app only. No phone, screen reader, live services, full suite, typecheck or lint rerun.",
+    "findings": [
+      {
+        "id": "F-T-048-741",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 398,
+        "title": "One report is thanked aloud twice when its own form also handles the late answer",
+        "evidence": "[ordinary mistake] Both timed out and reopened forms say thanks once. Back does not add another announcement or live line.",
+        "test": "s/probe.test.ts, s/more.test.ts, log-replay2.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-742",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 277,
+        "title": "Two distinct late successes share one banner and one announcement",
+        "evidence": "[ordinary mistake] Two separately presented successful POSTs count 1 then 2. M5 and T3 pass alone after excluding previous tests’ spy counts.",
+        "test": "s/probe.test.ts paired, o/p_more.test.ts M5, o/p_thanks.test.ts T3, isolate.log, log-replay2.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-730",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 89,
+        "title": "A late thanks that arrives under a cover is never said on iOS",
+        "evidence": "[missing context] T1 and M3 wait for uncover. The line starts empty and only fills on uncover.",
+        "test": "o/p_thanks.test.ts T1, o/p_more.test.ts M3, log-replay2.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-731",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 254,
+        "title": "A thanks that waits beside an open form is lost when the form is left by a tab",
+        "evidence": "[missing context] Leaving via a tab presents the waiting thanks. Moving tabs after presentation does not repeat it.",
+        "test": "o/p_thanks.test.ts T2, q5.test.ts, log-replay2.txt, none.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-733",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 562,
+        "title": "Breaks of the new tie between a place and its draft go unnoticed",
+        "evidence": "[ordinary mistake] All four draft mutations fail individually. d4 is the same fallback equality substitution as equal.",
+        "test": "old_d1.log, old_d3.log, old_d4.log, old_d7.log, marks.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-740",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+        "line": 562,
+        "title": "The erased-card test does not require a draft identity check",
+        "evidence": "[ordinary mistake] All four draft mutations fail individually. d4 is the same fallback equality substitution as equal.",
+        "test": "old_d1.log, old_d3.log, old_d4.log, old_d7.log, marks.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-750",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 235,
+        "title": "A late thanks that comes to an open report form under a cover is said by nobody",
+        "evidence": "[ordinary mistake] Q4a on both platforms, with failure or reopen, shows no thanks under the cover and exactly one after both are gone. The profile closes silently. See dual.test.ts for the real Underneath provider, since P2 captures the old cover flag.",
+        "test": "q4.test.ts Q4a, q1.test.ts P1 and P2, log-replay2.txt, dual.test.ts, live.log, none.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-751",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 433,
+        "title": "A thanks that was already said is said again on iOS when the person leaves the chat or opens one",
+        "evidence": "[ordinary mistake] All four Q5 routes count one before and after moving. A fresh mount receives alreadySaid.",
+        "test": "q5.test.ts, log-replay2.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-753",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 436,
+        "title": "Chat closes under a cover before the waiting thanks can be said (first half only)",
+        "evidence": "[ordinary mistake] P5 announces once after the covered chat disappears. The replacement receipt tests pass on both platforms. Only the first half was assigned.",
+        "test": "q1.test.ts P5, log-replay2.txt, none.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-760",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 277,
+        "title": "A failed Try again replays the one successful report receipt",
+        "evidence": "[ordinary mistake] F5b 741 and F5c require exactly one thanks per receipt. Report m1, Back, wait 31 s, tap Try again. Return 204 for the original POST, then 500 or timeout for the retry. iOS announcements go 1 to 2 at head versus 1 to 1 at base, with or without words. Android live line fills twice at head and once at base after the failed retry. SafetyOutbox.sendAgain at 468 treats deliveredAfter as a new sent event even on failure. The new fallback gives that event a fresh id and remounts the line. Suppress the duplicate report event on inherited success while preserving two real 204s and Block handling.",
+        "test": "orders.test.ts retry ios, orders.log, base.log, live.test.ts, live.log, androidBase.log, marks.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-761",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 350,
+        "title": "Late receipt disables sending a different draft",
+        "evidence": "[ordinary mistake] Send with words, wait 31 s, change the words and return 204 for the original report. With or without a cover the new words remain but Send report is disabled and no second POST is made. The late snapshot takes latestWords instead of the words sent. Same at base and head.",
+        "test": "orders.test.ts changed words, orders.log, base.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-762",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/f5cApp.test.ts",
+        "line": 229,
+        "title": "Covered profile test misses unconditional close and lost sent snapshot",
+        "evidence": "[ordinary mistake] Replacing closeAfterLateThanks with setOpen(false) only in quietLateThanks passes all 37 F5b and F5c tests. The profile probe fails three times with the fault. It loses the changed reason or words from view, and reopening an unchanged form enables a second send. All six controls pass without the fault.",
+        "test": "faults.js snapshotSkip, marks.txt, snapshotSkip.log, profile.test.ts, profile.log, profileFault.log",
+        "decision": null
+      }
+    ]
+  }
+}

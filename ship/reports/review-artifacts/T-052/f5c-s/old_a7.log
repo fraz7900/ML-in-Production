@@ -1,0 +1,27 @@
+FAIL __tests__/f5bApp.test.ts (8.774 s)
+  ● F-T-054-192/a7: failure arriving after suspension does not alter asked memory
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      606 |     post.resolve(jsonResponse({ error: "conflict" }, 409));
+      607 |     await q.app.pass();
+    > 608 |     expect(wasAsked(scope, FRIEND)).toBe(false);
+          |                                     ^
+      609 |   } finally {
+      610 |     q.app.unmount();
+      611 |   }
+
+      at Object.toBe (__tests__/f5bApp.test.ts:608:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        10.028 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,36 @@
+  console.log
+    Android empty-to-full transitions failed 1
+
+      at log (../../../../data/f5c-s/live.test.ts:25:49)
+
+  console.log
+    Android empty-to-full transitions ok 1
+
+      at log (../../../../data/f5c-s/live.test.ts:25:49)
+
+FAIL ../../../../data/f5c-s/live.test.ts (8.534 s)
+  ● Android: late success then ok retry
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      24 |   b.resolve(result==="ok"?new Response(null,{status:204}):jsonResponse({error:"internal"},500));await q.app.pass();
+      25 |   expect(live(q.app)).toContain(THANKS);console.log("Android empty-to-full transitions",result,fills);
+    > 26 |   expect(fills).toBe(result==="ok"?2:1);
+         |                 ^
+      27 |  }finally{q.app.unmount()}
+      28 | })
+      29 |
+
+      at toBe (../../../../data/f5c-s/live.test.ts:26:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        8.671 s
+Ran all test suites matching f5c-s/live.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

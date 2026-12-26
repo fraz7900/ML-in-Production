@@ -1,0 +1,229 @@
+  console.log
+    retry ios  500 [ 1, 1 ] [ 2, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry ios  timeout [ 1, 1 ] [ 2, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry ios  204 [ 1, 1 ] [ 2, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry ios message 500 [ 1, 1 ] [ 2, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry ios message timeout [ 1, 1 ] [ 2, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry ios message 204 [ 1, 1 ] [ 2, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry android  500 [ 0, 1 ] [ 0, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry android  timeout [ 0, 1 ] [ 0, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry android  204 [ 0, 1 ] [ 0, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry android message 500 [ 0, 1 ] [ 0, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry android message timeout [ 0, 1 ] [ 0, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    retry android message 204 [ 0, 1 ] [ 0, 1 ]
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:21:50)
+
+  console.log
+    changed false 1 {
+      busy: false,
+      checked: undefined,
+      disabled: true,
+      expanded: undefined,
+      selected: undefined
+    } BackReportAbout this message:hello m1BlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send reportThanks, we received your report.
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:34:11)
+
+  console.log
+    changed true 0 {
+      busy: false,
+      checked: undefined,
+      disabled: true,
+      expanded: undefined,
+      selected: undefined
+    } Please update Yaarian.BackReportAbout this message:hello m1BlockWhat is the problem?HarassmentHateSexual contentSomeone under 18Threats or violenceSelf-harmSpam or scamImpersonationOtherWhat happened? (optional)Please do not write names, addresses or phone numbers.Send report
+
+      at Object.log (../../../../data/f5c-s/orders.test.ts:34:11)
+
+FAIL ../../../../data/f5c-s/orders.test.ts (8.956 s)
+  ● retry ios 500 
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+    -   1,
+    +   2,
+      ]
+
+      20 |    if(how==="timeout")await q.app.pass(31000);else retry.resolve(how==="204"?ok():jsonResponse({error:"internal"},500));
+      21 |    await q.app.pass();const twice=read();console.log("retry",os,words,how,once,twice);
+    > 22 |    if(os==="ios")expect([once[0],twice[0]]).toEqual([1,how==="204"?2:1]);
+         |                                             ^
+      23 |   }finally{q.app.unmount()}
+      24 |  })
+      25 | }
+
+      at Object.toEqual (../../../../data/f5c-s/orders.test.ts:22:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● retry ios timeout 
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+    -   1,
+    +   2,
+      ]
+
+      20 |    if(how==="timeout")await q.app.pass(31000);else retry.resolve(how==="204"?ok():jsonResponse({error:"internal"},500));
+      21 |    await q.app.pass();const twice=read();console.log("retry",os,words,how,once,twice);
+    > 22 |    if(os==="ios")expect([once[0],twice[0]]).toEqual([1,how==="204"?2:1]);
+         |                                             ^
+      23 |   }finally{q.app.unmount()}
+      24 |  })
+      25 | }
+
+      at Object.toEqual (../../../../data/f5c-s/orders.test.ts:22:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● retry ios 500 message
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+    -   1,
+    +   2,
+      ]
+
+      20 |    if(how==="timeout")await q.app.pass(31000);else retry.resolve(how==="204"?ok():jsonResponse({error:"internal"},500));
+      21 |    await q.app.pass();const twice=read();console.log("retry",os,words,how,once,twice);
+    > 22 |    if(os==="ios")expect([once[0],twice[0]]).toEqual([1,how==="204"?2:1]);
+         |                                             ^
+      23 |   }finally{q.app.unmount()}
+      24 |  })
+      25 | }
+
+      at Object.toEqual (../../../../data/f5c-s/orders.test.ts:22:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● retry ios timeout message
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+    -   1,
+    +   2,
+      ]
+
+      20 |    if(how==="timeout")await q.app.pass(31000);else retry.resolve(how==="204"?ok():jsonResponse({error:"internal"},500));
+      21 |    await q.app.pass();const twice=read();console.log("retry",os,words,how,once,twice);
+    > 22 |    if(os==="ios")expect([once[0],twice[0]]).toEqual([1,how==="204"?2:1]);
+         |                                             ^
+      23 |   }finally{q.app.unmount()}
+      24 |  })
+      25 | }
+
+      at Object.toEqual (../../../../data/f5c-s/orders.test.ts:22:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● changed words false
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  ["POST /v1/reports"]
+
+      33 |   expect(field(q.app).value).toBe("changed");
+      34 |   console.log("changed",covered,e.times(THANKS)-start,action(q.app,"Send report")?.props.accessibilityState,q.app.text());
+    > 35 |   await press(q.app,"Send report");expect(q.sent.filter(k=>k===REPORT)).toHaveLength(2)
+         |                                                                         ^
+      36 |  }finally{q.app.unmount()}
+      37 | })
+      38 |
+
+      at Object.toHaveLength (../../../../data/f5c-s/orders.test.ts:35:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● changed words true
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  ["POST /v1/reports"]
+
+      33 |   expect(field(q.app).value).toBe("changed");
+      34 |   console.log("changed",covered,e.times(THANKS)-start,action(q.app,"Send report")?.props.accessibilityState,q.app.text());
+    > 35 |   await press(q.app,"Send report");expect(q.sent.filter(k=>k===REPORT)).toHaveLength(2)
+         |                                                                         ^
+      36 |  }finally{q.app.unmount()}
+      37 | })
+      38 |
+
+      at Object.toHaveLength (../../../../data/f5c-s/orders.test.ts:35:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 8 passed, 14 total
+Snapshots:   0 total
+Time:        9.061 s
+Ran all test suites matching f5c-s/orders.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

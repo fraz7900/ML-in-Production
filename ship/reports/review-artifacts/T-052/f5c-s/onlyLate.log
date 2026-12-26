@@ -1,0 +1,84 @@
+FAIL __tests__/f5bApp.test.ts (8.638 s)
+  ● F-T-052-672/660: report-first advice by message id (edit)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlock"
+
+      242 |     await press(q.app, "Block");
+      243 |     expect(q.app.text()).toContain(CHAT_WARNING);
+    > 244 |     expect(q.app.text()).not.toContain(REPORT_FIRST);
+          |                              ^
+      245 |   } finally {
+      246 |     q.app.unmount();
+      247 |   }
+
+      at toContain (__tests__/f5bApp.test.ts:244:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-052-672/660: report-first advice by message id (return)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlock"
+
+      242 |     await press(q.app, "Block");
+      243 |     expect(q.app.text()).toContain(CHAT_WARNING);
+    > 244 |     expect(q.app.text()).not.toContain(REPORT_FIRST);
+          |                              ^
+      245 |   } finally {
+      246 |     q.app.unmount();
+      247 |   }
+
+      at toContain (__tests__/f5bApp.test.ts:244:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F-T-052-672/660: failed second report on an already-reported message keeps report-first advice hidden
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlock"
+
+      315 |     await press(q.app, "Block");
+      316 |     expect(q.app.text()).toContain(CHAT_WARNING);
+    > 317 |     expect(q.app.text()).not.toContain(REPORT_FIRST);
+          |                              ^
+      318 |   } finally {
+      319 |     q.app.unmount();
+      320 |   }
+
+      at Object.toContain (__tests__/f5bApp.test.ts:317:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/f5cApp.test.ts
+  ● F-T-052-700/m11: report accepted in time stays remembered when reopening the form
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "If you want to report a message, do that first."
+    Received string:        "BackReportAbout this message:hello m1You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block quiet_owl?Go backBlock"
+
+      304 |     await press(q.app, "Block");
+      305 |     expect(q.app.text()).toContain(CHAT_WARNING);
+    > 306 |     expect(q.app.text()).not.toContain(REPORT_FIRST);
+          |                              ^
+      307 |   } finally {
+      308 |     q.app.unmount();
+      309 |   }
+
+      at Object.toContain (__tests__/f5cApp.test.ts:306:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       4 failed, 33 passed, 37 total
+Snapshots:   0 total
+Time:        9.79 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

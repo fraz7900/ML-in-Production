@@ -6762,3 +6762,10 @@ six are the recommended options"). The operator's message, quoted:
 - The Opus review of the same head stopped at its weekly limit; its saved notes name five MINOR points and nothing serious.
 - `k3k-brief.md` says that a serious fault after K3k goes to the user (D-269). Question 59: may there be one more, very small repair (K3l, brief `T-053/k3l-brief.md`)? (a) (recommended) yes: the report is read again before it is drawn again, together with an older fault of the same kind (F-T-053-741: after a pause the screen can come back at a wrong width) and three small points about words and tests; then a fresh Opus and a fresh Astra review; (b) no: it stays as a known point, and the staff command waits with it, because the rule that both newest records are PASS before a merge into main holds in both cases.
 - Until the answer nothing is built on the staff command; everything else goes on.
+
+## D-564 (PENDING, 2026-12-26, 14:31 EST): orchestrator: the app repair after F5c; question 60
+
+- Head `881de509` (F5b and F5c). Astra (c384a0b1): T-052, T-054, T-055 PASS, T-048 FAIL on one new point (F-T-048-760, MAJOR by the letter of the rule "one thanks for each receipt"). All old points are repaired; two MINOR test points and one older MINOR (761) are left.
+- 760: a report has no answer for more than 30 seconds, the person taps "Try again", the first attempt is accepted and the second fails: the app says "Thanks, we received your report." twice. The orchestrator has read it in the code: true. The report itself arrives once and nothing is lost.
+- F5c was the last planned narrow pass (D-269). Question 60: may there be one more repair of one line (F5d, brief `T-052/f5d-brief.md`)? (a) (recommended) yes, with the two test points; then a fresh Opus and a fresh Astra review of only that; (b) no: it stays as a known point, and T-048 waits, because the rule that both newest records are PASS before a merge into main holds in both cases.
+- The Opus review of F5c on claude5 waits for the answer, so that it looks at the last version once.

@@ -1,0 +1,27 @@
+FAIL __tests__/f5bApp.test.ts (7.079 s)
+  ● F-T-054-190/201: failed send keeps incoming request line; accepted replaces it with neutral line
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "They've already asked you. Answer under Requests."
+    Received string:        "Backquiet_owlYou both like music and speak EnglishEnglishMusicThey've already asked you. Answer under Requests.ReportBlockFriendsFind friendsRequestsSettings"
+
+      421 |     q.data(LIST, { items: [request(FRIEND, ME, "accepted")] });
+      422 |     await q.online();
+    > 423 |     expect(q.app.text()).not.toContain(ASKED_YOU_LINE);
+          |                              ^
+      424 |     expect(q.app.text()).toContain("You're already connected");
+      425 |   } finally {
+      426 |     q.app.unmount();
+
+      at Object.toContain (__tests__/f5bApp.test.ts:423:30)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        8.044 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

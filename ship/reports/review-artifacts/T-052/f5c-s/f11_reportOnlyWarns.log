@@ -1,0 +1,27 @@
+FAIL __tests__/f5bApp.test.ts (9.032 s)
+  ● F-T-052-663/b2: gone profile in report-only mode does not show chat-loss warning
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Your chat disappears for both of you and is erased within 3 days."
+    Received string:        "BackReportThis profile is no longer available. You can still send your report.You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.If you want to report a message, do that first.Block this person?Go backBlock"
+
+      540 |     await app.pass();
+      541 |     await press(app, "Block");
+    > 542 |     expect(app.text()).not.toContain(CHAT_WARNING);
+          |                            ^
+      543 |   } finally {
+      544 |     app.unmount();
+      545 |   }
+
+      at Object.toContain (__tests__/f5bApp.test.ts:542:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        10.546 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

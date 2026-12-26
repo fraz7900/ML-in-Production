@@ -1,0 +1,35 @@
+FAIL __tests__/f5bApp.test.ts (9.426 s)
+  ● F-T-052-663/n1/n3/split: SaidError good=true mounts three separate empty live lines
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 0
+
+      Array [
+        "",
+    -   "",
+    -   "",
+      ]
+
+      551 |   const liveLines = () => app.drawn(true).filter((el) => el.type === Text && el.props.accessibilityLiveRegion === "polite").map((el) => el.words);
+      552 |   try {
+    > 553 |     expect(liveLines()).toEqual(["", "", ""]);
+          |                         ^
+      554 |     await app.pass();
+      555 |     expect(liveLines()).toEqual(["One.", "Two.", "Three."]);
+      556 |   } finally {
+
+      at Object.toEqual (__tests__/f5bApp.test.ts:553:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        10.477 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

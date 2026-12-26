@@ -1,0 +1,27 @@
+FAIL __tests__/f5bApp.test.ts (8.821 s)
+  ● F-T-052-663/b7: general form keeps report-first advice after sending a report (no outbox)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "If you want to report a message, do that first."
+    Received string:    "You won't see or reach each other any more. You can't undo this.Your chat disappears for both of you and is erased within 3 days.Block this person?Go backBlock"
+
+      292 |     await press(app, "Block");
+      293 |     expect(app.text()).toContain(CHAT_WARNING);
+    > 294 |     expect(app.text()).toContain(REPORT_FIRST);
+          |                        ^
+      295 |   } finally {
+      296 |     app.unmount();
+      297 |   }
+
+      at Object.toContain (__tests__/f5bApp.test.ts:294:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        10.557 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

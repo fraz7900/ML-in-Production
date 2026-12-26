@@ -1,0 +1,26 @@
+FAIL __tests__/f5cApp.test.ts
+  ● F-T-052-700/f10: a suspension does not empty the friend memory
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      331 |     await auth.checkAccount();
+      332 |     await q.app.pass();
+    > 333 |     expect(isKnownFriend(scope, FRIEND)).toBe(true);
+          |                                          ^
+      334 |   } finally {
+      335 |     q.app.unmount();
+      336 |   }
+
+      at Object.toBe (__tests__/f5cApp.test.ts:333:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        10.613 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

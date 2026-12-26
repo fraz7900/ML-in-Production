@@ -1,0 +1,29 @@
+FAIL __tests__/f5bApp.test.ts (8.182 s)
+  ● F-T-048-733/740: draft identity checks preserve newer identical words on Close (d1, d3, d4, d7, equal)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "same"
+    Received: ""
+
+      572 |   box.setDraftFor(FRIEND, "chat\0m2", "same");
+      573 |   box.giveUpDraft(FRIEND, "card r1");
+    > 574 |   expect(box.draft(FRIEND)).toBe("same");
+          |                             ^
+      575 |   // d3: scoped draft replaced with identical words survives Close.
+      576 |   box.setDraftFor(FRIEND, "chat\0m3", "keep");
+      577 |   box.draftShownAt(FRIEND, "card r2", "chat\0m3");
+
+      at Object.toBe (__tests__/f5bApp.test.ts:574:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        9.194 s
+Ran all test suites matching __tests__/f5[bc]App.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

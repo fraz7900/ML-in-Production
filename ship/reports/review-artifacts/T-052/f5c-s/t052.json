@@ -1,0 +1,101 @@
+{
+  "summary": "PASS. Astra S, round 2 app delta 2763e844..881de50994e081d73cc659ce3747d61458092f6f. Both MAJOR sequences fixed. Warning follows the known friendship and the extra advice follows the reported message. 700 remains partly open at MINOR because the saved m11 and its description disagree. The three written F5c checks pass. Evidence in data/f5c-s/. Simulated React app only. No phone, screen reader, live services, full suite, typecheck or lint rerun.",
+  "findings": [
+    {
+      "id": "F-T-052-671",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 372,
+      "title": "Returning to a known friend silently drops the chat-loss warning",
+      "evidence": "[ordinary mistake] Both directions, slow or failed revisit, keep both lines through Block. The older concurrent read cannot undo acceptance. Suspension retains it and a fresh sign-in or later empty read removes it.",
+      "test": "s/probe.test.ts, o/p_last.test.ts R1, o/p_more.test.ts M7, q1.test.ts P6, log-replay2.txt, none.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-662",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 372,
+      "title": "At the next visit to a friend's profile the Block question does not say that the chat is lost, until the list answers again",
+      "evidence": "[ordinary mistake] Both directions, slow or failed revisit, keep both lines through Block. The older concurrent read cannot undo acceptance. Suspension retains it and a fresh sign-in or later empty read removes it.",
+      "test": "s/probe.test.ts, o/p_last.test.ts R1, o/p_more.test.ts M7, q1.test.ts P6, log-replay2.txt, none.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-672",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 168,
+      "title": "The report-first hint follows unrelated sends and forgets a completed report",
+      "evidence": "[ordinary mistake] The attempt map and success set are per message. The timeout restores advice until a late success, retry hides it until failure and a subsequent failure does not erase a success.",
+      "test": "s/probe.test.ts, q1.test.ts P8, log-replay2.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-660",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 419,
+      "title": "'If you want to report a message, do that first.' follows the open form, not the message",
+      "evidence": "[ordinary mistake] Reopening, editing or changing reason on the reported message keeps advice hidden. Other messages and general forms retain it.",
+      "test": "o/p_thanks.test.ts T4, q1.test.ts P8, log-replay2.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-661",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 23,
+      "title": "On Android the chat warning that joins an open Block question comes in a live line that is already filled",
+      "evidence": "[missing context] Each joining line has its own empty mount. The initial-filled mutation fails the Android test.",
+      "test": "o/p_thanks.test.ts T5, o/p_more.test.ts M1, log-replay2.txt, b1_filledFromStart.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-663",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 504,
+      "title": "Breaks of the new Block question and of the farewell go unnoticed",
+      "evidence": "[ordinary mistake] The individual equivalents of b2, b4/during, b6, b7, n1 and n3/split all fail the corresponding tests.",
+      "test": "marks.txt, f11_reportOnlyWarns.log, m1_noFlying.log, b1_filledFromStart.log, m8_generalNever.log, old_n1.log, old_n3.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-670",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 504,
+      "title": "Tests miss in-flight advice and live-line mounting",
+      "evidence": "[ordinary mistake] The individual equivalents of b2, b4/during, b6, b7, n1 and n3/split all fail the corresponding tests.",
+      "test": "marks.txt, f11_reportOnlyWarns.log, m1_noFlying.log, b1_filledFromStart.log, m8_generalNever.log, old_n1.log, old_n3.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-700",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5cApp.test.ts",
+      "line": 294,
+      "title": "The original m11 fault still passes the app tests for report memory",
+      "evidence": "[ordinary mistake] The three faults as described in F5c are caught independently. However the saved m11_onlyUnseen actually inserts !unseen, which omits unseen successes, the reverse of the written in-time case. That exact fault survives all 65 F5, F5b and F5c tests. P8 then restores advice after late success, and Q2 shows wrong advice in seeds 4 and 45. Require advice to stay absent after Back, delivery and reopen. Production works.",
+      "test": "marks.txt, unkeyed.log, onlyLate.log, emptyAtHold.log, faults.js m11_onlyUnseen, m11full.log, q1.test.ts P8, q2.test.ts, log-replay2.txt, control.log",
+      "decision": null
+    }
+  ]
+}
