@@ -169,8 +169,10 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   - A search list of more than one page, or with its next page under way, is left as it is until the next search.
   - A profile is also read when it is opened.
 - **Waits of the connection** (`events/eventSocket.ts`): the first reconnection after a connection comes after 0.5 to
-  6 s, later ones after waits that double from 2 s to 30 s (each between half and all of it). A connection counts as
-  stood after 10 s; one that closes sooner does not start the waits again.
+  6 s, later ones after waits that double from 2 s to 30 s (each between half and all of it), with an extra 0 to 5 s
+  up to the third wait (1, 2, 4 s). A connection counts as stood after 10 s; one that closes sooner does not start the
+  waits again. A return to the app starts the waits anew and shortens a longer wait to 0.5 to 6 s from the last attempt,
+  measured by the elapsed clock (`performance.now()`).
 
 ## 6. Session generation, sign-out drain and storage lifecycle
 
