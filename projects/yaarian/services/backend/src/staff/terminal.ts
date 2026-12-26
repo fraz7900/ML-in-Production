@@ -1,6 +1,8 @@
 // T-053 K3b: the staff command's terminal. No history and no file. A line typed while nothing is asked is dropped, so that
 // nothing typed ahead answers a question that was not yet shown.
 import { createInterface } from "node:readline";
+import { MIN_WIDTH } from "./clean-text.js";
+import { TOO_NARROW } from "./screens.js";
 
 export class Left extends Error {
   constructor(readonly why: "interrupted" | "closed") { super(why); }
@@ -46,6 +48,13 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
     if (left) return;
     input.setRawMode(true);
     clearScreen();
+    // Drop any letters typed before Ctrl-Z so they are never submitted unseen (F-T-053-622).
+    // readline's write(null, { ctrl: true, name: "u" }) leaves line intact on Node's raw TTY interface.
+    Object.assign(reader, { line: "", cursor: 0 });
+    if (output.columns !== undefined && output.columns < MIN_WIDTH) {
+      output.write(`${TOO_NARROW}\n`);
+      return;
+    }
     if (lastLines.length > 0) output.write(`${lastLines.join("\n")}\n`);
     if (lastPrompt) output.write(lastPrompt);
   });

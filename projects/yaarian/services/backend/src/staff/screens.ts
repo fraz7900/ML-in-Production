@@ -8,6 +8,8 @@ import type { ReportView } from "./report.js";
 
 const GONE = "This account is closed. If the person has registered again, that is not seen here.";
 export const TOO_NARROW = "Window is too narrow (under 24 columns). Make it wider to read reports.";
+// The single narrow-window check used by screens, menu, decisions and terminal redraw (F-T-053-465).
+export const tooNarrow = (width: number): boolean => width < MIN_WIDTH;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const said = (word: string) => word.replaceAll("_", " ");
 const known = (list: { options: string[] }, word: string): string =>

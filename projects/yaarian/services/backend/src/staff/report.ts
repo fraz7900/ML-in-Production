@@ -133,6 +133,21 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
 
 type DeclineAnswer = { answer: "noted" | "not_found" | "about_you" | "not_asked" | "busy" | "not_shown" | "reader_gone" };
 
+// Live open reports of the same pair in time order, without writing a log line (F-T-053-556).
+export function livePairOf(pool: Pool, reader: Reader, id: string): Promise<Shown<string[]>> {
+  return logged(pool, async (db) => {
+    const mine = await ownIds(db, reader);
+    const seen = await one<{ reporter: string; target: string }>(db,
+      "SELECT reporter, target FROM reports WHERE id = $1", [id]);
+    if (!seen || mine.includes(seen.target)) return { answer: "shown" as const, view: [] };
+    const [by, about] = [await lineOf(db, seen.reporter), await lineOf(db, seen.target)];
+    const ids = (await db.query<{ id: string }>(`SELECT id FROM reports
+      WHERE closed_at IS NULL AND reporter = ANY($1) AND target = ANY($2)
+      ORDER BY created_at, id`, [by, about])).rows.map((row) => row.id);
+    return { answer: "shown" as const, view: ids };
+  });
+}
+
 // The reader said no to the question. A line is written only for a report that is there and raises it: the log cannot be
 // changed, and nothing is written for what did not happen.
 export function declineReport(pool: Pool, reader: Reader, id: string): Promise<DeclineAnswer> {

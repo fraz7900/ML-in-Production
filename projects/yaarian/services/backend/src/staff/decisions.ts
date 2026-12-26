@@ -7,11 +7,11 @@ import { transactWithin } from "../budget.js";
 import { Delivery } from "../delivery.js";
 import { HttpError } from "../http.js";
 import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
-import { TOO_NARROW } from "./screens.js";
+import { TOO_NARROW, tooNarrow } from "./screens.js";
 import type { Services } from "../services.js";
 import { closeForPerson, makeInvitation, type CloseResult, type InviteResult } from "./codes.js";
 import { ban, DECISION_BUDGET_MS, emptyBio, lift, preserve, suspend,type Decision, type ExpectedAccount } from "./decide.js";
-import { readAccountConfirm, readReportConfirm, stateNow, type InForce, type Reader } from "./read.js";
+import { accountStateNow, readAccountConfirm, readReportConfirm, stateNow, type InForce, type Reader } from "./read.js";
 import type { ReportView } from "./report.js";
 import { closeReport, REPORT_OUTCOMES, type ReportOutcome } from "./store.js";
 import type { Terminal } from "./terminal.js";
@@ -130,12 +130,18 @@ async function chooseReason({ terminal, adultsOnly }: Deciding, category: string
 }
 
 const typed = async ({ terminal }: Deciding, lines: string[], word: string) => {
-  if (terminal.width() < MIN_WIDTH) {
+  if (tooNarrow(terminal.width())) {
     terminal.print([TOO_NARROW]);
     return false;
   }
   terminal.print(["", ...lines]);
-  return await terminal.ask(`Type ${word} to do it, or anything else to go back: `) === word;
+  const answer = await terminal.ask(`Type ${word} to do it, or anything else to go back: `);
+  // Check width again after the word arrives (F-T-053-465).
+  if (tooNarrow(terminal.width())) {
+    terminal.print([TOO_NARROW]);
+    return false;
+  }
+  return answer === word;
 };
 
 const nameOf = (deciding: Deciding, handle: Theirs | null) => handle
@@ -143,17 +149,33 @@ const nameOf = (deciding: Deciding, handle: Theirs | null) => handle
 
 type About = { accountId: string } | { bioOf: string } | { reportId: string; told: "preserved" | "closed" };
 
-// Said after `unsure` or `changed`: what is true now.
+// Said after `unsure` or `changed`: what is true now (F-T-053-548: name reason/end and both report facts).
 async function stateLine({ pool, reader }: Deciding, about: About, { retryHint = false } = {}): Promise<string> {
-  const now = await stateNow(pool, reader, "reportId" in about ? { reportId: about.reportId } : about);
   const hint = retryHint ? " Look again in a minute." : "";
+  if ("accountId" in about) {
+    const now = await accountStateNow(pool, reader, about.accountId);
+    if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
+    if ("gone" in now.view) return `Now it is not there any more.${hint}`;
+    const detail = [
+      ...now.view.reason ? [`Reason: ${said(now.view.reason)}.`] : [],
+      ...now.view.until ? [`Until: ${now.view.until.toISOString().slice(0, 16).replace("T", " ")} UTC.`] : [],
+    ];
+    return `Now the person is ${now.view.status}.${detail.length ? ` ${detail.join(" ")}` : ""}${hint}`;
+  }
+  const now = await stateNow(pool, reader, "reportId" in about ? { reportId: about.reportId } : about);
   if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
   const { view } = now;
   if ("gone" in view) return `Now it is not there any more.${hint}`;
-  if ("status" in view) return `Now the person is ${view.status}.${hint}`;
   if ("bioEmpty" in view) return `Now the bio ${view.bioEmpty ? "is empty" : "has other text"}.${hint}`;
-  const told = "told" in about ? about.told : "preserved";
-  return `Now the report is ${view[told] ? "" : "not "}${told}.${hint}`;
+  if ("status" in view) return `Now the person is ${view.status}.${hint}`;
+  const told = "reportId" in about ? about.told : "closed";
+  const first = told === "preserved"
+    ? `Now the report is ${view.preserved ? "preserved" : "not preserved"}.`
+    : `Now the report is ${view.closed ? "closed" : "not closed"}.`;
+  const second = told === "preserved"
+    ? `It is ${view.closed ? "closed" : "not closed"}.`
+    : `It is ${view.preserved ? "preserved" : "not preserved"}.`;
+  return `${first} ${second}${hint}`;
 }
 
 async function track<T extends { answer: string }>(deciding: Deciding, doneWord: string, run: () => Promise<T>): Promise<T> {
@@ -217,15 +239,21 @@ async function closeFrom(deciding: Deciding, view: ReportView): Promise<string[]
   if (note === "" || !visible || /\p{Cc}/u.test(note) || [...note].length > NOTE_MAX) {
     return [`Write one sentence of at most ${NOTE_MAX} characters, without control signs.`, ...NOTHING];
   }
+  // Compare against the rendered view's flags before asking; never adopt changed flags silently (F-T-053-571).
+  const rendered: ExpectedReport = { preserved: view.preserved, closed: view.result !== null };
   const checked = await freshReport(deciding, view.reportId);
   if ("error" in checked) return checked.error;
-  if (checked.fresh.closed) return [CLOSINGS.already_closed];
+  if (checked.fresh.closed !== rendered.closed || checked.fresh.preserved !== rendered.preserved) {
+    return [CLOSINGS.changed,
+      `Now the report is ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
+      + `${checked.fresh.closed ? "closed" : "not closed"}.`];
+  }
   const sure = await typed(deciding, ["Close this report. It leaves the list of open reports. This command cannot open it again.",
     "It is deleted when its time is over unless it is preserved.", `Result: ${said(outcome)}.`, "Sentence:",
     ...nameOf(deciding, { unframed: note })], "close");
   if (!sure) return NOTHING;
   const { answer } = await track(deciding, "closed", () =>
-    deciding.act.close(view.reportId, outcome, note, checked.fresh));
+    deciding.act.close(view.reportId, outcome, note, rendered));
   if (answer === "unsure") return [ANSWERS.unsure, await stateLine(deciding, { reportId: view.reportId, told: "closed" },
     { retryHint: true })];
   if (answer === "changed") return [CLOSINGS.changed, await stateLine(deciding, { reportId: view.reportId, told: "closed" })];
@@ -257,14 +285,20 @@ export function reportChoices(view: ReportView): { letter: string; word: Word }[
 
 async function preserveFrom(deciding: Deciding, view: ReportView): Promise<string[]> {
   deciding.onDecision?.("idle");
+  // Compare against the rendered view's flags before asking; never adopt changed flags silently (F-T-053-571).
+  const rendered: ExpectedReport = { preserved: view.preserved, closed: view.result !== null };
   const checked = await freshReport(deciding, view.reportId);
   if ("error" in checked) return checked.error;
-  if (checked.fresh.preserved) return [ANSWERS.already];
+  if (checked.fresh.closed !== rendered.closed || checked.fresh.preserved !== rendered.preserved) {
+    return [ANSWERS.changed,
+      `Now the report is ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
+      + `${checked.fresh.closed ? "closed" : "not closed"}.`];
+  }
   const sure = await typed(deciding, ["Preserve this report. It is kept at least 365 days and is not deleted on its own.",
     "This cannot be undone."], "preserve");
   if (!sure) return NOTHING;
   const result = await track(deciding, "done", () =>
-    deciding.act.preserve(view.reportId, { preserved: checked.fresh.preserved, closed: checked.fresh.closed }));
+    deciding.act.preserve(view.reportId, rendered));
   return answered(deciding, { reportId: view.reportId, told: "preserved" }, result);
 }
 

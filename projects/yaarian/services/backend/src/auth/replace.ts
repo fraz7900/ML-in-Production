@@ -179,6 +179,8 @@ async function succeed(db: PoolClient, input: Registration, oldId: string, lineI
   // A stranger's handle: nothing is closed, and no value goes out, so the app says the handle is taken.
   // The line's own index refuses a second living account: that is no taken handle (F-T-053-535).
   if (!response) {
+    // Another code on the same phone won the race: look at the phone again instead of reporting handle taken (F-T-053-661).
+    if (await findByPhone(db, input.installHash)) throw new Restart();
     throw await nobodyLiving(db, lineId) ? new HttpError(409, "conflict") : new HttpError(403, "invitation_required");
   }
   await carryOver(db, oldId, response.accountId);

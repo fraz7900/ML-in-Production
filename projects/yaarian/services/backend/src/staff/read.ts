@@ -173,9 +173,19 @@ export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown
   });
 }
 
-const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ preserved: z.boolean(), closed: z.boolean() }),
-  z.strictObject({ bioEmpty: z.boolean() }), z.strictObject({ gone: z.literal(true) })]);
+const Now = z.union([
+  z.strictObject({ status: z.string() }),
+  z.strictObject({ preserved: z.boolean(), closed: z.boolean() }),
+  z.strictObject({ bioEmpty: z.boolean() }),
+  z.strictObject({ gone: z.literal(true) }),
+]);
 export type Now = z.infer<typeof Now>;
+
+const AccountNow = z.union([
+  z.strictObject({ status: z.string(), reason: reason.optional(), until: until.optional() }),
+  z.strictObject({ gone: z.literal(true) }),
+]);
+export type AccountNow = z.infer<typeof AccountNow>;
 
 // What is true now, for after a decision whose outcome is not known or changed: of a person by any account, or of a report.
 // Writes no log line (T-053 K3d2 / 483): nothing is shown that the reader did not already have on screen.
@@ -183,11 +193,20 @@ export function stateNow(pool: Pool, reader: Reader,
   about: { accountId: string } | { bioOf: string } | { reportId: string }): Promise<Shown<Now>> {
   return logged(pool, async (db) => {
     await ownIds(db, reader);
-    const found = "accountId" in about ? { status: (await standing(db, about.accountId)).status }
+    const found = "accountId" in about ? await standing(db, about.accountId).then((s) => ({ status: s.status }))
       : "bioOf" in about ? await one(db, "SELECT bio = '' AS \"bioEmpty\" FROM accounts WHERE id = $1",
         [(await standing(db, about.bioOf)).id])
       : await one(db, "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [about.reportId]);
     return { answer: "shown" as const, view: Now.parse(found ?? { gone: true }) };
+  });
+}
+
+// Account standing with reason and end for the changed/unsure notice (F-T-053-548).
+export function accountStateNow(pool: Pool, reader: Reader, accountId: string): Promise<Shown<AccountNow>> {
+  return logged(pool, async (db) => {
+    await ownIds(db, reader);
+    const s = await standing(db, accountId);
+    return { answer: "shown" as const, view: AccountNow.parse({ status: s.status, reason: s.reason, until: s.until }) };
   });
 }
 
@@ -278,11 +297,11 @@ export function inForce(pool: Pool, reader: Reader, page = 0): Promise<Shown<InF
         COALESCE(c.status_reason, 'rules') AS reason,
         (c.id = ANY($3)) AS own,
         EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = c.id) AS "deletedByPerson",
-        CASE WHEN NOT (c.id = ANY($3)) THEN (
+        CASE WHEN c.id IS NOT NULL AND NOT (c.id = ANY($3)) THEN (
           SELECT count(*)::int FROM reports r JOIN accounts t ON t.id = r.target
           WHERE t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id)
         ) END AS reports,
-        CASE WHEN NOT (c.id = ANY($3)) THEN (
+        CASE WHEN c.id IS NOT NULL AND NOT (c.id = ANY($3)) THEN (
           WITH sent AS (
             SELECT r.reporter FROM reports r JOIN accounts t ON t.id = r.target
             WHERE t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id)),
@@ -294,12 +313,11 @@ export function inForce(pool: Pool, reader: Reader, page = 0): Promise<Shown<InF
             WHERE bl.blocker IN (SELECT id FROM senders)
               AND (t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id))) END
         ) END AS "reporterBlocked",
-        (SELECT total FROM tot) AS total
-      FROM chosen c ORDER BY lower(c.handle), c.id`,
+        tot.total
+      FROM tot LEFT JOIN chosen c ON true ORDER BY lower(c.handle), c.id`,
     [PAGE_SIZE, page * PAGE_SIZE, mine])).rows;
-    const total = rows.length > 0 ? rows[0]!.total
-      : (await one<{ total: number }>(db, "SELECT count(*)::int AS total FROM accounts WHERE status IN ('suspended', 'banned')"))!.total;
-    const list = rows.map((r) => ({
+    const total = rows[0]?.total ?? 0;
+    const list = rows.filter((r) => r.accountId !== null).map((r) => ({
       accountId: r.accountId, handle: wrap(r.handle), status: r.status, until: r.until, reason: r.reason,
       own: r.own, deletedByPerson: r.deletedByPerson, reports: r.reports, reporterBlocked: r.reporterBlocked,
     }));

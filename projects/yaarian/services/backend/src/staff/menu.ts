@@ -2,8 +2,8 @@
 import { framed, MIN_WIDTH } from "./clean-text.js";
 import { decideOnReport, liftFrom, reportChoices, type Deciding } from "./decisions.js";
 import { findByHandle, inForce, listReports, PAGE_SIZE, stateNow } from "./read.js";
-import { declineReport, readReport } from "./report.js";
-import { inForceScreen, listScreen, reportScreen, TOO_NARROW } from "./screens.js";
+import { declineReport, livePairOf, readReport } from "./report.js";
+import { inForceScreen, listScreen, reportScreen, TOO_NARROW, tooNarrow } from "./screens.js";
 
 const INVITE_DAYS = 14;
 const formatCode = (code: string) => code.replace(/[^A-Za-z0-9]/g, "").replace(/(.{4})(?=.)/g, "$1 ");
@@ -117,24 +117,44 @@ const WORDS = {
 
 export interface Session extends Deciding { retentionDays: number }
 
-export async function runMenu(session: Session): Promise<void> {
-  const { terminal, reader } = session;
+// Internal session state so the last known decision outcome survives every failed reading as a value (F-T-053-573).
+interface MenuState {
+  session: Session;
+  lastState: "idle" | "running" | "done" | "not_done" | "not_known";
+  sticky: string;
+}
+
+export async function runMenu(outerSession: Session): Promise<void> {
+  const state: MenuState = {
+    session: {
+      ...outerSession,
+      onDecision: (s) => {
+        state.lastState = s;
+        if (s === "idle") state.sticky = "";
+        outerSession.onDecision?.(s);
+      },
+    },
+    lastState: "idle",
+    sticky: "",
+  };
+  const { terminal, reader } = state.session;
   let notice = "";
   for (;;) {
     terminal.clear();
+    const shown = [state.sticky, notice].filter(Boolean).join(" ");
     terminal.print([
       ...reader.account === undefined
         ? ["Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden."] : [],
-      ...notice ? [notice] : [],
+      ...shown ? [shown] : [],
       "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
     ]);
     const choice = await terminal.ask("> ");
     notice = "";
     if (choice === "q") return;
-    if (choice === "1") notice = await reports(session);
-    if (choice === "2") notice = await bars(session);
-    if (choice === "3") notice = await inviteCode(session);
-    if (choice === "4") notice = await lostPhone(session);
+    if (choice === "1") notice = await reports(state);
+    if (choice === "2") notice = await bars(state);
+    if (choice === "3") notice = await inviteCode(state.session);
+    if (choice === "4") notice = await lostPhone(state.session);
   }
 }
 
@@ -145,7 +165,8 @@ function clampPage(page: number, total: number): number {
 }
 
 // Each returns what the main menu is to say.
-async function reports(session: Session): Promise<string> {
+async function reports(state: MenuState): Promise<string> {
+  const { session } = state;
   const { terminal, pool, reader } = session;
   let page = 0;
   let notice = "";
@@ -158,15 +179,17 @@ async function reports(session: Session): Promise<string> {
       answer = await listReports(pool, reader, page);
       if (answer.answer !== "shown") return [...notice ? [notice] : [], WORDS[answer.answer]].join(" ");
     }
+    const header = [state.sticky, notice].filter(Boolean).join(" ");
     terminal.clear();
-    terminal.print([...notice ? [notice] : [], ...listScreen(answer.view, session.retentionDays)]);
+    terminal.print([...header ? [header] : [], ...listScreen(answer.view, session.retentionDays)]);
+    state.sticky = "";
     const choice = await terminal.ask("Number to open, n next, p previous, b back: ");
     notice = "";
     if (choice === "b") return "";
     if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.lines) page += 1;
     if (choice === "p" && page > 0) page -= 1;
     const line = answer.view.list[Number(choice) - 1];
-    if (line) notice = await report(session, line.reportId);
+    if (line) notice = await report(state, line.reportId);
   }
 }
 
@@ -183,14 +206,22 @@ async function openWithQuestion(session: Session, id: string) {
 
 function nextInPair(pair: string[], currentId: string, seen: Set<string>): string {
   const idx = pair.indexOf(currentId);
-  if (idx !== -1) return pair[(idx + 1) % pair.length]!;
+  if (idx !== -1) {
+    for (let step = 1; step <= pair.length; step++) {
+      const candidate = pair[(idx + step) % pair.length]!;
+      if (!seen.has(candidate)) return candidate;
+    }
+    seen.clear();
+    return pair[(idx + 1) % pair.length]!;
+  }
   const unseen = pair.find((other) => !seen.has(other));
   if (unseen) return unseen;
   seen.clear();
   return pair[0]!;
 }
 
-async function report(session: Session, id: string): Promise<string> {
+async function report(state: MenuState, id: string): Promise<string> {
+  const { session } = state;
   const { terminal, pool, reader } = session;
   const opened = await openWithQuestion(session, id);
   if ("declined" in opened) return opened.declined;
@@ -200,16 +231,20 @@ async function report(session: Session, id: string): Promise<string> {
   // Every screen that follows clears first, and so does leaving.
   for (;;) {
     if (answer.answer !== "shown") {
-      const keep = notice[0] === "Done." || notice[0] === "Closed." || notice[0] === "It is not known whether it was done.";
-      if (keep) return [...notice, "Only the report could not be shown."].join(" ");
+      if (state.lastState === "done" || state.lastState === "not_known") {
+        if (!state.sticky) state.sticky = notice.join(" ");
+        return "Only the report could not be shown.";
+      }
       return [...notice, answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer]].join(" ");
     }
     const { view } = answer;
-    const narrow = terminal.width() < MIN_WIDTH;
+    const narrow = tooNarrow(terminal.width());
     const choices = narrow ? [] : reportChoices(view);
     const others = narrow ? [] : view.samePair.filter((other) => other !== id);
     terminal.clear();
-    terminal.print([...reportScreen(view, terminal.width()), ...notice.length ? ["", ...notice] : []]);
+    const lines = [...reportScreen(view, terminal.width()), ...notice.length ? ["", ...notice] : []];
+    terminal.print(lines);
+    state.sticky = "";
     const offered = choices.map((choice) => `${choice.letter} ${choice.word === "empty" ? "empty bio" : choice.word}, `).join("")
       + (others.length > 0 ? `m more reports (${others.length}), ` : "");
     let typed: string;
@@ -219,23 +254,32 @@ async function report(session: Session, id: string): Promise<string> {
       chosen = choices.find((choice) => choice.letter === typed);
     } while (typed !== "b" && !(typed === "m" && others.length > 0) && !chosen);
     if (typed === "m" && others.length > 0) {
-      // Clear the previous report's notice and route the next report through the same question (557, 577).
+      // Clear the previous report's notice, re-read the live pair (556), and route through the same question (577, 623).
       notice = [];
-      id = nextInPair(view.samePair, id, seen);
-      seen.add(id);
-      const nextOpened = await openWithQuestion(session, id);
-      if ("declined" in nextOpened) return nextOpened.declined;
+      const live = await livePairOf(pool, reader, id);
+      const pair = live.answer === "shown" && live.view.length > 0 ? live.view : view.samePair;
+      const nextId = nextInPair(pair, id, seen);
+      seen.add(nextId);
+      const nextOpened = await openWithQuestion(session, nextId);
+      if ("declined" in nextOpened) {
+        // Stay on the current report so m advances past the declined one (F-T-053-623).
+        notice = [nextOpened.declined];
+        continue;
+      }
+      id = nextId;
       answer = nextOpened.answer;
       continue;
     }
     if (!chosen) return "";
     notice = await decideOnReport(session, view, chosen.word);
+    if (state.lastState === "done" || state.lastState === "not_known") state.sticky = notice.join(" ");
     // Read the same open report again without a second open_report log line (T-053 K3d2 / 483).
     answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
   }
 }
 
-async function bars(session: Session): Promise<string> {
+async function bars(state: MenuState): Promise<string> {
+  const { session } = state;
   const { terminal, pool, reader } = session;
   let page = 0;
   let notice: string[] = [];
@@ -248,16 +292,26 @@ async function bars(session: Session): Promise<string> {
       answer = await inForce(pool, reader, page);
       if (answer.answer !== "shown") return [...notice, WORDS[answer.answer]].join(" ");
     }
+    const narrow = tooNarrow(terminal.width());
     terminal.clear();
-    terminal.print([...inForceScreen(answer.view, terminal.width()), "Type the number of a line to lift it.",
-      ...notice.length ? ["", ...notice] : []]);
+    const header = [state.sticky, ...notice].filter(Boolean);
+    terminal.print([
+      ...inForceScreen(answer.view, terminal.width()),
+      ...narrow ? [] : ["Type the number of a line to lift it."],
+      ...header.length ? ["", ...header] : [],
+    ]);
+    state.sticky = "";
     const choice = await terminal.ask("n next, p previous, b back: ");
     notice = [];
     if (choice === "b") return "";
     if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.total) page += 1;
     if (choice === "p" && page > 0) page -= 1;
+    if (narrow) continue;
     const line = answer.view.list[Number(choice) - 1];
-    if (line) notice = line.own ? ["That is your own account. No decision about it is made here."]
-      : await liftFrom(session, line);
+    if (line) {
+      notice = line.own ? ["That is your own account. No decision about it is made here."]
+        : await liftFrom(session, line);
+      if (state.lastState === "done" || state.lastState === "not_known") state.sticky = notice.join(" ");
+    }
   }
 }
