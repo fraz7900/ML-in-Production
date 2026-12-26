@@ -6864,3 +6864,12 @@ six are the recommended options"). The operator's message, quoted:
 - 66: yes, for the trial and within these limits: only the code under review, only Kimi and GLM, read-only.
 - 67 (may the operator session install and configure it) is NOT answered. Nothing is sent before the account exists and 67 is answered, and the Gemini comparison comes first (D-574).
 - Direction, not a change of roles yet: open-weight models should write more and more of the code. The trial stays read-only. Building with open models needs the command guard proven, a PROJECT.md change that the user merges, and their own yes.
+
+## D-578 (2026-12-26, 18:19 EST): the user: OpenCode plan bought (65) and question 67 yes
+
+- Channel: relayed by the operator session. The user, verbatim: "it has been paid." and then "yes to 67".
+- 65: bought by the user. 67: yes, the operator session installs and configures OpenCode for the trial, read-only.
+- State, as the operator reports it: configured (only read and search, one provider, self-update off), not usable yet. Order: the user checks the sign-in, then the proof that everything else is refused, then the connection to Paseo. No OpenCode agent is started before that.
+- The orchestrator has written the proof (local) and reads its raw output.
+- Open: the installed version 2.6.7 is from 2026-12-22, younger than the 14 days in the plan. The operator is asking the user.
+- The order from D-574 stays: Gemini Neon reads five of the old cases first.
