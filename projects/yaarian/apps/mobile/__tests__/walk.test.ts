@@ -332,6 +332,68 @@ it("has pressed every button and typed into every field that it drew", () => {
   app = startApp(); // for the common end
 });
 
+it("writes, edits, clears, and reads a bio (two lines in search, the whole text on the profile)", async () => {
+  await start();
+  await online();
+  await press("Settings");
+  await press("Edit your profile");
+  shows("A few words. Everybody who finds you can read this.");
+  shows("0 of 160");
+  await type("About you", "reach me at test@example.com");
+  await press("Save profile");
+  shows("Please leave out links, addresses and phone numbers. You can share them in a chat with a friend.");
+  expect(app.drawn().some((one) => one.props.value === "reach me at test@example.com")).toBe(true);
+  await type("About you", "  New\n  bio  ");
+  await press("Save profile");
+  expect((app.server.profile as { bio?: string }).bio).toBe("New bio");
+  await press("Edit your profile");
+  shows("7 of 160");
+  await press("Back");
+  await press("Edit your profile");
+  await type("About you", "");
+  await press("Save profile");
+  expect("bio" in app.server.profile!).toBe(false);
+  app.server.bios[app.server.requests[0]!.from] = "Tea and books";
+  await press("Find friends");
+  await press("music");
+  await press("Browse");
+  shows("Tea and books");
+  const bioLine = app.drawn().find((one) => one.props.numberOfLines === 2 && one.words === "Tea and books");
+  expect(bioLine).toBeDefined();
+  await press("quiet_owlTea and booksen · music");
+  shows("Tea and books");
+});
+
+it("asks a question, hides voice_later, and lands in chat with the opener on top", async () => {
+  await start();
+  await online();
+  await press("Find friends");
+  await press("music");
+  await press("Browse");
+  await press("quiet_owlen · music");
+  expect(app.text()).not.toContain(renderIntro({ introPromptId: "voice_later" }));
+  await press("Ask a question");
+  await press(renderIntro({ introPromptId: "ask_tea" }));
+  await press("Send");
+  shows("Friend request sent.");
+  await press("Back");
+
+  const questionReq = { ...app.server.requests[0]!, introPromptId: "ask_tea" as const };
+  app.server.requests = [questionReq];
+  app.server.friends = [
+    {
+      ...app.server.friends[0]!,
+      friend: questionReq.from,
+      friendHandle: "quiet_owl",
+      opener: { askedBy: questionReq.from, introPromptId: "ask_tea" as const },
+    } as (typeof app.server.friends)[number],
+  ];
+  await press("Requests");
+  shows(renderIntro({ introPromptId: "ask_tea" }));
+  await press("Accept");
+  shows(`quiet_owl asked: ${renderIntro({ introPromptId: "ask_tea" })}`);
+});
+
 it("has walked every screen there is", () => {
   const missed = readdirSync(SCREENS).flatMap((file) =>
     Object.entries(jest.requireActual<Record<string, unknown>>(join(SCREENS, file)))

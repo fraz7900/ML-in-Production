@@ -24,6 +24,7 @@ import {
   FriendRequestAction,
   FriendRequestCreate,
   Friendship,
+  FriendshipOpener,
   INTRO_PROMPT_IDS,
   INTRO_PROMPTS,
   InterestSlug,
@@ -36,6 +37,7 @@ import {
   CallParticipantIdentity,
   ringIsLive,
   ProfileCard,
+  ProfileUpdate,
   projectConsentState,
   RegisterRequest,
   RegisterResponse,
@@ -115,12 +117,21 @@ const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
     ProfileCard,
     { accountId: bob, handle: "Bilal_99", interests: ["cricket"], languages: ["ur", "en"] },
   ],
+  ["ProfileCard with a bio", ProfileCard, { accountId: bob, handle: "Bilal_99", interests: [], languages: ["ur"], bio: "Gardener, cricket fan." }],
+  ["ProfileUpdate", ProfileUpdate, { interests: ["cricket"], languages: ["ur"] }],
+  ["ProfileUpdate that takes the bio away", ProfileUpdate, { interests: [], languages: ["ur"], bio: null }],
   ["DiscoveryQuery", DiscoveryQuery, { interests: ["cricket"], languages: [], limit: 20 }],
   ["DiscoveryPage", DiscoveryPage, { items: [], nextCursor: null }],
   ["FriendRequestCreate", FriendRequestCreate, { to: bob, introPromptId: "hi_connect" }],
   ["FriendRequest", FriendRequest, friendRequest],
   ["FriendRequestAction", FriendRequestAction, { requestId, action: "accept" }],
   ["Friendship", Friendship, { id: friendshipId, friend: bob, friendHandle: "Bilal_99", since: ts }],
+  ["FriendshipOpener", FriendshipOpener, { askedBy: alice, introPromptId: "ask_song" }],
+  [
+    "Friendship with an opener",
+    Friendship,
+    { id: friendshipId, friend: bob, friendHandle: "Bilal_99", since: ts, opener: { askedBy: bob, introPromptId: "ask_tea" } },
+  ],
   ["SendChatMessage", SendChatMessage, { friendshipId, text: "salaam!" }],
   ["ChatMessage", ChatMessage, chatMessage],
   ["CallConsentUpdate", CallConsentUpdate, { friendshipId, enabled: true }],
@@ -236,15 +247,25 @@ describe("registration", () => {
 });
 
 describe("friend requests and chat", () => {
-  it("offers a closed list of 8-12 short prompts with only profile placeholders", () => {
-    expect(INTRO_PROMPT_IDS.length).toBeGreaterThanOrEqual(8);
-    expect(INTRO_PROMPT_IDS.length).toBeLessThanOrEqual(12);
+  it("offers two closed lists of 8-12 short prompts, hellos and questions, with only profile placeholders", () => {
+    for (const kind of ["hello", "question"]) {
+      const count = INTRO_PROMPT_IDS.filter((id) => INTRO_PROMPTS[id].kind === kind).length;
+      expect(count, kind).toBeGreaterThanOrEqual(8);
+      expect(count, kind).toBeLessThanOrEqual(12);
+    }
     for (const id of INTRO_PROMPT_IDS) {
-      const { text, placeholder } = INTRO_PROMPTS[id];
+      const { kind, text, placeholder } = INTRO_PROMPTS[id];
+      if (kind === "question") expect(text, id).toMatch(/\?$/);
       expect(text.length, id).toBeLessThanOrEqual(60);
       const placeholders = text.match(/\{[a-z]+\}/g) ?? [];
       expect(placeholders, id).toEqual(placeholder === null ? [] : [`{${placeholder}}`]);
     }
+  });
+
+  it("opens a chat only with a question", () => {
+    expect(FriendshipOpener.safeParse({ askedBy: alice, introPromptId: "hi_connect" }).success).toBe(false);
+    expect(FriendshipOpener.safeParse({ askedBy: alice, introPromptId: "ask_song", introLanguage: "ur" }).success).toBe(false);
+    expect(FriendshipOpener.safeParse({ askedBy: alice, introPromptId: "ask_song", text: "hello" }).success).toBe(false);
   });
 
   it.each(["hey_there", "", "custom", "Hi! I'd like to connect"])("rejects unknown prompt id %j", (introPromptId) => {

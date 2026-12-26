@@ -14,7 +14,6 @@ import {
   CLOSE_ACCOUNT_HEADER,
   EXISTING_ACCOUNT_HEADER,
   ExistingAccountValue,
-  DiscoveryPage,
   DiscoveryQuery,
   FriendRequest,
   FriendRequestAction,
@@ -27,18 +26,19 @@ import {
   Report,
   SendChatMessage,
   ChatMessage,
-  ProfileCard,
   CallConsentState,
   type AccountStatusView,
   type ConsentReceipt,
+  type DiscoveryPage,
   type DiscoveryQueryInput,
   type FriendshipId,
+  type ProfileCard,
 } from "@yaarian/shared";
 import { z } from "zod";
 
 import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, wordOf, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
-import { AccountStatusReply, FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
+import { AccountStatusReply, DiscoveryPageReply, FriendRequestList, FriendshipList, MessageList, PATHS, ProfileCardReply } from "./endpoints";
 import { APP_VERSION } from "../config";
 import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
 
@@ -380,7 +380,7 @@ export class ApiClient {
         ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
         limit: String(query.limit),
       },
-      response: DiscoveryPage,
+      response: DiscoveryPageReply,
     });
   }
 
@@ -392,12 +392,12 @@ export class ApiClient {
 
   /** 404 `not_found` until the profile is set up. */
   async getMyProfile(): Promise<ProfileCard> {
-    return await this.request({ method: "GET", path: PATHS.myProfile, response: ProfileCard });
+    return await this.request({ method: "GET", path: PATHS.myProfile, response: ProfileCardReply });
   }
 
   /** Another account's card; 404 `not_found` if unknown, blocked or without a profile. */
   async getProfile(accountId: AccountId): Promise<ProfileCard> {
-    return await this.request({ method: "GET", path: PATHS.profile(AccountIdSchema.parse(accountId)), response: ProfileCard });
+    return await this.request({ method: "GET", path: PATHS.profile(AccountIdSchema.parse(accountId)), response: ProfileCardReply });
   }
 
   async saveMyProfile(input: unknown): Promise<ProfileCard> {
@@ -405,7 +405,7 @@ export class ApiClient {
       method: "PUT",
       path: PATHS.myProfile,
       body: ProfileUpdate.parse(input),
-      response: ProfileCard,
+      response: ProfileCardReply,
     });
   }
 

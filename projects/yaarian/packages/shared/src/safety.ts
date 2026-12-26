@@ -15,7 +15,9 @@ import { AccountId, CallId, MessageId } from "./common.js";
  * every later answer about it are the same as after that act. What the blocked account can see is that the friendship is
  * gone. The call ends in the same request, or some seconds later while the server is still clearing up its room.
  *
- * Report (`POST /v1/reports`): category plus optional text, with the context it was filed from.
+ * Report (`POST /v1/reports`): category plus optional text, with the context it was filed from. With context `profile` the
+ * server keeps the bio as it stands at that moment with the report (T-055); the app sends nothing for it. A bio that was
+ * changed between reading and reporting is therefore kept in its new form.
  */
 
 export const Block = z.strictObject({ accountId: AccountId });

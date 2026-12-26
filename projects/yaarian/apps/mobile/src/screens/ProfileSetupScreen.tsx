@@ -1,54 +1,76 @@
 import type { ProfileCard } from "@yaarian/shared";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Text } from "react-native";
 
 import type { ApiClient } from "../api/client";
 import type { Catalog } from "../catalog";
 import { messageFor } from "../hooks/useLoader";
-import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
+import { Button, Chip, Field, Notice, Row, Screen } from "../ui/kit";
 import { useText } from "../ui/useStyles";
 import {
+  BIO_FIELD_HINT,
+  BIO_FIELD_LABEL,
   EMPTY_PROFILE_DRAFT,
   PROFILE_SETUP_HINT,
+  bioCountText,
   buildProfileUpdate,
+  draftFromProfile,
   toggleDraftInterest,
   toggleDraftLanguage,
+  validateBioDraft,
   type ProfileDraft,
 } from "../viewmodel/profileSetup";
 
-/** Shown after registration and whenever the profile is missing: choose from the server catalog only. */
+/** Shown after registration, when the profile is missing, or from Settings ("Edit your profile"). */
 export function ProfileSetupScreen({
   api,
   catalog,
+  initial,
   onSaved,
+  onBack,
   onSignOut,
 }: {
   api: ApiClient;
   catalog: Catalog;
+  /** Present when editing an existing profile; languages, interests and bio start as saved. */
+  initial?: ProfileCard;
   onSaved: (profile: ProfileCard) => void;
-  /** Always reachable, so a user who cannot finish setup is never trapped. */
-  onSignOut: () => void;
+  onBack?: () => void;
+  /** Always reachable during setup, so a user who cannot finish setup is never trapped. */
+  onSignOut?: () => void;
 }) {
   const look = useText();
-  const [draft, setDraft] = useState<ProfileDraft>(EMPTY_PROFILE_DRAFT);
+  const [draft, setDraft] = useState<ProfileDraft>(() => (initial === undefined ? EMPTY_PROFILE_DRAFT : draftFromProfile(initial)));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const update = buildProfileUpdate(draft, catalog);
+  const saving = useRef(false);
+  const bio = draft.bio ?? "";
+  const canSubmit = draft.languages.length > 0 && !busy;
 
   const save = async () => {
+    if (saving.current) return;
+    const bioCheck = validateBioDraft(bio);
+    if (!bioCheck.ok) {
+      setError(bioCheck.message);
+      return;
+    }
+    const update = buildProfileUpdate({ ...draft, bio }, catalog);
     if (update === null) return;
+    saving.current = true;
     setBusy(true);
+    setError(null);
     try {
       onSaved(await api.saveMyProfile(update));
     } catch (failure) {
       setError(messageFor(failure));
     } finally {
+      saving.current = false;
       setBusy(false);
     }
   };
 
   return (
-    <Screen title="Set up your profile">
+    <Screen title={initial === undefined ? "Set up your profile" : "Edit your profile"} {...(onBack === undefined ? {} : { onBack })}>
       <Notice text={PROFILE_SETUP_HINT} />
       <Text style={look.strong}>Languages (pick at least one)</Text>
       <Row>
@@ -62,9 +84,15 @@ export function ProfileSetupScreen({
           <Chip key={slug} label={slug} selected={draft.interests.includes(slug)} onPress={() => setDraft(toggleDraftInterest(draft, slug, catalog))} />
         ))}
       </Row>
-      <Notice text={error} tone="error" />
-      <Button label="Save profile" disabled={update === null || busy} onPress={() => void save()} />
-      <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />
+      <Field label={BIO_FIELD_LABEL} value={bio} onChangeText={(text) => {
+        setError(null);
+        setDraft((current) => ({ ...current, bio: text }));
+      }} multiline autoCapitalize="sentences" />
+      <Notice text={BIO_FIELD_HINT} />
+      <Text>{bioCountText(bio)}</Text>
+      <Notice text={error} tone="error" live />
+      <Button label="Save profile" disabled={!canSubmit} busy={busy} onPress={() => void save()} />
+      {onSignOut === undefined ? null : <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />}
     </Screen>
   );
 }

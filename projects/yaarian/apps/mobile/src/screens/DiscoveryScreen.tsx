@@ -130,6 +130,7 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
         }} style={{ paddingVertical: 8, minHeight: TOUCH_HEIGHT }}>
           <View>
             <Text style={look.strong}>{card.handle}</Text>
+            {card.bio === undefined ? null : <Text numberOfLines={2}>{card.bio}</Text>}
             <Text style={look.body}>{[...card.languages, ...card.interests].join(" · ")}</Text>
           </View>
         </Pressable>

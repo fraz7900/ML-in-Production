@@ -13,7 +13,7 @@ import { SaidError } from "../ui/SaidError";
 import { useText } from "../ui/useStyles";
 import { CHAT_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
-import { applyChatEvent, isMine, mergeMessages, validDraft } from "../viewmodel/chat";
+import { applyChatEvent, isMine, mergeMessages, openerLine, validDraft } from "../viewmodel/chat";
 import { FRIEND_CALLS_NOT_YET_TEXT } from "./NotYet";
 
 export interface ChatScreenProps {
@@ -91,6 +91,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     }
   };
 
+  const opener = openerLine(friendship, me);
   return (
     <Screen title={gone ? "Report" : friendship.friendHandle} onBack={gone ? onGone : onBack}>
       {gone ? (
@@ -99,6 +100,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
         <>
           <Notice text={FRIEND_CALLS_NOT_YET_TEXT} />
           <Notice text={history.error ?? notice} tone="error" />
+          {opener === null ? null : <Text>{opener}</Text>}
           {(history.data ?? []).map((message) => (
             <View key={message.id} style={{ alignSelf: isMine(message, me) ? "flex-end" : "flex-start", maxWidth: "85%", gap: 2 }}>
               <Text style={look.body}>{message.text}</Text>

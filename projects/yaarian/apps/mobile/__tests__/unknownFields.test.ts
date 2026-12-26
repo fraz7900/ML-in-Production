@@ -103,7 +103,13 @@ function clientFor(body: unknown, urls: string[] = [], status = 200): ApiClient 
 const profile = { accountId: FRIEND, handle: "chai_lover", interests: ["cricket"], languages: ["ur"] };
 const request = makeRequest({ introPromptId: "practise_language", introLanguage: "ur" });
 const message = makeMessage("A", "2026-12-16T12:00:00.000Z");
-const friendship = { id: FRIENDSHIP, friend: FRIEND, friendHandle: "chai_lover", since: "2026-12-16T09:00:00.000Z" };
+const friendship = {
+  id: FRIENDSHIP,
+  friend: FRIEND,
+  friendHandle: "chai_lover",
+  since: "2026-12-16T09:00:00.000Z",
+  opener: { askedBy: FRIEND, introPromptId: "ask_tea" },
+};
 const consent = { friendshipId: FRIENDSHIP, mine: true, mutual: true, warmedUp: true, revision: 3 };
 const receipt = `cr1_${"a".repeat(341)}A`;
 const offer = { friendshipId: FRIENDSHIP, mine: true, mutual: false, warmedUp: true, receipt };
@@ -137,7 +143,7 @@ const REPLIES: Record<string, ReplyCase> = {
   sendFriendRequest: { run: (c) => c.sendFriendRequest({ to: FRIEND, introPromptId: "hi_connect" }), reply: request },
   listFriendRequests: { run: (c) => c.listFriendRequests(), reply: { items: [request] } },
   actOnFriendRequest: { run: (c) => c.actOnFriendRequest({ requestId: request.id, action: "accept" }), reply: request },
-  listFriends: { run: (c) => c.listFriends(), reply: { items: [friendship] } },
+  listFriends: { run: (c) => c.listFriends(), reply: { items: [friendship] }, optional: ["items.0.opener"] },
   listMessages: { run: (c) => c.listMessages(FRIENDSHIP as never), reply: { items: [message] } },
   sendMessage: { run: (c) => c.sendMessage({ friendshipId: FRIENDSHIP, text: "hi" }), reply: message },
   getCallConsent: { run: (c) => c.getCallConsent(FRIENDSHIP as never), reply: consent, optional: ["revision"] },

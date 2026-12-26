@@ -1,13 +1,24 @@
 import {
+  AccountId,
   AccountStatusReason,
   AccountStatusView,
+  Bio,
   CallConsentState,
   CallSettings,
   ChatMessage,
-  FriendRequest,
+  DISCOVERY_PAGE_MAX,
+  DiscoveryPage,
+  FriendRequestId,
+  FriendRequestStatus,
   Friendship,
+  INTRO_PROMPTS,
+  InterestSlug,
+  LanguageCode,
+  ProfileCard,
   TalkRequest,
+  UtcTimestamp,
   type FriendshipId,
+  type IntroPromptId,
 } from "@yaarian/shared";
 import { z } from "zod";
 
@@ -47,8 +58,31 @@ export const PATHS = {
 
 export const MAX_LIST_ITEMS = 200;
 
+/** A friend request whose `introPromptId` may be a newer prompt this app does not know yet. */
+const knownPlaceholderOk = (request: { introPromptId: string; introLanguage?: string | undefined; introInterest?: string | undefined }): boolean => {
+  if (!Object.prototype.hasOwnProperty.call(INTRO_PROMPTS, request.introPromptId)) return true;
+  const { placeholder } = INTRO_PROMPTS[request.introPromptId as IntroPromptId];
+  return (request.introLanguage !== undefined) === (placeholder === "language") && (request.introInterest !== undefined) === (placeholder === "interest");
+};
+
+export const ReadableFriendRequest = z
+  .strictObject({
+    id: FriendRequestId,
+    from: AccountId,
+    to: AccountId,
+    introPromptId: z.string(),
+    introLanguage: LanguageCode.optional(),
+    introInterest: InterestSlug.optional(),
+    status: FriendRequestStatus,
+    createdAt: UtcTimestamp,
+    expiresAt: UtcTimestamp,
+  })
+  .refine(knownPlaceholderOk, "intro placeholder must match the prompt: exactly the one value it needs")
+  .refine((request) => request.from !== request.to, "cannot send a friend request to yourself");
+export type ReadableFriendRequest = z.infer<typeof ReadableFriendRequest>;
+
 /** `GET /v1/friend-requests`: both directions, newest first; the client splits them by `to`. */
-export const FriendRequestList = z.strictObject({ items: z.array(FriendRequest).max(MAX_LIST_ITEMS) });
+export const FriendRequestList = z.strictObject({ items: z.array(ReadableFriendRequest).max(MAX_LIST_ITEMS) });
 export type FriendRequestList = z.infer<typeof FriendRequestList>;
 
 /** `GET /v1/friendships`. */
@@ -75,5 +109,26 @@ export const AccountStatusReply: z.ZodType<AccountStatusView> = z.discriminatedU
   suspendedAccount.extend({ reason: laterReason }),
   bannedAccount.extend({ reason: laterReason }),
 ]);
+
+/**
+ * A string bio that this app's rules refuse (e.g. a later server allows more) is dropped so the card stays readable.
+ * Anything that is not a string is still refused as everywhere.
+ */
+const readableBio = z
+  .string()
+  .transform((value) => {
+    const parsed = Bio.safeParse(value);
+    return parsed.success ? parsed.data : undefined;
+  })
+  .optional();
+
+export const ProfileCardReply: z.ZodType<ProfileCard> = ProfileCard.extend({ bio: readableBio }).transform((card) => {
+  if (card.bio !== undefined) return card;
+  return { accountId: card.accountId, handle: card.handle, interests: card.interests, languages: card.languages };
+});
+
+export const DiscoveryPageReply: z.ZodType<DiscoveryPage> = DiscoveryPage.extend({
+  items: z.array(ProfileCardReply).max(DISCOVERY_PAGE_MAX),
+});
 
 export { CallConsentState, CallSettings };
