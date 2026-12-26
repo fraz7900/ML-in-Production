@@ -177,11 +177,12 @@ export class AuthController {
   private asked = 0;
   /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
   private countsFrom = 0;
-  /** Advances on every accepted connection or active status answer; ignores older 403 suspended replies (F-T-048-565). */
   private static readonly DOUBT_RETRY_MS = [5_000, 15_000] as const;
 
+  /** Advances on every accepted connection or active status answer; ignores older 403 suspended replies (F-T-048-565, 662). */
   private liftMark = 0;
-  private doubtPending = false;
+  /** Question number (`this.asked`) when the latest doubtful 403 arrived; only a question sent after it ends doubt. */
+  private doubtSince: number | null = null;
   private doubtAttempt = 0;
   private doubtTimer: (() => void) | null = null;
   /** Identifies the latest registration save: a completion of an earlier one changes nothing. */
@@ -429,17 +430,15 @@ export class AuthController {
   private endDoubt(): void {
     this.doubtTimer?.();
     this.doubtTimer = null;
-    this.doubtPending = false;
+    this.doubtSince = null;
     this.doubtAttempt = 0;
   }
 
   private requestDoubtCheck(): void {
     this.doubtTimer?.();
     this.doubtTimer = null;
-    if (this.questionsOut > 0) {
-      this.doubtPending = true;
-      return;
-    }
+    this.doubtSince = this.asked;
+    if (this.questionsOut > 0) return;
     void this.askAccount(true);
   }
 
@@ -494,16 +493,16 @@ export class AuthController {
       this.questionsOut -= 1;
     }
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
+    const clearsDoubt = this.doubtSince !== null && asked > this.doubtSince;
     if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) {
-      if (this.doubtPending && this.token() === token && this.view.barred === null) {
-        this.doubtPending = false;
+      if (this.doubtSince !== null && this.questionsOut === 0 && this.token() === token && this.view.barred === null && !this.keyDead()) {
         void this.askAccount(true);
       }
       return answer !== TIMEOUT;
     }
     if (answer !== TIMEOUT) {
       this.countsFrom = asked;
-      this.endDoubt();
+      if (clearsDoubt) this.endDoubt();
     }
     if (answer !== TIMEOUT && answer.status === "active") {
       this.liftMark += 1;
@@ -512,11 +511,10 @@ export class AuthController {
     const { barred } = this.view;
     if (answer === TIMEOUT) {
       if (barred !== null) this.update({ barred: { ...barred, unanswered: true } });
-      else if ((fromDoubt || this.doubtPending) && !this.keyDead()) {
+      else if ((fromDoubt || clearsDoubt) && !this.keyDead()) {
         const delay = AuthController.DOUBT_RETRY_MS[this.doubtAttempt];
         if (delay !== undefined) {
           this.doubtAttempt += 1;
-          this.doubtPending = false;
           this.doubtTimer?.();
           this.doubtTimer = this.schedule(() => {
             this.doubtTimer = null;
@@ -532,8 +530,7 @@ export class AuthController {
       this.hooks.suspend?.(false);
       this.update({ barred: null });
     }
-    if (this.doubtPending && this.token() === token && this.view.barred === null && !this.keyDead()) {
-      this.doubtPending = false;
+    if (this.doubtSince !== null && this.doubtTimer === null && this.questionsOut === 0 && this.token() === token && this.view.barred === null && !this.keyDead()) {
       void this.askAccount(true);
     }
     return answer !== TIMEOUT;

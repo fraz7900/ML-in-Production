@@ -153,19 +153,17 @@ export class SafetyOutbox implements ScopeOwned {
 
   draft = (accountId: AccountId): string => this.drafts.get(accountId) ?? "";
 
-  draftFor = (accountId: AccountId, scopeKey: string): string =>
-    this.scopedDrafts.get(`${accountId}\0${scopeKey}`) ?? this.drafts.get(accountId) ?? "";
+  draftFor = (accountId: AccountId, scopeKey: string): string => {
+    const key = `${accountId}\0${scopeKey}`;
+    return this.scopedDrafts.has(key) ? this.scopedDrafts.get(key)! : (this.drafts.get(accountId) ?? "");
+  };
 
   setDraftFor(accountId: AccountId, scopeKey: string, words: string): void {
     if (this.closed) return;
     const key = `${accountId}\0${scopeKey}`;
-    if (words === "") {
-      this.scopedDrafts.delete(key);
-      this.forgetDraft(accountId);
-    } else {
-      this.scopedDrafts.set(key, words);
-      this.drafts.set(accountId, words);
-    }
+    this.scopedDrafts.set(key, words);
+    if (words === "") this.forgetDraft(accountId);
+    else this.drafts.set(accountId, words);
     this.publish(this.people);
   }
 
@@ -184,14 +182,22 @@ export class SafetyOutbox implements ScopeOwned {
 
   /** "Close" at `place`: it gives up only words that were typed or shown there. */
   giveUpDraft(accountId: AccountId, place: string): void {
-    if (this.places.get(accountId)?.has(place) === true) this.setDraft(accountId, "");
+    if (this.places.get(accountId)?.has(place) !== true) return;
+    const prefix = `${accountId}\0`;
+    for (const key of [...this.scopedDrafts.keys()]) {
+      if (key.startsWith(prefix)) this.scopedDrafts.delete(key);
+    }
+    this.setDraft(accountId, "");
   }
 
   /** Tracks which message's report form is currently open for `accountId` (579). */
   setOpenMessageForm(accountId: AccountId, messageId: string | null): void {
     if (messageId === null) this.openMessageForm.delete(accountId);
     else this.openMessageForm.set(accountId, messageId);
+    this.publish(this.people);
   }
+
+  hasOpenMessageForm = (): boolean => this.openMessageForm.size > 0;
 
   private forgetDraft(accountId: AccountId): void {
     this.drafts.delete(accountId);
@@ -203,7 +209,7 @@ export class SafetyOutbox implements ScopeOwned {
     if (request.kind !== "report" || request.report.text === undefined) return;
     const person = request.report.targetAccountId;
     const scopeKey = `${person}\0${request.report.context}\0${request.report.messageId ?? ""}`;
-    if (this.scopedDrafts.get(scopeKey)?.trim() === request.report.text) this.scopedDrafts.delete(scopeKey);
+    if (this.scopedDrafts.get(scopeKey)?.trim() === request.report.text) this.scopedDrafts.set(scopeKey, "");
     const shownMsg = this.openMessageForm.get(person);
     if (shownMsg !== undefined && request.report.messageId !== undefined && shownMsg !== request.report.messageId) return;
     if (this.draft(person).trim() === request.report.text) this.forgetDraft(person);
@@ -399,7 +405,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    for (const held of [this.drafts, this.places, this.openMessageForm, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
+    for (const held of [this.drafts, this.scopedDrafts, this.places, this.openMessageForm, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();

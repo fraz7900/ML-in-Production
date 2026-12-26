@@ -97,7 +97,7 @@ export class LoaderStore<T> {
           else this.update({ loading: false });
           return;
         }
-        const shown = this.pendingError ?? { error: messageFor(failure), errorCode: code };
+        const shown = code === "not_found" ? { error: messageFor(failure), errorCode: code } : (this.pendingError ?? { error: messageFor(failure), errorCode: code });
         this.pendingError = null;
         this.update({ ...shown, loading: false });
       },
@@ -119,5 +119,6 @@ export class LoaderStore<T> {
     this.epoch += 1;
     this.latest += 1;
     this.inFlight.clear();
+    this.pendingError = null;
   };
 }

@@ -30,6 +30,7 @@ import { CallLayer } from "./ui/CallLayer";
 import { PracticeLayer } from "./ui/PracticeLayer";
 import type { Reported } from "./ui/PracticeReport";
 import { Button, Notice, Screen } from "./ui/kit";
+import { REPORT_THANKS_TEXT } from "./ui/ReportPanel";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
 import { UpdateContext } from "./ui/updateContext";
@@ -173,7 +174,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const [resyncs, setResyncs] = useState(0);
   const catchUp = () => {
     setCatchUps((count) => count + 1);
-    reloadFriends();
+    reloadFriends({ silent: true });
   };
   const catchUpRef = useRef(catchUp);
   catchUpRef.current = catchUp;
@@ -219,8 +220,18 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   // A block or a report that failed out of sight (F-T-033-541): one box, on whatever screen is shown.
   const outbox = scope === undefined ? null : safetyOutboxFor(scope);
   const notices = outbox === null ? null : <SafetyNotices outbox={outbox} covered={covered} {...(blockPeer === undefined ? {} : { blockPeer })} />;
+  const [reportNotice, setReportNotice] = useState<string | null>(null);
+  const [, setFormTick] = useState(0);
   useEffect(
-    () => outbox?.onSent((request, unseen) => (unseen && request.kind === "block" ? reloadFriends() : undefined)),
+    () => outbox?.subscribe(() => setFormTick((t) => t + 1)),
+    [outbox],
+  );
+  useEffect(
+    () =>
+      outbox?.onSent((request, unseen) => {
+        if (unseen && request.kind === "block") reloadFriends();
+        else if (unseen && request.kind === "report") setReportNotice(REPORT_THANKS_TEXT);
+      }),
     [outbox, reloadFriends],
   );
   // Fixed key keeps CallLayer mounted across chat/tabs, so its open form and lines survive (F-T-041-1001, 1944).
@@ -348,7 +359,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const unlisted = chatWith !== null && listed !== undefined && listed.length < MAX_LIST_ITEMS && !listed.some((item) => item.id === chatWith.id);
 
   // A storage problem (e.g. the new session could not be saved) must be visible on every screen, not only the tabs.
-  const banner = <Notice text={notice} tone={noticeTone} />;
+  const banner = (
+    <>
+      <Notice text={notice} tone={noticeTone} />
+      {reportNotice === null || outbox?.hasOpenMessageForm() === true ? null : <Notice text={reportNotice} />}
+    </>
+  );
 
   // Drawn last, over everything; what is underneath stays mounted and takes `covered` from its `Underneath`.
   // One key in every branch: the question is not built anew when the screen beneath changes (F-T-048-372).

@@ -295,7 +295,8 @@ export function SafetyPanel({
   /** An answer that comes after the failure was said: thanks, and the form goes if nothing was changed since. */
   const lateThanks = (request: SafetyRequest) => {
     say(request, REPORT_THANKS_TEXT);
-    const cleared = outbox?.draft(personOf(request)) === "" || outbox === null;
+    const formScope = request.kind === "report" ? `${request.report.context}\0${request.report.messageId ?? ""}` : draftScope;
+    const cleared = outbox?.draftFor(personOf(request), formScope) === "" || outbox === null;
     if (request.kind === "report") {
       const afterWords = cleared ? "" : latestWords.current.trim();
       setSentSnapshot(`${request.report.category} ${request.report.messageId} ${afterWords}`);
