@@ -1,56 +1,51 @@
 import type { AccountId } from "@yaarian/shared";
 
-/** People to whom a friend request was sent in the current sign-in, scoped to `api` (F-T-054-73, 146). Cleared on sign-out. */
+/** People asked in the current sign-in, scoped to `api` (F-T-054-73, 146). Cleared when the scope closes. */
 const bySession = new WeakMap<object, Set<AccountId>>();
-const inFlightBySession = new WeakMap<object, Set<AccountId>>();
-const doneAtBySession = new WeakMap<object, Map<AccountId, number>>();
-const seqBySession = new WeakMap<object, number>();
+const inFlight = new WeakMap<object, Set<AccountId>>();
+const doneAt = new WeakMap<object, Map<AccountId, number>>();
+const seq = new WeakMap<object, number>();
+const listeners = new WeakMap<object, Set<() => void>>();
 
-const setFor = (map: WeakMap<object, Set<AccountId>>, api: object): Set<AccountId> => {
-  let set = map.get(api);
-  if (set === undefined) {
-    set = new Set<AccountId>();
-    map.set(api, set);
-  }
-  return set;
+const setOf = <T>(map: WeakMap<object, Set<T>>, api: object): Set<T> => {
+  const existing = map.get(api);
+  if (existing !== undefined) return existing;
+  const created = new Set<T>();
+  map.set(api, created);
+  return created;
 };
-
 const bump = (api: object): number => {
-  const next = (seqBySession.get(api) ?? 0) + 1;
-  seqBySession.set(api, next);
+  const next = (seq.get(api) ?? 0) + 1;
+  seq.set(api, next);
   return next;
 };
+const notify = (api: object): void => {
+  for (const fn of [...(listeners.get(api) ?? [])]) fn();
+};
 
-export const wasAsked = (api: object, accountId: AccountId): boolean => bySession.get(api)?.has(accountId) ?? false;
-export const rememberAsked = (api: object, accountId: AccountId): void => {
-  setFor(bySession, api).add(accountId);
+export const subscribeAsked = (api: object, fn: () => void): (() => void) => {
+  const group = setOf(listeners, api);
+  group.add(fn);
+  return () => void group.delete(fn);
 };
-export const forgetAsked = (api: object, accountId: AccountId): void => {
-  bySession.get(api)?.delete(accountId);
-};
-export const startSendingAsked = (api: object, accountId: AccountId): void => {
-  setFor(bySession, api).add(accountId);
-  setFor(inFlightBySession, api).add(accountId);
-};
-export const finishSendingAsked = (api: object, accountId: AccountId, keep: boolean): void => {
-  inFlightBySession.get(api)?.delete(accountId);
-  if (!keep) {
-    bySession.get(api)?.delete(accountId);
-    return;
+export const wasAsked = (api: object, id: AccountId): boolean => bySession.get(api)?.has(id) ?? false;
+export const rememberAsked = (api: object, id: AccountId): void => { setOf(bySession, api).add(id); notify(api); };
+export const forgetAsked = (api: object, id: AccountId): void => { bySession.get(api)?.delete(id); notify(api); };
+export const startSendingAsked = (api: object, id: AccountId): void => { setOf(bySession, api).add(id); setOf(inFlight, api).add(id); notify(api); };
+export const finishSendingAsked = (api: object, id: AccountId, keep: boolean): void => {
+  inFlight.get(api)?.delete(id);
+  if (!keep) bySession.get(api)?.delete(id);
+  else {
+    const map = doneAt.get(api) ?? new Map<AccountId, number>();
+    map.set(id, bump(api));
+    doneAt.set(api, map);
   }
-  let map = doneAtBySession.get(api);
-  if (map === undefined) {
-    map = new Map<AccountId, number>();
-    doneAtBySession.set(api, map);
-  }
-  map.set(accountId, bump(api));
+  notify(api);
 };
 export const nextAskedReadSeq = (api: object): number => bump(api);
-export const canForgetAsked = (api: object, accountId: AccountId, readSeq: number): boolean =>
-  !(inFlightBySession.get(api)?.has(accountId) ?? false) && readSeq > (doneAtBySession.get(api)?.get(accountId) ?? 0);
+export const canForgetAsked = (api: object, id: AccountId, readSeq: number): boolean =>
+  !(inFlight.get(api)?.has(id) ?? false) && readSeq > (doneAt.get(api)?.get(id) ?? 0);
 export const clearAskedRequests = (api: object): void => {
-  bySession.delete(api);
-  inFlightBySession.delete(api);
-  doneAtBySession.delete(api);
-  seqBySession.delete(api);
+  for (const map of [bySession, inFlight, doneAt, seq]) map.delete(api);
+  notify(api);
 };

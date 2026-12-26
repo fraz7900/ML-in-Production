@@ -203,7 +203,7 @@ export class AuthController {
   /** When the last status question went out (both clocks); belongs to the current sign-in (F-T-048-536, 539). */
   private lastAsked: { elapsedMs: number; dateMs: number } | null = null;
   /** The status questions that have no answer yet, whoever asked. */
-  private questionsOut = 0;
+  private questions = { out: 0 };
   private readonly chance: () => number;
   /** Cancels the check the controller set for itself after an unanswered attempt (harmless when none is pending). */
   private cancelCheck: () => void = () => undefined;
@@ -404,7 +404,7 @@ export class AuthController {
     const { watch } = this;
     if (watch === null) return;
     watch.cancel();
-    if (this.questionsOut > 0) {
+    if (this.questions.out > 0) {
       this.scheduleWatch(watch, WATCH_BUSY_MS);
       return;
     }
@@ -438,7 +438,7 @@ export class AuthController {
     this.doubtTimer?.();
     this.doubtTimer = null;
     this.doubtSince = this.asked;
-    if (this.questionsOut > 0) return;
+    if (this.questions.out > 0) return;
     void this.askAccount(true);
   }
 
@@ -480,7 +480,8 @@ export class AuthController {
     this.lastAsked = { elapsedMs: this.monotonicNow(), dateMs: this.now().getTime() };
     const era = this.eraOfLife();
     let answer: AccountStatusView | typeof TIMEOUT;
-    this.questionsOut += 1;
+    const qs = this.questions;
+    qs.out += 1;
     try {
       answer = await withDeadline(this.schedule, RENEW_TIMEOUT_MS, (signal) => read(token, signal));
     } catch (failure) {
@@ -490,13 +491,12 @@ export class AuthController {
       }
       answer = TIMEOUT; // no answer, whatever the reason
     } finally {
-      this.questionsOut -= 1;
+      qs.out -= 1;
     }
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
     const clearsDoubt = this.doubtSince !== null && asked > this.doubtSince;
     if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) {
-      // If a different sign-in's question ended while the current sign-in has a doubt, re-ask with the current key (F-T-048-692).
-      if (this.doubtSince !== null && this.questionsOut === 0 && this.token() !== null && this.view.barred === null && !this.keyDead()) {
+      if (this.doubtSince !== null && this.questions.out === 0 && this.token() === token && this.view.barred === null && !this.keyDead()) {
         void this.askAccount(true);
       }
       return answer !== TIMEOUT;
@@ -531,7 +531,7 @@ export class AuthController {
       this.hooks.suspend?.(false);
       this.update({ barred: null });
     }
-    if (this.doubtSince !== null && this.doubtTimer === null && this.questionsOut === 0 && this.token() === token && this.view.barred === null && !this.keyDead()) {
+    if (this.doubtSince !== null && this.doubtTimer === null && this.questions.out === 0 && this.token() === token && this.view.barred === null && !this.keyDead()) {
       void this.askAccount(true);
     }
     return answer !== TIMEOUT;
@@ -576,7 +576,7 @@ export class AuthController {
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
     this.lastAsked = null;
-    this.liftMark = 0;
+    this.questions = { out: 0 };
     this.endDoubt();
   }
 

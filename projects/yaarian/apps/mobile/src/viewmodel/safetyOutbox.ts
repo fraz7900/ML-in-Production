@@ -108,8 +108,6 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly drafts = new Map<AccountId, string>();
   /** Per-form drafts keyed by person, place, and message (F-T-048-579). */
   private readonly scopedDrafts = new Map<string, string>();
-  /** Where the words of a person were typed or shown. */
-  private readonly places = new Map<AccountId, ReadonlySet<string>>();
   /** Exact draft shown at each place, so Close drops only that form's text (F-T-048-579). */
   private readonly placeDraft = new Map<string, { scopeKey?: string; text: string }>();
   /** Which message's report form is currently showing the person's draft (579). */
@@ -183,20 +181,20 @@ export class SafetyOutbox implements ScopeOwned {
   draftShownAt(accountId: AccountId, place: string, scopeKey?: string): void {
     const shown = scopeKey === undefined ? this.draft(accountId) : this.draftFor(accountId, scopeKey);
     if (shown === "") return;
-    this.places.set(accountId, new Set([...(this.places.get(accountId) ?? []), place]));
     this.placeDraft.set(`${accountId}\0${place}`, { ...(scopeKey === undefined ? {} : { scopeKey }), text: shown });
   }
 
   /** "Close" at `place`: it gives up only words that were typed or shown there (F-T-048-579). */
   giveUpDraft(accountId: AccountId, place: string): void {
-    if (this.places.get(accountId)?.has(place) !== true) return;
-    const held = this.placeDraft.get(`${accountId}\0${place}`);
-    this.placeDraft.delete(`${accountId}\0${place}`);
-    if (held?.scopeKey !== undefined) {
-      const key = `${accountId}\0${held.scopeKey}`;
-      if (this.scopedDrafts.get(key) === held.text) this.scopedDrafts.set(key, "");
+    const key = `${accountId}\0${place}`;
+    const held = this.placeDraft.get(key);
+    if (held === undefined) return;
+    this.placeDraft.delete(key);
+    if (held.scopeKey !== undefined) {
+      const scopedKey = `${accountId}\0${held.scopeKey}`;
+      if (this.scopedDrafts.get(scopedKey) === held.text) this.scopedDrafts.set(scopedKey, "");
     }
-    if (held === undefined || this.draft(accountId) === held.text) this.setDraft(accountId, "");
+    if (this.draft(accountId) === held.text) this.setDraft(accountId, "");
     else this.publish(this.people);
   }
 
@@ -219,7 +217,6 @@ export class SafetyOutbox implements ScopeOwned {
 
   private forgetDraft(accountId: AccountId): void {
     this.drafts.delete(accountId);
-    this.places.delete(accountId);
   }
 
   /** The words that were sent are done with; others that were typed since, or belonging to another form (579), stay. */
@@ -423,7 +420,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    for (const held of [this.drafts, this.scopedDrafts, this.places, this.placeDraft, this.openMessageForm, this.openForms, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
+    for (const held of [this.drafts, this.scopedDrafts, this.placeDraft, this.openMessageForm, this.openForms, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();

@@ -1,5 +1,5 @@
 import type { AccountId, ProfileCard } from "@yaarian/shared";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
@@ -22,7 +22,7 @@ import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { helloChoices, questionChoices, type IntroChoice } from "../viewmodel/discovery";
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { createLatestOnly } from "../viewmodel/latestOnly";
-import { canForgetAsked, finishSendingAsked, forgetAsked, nextAskedReadSeq, rememberAsked, startSendingAsked, wasAsked } from "../viewmodel/askedRequests";
+import { canForgetAsked, finishSendingAsked, forgetAsked, nextAskedReadSeq, rememberAsked, startSendingAsked, subscribeAsked, wasAsked } from "../viewmodel/askedRequests";
 
 export interface ProfileScreenProps {
   api: ApiClient;
@@ -59,7 +59,13 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
   const [asking, setAsking] = useState(false);
   const [questionKey, setQuestionKey] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(() => wasAsked(api, profile.accountId));
+  const askedNow = useSyncExternalStore(
+    (onStoreChange) => subscribeAsked(api, onStoreChange),
+    () => wasAsked(api, profile.accountId),
+  );
+  const [listBlocked, setListBlocked] = useState(false);
+  const sent = askedNow || listBlocked;
+  const setSent = setListBlocked;
   const sendLock = useRef(false);
   const pressOffer = useRef<string | null>(null);
   const sendExposedAt = useRef(Number.NEGATIVE_INFINITY);
@@ -138,7 +144,9 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
         if (!canForgetAsked(api, profile.accountId, readSeq)) return;
         forgetAsked(api, profile.accountId);
         setSent(false);
-        setNotice((currentNotice) => (currentNotice === SENT_REQUEST_TEXT || currentNotice === "Friend request sent." ? null : currentNotice));
+        setNotice((currentNotice) =>
+          currentNotice === SENT_REQUEST_TEXT || currentNotice === ASKED_YOU_TEXT || currentNotice === "Friend request sent." ? null : currentNotice,
+        );
       })
       .catch(() => {
         if (forConflict && mounted.current && outgoingReads.current.isCurrent(mine)) setNotice(CONFLICT_NEUTRAL_TEXT);
