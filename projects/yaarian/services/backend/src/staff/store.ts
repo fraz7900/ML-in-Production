@@ -67,8 +67,8 @@ export function writeStaffLog(db: PoolClient, entry: StaffLogEntry): Promise<voi
 
 // Two at the same moment take turns here, and the second reads what the first committed.
 function lockReport(db: PoolClient, id: string) {
-  return one<{ opened: boolean; closed: boolean }>(db,
-    "SELECT opened_at IS NOT NULL AS opened, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1 FOR NO KEY UPDATE", [id]);
+  return one<{ opened: boolean; closed: boolean; preserved: boolean }>(db,
+    "SELECT opened_at IS NOT NULL AS opened, closed_at IS NOT NULL AS closed, preserved FROM reports WHERE id = $1 FOR NO KEY UPDATE", [id]);
 }
 
 // Every opening is a line, since staff saw the report each time; opened_at keeps the first.
@@ -82,8 +82,9 @@ export function openReport(db: PoolClient, staff: string, id: string): Promise<"
   });
 }
 
-export function closeReport(db: PoolClient, staff: string, id: string, outcome: ReportOutcome, note?: string):
-  Promise<"closed" | "not_found" | "already_closed" | "not_opened" | "bad_outcome" | "bad_note"> {
+export function closeReport(db: PoolClient, staff: string, id: string, outcome: ReportOutcome, note?: string,
+  expected?: { preserved: boolean; closed: boolean }):
+  Promise<"closed" | "not_found" | "already_closed" | "not_opened" | "bad_outcome" | "bad_note" | "changed"> {
   // What the database would refuse with the one fixed word has a word of its own, before it is asked (F-T-053-228).
   if (!REPORT_OUTCOMES.includes(outcome)) return Promise.resolve("bad_outcome");
   // Counted in characters, as the database counts.
@@ -91,6 +92,7 @@ export function closeReport(db: PoolClient, staff: string, id: string, outcome: 
   return inCaller(db, async () => {
     const report = await lockReport(db, id);
     if (!report) return "not_found";
+    if (expected && (report.closed !== expected.closed || report.preserved !== expected.preserved)) return "changed";
     if (report.closed) return "already_closed";
     if (!report.opened) return "not_opened";
     // Never before the opening, also when the clock was set back in between.

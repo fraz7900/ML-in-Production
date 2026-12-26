@@ -4,7 +4,6 @@ import type { AccountStatusReason } from "@yaarian/shared";
 import type { Pool } from "pg";
 
 import { transactWithin } from "../budget.js";
-import { one } from "../db.js";
 import { Delivery } from "../delivery.js";
 import { HttpError } from "../http.js";
 import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
@@ -38,13 +37,7 @@ async function close(pool: Pool, staff: string, reportId: string, outcome: Repor
   let wrote = false;
   try {
     return await transactWithin(pool, DECISION_BUDGET_MS, async (db) => {
-      if (expected) {
-        const row = await one<ExpectedReport>(db,
-          "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1 FOR NO KEY UPDATE", [reportId]);
-        if (!row) return { answer: "not_found" as const };
-        if (row.preserved !== expected.preserved || row.closed !== expected.closed) return { answer: "changed" as const };
-      }
-      const answer = await closeReport(db, staff, reportId, outcome, note);
+      const answer = await closeReport(db, staff, reportId, outcome, note, expected);
       wrote = answer === "closed";
       return { answer };
     });

@@ -204,14 +204,13 @@ export function preserve(services: DecisionServices, staff: string, reportId: st
   expected?: { preserved: boolean }): Promise<Decision> {
   return decide(services, async (db) => {
     if (!ReportId.safeParse(reportId).success) return { answer: "not_found" };
-    if (expected) {
-      const row = await one<{ preserved: boolean }>(db,
-        "SELECT preserved FROM reports WHERE id = $1 FOR NO KEY UPDATE", [reportId]);
-      if (!row) return { answer: "not_found" };
-      if (row.preserved !== expected.preserved) return { answer: "changed" };
+    if (expected?.preserved) {
+      const row = await one<{ preserved: boolean }>(db, "SELECT preserved FROM reports WHERE id = $1", [reportId]);
+      return { answer: !row ? "not_found" : row.preserved ? "already" : "changed" };
     }
     if (!await preserveReport(db, reportId)) {
-      return { answer: await one(db, "SELECT 1 FROM reports WHERE id = $1", [reportId]) ? "already" : "not_found" };
+      const exists = Boolean(await one(db, "SELECT 1 FROM reports WHERE id = $1", [reportId]));
+      return { answer: !exists ? "not_found" : expected ? "changed" : "already" };
     }
     await writeStaffLog(db, { staff, action: "preserve", reportId });
     return { answer: "done" };
