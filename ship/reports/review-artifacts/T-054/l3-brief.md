@@ -1,0 +1,20 @@
+# T-054 L3: the app's lines joined, and the look of the screens with people
+
+Main checkout `/home/fraz79/projects/paseo-trial-repo` (read only): `tasks/T-054.md`; `ship/reports/review-artifacts/T-054/l1-l3-brief.md` (values, "Must stay", what the pictures may not decide), `l2-brief.md` (commands, checks, the end: the same here); the pictures `data/mvp/look-a/sheet-3.jpg`, `sheet-4.jpg`, `look-A.jpg`, `sheet-9-dark.jpg`.
+
+## Step 1: `agent/T-054-j1-app-joined`
+From `62d0a77e` (L2) merge plainly, one after the other: `60b801db` (T-048 A7i with A7h2: return to the app, search, the check, the walk) and `9c3f2cbf` (T-055: bio, "Edit your profile", "Ask a question", the question on top of the chat, with the contract). Merge commits hold only the joining. After each: typecheck, lint, the walk in light and dark. What is new on the joined screens and still without the theme (words without a style, `opacity` for a disabled button, `Switch`) becomes one small commit of its own. Then the full app run. Push and report the head; go on with step 2 without waiting. A later small line (A7j, "Report message" opens its form) is sent to you to merge.
+
+## Step 2: `agent/T-054-l3-people`, at most about 350 lines with tests
+1. **The tabs:** one row at the bottom, four equal parts (Friends, Find friends, Requests, Settings), the chosen one in the action colour with a second sign that is not colour (bold and a short line above it). At 360 wide and at twice the letter size the words may wrap inside their part, but the row stays one row and nothing is cut. No icons (there is no icon package). A number of waiting requests only if the app shows one today.
+2. **Search:** the choice of interests and languages in a tile, results as tiles: circle with the first letter, name, what both have in common first (the app knows the own profile: "You both like music", "You both speak Urdu"; this is a new sentence and allowed; nothing in common: the line is left out), then chips, the bio in two lines. The whole tile can be tapped, as today.
+3. **Languages by their names:** a table in the app for every code of the server's list (`services/backend` `LANGUAGES`), English names ("Urdu", "English"), used everywhere a code is shown or read out, also inside the ready-made sentences ("We both speak Urdu!": `renderIntro` gives the code; put the name in before it is shown, without changing `packages/shared`); a code without a name shows the code. A test compares the table with the server's list. Interests: the slug with a capital and spaces ("Old film songs"), same way.
+4. **Profile:** circle, name, bio, chips; "Send friend request" is the one main button, "Ask a question" plain; the hellos and the questions as chips; "Report" and "Block" at the end, plain and quiet; Block's last step is red.
+5. **Requests:** a tile for each: circle, name, the words of the request (a question stands out as a heading), "Accept" filled, "Decline" plain. Sent ones quieter.
+6. **Friends:** a row for each in a tile, circle and name, at least 56 high.
+7. **Chat:** own messages right on the action colour, the other's left on a tile, corners 20, at most 85 % wide; "Report message" small and grey under the other's message, still 48 high to tap; the opener as a quiet tile in the middle on top; the field and "Send" in one row at the end, growing to five lines; "Report" and "Block" quiet at the very end, as in the profile.
+8. **The report form and the notices:** chips for the reasons, one main button "Send report".
+
+What the app does, asks and says stays, except the two things allowed above (common interests, names of languages and interests); every older test keeps its expectations of words except those that show a code. Reading order, labels, guards, live regions as today. Every screen in the walk, light and dark, and once at twice the letter size.
+
+**Before step 2:** write me in at most 10 lines what each screen will look like where the pictures and today's app differ, and what is unclear, with your recommendation; I answer while you do step 1.
