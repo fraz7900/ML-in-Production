@@ -61,7 +61,7 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
       questionWidth = 0;
       lastLines = [];
       lastPrompt = "";
-      output.write("The window width changed. Press Enter to go back.\n");
+      output.write("Press Enter to go back because the window width changed.\n");
       return;
     }
     reader.setPrompt(lastPrompt);

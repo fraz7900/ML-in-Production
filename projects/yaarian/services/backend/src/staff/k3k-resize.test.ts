@@ -14,6 +14,7 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
     { finding: 465, width: 18 },
     { finding: 712, width: 80 },
     { finding: "unchanged", width: 160 },
+    { finding: "ordinary resize", width: 80 },
     { finding: "report outcome", width: 80 },
     { finding: "reason choice", width: 80 },
   ])("$finding: resumes the staff command at $width columns", async ({ finding, width }) => {
@@ -47,11 +48,13 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
         type("4"); await waitFor("Type the exact handle");
         type(person.handle); await waitFor("Type close");
       }
-      send("C-z");
-      await waitFor("Stopped");
+      if (finding !== "ordinary resize") {
+        send("C-z");
+        await waitFor("Stopped");
+      }
       if (width !== 160) tmux("resize-window", "-t", "t", "-x", String(width));
       expect(tmux("display-message", "-p", "-t", "t", "#{pane_width}").trim()).toBe(String(width));
-      type("fg");
+      if (finding !== "ordinary resize") type("fg");
       await expect.poll(() => /Press Enter|Type close|Window is too narrow/.test(pane())).toBe(true);
       const resumed = pane();
       if (finding === "reason choice") {
@@ -66,7 +69,7 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
         expect(pane()).toContain("Done.");
         expect(pane()).not.toContain("Nothing was done.");
         expect((await actions()).filter((action) => action === "preserve")).toHaveLength(1);
-      } else if (width === 160) {
+      } else if (width === 160 || finding === "ordinary resize") {
         expect(resumed).toContain("Type close");
         expect(resumed).toContain(person.handle);
         type("close");
