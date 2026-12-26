@@ -14,12 +14,13 @@ import type { Services } from "../services.js";
 import { endTalkRequestsBetween } from "../talk/end.js";
 
 // The one function that keeps a report. False: there is none, or it was kept already (a second keeping changes nothing).
-export async function preserveReport(db: Db, id: string): Promise<boolean> {
+// When onlyIfClosed is given, also requires (closed_at IS NOT NULL) = onlyIfClosed in the same statement (T-053 K3g).
+export async function preserveReport(db: Db, id: string, onlyIfClosed?: boolean): Promise<boolean> {
   const result = await db.query(`
     UPDATE reports SET preserved = true, preserved_at = statement_timestamp(),
       retain_until = GREATEST(retain_until, statement_timestamp() + interval '8760 hours')
-    WHERE id = $1 AND NOT preserved
-  `, [id]);
+    WHERE id = $1 AND NOT preserved AND ($2::boolean IS NULL OR (closed_at IS NOT NULL) = $2)
+  `, [id, onlyIfClosed ?? null]);
   return result.rowCount === 1;
 }
 

@@ -24,7 +24,7 @@ export interface Decisions {
   suspend: (accountId: string, reason: AccountStatusReason, expected?: ExpectedAccount) => Promise<Decision>;
   ban: (accountId: string, reason: AccountStatusReason, expected?: ExpectedAccount) => Promise<Decision>;
   lift: (accountId: string, expected?: ExpectedAccount) => Promise<Decision>;
-  preserve: (reportId: string, expected?: { preserved: boolean; closed?: boolean }) => Promise<Decision>;
+  preserve: (reportId: string, expected?: { preserved: boolean; closed: boolean }) => Promise<Decision>;
   close: (reportId: string, outcome: ReportOutcome, note: string, expected?: ExpectedReport) => Promise<Closing>;
   emptyBio: (accountId: string, seen: string) => Promise<Decision>;
 }
@@ -191,15 +191,16 @@ async function freshReport(deciding: Deciding, reportId: string) {
 }
 
 function expectedOf(fresh: { accountId: string; status: string; reason: string | null; until: Date | null;
-  deletedByPerson: boolean; barLogN?: string | null }): ExpectedAccount {
+  deletedByPerson: boolean; barLogN: string | null }): ExpectedAccount {
   return {
     accountId: fresh.accountId, status: fresh.status as ExpectedAccount["status"],
     reason: fresh.reason, until: fresh.until, deletedByPerson: fresh.deletedByPerson,
-    ...fresh.barLogN !== undefined && { barLogN: fresh.barLogN },
+    barLogN: fresh.barLogN,
   };
 }
 
 async function closeFrom(deciding: Deciding, view: ReportView): Promise<string[]> {
+  deciding.onDecision?.("idle");
   const { terminal } = deciding;
   const list = REPORT_OUTCOMES.map((outcome, i) => `${i + 1} ${said(outcome)}`).join("   ");
   const outcome = REPORT_OUTCOMES[Number(await terminal.ask(`Result: ${list} `)) - 1];

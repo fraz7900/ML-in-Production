@@ -175,6 +175,7 @@ describe.skipIf(skipDbTests)("T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 4
     const snap = (await t.shown(readAccountConfirm(t.pool, { staff: "s1" }, b.id)));
     const expected: ExpectedAccount = {
       accountId: snap.accountId, status: "suspended", reason: "rules", until: null, deletedByPerson: false,
+      barLogN: snap.barLogN,
     };
     expect((await lift(services(), "s1", b.id, { ...expected, accountId: "acct_other" })).answer).toBe("changed");
     expect((await lift(services(), "s1", b.id, { ...expected, status: "banned" })).answer).toBe("changed");
