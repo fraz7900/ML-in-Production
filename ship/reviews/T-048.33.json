@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "a1fc1a1c8bc44ba31790fac85d4155ad3bbd456e",
+  "base": "658720ff11b7d2b91fe28bd73b3c890c8cd35ec7",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "a0234308-c59e-47c0-a43e-35fe6e6ee09d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:37:24.818475+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. No open BLOCKER or MAJOR. Range 658720ff..a1fc1a1c, judged at 39b4afe8. F-T-048-441 and 442 fixed. Point of another task: F-T-053-352 fixed for one lost status question; a second loss in a row is F-T-048-471. 3000 random orders of socket failures, renewals (slow, lost, refused), status answers and returns to the app, with 3632 checks after three failures: never two renewals at once, a renewal always sent after the failures, no storm, never signed out without our own 401. The random part only shortens the socket waits and lengthens the wait before a renewal is tried again, so it never makes the first check late. A renewal that was out while the phone slept still leads to the status question. Of 40 own faults, each with its own cache and each proven to have loaded, 38 are seen. One of the other two changes no behaviour (callsClient, slice A6a1); the other is a small test gap here: no test notices when statusWanted is not cleared for the next session, which costs one more status question. Typecheck and lint clean; touched tests and neighbours pass. Not verified: a real network, a phone, a real server.",
+    "findings": [
+      {
+        "id": "F-T-048-441",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 366,
+        "title": "A renewal sent before revocation can suppress the only check after three connection failures",
+        "evidence": "[missing context] A check that finds a renewal out now waits for its answer and sends its own afterwards. The second reviewer's probe passes unchanged, and no order of 3000 random ones left the check out.",
+        "test": "data/t048-a6-opus-r1/own/renewals.test.ts, '441, 352: 3000 random orders'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-442",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 156,
+        "title": "Clients with simultaneous failures retry renewal in lockstep",
+        "evidence": "[missing context] Socket waits and the wait before a renewal is tried again now have a random part. Read and tested: a capped socket wait is 15 to 30 s, the next try of a renewal 16 to 30 s. Faults that take either random part out are seen by the tests. (The line is that of the first report.)",
+        "test": "the second reviewer's probe for 442 (unchanged, passes); own faults noSpread and noSocketSpread",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-471",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 458,
+        "title": "If the check's own status question is lost, it is not asked again while the socket goes on failing",
+        "evidence": "[missing context] statusWanted is cleared before the question is sent, and nothing sets it again when the question fails. In the real app, with two status questions lost in a row, 120 more socket failures in an hour and a return to the app asked nothing more: the person stays on the normal screens without a connection and does not see that they are suspended. Any ordinary request the server refuses for the suspension still finds it, so it needs two losses and a person who does nothing. Clearing statusWanted only after an answer would close it.",
+        "test": "data/t048-a6-opus-r1/own/lostStatus.test.ts, second case, and own/renewals.test.ts, last case (both red on purpose)",
+        "decision": null
+      }
+    ]
+  }
+}

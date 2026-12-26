@@ -1,0 +1,4 @@
+{
+  "summary": "PASS. K2c 7c7fb6df..e4cf6298. Joined listener retry, ordering and coalescing tests passed. Read both status checks in warm-up and the separate notice job, discovery filter, friend and talk list and call ending paths. The timer is independent of LISTEN. A backlog can delay immediate passes, and the timer remains necessary. The skipped-row plus lift failure belongs to the K2 lift (401). Rechecking a current cause is deliberate in calls-must-end.test.ts. Do not weaken that recheck. Opus 286 and 287 acknowledged, 288 and 289 repaired by f6128ce2. Did not repeat every Opus combination, full suite, actual push or LiveKit.",
+  "findings": []
+}

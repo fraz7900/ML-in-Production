@@ -1,0 +1,4 @@
+{
+  "summary": "PASS. K2b 8452e3f5..7c7fb6df. Joined channel.mts used two app instances, one socket on each for the same viewer. Each received exactly one friend.request.updated. Separate LISTEN saw 1000 decided notifications for 1000 committed resuspensions with 1000 lines in 9.93 s (review.mts, no pending requests in that batch). Each instance rereads independently. Block events are local, so multiple servers cannot in general promise equivalent delivery and are outside M1. No durable replay. After a database connection error subscriptions close and a new socket starts listening. No real restart or month-long idle test. Opus 257 fixed at e4cf6298, 256, 258, 259 at 4ed532f9. No full suite.",
+  "findings": []
+}

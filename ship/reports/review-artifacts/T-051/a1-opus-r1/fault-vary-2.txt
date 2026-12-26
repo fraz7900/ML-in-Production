@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED vary /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend/src/client-version.ts
+ ❯ src/accept-marker.test.ts (23 tests | 1 failed | 22 skipped) 1972ms
+   ❯ T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) (23)
+     ❯ Call-View negotiation (4)
+       × sends private, no-store on call creation, GET and action replies 437ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/accept-marker.test.ts > T-014 accepting-session marker (requires compose; YAARIAN_DB_TESTS=0 skips) > Call-View negotiation > sends private, no-store on call creation, GET and action replies
+AssertionError: expected 'client-version' to contain 'call-view'
+
+Expected: "call-view"
+Received: "client-version"
+
+ ❯ src/accept-marker.test.ts:280:64
+    278|       for (const reply of replies) {
+    279|         expect(reply.headers["cache-control"]).toBe("private, no-store…
+    280|         expect(String(reply.headers.vary ?? "").toLowerCase()).toConta…
+       |                                                                ^
+    281|       }
+    282|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 skipped (23)
+   Start at  18:41:33
+   Duration  3.11s (tests 66%, transform 22%, import 12%)
+

@@ -1,0 +1,64 @@
+staging as such: true
+DEPLOY_ENV (everywhere) must be `development`, `test`, `staging` or `production` | unsaid in staging: false | unsaid in development: true
+DATABASE_URL (staging) unreachable or not Postgres: no start | unsaid in staging: false | unsaid in development: true
+REDIS_URL (staging) not a `redis:` or `rediss:` address: no start; unreachable: not ready | unsaid in staging: false | unsaid in development: true
+DISCOVERY_CURSOR_SECRET (staging) under 32 characters: no start; changed: cursors in use stop working | unsaid in staging: false | unsaid in development: true
+CONSENT_ERA (staging) lower than the database's: no start (see "Restoring from a backup") | unsaid in staging: false | unsaid in development: true
+INVITATION_REQUIRED (staging) `true` or `false` | unsaid in staging: true | unsaid in development: true
+FRIEND_CALLS_ENABLED (staging) `true` or `false` | unsaid in staging: true | unsaid in development: true
+MIN_CLIENT_VERSION (optional) not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | unsaid in staging: true | unsaid in development: true
+LIVEKIT_URL (staging) must be `wss://` with a DNS name; a host that does not exist: the start is good, calls answer 503 | unsaid in staging: false | unsaid in development: true
+LIVEKIT_API_KEY (staging) wrong: calls fail at LiveKit | unsaid in staging: false | unsaid in development: true
+LIVEKIT_API_SECRET (staging) under 32 characters: no start; wrong: calls fail at LiveKit | unsaid in staging: false | unsaid in development: true
+LIVEKIT_WEBHOOK_ENABLED (staging, `true`) off: no join is checked | unsaid in staging: false | unsaid in development: true
+LIVEKIT_ROOM_SCOPE (staging, `exclusive`) anything else in staging: no start | unsaid in staging: false | unsaid in development: true
+LIVEKIT_WEBHOOK_PORT (optional) the same as `PORT`, or `0` in staging: no start | unsaid in staging: true | unsaid in development: true
+LIVEKIT_SWEEP_ENABLED (optional) `true` in staging: no start | unsaid in staging: true | unsaid in development: true
+LIVEKIT_INVENTORY_INTERVAL_SECONDS 1 to 3600 as said
+LIVEKIT_INVENTORY_ROOMS_PER_PASS 1 to 1000 as said
+LIVEKIT_TOKEN_TTL_SECONDS 1 to 60 as said
+CALL_OCCUPANCY_ENABLED (leave unset) `true` in staging: no start until the test with a real LiveKit has passed | unsaid in staging: true | unsaid in development: true
+CALL_RING_TIMEOUT_SECONDS 1 to 120 as said
+CALL_MAX_DURATION_MINUTES 1 to 525600 as said
+JOIN_CHECK_LOCK_WAIT_MS 1 to 60000 as said
+ROOM_CLEANUP_ALERT_ATTEMPTS at least 1 as said
+ROOM_CLEANUP_ALERT_AGE_SECONDS at least 1 as said
+PORT (optional) taken or out of range: no start | unsaid in staging: true | unsaid in development: true
+DB_MAX_CONNECTIONS (optional) the four pools must leave 10 of it free | unsaid in staging: true | unsaid in development: true
+DB_FOREGROUND_POOL_SIZE (optional) must hold the viewer slots, the pre-auth pool and 3 more | unsaid in staging: true | unsaid in development: true
+DB_MAINTENANCE_POOL_SIZE at least 1 as said
+DB_DELIVERY_POOL_SIZE at least 1 as said
+DB_PRE_AUTH_POOL_SIZE at least 2 as said
+DB_VIEWER_SLOTS (optional) see `DB_FOREGROUND_POOL_SIZE` | unsaid in staging: true | unsaid in development: true
+CONSENT_V3_ENABLED (leave unset) `true` in staging: no start | unsaid in staging: true | unsaid in development: true
+WARMUP_MIN_MESSAGES_EACH 0 or more as said
+WARMUP_MIN_AGE_HOURS 0 or more as said
+REPORT_RETENTION_DAYS 1 to 365000 as said
+TALK_REQUESTS_PER_DAY 1 to 1000 as said
+TALK_REQUESTS_PER_PERSON_PER_DAY 1 to 100 as said
+TALK_OPEN_FOR_RECIPIENT 1 to 100 as said
+TALK_SHOWN_PER_RECIPIENT_PER_DAY 1 to 1000 as said
+TALK_REQUEST_TTL_SECONDS 1 to 300 as said
+TALK_REQUEST_RETENTION_HOURS 24 to 48 as said
+PRACTICE_CALL_MINUTES 1 to 60 as said
+cursor secret of 31 refused
+LiveKit secret of 31 refused
+the README's text plus one starts
+ws address refused
+wss number refused
+room scope own_calls refused
+webhook port as PORT refused
+webhook port 0 refused
+sweep on refused
+occupancy on refused
+consent v3 on refused
+webhook off refused
+version 1 refused
+version 0.1.0 starts
+http redis refused
+rediss starts
+pools too large refused
+pools 32 starts
+foreground too small refused
+foreground 8 starts
+era 0 refused

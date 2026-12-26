@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "f06bb521082e47c93b1c5f84cdb420832d6dfc67",
+  "base": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "313f6c74-85f3-4951-aebf-ceb8124100b8"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/calls/must-end.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts",
+    "projects/yaarian/services/backend/src/rooms/eligibility.ts"
+  ],
+  "written_at": "2026-12-26T00:37:24.604353+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J2a, friend calls off at the server (f6128ce2..f06bb521), round 1, looked at on 819bb174. No open BLOCKER or MAJOR; four MINOR. OFF IS OFF: with the image yaarian-backend:first-test-2, a real LiveKit, and states left by a server that had calls on: a new call 409 conflict, accepting an old ring and repeating an accept 409 not_accepted, a token 403 not_accepted; no friend call was stored, no ring event, room or token came. A token given before the restart still joined the old room 0.2 s after the start and was removed about 0.3 s after its webhook; the loop ended ring and calls about 3.05 s after the start, a person already connected was cut off at 4.0 s, all rooms were gone at 5 s and the old token joined no more; no clean-up or provisioning was left. THE REFUSAL: 60 requests each for a friend, others' friendship, blocked by, suspended friend, deleted friend and an id that does not exist all got 409 {\"error\":\"conflict\"}; medians 4.5 to 4.9 ms, 90 % 5.9 to 7.4 ms, in no order of kind; the check stands behind sign-in, parsing and rate limit and before anything about a pair is read. The app would show 'Calls are unavailable right now. Try again later.', and has no start button (CALL_START_ENABLED is false). WHAT PROTECTS: decline, cancel, end, block and deletion worked while off (200, 204), suspension, sweeps and must-end loop too; practice alone on had its whole life, friend calls alone on too. ON IS AS BEFORE: 132 lines of the calls' whole life (ring, decline, cancel, expiry, accept, repeats, tokens, joins told, end, blocks, deletion, suspension, consent, practice) are the same on the image of before and the new one, but for a clean-up count that depends on timing and the new commit line. TESTS: 87 files, 1989 passed, 7 skipped, 0 failed (calls, rooms, joins, webhook, talk, staff, config, start and stop, lock scans with 66 sites and 0 violations); typecheck, tsc of scripts and lint of the changed files exit 0. FAULTS: each proved to be loaded, controls green; removing any one of the checks (create, accept, room, missed push, token and join, loop) turns the tests red, as do a refused hang-up, a loop that also ends practice, a default of true in staging and a new route. The faults that stay green are F-T-051-266 and F-T-051-267. Not verified: the app on a phone, a delivery of a webhook by LiveKit itself (I signed the join event), a real push provider (there is none), the full test run (builder's count: 3000).",
+    "findings": [
+      {
+        "id": "F-T-051-266",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-off.test.ts",
+        "line": 197,
+        "title": "No test has friend calls off and practice on for the room, the token and the join",
+        "evidence": "[ordinary mistake] Two faults stay green in calls-off.test.ts and in the practice tests beside it (talk/accept, rooms-kind, rooms-s4): prepareRoom refusing every kind while FRIEND_CALLS_ENABLED is false (routes.ts:302 without the kind), and the gate in rooms/eligibility.ts:103 moved before the practice branch. With either one the friend switch would also stop practice calls: no room, no token, and whoever joins is removed. Only the loop is tested in that state (line 197). The code itself is right: on the image with friend calls off and practice on, a practice call had its whole life. That is the state the server will have when practice starts before friend calls. Proposal: one test with friend calls off and practice on that accepts a practice call and gets a room, a token and an allowed join.",
+        "test": "data/t051-j2-opus-r1/repro/run-faults.mjs room-check-for-every-kind eligibility-check-before-practice; logs/faults.txt; the working case: logs/life-off.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-267",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls-off.test.ts",
+        "line": 249,
+        "title": "The test over all routes names every route of the app, but 12 of its writing routes only ever answer 400",
+        "evidence": "[ordinary mistake] The seven bodies fit calls and consents only. Counted in the run with calls off: POST accounts, friend-requests, friend-requests actions, messages, reports, session/renew, talk-requests, v2 consent confirm and PUT call-settings, practice, profile answer 400 each time; talk-requests actions 400, 404 or once 409. So nothing behind their parsing is looked at. A ring planted in a sent chat message or in a stored talk request stays green (the second also in talk/routes.test.ts). DELETE and POST blocks are left out on purpose, and the webhook has its own listener, so a new route there is not noticed either. A new route in the app is noticed (list of names, fault red). I rate it MINOR because the product holds: these routes were used with calls off on the image and nothing rang, and I found no way from them to a room, token or ring by reading. But criterion 5 of the brief is proven for calls and consents only. Proposal: one valid body for each route, and a check that each route has at least one answer below 300, or is named as an exception.",
+        "test": "data/t051-j2-opus-r1/logs/routes.txt (lines ROUTE off); repro/run-faults.mjs a-message-rings stored-talk-request-rings webhook-tells-a-token; logs/faults-added.txt, logs/faults.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-268",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 76,
+        "title": "'Nothing is pushed' while calls are off is too much: the push for a mutual consent still goes to the friend",
+        "evidence": "[missing context] Consents go on as before, as the brief wants, and with them the push consent.mutual (consent/routes.ts:216, consent/notice.ts:204) that tells the friend that both have allowed calls. The consent notice tests, run with the switch off, still get their pushes. The new test counts only pushes whose kind begins with 'call.' and says nothing about it. No call comes of it, and today no mounted screen of the app has the consent switch, so only an old or changed app gets there; but the friend would be told of calls that the server refuses. Proposal: write 'no call push' and name this one, or do not send it while calls are off.",
+        "test": "data/t051-j2-opus-r1/repro/run-faults.mjs consent-while-off; logs/consent-off.txt (the red one there is only a journey that starts a call and gets 409)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-269",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 74,
+        "title": "The README does not say that an older server ignores FRIEND_CALLS_ENABLED and has calls on",
+        "evidence": "[missing context] For invitation codes line 70 says it ('a server from before migration 036 ignores the setting'); for friend calls the sentence is missing. The image yaarian-backend:first-test, still on this machine and one name away from first-test-2, started with FRIEND_CALLS_ENABLED=false says nothing, answers POST /v1/calls with 201 and the friend hears call.ringing. So a rollback, or the wrong tag, during the first outside test switches friend calls on in silence. Proposal: one sentence like line 70, with the first commit that knows the setting.",
+        "test": "data/t051-j2-opus-r1/repro/life.mjs against first-test with the switch off; logs/life-old-off.txt",
+        "decision": null
+      }
+    ],
+    "previous": []
+  }
+}

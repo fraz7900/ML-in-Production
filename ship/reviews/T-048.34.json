@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "1afa7c4198bf560d2eea619a610401ada55f9b02",
+  "base": "a1fc1a1c8bc44ba31790fac85d4155ad3bbd456e",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "a0234308-c59e-47c0-a43e-35fe6e6ee09d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:37:24.909897+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. No open BLOCKER or MAJOR. Range a1fc1a1c..1afa7c41, judged at 39b4afe8. F-T-048-421, 422, 425, 447 and 448 fixed, with small remainders in F-T-048-476 to 478. Point of another task: F-T-053-361 fixed (the first tap counts, bound to its token). 13 forms of the saved sign-in with 11 forms of the mark: nobody is signed in as somebody else and nobody is locked out; trying again, giving up or a new registration always works and survives a restart. A store that is locked for a moment gives the sign-in back by itself on a return to the app, so 'can only be given up' is true only for a value that is really damaged, and there it is right. Two of the second reviewer's probes are red for a good reason: 421 asserts the old behaviour, and 448 waits in a way that does not use the controller's timer. Typecheck and lint clean; touched tests and neighbours pass. Not verified: a phone's real secure storage, a real server.",
+    "findings": [
+      {
+        "id": "F-T-048-421",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 189,
+        "title": "An unrecognised stored shape silently deletes even a usable token",
+        "evidence": "[missing context] An unreadable sign-in now stays in the store until the person gives it up, and they can try again, give up or register. The case beside a readable mark about another account is F-T-048-476. (The line is that of the first report.)",
+        "test": "data/t048-a6-opus-r1/own/storage.test.ts, '421, 422: every form of the sign-in with every form of the mark'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-422",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 271,
+        "title": "An unreadable cleanup intent can erase a different valid session",
+        "evidence": "[missing context] An unreadable mark no longer erases a good sign-in beside it. With no sign-in in the store, it never catches the account that is made next, also when the app stops between two writes.",
+        "test": "data/t048-a6-opus-r1/own/storage.test.ts, first two cases",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-425",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/accountTexts.ts",
+        "line": 33,
+        "title": "The one-year visibility warning omits continuing access by friends",
+        "evidence": "[missing context] The sentence now names friends first, then others and the year. It is simple, and true for an active account with a profile. The exception is F-T-048-478.",
+        "test": "the second reviewer's probe for 425 (unchanged, passes)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-447",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 499,
+        "title": "Contradictory registration responses give definitive advice",
+        "evidence": "[missing context] Definite advice is given only when word and status belong together. Faults that accept the word at any status are seen by the tests.",
+        "test": "data/t048-a6-opus-r1/own/words.test.ts; own faults codeAnyStatus, dayAnyStatus and oldAnyStatus",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-448",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 505,
+        "title": "A registration that never settles disables Continue across screen rebuilds",
+        "evidence": "[missing context] After 10 s the registration is given up and Continue works again. If the answer was lost after the server had made the account, the next try needs no new code and one living account is left; a late 201 is ignored. What the limit newly allows is F-T-048-477.",
+        "test": "data/t048-a6-opus-r1/own/register.test.ts, first case",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-476",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/sessionStore.ts",
+        "line": 353,
+        "title": "A damaged sign-in, or a good one beside a later build's mark, can still be erased without a word",
+        "evidence": "[missing context] Two remainders of 421 and 422. (1) sessionKeyHeldBy counts a value it cannot parse as held by the owners of the mark. A damaged sign-in beside a readable mark that names another account is therefore erased, and the person sees the start screen without being asked. (2) CleanupRecord drops fields it does not know. A mark of a later build whose owners stand under a new name reads as a mark without owners, and that erases a good sign-in. Both need a rare state, (2) also a step back to an older build. Before these slices both were erased too.",
+        "test": "data/t048-a6-opus-r1/own/storage.test.ts: the row 'cut off | other's' of the printed table, and the last case (red on purpose)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-477",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 505,
+        "title": "The registration that was given up is not broken off and can later replace the account just made",
+        "evidence": "[ordinary mistake] withDeadline is called without passing a signal on to registerApi, so the first request stays out after its 10 s. If it reaches the server only after the second try has made account B, the server replaces the phone's unused account by a new one. In the probe the phone then holds a sign-in of a dead account, and the living one is known to nobody. The person has to register again. It needs a request that is held for more than 10 s on its way there and a quick second try. Breaking the request off at the limit makes it much rarer, though it cannot call back a request that is already on its way. The server part of the probe is a stand-in that follows auth/replace.ts.",
+        "test": "data/t048-a6-opus-r1/own/register.test.ts, second and third case (red on purpose)",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-478",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/accountTexts.ts",
+        "line": 33,
+        "title": "The sentence about the visible profile is not true for a suspended person or one without a profile",
+        "evidence": "[missing context] The server shows a profile only when the account is active and the profile is set (visibleProfileSql in services/backend/src/db.ts). A person who signs out from the suspended screen, or before making a profile, reads 'Friends can still see your profile', which nobody can. It errs on the careful side. Found by reading.",
+        "test": "none; by reading",
+        "decision": null
+      }
+    ]
+  }
+}

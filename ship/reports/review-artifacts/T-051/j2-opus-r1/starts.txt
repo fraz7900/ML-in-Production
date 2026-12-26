@@ -1,0 +1,29 @@
+the block, filled | up, stopped in 158 ms | {"exit":0,"ms":2211} | stdout | {"commit":"819bb17418cd32de9cc5b70f69d1bfe6c580f65e"} | stderr | 
+the block as it stands | no start | {"exit":1,"ms":923} | stdout |  | stderr | startup_failed
+as it stands, but the database filled in | no start | {"exit":1,"ms":923} | stdout |  | stderr | startup_failed
+as it stands, database and cursor secret filled in | no start | {"exit":1,"ms":926} | stdout |  | stderr | startup_failed
+without DEPLOY_ENV | no start | {"exit":1,"ms":930} | stdout |  | stderr | deploy_env_required
+without REDIS_URL | no start | {"exit":1,"ms":920} | stdout |  | stderr | startup_failed
+without DATABASE_URL | no start | {"exit":1,"ms":1028} | stdout |  | stderr | startup_failed
+without DISCOVERY_CURSOR_SECRET | no start | {"exit":1,"ms":1025} | stdout |  | stderr | startup_failed
+without CONSENT_ERA | no start | {"exit":1,"ms":1026} | stdout |  | stderr | startup_failed
+without INVITATION_REQUIRED | no start | {"exit":1,"ms":838} | stdout |  | stderr | invitation_setting_required
+without FRIEND_CALLS_ENABLED | no start | {"exit":1,"ms":813} | stdout |  | stderr | friend_calls_setting_required
+without LIVEKIT_URL | no start | {"exit":1,"ms":826} | stdout |  | stderr | startup_failed
+without MIN_CLIENT_VERSION | up, stopped in 138 ms | {"exit":0,"ms":957} | stdout | {"commit":"819bb17418cd32de9cc5b70f69d1bfe6c580f65e"}
+{"error":"min_client_version_unset"} | stderr | 
+without LIVEKIT_API_KEY | no start | {"exit":1,"ms":675} | stdout |  | stderr | startup_failed
+without LIVEKIT_API_SECRET | no start | {"exit":1,"ms":700} | stdout |  | stderr | startup_failed
+without LIVEKIT_WEBHOOK_ENABLED | no start | {"exit":1,"ms":779} | stdout |  | stderr | startup_failed
+without LIVEKIT_ROOM_SCOPE | no start | {"exit":1,"ms":715} | stdout |  | stderr | startup_failed
+database not there | no start | {"exit":1,"ms":723} | stdout |  | stderr | startup_failed
+database password wrong | no start | {"exit":1,"ms":827} | stdout |  | stderr | startup_failed
+no such database | no start | {"exit":1,"ms":818} | stdout |  | stderr | startup_failed
+Redis not there | no start | {"exit":1,"ms":1957} | stdout | {"error":"internal"}
+{"error":"internal"} | stderr | startup_failed
+LIVEKIT_WEBHOOK_PORT taken | no start | {"exit":1,"ms":922} | stdout |  | stderr | startup_failed
+CONSENT_ERA=0 | no start | {"exit":1,"ms":721} | stdout |  | stderr | startup_failed
+FRIEND_CALLS_ENABLED=TRUE | no start | {"exit":1,"ms":715} | stdout |  | stderr | startup_failed
+FRIEND_CALLS_ENABLED empty | no start | {"exit":1,"ms":714} | stdout |  | stderr | startup_failed
+a commit that is none | up, stopped in 110 ms | {"exit":0,"ms":826} | stdout | {"commit":"unknown"} | stderr | 
+neither invitation nor friend-calls setting | no start | {"exit":1,"ms":633} | stdout |  | stderr | invitation_setting_required

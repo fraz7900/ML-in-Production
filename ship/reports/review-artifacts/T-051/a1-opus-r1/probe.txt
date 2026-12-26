@@ -1,0 +1,92 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: async throw marked commit, close, budget undefined
+211 async close undefined: commit=false {"account":"active","sessions":1,"call":"ringing"}
+
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: async throw marked commit, close, budget undefined 145ms
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: async throw marked commit, close, budget 5000
+211 async close 5000: commit=false {"account":"active","sessions":1,"call":"ringing"}
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: async throw marked commit, barred, budget undefined
+211 async barred undefined: commit=false {"account":"active","sessions":1,"call":"ringing"}
+
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: async throw marked commit, close, budget 5000 86ms
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: async throw marked commit, barred, budget undefined 86ms
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: async throw marked commit, barred, budget 5000
+211 async barred 5000: commit=false {"account":"active","sessions":1,"call":"ringing"}
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: sync throw marked commit, close, budget undefined
+211 sync close undefined: commit=true {"account":"closed","sessions":0,"call":"ringing"}
+
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: async throw marked commit, barred, budget 5000 88ms
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: sync throw marked commit, close, budget undefined 88ms
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: sync throw marked commit, close, budget 5000
+211 sync close 5000: commit=true {"account":"closed","sessions":0,"call":"ringing"}
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: sync throw marked commit, barred, budget undefined
+211 sync barred undefined: commit=true {"account":"active","sessions":0,"call":"ringing"}
+
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: sync throw marked commit, close, budget 5000 90ms
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: sync throw marked commit, barred, budget undefined 78ms
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: sync throw marked commit, barred, budget 5000
+211 sync barred 5000: commit=true {"account":"active","sessions":0,"call":"ringing"}
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 226: nested and later marks
+226 in, nested, after nested, later tx, own client later: [true,false,false,false,false]
+
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 211: sync throw marked commit, barred, budget 5000 77ms
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 226: nested and later marks 7ms
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 227: a database that does not answer the connect, and what the log says
+227 hole: 503 {"error":"internal"}
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 227: a database that does not answer the connect, and what the log says
+227 refused: 500 {"error":"internal"}
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 227: a database that does not answer the connect, and what the log says
+227 log: ["{\"method\":\"GET\",\"route\":\"/v1/me/profile\",\"status\":503,\"duration\":201.51,\"error\":\"internal\"}\n","{\"method\":\"GET\",\"route\":\"/v1/me/profile\",\"status\":500,\"duration\":1.08,\"error\":\"internal\"}\n"]
+
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 227: a database that does not answer the connect, and what the log says 216ms
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 GET /v1/catalog: 200 no-store Client-Version 151
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 HEAD /v1/catalog: 404 undefined undefined 21
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 POST /v1/calls: 400 no-store Client-Version 27
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 GET /v1/me/profile: 404 undefined undefined 21
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 HEAD /v1/me/profile: 404 undefined undefined 21
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 GET /v1/discovery: 400 no-store Client-Version 27
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 POST /v1/accounts: 400 no-store Client-Version 27
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 GET /v1/nothing: 404 undefined undefined 21
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 GET /healthz: 200 undefined undefined 11
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 GET /v1/events: 401 undefined undefined 24
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 GET /v1/talk-requests: 200 private, no-store undefined 12
+
+stdout | ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers
+237 OPTIONS /v1/catalog: 404 undefined undefined 21
+
+ ✓ ../../../../data/t051-a1-opus-r1/a1.probe.test.ts > A1 probes > 237: headers 22ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  18:39:40
+   Duration  2.40s (tests 74%, transform 16%, import 10%)
+

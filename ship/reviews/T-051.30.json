@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "39b4afe8c72dff2d5d80aad545d9b9d1a20de4d8",
+  "base": "1afa7c4198bf560d2eea619a610401ada55f9b02",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "a0234308-c59e-47c0-a43e-35fe6e6ee09d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:37:24.995452+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. No open BLOCKER or MAJOR. Range 1afa7c41..39b4afe8, judged at 39b4afe8. F-T-051-236 to 239, 246, 247 and 256 fixed. Reports from the chat and from a profile, answered 204 and 500 beneath 'please update' and beneath a call's screen, stay silent (8 cases); without a cover they are spoken. Every pair of word and status that our server sends keeps its word; only foreign pairs change, and calls, practice and consent keep their meaning. Point of another task: F-T-052-273 (a call that rings while the deletion is out is spoken beneath the screen; MINOR, pre-existing) stays open, it was not part of this slice; why the new list does not see it is F-T-051-296. Two of the second reviewer's probes are red for a good reason: 237 expects the cached answer to clear the notice, 247 expects the code to stay readable. Tests that were changed on purpose lose nothing of value. Typecheck and lint clean; touched tests and neighbours pass. Not verified: a phone with a screen reader, a real cache on the way to the server, the picture in the task switcher of Android and iOS; the covers over the practice card and the practice part only by reading and the builder's tests.",
+    "findings": [
+      {
+        "id": "F-T-051-236",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 241,
+        "title": "Chat report replies speak through the update cover",
+        "evidence": "[missing context] Late answers beneath a cover are silent, from the chat and from a profile, for 204 and 500, beneath the notice and beneath a call's screen. (The line is that of the first report.)",
+        "test": "data/t048-a6-opus-r1/own/speech.test.ts, 8 cases and their controls",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-237",
+        "severity": "MINOR",
+        "class": "out-of-diff",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/client.ts",
+        "line": 384,
+        "title": "A cached public catalog can clear the notice for the wrong version",
+        "evidence": "[missing context] Repaired on the app's side: the catalog is asked for past every cache (cache no-store and the header no-cache, no-store). Faults that leave out the one or the other are seen by the tests. No real cache was tried.",
+        "test": "own faults cached and noHeader (both seen)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-238",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/errorText.ts",
+        "line": 51,
+        "title": "After rollback the failed action still tells the person to update",
+        "evidence": "[missing context] The line goes when the notice is lifted. (The line number is that of the first report.)",
+        "test": "the second reviewer's probe for 238 (unchanged, passes); own fault lineStays (seen)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-239",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 71,
+        "title": "A rebuilt root can keep a lifted notice after a successful catalog read",
+        "evidence": "[missing context] A rebuilt root follows the lifted notice. (The line is that of the first report.)",
+        "test": "the second reviewer's probe for 239 (unchanged, passes)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-246",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/errors.ts",
+        "line": 53,
+        "title": "Registration asks for a secret on responses other than 403",
+        "evidence": "[missing context] A word counts only with the status our server sends it with, so the code is asked for only at a 403. All pairs in the server's source keep their word. A foreign pair becomes 'internal', a foreign 401 'network' as before.",
+        "test": "data/t048-a6-opus-r1/own/words.test.ts; own fault wordAlone (seen)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-247",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/RegisterScreen.tsx",
+        "line": 99,
+        "title": "An unused code remains in plain view in the background",
+        "evidence": "[missing context] The field shows nothing while the app is not active, and the code is back on return. The fault that shows it while inactive is seen. Whether the phone takes its picture before or after the field is empty was not tried on a phone. (The line is that of the first report.)",
+        "test": "own faults inactiveShows and codeStays (both seen)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-256",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/updateNotice.ts",
+        "line": 7,
+        "title": "Clearing one owner's notice reloads a different owner's catalog",
+        "evidence": "[missing context] Each notice has its own listeners now, so another owner's catalog is not loaded again.",
+        "test": "the second reviewer's probe for 256 (unchanged, passes)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-296",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7Fixes.test.ts",
+        "line": 66,
+        "title": "The list of everything that announces does not see a speaker that stands outside every cover",
+        "evidence": "[missing context] The test checks which files speak and counts useSpoken as silent under a cover. CallLayer calls useSpoken itself (src/ui/CallLayer.tsx:56 and 57), but no provider of the cover stands above it, so there it is never silent. That is why F-T-052-273 is still true while the list is green. The list should say for each speaker which provider stands above it, or CallLayer should be named as an exception until 273 is repaired. A test gap; the behaviour itself is counted only as F-T-052-273.",
+        "test": "data/t048-a6-opus-r1/own/speech.test.ts, last case (red on purpose)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-297",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 32,
+        "title": "Two imports stand on one line",
+        "evidence": "[ordinary mistake] The import of UpdateContext and that of safetyOutboxFor share a line. No effect; lint does not see it.",
+        "test": "none; by reading",
+        "decision": null
+      }
+    ]
+  }
+}

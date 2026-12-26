@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "8452e3f5b05bf58a9cb15c50d56f281294db75e2",
+  "base": "4f9a1b987c2b8e574c21a592bfd6be0c84ad0dc6",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b11892e4-13f6-4632-8ab1-e3888ce3abfb"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/safety/routes.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts"
+  ],
+  "written_at": "2026-12-26T00:37:23.949364+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. K2 4f9a1b98..8452e3f5. F-T-053-401 (BLOCKER) and 402 (MAJOR) persist at f6128ce2. A quick lift can leave a practice call accepted until normal expiry. A control ban ended the same call. D-521 matched both real DELETE paths on the joined version. A friend's original friendship disappeared during suspension and returned after lift. A block removed it. This is observable after lift and needs an explicit limit on the duration of the equality promise. Opus 236, 237, 239 repaired by e4cf6298, 238 and 240–242 by 4ed532f9. 14 selected decision and command tests passed. No real media, device or full suite.",
+    "findings": [
+      {
+        "id": "F-T-053-401",
+        "severity": "BLOCKER",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 131,
+        "title": "A lift before the cleanup retry lets a live practice call survive suspension",
+        "evidence": "[missing context] PROJECT.md, Yaarian product rules for practice and open calls, requires suspension to end live calls. K2 points 2 and 6 rely on that end. The new lift restores active without ensuring a previous bar has ended the call. must-end.ts only rechecks current status. Seed an accepted practice call with practice enabled, hold its row, suspend, let a must-end pass time out (260 ms), lift from a second reader, release the row and run a fresh pass. After another 3.6 seconds the same call is still accepted. A control ban and pass end it. This differs from 287 because all later passes have lost the reason to end it. Have lift leave the bar in force and report busy until its live call has ended, or persist the required end independently of status. The older calls-must-end.test.ts explicitly expects a vanished cause to spare the call after a raw status change. Keep that behavior in the loop and prevent the new lift from clearing the cause prematurely.",
+        "test": "data/astra-a4/review.mts (run from projects/yaarian/services/backend with NODE_ENV=test YAARIAN_TEST_DATABASE=yaarian_astra_a4_test timeout 120 ../../node_modules/.bin/tsx ../../../../data/astra-a4/review.mts, final assertion fails at f6128ce2)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+        "line": 103,
+        "title": "A suspension can start after its specified end has passed",
+        "evidence": "[ordinary mistake] K2 point 1 requires an elapsed end to be refused before anything happens. The clock is checked before the account UPDATE can wait. In deadline.mts pg_stat_activity confirmed the UPDATE was blocked before the deadline. Before releasing the row, the database clock was already past the deadline and the account still active. The decision then answered done, stored suspended and logged a line after the specified end. Repeated in channel.mts. No automatic lift exists. Revalidate against database time after the waits, rolling back the whole decision if expired.",
+        "test": "data/astra-a4/deadline.mts (from projects/yaarian/services/backend with NODE_ENV=test YAARIAN_TEST_DATABASE=yaarian_astra_a4_test timeout 30 ../../node_modules/.bin/tsx ../../../../data/astra-a4/deadline.mts)",
+        "decision": null
+      }
+    ]
+  }
+}

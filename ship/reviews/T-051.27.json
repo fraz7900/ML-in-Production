@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "ea314bd826420951be324ce2ffd83f1d9077bed9",
+  "base": "0d21de6355b83b1acfe57878a0c30c7ad9bc1e47",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6d4a84b3-4393-48f7-b016-53f305ed863f"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-26T00:37:24.522763+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 A1 points 0d21de63..ea314bd8: no BLOCKER, no MAJOR, three MINOR. Status: F-T-051-226 fixed (a refused claim ends only in a rollback: 403 or Restart; at most two restarts, then 503). F-T-051-227 fixed. F-T-051-228 fixed. F-T-051-237 server half fixed. F-T-052-211 fixed for async callbacks, open for one that throws before it returns its promise (F-T-051-346). F-T-052-221 fixed. F-T-052-226 fixed (a nested mark also ends the outer key: it fails closed). F-T-052-227 fixed for a full pool. Tests: 838 of 838 in 36 files (auth, budget, db, client version, lock scans, app, pool); backend typecheck and lint of the changed files clean. Four planted faults, each proved loaded: two were caught (mark by close-account.test.ts, vary by accept-marker.test.ts), two were not (barred, connect) in the files run for them. Not verified: full suite, check.sh, a real proxy or cache, the app against these answers; the restart orders of 226 beyond the builder's test were read, not run.",
+    "findings": [
+      {
+        "id": "F-T-051-346",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 165,
+        "title": "An error thrown before `between` returns its promise still commits half a closing",
+        "evidence": "[ordinary mistake] `uncommitted(between(...))` calls `between` before the guard is entered. The type () => Promise<void> also allows a plain function that throws at once. With HttpError(409, conflict, true) thrown that way, the error goes up with commit=true. closeAccount then stores the account as closed with 0 sessions while its call still rings; endForBarred stores the sessions as gone while the call still rings. Same with and without a budget. Both of today's callers are async, so nothing in production does this. Repair: pass the function and call it inside the try (`uncommitted(() => between(closed.lineId))`), in both places, with a test for each.",
+        "test": "data/t051-a1-opus-r1/a1.probe.test.ts (211 sync), output probe.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-347",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 173,
+        "title": "No test holds the guard in endForBarred",
+        "evidence": "[ordinary mistake] With `await uncommitted(between())` put back to `await between()` in endForBarred only, close-account.test.ts and delete-account.test.ts stay green (67 of 67). The new test runs closeAccount alone. The guard itself works for async callbacks (probe 211 async barred). Add endForBarred to the test's table.",
+        "test": "data/t051-a1-opus-r1/faults.config.mjs (barred), output fault-barred.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-348",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 58,
+        "title": "The second pool message means a database that does not answer, is untested, and the log does not tell it from a full pool",
+        "evidence": "[missing context] `Connection terminated due to connection timeout` comes when a new connection is not completed in time, for instance when PostgreSQL hangs. That now gives 503, which is reasonable, but the comment calls it `too busy, not a fault`, and the log line is only status 503, error internal, the same as for a full pool and a lock wait. A refused connection still gives 500. With this message removed, invitations.test.ts, app-pool.test.ts and app.test.ts stay green (42 of 42), so a new wording of it would not be noticed, although the PR text says the test tells. The app treats all 5xx alike in the places read. Repair: say it in the comment, add a test with a server that accepts and stays silent (the probe has one), and consider a fixed log code.",
+        "test": "data/t051-a1-opus-r1/a1.probe.test.ts (227) and faults.config.mjs (connect), output probe.txt and fault-connect.txt",
+        "decision": null
+      }
+    ]
+  }
+}

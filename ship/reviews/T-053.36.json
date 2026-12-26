@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "4ed532f9a87e447ff91e3e28299a4ad3113860d8",
+  "base": "e4cf629868e41fcfb4dbba6f125bea44e8ad6f41",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b11892e4-13f6-4632-8ab1-e3888ce3abfb"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts"
+  ],
+  "written_at": "2026-12-26T00:37:24.198178+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. K2d e4cf6298..4ed532f9. channel.mts: held log returned busy, invalid staff returned not_stored with unchanged active state and count. After a real committed ban and simulated lost reply, unsure with one new line. The same retry with a lost reply gave not_stored and no additional line. This describes that attempt only. Staff should reread state after unsure. Checked all decision exits, change, transactWithin and store error translation. No reachable commit-marked HttpError in these decision paths. The generic budget helper supports such throws, so preserve that invariant. 301 addressed by f6128ce2. No connection kills, database restart, real command or full suite.",
+    "findings": []
+  }
+}

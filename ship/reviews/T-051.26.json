@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "0d21de6355b83b1acfe57878a0c30c7ad9bc1e47",
+  "base": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6d4a84b3-4393-48f7-b016-53f305ed863f"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts"
+  ],
+  "written_at": "2026-12-26T00:37:24.438983+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 contract f6128ce2..0d21de63: no findings. F-T-051-221 fixed: U+061C is dropped like the other direction marks, and the wire format stays strict. F-T-051-222 fixed: the text now says that acts on a request or call already there stay open to an old app, accepting included; this agrees with OPEN_TO_OLD_APPS in client-version.ts at ea314bd8. Shared access tests 10 of 10, shared typecheck and lint of both files clean. Not verified: the app's screens with such a code.",
+    "findings": []
+  }
+}

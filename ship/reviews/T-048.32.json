@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "658720ff11b7d2b91fe28bd73b3c890c8cd35ec7",
+  "base": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "a0234308-c59e-47c0-a43e-35fe6e6ee09d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T00:37:24.743923+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. No open BLOCKER or MAJOR. Range f6128ce2..658720ff, judged at 39b4afe8. Point of another task: F-T-053-351 fixed. After each of the four endings (suspension, our own 401, sign-out, deletion), with a held Accept, lists, messages, block, report, late frames and a return to the app, nothing of the session went out in 40 s except the status question, renewal, sign-out and deletion. What must go out does: a report on its way at the very moment is kept and goes out after the lift, and deletion with its second question and sign-out go out while suspended. Calls after a lift use the client of the new era. One small gap: while a sign-out drains, a late answer still starts one read. Second reviewer's two probes for 351 pass unchanged. Typecheck and lint of the app are clean; touched tests and neighbours pass. Practice after a lift was checked by reading and the builder's tests. Not verified: a phone, a real server.",
+    "findings": [
+      {
+        "id": "F-T-048-466",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/sync/sessionScope.ts",
+        "line": 73,
+        "title": "While a sign-out drains, a late answer still starts a read of the session",
+        "evidence": "[missing context] mayAsk stays true while the scope drains (at most 5 s), so that reports and blocks can still leave. The same permission covers everything else: an Accept that is answered in this time still sends GET /v1/friendships. The person has already asked to sign out. The token is still valid, nothing is shown and nothing is written, so the harm is one useless read. Letting only the box of reports and blocks send during the drain would close it.",
+        "test": "data/t048-a6-opus-r1/own/ending.test.ts, '351 while a sign-out drains: does a late answer still start a read?' (red on purpose)",
+        "decision": null
+      }
+    ]
+  }
+}

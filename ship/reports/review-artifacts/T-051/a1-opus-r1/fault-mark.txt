@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+FAULT LOADED mark /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend/src/db.ts
+ ❯ src/auth/close-account.test.ts (57 tests | 1 failed) 16341ms
+   ❯ T-052 E2: one function closes an account (requires compose) (54)
+     × does not revive a key when the client of an ended transaction is marked as running again 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/close-account.test.ts > T-052 E2: one function closes an account (requires compose) > does not revive a key when the client of an ended transaction is marked as running again
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/auth/close-account.test.ts:221:79
+    219|     let kept!: { db: PoolClient; key: AccountKey };
+    220|     await change(suite.pool, async (db) => { kept = { db, key: await k…
+    221|     expect(await whileRunning(kept.db, async (db) => keyHolds(kept.key…
+       |                                                                               ^
+    222|   });
+    223|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 56 passed (57)
+   Start at  18:40:06
+   Duration  16.94s (tests 97%, transform 2%, import 1%)
+

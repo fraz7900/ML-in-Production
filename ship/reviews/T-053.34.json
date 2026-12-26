@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "7c7fb6df4a4b54d3bc5dd03b2a5cbe85fe5b627a",
+  "base": "8452e3f5b05bf58a9cb15c50d56f281294db75e2",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "b11892e4-13f6-4632-8ab1-e3888ce3abfb"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/talk/end.ts"
+  ],
+  "written_at": "2026-12-26T00:37:24.032784+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. K2b 8452e3f5..7c7fb6df. Joined channel.mts used two app instances, one socket on each for the same viewer. Each received exactly one friend.request.updated. Separate LISTEN saw 1000 decided notifications for 1000 committed resuspensions with 1000 lines in 9.93 s (review.mts, no pending requests in that batch). Each instance rereads independently. Block events are local, so multiple servers cannot in general promise equivalent delivery and are outside M1. No durable replay. After a database connection error subscriptions close and a new socket starts listening. No real restart or month-long idle test. Opus 257 fixed at e4cf6298, 256, 258, 259 at 4ed532f9. No full suite.",
+    "findings": []
+  }
+}

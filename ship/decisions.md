@@ -6491,3 +6491,15 @@ six are the recommended options"). The operator's message, quoted:
 - Five of six slices passed; E9b1 failed (F-T-052-261, MAJOR: the half second in which "Delete for good" takes no tap is measured with the wall clock, so a correction of the phone's clock lets a double tap through). All such guards get an elapsed clock.
 - F-T-052-252 (BLOCKER, older code, outside the slices): an open chat stays on the other person's screen after its friend has deleted the account or blocked, also after a reconnection and a return to the app, against PROJECT.md (M1 delivery model: read anew over REST). It does not gate these slices, but it is not left in the backlog: the app promises that the chats disappear. Repaired as a slice of its own at once.
 - F-T-052-271 (MAJOR, older): a suspended person must read that the end of a deletion is unknown. Repaired with the others.
+
+## D-523 (2026-12-25, 19:45 EST): orchestrator (owner of T-053): Astra's group A4, what staff decide
+
+- Six of seven slices passed; K2 failed with two reproduced findings, both repaired in K2f before the staff command can decide anything: a lift that comes before the clean-up has ended the call lets a live call survive its suspension (F-T-053-401, BLOCKER); a decision that waits can store a suspension whose end is already over (F-T-053-402, MAJOR).
+- Answer for 401: a lift is refused while a call of the person is live; the reader tries again a few seconds later. The rule that the clean-up looks only at the present cause stays.
+- The promise "nobody can tell a suspension from a block" holds while the suspension lasts. After a lift the friendship is back, and a friend can conclude that it was no block. Accepted: the other way would be to end the friendship for good.
+- For the server's set-up (T-051 H3, H5): a kept backup, the database's own log of changes and its error messages can hold a report's row longer than the report itself; their lifetimes must be set and written down.
+- F-T-053-434, 435 (MINOR, a terminal that draws some signs wide; a typed `<U+202E>` that looks like our own mark): with K3c2.
+
+## D-524 (2026-12-25, 19:45 EST): orchestrator: T-052 A7b1 stays whole
+
+- 578 added lines, against about 400. It repairs one finding, 312 lines are its new test file, and a cut would separate the code from its proof (as D-304). Each review stays as it is.
