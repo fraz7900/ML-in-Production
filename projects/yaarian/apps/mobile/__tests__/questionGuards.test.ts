@@ -83,7 +83,7 @@ function makeSignedInWorld({
 
 const press = async (app: ReturnType<typeof mount>, label: string) => {
   const found = app.find(`button "${label}"`, ({ props, words }) => typeof props.onPress === "function" && (props.label ?? words) === label);
-  found.props.onPress?.();
+  (found.props.onPress as (() => void) | undefined)?.();
   await flush(app);
 };
 
@@ -203,8 +203,8 @@ describe("double-tap guards and keeping words on failure", () => {
     );
     await flush(app);
     const saveBtn = () => app.find('button "Save profile"', ({ props }) => props.label === "Save profile");
-    saveBtn().props.onPress?.();
-    saveBtn().props.onPress?.();
+    (saveBtn().props.onPress as (() => void) | undefined)?.();
+    (saveBtn().props.onPress as (() => void) | undefined)?.();
     expect(saveMyProfile).toHaveBeenCalledTimes(1);
     hold.reject(new Error("boom"));
     await flush(app);
@@ -217,7 +217,7 @@ describe("double-tap guards and keeping words on failure", () => {
     const sendFriendRequest = jest.fn(() => hold.promise);
     const app = mount(
       React.createElement(ProfileScreen, {
-        api: { sendFriendRequest, getProfile: jest.fn() } as unknown as ApiClient,
+        api: { sendFriendRequest, getProfile: jest.fn(async () => ({ accountId: OTHER, handle: "quiet_owl", ...CATALOG })) } as unknown as ApiClient,
         profile: { accountId: OTHER, handle: "quiet_owl", ...CATALOG },
         own: CATALOG,
         onBack: jest.fn(),
@@ -227,8 +227,8 @@ describe("double-tap guards and keeping words on failure", () => {
     await press(app, "Ask a question");
     await press(app, renderIntro({ introPromptId: "ask_tea" }));
     const sendBtn = () => app.find('button "Send"', ({ props }) => props.label === "Send");
-    sendBtn().props.onPress?.();
-    sendBtn().props.onPress?.();
+    (sendBtn().props.onPress as (() => void) | undefined)?.();
+    (sendBtn().props.onPress as (() => void) | undefined)?.();
     expect(sendFriendRequest).toHaveBeenCalledTimes(1);
     hold.reject(new Error("boom"));
     await flush(app);
@@ -253,8 +253,8 @@ describe("double-tap guards and keeping words on failure", () => {
     );
     await flush(app);
     const acceptBtn = () => app.find('button "Accept"', ({ props }) => props.label === "Accept");
-    acceptBtn().props.onPress?.();
-    acceptBtn().props.onPress?.();
+    (acceptBtn().props.onPress as (() => void) | undefined)?.();
+    (acceptBtn().props.onPress as (() => void) | undefined)?.();
     expect(actOnFriendRequest).toHaveBeenCalledTimes(1);
     hold.reject(new Error("boom"));
     await flush(app);

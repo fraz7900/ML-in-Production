@@ -35,7 +35,7 @@ const componentsIn = (folder: string) =>
   );
 let owners = new Set<unknown>();
 beforeAll(() => {
-  const parts = componentsIn(join(__dirname, "../src/ui")).filter(([name]) => !["Button", "Chip", "Field", "Row", "Screen", "Notice"].includes(name));
+  const parts = componentsIn(join(__dirname, "../src/ui")).filter(([name]) => !["Button", "Chip", "Field", "Row", "Screen", "Notice", "Tile", "CheckRow"].includes(name));
   owners = new Set([...componentsIn(SCREENS), ...parts].map(([, value]) => value));
 });
 /** Every button and field that was drawn, and those that the walk has pressed or typed into. */
@@ -327,11 +327,6 @@ it("draws what lies beneath a call again when the call's screen goes", async () 
   app = startApp(); // for the common end
 });
 
-it("has pressed every button and typed into every field that it drew", () => {
-  expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
-  app = startApp(); // for the common end
-});
-
 it("writes, edits, clears, and reads a bio (two lines in search, the whole text on the profile)", async () => {
   await start();
   await online();
@@ -373,6 +368,7 @@ it("asks a question, hides voice_later, and lands in chat with the opener on top
   await press("quiet_owlen · music");
   expect(app.text()).not.toContain(renderIntro({ introPromptId: "voice_later" }));
   await press("Ask a question");
+  await pressAll("ProfileScreen", ["Back", "Send friend request", "Ask a question", "Send"]);
   await press(renderIntro({ introPromptId: "ask_tea" }));
   await press("Send");
   shows("Friend request sent.");
@@ -392,6 +388,11 @@ it("asks a question, hides voice_later, and lands in chat with the opener on top
   shows(renderIntro({ introPromptId: "ask_tea" }));
   await press("Accept");
   shows(`quiet_owl asked: ${renderIntro({ introPromptId: "ask_tea" })}`);
+});
+
+it("has pressed every button and typed into every field that it drew", () => {
+  expect([...drawnControls].filter((one) => !usedControls.has(one)).sort()).toEqual([]);
+  app = startApp(); // for the common end
 });
 
 it("has walked every screen there is", () => {

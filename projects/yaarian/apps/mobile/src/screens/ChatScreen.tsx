@@ -100,7 +100,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
         <>
           <Notice text={FRIEND_CALLS_NOT_YET_TEXT} />
           <Notice text={history.error ?? notice} tone="error" />
-          {opener === null ? null : <Text>{opener}</Text>}
+          {opener === null ? null : <Text style={look.body}>{opener}</Text>}
           {(history.data ?? []).map((message) => (
             <View key={message.id} style={{ alignSelf: isMine(message, me) ? "flex-end" : "flex-start", maxWidth: "85%", gap: 2 }}>
               <Text style={look.body}>{message.text}</Text>

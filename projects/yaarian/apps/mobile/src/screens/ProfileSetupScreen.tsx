@@ -89,7 +89,7 @@ export function ProfileSetupScreen({
         setDraft((current) => ({ ...current, bio: text }));
       }} multiline autoCapitalize="sentences" />
       <Notice text={BIO_FIELD_HINT} />
-      <Text>{bioCountText(bio)}</Text>
+      <Text style={look.small}>{bioCountText(bio)}</Text>
       <Notice text={error} tone="error" live />
       <Button label="Save profile" disabled={!canSubmit} busy={busy} onPress={() => void save()} />
       {onSignOut === undefined ? null : <Button label="Sign out on this phone" kind="secondary" onPress={onSignOut} />}
