@@ -30,9 +30,9 @@ describe.skipIf(skipDbTests)("report results migration", () => {
         INSERT INTO reports (id, reporter, target, context, category, created_at, preserved, preserved_at, retain_until) VALUES
           ('rpt_plain', 'acct_a', 'acct_b', 'profile', 'other', '2026-12-05T00:00:00Z', false, NULL, '2027-01-04T00:00:00Z'),
           ('rpt_kept', 'acct_a', 'acct_b', 'profile', 'other', '2025-01-01T00:00:00Z', true, '2025-01-02T00:00:00Z', '2026-01-02T00:00:00Z')`);
-      const rows = async () => (await pool.query(`SELECT to_jsonb(r) - ARRAY['opened_at','closed_at','closed_by','outcome','note'] AS row,
+      const rows = async () => (await pool.query(`SELECT to_jsonb(r) - ARRAY['opened_at','closed_at','closed_by','outcome','note','bio'] AS row,
         num_nonnulls(to_jsonb(r)->>'opened_at', to_jsonb(r)->>'closed_at', to_jsonb(r)->>'closed_by', to_jsonb(r)->>'outcome',
-        to_jsonb(r)->>'note') AS filled FROM reports r ORDER BY id`)).rows;
+        to_jsonb(r)->>'note', to_jsonb(r)->>'bio') AS filled FROM reports r ORDER BY id`)).rows;
       const before = await rows();
 
       await migrate(pool);

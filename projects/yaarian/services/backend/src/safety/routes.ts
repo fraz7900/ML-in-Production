@@ -107,8 +107,9 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
       const now = await dbNow(db);
       await db.query(`
         INSERT INTO reports (id, reporter, target, context, category, text, message_id, call_id, created_at, retain_until,
-          evidence_text, evidence_sent_at)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+          evidence_text, evidence_sent_at, bio)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
+          (SELECT NULLIF(bio, '') FROM accounts WHERE id = $3 AND $4::text = 'profile'))
       `, [newOpaqueId("rpt"), me, target, body.context, body.category, body.text, body.messageId, body.callId,
         now, new Date(now.getTime() + config.REPORT_RETENTION_DAYS * DAY_MS), evidence?.text, evidence?.sent_at]);
     });

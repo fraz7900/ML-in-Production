@@ -1,6 +1,6 @@
 import {
   FRIEND_REQUEST_TTL_DAYS, FriendRequest, FriendRequestAction, FriendRequestCreate, FriendRequestId,
-  Friendship, introUsesSenderProfile, newOpaqueId,
+  Friendship, FriendshipOpener, INTRO_PROMPTS, introUsesSenderProfile, newOpaqueId, type IntroPromptId,
 } from "@yaarian/shared";
 import type { FastifyInstance } from "fastify";
 import type { PoolClient } from "pg";
@@ -44,6 +44,22 @@ export interface RequestRow {
   created_at: Date;
   expires_at: Date;
   held: boolean;
+}
+
+interface OpenerColumns {
+  opener_asked_by: string | null;
+  opener_prompt_id: string | null;
+  opener_language: string | null;
+  opener_interest: string | null;
+}
+
+// The question of a friendship, for both people. One whose prompt a later version no longer knows is left out.
+function openerOf(row: OpenerColumns): { opener?: FriendshipOpener } {
+  if (row.opener_asked_by === null) return {};
+  const opener = FriendshipOpener.safeParse({ askedBy: row.opener_asked_by, introPromptId: row.opener_prompt_id,
+    ...row.opener_language !== null && { introLanguage: row.opener_language },
+    ...row.opener_interest !== null && { introInterest: row.opener_interest } });
+  return opener.success ? { opener: opener.data } : {};
 }
 
 // A held request (T-048 S4) is one its recipient never sees, whatever becomes of it: they are line-blocked towards its
@@ -262,8 +278,12 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
       }
       if (body.action === "accept") {
         const friendshipId = newOpaqueId("fshp");
-        await db.query("INSERT INTO friendships (id, account_a, account_b, since) VALUES ($1,$2,$3,$4)",
-          [friendshipId, ...orderedPair(row.sender, row.recipient), now]);
+        // Only a question opens the chat (T-055). The row is new, so an earlier friendship's question is not here.
+        const asked = INTRO_PROMPTS[row.intro_prompt_id as IntroPromptId]?.kind === "question";
+        await db.query(`INSERT INTO friendships (id, account_a, account_b, since, opener_asked_by, opener_prompt_id,
+          opener_language, opener_interest) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [friendshipId, ...orderedPair(row.sender, row.recipient), now, ...asked
+          ? [row.sender, row.intro_prompt_id, row.intro_language, row.intro_interest] : [null, null, null, null]]);
         deliver([row.sender], (account) => delivery.standard(account, { kind: "friend.request.accepted", friendshipId }));
       }
       const updated = { ...row, status };
@@ -274,12 +294,15 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
 
   app.get("/v1/friendships", async (http) => {
     const me = await viewer(pool, http);
-    const { rows } = await pool.query<{ id: string; friend: string; friendHandle: string; since: Date }>(`
-      SELECT f.id, a.id AS friend, a.handle AS "friendHandle", f.since
+    const { rows } = await pool.query<{ id: string; friend: string; friendHandle: string; since: Date } & OpenerColumns>(`
+      SELECT f.id, a.id AS friend, a.handle AS "friendHandle", f.since, f.opener_asked_by, f.opener_prompt_id,
+        f.opener_language, f.opener_interest
       FROM friendships f JOIN accounts a ON a.id = CASE WHEN f.account_a = $1 THEN f.account_b ELSE f.account_a END
       WHERE (f.account_a = $1 OR f.account_b = $1) AND f.removed_at IS NULL AND a.status = 'active'
       ORDER BY f.since, f.id LIMIT $2
     `, [me, LIST_LIMIT]);
-    return listResponse(Friendship, rows.map((row) => ({ ...row, since: row.since.toISOString() })));
+    return listResponse(Friendship, rows.map(({ opener_asked_by, opener_prompt_id, opener_language, opener_interest, ...row }) =>
+      ({ ...row, since: row.since.toISOString(),
+        ...openerOf({ opener_asked_by, opener_prompt_id, opener_language, opener_interest }) })));
   });
 }

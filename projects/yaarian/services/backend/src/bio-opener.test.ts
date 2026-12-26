@@ -32,8 +32,11 @@ describe.skipIf(skipDbTests)("T-055 bio and question (requires compose)", { time
   const put = (by: Person, body: object) => people.send("PUT", "/v1/me/profile", by, { ...CARD, ...body });
   const write = async (by: Person, bio: string) => expect((await put(by, { bio })).statusCode).toBe(200);
   const profile = async (by: Person, of: Person) => people.send("GET", `/v1/profiles/${of.accountId}`, by);
-  const found = async (by: Person, of: Person) => (await people.send("GET", "/v1/discovery?limit=50", by))
-    .json().items.find((item: { accountId: string }) => item.accountId === of.accountId);
+  const found = async (by: Person, of: Person) => {
+    const reply = await people.send("GET", "/v1/discovery?limit=50&interests=music", by);
+    expect(reply.statusCode).toBe(200);
+    return reply.json().items.find((item: { accountId: string }) => item.accountId === of.accountId);
+  };
   const stored = async (of: Person) => (await sql("SELECT bio FROM accounts WHERE id = $1", [of.accountId]))[0].bio;
   const two = async () => {
     const [a, b] = [await people.person(), await people.person()];
@@ -115,7 +118,11 @@ describe.skipIf(skipDbTests)("T-055 bio and question (requires compose)", { time
     await sql("DELETE FROM blocks");
     await accept(b, (await ask(a, b, "new_here")).id);
     const [again] = await listed(a);
+    expect(again.friend).toBe(b.accountId);
     expect(again).not.toHaveProperty("opener");
+    // Nothing is stored for a hello either: the reply would drop it, so the row is read.
+    expect(await sql("SELECT opener_asked_by, opener_prompt_id FROM friendships WHERE removed_at IS NULL"))
+      .toEqual([{ opener_asked_by: null, opener_prompt_id: null }]);
     expect(await sql("SELECT count(*)::int AS n FROM messages")).toEqual([{ n: 0 }]);
   });
 
