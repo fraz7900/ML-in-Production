@@ -883,6 +883,7 @@ export class AuthController {
   async sessionRejected(rejectedToken: string): Promise<void> {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
     if (this.keyDead()) return; // already heard: a late 401 sends nothing again
+    this.endDoubt();
     if (this.view.deletion !== null) this.refused = rejectedToken;
     // Close the live part of the session synchronously on the FIRST 401, whoever heard it (F-T-052-591, 606).
     const ending = this.view.state.session;

@@ -112,6 +112,8 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly places = new Map<AccountId, ReadonlySet<string>>();
   /** Which message's report form is currently showing the person's draft (579). */
   private readonly openMessageForm = new Map<AccountId, string>();
+  /** Every open report form (with or without a messageId), by instance token (661). */
+  private readonly openForms = new Set<object>();
   /** For each report: when it was last sent from a form, and whether every answer to it was a clear refusal. */
   private readonly written = new Map<string, number>();
   private readonly refused = new Map<string, boolean>();
@@ -198,6 +200,14 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   hasOpenMessageForm = (): boolean => this.openMessageForm.size > 0;
+
+  setFormOpen(token: object, open: boolean): void {
+    if (open) this.openForms.add(token);
+    else this.openForms.delete(token);
+    this.publish(this.people);
+  }
+
+  hasOpenForm = (): boolean => this.openForms.size > 0;
 
   private forgetDraft(accountId: AccountId): void {
     this.drafts.delete(accountId);
@@ -405,7 +415,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    for (const held of [this.drafts, this.scopedDrafts, this.places, this.openMessageForm, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
+    for (const held of [this.drafts, this.scopedDrafts, this.places, this.openMessageForm, this.openForms, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();

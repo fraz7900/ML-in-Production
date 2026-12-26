@@ -277,10 +277,16 @@ export function SafetyPanel({
   const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraftFor(target.accountId, draftScope, next));
   // The open form shows the words, and what is typed in it is drawn at once.
   if (isOpen && place !== undefined) outbox?.draftShownAt(target.accountId, place);
+  const formToken = useRef({});
   useEffect(() => {
-    if (!isOpen || target.messageId === undefined || outbox === null) return;
-    outbox.setOpenMessageForm(target.accountId, target.messageId);
-    return () => outbox.setOpenMessageForm(target.accountId, null);
+    if (!isOpen || outbox === null) return;
+    const token = formToken.current;
+    outbox.setFormOpen(token, true);
+    if (target.messageId !== undefined) outbox.setOpenMessageForm(target.accountId, target.messageId);
+    return () => {
+      outbox.setFormOpen(token, false);
+      if (target.messageId !== undefined) outbox.setOpenMessageForm(target.accountId, null);
+    };
   }, [isOpen, target.accountId, target.messageId, outbox]);
   const latestWords = useRef(words);
   latestWords.current = words;

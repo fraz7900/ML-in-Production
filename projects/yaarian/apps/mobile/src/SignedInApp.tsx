@@ -222,8 +222,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const notices = outbox === null ? null : <SafetyNotices outbox={outbox} covered={covered} {...(blockPeer === undefined ? {} : { blockPeer })} />;
   const [reportNotice, setReportNotice] = useState<string | null>(null);
   const [, setFormTick] = useState(0);
+  useEffect(() => {
+    setReportNotice(null);
+  }, [tab, chatWith]);
   useEffect(
-    () => outbox?.subscribe(() => setFormTick((t) => t + 1)),
+    () =>
+      outbox?.subscribe(() => {
+        if (outbox.hasOpenForm()) setReportNotice(null);
+        setFormTick((t) => t + 1);
+      }),
     [outbox],
   );
   useEffect(
@@ -362,7 +369,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   const banner = (
     <>
       <Notice text={notice} tone={noticeTone} />
-      {reportNotice === null || outbox?.hasOpenMessageForm() === true ? null : <Notice text={reportNotice} />}
+      {reportNotice === null || outbox?.hasOpenForm() === true ? null : <Notice text={reportNotice} />}
     </>
   );
 
