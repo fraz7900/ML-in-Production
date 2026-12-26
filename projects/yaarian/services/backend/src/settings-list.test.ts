@@ -64,6 +64,7 @@ describe("the README's list of settings", () => {
   });
 
   // F-T-051-283: the README is public, so what it prints where a secret goes must never work as one.
+  // F-T-051-401: also when the placeholder stands in quotes or has a comment behind it.
   it("refuses a placeholder where a secret or a key goes, however long it is", () => {
     const long = "<a long random value of your own, 32 characters or more>";
     const printed = Object.fromEntries(block.trim().split("\n").map((line) => {
@@ -71,9 +72,27 @@ describe("the README's list of settings", () => {
       return [line.slice(0, at), line.slice(at + 1)];
     }));
     for (const name of ["DISCOVERY_CURSOR_SECRET", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET"]) {
-      expect(() => readConfig({ ...firstTest(), [name]: printed[name] }), name).toThrow();
-      expect(() => readConfig({ ...firstTest(), [name]: long }), name).toThrow();
+      const value = printed[name]!;
+      for (const variant of [value, `"${value}"`, `'${value}'`, `${value} # comment`, long]) {
+        expect(() => readConfig({ ...firstTest(), [name]: variant }), `${name}: ${variant}`).toThrow();
+      }
       expect(() => readConfig({ DEPLOY_ENV: "development", [name]: long }), name).toThrow();
+    }
+  });
+
+  // F-T-051-403: a good secret may contain `<` or `>` as long as it is not a placeholder.
+  it("accepts good secrets that contain angle brackets", () => {
+    const pad = "x".repeat(32);
+    for (const secret of [`${pad}a<b${pad}`, `<a${pad}`, `${pad}a>`, `<a>b${pad}`]) {
+      const config = readConfig({
+        ...firstTest(),
+        DISCOVERY_CURSOR_SECRET: secret,
+        LIVEKIT_API_KEY: secret,
+        LIVEKIT_API_SECRET: secret,
+      });
+      expect(config.DISCOVERY_CURSOR_SECRET).toBe(secret);
+      expect(config.LIVEKIT_API_KEY).toBe(secret);
+      expect(config.LIVEKIT_API_SECRET).toBe(secret);
     }
   });
 
