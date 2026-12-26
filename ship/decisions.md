@@ -6842,3 +6842,9 @@ six are the recommended options"). The operator's message, quoted:
 - 65, 66, 67: not refused, they wait. No purchase, no account, no code to a new model host, no installation or configuration. First Gemini Neon reads five of the same old cases (advisory, D-234), in the new Gemini week from Dec 28.
 - Builders: Gemini Helium (D-237, D-281), the two that built F5e and F6d, each in its own folder.
 - Correction: D-573 is headed 16:54 EST; it was written at 16:52 EST.
+
+## D-575 (2026-12-26, 18:05 EST): the user: question 68 (a), one more small repair of the staff command
+
+- Channel: relayed by the operator session. It showed the user question 68 (D-573) with both options and the recommendation of (a), then asked: "Should the orchestrator build it? Reply "68 a" for yes." The user answered: "yes, build the staff command repair".
+- 68 (a), answers D-573: K3n as in `T-053/k3n-brief.md`. It starts only after the Opus review of the whole staff command at `27db3829`, so that one pass repairs both lists (780, 435, 781, 785, 782, the two test gaps and what Opus confirms). Then a fresh Opus and a fresh Astra review of only that.
+- Unchanged: the rule that both newest records are PASS before a merge into main, and no suspension before the staff command and its fixes are in (D-491).
