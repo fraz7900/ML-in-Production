@@ -6718,3 +6718,8 @@ six are the recommended options"). The operator's message, quoted:
 
 - Asked about Astra's order for F-T-048-579, the Opus reviewer ran it, agrees that it is still open, and changes the T-048 verdict of A7u from PASS to FAIL on this one point. A second record says so; the first stays. T-052, T-054 and T-055 stay PASS for Opus. The reviewer confirms from the code that it cannot happen while practice and calls are switched off.
 - Question 55 and its options stay as written.
+
+## D-558 (PENDING, 2026-12-26, 09:40 EST): orchestrator: question 56, a blocked clean-up command (dcg code 033444)
+
+- After the full server run the orchestrator wanted to write a new small script (`ship/reports/review-artifacts/T-051/j3g-orch/drop.mjs`) and with it drop the three temporary test databases it had made itself for that run: `yaarian_orch_a_test`, `yaarian_orch_b_test`, `yaarian_orch_c_test` on this computer. dcg blocked the command because it wrote a file into a folder that did not exist yet. Nothing of it ran; no other data is concerned.
+- Question 56: (a) (recommended) make the folder first, write the script with the file tool, and drop exactly these three databases; (b) no, they stay until the user removes them. They do no harm meanwhile.
