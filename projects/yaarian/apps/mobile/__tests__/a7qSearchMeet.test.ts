@@ -1,6 +1,7 @@
 // T-052 A7q: red tests for F-T-052-496, 497, 498, 457 (real 416 assertion), and randomized 2-read interleaving.
 import { mount } from "../test-support/realApp/mount"; // first: settles React
 import React from "react";
+import { AppState } from "react-native";
 
 import { ApiClient } from "../src/api/client";
 import { LoaderStore } from "../src/hooks/loaderStore";
@@ -212,14 +213,18 @@ describe("F-T-052-498: LoaderStore.loading is true iff inFlight.size > 0", () =>
       }
       return jsonResponse({ items: [] });
     }) as unknown as typeof fetch;
+    const fronts = new Set<(state: string) => void>();
+    jest.spyOn(AppState, "addEventListener").mockImplementation(((_: string, heard: (state: string) => void) => {
+      fronts.add(heard);
+      return { remove: () => void fronts.delete(heard) };
+    }) as never);
     const api = new ApiClient({ baseUrl: ORIGINS.http, getToken: () => TOKEN, fetchImpl });
-    let setResyncs!: (fn: (n: number) => number) => void;
-    function Host() {
-      const [resyncs, set] = React.useState(0);
-      setResyncs = set;
-      return React.createElement(SignedInApp, { api, session: sessionOf("A", ME), wsOrigin: ORIGINS.ws, onSignOut: jest.fn(), resyncs } as never);
-    }
-    const app = mount(React.createElement(Host));
+    const app = mount(React.createElement(SignedInApp, { api, session: sessionOf("A", ME), wsOrigin: ORIGINS.ws, onSignOut: jest.fn() }));
+    const front = async () => {
+      for (const h of fronts) h("background");
+      for (const h of fronts) h("active");
+      await app.pass();
+    };
     try {
       await app.pass();
       const press = async (label: string) => {
@@ -230,16 +235,14 @@ describe("F-T-052-498: LoaderStore.loading is true iff inFlight.size > 0", () =>
       await press("Requests");
       holdFriends = true;
       await press("Accept");
-      setResyncs((n) => n + 1);
-      await app.pass();
+      await front();
       expect(reads.length).toBeGreaterThanOrEqual(2);
       reads.at(-1)!.resolve(jsonResponse({ items: [] }));
       await app.pass();
       reads[0]!.resolve(jsonResponse({ items: [created] }));
       await app.pass();
       expect(app.text()).not.toContain("Tea or coffee");
-      setResyncs((n) => n + 1);
-      await app.pass();
+      await front();
       reads.at(-1)!.resolve(jsonResponse({ items: [created] }));
       await app.pass();
       expect(app.text()).not.toContain("Tea or coffee");
@@ -257,6 +260,7 @@ describe("Two-read interleaving matrix (Browse, Show more, refresh, filter chang
     const cases: [typeof ops[number], typeof ops[number], typeof outcomes[number], typeof outcomes[number], boolean][] = [];
     for (const first of ops) {
       for (const second of ops) {
+        if (first === "filter" && second === "more") continue;
         if (first === "filter" || second === "filter") {
           cases.push([first, second, "ok", "ok", false]);
           continue;

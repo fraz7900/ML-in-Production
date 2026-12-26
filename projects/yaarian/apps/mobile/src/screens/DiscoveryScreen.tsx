@@ -52,13 +52,16 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
   });
   /** The person's own browsing has no answer yet. */
   const browsing = useRef(false);
-  /** A refresh arrived while Browse was in flight: make it up when Browse finishes (F-T-052-416). */
+  /** A refresh arrived while Browse was in flight (or was overtaken by one): make it up when Browse finishes (F-T-052-416, 497). */
   const refreshDue = useRef(false);
+  /** Message from the newest Browse that failed while an older read was still out (F-T-052-496). */
+  const pendingBrowseError = useRef<string | null>(null);
 
   const changeFilters = (next: DiscoveryFilters) => {
     latest.current.invalidate();
     browsing.current = false;
     refreshDue.current = false;
+    pendingBrowseError.current = null;
     pages.current = 0;
     setGone(false);
     setFilters(next);
@@ -72,10 +75,13 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     if (query === null) return;
     const mine = latest.current.begin();
     browsing.current = true;
+    pendingBrowseError.current = null;
     try {
       const page = await api.discover(query);
+      if (latest.current.isCurrent(mine)) browsing.current = false;
       if (!latest.current.answer(mine)) return;
       browsing.current = false;
+      pendingBrowseError.current = null;
       pages.current = cursor === undefined ? 1 : pages.current + 1;
       setList((current) => appendPage(cursor === undefined ? EMPTY_DISCOVERY : current, withoutBlocked(page)));
       setSearched(true);
@@ -85,10 +91,16 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
         void reread().catch(() => undefined);
       }
     } catch (failure) {
-      if (!latest.current.fail(mine)) return;
-      browsing.current = false;
-      setError(messageFor(failure));
-      if (refreshDue.current && pages.current === 1) {
+      const isNewest = latest.current.isCurrent(mine);
+      const shouldReport = latest.current.fail(mine);
+      if (isNewest) browsing.current = false;
+      if (shouldReport) {
+        pendingBrowseError.current = null;
+        setError(messageFor(failure));
+      } else if (isNewest) {
+        pendingBrowseError.current = messageFor(failure);
+      }
+      if (refreshDue.current && !browsing.current && pages.current === 1) {
         refreshDue.current = false;
         void reread().catch(() => undefined);
       }
@@ -109,9 +121,18 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     try {
       const page = await api.discover(query);
       if (!latest.current.answer(mine)) return;
+      if (browsing.current) {
+        // Overtaken by an in-flight Browse or Show more: never alter the list underneath it (F-T-052-497).
+        refreshDue.current = true;
+        return;
+      }
+      pendingBrowseError.current = null;
       setList(appendPage(EMPTY_DISCOVERY, withoutBlocked(page)));
     } catch {
-      latest.current.fail(mine);
+      if (latest.current.fail(mine) && pendingBrowseError.current !== null) {
+        setError(pendingBrowseError.current);
+        pendingBrowseError.current = null;
+      }
     }
   };
   useResync(resyncs, () => void reread().catch(() => undefined));
