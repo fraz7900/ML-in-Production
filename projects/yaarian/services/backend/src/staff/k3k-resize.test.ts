@@ -15,9 +15,10 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
     { finding: 712, width: 80 },
     { finding: "unchanged", width: 160 },
     { finding: "report outcome", width: 80 },
+    { finding: "reason choice", width: 80 },
   ])("$finding: resumes the staff command at $width columns", async ({ finding, width }) => {
     const person = await t.account();
-    const report = finding === "report outcome";
+    const report = finding === "report outcome" || finding === "reason choice";
     if (report) await t.report(await t.account(), person, { text: "Words on the preserved report" });
     const socket = `k3k_resize_${randomUUID()}`;
     const tmux = (...args: string[]) => execFileSync("tmux", ["-L", socket, "-f", "/dev/null", ...args], { encoding: "utf8" });
@@ -36,8 +37,12 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
       if (report) {
         type("1"); await waitFor("Number to open");
         type("1"); await waitFor("p preserve");
-        type("p"); await waitFor("Type preserve");
-        type("preserve"); await waitFor("Done.");
+        if (finding === "reason choice") {
+          type("s"); await waitFor("Reason: (Enter: 1)");
+        } else {
+          type("p"); await waitFor("Type preserve");
+          type("preserve"); await waitFor("Done.");
+        }
       } else {
         type("4"); await waitFor("Type the exact handle");
         type(person.handle); await waitFor("Type close");
@@ -49,7 +54,13 @@ describe.skipIf(skipDbTests)("staff command width after foregrounding", { timeou
       type("fg");
       await expect.poll(() => /Press Enter|Type close|Window is too narrow/.test(pane())).toBe(true);
       const resumed = pane();
-      if (report) {
+      if (finding === "reason choice") {
+        send("Enter");
+        await expect.poll(() => /Nothing was done|Type suspend/.test(pane())).toBe(true);
+        expect(pane()).toContain("Nothing was done.");
+        expect(pane()).not.toContain("Type suspend");
+        expect(await actions()).not.toContain("suspend");
+      } else if (report) {
         send("Enter");
         await waitFor("Words on the preserved report");
         expect(pane()).toContain("Done.");

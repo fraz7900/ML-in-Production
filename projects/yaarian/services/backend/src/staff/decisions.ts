@@ -127,7 +127,7 @@ async function chooseReason({ terminal, adultsOnly }: Deciding, category: string
   if (reasons.length === 1) return reasons[0];
   terminal.print(reasons.flatMap((reason, i) => [`${i + 1} ${REASONS[reason]}`,
     `   The person reads: ${PERSON_READS[word][reason]}`]));
-  const choice = await terminal.ask("Reason: (Enter: 1) ");
+  const choice = await terminal.ask("Reason: (Enter: 1) ", true);
   return reasons[Number(choice || "1") - 1];
 }
 
