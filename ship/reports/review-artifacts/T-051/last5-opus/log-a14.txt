@@ -1,0 +1,28 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+FAIL none ../../../../data/last5-O/astra-a14/a14.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../projects/yaarian/apps/mobile/test-support/realApp/mount' from '../../../../data/last5-O/astra-a14/a14.test.ts'
+
+    > 1 | import {mount} from "../../projects/yaarian/apps/mobile/test-support/realApp/mount";
+        | ^
+      2 | import * as React from "react";
+      3 | import {AppState} from "react-native";
+      4 | import {ServerEvent,ServerEventV2} from "@yaarian/shared";
+
+      at Resolver._throwModNotFoundError (../../node_modules/jest-resolve/build/index.js:1031:11)
+      at Object.require (../../../../data/last5-O/astra-a14/a14.test.ts:1:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        1.673 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

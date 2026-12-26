@@ -6692,3 +6692,9 @@ six are the recommended options"). The operator's message, quoted:
 
 - One long command was blocked by dcg (it could not read the text safely); nothing of it ran. It would have recorded the four Astra verdicts for F1, F2, F3 and F6 of the erasing job, changed the repair brief F6b and written a second repair brief F6c. It deletes nothing.
 - Question 53: may the orchestrator do the same with the file editing tool and short separate commands? (a) (recommended) yes; (b) no, the user runs the command. Until the answer the repair of the erasing job waits; the other builders start.
+
+## D-554 (PENDING, 2026-12-26, 07:33 EST): orchestrator: question 54, the last small faults of the joined app
+
+- The joined app `d39141f3` had the last planned repair behind it (D-269). Opus: T-048 FAIL (only F-T-048-579), T-052, T-054, T-055 PASS. Astra: T-048 FAIL (579, 662, 700), T-052 FAIL (640), T-054 FAIL (73), T-055 PASS. Both saw the same facts and differ in the grade: Opus has four of the five as MINOR (F-T-048-692, 694, F-T-052-631, F-T-054-146). Each has a repair of a few lines that a reviewer has named.
+- The five: closing a practice report also empties unsent report texts about the same person (cannot be reached, practice and calls are off); a doubt about a suspension is forgotten when somebody signs out and in again within seconds (the server still refuses); a timer outlives the sign-out by up to 15 seconds and sends nothing; a refresh of the people list is left out in one rare order; a hello is offered again when a profile is reopened while the first is still being sent (the server refuses the second).
+- Question 54: (a) (recommended) one more small repair of exactly these five and the two about the late thanks (F-T-048-690, 691), then a review of only those changes by one Opus and one Astra; (b) accept them as known for the first test and repair them before practice and calls are switched on. Until the answer the app joins nothing further.

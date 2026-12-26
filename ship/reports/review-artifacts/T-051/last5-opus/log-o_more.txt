@@ -1,0 +1,90 @@
+  console.log
+    state signedIn asked [ 'A' ] barred false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_more.test.ts:34:58)
+
+  console.log
+    the next refused request bars: true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_more.test.ts:35:79)
+
+  console.log
+    the card showed "about message two" | after Close: m1 "" m2 ""
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_more.test.ts:45:77)
+
+  console.log
+    readings before 3 after 3 shown [ 'h_n', 'h_a' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_more.test.ts:55:13)
+
+  console.log
+    the next return reads 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_more.test.ts:55:150)
+
+
+FAIL ../../../../data/last5-O/app-last-q/q/o_more.test.ts
+  ● N1 a doubt of the new sign-in while the old sign-in's question is still out is not forgotten
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      33 |   for (let ms = 0; ms < 180_000; ms += 500) { clock.advance(500); await flush(); if (auth.getView().barred !== null) { console.log("barred after", ms); break; } }
+      34 |   const barred = auth.getView().barred !== null; console.log("state", auth.getView().state.kind, "asked", asked, "barred", barred);
+    > 35 |   auth.suspended(b.sessionToken, auth.currentAsked()); await flush(); console.log("the next refused request bars:", auth.getView().barred !== null); expect(barred).toBe(true);
+         |                                                                                                                                                                     ^
+      36 | });
+      37 |
+      38 | const input = (s: any) => s.hosts().find((h: any) => typeof h.props.onChangeText === "function")!.props as any;
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_more.test.ts:35:165)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● C1 words about a message are still there after Close at the request's card, whose form shows other words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "about message one"
+    Received: ""
+
+      43 |   const s = mount(React.createElement(PracticeReport as any, { reporting: { api, outbox, blockPeer: async () => "ok", open: null, set: () => undefined }, reported: { requestId: "tlk_1", accountId: FRIEND, name: "calm_fox" }, covered: () => false })); await turn();
+      44 |   (s.button("Report")!.props as any).onClick(event); await turn(); const card = input(s).value; (s.button("Close")!.props as any).onClick(event); await turn(); s.render(null);
+    > 45 |   const one = await message("m1"); const two = await message("m2"); console.log("the card showed", JSON.stringify(card), "| after Close: m1", JSON.stringify(one), "m2", JSON.stringify(two)); expect(one).toBe("about message one");
+         |                                                                                                                                                                                                            ^
+      46 | });
+      47 |
+      48 | test("P1 a return while Browse and Show more are out is made up after the page was dropped", async () => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_more.test.ts:45:204)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P1 a return while Browse and Show more are out is made up after the page was dropped
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 3
+    Received:   3
+
+      53 |     await press(s, "Find friends"); await press(s, "Music"); await press(s, "Browse"); hold = true; await press(s, "Browse"); await press(s, "Show more"); await a.online(); await turn(); const before = n;
+      54 |     reads[0]!.held.resolve(jsonResponse({ items: [C("N"), C("A")], nextCursor: "c2" })); await turn(); await turn(); reads[1]!.held.resolve(jsonResponse({ items: [C("D")], nextCursor: null })); await turn(); await turn(); await turn();
+    > 55 |     console.log("readings before", before, "after", n, "shown", s.text().match(/h_[a-z]/g)); const made = n; await a.online(); await turn(); console.log("the next return reads", n - made); expect(made).toBeGreaterThan(before);
+         |                                                                                                                                                                                                           ^
+      56 |   } finally { s.render(null); }
+      57 | });
+      58 |
+
+      at Object.toBeGreaterThan (../../../../data/last5-O/app-last-q/q/o_more.test.ts:55:203)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        1.304 s
+Ran all test suites matching app-last-q/q/(o_more)[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

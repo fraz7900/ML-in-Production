@@ -1,0 +1,396 @@
+  console.log
+    A2 while loading, offered: true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/asked.test.ts:49:29)
+
+  console.log
+    A2 after the tap: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/asked.test.ts:51:13)
+
+  console.log
+    A3 list failed, offered: true | words: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/asked.test.ts:60:13)
+
+  console.log
+    A4 offered: true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/asked.test.ts:68:29)
+
+  console.log
+    A4 after the tap: Backquiet_owlQYou both like music and speak EnglishEnglishMusicThey've already asked you. Answer under Requests.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/asked.test.ts:70:13)
+
+  console.log
+    A8: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/asked.test.ts:104:13)
+
+FAIL ../../../../data/last5-O/app-last-q/q/asked.test.ts (7.157 s)
+  ● A2 second visit while my list is still loading: what is offered, and what does a tap say
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /You've sent a request|Friend request sent/
+    Received string:  "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings"
+
+      50 |     await press(q.s, OFFER); q.posts[0]!.resolve(no(409, "conflict")); await turn(); await turn();
+      51 |     console.log("A2 after the tap:", q.s.text());
+    > 52 |     expect(q.s.text()).toMatch(SENT); expect(q.s.text()).not.toMatch(/went wrong/);
+         |                        ^
+      53 |     held[0]!.resolve(jsonResponse({ items: [mine()] })); await turn(); await turn(); expect(q.s.text()).toMatch(SENT);
+      54 |   } finally { q.end(); }
+      55 | });
+
+      at Object.toMatch (../../../../data/last5-O/app-last-q/q/asked.test.ts:52:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A3 my list cannot be read: what is offered, and what does a tap say
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /You've sent a request|Friend request sent/
+    Received string:  "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings"
+
+      60 |     console.log("A3 list failed, offered:", q.s.button(OFFER) !== undefined, "| words:", q.s.text().slice(0, 240));
+      61 |     await press(q.s, OFFER); q.posts[0]!.resolve(no(409, "conflict")); await turn(); await turn();
+    > 62 |     expect(q.s.text()).toMatch(SENT); expect(q.s.button(OFFER)).toBeUndefined();
+         |                        ^
+      63 |   } finally { q.end(); }
+      64 | });
+      65 | test("A4 this person has asked ME: the server says conflict; the app must not say that I have sent a request", async () => {
+
+      at Object.toMatch (../../../../data/last5-O/app-last-q/q/asked.test.ts:62:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A5 we are friends already: conflict; the app must not say 'You'll be friends when they accept'
+
+    no button "Send friend request" in: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou're already connected, or a request is open. Look under Requests and Chats.ReportBlockFriendsFind friendsRequestsSettings
+
+      54 |   const tap = (label: string) => {
+      55 |     const found = button(label);
+    > 56 |     if (found === undefined) throw new Error(`no button "${label}" in: ${words(root)}`);
+         |                                    ^
+      57 |     (found.props.onClick ?? found.props.onPress)({ nativeEvent: {}, stopPropagation: nothing, preventDefault: nothing, persist: nothing });
+      58 |     return found;
+      59 |   };
+
+      at Object.tap (../../../../data/last5-O/app-last-q/a10/mount.ts:56:36)
+      at tap (../../../../data/last5-O/app-last-q/a10/app.ts:96:72)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/last5-O/app-last-q/a10/app.ts:96:19)
+      at Object.<anonymous> (../../../../data/last5-O/app-last-q/q/asked.test.ts:77:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/more.test.ts:28:58)
+
+  console.log
+    Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCan't reach Yaarian. Check your connection.Ccalm_foxYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/more.test.ts:41:10)
+
+  console.log
+    before BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileFriendsFind friendsRequestsSettings after leave BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/more.test.ts:78:10)
+
+FAIL ../../../../data/last5-O/app-last-q/q/more.test.ts
+  ● manual Browse overtaken by Show more must not cut the tail off page one
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "bb_two"
+    Received string:    "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings"
+
+      27 |  q.reads[0].resolve(page("c2",card(ID("N"),"new_one"),fox,A));await turn();
+      28 |  q.reads[1].resolve(page(null,C,D));await turn();console.log(q.s.text());
+    > 29 |  expect(q.s.text()).toContain("bb_two");
+         |                     ^
+      30 |  }finally{q.end()}
+      31 | });
+      32 | test("three reads: older refresh settles last after middle success and failed Show more",async()=>{
+
+      at Object.toContain (../../../../data/last5-O/app-last-q/q/more.test.ts:29:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a late 404 from a left profile removes the card
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+      49 |  tile.props.onClick({nativeEvent:{},stopPropagation(){},preventDefault(){},persist(){}});await turn();await press(q.s,"Back");
+      50 |  r.resolve(no(404,"not_found"));await turn();await turn();
+    > 51 |  expect(q.s.text()).not.toContain("calm_fox")
+         |                         ^
+      52 |  }finally{q.end()}
+      53 | });
+      54 | test("Android dirty edit after failure, revert, back, second visit",async()=>{
+
+      at Object.toContain (../../../../data/last5-O/app-last-q/q/more.test.ts:51:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    listeners 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/unsaved.test.ts:55:95)
+
+  console.log
+    [
+      {
+        at: 15310,
+        suspended: false,
+        done: 17310,
+        others: 0,
+        barred: false,
+        lost: false
+      },
+      {
+        at: 18410,
+        suspended: true,
+        done: null,
+        others: 0,
+        barred: false,
+        lost: false
+      }
+    ] [
+      {
+        at: 12210,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      },
+      { at: 15310, line: 'GET /v1/account/status', denied: false },
+      { at: 15410, line: 'GET /v1/friendships', denied: true },
+      {
+        at: 15410,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: true
+      },
+      { at: 18410, line: 'GET /v1/account/status', denied: false }
+    ] Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block 2
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/astra.test.ts:13:10)
+
+  console.log
+    0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/astra.test.ts:20:10)
+
+  console.log
+    1 words for m1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/astra.test.ts:20:10)
+
+  console.log
+    0 words for m1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/astra.test.ts:20:10)
+
+  console.log
+    Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block
+
+      at log (../../../../data/last5-O/app-last-q/q/astra.test.ts:36:10)
+
+  console.log
+    Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last5-O/app-last-q/q/astra.test.ts:36:10)
+
+  console.log
+    [
+      { at: 12310, line: 'GET /v1/friendships', denied: false },
+      { at: 12340, line: 'GET /v1/discovery', denied: false }
+    ]
+
+      at log (../../../../data/last5-O/app-last-q/q/astra.test.ts:49:10)
+
+  console.log
+    slow Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings [
+      'Back',
+      'Report',
+      'Block',
+      'Friends',
+      'Find friends',
+      'Requests',
+      'Settings'
+    ]
+
+      at log (../../../../data/last5-O/app-last-q/q/astra.test.ts:52:85)
+
+  console.log
+    Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last5-O/app-last-q/q/astra.test.ts:53:93)
+
+  console.log
+    [
+      { at: 12310, line: 'GET /v1/friendships', denied: false },
+      { at: 12340, line: 'GET /v1/discovery', denied: false }
+    ]
+
+      at log (../../../../data/last5-O/app-last-q/q/astra.test.ts:49:10)
+
+  console.log
+    failed Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings [
+      'Back',
+      'Report',
+      'Block',
+      'Friends',
+      'Find friends',
+      'Requests',
+      'Settings'
+    ]
+
+      at log (../../../../data/last5-O/app-last-q/q/astra.test.ts:52:85)
+
+  console.log
+    Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last5-O/app-last-q/q/astra.test.ts:53:93)
+
+FAIL ../../../../data/last5-O/app-last-q/q/astra.test.ts
+  ● status sampled active before suspension must not override a later genuine refusal
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      12 |  await t.front();await step(4000);
+      13 |  console.log(t.asked,t.all.slice(-5),e.text(),t.owner.auth.currentAsked?.());
+    > 14 |  expect(t.barred()).toBe(true);done();
+         |                     ^
+      15 | });
+      16 | test("draft belongs to the message after editing another and returning",async()=>{
+      17 |  const {e,done}=await chat();
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/astra.test.ts:14:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    RequestsReceivedSSomeoneWhich song do you never get tired of?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/landing.test.ts:26:10)
+
+  console.log
+    RequestsReceivedSSomeoneWhich song do you never get tired of?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/landing.test.ts:28:10)
+
+  console.log
+    A9 pending: offered false
+
+      at log (../../../../data/last5-O/app-last-q/q/accepted.test.ts:23:13)
+
+  console.log
+    A9 accepted: offered false
+
+      at log (../../../../data/last5-O/app-last-q/q/accepted.test.ts:23:13)
+
+  console.log
+    A9 declined: offered true
+
+      at log (../../../../data/last5-O/app-last-q/q/accepted.test.ts:23:13)
+
+  console.log
+    A9 expired: offered true
+
+      at log (../../../../data/last5-O/app-last-q/q/accepted.test.ts:23:13)
+
+  console.log
+    late 3000: barred at first true; lift known after 400 ms; two minutes later barred false
+
+      at log (../../../../data/last5-O/app-last-q/q/late403.test.ts:15:11)
+
+  console.log
+    late 6000: barred at first true; lift known after 400 ms; two minutes later barred false
+
+      at log (../../../../data/last5-O/app-last-q/q/late403.test.ts:15:11)
+
+  console.log
+    late 9000: barred at first true; lift known after 400 ms; two minutes later barred false
+
+      at log (../../../../data/last5-O/app-last-q/q/late403.test.ts:15:11)
+
+  console.log
+    before true [
+      {
+        at: 12210,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      },
+      { at: 12980, line: 'GET /v1/account/status', denied: false },
+      { at: 12980, line: 'GET /v1/friendships', denied: true },
+      {
+        at: 12980,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: true
+      },
+      { at: 15380, line: 'GET /v1/friendships', denied: false },
+      {
+        at: 15380,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      }
+    ] Back | Report | About this message: | hello m2 | Block | What is the problem? | Harassment | Hate | Sexual content | Someone under 18 | Threats or violence | Self-harm | Spam or scam | Impersonation | Other | What happened? (optional) | Please do not write names, addresses or phone numbers. | Send report
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/open565.test.ts:9:39)
+
+  console.log
+    after [
+      {
+        at: 12980,
+        suspended: true,
+        done: 19480,
+        others: 0,
+        barred: false,
+        lost: false
+      },
+      {
+        at: 19480,
+        suspended: false,
+        done: 19530,
+        others: 0,
+        barred: false,
+        lost: false
+      }
+    ] [
+      { at: 12980, line: 'GET /v1/account/status', denied: false },
+      { at: 12980, line: 'GET /v1/friendships', denied: true },
+      {
+        at: 12980,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: true
+      },
+      { at: 15380, line: 'GET /v1/friendships', denied: false },
+      {
+        at: 15380,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      },
+      { at: 19480, line: 'GET /v1/account/status', denied: false }
+    ] Back | Report | About this message: | hello m2 | Block | What is the problem? | Harassment | Hate | Sexual content | Someone under 18 | Threats or violence | Self-harm | Spam or scam | Impersonation | Other | What happened? (optional) | Please do not write names, addresses or phone numbers. | Send report
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/open565.test.ts:10:38)
+
+Test Suites: 3 failed, 7 passed, 10 total
+Tests:       6 failed, 36 passed, 42 total
+Snapshots:   0 total
+Time:        13.13 s
+Ran all test suites matching app-last-q/q/(astra|more|landing|open565|postlift|two|asked|accepted|late403|unsaved)[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

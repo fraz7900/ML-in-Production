@@ -1,0 +1,120 @@
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault R11 put in session/authController.ts
+fault R10 put in session/authController.ts
+fault R9 put in session/authController.ts
+fault R8 put in session/authController.ts
+
+<--- Last few GCs --->
+
+[3531383:0x6fb6000]    35618 ms: Mark-Compact 3957.4 (4132.7) -> 3927.8 (4136.0) MB, pooled: 4 MB, 1379.13 / 0.00 ms  (average mu = 0.110, current mu = 0.029) allocation failure; scavenge might not succeed
+[3531383:0x6fb6000]    37041 ms: Mark-Compact 3964.7 (4140.7) -> 3935.1 (4143.5) MB, pooled: 0 MB, 1389.57 / 0.00 ms  (average mu = 0.067, current mu = 0.023) allocation failure; scavenge might not succeed
+
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x931db0  [node]
+ 2: 0x75968e node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node]
+ 3: 0xc70d60  [node]
+ 4: 0xc70e4f  [node]
+ 5: 0xf14725  [node]
+ 6: 0xf14752  [node]
+ 7: 0xf14a4a  [node]
+ 8: 0xf2574a  [node]
+ 9: 0xf29af0  [node]
+10: 0x19c77d1  [node]
+
+=====
+noticed  R15  (4 files, 25 passed)
+      a7sRound2.test.ts > still asks a new accountStatus after an in-flight active answer finishes (without connecti
+NOT NOTICED  R14  (4 files, 26 passed)
+NOT NOTICED  R13  (4 files, 26 passed)
+noticed  R12  (4 files, 25 passed)
+      a7sRound2.test.ts > still asks a new accountStatus after an in-flight active answer finishes (without connecti
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault R15 put in session/authController.ts
+fault R14 put in session/authController.ts
+fault R13 put in session/authController.ts
+fault R12 put in session/authController.ts
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+=====
+noticed  R16  (4 files, 22 passed)
+      a7sRefusalAndOutbox.test.ts > 662: older 403 arriving after an active status immediately asks status again and bars if s
+      a7sRefusalAndOutbox.test.ts > 663: unanswered doubt check retries after 5 s and 15 s, then stops, and a fresh 403 after 
+      a7sFinal.test.ts > cancels an armed doubt retry timer when the session is rejected (sign-out/reset)
+      a7sRound2.test.ts > still asks a new accountStatus after an in-flight active answer finishes (without connecti
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault R16 put in session/authController.ts
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

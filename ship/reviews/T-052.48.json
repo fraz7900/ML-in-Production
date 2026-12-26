@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "base": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "514d3475-f7ad-4149-84ce-d99cb70025c8"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T12:33:27.205241+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Joined app de22ac49..d39141f3, fresh independent Opus (O), real React with AppRoot. 517 is repaired in both orders of lifting the fingers. 497 = 516 and 536 are repaired: 72 + 1296 orders of pages and refreshes without a hole and without an unsaid failure. 519: 192 + 3072 orders of the loader, none wrong. 456 is repaired. Open are MINOR points only: a rare refresh that is not made up, a resting thumb on the switched-off practice card, and tests that hold nothing. Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-052-497",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 88,
+        "title": "The hole after 'Show more' (the same point as 516)",
+        "evidence": "[missing context] A page is added only to the list whose nextCursor it was asked with, else it is dropped and 'Show more' stays. 72 + 1296 orders of Browse, 'Show more' and refresh, with failures: no hole, nobody twice, no unsaid failure. Taking both checks away is noticed by a test.",
+        "test": "data/last5-O/app-last-q/q/hole.test.ts; faults5.js, S1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-516",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 88,
+        "title": "The same point as 497",
+        "evidence": "[missing context] See 497.",
+        "test": "data/last5-O/app-last-q/q/hole.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-517",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 196,
+        "title": "A second finger lets a touch of the guard's time count",
+        "evidence": "[missing context] Yes stays refused until all touches have ended, in both orders of lifting, with `touches` as React Native sends them. Another card starts anew. The old rule put back is noticed by two tests.",
+        "test": "data/last5-O/app-last-q/q/o_touch.test.ts; data/last5-O/app-last-q/faults5.js, C2",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-518",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 368,
+        "title": "A chat opens later by surprise",
+        "evidence": "[missing context] After a failed or silent list, a tab that was left, a lost answer, or 200 friends on an older server, nothing opens later.",
+        "test": "data/last5-O/app-last-q/q/o_landing.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-519",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts",
+        "line": 100,
+        "title": "A silent failure that ends last hides one that was asked for",
+        "evidence": "[missing context] 192 + 3072 orders of two and three readings, loud and silent, with answer, failure and not_found: none differs from the rule.",
+        "test": "data/last5-O/loader-orders.test.ts; faults5.js, L2, L4",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-536",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 85,
+        "title": "Browsing ends too early",
+        "evidence": "[missing context] It ends only with the newest reading, and a refresh never shortens a longer list. The old rule put back is noticed.",
+        "test": "data/last5-O/app-last-q/q/hole.test.ts; faults5.js, S4",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-456",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts",
+        "line": 96,
+        "title": "A failed refresh puts an error over a good list",
+        "evidence": "[missing context] The good list stays without an error; a chat that is gone still closes on not_found.",
+        "test": "data/last5-O/loader-orders.test.ts; faults5.js, L3",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-457",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7qSearchMeet.test.ts",
+        "line": 1,
+        "title": "Older breaks still go unnoticed",
+        "evidence": "[ordinary mistake] Better: f1, m14 to m19, m21, m22 are noticed. Still not: d1, d2, d4, d6, d11, d13 (where the kept message of the search is cleared), f2, l2, l3, r1, r2, g2, t4, m5, m6, m8 (one at a time; they cover each other). Not planted again: d3, d8, m2, c1. The code is right.",
+        "test": "data/last5-O/app-last-q/faults.js, faults2.js, faults4.js, faults6.js; data/last5-O/faults-old2.txt, -old3.txt, -older.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-630",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 196,
+        "title": "A thumb that rests on the screen keeps the practice card dead, and one more tap is refused after it lifts",
+        "evidence": "[missing context] After a tap in the first second, a thumb resting anywhere else keeps the guard: six taps were refused, and after the thumb lifted one more; the second works. This is the safe side and follows the rule of 517 by its letter; the extra refused tap does not. The practice card is switched off. For the phone test before practice is switched on.",
+        "test": "data/last5-O/app-last-q/q/o_touch.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-631",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 88,
+        "title": "A refresh is not made up when it met a page that is dropped",
+        "evidence": "[ordinary mistake] Browse and 'Show more' are out, the app is reopened (the refresh is noted as due), Browse answers, the page is dropped: line 88 returns before line 97, so the due refresh waits for the next return. The list is right, only as old as that Browse. Smallest repair: do the check of lines 97 to 100 before that return as well.",
+        "test": "data/last5-O/app-last-q/q/o_more.test.ts, row P1",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-632",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7rSearchProfile.test.ts",
+        "line": 1,
+        "title": "Breaks of the new lines of the search, the loader and the card go unnoticed",
+        "evidence": "[ordinary mistake] L5 (the chat's reading at a return is loud again: an error over good messages), C3 (a finger that stayed down on a replaced card counts for the new one), S6 (a refresh is made up while another reading is out), L1 (an overtaken failure is kept). S2 and S3 each cover the other; S5 seems without effect. The code is right.",
+        "test": "data/last5-O/app-last-q/faults5.js; data/last5-O/faults-rest1.txt, -rest3.txt",
+        "decision": null
+      }
+    ]
+  }
+}

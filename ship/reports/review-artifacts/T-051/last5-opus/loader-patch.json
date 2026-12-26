@@ -1,0 +1,5 @@
+[
+  { "file": "loader-orders.test.ts", "from": "  let error = false;\n", "to": "  let error = false;\n  let loud = false; // 519: a failure that was asked for and is not said yet\n" },
+  { "file": "loader-orders.test.ts", "from": "data = `v${i}`; error = false; }", "to": "data = `v${i}`; error = false; loud = false; }" },
+  { "file": "loader-orders.test.ts", "from": "      else if (!good && i > newest && out.size === 0 && !(plan[i]!.startsWith(\"silent\") && data !== null)) error = true;", "to": "      else if (!good && i > newest) { loud ||= !plan[i]!.startsWith(\"silent\"); if (out.size === 0 && (loud || data === null)) { error = true; loud = false; } }" }
+]

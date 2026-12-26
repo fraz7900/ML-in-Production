@@ -1,0 +1,146 @@
+  console.log
+    3000 orders, loss 0: barred at the end 1369, with a present 403 1122, wrong 3; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1518: barred by moment 10 although active of moment 12 was heard
+    31536000000 server suspends
+    31536003767 403 of 31536003050 (count 0 of 0)
+    31536003767 Q1
+    31536003767 BARRED by 403
+    31536004342 403 of 31536001450 (count 0 of 0)
+    31536004900 server lifts
+    31536005250 server suspends
+    31536006400 Q2
+    31536006703 A suspended
+    31536007500 Q3
+    31536008100 Q4
+    31536008555 403 of 31536003650 (count 0 of 0)
+    31536009600 server lifts
+    31536011241 403 of 31536004750 (count 0 of 0)
+    31536011896 A active
+    31536012100 open
+    31536012175 A suspended
+    31536012350 BARRED by answer
+    31536013456 A suspended
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    3000 orders, loss 0.35: barred at the end 1492, with a present 403 1130, wrong 4; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts (6.08 s)
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 3
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 4
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        6.152 s, estimated 8 s
+Ran all test suites matching app-last-q/q/(o_refusal)[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

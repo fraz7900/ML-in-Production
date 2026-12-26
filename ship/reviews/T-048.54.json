@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "base": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "514d3475-f7ad-4149-84ce-d99cb70025c8"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T12:33:27.104165+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL, by the last remainder of 579 alone. Joined app de22ac49..d39141f3, fresh independent Opus (O), real React with AppRoot. 565 and 662 are repaired: in 6000 random orders of requests, proofs, refusals, questions and lost answers no doubt was dropped, nobody who was never suspended was barred, and there was no storm. 579 is repaired in every place that the first test's build can reach. What remains is 'Close' at the practice card and at an ended call: it also empties the words of the message forms about that person. By the written rule ('kept and cleared by person, place AND message') that is MAJOR, but both places are switched off (rollout.ts:5, 11, 17), so nobody can meet it in this build. Smallest repair: safetyOutbox.ts giveUpDraft drops only the words of the form at that place. If the user accepts it until calls or practice are switched on, T-048 PASSES; nothing else is open above MINOR. Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-048-565",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 450,
+        "title": "A refusal older than the last proof",
+        "evidence": "[missing context] An older 403 never bars by itself and is never dropped: it puts a new question. Astra's order bars 5 s after the refusal. In 2 x 3000 random orders, with no and with 35 % of the answers lost, no doubt was dropped. In 7 orders two questions were out at once and the server answered them in reverse while the person was barred; the app cannot know that, and it is not counted.",
+        "test": "data/last5-O/app-last-q/q/o_refusal.test.ts; data/last5-O/app-last-q/q/o_whole662.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-662",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 437,
+        "title": "A suspended person stays in the app because the old refusal was ignored",
+        "evidence": "[missing context] Through the whole app: barred after 5.0 s, with two lost questions after 9.75 s. With every question lost: exactly three (0, 5, 15 s after each), then the watch; a later 403 starts anew. Thirty old refusals within 1.5 s: 4 questions.",
+        "test": "data/last5-O/app-last-q/q/o_whole662.test.ts; data/last5-O/app-last-q/q/o_refusal.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-579",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 189,
+        "title": "'Close' at the practice card or at an ended call empties the words of the message forms too",
+        "evidence": "[ordinary mistake] Repaired: several messages and the form without a message keep their own words in every order of typing, emptying, sending, refusal, late answer and closing; success clears its own words only; nothing is left after sign-out. Remains: giveUpDraft deletes EVERY kept text of the person. Reproduced through the real SafetyPanel and PracticeReport: words are typed at message 1 and at message 2, the card shows those of message 2, Close, and both are empty; those of message 1 were never shown at the card. This breaks the written rule of 579 and the function's own sentence ('it gives up only words that were typed or shown there'). Not reachable in this build: CALL_ACCEPT_ENABLED, CALL_START_ENABLED and PRACTICE_SCREENS_ENABLED are false. Rated by the letter, as 517 was, which stands on the same switched-off card. Smallest repair: delete only the text of the form at that place, and the person's fallback text only if it is the one shown there. For the user: repair now, or accept until calls or practice are switched on. Seen beside it, not counted: words of message 1 that were already received are still offered in message 2's form if that form was open at the time.",
+        "test": "data/last5-O/app-last-q/q/o_report.test.ts, rows D7; data/last5-O/app-last-q/q/o_more.test.ts, row C1",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-663",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/appOwner.ts",
+        "line": 48,
+        "title": "The app can hand on 0 instead of the count, and no test sees it",
+        "evidence": "[ordinary mistake] One half is repaired: a count that does not rise at an accepted connection is noticed now. The other is not: with `getAsked: () => 0` 62 test files (795 tests) stay green. Then every real refusal after the first proof is taken for an old one, and the person is barred only by the following question. The code is right. Wanted: one row through AppRoot in which a refusal as new as the last proof bars with NO question answered.",
+        "test": "data/last5-O/app-last-q/faults6.js, a4x; faults5.js, R1; data/last5-O/faults-a4.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-628",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 28,
+        "title": "The question before Block is not spoken on Android",
+        "evidence": "[missing context] It stands in a live region that is filled after the first drawing, as in ConfirmScreen. Taking `live` away is noticed by a test.",
+        "test": "data/last5-O/app-last-q/faults5.js, W15",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-661",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 252,
+        "title": "A report that arrives after its form was left is never confirmed",
+        "evidence": "[missing context] Said once in the open chat and on all four tabs, gone after a change of screen, said again for a second report, never beside an open form. Two gaps are new points: 690 and 691.",
+        "test": "data/last5-O/app-last-q/q/o_report.test.ts, rows T1, T2, T4",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-681",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 380,
+        "title": "Two activations of the red Block in one turn send twice",
+        "evidence": "[missing context] One request. Taking the lock away, or never opening it again after a failure, is noticed by a test.",
+        "test": "data/last5-O/app-last-q/faults5.js, W13, W14",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-566",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/b10LatePoints.test.ts",
+        "line": 193,
+        "title": "Two breaks of the watch go unnoticed, although a test names them",
+        "evidence": "[ordinary mistake] i8 and i13 are noticed now. i11 (the count of refusals starts anew at an opening) and i12 (a return no longer starts the waits anew) are not, in 46 test files; the test's name claims both. The code is right in both.",
+        "test": "data/last5-O/app-last-q/faults2.js, i11, i12; data/last5-O/faults-old1.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-580",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/b10LatePoints.test.ts",
+        "line": 140,
+        "title": "One break of the message form goes unnoticed, although a test names it",
+        "evidence": "[ordinary mistake] j5, j7 and c3 are noticed now. j9 (a late thanks is judged by the closed form instead of the open one) is not, in 46 test files; a test's name claims it. The code is right.",
+        "test": "data/last5-O/app-last-q/faults2.js, j9; data/last5-O/faults-old1.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-690",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 250,
+        "title": "The late thanks is never said when another form was open as it came",
+        "evidence": "[ordinary mistake] Report 1 is left, a form for somebody else or for another message is open, the answer comes: rightly nothing beside that form, but nothing after it closes either, with or without typing. The publish that follows the answer clears the sentence. Smallest repair, tried: take line 250 out; the drawing at line 407 already hides the sentence beside a form, and it is then said once after the form closes, with every other row of the probe as before.",
+        "test": "data/last5-O/app-last-q/q/o_report.test.ts, rows T3 and D4; data/last5-O/app-last-q/faults5.js, A8; data/last5-O/log-harm.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-691",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 407,
+        "title": "The late thanks is not said to a screen reader",
+        "evidence": "[ordinary mistake] `<Notice text={reportNotice} />` has no `live`: no announcement on iOS (0 calls) and no live region on Android. The thanks inside the form is spoken. Smallest repair: `live`.",
+        "test": "data/last5-O/app-last-q/q/o_report.test.ts, row T6",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-692",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 498,
+        "title": "A doubt of a new sign-in is forgotten while the old sign-in's question is still out",
+        "evidence": "[missing context] Sign out and in again within the 10 s of an unanswered status question, then an old 403 on the new sign-in: the doubt waits for the question that is out, and when that one ends its key is the old one, so nobody asks. 180 s watched, no question. The next refused request bars at once, and the watch still runs if the connection falls, so the person does not stay for good. Smallest repair: when a question of another sign-in ends, ask for the doubt with the present key.",
+        "test": "data/last5-O/app-last-q/q/o_more.test.ts, row N1",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-693",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7sRefusalAndOutbox.test.ts",
+        "line": 95,
+        "title": "Breaks of the new lines about refusals, drafts and the late thanks go unnoticed",
+        "evidence": "[ordinary mistake] The code is right; no test holds these. With harm in my probes: R2 (a question for each old refusal: 30 instead of 4), R11 (without an answer it asks without end; the test for 'then stops' ends before the third try), R10 (a fourth try), W11 (a closed form still counts as open, so the thanks is never said), A10 (the thanks is said twice). Without harm in my probes: R3, R5, R6, R13, R14, W2, W3, W8, W12, W16, W17. Most wanted: R11 and R2.",
+        "test": "data/last5-O/app-last-q/faults5.js; data/last5-O/faults-auth1.txt, -auth3.txt, -auth4.txt, -words3.txt; data/last5-O/log-harm.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-694",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 733,
+        "title": "The timer of a doubt outlives the sign-out, against client-sync.md",
+        "evidence": "[ordinary mistake] signOut() does not end the doubt: one timer is left for up to 15 s. It sends nothing, and a new sign-in clears it, so only the sentence 'all timers stop on sign-out' is wrong. Smallest repair: this.endDoubt() in signOut().",
+        "test": "data/last5-O/app-last-q/q/o_refusal.test.ts, row 'sign-out while a doubt waits'",
+        "decision": null
+      }
+    ]
+  }
+}

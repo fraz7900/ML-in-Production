@@ -1,0 +1,4041 @@
+
+===== o_refusal none
+  console.log
+    1500 orders, loss 0: barred at the end 680, with a present 403 543, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 730, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts (6.063 s)
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        6.137 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_refusal R2
+  console.log
+    1500 orders, loss 0: barred at the end 675, with a present 403 544, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007152 Q3
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    31536014340 A active
+    31536014400 open
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 729, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007152 Q3
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    31536014340 A active
+    31536014400 open
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536009864 Q4
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536012851 A suspended
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 30 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+fault R2 put in session/authController.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thirty old refusals at once: how many questions
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 8
+    Received:   30
+
+      121 |   for (let n = 0; n < 30; n += 1) { t.auth.suspended(t.token, old); await t.run(50); }
+      122 |   await t.run(30_000, 250); console.log("30 old refusals within 1.5 s:", t.w.questions, "questions");
+    > 123 |   expect(t.w.questions).toBeLessThan(8);
+          |                         ^
+      124 | });
+      125 |
+
+      at Object.toBeLessThan (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:123:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 2 passed, 5 total
+Snapshots:   0 total
+Time:        3.793 s, estimated 7 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_refusal R3
+  console.log
+    1500 orders, loss 0: barred at the end 680, with a present 403 543, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 730, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+fault R3 put in session/authController.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        3.702 s, estimated 4 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_refusal R5
+  console.log
+    1500 orders, loss 0: barred at the end 680, with a present 403 543, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 730, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+fault R5 put in session/authController.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        3.733 s, estimated 4 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_refusal R6
+  console.log
+    1500 orders, loss 0: barred at the end 680, with a present 403 545, wrong 3; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 841: a 403 of the present suspension arrived, not barred
+    31536002829 accepted
+    31536006250 server suspends
+    31536006510 accepted
+    31536007168 accepted
+    31536008672 403 of 31536006450 (count 1 of 3)
+    31536008672 Q1
+    31536008719 accepted
+    31536009027 403 of 31536004900 (count 1 of 4)
+    31536015507 403 of 31536006850 (count 2 of 4)
+    31536016199 A suspended
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 725, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+fault R6 put in session/authController.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 3
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        3.823 s, estimated 4 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_refusal R10
+  console.log
+    1500 orders, loss 0: barred at the end 680, with a present 403 543, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 730, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 4 8 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536075500 Q4; 31536120000 Q5; 31536125250 Q6; 31536150250 Q7; 31536195500 Q8
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+fault R10 put in session/authController.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● doubt with every question lost: three tries, then nothing runs; a later 403 starts anew
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 3
+    Received:    4
+
+      106 |   const first = t.w.questions; t.auth.suspended(t.token, old); await t.run(120_000, 250);
+      107 |   console.log("questions", first, t.w.questions, "timers left", t.clock.pendingTimers(), t.log.join("; "));
+    > 108 |   expect(first).toBeLessThanOrEqual(3); expect(t.auth.getView().barred).toBeNull();
+          |                 ^
+      109 | });
+      110 | test("sign-out while a doubt waits: no question afterwards", async () => {
+      111 |   const t = await world(dice(3), 1);
+
+      at Object.toBeLessThanOrEqual (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:108:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 2 passed, 5 total
+Snapshots:   0 total
+Time:        3.711 s, estimated 4 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_refusal R11
+  console.log
+    1500 orders, loss 0: barred at the end 680, with a present 403 543, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 730, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 16 49 timers left 1 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536030500 Q4; 31536040500 Q5; 31536040750 Q6; 31536050750 Q7; 31536051000 Q8; 31536051250 Q9; 31536061250 Q10; 31536071250 Q11; 31536081250 Q12; 31536091250 Q13; 31536091500 Q14; 31536101500 Q15; 31536111500 Q16; 31536126500 Q17; 31536151500 Q18; 31536151750 Q19; 31536152000 Q20; 31536152250 Q21; 31536162250 Q22; 31536162500 Q23; 31536162750 Q24; 31536163000 Q25; 31536163250 Q26; 31536163500 Q27; 31536163750 Q28; 31536164000 Q29; 31536164250 Q30; 31536164500 Q31; 31536174500 Q32; 31536174750 Q33; 31536175000 Q34; 31536185000 Q35; 31536195000 Q36; 31536205000 Q37; 31536205250 Q38; 31536215250 Q39; 31536215500 Q40; 31536215750 Q41; 31536216000 Q42; 31536216250 Q43; 31536216500 Q44; 31536226500 Q45; 31536226750 Q46; 31536227000 Q47; 31536237000 Q48; 31536237250 Q49
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+fault R11 put in session/authController.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● doubt with every question lost: three tries, then nothing runs; a later 403 starts anew
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 3
+    Received:    16
+
+      106 |   const first = t.w.questions; t.auth.suspended(t.token, old); await t.run(120_000, 250);
+      107 |   console.log("questions", first, t.w.questions, "timers left", t.clock.pendingTimers(), t.log.join("; "));
+    > 108 |   expect(first).toBeLessThanOrEqual(3); expect(t.auth.getView().barred).toBeNull();
+          |                 ^
+      109 | });
+      110 | test("sign-out while a doubt waits: no question afterwards", async () => {
+      111 |   const t = await world(dice(3), 1);
+
+      at Object.toBeLessThanOrEqual (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:108:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 2 passed, 5 total
+Snapshots:   0 total
+Time:        4.01 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_refusal R13
+  console.log
+    1500 orders, loss 0: barred at the end 680, with a present 403 543, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 730, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+fault R13 put in session/authController.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        3.719 s, estimated 4 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_refusal R14
+  console.log
+    1500 orders, loss 0: barred at the end 680, with a present 403 543, wrong 1; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    1500 orders, loss 0.35: barred at the end 730, with a present 403 546, wrong 2; most questions per event: seed 378: 5 questions (0 in the quiet end), 1 refusals, 0 accepted
+    seed 362: barred by moment 6 although active of moment 10 was heard
+    31536000520 accepted
+    31536001650 server suspends
+    31536004058 403 of 31536001050 (count 1 of 1)
+    31536004058 Q1
+    31536004058 BARRED by 403
+    31536004250 Q2
+    31536004950 server lifts
+    31536006264 A active
+    31536006300 open
+    31536006300 server suspends
+    31536006800 server lifts
+    31536007152 403 of 31536002550 (count 1 of 2)
+    31536007832 A suspended
+    31536007900 BARRED by answer
+    31536008012 403 of 31536001150 (count 1 of 2)
+    31536008216 403 of 31536002050 (count 1 of 2)
+    31536009439 403 of 31536003250 (count 1 of 2)
+    ---
+    seed 1416: barred by moment 5 although active of moment 7 was heard
+    31536000300 server suspends
+    31536002200 Q1
+    31536004384 403 of 31536000550 (count 0 of 0)
+    31536004384 Q2
+    31536004384 BARRED by 403
+    31536005350 Q3
+    31536006400 server lifts
+    31536006924 403 of 31536004250 (count 0 of 0)
+    31536007166 A active
+    31536007200 open
+    31536009450 server suspends
+    31536009864 403 of 31536000850 (count 0 of 1)
+    31536011201 A suspended
+    31536011300 BARRED by answer
+    31536012574 403 of 31536007900 (count 1 of 1)
+    31536017566 403 of 31536008750 (count 1 of 1)
+
+      at log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:98:11)
+
+  console.log
+    questions 3 6 timers left 0 31536000000 Q1; 31536005250 Q2; 31536030250 Q3; 31536120000 Q4; 31536135000 Q5; 31536150250 Q6
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:107:11)
+
+  console.log
+    questions 1 1 timers before/after sign-out 1 1 state signedOut
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:115:11)
+
+  console.log
+    30 old refusals within 1.5 s: 4 questions
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:122:37)
+
+
+fault R14 put in session/authController.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_refusal.test.ts
+  ● loss 0: random orders (no answer is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● loss 0.35: random orders (a third of the questions is lost)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+       97 |   }
+       98 |   console.log(`${SEEDS} orders, loss ${loss}: barred at the end ${bars}, with a present 403 ${doubts}, wrong ${bad.length}; most questions per event: ${mostLog}\n${bad.slice(0, 2).join("\n---\n")}`);
+    >  99 |   expect(bad.length).toBe(0);
+          |                      ^
+      100 | }, 120_000);
+      101 |
+      102 | test("doubt with every question lost: three tries, then nothing runs; a later 403 starts anew", async () => {
+
+      at toBe (../../../../data/last5-O/app-last-q/q/o_refusal.test.ts:99:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        3.659 s, estimated 4 s
+Ran all test suites matching app-last-q/q/o_refusal[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile none
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (10.24 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        10.319 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile A13
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: true, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: true, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: true, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+fault A13 put in SignedInApp.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (7.54 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 Save and the tab Friends in one turn: waits for the save, no question
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "asks": false,
+    +   "asks": true,
+        "form": true,
+        "puts": 1,
+      }
+
+      82 |     const text = q.s.text(); const during = { form: q.s.button(SAVE) !== undefined || /Saving|Save/.test(text), asks: text.includes("Your changes are not saved"), puts: q.puts.length };
+      83 |     q.puts[0]!.resolve(jsonResponse({ ...PROFILE, bio: "Final word" })); await turn(); await turn(); const after = q.s.text(); await press(q.s, tab); await turn();
+    > 84 |     console.log(tab, during, "after", after.slice(0, 60), "| then", q.s.text().slice(0, 60)); expect(during).toEqual({ form: true, asks: false, puts: 1 }); expect(after).not.toContain("About you");
+         |                                                                                                              ^
+      85 |   } finally { q.end(); }
+      86 | });
+      87 | test("E2 Save and Back in one turn; a failed save gives tabs and Back their question again", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:110)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 Save and the tab Find friends in one turn: waits for the save, no question
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "asks": false,
+    +   "asks": true,
+        "form": true,
+        "puts": 1,
+      }
+
+      82 |     const text = q.s.text(); const during = { form: q.s.button(SAVE) !== undefined || /Saving|Save/.test(text), asks: text.includes("Your changes are not saved"), puts: q.puts.length };
+      83 |     q.puts[0]!.resolve(jsonResponse({ ...PROFILE, bio: "Final word" })); await turn(); await turn(); const after = q.s.text(); await press(q.s, tab); await turn();
+    > 84 |     console.log(tab, during, "after", after.slice(0, 60), "| then", q.s.text().slice(0, 60)); expect(during).toEqual({ form: true, asks: false, puts: 1 }); expect(after).not.toContain("About you");
+         |                                                                                                              ^
+      85 |   } finally { q.end(); }
+      86 | });
+      87 | test("E2 Save and Back in one turn; a failed save gives tabs and Back their question again", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:110)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 Save and the tab Requests in one turn: waits for the save, no question
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "asks": false,
+    +   "asks": true,
+        "form": true,
+        "puts": 1,
+      }
+
+      82 |     const text = q.s.text(); const during = { form: q.s.button(SAVE) !== undefined || /Saving|Save/.test(text), asks: text.includes("Your changes are not saved"), puts: q.puts.length };
+      83 |     q.puts[0]!.resolve(jsonResponse({ ...PROFILE, bio: "Final word" })); await turn(); await turn(); const after = q.s.text(); await press(q.s, tab); await turn();
+    > 84 |     console.log(tab, during, "after", after.slice(0, 60), "| then", q.s.text().slice(0, 60)); expect(during).toEqual({ form: true, asks: false, puts: 1 }); expect(after).not.toContain("About you");
+         |                                                                                                              ^
+      85 |   } finally { q.end(); }
+      86 | });
+      87 | test("E2 Save and Back in one turn; a failed save gives tabs and Back their question again", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:110)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 12 passed, 16 total
+Snapshots:   0 total
+Time:        7.611 s, estimated 11 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile A1
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+fault A1 put in SignedInApp.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (7.514 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.586 s, estimated 8 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile P3
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+fault P3 put in screens/ProfileScreen.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (7.445 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.515 s, estimated 8 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile P4
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+fault P4 put in screens/ProfileScreen.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (7.495 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.581 s, estimated 8 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile P6
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+fault P6 put in screens/ProfileScreen.tsx
+Test Suites: 1 passed, 1 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        7.549 s, estimated 8 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile P8
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+fault P8 put in screens/ProfileScreen.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (7.501 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.575 s, estimated 8 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile p8x
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+fault p8x put in screens/ProfileScreen.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (7.47 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.54 s, estimated 8 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_profile p13x
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+fault p13x put in screens/ProfileScreen.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (7.487 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.559 s, estimated 8 s
+Ran all test suites matching app-last-q/q/o_profile[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_landing none
+  console.log
+    0 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    1 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    199 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    200 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    201 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    failed true old one true next whole list false true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:55:13)
+
+  console.log
+    3 open false gone said true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    200 open true gone said false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    hello: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:64:141)
+
+  console.log
+    lost answer: RequestsCan't reach Yaarian. Check your connection.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:72:229)
+
+  console.log
+    wrong friend: RequestsSomething went wrong. Please try again.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsReq
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:75:169)
+
+
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        5.092 s
+Ran all test suites matching app-last-q/q/o_landing[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_landing A2
+  console.log
+    0 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    1 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    199 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    200 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    201 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    failed true old one true next whole list false true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:55:13)
+
+  console.log
+    3 open false gone said true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    200 open true gone said false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    hello: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:64:141)
+
+  console.log
+    lost answer: RequestsCan't reach Yaarian. Check your connection.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:72:229)
+
+  console.log
+    wrong friend: RequestsSomething went wrong. Please try again.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsReq
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:75:169)
+
+
+fault A2 put in SignedInApp.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        5.13 s, estimated 6 s
+Ran all test suites matching app-last-q/q/o_landing[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_landing A4
+  console.log
+    0 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    1 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    199 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    200 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    201 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    failed true old one true next whole list false true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:55:13)
+
+  console.log
+    3 open false gone said true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    200 open true gone said false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    hello: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:64:141)
+
+  console.log
+    lost answer: RequestsCan't reach Yaarian. Check your connection.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:72:229)
+
+  console.log
+    wrong friend: RequestsSomething went wrong. Please try again.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsReq
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:75:169)
+
+
+fault A4 put in SignedInApp.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        5.103 s, estimated 6 s
+Ran all test suites matching app-last-q/q/o_landing[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_landing A6
+  console.log
+    0 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    1 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    199 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    200 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    201 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    failed true old one true next whole list false true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:55:13)
+
+  console.log
+    3 open false gone said true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    200 open true gone said false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    hello: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:64:141)
+
+  console.log
+    lost answer: RequestsCan't reach Yaarian. Check your connection.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:72:229)
+
+  console.log
+    wrong friend: RequestsSomething went wrong. Please try again.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsReq
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:75:169)
+
+
+fault A6 put in SignedInApp.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        5.136 s, estimated 6 s
+Ran all test suites matching app-last-q/q/o_landing[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_landing A11
+  console.log
+    0 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    1 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    199 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    200 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    201 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    failed true old one true next whole list false true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:55:13)
+
+  console.log
+    3 open false gone said true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    200 open true gone said false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    hello: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:64:141)
+
+  console.log
+    lost answer: RequestsCan't reach Yaarian. Check your connection.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:72:229)
+
+  console.log
+    wrong friend: RequestsSomething went wrong. Please try again.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsReq
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:75:169)
+
+
+fault A11 put in SignedInApp.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        5.289 s, estimated 6 s
+Ran all test suites matching app-last-q/q/o_landing[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_landing A12
+  console.log
+    0 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    1 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    199 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    200 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    201 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    failed true old one true next whole list false true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:55:13)
+
+  console.log
+    3 open false gone said true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    200 open true gone said false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    hello: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:64:141)
+
+  console.log
+    lost answer: RequestsCan't reach Yaarian. Check your connection.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:72:229)
+
+  console.log
+    wrong friend: RequestsSomething went wrong. Please try again.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsReq
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:75:169)
+
+
+fault A12 put in SignedInApp.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        5.25 s, estimated 6 s
+Ran all test suites matching app-last-q/q/o_landing[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_landing A16
+  console.log
+    0 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    1 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    199 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    200 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    201 at once true after list true after return true reads after accept 1
+
+      at log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:33:13)
+
+  console.log
+    failed true old one true next whole list false true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:55:13)
+
+  console.log
+    3 open false gone said true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    200 open true gone said false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:60:149)
+
+  console.log
+    hello: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:64:141)
+
+  console.log
+    lost answer: RequestsCan't reach Yaarian. Check your connection.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:72:229)
+
+  console.log
+    wrong friend: RequestsSomething went wrong. Please try again.ReceivedSSomeoneTea or coffee, and how do you make it?AcceptDeclineSentNo pending requests.FriendsFind friendsReq
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_landing.test.ts:75:169)
+
+
+fault A16 put in SignedInApp.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        5.529 s, estimated 6 s
+Ran all test suites matching app-last-q/q/o_landing[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_report none
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 1 friends 0 settings 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 1 form undefined | tail [
+      'Report message',
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+
+FAIL ../../../../data/last5-O/app-last-q/q/o_report.test.ts
+  ● D7 Close at the card gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● D7 Close at the ended call gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 16 passed, 18 total
+Snapshots:   0 total
+Time:        2.899 s
+Ran all test suites matching app-last-q/q/o_report[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_report W3
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 1 friends 0 settings 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 1 form undefined | tail [
+      'Report message',
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+
+fault W3 put in viewmodel/safetyOutbox.ts
+FAIL ../../../../data/last5-O/app-last-q/q/o_report.test.ts
+  ● D7 Close at the card gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● D7 Close at the ended call gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 16 passed, 18 total
+Snapshots:   0 total
+Time:        2.143 s, estimated 3 s
+Ran all test suites matching app-last-q/q/o_report[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_report W11
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 0 friends 0 settings 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 0 moved 0 second 0 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 0 moved 0 second 0 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 0 moved 0 second 0 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 0 moved 0 second 0 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 1 form undefined | tail [
+      'Report message',
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 0 announced 0 in a live region []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 0 announced 0 in a live region []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+
+fault W11 put in ui/ReportPanel.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_report.test.ts
+  ● D7 Close at the card gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● D7 Close at the ended call gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   1,
+    +   0,
+        0,
+        0,
+      ]
+
+      71 |   const c = await chat(); await open(c, 0); await c.e.type(WORDS, "a"); await send(c, 3000); await back(c); await step(3000);
+      72 |   const inChat = count(c); await c.e.tap("Back"); await step(700); const after = count(c); await c.e.tap("Settings"); await step(50);
+    > 73 |   console.log("in chat", inChat, "friends", after, "settings", count(c)); expect([inChat, after, count(c)]).toEqual([1, 0, 0]); c.done();
+         |                                                                                                             ^
+      74 | });
+      75 | test.each(["Friends", "Find friends", "Requests", "Settings"])("T2 received while on %s: once there, and again for a second report", async (tab) => {
+      76 |   const c = await chat(); await open(c, 0); await c.e.type(WORDS, "a"); await send(c, 5000); await back(c); await c.e.tap("Back"); await step(700); await c.e.tap(tab); await step(5000);
+
+      at Object.toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T2 received while on Friends: once there, and again for a second report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+        0,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      77 |   const first = count(c); await c.e.tap("Settings"); await step(20); await c.e.tap("Friends"); await step(50); const gone = count(c);
+      78 |   await c.e.tap("calm_fox"); await step(700); await open(c, 1); await c.e.type(WORDS, "b"); await send(c, 3000); await back(c); await step(3000);
+    > 79 |   console.log(tab, "first", first, "moved", gone, "second", count(c), "reports", c.reports().length); expect([first, gone, count(c)]).toEqual([1, 0, 1]); c.done();
+         |                                                                                                                                       ^
+      80 | });
+      81 | test("T3 received while another person's form is open, untouched: hidden, said when it closes; with typing in between?", async () => {
+      82 |   for (const typing of [false, true]) {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:135)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T2 received while on Find friends: once there, and again for a second report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+        0,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      77 |   const first = count(c); await c.e.tap("Settings"); await step(20); await c.e.tap("Friends"); await step(50); const gone = count(c);
+      78 |   await c.e.tap("calm_fox"); await step(700); await open(c, 1); await c.e.type(WORDS, "b"); await send(c, 3000); await back(c); await step(3000);
+    > 79 |   console.log(tab, "first", first, "moved", gone, "second", count(c), "reports", c.reports().length); expect([first, gone, count(c)]).toEqual([1, 0, 1]); c.done();
+         |                                                                                                                                       ^
+      80 | });
+      81 | test("T3 received while another person's form is open, untouched: hidden, said when it closes; with typing in between?", async () => {
+      82 |   for (const typing of [false, true]) {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:135)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T2 received while on Requests: once there, and again for a second report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+        0,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      77 |   const first = count(c); await c.e.tap("Settings"); await step(20); await c.e.tap("Friends"); await step(50); const gone = count(c);
+      78 |   await c.e.tap("calm_fox"); await step(700); await open(c, 1); await c.e.type(WORDS, "b"); await send(c, 3000); await back(c); await step(3000);
+    > 79 |   console.log(tab, "first", first, "moved", gone, "second", count(c), "reports", c.reports().length); expect([first, gone, count(c)]).toEqual([1, 0, 1]); c.done();
+         |                                                                                                                                       ^
+      80 | });
+      81 | test("T3 received while another person's form is open, untouched: hidden, said when it closes; with typing in between?", async () => {
+      82 |   for (const typing of [false, true]) {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:135)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● T2 received while on Settings: once there, and again for a second report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+        0,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      77 |   const first = count(c); await c.e.tap("Settings"); await step(20); await c.e.tap("Friends"); await step(50); const gone = count(c);
+      78 |   await c.e.tap("calm_fox"); await step(700); await open(c, 1); await c.e.type(WORDS, "b"); await send(c, 3000); await back(c); await step(3000);
+    > 79 |   console.log(tab, "first", first, "moved", gone, "second", count(c), "reports", c.reports().length); expect([first, gone, count(c)]).toEqual([1, 0, 1]); c.done();
+         |                                                                                                                                       ^
+      80 | });
+      81 | test("T3 received while another person's form is open, untouched: hidden, said when it closes; with typing in between?", async () => {
+      82 |   for (const typing of [false, true]) {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:135)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 11 passed, 18 total
+Snapshots:   0 total
+Time:        2.22 s, estimated 3 s
+Ran all test suites matching app-last-q/q/o_report[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_report W12
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 1 friends 0 settings 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 1 form undefined | tail [
+      'Report message',
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+
+fault W12 put in ui/ReportPanel.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_report.test.ts
+  ● D7 Close at the card gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● D7 Close at the ended call gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 16 passed, 18 total
+Snapshots:   0 total
+Time:        1.788 s, estimated 3 s
+Ran all test suites matching app-last-q/q/o_report[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_report W17
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 1 friends 0 settings 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 1 form undefined | tail [
+      'Report message',
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+
+fault W17 put in ui/ReportPanel.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_report.test.ts
+  ● D7 Close at the card gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● D7 Close at the ended call gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 16 passed, 18 total
+Snapshots:   0 total
+Time:        1.83 s, estimated 2 s
+Ran all test suites matching app-last-q/q/o_report[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_report A8
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 1 friends 0 settings 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 1 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 1 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 1 form undefined | tail [
+      'Report message',
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+
+fault A8 put in SignedInApp.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_report.test.ts
+  ● D7 Close at the card gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● D7 Close at the ended call gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 16 passed, 18 total
+Snapshots:   0 total
+Time:        2.306 s
+Ran all test suites matching app-last-q/q/o_report[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_report A10
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 1 friends 0 settings 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 2 form undefined | tail [
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+
+fault A10 put in SignedInApp.tsx
+FAIL ../../../../data/last5-O/app-last-q/q/o_report.test.ts
+  ● D7 Close at the card gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● D7 Close at the ended call gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● T4 the same form left open: said once, by the form
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      90 | test("T4 the same form left open: said once, by the form", async () => {
+      91 |   const c = await chat(); await c.e.tap("Report"); await step(650); await c.e.type(WORDS, "a"); await send(c, 2000); await step(2500); const one = count(c);
+    > 92 |   expect(one).toBe(1); c.done();
+         |               ^
+      93 | });
+      94 | test("T5 a lost answer, then the late success while the same form stands: thanks once", async () => {
+      95 |   const c = await chat(); await c.e.tap("Report"); await step(650); await c.e.type(WORDS, "a"); await send(c, 25_000); await c.t.run(16_000); const failed = c.e.text().includes("Thanks"); await c.t.run(12_000);
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_report.test.ts:92:15)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 15 passed, 18 total
+Snapshots:   0 total
+Time:        1.826 s, estimated 3 s
+Ran all test suites matching app-last-q/q/o_report[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_whole662 none
+  console.log
+    barred after 5000 ms; questions [ '15310 false 17310', '18410 true 20410' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_whole662.test.ts:11:11)
+
+  console.log
+    barred after 9750 ms; questions 3
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_whole662.test.ts:19:11)
+
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        1.06 s
+Ran all test suites matching app-last-q/q/o_whole662[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_whole662 a4x
+  console.log
+    barred after 5000 ms; questions [ '15310 false 17310', '18410 true 20410' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_whole662.test.ts:11:11)
+
+  console.log
+    barred after 9750 ms; questions 3
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_whole662.test.ts:19:11)
+
+
+fault a4x put in session/appOwner.ts
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        1.255 s
+Ran all test suites matching app-last-q/q/o_whole662[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_whole662 R5
+  console.log
+    barred after 5000 ms; questions [ '15310 false 17310', '18410 true 20410' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_whole662.test.ts:11:11)
+
+  console.log
+    barred after 9750 ms; questions 3
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_whole662.test.ts:19:11)
+
+
+fault R5 put in session/authController.ts
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        1.822 s, estimated 2 s
+Ran all test suites matching app-last-q/q/o_whole662[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+
+===== o_whole662 R6
+  console.log
+    barred after 5000 ms; questions [ '15310 false 17310', '18410 true 20410' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_whole662.test.ts:11:11)
+
+  console.log
+    barred after 9750 ms; questions 3
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_whole662.test.ts:19:11)
+
+
+fault R6 put in session/authController.ts
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        1.368 s, estimated 2 s
+Ran all test suites matching app-last-q/q/o_whole662[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

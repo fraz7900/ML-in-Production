@@ -1,0 +1,102 @@
+  console.log
+    loading false failing false false declined true unread answers 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:36:13)
+
+  console.log
+    cancelled open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    expired open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    declined open true next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:41:226)
+
+  console.log
+    while sending true sent true old list answered true third visit, list loading true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:52:13)
+
+  console.log
+    their request stands | offered at first true | after the tap [ false, "They've already asked you." ] | after a new connection [ true, "They've already asked you." ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    we are friends | offered at first true | after the tap [ false, "You're already connected" ] | after a new connection [ true, "You're already connected" ] | next visit true []
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    my old request accepted | offered at first false | after the tap [ false, "You're already connected" ] | after a new connection [ false, "You're already connected" ] | next visit false [ "You're already connected" ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:61:13)
+
+  console.log
+    open profile false next visit while loading true []
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:65:247)
+
+  console.log
+    [ "Can't reach" ] [ "You've sent a request." ] false
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:68:257)
+
+  console.log
+    Friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then FriendsCcalm_foxFriendsFind friendsRequestsSettings
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Find friends { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then Find friendsPick at least one interest or language, then bro
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    Requests { form: true, asks: false, puts: 1 } after SettingsCall settings and quiet hours aren't available yet.  | then RequestsReceivedNo requests waiting.SentNo pending requests.
+
+      at log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:84:13)
+
+  console.log
+    after the failed save the tab asks true
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:90:178)
+
+  console.log
+    tab then save: 1 puts; BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:94:117)
+
+
+FAIL ../../../../data/last5-O/app-last-q/q/o_profile.test.ts (7.486 s)
+  ● V4 left while the sending is out and opened again: the list was asked BEFORE the sending arrived
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |     await q.answer(q.reads.length - 1); const oldList = q.offered(); await q.back(); await q.visit(); const third = q.offered();
+      52 |     console.log("while sending", during, "sent", after, "old list answered", oldList, "third visit, list loading", third);
+    > 53 |     expect(third).toBe(false);
+         |                   ^
+      54 |   } finally { q.end(); }
+      55 | });
+      56 | test.each([["their request stands", () => [theirs("pending")]], ["we are friends", () => [theirs("accepted")]], ["my old request accepted", () => [mine("accepted")]]])("V5 refused with conflict, %s: the sentence, and what a return makes of it", async (_what, list) => {
+
+      at Object.toBe (../../../../data/last5-O/app-last-q/q/o_profile.test.ts:53:19)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        7.558 s
+Ran all test suites matching app-last-q/q/(o_profile)[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

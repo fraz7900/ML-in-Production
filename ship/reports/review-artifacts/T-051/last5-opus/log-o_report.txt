@@ -1,0 +1,157 @@
+  console.log
+    form without message opened with words 2 ; then [ 'words 2', 'words 0', 'words 1', 'words none' ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:33:11)
+
+  console.log
+    m2 opened with first after success first and second thanks beside the open form 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:39:11)
+
+  console.log
+    after m1 was received: m2 shows first m3 shows first
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:44:65)
+
+  console.log
+    m2 before none words after  thanks 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:72)
+
+  console.log
+    thanks after leaving m2 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:48:160)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    after failure kept reopened kept
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:53:13)
+
+  console.log
+    card: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    ended call: m1 "" m2 "" own ""
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:66:11)
+
+  console.log
+    in chat 1 friends 0 settings 0
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:73:11)
+
+  console.log
+    Friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Find friends first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Requests first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    Settings first 1 moved 0 second 1 reports 2
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:79:11)
+
+  console.log
+    typing false beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    typing true beside 0 after closing 0 words shown 1
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:87:13)
+
+  console.log
+    thanks before false after 1 form undefined | tail [
+      'Report message',
+      'Message',
+      'Send',
+      'Report',
+      'Block',
+      'Thanks, we received your report.'
+    ]
+
+      at Object.log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:96:11)
+
+  console.log
+    ios drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+  console.log
+    android drawn 1 announced 0 in a live region [ false, false ]
+
+      at log (../../../../data/last5-O/app-last-q/q/o_report.test.ts:106:13)
+
+FAIL ../../../../data/last5-O/app-last-q/q/o_report.test.ts
+  ● D7 Close at the card gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+  ● D7 Close at the ended call gives up only the words of its own form
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "about message one",
+    -   "about message two",
+    +   "",
+    +   "",
+      ]
+
+      65 |   outbox.giveUpDraft(P, place);
+      66 |   console.log(`${_what}: m1`, JSON.stringify(outbox.draftFor(P, "chat\0m1")), "m2", JSON.stringify(outbox.draftFor(P, "chat\0m2")), "own", JSON.stringify(outbox.draftFor(P, scope)));
+    > 67 |   expect([outbox.draftFor(P, "chat\0m1"), outbox.draftFor(P, "chat\0m2")]).toEqual(["about message one", "about message two"]);
+         |                                                                            ^
+      68 | });
+      69 |
+      70 | test("T1 form left, still in the chat: thanks once; gone after leaving the chat; not on the next tabs", async () => {
+
+      at toEqual (../../../../data/last5-O/app-last-q/q/o_report.test.ts:67:76)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 16 passed, 18 total
+Snapshots:   0 total
+Time:        1.806 s
+Ran all test suites matching q/o_report[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

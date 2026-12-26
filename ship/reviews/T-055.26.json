@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "d39141f37b835e3ddd2fc26f28951e9687c4af68",
+  "base": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "reviewer": {
+    "profile": "second-review-opus-claude-default",
+    "model": "claude-opus-5-6",
+    "agent_id": "514d3475-f7ad-4149-84ce-d99cb70025c8"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T12:33:27.400887+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. Joined app de22ac49..d39141f3, fresh independent Opus (O), real React with AppRoot. 206 is repaired: Back and each of the three other tabs in the same turn as Save wait for the save, with one PUT and no question. 153 is repaired in the app: the chat opens from the answer with 0, 1, 199, 200 and 201 friends and stays open. The numbering of the lists in SignedInApp.tsx agrees with LoaderStore in every order that I tried. One MINOR point: the half of 206 about the tabs, and some lines of the landing, have no test. Not verified: a phone, a real screen reader, a live backend, the full app run (the orchestrator's).",
+    "findings": [
+      {
+        "id": "F-T-055-206",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 130,
+        "title": "Back or a tab in the same turn as Save",
+        "evidence": "[missing context] Save + Back, Save + each tab and tab + Save: one PUT, no question, no lost edit; the tabs work after the save, and after a failed save the tab asks again.",
+        "test": "data/last5-O/app-last-q/q/o_profile.test.ts, rows E1 to E3",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-153",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 360,
+        "title": "After an accept no chat opens above 200 friends (the app's part)",
+        "evidence": "[missing context] Opens at once from the answer at 0, 1, 199, 200 and 201 friends, and stays. A list asked for before the accept never closes it, in both orders; a later whole one without the friend does, also when the reading between failed. An answer without `friendship` behaves as before. A left tab, a lost answer or a wrong friend open nothing; a hello opens no chat.",
+        "test": "data/last5-O/app-last-q/q/o_landing.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-300",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 551,
+        "title": "Breaks of the tab guard and of the landing go unnoticed",
+        "evidence": "[ordinary mistake] A13: the tab guard reads the drawn state again, which is the half of 206 about the tabs: all test files that I ran stay green, while my probe turns red for every tab; add that row first. Without harm in my probes: A2 (the highest answered list), A4, A6 (the reading after an accept is loud), A11, A12, A16, Q1, and E1 (a friendship on a request that is not accepted is taken). The code is right.",
+        "test": "data/last5-O/app-last-q/faults5.js; data/last5-O/faults-app1.txt, -app2.txt, -app3.txt, -wide1.txt, -wide2.txt; data/last5-O/log-harm.txt",
+        "decision": null
+      }
+    ]
+  }
+}

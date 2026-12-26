@@ -1,0 +1,17 @@
+# Review: the server must be able to stop (T-051, J3d with its repair J3e), round 2
+
+Fresh reviewer, no part in writing it. Read `PROJECT.md`, `docs/review-protocol.md`, `docs/lessons.md` Part D, D-549 in `ship/decisions.md`. Branch `agent/T-051-j3d-small-points`, head `383cd2bc64b24b389560bf4fc634542415a01866`. The repair is `4b9f3e6e..383cd2bc`; the verdict is about the whole slice `d4c1ef37..383cd2bc`. Builder's brief: `j3e-brief.md` beside this file. Results of round 1 in the main checkout `/home/fraz79/projects/paseo-trial-repo`, read only: `data/reviews/t051-j3d-s-r1.json` (Astra), `t051-j3d-o-r1.json` (Opus); reproductions `srv3-s/` (`stop.mts`) and `srv3-o/` beside this file.
+
+Every old open point gets a line. New ids: O (Opus) F-T-051-490 to 499, S (Astra) F-T-051-500 to 509. Result `data/t051-j3e-<who>-r2.json`.
+
+**What was wrong:** after one events socket the server never finished stopping, because the pools' end waited for the connection that listens for ended sessions, and that was only given back afterwards. Now `delivery.ts` starts giving it back when the stop begins, and `app.ts` waits for it right before the pools end.
+
+**Look at this first**
+1. The old reproductions, unchanged, at this head: healthy socket, two slow `LISTEN` answers (11.6 s each), a sign-in that waits, an answer nobody reads.
+2. Every order of a stop: before the first socket; while the connection is being taken; between the two `LISTEN`; with many sockets open; two calls of `close()`; the database gone; a `LISTEN` that never answers; an `onClose` step before it that fails or hangs (is the connection given back then too, does the process still end within the 60 s of the README?). Nothing left unhandled, nothing given back twice, no connection taken once the stop has begun.
+3. The real process: `src/index.ts` with SIGTERM after a healthy socket, its exit code and how long it takes.
+4. What a socket is told at a stop: the same close code as before J3d (`d4c1ef37`).
+5. The new tests `stop-shutdown.test.ts`: do they hold what they say? Your own faults in the product lines of the whole slice, one by one, vitest's file cache off, each proven loaded. Can they fail by chance on a slow machine (limits of 2 s and 5 s)?
+
+**Rules:** your folder is in my message; `git switch --detach <head>`, `npm run build:shared` in `projects/yaarian`; leave files that lie there. Own test database on 127.0.0.1: O `yaarian_j3eo_test`, S `yaarian_j3es_test`, dropped by you by its full name; no probe that ends connections or processes that are not yours (your own server's connections inside your own database are yours). Touched tests, `src/delivery.test.ts`, lock scans, typecheck; NO full run, no container. One test run at a time, ONE worker; several checks in one script where you can. Short plain commands: no heredoc, no `sed`, no variable in a redirect, no `rm`/`mv`, no `git checkout` of files, never `npx`; a dcg block is reported and not walked around. No fetch, install, push or pull request; no tracked file stays changed. Scratch only in `data/j3e-<who>/` at the root of your folder, without links; leave it until I have copied it. Never touch `t-039-201-review-opus` and `t-039-s4-3-computer`. The repository is public.
+Form of the result as in `data/reviews/`; `line` one number, `decision` null, status `open`, `fixed`, `regressed`. A BLOCKER or MAJOR needs a saved reproduction. No read-back: start, and finish with the verdict, old points and new findings in one line each, answers to the five points, what you did not verify.
