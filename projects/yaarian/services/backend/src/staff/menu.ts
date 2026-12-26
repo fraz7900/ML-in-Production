@@ -228,7 +228,11 @@ const EMPTY_NOTICE: DecisionOutcome = { shown: [], kept: [] };
 const happenedOnly = (text: string): DecisionOutcome => text ? { shown: [text], kept: [text] } : EMPTY_NOTICE;
 const shownOnly = (text: string): DecisionOutcome => ({ shown: text ? [text] : [], kept: [] });
 const shownKept = (shown: string, kept: string): DecisionOutcome => ({ shown: shown ? [shown] : [], kept: kept ? [kept] : [] });
-const afterEnter = (notice: DecisionOutcome): DecisionOutcome => ({ shown: notice.kept, kept: notice.kept });
+const keptNow = (state: MenuState, notice: DecisionOutcome): string[] => state.sticky ? [] : notice.kept;
+const afterEnter = (state: MenuState, notice: DecisionOutcome): DecisionOutcome => ({
+  shown: keptNow(state, notice),
+  kept: notice.kept,
+});
 
 function remember(state: MenuState, notice: DecisionOutcome): DecisionOutcome {
   if (state.lastState === "done" || state.lastState === "not_known" || state.lastState.startsWith("closed_")) {
@@ -267,7 +271,7 @@ export async function runMenu(outerSession: Session): Promise<void> {
     try {
       const choice = await terminal.ask("> ");
       if (!choice) {
-        notice = afterEnter(notice);
+        notice = afterEnter(state, notice);
         continue;
       }
       notice = EMPTY_NOTICE;
@@ -297,12 +301,12 @@ async function reports(state: MenuState): Promise<string> {
   let notice: DecisionOutcome = EMPTY_NOTICE;
   for (;;) {
     let answer = await listReports(pool, reader, page);
-    if (answer.answer !== "shown") return [...notice.kept, WORDS[answer.answer]].join(" ");
+    if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
     const clamped = clampPage(page, answer.view.lines);
     if (clamped !== page) {
       page = clamped;
       answer = await listReports(pool, reader, page);
-      if (answer.answer !== "shown") return [...notice.kept, WORDS[answer.answer]].join(" ");
+      if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
     }
     const header = [state.sticky, ...notice.shown].filter(Boolean).join(" ");
     terminal.clear();
@@ -310,7 +314,7 @@ async function reports(state: MenuState): Promise<string> {
     state.sticky = "";
     const choice = await terminal.ask("Number to open, n next, p previous, b back: ");
     if (!choice) {
-      notice = afterEnter(notice);
+      notice = afterEnter(state, notice);
       continue;
     }
     notice = EMPTY_NOTICE;
@@ -364,7 +368,9 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
       if (decisionOnThisReport) {
         return happenedOnly("Only the report could not be shown.");
       }
-      return happenedOnly([...notice.kept, answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer]].join(" "));
+      const wordPart = wordOutcome(answer.answer === "you_know_them" ? "not_shown" : answer.answer);
+      const kept = keptNow(state, notice);
+      return shownKept([...kept, ...wordPart.shown].join(" "), [...kept, ...wordPart.kept].join(" "));
     }
     const { view } = answer;
     const narrow = tooNarrow(terminal.width());
@@ -382,7 +388,7 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
     do {
       typed = await terminal.ask(`${offered}b back: `);
       if (!typed) {
-        notice = afterEnter(notice);
+        notice = afterEnter(state, notice);
         decisionOnThisReport = false;
         answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
         continue screen;
@@ -424,12 +430,12 @@ async function bars(state: MenuState): Promise<string> {
   let notice: DecisionOutcome = EMPTY_NOTICE;
   for (;;) {
     let answer = await inForce(pool, reader, page);
-    if (answer.answer !== "shown") return [...notice.kept, WORDS[answer.answer]].join(" ");
+    if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
     const clamped = clampPage(page, answer.view.total);
     if (clamped !== page) {
       page = clamped;
       answer = await inForce(pool, reader, page);
-      if (answer.answer !== "shown") return [...notice.kept, WORDS[answer.answer]].join(" ");
+      if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
     }
     const narrow = tooNarrow(terminal.width());
     terminal.clear();
@@ -442,7 +448,7 @@ async function bars(state: MenuState): Promise<string> {
     state.sticky = "";
     const choice = await terminal.ask("n next, p previous, b back: ");
     if (!choice) {
-      notice = afterEnter(notice);
+      notice = afterEnter(state, notice);
       continue;
     }
     notice = EMPTY_NOTICE;
