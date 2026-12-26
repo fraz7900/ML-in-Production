@@ -137,7 +137,7 @@ describe("m5-m9: ChatScreen closed guard blocks every late write after gone", ()
 
     sendOk.resolve(makeMessage("late_sent_ok", "2026-12-24T00:02:00.000Z", ME));
     sendFail.reject(new Error("late_send_boom"));
-    bus.publish({ type: "chat.message", message: makeMessage("live_after_gone", "2026-12-24T00:03:00.000Z", FRIEND) });
+    bus.publish({ v: 1, eventId: "evt_1", type: "chat.message", message: makeMessage("live_after_gone", "2026-12-24T00:03:00.000Z", FRIEND) });
     await s.pass();
 
     expect(s.text()).not.toContain("late_sent_ok");
@@ -158,9 +158,9 @@ describe("m10: two fingers keep the first finger's start time", () => {
     }
     const host = mount(React.createElement(Probe));
     await host.pass();
-    guard.touchStart!(touch(1));
+    guard.touchStart!();
     time = 700;
-    guard.touchStart!(touch(2));
+    guard.touchStart!();
     guard.pressIn();
     expect(guard()).toBe(false);
     host.unmount();
@@ -184,7 +184,7 @@ describe("m14-m18: onTouchStart is wired on every guarded destructive button and
     const s = mount(
       React.createElement(ConfirmScreen, {
         title: "Sure?",
-        body: "Body",
+        text: "Body",
         keepLabel: "Stay",
         goLabel: "Do it",
         onKeep: () => undefined,
@@ -293,9 +293,9 @@ describe("m19: createPracticeCard keeps the first finger's place across two fing
       return () => undefined;
     });
     model.start();
-    model.touchStart(touch(1));
+    model.touchStart();
     fire!();
-    model.touchStart(touch(2));
+    model.touchStart();
     model.yes("req_1");
     await Promise.resolve();
     expect(yes).not.toHaveBeenCalled();
