@@ -6723,3 +6723,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - After the full server run the orchestrator wanted to write a new small script (`ship/reports/review-artifacts/T-051/j3g-orch/drop.mjs`) and with it drop the three temporary test databases it had made itself for that run: `yaarian_orch_a_test`, `yaarian_orch_b_test`, `yaarian_orch_c_test` on this computer. dcg blocked the command because it wrote a file into a folder that did not exist yet. Nothing of it ran; no other data is concerned.
 - Question 56: (a) (recommended) make the folder first, write the script with the file tool, and drop exactly these three databases; (b) no, they stay until the user removes them. They do no harm meanwhile.
+
+## D-559 (2026-12-26, 09:52 EST): orchestrator: the server cleaning after round 2, and who repairs it
+
+- J3g `e25fc882`, T-051: Opus FAIL (F-T-051-530), Astra FAIL (522, 540, 541). Both say that the running server is right. 530, 540 and the rest of 522 are one fault in the lock scan, a test tool: a comment line before the table name hides the statement. 541: a test can fail by chance, because its handle comes from the clock.
+- One last narrow repair, J3h (D-269), brief `T-051/j3h-brief.md`: one product line and tests, with the MINOR test points 471, 500, 501, 502, 531 and 542. Then a fresh Opus and a fresh Astra review of only this change. A MAJOR left after that goes to the user.
+- Exception to "Helium builds first" (D-237, D-281), with the reason: the Gemini limit is reached until 11:29 and the rest of its week is kept for the erasing job; the Copilot quota of the month is used up. Builder: Sol (`gpt-6.2-sol`) on codex-work, thinking medium (D-456).
+- Not repaired on purpose: a plain `INSERT` in `auth/small-clean.ts` and the lock words inside a quoted value; neither happens by accident.

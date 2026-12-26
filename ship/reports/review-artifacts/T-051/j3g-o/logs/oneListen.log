@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 480: stops in under 2 s after a healthy events socket using its own pools
+ × src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout) 5666ms
+   → expected 1 to be 2 // Object.is equality
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 481/451/500: holds an unread long upgrade response open until cut at requestTimeout
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  09:45:23
+   Duration  7.10s (tests 91%, transform 6%, import 3%)
+
+ DEPRECATED  `experimental.fsModuleCache` is deprecated. Use the top-level `fsModuleCache` option instead.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/stop-shutdown.test.ts:135:23
+    133|       const elapsed = performance.now() - start;
+    134|       if (outcome !== "stopped") await captured[0]?.close();
+    135|       expect(listens).toBe(2);
+       |                       ^
+    136|       expect(seen[0]).toContain("yaarian_session_revocation");
+    137|       expect(seen[1]).toMatch(/^LISTEN yaarian_/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

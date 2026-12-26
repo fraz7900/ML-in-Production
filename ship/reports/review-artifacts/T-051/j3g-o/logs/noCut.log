@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 480: stops in under 2 s after a healthy events socket using its own pools
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)
+ × src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 481/451/500: holds an unread long upgrade response open until cut at requestTimeout 30174ms
+   → expected 'timeout' to be 'stopped' // Object.is equality
+ ↓ src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > J3e-3: after preClose starts (while close waits on an open request), Revocations.listen() throws 503 and takes no pool connection
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  09:44:51
+   Duration  31.68s (tests 98%, transform 1%, import 1%)
+
+ DEPRECATED  `experimental.fsModuleCache` is deprecated. Use the top-level `fsModuleCache` option instead.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/stop-shutdown.test.ts > T-051 J3e shutdown with own pools (requires compose) > 481/451/500: holds an unread long upgrade response open until cut at requestTimeout
+AssertionError: expected 'timeout' to be 'stopped' // Object.is equality
+
+Expected: "stopped"
+Received: "timeout"
+
+ ❯ src/stop-shutdown.test.ts:168:23
+    166|       const outcome = await Promise.race([closing, pause(4_000).then((…
+    167|       const elapsed = performance.now() - start;
+    168|       expect(outcome).toBe("stopped");
+       |                       ^
+    169|       expect(elapsed).toBeGreaterThanOrEqual(1_800);
+    170|       expect(elapsed).toBeLessThan(4_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "e25fc88243ed438451cc2ec011ed968c490ff340",
+  "base": "27c2e3548b344f04274cfff527ae9e71d3a8e21b",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "335049ce-10f9-46e3-8346-5509610f1ad2"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-26T14:48:58.936427+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-051 J3g, round 2, fresh Opus, slice 27c2e354..e25fc882. One open MAJOR: F-T-051-530 (the rest of 522, and a regression of the rule for invitations): an SQL line comment (--) before the table name hides the whole statement from both rules; the base finds it for invitations. One small line repairs it, tried on a copy. 520, 521, 523 (510 too), 524, 512, 472, 490, 500 and 501 are repaired. 471 and 502 are half repaired, both MINOR. One new MINOR (531). The running server is right in everything I measured; the MAJOR is in the scan only, and no statement in the code uses such a comment today. Real program, ten cases: healthy exit 0 after 20 to 36 ms, silent database exit 0 after 2.0 s, failed close exit 1. Touched tests 56 of 56 plus the new upgrade case, typecheck clean. 22 faults, each proven loaded: 19 red, 3 green. No full run, no container.",
+    "findings": [
+      {
+        "id": "F-T-051-530",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 660,
+        "title": "An SQL line comment before the table name hides the statement from both lock rules, and the rule for invitations found it before",
+        "evidence": "[ordinary mistake] J3g asks that ANY text naming the table counts, read the same way as for invitations. mentionsTable calls stripSqlComments on the text that sqlStatements returns, where every line break is already one space. So `--[^\\n]*` removes everything to the end of the statement, the table name with it. `-- tidy up <line break> DELETE FROM account_erasures` and the same UPDATE give 0 violations in calls/routes.ts, staff/decide.ts and small-clean.ts (there without a lock). A read with a line comment above FROM gives 0 in calls/routes.ts. The rule for invitations uses the same code now: 27c2e354 gives 1 violation for each of these four texts, the head 0. A written \\n after the comment is the same. The tests hold only /* */; with the comment removal taken out of mentionsTable all 36 tests stay green. No statement in src has such a comment today, so nothing is wrong at run time.",
+        "test": "data/j3g-O/locks.mjs, logs/lane-b.txt (ruleNoComment); run from services/backend: node --import tsx ../../../../data/j3g-O/locks.mjs. Smallest repair, tried on a copy (make-fixed.mjs, locks-fixed.mjs): `sqlStatements(code, (sql) => unescaped(stripSqlComments(sql)))` in mentionsTable, so comments go while the lines are still apart: all these cases give 1 again, the real files stay clean. Add one test for each table with a line comment.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-531",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 124,
+        "title": "No test holds exit 1 when the close fails",
+        "evidence": "[ordinary mistake] Both cases of the new test expect exit 0. index.ts could end a failed close with 0 and the suite would not see it. The code is right: with a close that fails the real program ends with exit 1 and one runtime_failed line, after 18 ms healthy and 2015 ms with a silent database.",
+        "test": "data/j3g-O/program.mjs, cases 'close fails, healthy' and 'close fails, silent'; preload.mjs shows how to make the close fail in the child without touching the file.",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-051-520",
+        "status": "fixed",
+        "evidence": "twoOnly, endsAfterSuccess, endsAfterFailure, noRepeat and overlap are each red at an assertion, whole file in 5.5 to 6.3 s, none by the time limit."
+      },
+      {
+        "id": "F-T-051-510",
+        "status": "fixed",
+        "evidence": "Same as 520; closeLeavesTimers and closeLeavesInterval are red too (1 timer left instead of 0)."
+      },
+      {
+        "id": "F-T-051-521",
+        "status": "fixed",
+        "evidence": "closeDoesNotWait and closeWaitsOneTick are red. Through buildApp: appNoWait red ('closed' instead of 'waiting'), appNoClose red after 2 s. The buildApp test holds the close of a stand-in cleaner, the other test the real one; together they cover the row."
+      },
+      {
+        "id": "F-T-051-522",
+        "status": "open",
+        "evidence": "All writes named in the brief are found, the second statement without a lock too, also inside one text; the plain INSERTs, reads and DO NOTHING are left alone; the real files are clean. A comment inside a valid lock is no longer refused. What remains is the line comment, see 530. Also seen and enough for me: in small-clean.ts a lock on another table in the same statement counts as the lock."
+      },
+      {
+        "id": "F-T-051-511",
+        "status": "open",
+        "evidence": "Same as 522, see 530."
+      },
+      {
+        "id": "F-T-051-523",
+        "status": "fixed",
+        "evidence": "One call and one word when connect throws at once; the old .catch form is red (2 calls). Read: the wrapper hands the connection on and transact gives it back; connectFailed is set only by connect, so a failed statement still lets step 2 run (case B of the test)."
+      },
+      {
+        "id": "F-T-051-524",
+        "status": "fixed",
+        "evidence": "README line 84 no longer counts two things."
+      },
+      {
+        "id": "F-T-051-512",
+        "status": "fixed",
+        "evidence": "README line 82: the running server cleans by itself, and what small_clean_failed means, both true against small-clean.ts and app.ts."
+      },
+      {
+        "id": "F-T-051-490",
+        "status": "fixed",
+        "evidence": "Real program behind a proxy that swallows every byte: exit 0 after 2016 ms without and 2018 ms with an events socket. With the exit left out the new test is red after its 30 s, with exit 1 instead of 0 it is red too. See 531 for the failed close."
+      },
+      {
+        "id": "F-T-051-471",
+        "status": "open",
+        "severity": "MINOR",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 156,
+        "evidence": "Half repaired: a default of 5 s is red now. But `upgraded.delete(socket)` left out (setNeverEmptied) stays green in all 36 tests of upgrade.test.ts and all 4 of stop-shutdown.test.ts. The new test says 'forgets closed sockets' and asks held(app), which counts the server's connections and not the remembered set, so it is 0 in any case. Smallest rest: destroy a socket, then stop, and count the calls of its destroy at the cut; or take the claim out of the name.",
+        "test": "data/j3g-O/logs/setNeverEmptied.log, setNeverEmptiedStop.log"
+      },
+      {
+        "id": "F-T-051-472",
+        "status": "fixed",
+        "evidence": "Both comments in app.ts say that preClose starts the giving back and onClose waits; true against the code."
+      },
+      {
+        "id": "F-T-051-500",
+        "status": "fixed",
+        "evidence": "A server that drops the upgrade at once is red (0 connections instead of 1); without the cut it is red ('timeout')."
+      },
+      {
+        "id": "F-T-051-501",
+        "status": "fixed",
+        "evidence": "With the second LISTEN left out: red, 1 instead of 2."
+      },
+      {
+        "id": "F-T-051-502",
+        "status": "open",
+        "severity": "MINOR",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 127,
+        "evidence": "Half repaired: the server is closed now also when the setup fails. But the 5 s limit that the finding named is unchanged; the wide limit went to beforeAll instead. The original fault, 5100 ms before listen, still gives 'LISTEN never started'. Smallest rest: pause(5_000) in that line to 30_000.",
+        "test": "data/j3g-O/logs/listenLate.log"
+      }
+    ]
+  }
+}

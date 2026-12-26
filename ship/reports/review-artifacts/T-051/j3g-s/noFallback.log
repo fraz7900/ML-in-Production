@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/index-shutdown.test.ts (2 tests | 1 failed | 1 skipped) 32085ms
+   ❯ T-051 J3g index.ts shutdown exit (F-T-051-490) (2)
+     × exits 0 within limit when DB falls silent after an open socket 31177ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 within limit when DB falls silent after an open socket
+Error: child did not exit within 30000 ms
+ ❯ runChild src/index-shutdown.test.ts:117:39
+    116|       if (result === "timeout") throw new Error(`child did not exit wi…
+    117|       return { ...result, ms };
+    118|     } finally {
+       |       ^
+    119|       if (child && child.exitCode === null && child.signalCode === nul…
+    120|       proxy.end();
+ ❯ src/index-shutdown.test.ts:133:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  09:50:28
+   Duration  32.90s (tests 98%, transform 2%, import 1%)
+

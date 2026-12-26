@@ -1,0 +1,20 @@
+RED | exitLeftOut | Tests  1 failed | 1 passed (2) | 33741 ms | Error: child did not exit within 30000 ms
+   loaded=true
+RED | exitAlwaysOne | Tests  1 failed | 1 passed (2) | 5658 ms | AssertionError: expected 1 to be +0 // Object.is equality
+   loaded=true
+GREEN | setNeverEmptied | Tests  36 passed (36) | 76931 ms | 
+   loaded=true
+GREEN | setNeverEmptiedStop | Tests  4 passed (4) | 16890 ms | 
+   loaded=true
+RED | defaultIs5s | Tests  1 failed | 35 skipped (36) | 2195 ms | AssertionError: expected false to be true // Object.is equality
+   loaded=true
+RED | dropsUpgrade | Tests  1 failed | 3 skipped (4) | 2551 ms | AssertionError: expected +0 to be 1 // Object.is equality
+   loaded=true
+RED | noCut | Tests  1 failed | 3 skipped (4) | 31957 ms | AssertionError: expected 'timeout' to be 'stopped' // Object.is equality
+   loaded=true
+RED | oneListen | Tests  1 failed | 3 skipped (4) | 7320 ms | AssertionError: expected 1 to be 2 // Object.is equality
+   loaded=true
+RED | listenLate | Tests  1 failed | 3 skipped (4) | 6878 ms | Error: LISTEN never started
+   loaded=true
+GREEN | ruleNoComment | Tests  36 passed (36) | 1588 ms | 
+   loaded=true

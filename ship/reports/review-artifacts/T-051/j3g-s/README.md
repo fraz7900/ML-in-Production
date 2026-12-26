@@ -1,0 +1,10 @@
+T-051 J3g round 2 Astra at e25fc88243ed438451cc2ec011ed968c490ff340
+Run from the review worktree root with shared built and local services. Keep the directory data/j3g-S. The only databases used are yaarian_j3gs_test and yaarian_j3gs_b_test. Reserve these names before replay. No tracked edits. One Vitest worker, both caches off. The config substitutes a single string in memory and records module load. The original round-one tables are read from the main checkout in faults.py.
+
+- node --import ./projects/yaarian/node_modules/tsx/dist/loader.mjs data/j3g-S/locks.mjs compares the two revisions. The DELETE example is inert SQL with WHERE false. No DB required.
+- python3 data/j3g-S/touched.py runs the DB-backed touched tests on the second DB.
+- python3 data/j3g-S/faults.py faults twoOnly endsAfterSuccess overlap closeLeavesTimers closeWaitsOneTick yieldOnce appStopDoesNotWait appStopDoesNotClose noRepeat digits setNeverEmptied defaultIs5s delay duplicate second early
+- python3 data/j3g-S/check.py probes runs child, pool and lock probes.
+- python3 data/j3g-S/finish.py final runs noResponse, slowHealthy, fiveSeconds and noFallback in order, checks schema leftovers and drops both databases. Run only after all other runs are done. Each test needs the same local services and its own child sockets.
+- green.log is the initial sandbox run with PostgreSQL denied. The 15 unaffected files passed there. All 7 affected files later passed with local access in touched.log and scan.log. The second run of lock-sites.test.ts overlaps that first scan. loaded.log includes the initial denied setup runs as well as the authorized reruns. Use the individual final logs to distinguish test outcomes. child.log records the actual child hook loading.
+- process.mjs injects a referenced handle after actual close, optionally fails the close chain or throws during the grace period. Times include event-loop jitter and parent observation. It uses a paused startup after signal handler installation. The unmodified program tests are in touched.log.

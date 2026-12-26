@@ -1,0 +1,23 @@
+real files: head 0 base 0
+case | invitations base, head | account_erasures head: calls/routes.ts, staff/decide.ts, small-clean.ts
+plain read | 1 1 | 1 0 0
+line comment above the name | 1 0 | 0 0 0
+line comment first, then DELETE | 1 0 | 0 0 0
+line comment first, then UPDATE | 1 0 | 0 0 0
+written \n after a line comment | 1 0 | 0 0 0
+block comment | 1 1 | 1 1 1
+quoted name | 1 1 | 1 1 1
+public. | 1 1 | 1 1 1
+ONLY | 1 1 | 1 1 1
+written \n before the name | 1 1 | 1 1 1
+continued line inside the name | 1 1 | 1 1 1
+TRUNCATE | 1 1 | 1 1 1
+name only in a comment | 1 0 | 0 0 0
+import path | 0 0 | 0 0 0
+small-clean.ts, lock on another table | 0
+small-clean.ts, lock only in a block comment | 1
+small-clean.ts, comment inside a valid lock | 0
+small-clean.ts, second statement in one text | 1
+codes.ts, INSERT DO NOTHING | 0
+codes.ts, upsert | 1
+codes.ts, MERGE | 1

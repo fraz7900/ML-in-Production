@@ -1,0 +1,20 @@
+{"f":"friends","sql":"DELETE FROM -- expire old codes\ninvitations WHERE false","base":1,"head":0}
+{"f":"friends","sql":"DELETE FROM -- expire old codes\\ninvitations WHERE false","base":1,"head":0}
+{"f":"friends","sql":"UPDATE ONLY invitations SET x=1","base":1,"head":1}
+{"f":"friends","sql":"UPDATE /*x*/ public.invitations SET x=1","base":1,"head":1}
+{"f":"staff/read","sql":"-- clear old rows\nUPDATE invitations SET sign_in_hash=NULL","base":1,"head":0}
+{"f":"auth/small-clean","sql":"INSERT INTO invitations SELECT * FROM backup","base":1,"head":1}
+{"f":"auth/small-clean","sql":"UPDATE invitations SET sign_in_hash=NULL WHERE 'FOR UPDATE SKIP LOCKED' IS NOT NULL","base":1,"head":1}
+{"f":"auth/small-clean","sql":"SELECT * FROM invitations FOR UPDATE SKIP LOCKED; DELETE FROM invitations","base":1,"head":1}
+{"f":"auth/small-clean","sql":"UPDATE invitations SET sign_in_hash=NULL","base":1,"head":1}
+{"f":"friends","sql":"DELETE FROM invi\\\ntations","base":1,"head":1}
+{"f":"friends","sql":"DELETE FROM -- expire old codes\naccount_erasures WHERE false","base":0,"head":0}
+{"f":"friends","sql":"DELETE FROM -- expire old codes\\naccount_erasures WHERE false","base":0,"head":0}
+{"f":"friends","sql":"UPDATE ONLY account_erasures SET x=1","base":0,"head":1}
+{"f":"friends","sql":"UPDATE /*x*/ public.account_erasures SET x=1","base":0,"head":1}
+{"f":"staff/read","sql":"-- clear old rows\nUPDATE account_erasures SET sign_in_hash=NULL","base":0,"head":0}
+{"f":"auth/small-clean","sql":"INSERT INTO account_erasures SELECT * FROM backup","base":0,"head":0}
+{"f":"auth/small-clean","sql":"UPDATE account_erasures SET sign_in_hash=NULL WHERE 'FOR UPDATE SKIP LOCKED' IS NOT NULL","base":0,"head":0}
+{"f":"auth/small-clean","sql":"SELECT * FROM account_erasures FOR UPDATE SKIP LOCKED; DELETE FROM account_erasures","base":0,"head":1}
+{"f":"auth/small-clean","sql":"UPDATE account_erasures SET sign_in_hash=NULL","base":0,"head":1}
+{"f":"friends","sql":"DELETE FROM acco\\\nunt_erasures","base":0,"head":1}

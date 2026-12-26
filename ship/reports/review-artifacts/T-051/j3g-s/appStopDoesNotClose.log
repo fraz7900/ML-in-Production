@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (7 tests | 1 failed | 4 skipped) 4355ms
+   ❯ small cleaning (T-052 F4) (7)
+     × 521/611/620: buildApp starts small cleaning only when maintenance is true, and app.close() waits for an active pass 2904ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 521/611/620: buildApp starts small cleaning only when maintenance is true, and app.close() waits for an active pass
+Error: smallClean.close was not called
+ ❯ Timeout._onTimeout src/auth/small-clean.test.ts:429:99
+    427|       let appClosed = false;
+    428|       const closing = appOn.close().then(() => { appClosed = true; });
+    429|       await Promise.race([closeCalled, new Promise<never>((_r, reject)…
+       |                                                                                                   ^
+    430|       // Wait past any fast readyPool.end() I/O so appNoWait (void sma…
+    431|       expect(await Promise.race([closing.then(() => "closed"), new Pro…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 4 skipped (7)
+   Start at  09:45:12
+   Duration  5.06s (tests 87%, transform 9%, import 4%)
+

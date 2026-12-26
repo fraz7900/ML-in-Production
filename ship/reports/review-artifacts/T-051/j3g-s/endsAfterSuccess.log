@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/auth/small-clean.test.ts (7 tests | 1 failed | 4 skipped) 2712ms
+   ❯ small cleaning (T-052 F4) (7)
+     × 520/521: fails pass 1, succeeds pass 2, holds pass 3, rejects overlap, waits many turns on close(), and runs nothing after 861ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/auth/small-clean.test.ts > small cleaning (T-052 F4) > 520/521: fails pass 1, succeeds pass 2, holds pass 3, rejects overlap, waits many turns on close(), and runs nothing after
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/auth/small-clean.test.ts:367:27
+    365|       // Pass 3 (+5 min): starts and is HELD (does not finish yet).
+    366|       await vi.advanceTimersByTimeAsync(5 * 60_000);
+    367|       expect(heldStarted).toBe(true);
+       |                           ^
+    368|       expect(passes).toBe(3);
+    369|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 4 skipped (7)
+   Start at  09:44:49
+   Duration  3.60s (tests 78%, transform 16%, import 7%)
+

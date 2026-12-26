@@ -1,0 +1,24 @@
+RED | twoOnly | Tests  1 failed | 6 passed (7) | 6291 ms | AssertionError: expected false to be true // Object.is equality
+   loaded=true
+RED | noRepeat | Tests  1 failed | 6 passed (7) | 5978 ms | AssertionError: expected 1 to be 2 // Object.is equality
+   loaded=true
+RED | endsAfterSuccess | Tests  1 failed | 6 passed (7) | 6015 ms | AssertionError: expected false to be true // Object.is equality
+   loaded=true
+RED | endsAfterFailure | Tests  1 failed | 6 passed (7) | 5638 ms | AssertionError: expected 1 to be 2 // Object.is equality
+   loaded=true
+RED | overlap | Tests  1 failed | 6 passed (7) | 5590 ms | AssertionError: expected 7 to be 3 // Object.is equality
+   loaded=true
+RED | closeDoesNotWait | Tests  1 failed | 6 passed (7) | 5912 ms | AssertionError: expected true to be false // Object.is equality
+   loaded=true
+RED | closeWaitsOneTick | Tests  1 failed | 6 passed (7) | 5772 ms | AssertionError: expected true to be false // Object.is equality
+   loaded=true
+RED | closeLeavesTimers | Tests  1 failed | 6 passed (7) | 5530 ms | AssertionError: expected 1 to be +0 // Object.is equality
+   loaded=true
+RED | closeLeavesInterval | Tests  1 failed | 6 passed (7) | 5477 ms | AssertionError: expected 1 to be +0 // Object.is equality
+   loaded=true
+RED | appNoWait | Tests  1 failed | 6 passed (7) | 5108 ms | AssertionError: expected 'closed' to be 'waiting' // Object.is equality
+   loaded=true
+RED | appNoClose | Tests  1 failed | 6 passed (7) | 7229 ms | Error: smallClean.close was not called
+   loaded=true
+RED | syncThrow | Tests  1 failed | 6 skipped (7) | 1511 ms | AssertionError: expected 2 to be 1 // Object.is equality
+   loaded=true

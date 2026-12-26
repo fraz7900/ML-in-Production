@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "e25fc88243ed438451cc2ec011ed968c490ff340",
+  "base": "27c2e3548b344f04274cfff527ae9e71d3a8e21b",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5f6f8479-32b9-4783-93b3-18188f02f20b"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+    "projects/yaarian/services/backend/src/auth/small-clean.ts"
+  ],
+  "written_at": "2026-12-26T14:52:26.439909+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-051 J3g round 2 Astra at e25fc88243ed438451cc2ec011ed968c490ff340 against 27c2e3548b344f04274cfff527ae9e71d3a8e21b. MAJOR 522, 540, 541 open. MINOR 471, 500, 501, 502, 511, 542 open. 490, 510, 512, 520, 521, 523, 524, 472 repaired. Workspace typecheck and shared build passed. Across reruns all 534 targeted tests passed (22 files), 69 lock sites, zero real violations. No full run. Scratch and reproduction instructions in data/j3g-S. No suite schemas left and both databases dropped. No tracked changes.",
+    "findings": [
+      {
+        "id": "F-T-051-522",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 660,
+        "title": "A line comment still hides an unlocked account_erasures write",
+        "evidence": "[ordinary mistake] J3g 522 requires any table reference outside the exceptions, and writes inside them, to count. sqlStatements folds newlines before stripSqlComments runs. DELETE FROM -- expire old codes followed on the next line by account_erasures WHERE false in friends.ts yields zero hits. A leading SQL comment hides an UPDATE in staff/read.ts too. Strip comments before collapsing real and escaped line endings. The cleaner also permits a plain INSERT and a quoted lock phrase.",
+        "test": "data/j3g-S/locks.mjs and locks.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-540",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 660,
+        "title": "Sharing the scanner weakens the invitations rule",
+        "evidence": "[ordinary mistake] J3g 522 requires preserving the invitations check. DELETE FROM -- expire old codes followed by invitations WHERE false on the next line in friends.ts yields one invitation violation at 27c2e354 and zero at e25fc882. Both a real newline and a TS backslash-n reproduce. Preserve the original raw mention check or remove SQL comments while line boundaries still exist.",
+        "test": "data/j3g-S/locks.mjs and locks.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-541",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 92,
+        "title": "A clock-derived invalid handle prevents the required silent-database test",
+        "evidence": "[ordinary mistake] J3g 490 requires a real account and open socket before the database goes silent. With only Date.now() in the handle set to 1798243220313 the test generates j3g_3nl109. Its five digits violate DisplayHandle's four-digit limit. The real server returned 400 instead of 201, so the test failed before shutdown. Use a fixed valid handle in the isolated schema or map digits to letters as silent.mjs does.",
+        "test": "data/j3g-S/faults.py faults digits, config.mjs, digits.log, loaded.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-471",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 167,
+        "title": "Closed sockets can still accumulate in the upgrade set",
+        "evidence": "[ordinary mistake] Partly repaired. defaultIs5s failed, but removing upgraded.delete(socket) passed 471. getConnections measures live connections even when the Set retains a dead Socket. Observe deletion of the same tracked socket, for instance via a scoped Set spy.",
+        "test": "data/j3g-S/faults.py faults setNeverEmptied defaultIs5s, config.mjs, loaded.log, setNeverEmptied.log, defaultIs5s.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-501",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 137,
+        "title": "The second LISTEN can repeat the first channel",
+        "evidence": "[ordinary mistake] Omitting the second query fails and the test waits for both replies. Replacing the second channel with yaarian_session_revocation still passed in about 12 s. Compare the ordered pair to the exact revocation and yaarian_requests_ended channels.",
+        "test": "data/j3g-S/faults.py faults duplicate second, duplicate.log, second.log, loaded.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-502",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 127,
+        "title": "The LISTEN setup race is still five seconds",
+        "evidence": "[ordinary mistake] The finally now closes the server, and beforeAll has more time. Delaying revocations.listen by 5100 ms still fails with LISTEN never started. Widen the race around ready itself to cover permitted startup latency.",
+        "test": "data/j3g-S/faults.py faults delay, delay.log, loaded.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-511",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 660,
+        "title": "Account erasure scanner still misses writes",
+        "evidence": "[ordinary mistake] The original ONLY, qualification, block comment, continuation, DELETE, TRUNCATE, MERGE, upsert and second statement cases now pass the intended checks. A comment ending at a newline still hides the table, as in 522.",
+        "test": "data/j3g-S/locks.mjs, locks.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-490",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/index.ts",
+        "line": 63,
+        "title": "Program exits after close even with a live handle",
+        "evidence": "[missing context] Repaired for one shutdown signal. An unreferenced fallback is armed after close settles. Healthy exit 0 in 23 ms, held handle 0 after about 2 s, injected close rejection 1 with runtime_failed, later exception 1. Removing the fallback left the held child alive at 3.5 s. Second signal behaviour is unchanged. The real silent-database test passed at head and hit its 30 s timeout with the exit removed.",
+        "test": "data/j3g-S/check.py probes, process.mjs, process.log, touched.log, finish.py, noFallback.log, child.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-510",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+        "line": 314,
+        "title": "Repeat, exclusion and timer faults caught",
+        "evidence": "[ordinary mistake] Repaired. twoOnly, endsAfterSuccess, overlap, noRepeat, closeLeavesTimers, yieldOnce, closeWaitsOneTick, appStopDoesNotWait and appStopDoesNotClose all failed individually. Missing repeat fails at an assertion. The server test substitutes the cleaner close promise and checks pending state for 200 ms.",
+        "test": "data/j3g-S/faults.py, config.mjs, loaded.log and per-fault logs",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-520",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+        "line": 314,
+        "title": "A third pass after success is required",
+        "evidence": "[ordinary mistake] Repaired. twoOnly, endsAfterSuccess, overlap, noRepeat, closeLeavesTimers, yieldOnce, closeWaitsOneTick, appStopDoesNotWait and appStopDoesNotClose all failed individually. Missing repeat fails at an assertion. The server test substitutes the cleaner close promise and checks pending state for 200 ms.",
+        "test": "data/j3g-S/faults.py, config.mjs, loaded.log and per-fault logs",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-521",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.test.ts",
+        "line": 402,
+        "title": "Cleaner and server close must wait",
+        "evidence": "[ordinary mistake] Repaired. twoOnly, endsAfterSuccess, overlap, noRepeat, closeLeavesTimers, yieldOnce, closeWaitsOneTick, appStopDoesNotWait and appStopDoesNotClose all failed individually. Missing repeat fails at an assertion. The server test substitutes the cleaner close promise and checks pending state for 200 ms.",
+        "test": "data/j3g-S/faults.py, config.mjs, loaded.log and per-fault logs",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-523",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/small-clean.ts",
+        "line": 51,
+        "title": "Synchronous and asynchronous checkout failures both stop the pass",
+        "evidence": "[ordinary mistake] Repaired. Throw and rejection each gave one checkout and one warning. Full pool took 2501 ms with zero waiters. After checkout, failed BEGIN, timeout, SET, statement, rollback and commit released both clients and attempted step two.",
+        "test": "data/j3g-S/check.py probes, errors.log, pool.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-512",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 82,
+        "title": "Automatic cleaning and checkout failure documented",
+        "evidence": "[ordinary mistake] Repaired. The running server enables maintenance, the log covers a failed step or missing connection, and the 30-day job remains manual.",
+        "test": "Read README.md 82–84, index.ts, app.ts, auth/small-clean.ts and auth/invitations.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-524",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 84,
+        "title": "Manual erasure note no longer claims two points",
+        "evidence": "[ordinary mistake] Repaired. The running server enables maintenance, the log covers a failed step or missing connection, and the 30-day job remains manual.",
+        "test": "Read README.md 82–84, index.ts, app.ts, auth/small-clean.ts and auth/invitations.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-472",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 311,
+        "title": "Release comments match the hook order",
+        "evidence": "[ordinary mistake] Repaired. Both comments match delivery.ts initiating release in preClose and app.ts awaiting it in onClose.",
+        "test": "Read app.ts 311, 318 and 451 and delivery.ts 360–361.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-500",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/stop-shutdown.test.ts",
+        "line": 165,
+        "title": "A connection alone still passes for a pending unread response",
+        "evidence": "[ordinary mistake] Destroying the socket immediately now fails. But replacing the 4 MiB reply with a promise that never returns any response still passes. getConnections only sees a socket at 1 s. Observe the actual response starting and remaining unfinished shortly before the 2 s cut.",
+        "test": "data/j3g-S/finish.py final, noResponse.log, faults.py faults early, early.log, loaded.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-542",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 110,
+        "title": "Shutdown tests time the signal instead of the post-close grace period",
+        "evidence": "[ordinary mistake] A 5 s fallback instead of 2 s passed the silent case. A 2100 ms delay inside healthy close failed the other case before it could measure the grace period. No spontaneous healthy timeout observed. Keep a generous whole-test timeout and independently check the unreferenced 2000 ms fallback from close settlement.",
+        "test": "data/j3g-S/finish.py final, child.log, fiveSeconds.log, slowHealthy.log",
+        "decision": null
+      }
+    ]
+  }
+}
