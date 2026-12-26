@@ -18,7 +18,7 @@ const BACKEND = fileURLToPath(new URL("../..", import.meta.url));
 const CLEAR = "\x1b[3J\x1b[2J\x1b[H";
 
 describe("T-053 K3b1: what the command can reach", () => {
-  it("reaches decisions through decisions.ts only, and nothing that closes or reopens a report", async () => {
+  it("reaches decisions and closing through decisions.ts only, and nothing that reopens a report", async () => {
     const seen = new Map<string, string>();
     async function walk(file: URL): Promise<void> {
       if (seen.has(file.pathname)) return;
@@ -38,7 +38,8 @@ describe("T-053 K3b1: what the command can reach", () => {
       .map(([file]) => file.slice(file.lastIndexOf("/") + 1))).toEqual(["decisions.ts"]);
     for (const [file, source] of staff) {
       if (file.endsWith("/staff/store.ts")) continue;
-      expect(source).not.toMatch(/\b(closeReport|reopenReport|buildApp|startServer)\b/);
+      expect(source).not.toMatch(/\b(reopenReport|buildApp|startServer)\b/);
+      if (!file.endsWith("/staff/decisions.ts")) expect(source).not.toMatch(/\bcloseReport\b/);
     }
   });
 });

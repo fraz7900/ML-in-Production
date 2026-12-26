@@ -167,6 +167,67 @@ describe.skipIf(skipDbTests)("T-053 K3b2: the decisions of the command", { timeo
     expect(await row(b)).toMatchObject({ status: "banned" });
   });
 
+  const stored = async (id: string) =>
+    (await t.sql("SELECT outcome, note, closed_by AS by FROM reports WHERE id = $1", [id]))[0];
+
+  it("closes a report with a result and a sentence after the typed word, and does not offer it again", async () => {
+    const { id } = await reported();
+    const no = await stand([...open, "c", "1", "Nothing wrong there.", "", ...leave]);
+    expect(await stored(id)).toMatchObject({ outcome: null });
+    expect(no).toContain("Nothing was done.");
+    // The report has left the list, so there is no line to go back from.
+    const yes = await stand([...open, "c", "5", "Made up.", "close", "b", "b", "q"]);
+    for (const words of ["This command cannot open it again.", "Result: false report.", "\u2502 Made up.", "Closed."]) {
+      expect(yes).toContain(words);
+    }
+    expect(yes.slice(yes.lastIndexOf("Closed."))).not.toContain("c close");
+    // Before the word: the sentence is shown framed in the confirmation itself.
+    expect(yes.slice(yes.indexOf("Close this report."), yes.indexOf("Type close"))).toContain("\u2502 Made up.");
+    expect(await stored(id)).toEqual({ outcome: "false_report", note: "Made up.", by: "s1" });
+    expect(await decided()).toEqual(["close_report"]);
+  });
+
+  it.each([["no result of the list", ["9"]], ["no sentence", ["1", ""]], ["a control sign", ["1", "a\u0007b"]],
+    ["more than 500 characters", ["1", "x".repeat(501)]]])("closes nothing with %s", async (_, typed) => {
+    const { id } = await reported();
+    const screen = await stand([...open, "c", ...typed, ...leave]);
+    expect(screen).toContain("Nothing was done.");
+    expect(await stored(id)).toMatchObject({ outcome: null });
+  });
+
+  it.each([["busy", "Busy. Nothing was done. Try again."], ["not_stored", "It did not work. Nothing was done."],
+    ["already_closed", "The report is closed already. Nothing was done."],
+    ["not_found", "That is not there any more. Nothing was done."],
+    ["unsure", "Now the report is not closed."]] as const)("says of a closing %s in words", async (answer, words) => {
+    await reported();
+    const screen = await stand([...open, "c", "1", "Seen.", "close", ...leave],
+      { act: { close: async () => ({ answer }) } });
+    expect(screen).toContain(words);
+  });
+
+  it("answers busy when the report is held by another writer", async () => {
+    const { id } = await reported();
+    await t.sql("UPDATE reports SET opened_at = now() WHERE id = $1", [id]);
+    const holder = await t.pool.connect();
+    try {
+      await holder.query("BEGIN");
+      await holder.query("SELECT 1 FROM reports WHERE id = $1 FOR UPDATE", [id]);
+      expect(await decisionsOn(t.pool, "s1").close(id, "no_breach", "Seen.")).toEqual({ answer: "busy" });
+    } finally {
+      await holder.query("ROLLBACK");
+      holder.release();
+    }
+    expect(await stored(id)).toMatchObject({ outcome: null });
+  });
+
+  it("answers unsure, never done, when the closing gets no answer from its COMMIT", async () => {
+    const { id } = await reported();
+    await t.sql("UPDATE reports SET opened_at = now() WHERE id = $1", [id]);
+    await t.withFailingCommit(async () => {
+      expect(await decisionsOn(t.pool, "s1").close(id, "no_breach", "Seen.")).toEqual({ answer: "unsure" });
+    });
+  });
+
   it("after an unsure preservation says whether the report is preserved", async () => {
     await reported();
     const screen = await stand([...open, "p", "preserve", ...leave],

@@ -3,18 +3,44 @@
 import type { AccountStatusReason } from "@yaarian/shared";
 import type { Pool } from "pg";
 
-import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
+import { transactWithin } from "../budget.js";
 import { Delivery } from "../delivery.js";
-import { ban, lift, preserve, suspend, type Decision } from "./decide.js";
+import { HttpError } from "../http.js";
+import { framed, MIN_WIDTH, type Theirs } from "./clean-text.js";
+import { ban, DECISION_BUDGET_MS, lift, preserve, suspend, type Decision } from "./decide.js";
 import { stateNow, type InForce, type Reader } from "./read.js";
 import type { ReportView } from "./report.js";
+import { closeReport, REPORT_OUTCOMES, type ReportOutcome } from "./store.js";
 import type { Terminal } from "./terminal.js";
+
+// As migration 037 has it, counted in characters.
+const NOTE_MAX = 500;
 
 export interface Decisions {
   suspend: (accountId: string, reason: AccountStatusReason) => Promise<Decision>;
   ban: (accountId: string, reason: AccountStatusReason) => Promise<Decision>;
   lift: (accountId: string) => Promise<Decision>;
   preserve: (reportId: string) => Promise<Decision>;
+  close: (reportId: string, outcome: ReportOutcome, note: string) => Promise<Closing>;
+}
+
+export interface Closing {
+  answer: Awaited<ReturnType<typeof closeReport>> | "busy" | "not_stored" | "unsure";
+}
+
+// A closing as one transaction, with decide.ts's rule for an outcome that nothing says: only what wrote can be `unsure`.
+async function close(pool: Pool, staff: string, reportId: string, outcome: ReportOutcome, note: string): Promise<Closing> {
+  let wrote = false;
+  try {
+    return await transactWithin(pool, DECISION_BUDGET_MS, async (db) => {
+      const answer = await closeReport(db, staff, reportId, outcome, note);
+      wrote = answer === "closed";
+      return { answer };
+    });
+  } catch (error) {
+    if (wrote) return { answer: "unsure" };
+    return { answer: error instanceof HttpError && error.status === 503 ? "busy" : "not_stored" };
+  }
 }
 
 export function decisionsOn(pool: Pool, staff: string): Decisions {
@@ -27,6 +53,7 @@ export function decisionsOn(pool: Pool, staff: string): Decisions {
     ban: (id, reason) => ban(services, staff, id, { reason }),
     lift: (id) => lift(services, staff, id),
     preserve: (id) => preserve(services, staff, id),
+    close: (id, outcome, note) => close(pool, staff, id, outcome, note),
   };
 }
 
@@ -73,17 +100,54 @@ const typed = async ({ terminal }: Deciding, lines: string[], word: string) => {
 const nameOf = (deciding: Deciding, handle: Theirs | null) => handle
   ? framed(handle, Math.max(deciding.terminal.width(), MIN_WIDTH)) : ["(a person with no account)"];
 
-async function answered(deciding: Deciding, about: { accountId: string } | { reportId: string },
-  decision: Decision): Promise<string[]> {
+type About = { accountId: string } | { reportId: string; told: "preserved" | "closed" };
+
+// Said after `unsure`: what is true now.
+async function stateLine({ pool, reader }: Deciding, about: About): Promise<string> {
+  const now = await stateNow(pool, reader, "accountId" in about ? about : { reportId: about.reportId });
+  if (now.answer !== "shown") return "What is true now cannot be read. Look again before doing anything.";
+  const { view } = now;
+  if ("gone" in view) return "Now it is not there any more.";
+  if ("status" in view) return `Now the person is ${view.status}.`;
+  const told = "told" in about ? about.told : "preserved";
+  return `Now the report is ${view[told] ? "" : "not "}${told}.`;
+}
+
+async function answered(deciding: Deciding, about: About, decision: Decision): Promise<string[]> {
   const lines = [ANSWERS[decision.answer]];
   if (decision.successor !== undefined) lines.push("The decision is about the newer account of the person.");
-  if (decision.answer !== "unsure") return lines;
-  const now = await stateNow(deciding.pool, deciding.reader, about);
-  if (now.answer !== "shown") return [...lines, "What is true now cannot be read. Look again before doing anything."];
-  const { view } = now;
-  if ("gone" in view) return [...lines, "Now it is not there any more."];
-  return [...lines, "status" in view ? `Now the person is ${view.status}.`
-    : `Now the report is ${view.preserved ? "" : "not "}preserved.`];
+  return decision.answer === "unsure" ? [...lines, await stateLine(deciding, about)] : lines;
+}
+
+const CLOSINGS: Record<Exclude<Closing["answer"], "unsure">, string> = {
+  closed: "Closed.",
+  not_found: ANSWERS.not_found,
+  already_closed: "The report is closed already. Nothing was done.",
+  not_opened: "The report has not been opened. Nothing was done.",
+  bad_outcome: "That is not a result. Nothing was done.",
+  bad_note: "That sentence cannot be stored. Nothing was done.",
+  busy: ANSWERS.busy,
+  not_stored: ANSWERS.not_stored,
+};
+const said = (word: string) => word.replaceAll("_", " ");
+
+async function closeFrom(deciding: Deciding, view: ReportView): Promise<string[]> {
+  const { terminal } = deciding;
+  const list = REPORT_OUTCOMES.map((outcome, i) => `${i + 1} ${said(outcome)}`).join("   ");
+  const outcome = REPORT_OUTCOMES[Number(await terminal.ask(`Result: ${list} `)) - 1];
+  if (!outcome) return NOTHING;
+  const note = (await terminal.ask("One sentence on why: ")).trim();
+  // A sign that is not seen would be stored unseen, and a zero sign not at all.
+  if (note === "" || /\p{Cc}/u.test(note) || [...note].length > NOTE_MAX) {
+    return [`Write one sentence of at most ${NOTE_MAX} characters, without control signs.`, ...NOTHING];
+  }
+  const sure = await typed(deciding, ["Close this report. It leaves the list of open reports. This command cannot open it again.",
+    "It is deleted when its time is over unless it is preserved.", `Result: ${said(outcome)}.`, "Sentence:",
+    ...nameOf(deciding, { unframed: note })], "close");
+  if (!sure) return NOTHING;
+  const { answer } = await deciding.act.close(view.reportId, outcome, note);
+  if (answer !== "unsure") return [CLOSINGS[answer]];
+  return [ANSWERS.unsure, await stateLine(deciding, { reportId: view.reportId, told: "closed" })];
 }
 
 const BARS: Record<"suspend" | "ban", string[]> = {
@@ -96,12 +160,15 @@ const BOTH = [
 ];
 
 // What can be decided on a report, by the letter typed.
-export function reportChoices(view: ReportView): { letter: string; word: "preserve" | "suspend" | "ban" }[] {
+type Word = "preserve" | "suspend" | "ban" | "close";
+
+export function reportChoices(view: ReportView): { letter: string; word: Word }[] {
   const { handle, status } = view.reported;
   return [
     ...view.preserved ? [] : [{ letter: "p", word: "preserve" as const }],
     ...handle && status === "active" ? [{ letter: "s", word: "suspend" as const }] : [],
     ...handle && status !== "banned" ? [{ letter: "x", word: "ban" as const }] : [],
+    ...view.result ? [] : [{ letter: "c", word: "close" as const }],
   ];
 }
 
@@ -109,12 +176,12 @@ async function preserveFrom(deciding: Deciding, view: ReportView): Promise<strin
   const sure = await typed(deciding, ["Preserve this report. It is kept at least 365 days and is not deleted on its own.",
     "This cannot be undone."], "preserve");
   if (!sure) return NOTHING;
-  return answered(deciding, { reportId: view.reportId }, await deciding.act.preserve(view.reportId));
+  return answered(deciding, { reportId: view.reportId, told: "preserved" }, await deciding.act.preserve(view.reportId));
 }
 
-export async function decideOnReport(deciding: Deciding, view: ReportView, word: "preserve" | "suspend" | "ban"):
-  Promise<string[]> {
+export async function decideOnReport(deciding: Deciding, view: ReportView, word: Word): Promise<string[]> {
   if (word === "preserve") return preserveFrom(deciding, view);
+  if (word === "close") return closeFrom(deciding, view);
   const reason = await chooseReason(deciding, view.category);
   if (!reason) return NOTHING;
   const { accountId, handle, status } = view.reported;

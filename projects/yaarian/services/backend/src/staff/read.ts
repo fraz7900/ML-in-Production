@@ -125,7 +125,7 @@ export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown
   });
 }
 
-const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ preserved: z.boolean() }),
+const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ preserved: z.boolean(), closed: z.boolean() }),
   z.strictObject({ gone: z.literal(true) })]);
 export type Now = z.infer<typeof Now>;
 
@@ -135,7 +135,7 @@ export function stateNow(pool: Pool, reader: Reader, about: { accountId: string 
   return logged(pool, async (db) => {
     await writeStaffLog(db, { staff: reader.staff, action: "list" });
     const found = "accountId" in about ? { status: (await standing(db, about.accountId)).status }
-      : await one(db, "SELECT preserved FROM reports WHERE id = $1", [about.reportId]);
+      : await one(db, "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [about.reportId]);
     return { answer: "shown" as const, view: Now.parse(found ?? { gone: true }) };
   });
 }
