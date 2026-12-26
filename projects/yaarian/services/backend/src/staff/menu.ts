@@ -1,10 +1,8 @@
-// T-053 K3b1: the menu that only reads. No decision is reachable from here (a test holds it).
-import type { Pool } from "pg";
-
-import { inForce, listReports, type Reader } from "./read.js";
+// T-053 K3b: the menu. It reads; what changes something is in decisions.ts (a test holds that nothing else reaches it).
+import { decideOnReport, liftFrom, reportChoices, type Deciding } from "./decisions.js";
+import { inForce, listReports } from "./read.js";
 import { declineReport, readReport } from "./report.js";
 import { inForceScreen, listScreen, reportScreen } from "./screens.js";
-import type { Terminal } from "./terminal.js";
 
 const WORDS = {
   busy: "Busy. Try again.",
@@ -14,7 +12,7 @@ const WORDS = {
   not_asked: "Not read.",
 };
 
-export interface Session { terminal: Terminal; pool: Pool; reader: Reader; retentionDays: number }
+export interface Session extends Deciding { retentionDays: number }
 
 export async function runMenu(session: Session): Promise<void> {
   const { terminal, reader } = session;
@@ -55,7 +53,8 @@ async function reports(session: Session): Promise<string> {
   }
 }
 
-async function report({ terminal, pool, reader }: Session, id: string): Promise<string> {
+async function report(session: Session, id: string): Promise<string> {
+  const { terminal, pool, reader } = session;
   let answer = await readReport(pool, reader, id);
   if (answer.answer === "you_know_them") {
     if (await terminal.ask("You know one of these two people. Read it anyway? Type yes: ") !== "yes") {
@@ -64,24 +63,47 @@ async function report({ terminal, pool, reader }: Session, id: string): Promise<
     }
     answer = await readReport(pool, reader, id, { confirmed: true });
   }
-  if (answer.answer !== "shown") return answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer];
-  terminal.clear();
-  terminal.print(reportScreen(answer.view, terminal.width()));
+  let notice: string[] = [];
   // Every screen that follows clears first, and so does leaving.
-  while (await terminal.ask("b back: ") !== "b");
-  return "";
+  for (;;) {
+    if (answer.answer !== "shown") {
+      return [...notice, answer.answer === "you_know_them" ? WORDS.not_shown : WORDS[answer.answer]].join(" ");
+    }
+    const { view } = answer;
+    const choices = reportChoices(view);
+    terminal.clear();
+    terminal.print([...reportScreen(view, terminal.width()), ...notice.length ? ["", ...notice] : []]);
+    const offered = choices.map((choice) => `${choice.letter} ${choice.word}, `).join("");
+    let typed: string;
+    let chosen;
+    do {
+      typed = await terminal.ask(`${offered}b back: `);
+      chosen = choices.find((choice) => choice.letter === typed);
+    } while (typed !== "b" && !chosen);
+    if (!chosen) return "";
+    notice = await decideOnReport(session, view, chosen.word);
+    // Read again, so that the screen shows what is true now.
+    answer = await readReport(pool, reader, id, { confirmed: true });
+  }
 }
 
-async function bars({ terminal, pool, reader }: Session): Promise<string> {
+async function bars(session: Session): Promise<string> {
+  const { terminal, pool, reader } = session;
   let page = 0;
+  let notice: string[] = [];
   for (;;) {
     const answer = await inForce(pool, reader, page);
-    if (answer.answer !== "shown") return WORDS[answer.answer];
+    if (answer.answer !== "shown") return [...notice, WORDS[answer.answer]].join(" ");
     terminal.clear();
-    terminal.print(inForceScreen(answer.view, terminal.width()));
+    terminal.print([...inForceScreen(answer.view, terminal.width()), "Type the number of a line to lift it.",
+      ...notice.length ? ["", ...notice] : []]);
     const choice = await terminal.ask("n next, p previous, b back: ");
+    notice = [];
     if (choice === "b") return "";
     if (choice === "n" && (page + 1) * answer.view.list.length < answer.view.total) page += 1;
     if (choice === "p" && page > 0) page -= 1;
+    const line = answer.view.list[Number(choice) - 1];
+    if (line) notice = line.own ? ["That is your own account. No decision about it is made here."]
+      : await liftFrom(session, line);
   }
 }

@@ -3,7 +3,8 @@
 // Exit codes: 0 left, 1 refused or cut off, 130 Ctrl-C.
 const PROBLEMS = {
   needs_terminal: "This command needs a real terminal.",
-  settings: "The settings are not complete or not valid (DEPLOY_ENV, STAFF_NAME such as s1, STAFF_ACCOUNT, and the server's).",
+  settings: "The settings are not complete or not valid (DEPLOY_ENV, STAFF_NAME such as s1, STAFF_ACCOUNT, "
+    + "STAFF_ADULTS_ONLY, and the server's).",
   database_unreachable: "The database cannot be read.",
   database_older: "The database is older than this command. Start it from the same version as the server.",
   database_newer: "The database is newer than this command. Start it from the same version as the server.",
@@ -22,17 +23,19 @@ process.on("unhandledRejection", failed);
 // Not called `run`: the lock scan follows calls by name, and the talk routes call a `run` of their own.
 async function staffCommand(): Promise<number> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Refused("needs_terminal");
-  const [{ AccountId }, { createAppPool }, { readConfig }, { migrationFiles }, { runMenu }, { checkReader }, terminals] =
-    await Promise.all([import("@yaarian/shared"), import("../app.js"), import("../config.js"), import("../db.js"),
-      import("./menu.js"), import("./read.js"), import("./terminal.js")]);
-  const { STAFF_NAME: staff, STAFF_ACCOUNT: account, DEPLOY_ENV } = process.env;
+  const [{ AccountId }, { createAppPool }, { readConfig }, { migrationFiles }, { runMenu }, { checkReader },
+    { decisionsOn }, terminals] = await Promise.all([import("@yaarian/shared"), import("../app.js"), import("../config.js"),
+    import("../db.js"), import("./menu.js"), import("./read.js"), import("./decisions.js"), import("./terminal.js")]);
+  // STAFF_ADULTS_ONLY: whether "adults only" may be given as a reason. Off until the legal work has decided.
+  const { STAFF_NAME: staff, STAFF_ACCOUNT: account, STAFF_ADULTS_ONLY: adults, DEPLOY_ENV } = process.env;
   let config;
   try {
     config = DEPLOY_ENV === undefined ? undefined : readConfig();
   } catch {
     config = undefined;
   }
-  if (!config || !/^s[0-9]{1,3}$/.test(staff ?? "") || (account !== undefined && !AccountId.safeParse(account).success)) {
+  if (!config || !/^s[0-9]{1,3}$/.test(staff ?? "") || (account !== undefined && !AccountId.safeParse(account).success)
+    || (adults !== undefined && adults !== "on")) {
     throw new Refused("settings");
   }
   const pool = createAppPool(config.DATABASE_URL, 2, "yaarian_staff");
@@ -53,7 +56,7 @@ async function staffCommand(): Promise<number> {
     const terminal = terminals.openTerminal(process.stdin, process.stdout);
     try {
       await runMenu({ terminal, pool, reader: { staff: staff!, ...account && { account } },
-        retentionDays: config.REPORT_RETENTION_DAYS });
+        retentionDays: config.REPORT_RETENTION_DAYS, adultsOnly: adults === "on", act: decisionsOn(pool, staff!) });
       return 0;
     } catch (error) {
       if (error instanceof terminals.Left) return error.why === "interrupted" ? 130 : 1;

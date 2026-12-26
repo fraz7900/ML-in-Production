@@ -10,6 +10,7 @@ import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { skipDbTests } from "../test-db.js";
+import { decisionsOn } from "./decisions.js";
 import { runMenu } from "./menu.js";
 import { ago, readFixtures } from "./test-read-fixtures.js";
 
@@ -17,7 +18,7 @@ const BACKEND = fileURLToPath(new URL("../..", import.meta.url));
 const CLEAR = "\x1b[3J\x1b[2J\x1b[H";
 
 describe("T-053 K3b1: what the command can reach", () => {
-  it("reaches no decision, and nothing that closes, reopens or preserves a report", async () => {
+  it("reaches decisions through decisions.ts only, and nothing that closes or reopens a report", async () => {
     const seen = new Map<string, string>();
     async function walk(file: URL): Promise<void> {
       if (seen.has(file.pathname)) return;
@@ -32,10 +33,12 @@ describe("T-053 K3b1: what the command can reach", () => {
     await walk(new URL("./main.ts", import.meta.url));
     const files = [...seen.keys()].map((file) => file.slice(file.indexOf("/src/") + 5));
     expect(files).toEqual(expect.arrayContaining(["staff/menu.ts", "staff/report.ts", "staff/store.ts"]));
-    expect(files.filter((file) => /staff\/(decide|tell)\.ts|safety\/|auth\/close/.test(file))).toEqual([]);
-    for (const [file, source] of seen) {
-      if (file.endsWith("/staff/store.ts") || file.endsWith("/src/app.ts")) continue;
-      expect(source).not.toMatch(/\b(closeReport|reopenReport|preserveReport|buildApp|startServer)\b/);
+    const staff = [...seen].filter(([file]) => file.includes("/src/staff/"));
+    expect(staff.filter(([, source]) => /from "\.\/decide\.js"|import\("\.\/decide\.js"\)/.test(source))
+      .map(([file]) => file.slice(file.lastIndexOf("/") + 1))).toEqual(["decisions.ts"]);
+    for (const [file, source] of staff) {
+      if (file.endsWith("/staff/store.ts")) continue;
+      expect(source).not.toMatch(/\b(closeReport|reopenReport|buildApp|startServer)\b/);
     }
   });
 });
@@ -184,7 +187,8 @@ describe.skipIf(skipDbTests)("T-053 K3b1: the command", { timeout: 60_000 }, () 
   // A stand-in terminal: the answers are typed in advance, and what is printed or cleared is kept.
   async function stand(answers: string[], account?: string) {
     const printed: string[] = [];
-    await runMenu({ pool: t.pool, reader: { staff: "s1", ...account && { account } }, retentionDays: 30, terminal: {
+    await runMenu({ pool: t.pool, reader: { staff: "s1", ...account && { account } }, retentionDays: 30, adultsOnly: false,
+      act: decisionsOn(t.pool, "s1"), terminal: {
       width: () => 40, print: (lines) => printed.push(...lines), clear: () => printed.push("<clear>"),
       ask: async (prompt) => {
         printed.push(prompt);

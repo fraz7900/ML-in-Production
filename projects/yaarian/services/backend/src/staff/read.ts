@@ -125,6 +125,21 @@ export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown
   });
 }
 
+const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ preserved: z.boolean() }),
+  z.strictObject({ gone: z.literal(true) })]);
+export type Now = z.infer<typeof Now>;
+
+// What is true now, for after a decision whose outcome is not known: of a person by any account, or of a report.
+export function stateNow(pool: Pool, reader: Reader, about: { accountId: string } | { reportId: string }):
+  Promise<Shown<Now>> {
+  return logged(pool, async (db) => {
+    await writeStaffLog(db, { staff: reader.staff, action: "list" });
+    const found = "accountId" in about ? { status: (await standing(db, about.accountId)).status }
+      : await one(db, "SELECT preserved FROM reports WHERE id = $1", [about.reportId]);
+    return { answer: "shown" as const, view: Now.parse(found ?? { gone: true }) };
+  });
+}
+
 // The kept reports about a person, and whether one of those who sent them has blocked the person. With no report left that
 // is not known, and it is not said to be no.
 async function reportsAbout(db: PoolClient, about: string[]) {
