@@ -380,7 +380,9 @@ export function buildApp(options: Options = {}) {
   let ringSweep: Promise<void> | undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
-      await redis.ping();
+      await redis.ping().catch(() => {
+        throw Object.assign(new Error("redis_unreachable"), { startupCode: "redis_unreachable" });
+      });
       timer = setInterval(() => {
         if (maintenance) return;
         maintenance = (async () => {

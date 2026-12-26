@@ -73,7 +73,7 @@ A server from before migration 036 ignores the setting and asks for no code: do 
 
 `FRIEND_CALLS_ENABLED=false` turns friend calls off at the server, whatever an app asks. Development and test read an absent setting as `true`. Staging and production must say `true` or `false`: without it the server does not start and prints `friend_calls_setting_required`. It is read at the start, so changing it takes a restart.
 
-While off: `POST /v1/calls` answers 409 `conflict` for every id, accepting answers 409 `not_accepted`, a token answers 403 `not_accepted`, the join check removes whoever joins, nothing rings and nothing is pushed. A call that was live before the restart is ended by the loop below within about 3 seconds. Ending, declining and cancelling work, and consents are read and given as before. Practice calls have their own switch and are not touched.
+While off: `POST /v1/calls` answers 409 `conflict` for every id, accepting answers 409 `not_accepted`, a token answers 403 `not_accepted`, the join check removes whoever joins, nothing rings and no call is pushed (two friends who consent to each other still get the ordinary `consent.mutual` push). A server built from a commit before `f06bb521` does not know the setting and has friend calls on. A call that was live before the restart is ended by the loop below within about 3 seconds. Ending, declining and cancelling work, and consents are read and given as before. Practice calls have their own switch and are not touched.
 
 ## Deleting one's own account
 
@@ -111,9 +111,9 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | --- | --- | --- | --- | --- |
 | `DEPLOY_ENV` | everywhere | none | must be `development`, `test`, `staging` or `production` | `deploy_env_required`, `startup_failed` |
 | `DATABASE_URL` | staging | local Compose | unreachable or not Postgres: no start | `startup_failed` |
-| `REDIS_URL` | staging | local Compose | not a `redis:` or `rediss:` address: no start; unreachable: not ready | `startup_failed` |
-| `DISCOVERY_CURSOR_SECRET` | staging | local only | under 32 characters: no start; changed: cursors in use stop working | `startup_failed` |
-| `CONSENT_ERA` | staging | `1` in development | lower than the database's: no start (see "Restoring from a backup") | `consent_era_behind`, `consent_era_blocked`, `startup_failed` |
+| `REDIS_URL` | staging | local Compose | not a `redis:` or `rediss:` address, or no Redis at the start: no start; lost later: not ready | `redis_unreachable`, `startup_failed` |
+| `DISCOVERY_CURSOR_SECRET` | staging | local only | under 32 characters or a `<...>` placeholder: no start; changed: cursors in use stop working, and a person at the step that asks about replacing an account is asked again | `startup_failed` |
+| `CONSENT_ERA` | staging | `1` in development | lower than the database's: no start (see "Restoring from a backup"); higher: every consent goes off, for good, so raise it only after a restore | `consent_era_behind`, `consent_era_blocked`, `startup_failed` |
 | `INVITATION_REQUIRED` | staging | `false` in development | `true` or `false` | `invitation_setting_required`, `startup_failed` |
 | `FRIEND_CALLS_ENABLED` | staging | `true` in development | `true` or `false` | `friend_calls_setting_required`, `startup_failed` |
 | `MIN_CLIENT_VERSION` | optional | none | not `MAJOR.MINOR.PATCH`: no start; unsaid in staging: no app is ever too old | `startup_failed`, `min_client_version_unset` |
@@ -152,11 +152,11 @@ Every setting the server reads, all from the environment. "Staging" means stagin
 | `TALK_REQUEST_RETENTION_HOURS` | optional | `24` | 24 to 48 | `startup_failed` |
 | `PRACTICE_CALL_MINUTES` | optional | `30` | 1 to 60 | `startup_failed` |
 
-Once the server listens, its log begins with `{"commit":"..."}`, the commit the image was built from (`unknown` outside an image), and one line for each doubtful setting, `min_client_version_unset` or `friend_calls_without_webhook`. A start that fails prints its one word and nothing else.
+Once the server listens, its log begins with `{"commit":"..."}`, the commit the image was built from (`unknown` outside an image), and one line for each doubtful setting, `min_client_version_unset` or `friend_calls_without_webhook`. A start that fails writes its one word to stderr; with no Redis, stdout may show `{"error":"internal"}` lines first. A webhook port that is taken also ends the start.
 
 ### For the first outside test
 
-Fill in what is in `<...>`; nothing here is a secret. There are no calls, and no LiveKit is needed yet: the server starts without one, but wants the five LiveKit settings. Leave the address as it stands (`.invalid` never resolves) and make up a key and a secret. Practice calls stay off by their switch in the database, which is off unless an operator turns it on.
+Fill in what is in `<...>`: as printed the block does not start, and once filled in it holds secrets, so keep it out of the repository. There are no calls, and no LiveKit is needed yet: the server starts without one, but wants the five LiveKit settings. Leave the address as it stands (`.invalid` never resolves) and make up a key and a secret. Practice calls stay off by their switch in the database, which is off unless an operator turns it on.
 
 ```env
 DEPLOY_ENV=staging
