@@ -17,6 +17,7 @@ import { CODE_REFUSED_TEXT, INVITATION_LABEL } from "../src/viewmodel/invitation
 import { UPDATE_LINE, UPDATE_TITLE } from "../src/viewmodel/updateTexts";
 import { ApiError } from "../src/api/errors";
 import { messageFor } from "../src/hooks/useLoader";
+import { BLOCK_CONFIRM_TEXT } from "../src/ui/ReportPanel";
 import { DISCOVERY_LABELS } from "../src/viewmodel/labels";
 import { FRIENDSHIP } from "../test-support/fixtures";
 
@@ -122,11 +123,22 @@ const pressAll = async (owner: string, except: string[]) => {
   for (const label of labels) await press(label);
 };
 const shows = (words: string) => expect(app.text()).toContain(words);
-/** Block on a profile; when A7k adds a confirmation step, the joiner adds one tap here. */
+/** Block on a profile asks once (D-538): Go back sends nothing, red Block sends exactly one request after the guard. */
+const blocks = () => app.server.asked.filter((line) => line === "POST /v1/blocks").length;
 const blockOnProfile = async () => {
-  const before = app.server.asked.filter((line) => line === "POST /v1/blocks").length;
+  const before = blocks();
   await press("Block");
-  expect(app.server.asked.filter((line) => line === "POST /v1/blocks").length).toBe(before + 1);
+  shows(BLOCK_CONFIRM_TEXT);
+  expect(blocks()).toBe(before);
+  await press("Go back");
+  expect(app.text()).not.toContain(BLOCK_CONFIRM_TEXT);
+  expect(blocks()).toBe(before);
+  await press("Block");
+  shows(BLOCK_CONFIRM_TEXT);
+  expect(blocks()).toBe(before);
+  await wait();
+  await press("Block");
+  expect(blocks()).toBe(before + 1);
 };
 /** Past the time in which the second tap of a double tap counts for nothing. */
 const wait = () => look(1_000);
@@ -205,11 +217,19 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await wait();
   await press("Send report");
   shows("Thanks, we received your report.");
+  const blocksBeforeChat = blocks();
   await press("Block");
+  shows(BLOCK_CONFIRM_TEXT);
+  expect(blocks()).toBe(blocksBeforeChat);
   await press("Go back");
+  expect(app.text()).not.toContain(BLOCK_CONFIRM_TEXT);
+  expect(blocks()).toBe(blocksBeforeChat);
   await press("Block");
+  shows(BLOCK_CONFIRM_TEXT);
+  expect(blocks()).toBe(blocksBeforeChat);
   await wait();
   await press("Block");
+  expect(blocks()).toBe(blocksBeforeChat + 1);
   shows("No friends yet.");
 });
 
@@ -402,6 +422,7 @@ it("asks a question, hides voice_later, and lands in chat with the opener on top
   await press("Report");
   await pressAll("SafetyPanel", ["Report", "Send report", "Block"]);
   await press("Harassment");
+  await wait();
   await press("Send report");
   shows("Thanks, we received your report.");
   await blockOnProfile();
