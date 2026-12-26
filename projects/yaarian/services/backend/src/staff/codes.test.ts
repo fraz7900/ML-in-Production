@@ -5,7 +5,7 @@ import { newOpaqueId } from "@yaarian/shared";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { registrar } from "../auth/replace.js";
-import { one } from "../db.js";
+import { lineBlocked, lockAccountForStatus, lockMembership, one, visibleProfileSql } from "../db.js";
 import { Delivery } from "../delivery.js";
 import type { Services } from "../services.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
@@ -112,6 +112,27 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
       );
       expect(row?.after_account_id).toBe(newest.id);
     });
+
+    it("returns unsure with no code when COMMIT fails after writing", async () => {
+      const failingPool = {
+        connect: async () => {
+          const client = await suite.pool.connect();
+          const origQuery = client.query.bind(client);
+          return Object.assign(Object.create(client), {
+            query: (...args: Parameters<typeof client.query>) => {
+              if (typeof args[0] === "string" && args[0].trim().toUpperCase() === "COMMIT") {
+                return Promise.reject(new Error("connection lost at commit"));
+              }
+              return origQuery(...args);
+            },
+            release: () => client.release(),
+          });
+        },
+      } as unknown as Services["pool"];
+      const res = await makeInvitation({ pool: failingPool, delivery: services.delivery }, STAFF, { days: 14, after: "nobody" });
+      expect(res).toEqual({ answer: "unsure" });
+      expect("code" in res).toBe(false);
+    });
   });
 
   describe("registration with a linked code", () => {
@@ -216,9 +237,144 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
       expect(regResult.kind).toBe("created");
       expect(["still_living", "done"]).toContain(invResult.answer);
     });
+
+    it("order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force", async () => {
+      const lineId = "00000000-0000-4000-8000-000000000013";
+      const closed = await seedAccount("old_a_race", "closed", { lineId, profileSet: true });
+      const blocker = await seedAccount("blocker_a", "active", { profileSet: true });
+      const invited = await makeInvitation(services, STAFF, { days: 14, after: closed.id });
+      if (invited.answer !== "done") throw new Error("expected invite");
+
+      const regClient = await suite.pool.connect();
+      const blockClient = await suite.pool.connect();
+      const { rows: [bPid] } = await blockClient.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+      try {
+        await regClient.query("BEGIN");
+        const key = await lockAccountForStatus(regClient, closed.id);
+        expect(key).toBeDefined();
+        const newId = newOpaqueId("acct");
+        await regClient.query(
+          `INSERT INTO accounts (id, install_hash, handle, client_version, terms_version, declared_adult, status, line_id, profile_set)
+           VALUES ($1, $2, 'new_a_race', '1.0.0', '2026-12-01', true, 'active', $3, true)`,
+          [newId, hash("phone_a_new"), lineId],
+        );
+        await regClient.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')", [hash("s_new_a"), newId]);
+        await regClient.query("INSERT INTO sessions VALUES ($1, $2, now() + interval '1 day')", [hash("s_blk_a"), blocker.id]);
+
+        await blockClient.query("BEGIN");
+        const blockWaiting = lockMembership(blockClient, blocker.id, closed.id);
+        // Wait until Postgres shows blockClient is genuinely blocked on a lock (no fixed sleep).
+        for (let i = 0; i < 200; i += 1) {
+          const w = await one<{ waiting: boolean }>(
+            suite.pool,
+            "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
+            [bPid!.pid],
+          );
+          if (w?.waiting) break;
+          await new Promise((r) => setImmediate(r));
+        }
+        await regClient.query("COMMIT");
+        await blockWaiting;
+        await blockClient.query("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [blocker.id, closed.id]);
+        await blockClient.query("COMMIT");
+
+        // Block landed on closed.id only, yet lineBlocked enforces it for newId in both directions.
+        // The exception in lineBlockedSql (friends or pending request) cannot arise here because the account is brand new.
+        expect(await one(suite.pool, "SELECT 1 FROM blocks WHERE blocker = $1 AND target = $2", [blocker.id, closed.id])).toBeDefined();
+        expect(await one(suite.pool, "SELECT 1 FROM blocks WHERE blocker = $1 AND target = $2", [blocker.id, newId])).toBeUndefined();
+        // lineBlocked is directional: it checks the viewer's own line for blocks against/by closed accounts on it.
+        expect(await lineBlocked(suite.pool, newId, blocker.id)).toBe(true);
+        expect(await one(suite.pool, `SELECT 1 FROM accounts a WHERE a.id = $2 AND ${visibleProfileSql("$1", "a")}`, [newId, blocker.id])).toBeUndefined();
+      } finally {
+        await regClient.query("ROLLBACK").catch(() => undefined);
+        await blockClient.query("ROLLBACK").catch(() => undefined);
+        regClient.release();
+        blockClient.release();
+      }
+    });
+
+    it("order (b): block holds old account key first; linked registration waits and carries the block over", async () => {
+      const lineId = "00000000-0000-4000-8000-000000000014";
+      const closed = await seedAccount("old_b_race", "closed", { lineId });
+      const blocker = await seedAccount("blocker_b", "active");
+      const invited = await makeInvitation(services, STAFF, { days: 14, after: closed.id });
+      if (invited.answer !== "done") throw new Error("expected invite");
+
+      const blockClient = await suite.pool.connect();
+      try {
+        await blockClient.query("BEGIN");
+        await lockMembership(blockClient, blocker.id, closed.id);
+        await blockClient.query("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [blocker.id, closed.id]);
+
+        const regPromise = register({
+          installHash: hash("phone_b_new"),
+          handle: "new_b_race",
+          clientVersion: "1.0.0",
+          termsVersion: "2026-12-01",
+          closeAccount: undefined,
+          invitation: invited.code,
+        }, controller());
+        for (let i = 0; i < 200; i += 1) {
+          const w = await one<{ c: string }>(
+            suite.pool,
+            "SELECT count(*)::text AS c FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()",
+          );
+          if (Number(w?.c) > 0) break;
+          await new Promise((r) => setImmediate(r));
+        }
+        await blockClient.query("COMMIT");
+
+        const out = await regPromise;
+        expect(out.kind).toBe("created");
+        if (out.kind !== "created") return;
+        expect(await one(suite.pool, "SELECT 1 FROM blocks WHERE blocker = $1 AND target = $2", [blocker.id, out.response.accountId])).toBeDefined();
+      } finally {
+        await blockClient.query("ROLLBACK").catch(() => undefined);
+        blockClient.release();
+      }
+    });
+
+    it("refuses a linked code whose account is no longer closed and keeps the code row", async () => {
+      const notClosed = await seedAccount("not_closed_now", "active");
+      const code = "ABCDEFGHJKMNPQRS"; // pragma: allowlist secret
+      await suite.pool.query(
+        "INSERT INTO invitations (code_hash, created_at, expires_at, after_account_id) VALUES ($1, now(), now() + interval '1 day', $2)",
+        [hash(code), notClosed.id],
+      );
+      await expect(
+        register({ installHash: hash("phone_refused"), handle: "try_refused", clientVersion: "1.0.0", termsVersion: "2026-12-01", closeAccount: undefined, invitation: code }, controller()),
+      ).rejects.toMatchObject({ status: 403, code: "invitation_required" });
+      expect(await one(suite.pool, "SELECT 1 FROM invitations WHERE code_hash = $1", [hash(code)])).toBeDefined();
+    });
   });
 
   describe("closeForPerson", () => {
+    it("serializes cleanly beside a concurrent block and keeps the block stored", async () => {
+      const owner = await seedAccount("close_blk_owner", "active");
+      const blocker = await seedAccount("close_blk_other", "active");
+      const blockClient = await suite.pool.connect();
+      try {
+        await blockClient.query("BEGIN");
+        await lockMembership(blockClient, blocker.id, owner.id);
+        await blockClient.query("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [blocker.id, owner.id]);
+        const closing = closeForPerson(services, STAFF, owner.id);
+        for (let i = 0; i < 200; i += 1) {
+          const w = await one<{ c: string }>(
+            suite.pool,
+            "SELECT count(*)::text AS c FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()",
+          );
+          if (Number(w?.c) > 0) break;
+          await new Promise((r) => setImmediate(r));
+        }
+        await blockClient.query("COMMIT");
+        expect(await closing).toEqual({ answer: "done" });
+        expect(await one(suite.pool, "SELECT 1 FROM blocks WHERE blocker = $1 AND target = $2", [blocker.id, owner.id])).toBeDefined();
+        expect(await one(suite.pool, "SELECT 1 FROM account_erasures WHERE account_id = $1 AND sign_in_hash IS NULL", [owner.id])).toBeDefined();
+      } finally {
+        await blockClient.query("ROLLBACK").catch(() => undefined);
+        blockClient.release();
+      }
+    });
     it("closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests", async () => {
       const owner = await seedAccount("closing_me", "active");
       const other = await seedAccount("other_pal", "active");
