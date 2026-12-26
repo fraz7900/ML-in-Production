@@ -1,16 +1,17 @@
 import type { AccountId, ChatMessage, Friendship } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
 import type { EventBus } from "../events/bus";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import { useResync } from "../hooks/useResync";
-import { Button, Field, Notice, Row, Screen } from "../ui/kit";
+import { Button, Field, Notice, Row, Screen, Tile } from "../ui/kit";
 import { SafetyPanel } from "../ui/ReportPanel";
 import { SaidError } from "../ui/SaidError";
-import { useText } from "../ui/useStyles";
+import { space, TOUCH_HEIGHT } from "../ui/theme";
+import { themed, useText } from "../ui/useStyles";
 import { CHAT_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { applyChatEvent, isMine, mergeMessages, openerLine, validDraft } from "../viewmodel/chat";
@@ -42,6 +43,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     merge: (loaded, current) => mergeMessages(loaded, current ?? []),
   });
   const look = useText();
+  const styles = useStyles();
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [reporting, setReporting] = useState<ChatMessage["id"] | null>(null);
@@ -100,18 +102,39 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
         <>
           <Notice text={FRIEND_CALLS_NOT_YET_TEXT} />
           <Notice text={history.error ?? notice} tone="error" />
-          {opener === null ? null : <Text style={look.body}>{opener}</Text>}
-          {(history.data ?? []).map((message) => (
-            <View key={message.id} style={{ alignSelf: isMine(message, me) ? "flex-end" : "flex-start", maxWidth: "85%", gap: 2 }}>
-              <Text style={look.body}>{message.text}</Text>
-              {isMine(message, me) ? null : <Button label="Report message" kind="link" onPress={() => setReporting(message.id)} />}
+          {opener === null ? null : (
+            <View style={styles.opener}>
+              <Tile>
+                <Text style={[look.small, styles.openerText]}>{opener}</Text>
+              </Tile>
             </View>
-          ))}
-          <Field label="Message" value={draft} onChangeText={setDraft} multiline autoCapitalize="sentences" />
-          <Row>
+          )}
+          {(history.data ?? []).map((message) => {
+            const mine = isMine(message, me);
+            return (
+              <View key={message.id} style={[styles.bubbleWrap, mine ? styles.mineWrap : styles.otherWrap]}>
+                <View style={[styles.bubble, mine ? styles.mineBubble : styles.otherBubble]}>
+                  <Text style={[look.body, mine && styles.mineText]}>{message.text}</Text>
+                </View>
+                {mine ? null : (
+                  <Pressable accessibilityRole="button" onPress={() => setReporting(message.id)} style={styles.reportMessage}>
+                    <Text style={look.small}>Report message</Text>
+                  </Pressable>
+                )}
+              </View>
+            );
+          })}
+          <View style={styles.composer}>
+            <View style={styles.inputWrap}>
+              <Field label="Message" value={draft} onChangeText={setDraft} multiline autoCapitalize="sentences" style={styles.input} />
+            </View>
             <Button label="Send" disabled={text === null} onPress={() => void send()} />
-            {onCall === undefined ? null : <Button label="Call" kind="secondary" onPress={onCall} />}
-          </Row>
+          </View>
+          {onCall === undefined ? null : (
+            <Row>
+              <Button label="Call" kind="secondary" onPress={onCall} />
+            </Row>
+          )}
         </>
       )}
       <SafetyPanel
@@ -126,3 +149,22 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     </Screen>
   );
 }
+
+const BUBBLE_RADIUS = 20;
+const COMPOSER_MAX_HEIGHT = 120;
+
+const useStyles = themed((c) => ({
+  opener: { alignSelf: "center", maxWidth: "90%" },
+  openerText: { textAlign: "center" },
+  bubbleWrap: { maxWidth: "85%" },
+  mineWrap: { alignSelf: "flex-end" },
+  otherWrap: { alignSelf: "flex-start" },
+  bubble: { borderRadius: BUBBLE_RADIUS, paddingVertical: space.small, paddingHorizontal: space.medium },
+  mineBubble: { backgroundColor: c.action },
+  otherBubble: { backgroundColor: c.tile },
+  mineText: { color: c.onAction },
+  reportMessage: { minHeight: TOUCH_HEIGHT, justifyContent: "center", alignSelf: "flex-start", paddingRight: space.medium },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: space.small },
+  inputWrap: { flex: 1 },
+  input: { maxHeight: COMPOSER_MAX_HEIGHT },
+}));

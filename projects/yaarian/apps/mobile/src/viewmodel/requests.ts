@@ -1,13 +1,14 @@
 import type { AccountId } from "@yaarian/shared";
 
 import type { ReadableFriendRequest } from "../api/endpoints";
-import { safeIntroText } from "./discovery";
+import { isQuestionPrompt, safeIntroText } from "./discovery";
 
 export type RequestAction = "accept" | "decline" | "cancel";
 
 export interface RequestRow {
   id: ReadableFriendRequest["id"];
   introText: string;
+  isQuestion: boolean;
   direction: "incoming" | "outgoing";
   /** The other account (sender of an incoming request, recipient of an outgoing one). */
   counterpart: AccountId;
@@ -18,7 +19,7 @@ export interface RequestRow {
 function row(request: ReadableFriendRequest, direction: RequestRow["direction"]): RequestRow {
   const pending = request.status === "pending";
   const actions: readonly RequestAction[] = !pending ? [] : direction === "incoming" ? ["accept", "decline"] : ["cancel"];
-  return { id: request.id, introText: safeIntroText(request), direction, counterpart: direction === "incoming" ? request.from : request.to, actions };
+  return { id: request.id, introText: safeIntroText(request), isQuestion: isQuestionPrompt(request.introPromptId), direction, counterpart: direction === "incoming" ? request.from : request.to, actions };
 }
 
 /**

@@ -8,8 +8,9 @@ import type { EventBus } from "../events/bus";
 import { useHandles } from "../hooks/useHandles";
 import { useResync } from "../hooks/useResync";
 import type { SessionScope } from "../sync/sessionScope";
-import { Button, Notice, Row, Screen } from "../ui/kit";
-import { useText } from "../ui/useStyles";
+import { Button, Notice, PersonCircle, Row, Screen, Tile } from "../ui/kit";
+import { space } from "../ui/theme";
+import { themed, useText } from "../ui/useStyles";
 import { isQuestionPrompt } from "../viewmodel/discovery";
 import { createLatestOnly } from "../viewmodel/latestOnly";
 import { applyRequestEvent, inboxRows, mergeRequests, type RequestAction, type RequestRow } from "../viewmodel/requests";
@@ -31,6 +32,7 @@ export interface RequestsScreenProps {
 
 export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuestion, scope, resyncs = 0 }: RequestsScreenProps) {
   const look = useText();
+  const styles = useStyles();
   const inbox = useLoader(() => api.listFriendRequests().then((list) => list.items), { merge: mergeRequests });
   const [notice, setNotice] = useState<string | null>(null);
   const acting = useRef(new Set<string>());
@@ -81,17 +83,25 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
   const rows = inboxRows(inbox.data ?? [], me);
   const handleOf = useHandles(scope, [...rows.incoming, ...rows.outgoing].map((row) => row.counterpart));
   const renderRows = (list: RequestRow[]) =>
-    list.map((row) => (
-      <View key={row.id} style={{ gap: 6 }}>
-        <Text style={look.strong}>{row.direction === "incoming" ? `From ${handleOf(row.counterpart)}` : `To ${handleOf(row.counterpart)}`}</Text>
-        <Text style={look.body}>{row.introText}</Text>
-        <Row>
-          {row.actions.map((action) => (
-            <Button key={action} label={ACTION_LABEL[action]} kind={action === "accept" ? "primary" : "secondary"} onPress={() => void act(row, action)} />
-          ))}
-        </Row>
-      </View>
-    ));
+    list.map((row) => {
+      const handle = handleOf(row.counterpart);
+      const sent = row.direction === "outgoing";
+      const question = row.isQuestion;
+      return (
+        <Tile key={row.id}>
+          <View style={styles.head}>
+            <PersonCircle name={handle} />
+            <Text style={[sent ? look.body : look.strong, styles.name]}>{row.direction === "incoming" ? `From ${handle}` : `To ${handle}`}</Text>
+          </View>
+          <Text style={question ? look.heading : sent ? look.small : look.body}>{row.introText}</Text>
+          <Row>
+            {row.actions.map((action) => (
+              <Button key={action} label={ACTION_LABEL[action]} kind={action === "accept" ? "primary" : "secondary"} onPress={() => void act(row, action)} />
+            ))}
+          </Row>
+        </Tile>
+      );
+    });
 
   return (
     <Screen title="Requests">
@@ -103,3 +113,8 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
     </Screen>
   );
 }
+
+const useStyles = themed(() => ({
+  head: { flexDirection: "row", alignItems: "center", gap: space.medium },
+  name: { flex: 1 },
+}));

@@ -60,7 +60,7 @@ describe("the tabs lie under a call's screen (F-T-033-704)", () => {
   const outsideAndInside = (tree: unknown) => {
     const all = elements(tree);
     const inside = elements(all.find((element) => element.type === Underneath)!.props.children);
-    const labels = (list: typeof all) => list.filter((element) => element.type === Button).map((element) => element.props.label);
+    const labels = (list: typeof all) => list.filter((element) => element.type === Button || typeof element.props.selected === "boolean").map((element) => element.props.label);
     const texts = (list: typeof all) => list.map((element) => element.props.text).filter((text) => text !== undefined);
     return { inside: [...labels(inside), ...texts(inside)], outside: [...labels(all), ...texts(all)].length - labels(inside).length - texts(inside).length };
   };

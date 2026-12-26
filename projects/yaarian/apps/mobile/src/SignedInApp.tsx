@@ -1,6 +1,6 @@
 import type { AccountId, Friendship } from "@yaarian/shared";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { ApiClient } from "./api/client";
 import { MAX_LIST_ITEMS, PATHS } from "./api/endpoints";
@@ -29,10 +29,11 @@ import type { SessionScope } from "./sync/sessionScope";
 import { CallLayer } from "./ui/CallLayer";
 import { PracticeLayer } from "./ui/PracticeLayer";
 import type { Reported } from "./ui/PracticeReport";
-import { Button, Notice, Row, Screen } from "./ui/kit";
+import { Button, Notice, Screen } from "./ui/kit";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
 import { UpdateContext } from "./ui/updateContext";
+import { space, TOUCH_HEIGHT, type } from "./ui/theme";
 import { themed } from "./ui/useStyles";
 import { CHAT_GONE_TEXT } from "./viewmodel/goneTexts";
 import { createLatestOnly } from "./viewmodel/latestOnly";
@@ -92,6 +93,15 @@ function Root({ follows, children }: { follows: UpdateNotice | null; children: R
     <UpdateContext.Provider value={follows}>
       <View style={styles.root}>{children}</View>
     </UpdateContext.Provider>
+  );
+}
+
+function TabButton({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const styles = useStyles();
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} style={[styles.tab, selected && styles.tabActive]} onPress={onPress}>
+      <Text style={[styles.tabText, selected && styles.tabTextActive]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -407,15 +417,20 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
         {banner}
         {socketStatus === "update_required" ? <Notice text="Please update Yaarian to keep receiving live updates." tone="error" /> : null}
         {/* Under a full screen nothing is reached, the tabs neither (F-T-033-704). */}
-        <Row>
+        <View style={styles.tabs}>
           {TABS.map((item) => (
-            <Button key={item.key} label={item.label} kind={tab === item.key ? "primary" : "secondary"} onPress={() => {
-              setChatGone(false);
-              setEditingProfile(false);
-              setTab(item.key);
-            }} />
+            <TabButton
+              key={item.key}
+              label={item.label}
+              selected={tab === item.key}
+              onPress={() => {
+                setChatGone(false);
+                setEditingProfile(false);
+                setTab(item.key);
+              }}
+            />
           ))}
-        </Row>
+        </View>
         {updateLine}
       </Underneath>
       {practiceLayer}
@@ -428,4 +443,9 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
 const useStyles = themed((c) => ({
   root: { flex: 1, backgroundColor: c.page },
   updateLine: { position: "absolute", top: 36, left: 16, right: 16, alignItems: "center" },
+  tabs: { flexDirection: "row", backgroundColor: c.page, borderTopWidth: 1, borderTopColor: c.divider },
+  tab: { flex: 1, minHeight: TOUCH_HEIGHT, justifyContent: "center", alignItems: "center", paddingHorizontal: 4, paddingVertical: space.small, borderTopWidth: 2, borderTopColor: "transparent" },
+  tabActive: { borderTopColor: c.action },
+  tabText: { color: c.greyText, fontSize: type.small, textAlign: "center" },
+  tabTextActive: { color: c.action, fontWeight: "700" },
 }));

@@ -11,6 +11,7 @@ import {
 } from "@yaarian/shared";
 
 import type { Catalog } from "../catalog";
+import { interestName, languageName } from "./displayNames";
 
 export interface DiscoveryFilters {
   interests: readonly string[];
@@ -81,7 +82,7 @@ function choicesFor(promptId: IntroPromptId, own: OwnProfile): IntroChoice[] {
       placeholder === "language"
         ? { introPromptId: promptId, introLanguage: value }
         : { introPromptId: promptId, introInterest: value };
-    return { key: `${promptId}:${value}`, label: renderIntro(selection), selection };
+    return { key: `${promptId}:${value}`, label: safeIntroText(selection), selection };
   });
 }
 
@@ -94,7 +95,10 @@ export function isQuestionPrompt(id: string): boolean {
 export function safeIntroText(selection: { introPromptId: string; introLanguage?: string | undefined; introInterest?: string | undefined }): string {
   if (!Object.prototype.hasOwnProperty.call(INTRO_PROMPTS, selection.introPromptId)) return UNKNOWN_INTRO_TEXT;
   const id = selection.introPromptId as IntroPromptId;
-  return renderIntro({ ...selection, introPromptId: id });
+  const rendered = renderIntro({ ...selection, introPromptId: id });
+  if (selection.introLanguage !== undefined) return rendered.replace(selection.introLanguage, languageName(selection.introLanguage));
+  if (selection.introInterest !== undefined) return rendered.replace(selection.introInterest, interestName(selection.introInterest));
+  return rendered;
 }
 
 /**

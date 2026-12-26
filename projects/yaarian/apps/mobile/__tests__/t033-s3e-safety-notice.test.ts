@@ -971,7 +971,7 @@ describe("541 every screen with Report and Block hands over the name and the box
     const api = { discover: async () => ({ items: [card], nextCursor: null }) };
     const catalog = { interests: ["chess"], languages: ["en"] };
     const screen = mountShimmed(DiscoveryScreen, { api: api as never, catalog: catalog as never, own: card as never, outbox: w.outbox });
-    press(screen.render(), "chess");
+    press(screen.render(), "Chess");
     press(screen.render(), DISCOVERY_LABELS.search);
     await flush();
     (find(screen.render(), (element) => element.props.accessibilityRole === "button")[0]!.props.onPress as () => void)();

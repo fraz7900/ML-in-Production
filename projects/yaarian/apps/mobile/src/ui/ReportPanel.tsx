@@ -267,7 +267,7 @@ export function SafetyPanel({
         <Button label="Report" kind="secondary" onPress={() => setOpen(!open)} />
         <Button
           label="Block"
-          kind="danger"
+          kind="secondary"
           {...(blockReady?.pressIn === undefined ? {} : { onPressIn: blockReady.pressIn })}
           {...(blockReady?.pressOut === undefined ? {} : { onPressOut: blockReady.pressOut })}
           onPress={() => {

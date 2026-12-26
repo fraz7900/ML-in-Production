@@ -84,7 +84,7 @@ function world() {
 async function profileOf(t: ReturnType<typeof world>) {
   press(labelled(t.tree(), "Find friends"));
   const found = opened(t.tree(), DiscoveryScreen);
-  press(labelled(found(), "ur"));
+  press(labelled(found(), "Urdu"));
   press(labelled(found(), DISCOVERY_LABELS.search));
   await settle();
   press(found().find(({ props }) => props.accessibilityRole === "button" && elements(props.children).some((child) => child.props.children === "sana"))!);

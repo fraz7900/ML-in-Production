@@ -212,7 +212,7 @@ describe("where it stands", () => {
       catalog: { interests: [], languages: ["ur"] } as never, own: OWN as never, practice: door,
     });
     const tree = () => elements(found.render());
-    (tree().find(({ props }) => props.label === "ur")!.props.onPress as () => void)();
+    (tree().find(({ props }) => props.label === "Urdu")!.props.onPress as () => void)();
     (tree().find(({ props }) => props.label === DISCOVERY_LABELS.search)!.props.onPress as () => void)();
     return settle().then(() => {
       (tree().find(({ props }) => props.accessibilityRole === "button" && strings(props.children).includes("sana"))!.props.onPress as () => void)();

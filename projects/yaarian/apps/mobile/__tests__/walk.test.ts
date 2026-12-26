@@ -148,13 +148,13 @@ it("registers, finds people, asks, answers, chats, reports and blocks", async ()
   await online();
 
   await press("Find friends");
-  await press("music");
+  await press("Music");
   await press("Browse");
   await press("Show more");
   shows("slow_hare");
-  await press("slow_hareen · music");
+  await press("slow_hareYou both like MusicYou both speak EnglishEnglishMusic");
   await press("Back");
-  await press("quiet_owlen · music");
+  await press("quiet_owlYou both like MusicYou both speak EnglishEnglishMusic");
   await pressAll("ProfileScreen", ["Back", "Send friend request"]);
   await press(renderIntro({ introPromptId: "hi_connect" }));
   await press("Send friend request");
@@ -276,9 +276,9 @@ it("starts without network, finds nobody, meets a failed search and sends a fail
 
   await press("Find friends");
   await press("Try again"); // the catalog did not come either
-  await press("en");
-  await press("en");
-  await press("music");
+  await press("English");
+  await press("English");
+  await press("Music");
   app.server.broken = "GET /v1/discovery";
   await press("Browse");
   shows(messageFor(new ApiError("internal", 500)));
@@ -350,12 +350,12 @@ it("writes, edits, clears, and reads a bio (two lines in search, the whole text 
   expect("bio" in app.server.profile!).toBe(false);
   app.server.bios[app.server.requests[0]!.from] = "Tea and books";
   await press("Find friends");
-  await press("music");
+  await press("Music");
   await press("Browse");
   shows("Tea and books");
   const bioLine = app.drawn().find((one) => one.props.numberOfLines === 2 && one.words === "Tea and books");
   expect(bioLine).toBeDefined();
-  await press("quiet_owlTea and booksen · music");
+  await press("quiet_owlYou both like MusicYou both speak EnglishEnglishMusicTea and books");
   shows("Tea and books");
 });
 
@@ -363,9 +363,9 @@ it("asks a question, hides voice_later, and lands in chat with the opener on top
   await start();
   await online();
   await press("Find friends");
-  await press("music");
+  await press("Music");
   await press("Browse");
-  await press("quiet_owlen · music");
+  await press("quiet_owlYou both like MusicYou both speak EnglishEnglishMusic");
   expect(app.text()).not.toContain(renderIntro({ introPromptId: "voice_later" }));
   await press("Ask a question");
   await pressAll("ProfileScreen", ["Back", "Send friend request", "Ask a question", "Send"]);

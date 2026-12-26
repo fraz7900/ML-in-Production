@@ -144,7 +144,7 @@ async function app(scoped = false) {
   const of = (type: unknown) => t.all().filter((element) => element.type === type);
   const said = () => t.all().flatMap(({ props }) => [props.text, props.title, props.label, props.value]).filter((one) => typeof one === "string").join("\n");
   const press = async (label: string) => {
-    const button = of(Button).find(({ props }) => props.label === label) ?? of(Chip).find(({ props }) => props.label === label);
+    const button = t.all().find(({ props }) => props.label === label && typeof props.onPress === "function") ?? of(Button).find(({ props }) => props.label === label) ?? of(Chip).find(({ props }) => props.label === label);
     const row = t.all().find((element) => element.props.accessibilityRole === "button" && JSON.stringify(element.props.children).includes(label));
     const found = button ?? row;
     if (found === undefined) throw new Error(`no "${label}" in: ${said()}`);
@@ -281,7 +281,7 @@ describe("A7d: a report with words in it, its form closed, when the person goes"
     {
       place: "profile",
       open: async (a: App) => {
-        for (const label of ["Find friends", "music", "Browse", "calm_fox"]) await a.press(label);
+        for (const label of ["Find friends", "Music", "Browse", "calm_fox"]) await a.press(label);
       },
       text: PROFILE_GONE_REPORT_TEXT,
       closed: DiscoveryScreen,
@@ -343,7 +343,7 @@ describe("A7c: what A7b1's own list left without a test", () => {
   it("of two pages of search results nothing is read again, and they stay (A7h, D-533)", async () => {
     const a = await app();
     await a.press("Find friends");
-    await a.press("music");
+    await a.press("Music");
     a.good(DISCOVERY, { items: [CARD], nextCursor: "page2" });
     await a.press("Browse");
     await a.press("Show more");
@@ -380,7 +380,7 @@ describe("the other screens with another person on them", () => {
 
   const openProfile = async (a: App) => {
     await a.press("Find friends");
-    await a.press("music");
+    await a.press("Music");
     await a.press("Browse");
     await a.press("calm_fox");
     expect(a.of(ProfileScreen)).toHaveLength(1);
@@ -399,7 +399,7 @@ describe("the other screens with another person on them", () => {
   it("the list of search results is read again", async () => {
     const a = await app();
     await a.press("Find friends");
-    await a.press("music");
+    await a.press("Music");
     await a.press("Browse");
     a.gone();
     await a.front();
@@ -435,7 +435,7 @@ describe("the other screens with another person on them", () => {
 
 describe("A7f: the order of readings, one refresh, and two promises of A7b1", () => {
   const search = async (a: App) => {
-    for (const label of ["Find friends", "music", "Browse"]) await a.press(label);
+    for (const label of ["Find friends", "Music", "Browse"]) await a.press(label);
   };
   const count = (a: App, line: string) => a.sent.filter((one) => one === line).length;
   const hear = async (a: App, status: string) => {

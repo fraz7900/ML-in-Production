@@ -1,17 +1,19 @@
 import type { AccountId, ProfileCard } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
 import { ApiError } from "../api/errors";
 import { CALL_START_ENABLED } from "../calls/rollout";
 import { messageFor } from "../hooks/useLoader";
 import { useResync } from "../hooks/useResync";
-import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
+import { Button, Chip, Notice, PersonCircle, Row, Screen } from "../ui/kit";
+import { commonLines, interestName, languageName } from "../viewmodel/displayNames";
 import { PracticePart } from "../ui/PracticePart";
 import { SafetyPanel } from "../ui/ReportPanel";
 import { SaidError } from "../ui/SaidError";
-import { useText } from "../ui/useStyles";
+import { radius, space } from "../ui/theme";
+import { themed, useText } from "../ui/useStyles";
 import { PROFILE_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { PracticeDoor } from "../viewmodel/practiceAsk";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
@@ -37,6 +39,7 @@ export interface ProfileScreenProps {
 
 export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack }: ProfileScreenProps) {
   const look = useText();
+  const styles = useStyles();
   const choices = helloChoices(own, CALL_START_ENABLED);
   const questions = questionChoices();
   const [choiceKey, setChoiceKey] = useState<string | null>(null);
@@ -89,8 +92,27 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
         <SaidError text={PROFILE_GONE_REPORT_TEXT} />
       ) : (
         <>
+          <View style={styles.head}>
+            <PersonCircle name={profile.handle} />
+            <View style={styles.meta}>
+              {commonLines(own, profile).map((line) => (
+                <Text key={line} style={look.small}>{line}</Text>
+              ))}
+            </View>
+          </View>
           {profile.bio === undefined ? null : <Text style={look.body}>{profile.bio}</Text>}
-          <Text style={look.body}>{[...profile.languages, ...profile.interests].join(" · ")}</Text>
+          <Row>
+            {profile.languages.map((code) => (
+              <View key={`l:${code}`} style={styles.tag}>
+                <Text style={look.small}>{languageName(code)}</Text>
+              </View>
+            ))}
+            {profile.interests.map((slug) => (
+              <View key={`i:${slug}`} style={styles.tag}>
+                <Text style={look.small}>{interestName(slug)}</Text>
+              </View>
+            ))}
+          </Row>
           <Text style={look.strong}>{DISCOVERY_LABELS.chooseIntro}</Text>
           <Row>
             {choices.map((item) => (
@@ -127,3 +149,9 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
     </Screen>
   );
 }
+
+const useStyles = themed((c) => ({
+  head: { flexDirection: "row", alignItems: "center", gap: space.medium },
+  meta: { flex: 1, gap: 2 },
+  tag: { backgroundColor: c.tint, borderRadius: radius.round, paddingVertical: 4, paddingHorizontal: space.small },
+}));

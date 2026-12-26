@@ -286,7 +286,7 @@ async function phone(server: { old: boolean }) {
     await flush();
     return draw(app());
   };
-  const find = async (type: unknown, label: string) => (await tree()).find((found) => found.type === type && found.props.label === label);
+  const find = async (type: unknown, label: string) => (await tree()).find((found) => (found.type === type || (type === Button && typeof found.props.selected === "boolean")) && found.props.label === label);
   const press = async (label: string, type: unknown = Button) => {
     (await find(type, label))!.props.onPress!();
     await flush();

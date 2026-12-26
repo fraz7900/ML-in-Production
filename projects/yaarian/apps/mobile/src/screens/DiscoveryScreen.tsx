@@ -8,7 +8,8 @@ import { messageFor } from "../hooks/useLoader";
 import { useResync } from "../hooks/useResync";
 import { createLatestOnly } from "../viewmodel/latestOnly";
 import type { PracticeDoor } from "../viewmodel/practiceAsk";
-import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
+import { Button, Chip, Notice, PersonCircle, Row, Screen, Tile } from "../ui/kit";
+import { commonLines, interestName, languageName } from "../viewmodel/displayNames";
 import {
   EMPTY_DISCOVERY,
   EMPTY_FILTERS,
@@ -23,14 +24,15 @@ import {
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { ProfileScreen } from "./ProfileScreen";
 import { SaidError } from "../ui/SaidError";
-import { TOUCH_HEIGHT } from "../ui/theme";
-import { useText } from "../ui/useStyles";
+import { radius, space, TOUCH_HEIGHT } from "../ui/theme";
+import { themed, useText } from "../ui/useStyles";
 import { PROFILE_GONE_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
 export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, practice = null, resyncs = 0 }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null; resyncs?: number }) {
   const look = useText();
+  const styles = useStyles();
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
   const [list, setList] = useState<DiscoveryListState>(EMPTY_DISCOVERY);
   const [searched, setSearched] = useState(false);
@@ -109,32 +111,56 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     <Screen title={DISCOVERY_LABELS.title}>
       {gone ? <SaidError text={PROFILE_GONE_TEXT} /> : null}
       <Notice text={DISCOVERY_LABELS.filterHint} />
-      <Text style={look.strong}>{DISCOVERY_LABELS.interestsHeading}</Text>
-      <Row>
-        {catalog.interests.map((slug) => (
-          <Chip key={slug} label={slug} selected={filters.interests.includes(slug)} onPress={() => changeFilters(toggleInterest(filters, slug, catalog))} />
-        ))}
-      </Row>
-      <Text style={look.strong}>{DISCOVERY_LABELS.languagesHeading}</Text>
-      <Row>
-        {catalog.languages.map((code) => (
-          <Chip key={code} label={code} selected={filters.languages.includes(code)} onPress={() => changeFilters(toggleLanguage(filters, code, catalog))} />
-        ))}
-      </Row>
+      <Tile>
+        <Text style={look.strong}>{DISCOVERY_LABELS.interestsHeading}</Text>
+        <Row>
+          {catalog.interests.map((slug) => (
+            <Chip key={slug} label={interestName(slug)} selected={filters.interests.includes(slug)} onPress={() => changeFilters(toggleInterest(filters, slug, catalog))} />
+          ))}
+        </Row>
+        <Text style={look.strong}>{DISCOVERY_LABELS.languagesHeading}</Text>
+        <Row>
+          {catalog.languages.map((code) => (
+            <Chip key={code} label={languageName(code)} selected={filters.languages.includes(code)} onPress={() => changeFilters(toggleLanguage(filters, code, catalog))} />
+          ))}
+        </Row>
+      </Tile>
       <Button label={DISCOVERY_LABELS.search} disabled={!canBrowse(filters)} onPress={() => void browse()} />
       <Notice text={error} tone="error" />
-      {list.items.map((card) => (
-        <Pressable key={card.accountId} accessibilityRole="button" onPress={() => {
-          setGone(false);
-          setSelected(card);
-        }} style={{ paddingVertical: 8, minHeight: TOUCH_HEIGHT }}>
-          <View>
-            <Text style={look.strong}>{card.handle}</Text>
-            {card.bio === undefined ? null : <Text style={look.body} numberOfLines={2}>{card.bio}</Text>}
-            <Text style={look.body}>{[...card.languages, ...card.interests].join(" · ")}</Text>
-          </View>
-        </Pressable>
-      ))}
+      {list.items.map((card) => {
+        const shared = commonLines(own, card);
+        return (
+          <Tile key={card.accountId}>
+            <Pressable accessibilityRole="button" onPress={() => {
+              setGone(false);
+              setSelected(card);
+            }} style={styles.card}>
+              <View style={styles.head}>
+                <PersonCircle name={card.handle} />
+                <View style={styles.meta}>
+                  <Text style={look.strong}>{card.handle}</Text>
+                  {shared.map((line) => (
+                    <Text key={line} style={look.small}>{line}</Text>
+                  ))}
+                </View>
+              </View>
+              <Row>
+                {card.languages.map((code) => (
+                  <View key={`l:${code}`} style={styles.tag}>
+                    <Text style={look.small}>{languageName(code)}</Text>
+                  </View>
+                ))}
+                {card.interests.map((slug) => (
+                  <View key={`i:${slug}`} style={styles.tag}>
+                    <Text style={look.small}>{interestName(slug)}</Text>
+                  </View>
+                ))}
+              </Row>
+              {card.bio === undefined ? null : <Text style={look.body} numberOfLines={2}>{card.bio}</Text>}
+            </Pressable>
+          </Tile>
+        );
+      })}
       {searched && list.items.length === 0 ? <Notice text={DISCOVERY_LABELS.empty} /> : null}
       {list.nextCursor === null ? null : (
         <Button label={DISCOVERY_LABELS.loadMore} kind="secondary" onPress={() => void browse(list.nextCursor ?? undefined)} />
@@ -142,3 +168,10 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     </Screen>
   );
 }
+
+const useStyles = themed((c) => ({
+  card: { minHeight: TOUCH_HEIGHT, gap: space.small },
+  head: { flexDirection: "row", alignItems: "center", gap: space.medium },
+  meta: { flex: 1, gap: 2 },
+  tag: { backgroundColor: c.tint, borderRadius: radius.round, paddingVertical: 4, paddingHorizontal: space.small },
+}));
