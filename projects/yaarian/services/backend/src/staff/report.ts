@@ -53,8 +53,8 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
   const blocked = await one(db, "SELECT 1 FROM blocks WHERE blocker = ANY($1) AND target = ANY($2)", [by, about]);
   const profile = (await one<{ interests: string[]; languages: string[]; createdAt: Date | null }>(db,
     `SELECT interests, languages, created_at AS "createdAt" FROM accounts WHERE id = $1`, [found.target]))!;
-  const bio = person.handle === null || person.deletedByPerson ? ""
-    : (await one<{ bio: string }>(db, "SELECT bio FROM accounts WHERE id = $1", [person.id]))!.bio;
+  // Bio, status and deletion all come from the single standing() statement (F-T-055-181).
+  const bio = person.bio;
   const others = `FROM reports r JOIN accounts a ON a.id = r.reporter WHERE r.target = ANY($1) AND r.id <> $2`;
   return {
     words: wrap(found.words),

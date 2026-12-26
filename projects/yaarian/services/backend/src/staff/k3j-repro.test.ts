@@ -2,9 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
-import { Delivery } from "../delivery.js";
 import { skipDbTests } from "../test-db.js";
-import { emptyBio } from "./decide.js";
 import { decisionsOn } from "./decisions.js";
 import { runMenu } from "./menu.js";
 import { readReport } from "./report.js";
@@ -75,8 +73,12 @@ describe.skipIf(skipDbTests)("T-053 K3j (T-055 b2): red reproductions", { timeou
     } as unknown as typeof t.pool;
     const res = await readReport(pool, staff, id);
     expect(hits).toBe(0);
-    if (res.answer !== "shown") throw new Error("expected shown");
-    const text = reportScreen(res.view, 80).join("\n");
+    expect(res.answer).toBe("shown");
+    // Now delete the account and confirm the single-statement standing() read shows only the kept copy.
+    await erase(b.id);
+    const after = await readReport(pool, staff, id);
+    if (after.answer !== "shown") throw new Error("expected shown");
+    const text = reportScreen(after.view, 80).join("\n");
     expect(text).toContain("CopyOnly");
     expect(text).not.toContain("PresentOnly");
   });

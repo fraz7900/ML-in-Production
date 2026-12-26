@@ -28,7 +28,7 @@ export interface Decisions {
   lift: (accountId: string, expected?: ExpectedAccount) => Promise<Decision>;
   preserve: (reportId: string, expected?: { preserved: boolean; closed: boolean }) => Promise<Decision>;
   close: (reportId: string, outcome: ReportOutcome, note: string, expected?: ExpectedReport) => Promise<Closing>;
-  emptyBio: (accountId: string, seen: string) => Promise<Decision>;
+  emptyBio: (accountId: string, seen: string, expectedAccountId?: string) => Promise<Decision>;
   invite: (after: string | "nobody", days?: number) => Promise<InviteResult>;
   closeAccount: (accountId: string) => Promise<CloseResult>;
 }
@@ -64,7 +64,7 @@ export function decisionsOn(pool: Pool, staff: string): Decisions {
     lift: (id, expected) => lift(services, staff, id, expected),
     preserve: (id, expected) => preserve(services, staff, id, expected),
     close: (id, outcome, note, expected) => close(pool, staff, id, outcome, note, expected),
-    emptyBio: (id, seen) => emptyBio(services, staff, id, seen),
+    emptyBio: (id, seen, expectedAccountId) => emptyBio(services, staff, id, seen, expectedAccountId),
     invite: (after, days = 14) => makeInvitation(services, staff, { days, after }),
     closeAccount: (accountId) => closeForPerson(services as Services, staff, accountId),
   };
@@ -162,7 +162,15 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
     ];
     return `Now the person is ${now.view.status}.${detail.length ? ` ${detail.join(" ")}` : ""}${hint}`;
   }
-  const now = await stateNow(pool, reader, "reportId" in about ? { reportId: about.reportId } : about);
+  if ("bioOf" in about) {
+    const fresh = await readAccountConfirm(pool, reader, about.bioOf);
+    if (fresh.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
+    if (fresh.view.deletedByPerson || fresh.view.status === "closed") {
+      return `${ANSWERS.no_living_account}${hint}`;
+    }
+    return `Now the bio ${fresh.view.bio === "" ? "is empty" : "has other text"}.${hint}`;
+  }
+  const now = await stateNow(pool, reader, { reportId: about.reportId });
   if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
   const { view } = now;
   if ("gone" in view) return `Now it is not there any more.${hint}`;
@@ -302,20 +310,29 @@ async function preserveFrom(deciding: Deciding, view: ReportView): Promise<strin
   return answered(deciding, { reportId: view.reportId, told: "preserved" }, result);
 }
 
-// No read before the question: the text shown is the one on the report's screen, and the decision compares with it.
+// Read standing + erasure + bio together before repeating the bio, and bind emptyBio to the shown account id
+// (F-T-055-181, 182, 172, 550).
 async function emptyFrom(deciding: Deciding, view: ReportView): Promise<string[]> {
-  const { accountId, handle, bio, newerAccount } = view.reported;
+  deciding.onDecision?.("idle");
+  const { accountId, bio } = view.reported;
   if (!bio) return NOTHING;
+  const current = await readAccountConfirm(deciding.pool, deciding.reader, accountId);
+  if (current.answer !== "shown") return [ANSWERS[current.answer === "busy" ? "busy" : "not_stored"]];
+  const fresh = current.view;
+  if (fresh.status === "closed" || fresh.deletedByPerson) return [ANSWERS.no_living_account];
+  if (fresh.bio !== bio.unframed) {
+    return [ANSWERS.changed, `Now the bio ${fresh.bio === "" ? "is empty" : "has other text"}.`];
+  }
   const sure = await typed(deciding, [
     "Empty the bio of this person. It is not brought back. The person can write a new one.",
     "A copy kept with a report stays with the report.",
-    ...newerAccount ? ["This is a newer account of the same phone."] : [],
-    "About:", ...nameOf(deciding, handle),
-    "The bio that is emptied:", ...nameOf(deciding, bio),
+    ...fresh.newerAccount ? ["This is a newer account of the same phone."] : [],
+    "About:", ...nameOf(deciding, fresh.handle),
+    "The bio that is emptied:", ...nameOf(deciding, { unframed: fresh.bio }),
   ], "empty");
   if (!sure) return NOTHING;
-  const result = await track(deciding, "done", () => deciding.act.emptyBio(accountId, bio.unframed));
-  return answered(deciding, { bioOf: accountId }, result);
+  const result = await track(deciding, "done", () => deciding.act.emptyBio(accountId, fresh.bio, fresh.accountId));
+  return answered(deciding, { bioOf: fresh.accountId }, result);
 }
 
 export async function decideOnReport(deciding: Deciding, view: ReportView, word: Word): Promise<string[]> {

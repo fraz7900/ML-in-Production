@@ -67,13 +67,15 @@ export async function lineOf(db: PoolClient, id: string): Promise<string[]> {
 // person no longer has an account. Every screen asks here, so that no two say different things about one person.
 export interface Standing {
   id: string; handle: string | null; status: string; until: Date | null; reason: string | null;
-  deletedByPerson: boolean; barLogN: string | null;
+  deletedByPerson: boolean; barLogN: string | null; bio: string;
 }
 export async function standing(db: PoolClient, id: string): Promise<Standing> {
   return (await one<Standing>(db, `SELECT a.id, CASE WHEN a.status <> 'closed' THEN a.handle END AS handle, a.status,
       a.suspended_until AS until,
       CASE WHEN a.status IN ('suspended', 'banned') THEN COALESCE(a.status_reason, 'rules') END AS reason,
       EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson",
+      CASE WHEN a.status <> 'closed' AND NOT EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id)
+        THEN a.bio ELSE '' END AS bio,
       CASE WHEN a.status IN ('suspended', 'banned') THEN (SELECT l.n::text FROM staff_log l
         WHERE l.account_id = a.id AND l.action IN ('suspend', 'ban') ORDER BY l.n DESC LIMIT 1) END AS "barLogN"
     FROM accounts a WHERE a.id = ANY($1) ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`,
@@ -224,7 +226,7 @@ async function reportsAbout(db: PoolClient, about: string[]) {
 // Pre-confirmation re-reads: read the current state without writing a list or open_report log line (T-053 K3d1 / 476).
 export interface AccountConfirm {
   accountId: string; handle: { unframed: string } | null; status: string; until: Date | null; reason: string | null;
-  deletedByPerson: boolean; newerAccount: boolean; reporterBlocked: boolean | null; barLogN: string | null;
+  deletedByPerson: boolean; newerAccount: boolean; reporterBlocked: boolean | null; barLogN: string | null; bio: string;
 }
 export function readAccountConfirm(pool: Pool, reader: Reader, accountId: string): Promise<Shown<AccountConfirm>> {
   return logged(pool, async (db) => {
@@ -234,7 +236,7 @@ export function readAccountConfirm(pool: Pool, reader: Reader, accountId: string
     return { answer: "shown" as const, view: {
       accountId: person.id, handle: wrap(person.handle), status: person.status, until: person.until, reason: person.reason,
       deletedByPerson: person.deletedByPerson, newerAccount: person.id !== accountId && person.status !== "closed",
-      reporterBlocked: extra?.reporterBlocked ?? null, barLogN: person.barLogN,
+      reporterBlocked: extra?.reporterBlocked ?? null, barLogN: person.barLogN, bio: person.bio,
     } };
   });
 }
