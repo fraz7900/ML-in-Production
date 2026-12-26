@@ -47,7 +47,8 @@ const referenced = (report: ReportLike, id: unknown, type: string): Entry | null
 
 /**
  * Null whenever the report does not say: an unknown transport is never reported as a known one. A transport reading
- * names the selected path only and is not proof that audio flows; bytes sent and received are checked separately.
+ * names the selected path only and is not proof that audio flows; bytes sent and received must be checked separately;
+ * the app does not do this yet.
  */
 export function readSelectedTransport(report: unknown): SelectedTransport | null {
   if (!isReport(report)) return null;
