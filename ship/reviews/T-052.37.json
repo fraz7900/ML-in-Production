@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "39e70e179f9ef9191708827bf59c3d136418f6d3",
+  "base": "e21d24849ee1b91a9a0ec972e4dec1f3752f1e12",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7a25c136-077c-4ea8-bea9-deedc257e918"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:03:42.745216+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at e21d2484..39e70e17, tested at 33f847da. 289 fixed for hidden closure notices, 291 and 302 have targeted tests. 303 fixed for straight presses but not continuous movement. The practice entry is off in the app. The reproduction mounts the real card with a fake answer handler and initiates no actual call.",
+    "findings": [
+      {
+        "id": "F-T-052-421",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/practiceCard.ts",
+        "line": 179,
+        "title": "A continuous touch begun during the first second can answer Yes",
+        "evidence": "[missing context] A7f point 5 requires refusal of a touch that began inside the guard. React Native sends pressOut on leaving its rectangle and another pressIn on reentry without a second grant. Hold from the start, move out at 170 ms, return and release at 1090 ms. The new touch handler replaces the original blocked place and the model calls yes once. The same distinction affects the shared guard in 406.",
+        "test": "data/astra-a10/practice.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

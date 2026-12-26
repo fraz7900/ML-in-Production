@@ -1,0 +1,16 @@
+# T-052 E6, design round 3: only the erasing, for a first test without backups
+
+Round 2 of the second reviewer: FAIL (`data/reviews/t052-e6-design-astra-r2.json` in the main checkout; `T-052/astra-e6r2/`): 12 of the 20 old findings are settled, 8 open, 12 new, two of them BLOCKER. Eleven of these are about one thing, the restore of a backup: sign-ins that had ended come back, preserved evidence can expire, a list of closings cannot prove that it is complete, files cannot be locked by a database row. That is a task of its own, larger than the erasing, and nothing for the first test with twenty people.
+
+**Decided by the orchestrator, proposed to the user (question 42 anew):** the first outside test has NO backups and no replica of the database. If the server breaks for good, the test begins anew with new invitations; everybody is told so before they join. A server that starts on any database that was copied or restored is not a supported state of the first test. If the user decides otherwise, the restore becomes a task of its own (with your revision 2 and the findings 363, 364, 366, 367, 427 to 431, 436, 437 as its beginning) BEFORE the first tester.
+
+**Your work: revision 3 of `e6-design.md`,** at most 230 lines.
+1. Take out: the journal, the refusal to start, the command after a restore, everything that only they need. Keep the sentences on them in a file of their own, `e6-restore-notes.md` (your section 8 of revision 2 and the eleven findings in a table: what each one demands of a later design), at most 80 lines.
+2. Leave open for later: what must be stored from now on so that a later design can work at all (for example the kind and the exact time of every closing for good). Only if it costs a column or less.
+3. Settle in the design: 360 (a room that is retired while work is pending), 368 (a clock that is set back after the erasing: a cutoff that never goes back), 370 (consent facts that stand on the friendship row itself), 375 (the true sentences: the copied bio in a report; without backups), 426 (**staff are still asked before they open a report about somebody they knew, after the friendship is erased:** what is kept for that, or a question that is asked when the past is not known any more; before anything is erased), 432, 433, 434, 435.
+4. New since revision 2: migration 040 (bio, opener on the friendship, the bio kept with a report), 039 (linked codes), 041 (the staff action `empty_bio`), the erasing job begins with 042; put their columns into the map.
+5. What must stand before the first outside tester, and what by day 27 after the first deletion: again, now that the restore is out. As few and as small as you can.
+6. The slices, in order, with sizes; which two builders can work side by side; which tests by a third author.
+7. The questions to the user that are left (40 and 41), with their consequences in simple words.
+
+Rules as in `e6-design-brief.md`. Your folder is used by another agent: only read there with `git show` (server `6296d1a4` and `181c69bc`), write only the two documents and `data/e6-design-r3/`. End with: the open findings in a table (settled where, or moved to the restore notes), what you are not sure of. A last short check by the second reviewer follows.

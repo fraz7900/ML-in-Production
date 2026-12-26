@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "70df91622cd89c2f40eb0e50719c3317d6db9811",
+  "base": "f6128ce2c1f66bfc284d25114f30c69571664e20",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7a25c136-077c-4ea8-bea9-deedc257e918"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:03:41.965766+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at f6128ce2..70df9162. F-T-052-252 repaired for the normal re-read. F-T-052-286 BLOCKER at this head repaired in ff150c47 (D-529). The following tests ran after that repair at 33f847da. The same empty list or 404 gives a neutral sentence. There is no reason field distinguishing deletion, blocking and suspension in that path. A retained report still references the original friendship, and the session handle book keeps settled names until closure. No native push or live delivery tested.",
+    "findings": [
+      {
+        "id": "F-T-052-401",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/RequestsScreen.tsx",
+        "line": 40,
+        "title": "An older inbox response restores a removed request after a successful resync",
+        "evidence": "[missing context] The new resync has a different sequence from the initial loader. Hold the initial pending list, receive an empty list on socket open, then deliver the older list. Accept and Decline return for Someone. Reversing delivery leaves the list empty. The new reconciliation treats an old snapshot like a live change. This breaks the A7b1 request refresh and M1 resync behavior. No acceptance was attempted.",
+        "test": "data/astra-a10/requests.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-402",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 81,
+        "title": "An outstanding send repopulates cleared chat memory behind the report",
+        "evidence": "[missing context] A7b1 requires messages to leave screen memory. Hold a send, open Report, let an empty friends list and 404 remove the chat. The mounted history store is empty. Deliver the earlier successful send and the same store contains the text again. It stays hidden. The kept report needs the target identifiers, not a live chat store. Fence old completions and detach the report from the friendship data.",
+        "test": "data/astra-a10/peer.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-403",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 116,
+        "title": "A late failure can put the removed name back on Friends",
+        "evidence": "[missing context] The panel gets a null name after removal, but a pending report has captured the old value. After the 404, go Back from the report and fail its POST. The retry notice displays the old handle alongside the neutral closure sentence. No iOS announcement observed in this test. The existing safety outbox is intentionally retained. Redact the label independently of the retry payload.",
+        "test": "data/astra-a10/peer.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

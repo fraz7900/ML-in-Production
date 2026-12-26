@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "ff150c47394c7835a1f4024d0412d9fcf54724c9",
+  "base": "eea568863de5ee7438a32b0e44fbfb8f4a907404",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7a25c136-077c-4ea8-bea9-deedc257e918"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:03:42.447522+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS under the class gate at eea56886..ff150c47. Tested joined at 33f847da. 486, the pinned-client reproduction of 487, 491 and 493 fixed. 492 fixed at this head, separate later disposition. F-T-051-359, 360 and 385 fixed, F-T-052-286 repaired in ff150c47. A renewal no longer substitutes for a check. The controller-owned status and renewal clients have separate 401 handling. The older gap there is 591, with a distinct A7g regression in 606. A7g joins the close and refusal checks. The watch is bounded only after reported failures, with no app deadline for a socket stuck connecting. No device or network service.",
+    "findings": [
+      {
+        "id": "F-T-048-591",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 745,
+        "title": "A held status 401 does not close a live scope",
+        "evidence": "[missing context] A7d point 2 assumes every held refusal already closed the scope. appOwner.ts uses ownCalls for status and renewal. Their unauthorized handler does nothing, so checkAccount calls sessionRejected directly. With a status read pending, start deletion, return status 401 and lose both deletion replies. The scope is still live and a return sends GET /v1/friendships. The direct path and missing close already exist at eea56886. Close the scope on first refusal regardless of source. The final socket assertion concerns A7g.",
+        "test": "data/astra-a10/dead.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

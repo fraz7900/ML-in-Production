@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "b8a857b1d52b29e021cff233a59d411c8f05ac40",
+  "base": "39b4afe8c72dff2d5d80aad545d9b9d1a20de4d8",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7a25c136-077c-4ea8-bea9-deedc257e918"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:03:42.116268+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 39b4afe8..b8a857b1, tested at 33f847da. 251, 253, 261, 263, 266, 271–273 and 281 repaired in their specified cases. F-T-053-441 fixed. 262 is incomplete. The elapsed clock is sound for a stationary touch, wall-clock adjustments and direct accessibility clicks. Sleep can leave up to the original interval after wake. A7c clears a cancelled press, but cannot identify a continuous gesture that returns.",
+    "findings": [
+      {
+        "id": "F-T-052-406",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/tapGuard.ts",
+        "line": 25,
+        "title": "A finger that leaves and returns can confirm deletion despite starting inside the guard",
+        "evidence": "[missing context] A7b2 point 1 explicitly rejects touches begun during the guard. Pressability activates again on reentry. With one responder grant inside 500 ms, move out after 170 ms, back after another 390 ms and release. The repeated pressIn overwrites the start. One DELETE is sent, versus zero without the moves. A7c also forgets the first timestamp on pressOut. Track the responder lifetime separately from highlight changes.",
+        "test": "data/astra-a10/touch.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

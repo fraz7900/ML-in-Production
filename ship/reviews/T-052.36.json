@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "e21d24849ee1b91a9a0ec972e4dec1f3752f1e12",
+  "base": "ff150c47394c7835a1f4024d0412d9fcf54724c9",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7a25c136-077c-4ea8-bea9-deedc257e918"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:03:42.611013+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS under the class gate at ff150c47..e21d2484. Tested joined at 33f847da. 287 and 288 fixed for consecutive refreshes within one mount and navigation to a different person. 290 limits the reread to one page and scatters the first retry. Two older ordering cases remain in the same code. Both also follow from the independent browse counter and account-only comparison at ff150c47. These tests use one page only.",
+    "findings": [
+      {
+        "id": "F-T-052-416",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 79,
+        "title": "A manual first-page Browse can undo a newer refresh",
+        "evidence": "[missing context] A7f point 1 says an older answer arriving last changes nothing. With an existing one-page list, hold a second Browse, then remove its card on socket open with a newer empty search. Completing Browse puts it back. The new rereads counter orders refreshes only. The older manual read still owns latest.",
+        "test": "data/astra-a10/profile.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-417",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 90,
+        "title": "A previous visit's 404 closes a newly opened report on the same account",
+        "evidence": "[missing context] Hold the profile read, leave, find the same person again with a newer successful Browse and open Report. The old 404 removes the new form. The old read counter belongs to the previous component and the parent compares account IDs alone. A7f point 1 requires ordering across these answers. Invalidate on leaving and bind removal to the selected visit.",
+        "test": "data/astra-a10/profile.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

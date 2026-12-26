@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "78f44b523411f60f0eb95afd619bd655f25e10ca",
+  "base": "cbc54ab7ff8b06029e33f543051e8bc1744590e7",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "42f27bcb-6078-4e2f-9508-ca671c4f2c3f"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/packages/shared/src/profiles.ts"
+  ],
+  "written_at": "2026-12-26T05:01:47.049058+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-055 slice 0, the contract repaired (cbc54ab7..78f44b52), round 2, read and tried at head 5bc63404. No BLOCKER, 1 MAJOR (51), 3 MINOR (52 to 54). Every example that round 1 named in 1 is refused now; 1 to 7 and 9 are fixed as they were written, 8 is with the user. 51 is the same promise as in 1, broken with other signs: the head says that long numbers are stopped 'in any script and with signs between them', and 0300*123*4567 or a number with Urdu commas passes. That is documented behaviour, reproduced, and round 1 rated the same promise MAJOR; the harm is small, because a number in words passes anyway. Either the rule takes any sign (tried beside the real one, it also clears seven of the false alarms of 52) or the sentence in the head becomes smaller. What holds: tidying twice is the same as once, schema and `bioProblem` judge alike, and the count is at most 160, for 1,000,000 random texts; a phone number is refused in all 77 rows of digits of Unicode; a bio of an earlier rule never breaks a card or a page; worst time 4.8 ms in Node for 320 units. The patterns compile with hermesc. Checks: 490 shared tests, typecheck and lint clean. Not verified: the patterns and `normalize` on a running Hermes; the server; scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-055-51",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 92,
+        "title": "A phone number in groups passes with nearly any sign that the list does not name, also with the Urdu comma",
+        "evidence": "[ordinary mistake] Broken: the head of the file, lines 4 to 6: 'stop the ways ... that are written openly: links, addresses, long numbers, in any script and with signs between them'. Taken by `Bio`: `0300*123*4567`, `0300 | 123 | 4567`, and the same with = ~ # & ; ! [ ] \\ a bullet, an arrow, a multiplication sign or an emoji between the groups; `۰۳۰۰،۱۲۳،۴۵۶۷`, a number in Persian digits with the Urdu comma, which is the ordinary comma of a language of the start (the plain comma is in the list); also the Urdu semicolon, the Hindi full stop and the Arabic number signs. Digits that the rule does not know as digits: the black ringed ones (U+2776 on) and the Chinese zero. NUMBER_SIGNS is a list of signs, so each repair leaves the next one open. Fix, tried beside the real rule: between digits allow everything that is neither letter nor digit, `[^\\p{L}\\p{N}]*`, and read U+2776 to U+277E and U+3007 as digits; all 26 holes of the probe are refused, 0.6 ms at worst; one honest text of mine is then refused ('10 * 10 = 100'). Or say in the head 'with the usual signs between them'. Judgement: round 1 rated the same broken promise MAJOR, so I keep that word; the harm is small, since a number in words passes too and staff can empty the bio.",
+        "test": "data/t055-opus-r2/repair.mjs (first part, 'today TAKEN'); data/t055-opus-r2/rules2.mjs (first part)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-52",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 96,
+        "title": "An honest year, date or time is refused as soon as another small number follows it",
+        "evidence": "[ordinary mistake] The WHOLE run of digits must be one honest form, and a comma and a space do not end a run. Refused as a phone number: 'Teacher 2010-2015, 2 kids', 'Born 12.05.1990, 3 kids', 'Free 9:00-12:00, 18:00-22:00', '5 ft 11, 1988, 2 cats', 'Since 1857, 1947', also '1,500,000 steps' and '10000000 rupees'. Years of other calendars too (1375-1380 in Persian digits, Hijri, Bengali). As a link: 'Chef @home', 'Tea @5pm', French and Spanish words after a forgotten space ('ville.Sa', 'cocinar.Ir'), 'music.in my'. As a sign: the flags of England and Scotland. The person reads 'leave out links and phone numbers' and cannot know which word is meant. Fix, tried: take the honest pieces out of the run first and count what is left; the first five are then taken and '0300 1987 4567' is still refused.",
+        "test": "data/t055-opus-r2/repair.mjs (second part); data/t055-opus-r2/rules2.mjs (honest texts)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-53",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 87,
+        "title": "Some openly written links pass: endings that are not rare, and a site with a path",
+        "evidence": "[ordinary mistake] Taken: `youtu.be/abc`, `forms.gle/abc`, `bit.do/abc`, `chai.fr`, `misitio.es`, `ABOUT.ME/CHAI` and `Wa.Me/chai` (the endings of line 90 count only in small letters), `chai. com`, a name with the ending .pakistan in Urdu letters, `insta @ chai_lover`. The head excepts 'rare web endings', so most of this is covered by its words and I call it MINOR; .be, .fr and .es are not rare. Fix: a point between letters and then a slash with something behind it is always a link, whatever the ending and the size of the letters; a few more country endings.",
+        "test": "data/t055-opus-r2/rules2.mjs (sites)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-54",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 98,
+        "title": "The honest forms take dates and hours that do not exist",
+        "evidence": "[ordinary mistake] Taken: `99.99.1999`, `12.34-05.59`, `300 000 000`, `2003 1987 1965 2020`. Hardly anybody's number fits such a form, so this costs little. Fix if the lines are touched anyway: days to 31, months to 12, at most three years in one run.",
+        "test": "data/t055-opus-r2/rules2.mjs (numbers in an honest form)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-1",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 103,
+        "title": "A phone number or a web address that everybody can read passes the rules: emoji digits, digits with an invisible sign between them, Punjabi digits, a name with an accent before .com",
+        "evidence": "[ordinary mistake] Every example of (a) to (g) is refused now, and a phone number in each of the 77 rows of digits. Other signs between the digits: see 51.",
+        "test": "data/t055-opus-r2/rules.mjs, rules2.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 90,
+        "title": "Honest sentences are refused as links or phone numbers, and copied text for signs nobody can see",
+        "evidence": "[ordinary mistake] The named sentences are taken and copied signs are tidied away. Left over from the list: 'ASP.NET' and the flag of England. New ones of the same kind: see 52.",
+        "test": "data/t055-opus-r2/rules.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/profiles.ts",
+        "line": 37,
+        "title": "`ProfileCard.bio` reads with the rule for writing: the first time a rule is made stricter, one stored bio breaks whole search pages and the person's own profile",
+        "evidence": "[missing context] `StoredBio` for reading, `Bio` for writing; a page and an own card with a bio of an earlier rule are taken. A stored bio of 320 signs of any kind breaks nothing on the reader's screen; it can only be long.",
+        "test": "data/t055-opus-r2/contract.mjs; people.test.ts ('a bio of 320 line breaks')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 125,
+        "title": "The contract does not say what an app does with a question it does not know, nor which side must be new first",
+        "evidence": "[missing context] The sentences stand there now. The app does not keep the one about a third person: F-T-055-68.",
+        "test": "data/t055-opus-r2/contract.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-5",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 54,
+        "title": "Piles of marks in other scripts, invisible signs and a bio of nothing visible pass",
+        "evidence": "[ordinary mistake] Piles, rows of variation signs and a bio of nothing visible are refused. Unassigned signs such as U+0378 and U+2065 are still taken; they show at most as an empty box.",
+        "test": "data/t055-opus-r2/rules.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-6",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 48,
+        "title": "Three of the ten questions can hurt, tell too much or be hard to answer",
+        "evidence": "[missing context] Four questions have new words (D-536); all ten read well from a stranger.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-055-7",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 4,
+        "title": "The head of the file promises more than is true",
+        "evidence": "[ordinary mistake] It now names what passes. Its one sentence that is still too wide is 51.",
+        "test": "data/t055-opus-r2/rules2.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-8",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/profiles.ts",
+        "line": 37,
+        "title": "A question for the human: the privacy rule in PROJECT.md does not know the bio",
+        "evidence": "[missing context] Waits for the user as question 43 (D-536). The hint under the field already asks to leave out the full name and where one lives.",
+        "test": null,
+        "decision": null
+      },
+      {
+        "id": "F-T-055-9",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 107,
+        "title": "`bioProblem` has no bound of its own, and the app calls it without one",
+        "evidence": "[ordinary mistake] The bound is its first line: 100,000 units cost nothing now. `tidyBio` and the counter still look at all of a pasted text: 26 ms in Node for a million units.",
+        "test": "data/t055-opus-r2/contract.mjs (last lines)",
+        "decision": null
+      }
+    ]
+  }
+}

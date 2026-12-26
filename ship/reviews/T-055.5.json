@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "af39e0c5f19a398b4d7eb973ccbae23ccfa1ec12",
+  "base": "4d1a5fa85ec199497a6b59089e2a67932ccd0cda",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "42f27bcb-6078-4e2f-9508-ca671c4f2c3f"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/packages/shared/src/profiles.ts"
+  ],
+  "written_at": "2026-12-26T05:01:47.160366+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-055 b5, the repairs in the app (4d1a5fa8..af39e0c5 with the merge of 78f44b52), tried at head 5bc63404 in the real app root with React's own effects. No BLOCKER, 2 MAJOR (61, 62), 7 MINOR (63 to 69). The old points 16, 17, 19, 20, 21, 22, 31 and 32 are fixed; 18 is fixed for the saving, but the new question before leaving throws the words away that it asks about (61). Both MAJOR are small to repair; the repair for each was tried in memory and turns its probes green (FAULTS=fixes). What holds: a bio that staff emptied stays empty when a language changes; a bio of an earlier rule is shown and kept; opened twice, the newer answer stands; closed while saving, and open again with every word after a failure; a cover comes and goes and the words are there; unknown questions cost no list, no answer and no event, while a wrong id, status or type is still refused; in 400 random orders of acceptances and lists of friends no chat closes, no word is lost and every friend is listed; form, question, mistakes and profile are clean in light and dark. Checks: 250 touched and neighbouring app tests, typecheck and lint clean. The builder's tests do not notice nine of my faults (69). Not verified: a real phone, the hardware back button on Android, a sign-out, a call and a suspension over the form (a cover was tried, the call uses the same way), the real server, a full app run, scripts/check.sh.",
+    "findings": [
+      {
+        "id": "F-T-055-61",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 433,
+        "title": "Another tab, then 'Keep editing': everything that was typed and tapped is gone",
+        "evidence": "[ordinary mistake] Broken: the b5 brief, 'no word lost' and point 3 ('Back' or another tab with changed words asks once, with 'Keep editing' first). The question is drawn INSTEAD of `ProfileSetupScreen`, so the form is taken down with its state. Reproduced: open 'Edit your profile', type a bio, tap 'Friends', tap 'Keep editing': the field holds the old bio again; a tapped language is gone too. The button that promises to keep the words is the one that loses them. The same question behind 'Back' is right, because it stands inside the form. Fix, tried in memory, both probes green: give the wanted tab to the form as a prop and let its own question ask for both ways.",
+        "test": "data/t055-opus-r2/form.test.ts ('another tab, then 'Keep editing': the words are still there', '... a changed language is still there'); the repair: FAULTS=fixes",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-62",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 142,
+        "title": "When the profile cannot be read, 'Edit your profile' shows the bare word 'network' or 'internal'",
+        "evidence": "[ordinary mistake] Broken: the b5 brief, point 1 ('a failure: today's sentence and Try again, no form'). `ApiError.message` is the code. Reproduced: offline the screen reads 'Edit your profile / network / Try again', after a 500 'internal'. Everybody who opens the form without a connection sees it. 'Try again' works. Fix, tried in memory, green: `messageFor(failure)` from hooks/useLoader, as on the other screens.",
+        "test": "data/t055-opus-r2/form.test.ts ('a reading that fails (offline)', '(500)'); the repair: FAULTS=fixes",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-63",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 486,
+        "title": "The tab 'Settings' closes the form with changed words without asking",
+        "evidence": "[missing context] The form stands in 'Settings', and `item.key !== tab` leaves that tab out, so a tap on it closes the form and the words are gone. MINOR because the brief names 'Back' and another tab. Fix, tried in memory, green: ask for every tab.",
+        "test": "data/t055-opus-r2/form.test.ts ('the tab 'Settings' itself')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-64",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 150,
+        "title": "The question of an earlier form comes up again when the form is opened next, with nothing changed",
+        "evidence": "[ordinary mistake] `closeEditProfile` does not clear `pendingTab`. Two ways: a tab, then 'Settings' over the question; or a tab while a saving runs, then its answer. The next 'Edit your profile' begins with 'Leave? Your changes are not saved.' Fix, tried in memory: `setPendingTab(null)` in `closeEditProfile`.",
+        "test": "data/t055-opus-r2/form.test.ts ('a new opening asks nothing', two probes)",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-65",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 54,
+        "title": "A bio that was changed and changed back counts as changed",
+        "evidence": "[ordinary mistake] `bioChanged` is set at the first letter and never compared with the saved text. Three effects: a bio that staff emptied meanwhile is sent back; 'Back' asks although nothing is different; a bio of an earlier rule that was touched and put back keeps a new language from being saved. MINOR because the person did touch the field. Fix, tried in memory, all three green: `const bioChanged = bio !== (start.bio ?? \"\")`.",
+        "test": "data/t055-opus-r2/form.test.ts ('changed and changed back', 'a bio of an earlier rule, touched and put back')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-66",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 450,
+        "title": "While the profile is read, or cannot be read, there is no 'Back', only 'Sign out on this phone'",
+        "evidence": "[missing context] With a slow or missing connection the person who opened the form sees 'Loading' or the mistake with 'Sign out on this phone' as the only other button. The tabs still lead away. Fix: `onBack` for this `WaitScreen`, and no sign-out there.",
+        "test": "data/t055-opus-r2/form.test.ts ('while it is read there is a way back')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-67",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 114,
+        "title": "'Back' while a saving runs: if the saving fails nobody says so, and a form opened at once can undo it",
+        "evidence": "[missing context] (1) Save, 'Back', then the server answers 500: the form is gone, the words with it, and no line tells the person. (2) Save with a new language, 'Back', open again before the server has saved: the form reads the old languages, and the next saving sends them, so the first one is undone. MINOR: the person has tapped Save, so 'not saved' would not be quite true either, and (2) needs a slow server and quick fingers. Fix: 'Back' and the tabs wait while a saving runs, or a failed saving says its sentence on 'Settings'.",
+        "test": "data/t055-opus-r2/form.test.ts (''Back' while a saving runs', 'Save, 'Back' and open again')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-68",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/chat.ts",
+        "line": 7,
+        "title": "A question that neither of the two asked is shown as asked by the friend",
+        "evidence": "[missing context] friends.ts, lines 172 and 173, says since 78f44b52: 'an app that meets anybody else shows no opener'. `openerLine` knows only 'me' and everybody else, so a third id reads 'quiet_owl asked: ...'. MINOR as in F-T-055-4: the server promises that it does not happen. Fix, tried in memory, green: null when `askedBy` is neither `me` nor `friendship.friend`.",
+        "test": "data/t055-opus-r2/people.test.ts ('an opener that neither of the two asked is not shown')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-69",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/b5Fixes.test.ts",
+        "line": 91,
+        "title": "Nobody tests the question before leaving, and nine faults in the repairs stay unnoticed",
+        "evidence": "[ordinary mistake] No test presses 'Keep editing', which is why 61 stayed hidden. Unnoticed by 20 of the builder's test files, each loaded, each noticed by my probes: tabAsksNothing, backAsksNothing, leaveStays ('Leave' stays on Settings), editFromOld (the form starts from the old reading), unlistedHidden and saveSilent (19), strictEvents (31, the events), noWords (22, on the profile), and otherWordsIgnored, which belongs to the look and stands under 76. Fix: my probes `form.test.ts` and the first test of `people.test.ts` can be taken over.",
+        "test": "data/t055-opus-r2/faults.js; faults-r2.log, faults2-r2.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-16",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 137,
+        "title": "'Edit your profile' starts from what was read when the app started and always sends the bio: a bio that staff emptied comes back when the person only adds a language",
+        "evidence": "[missing context] The profile is read when the form opens and `bio` is sent only after the field was touched. Tried: emptied before the opening, and between opening and saving. What is left is 65.",
+        "test": "data/t055-opus-r2/form.test.ts ('staff empty the bio between opening and saving')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-17",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/endpoints.ts",
+        "line": 91,
+        "title": "A saved bio that this app's rules refuse is shown as empty and is erased for good by the next change of an interest, without a word",
+        "evidence": "[missing context] Such a bio stands in the field, is kept, and is judged only after the field was touched.",
+        "test": "data/t055-opus-r2/form.test.ts, b5Fixes.test.ts ('17')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-18",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 467,
+        "title": "The answer to a saving throws away words that were typed after the tap, and closes a form that was opened after it",
+        "evidence": "[missing context] Fields and chips are closed while a saving runs, and the answer closes only the form that asked. The new question before leaving has its own fault: 61. See also 67.",
+        "test": "data/t055-opus-r2/form.test.ts ('closed while saving'); late.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-19",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 68,
+        "title": "With a saved language or interest that the catalog no longer has, 'Save profile' does nothing and says nothing",
+        "evidence": "[ordinary mistake] The old value has a chip that can be taken away, and Save says why it waits.",
+        "test": "data/t055-opus-r2/form.test.ts ('a language and an interest that the list no longer has')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-20",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 59,
+        "title": "On an iPhone nobody hears that the bio is wrong or that the saving failed",
+        "evidence": "[missing context] The sentence is spoken. If the same mistake is made twice in a row it is spoken only once, as on the registration screen; no new point.",
+        "test": "data/t055-opus-r2/form.test.ts ('the same mistake twice'); probe.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-21",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/profileSetup.ts",
+        "line": 24,
+        "title": "The counter counts other letters than the rule",
+        "evidence": "[ordinary mistake] It counts the tidy text; 160 letters between spaces and line breaks read '160 of 160'.",
+        "test": "data/t055-opus-r2/form.test.ts ('counts what the rule counts')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-22",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 106,
+        "title": "The bio looks like the app's own words",
+        "evidence": "[missing context] 'In their own words' stands before it on the profile and in the search, and is drawn before it, so it is read out first.",
+        "test": "data/t055-opus-r2/people.test.ts ('a bio, other words, then a question')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-31",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/api/endpoints.ts",
+        "line": 91,
+        "title": "One friendship with a question this app does not know takes the whole list of friends away; accepting such a request says 'Something went wrong' although it was accepted",
+        "evidence": "[ordinary mistake] Lists, the answers to sending and accepting, both events and the opener take an unknown id; a wrong account id, status, type or event id is still refused.",
+        "test": "data/t055-opus-r2/people.test.ts ('events', 'openers'); b5Fixes.test.ts ('31a', '31b')",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-32",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 318,
+        "title": "A late list of friends closes a living chat with 'This chat is no longer available' and the typed words are gone",
+        "evidence": "[ordinary mistake] Only the new friendship is added to the list that is there. 400 random orders of two acceptances, late lists, tabs and typing: no chat closed, no word lost, every friend listed at the end.",
+        "test": "data/t055-opus-r2/people.test.ts ('400 random orders')",
+        "decision": null
+      }
+    ]
+  }
+}

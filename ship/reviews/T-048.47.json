@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "b0a699875dba328ef01efcf8ed7cf5e76fce11c9",
+  "base": "39e70e179f9ef9191708827bf59c3d136418f6d3",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "7a25c136-077c-4ea8-bea9-deedc257e918"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T05:03:43.003088+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 39e70e17..b0a69987, exercised at 33f847da. 508 and 509 fixed for the connection watch, with a 10 s stability threshold and initial jitter. 507 fixed for the ordinary scoped request but incomplete for controller-owned requests. The old live scope in 591 is compounded by the new early return. No evidence of the server accepting an invalid session.",
+    "findings": [
+      {
+        "id": "F-T-048-606",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 766,
+        "title": "A second 401 leaves the reconnect loop running after the scope closes",
+        "evidence": "[missing context] A7g point 3 requires silence after an unknown deletion with a dead key. First a status 401 arrives during deletion, then both attempts fail. A foreground friends read gets another 401. This one closes the scope, but the new keyDead return skips notifying AppRoot. Previously the transition into another deletion notified it. The test confirms a null scope and then one further socket after another close, with no user action. End the scope on the first held refusal and publish its closure even when suppressing retries.",
+        "test": "data/astra-a10/dead.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

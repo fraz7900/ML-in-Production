@@ -6610,3 +6610,14 @@ six are the recommended options"). The operator's message, quoted:
 
 - D-528 is made more exact: while the connection for events is not open, the account's status is asked after the third failure and then every 5 to 7 minutes; and if a question gets NO answer, it is asked once more after 60 seconds, once for each watch, also after refused connections. The orchestrator had ordered this for A7i without writing it down here (F-T-048-616). For a server that is down it is one more question for each phone.
 - A11: the look L1, L2 and the joining passed. A7h, A7h2 and A7i failed with one MAJOR each that no Opus review had seen: an old answer closes a profile that was opened again (F-T-052-446), the walk does not notice a dead Block button on a profile (F-T-052-451), and coming back at the moment of a loss takes the random wait away (F-T-048-617). All are repaired before the app for the first test is joined.
+
+## D-541 (2026-12-26, 00:10 EST): orchestrator: the erasing job without the restore; the first test without backups (PENDING, question 42 to the user)
+
+- The second check of the erasing design failed with two BLOCKER and several MAJOR, eleven of them about restoring a backup (F-T-052-363, 364, 366, 367, 427 to 431, 436, 437): sign-ins that had ended would work again, preserved evidence could be deleted, a deletion could be undone. The erasing itself is nearly settled.
+- Proposed: the first outside test has no backups. If the server breaks for good, the test begins anew with new invitations, and everybody is told so before joining. The restore becomes a task of its own before a larger test. The design goes on under this assumption; if the user wants backups, that task comes before the first tester.
+
+## D-542 (2026-12-26, 00:10 EST): orchestrator: verdicts of the night
+
+- Second reviewer, group A10: A7c, A7d, A7f, A7e and A7g2 passed; A7b1, A7b2, A7f2 and A7g failed (F-T-052-401, 402, 406, 421, F-T-048-606). Most of it is of two kinds, and each kind gets one rule instead of one repair for each place: an old answer never undoes a newer one, and a touch that began too early never counts (slice A7m).
+- T-055, round 2: b6 passed; the contract (F-T-055-51) and b5 (61, 62) failed. The contract is repaired by the orchestrator (`43390d9d`), b5 in the narrow last pass b7. If a MAJOR of these stays open after it, it goes to the user.
+- Built: T-055 b2 (`01803ec2`, staff see and empty the bio, migration 041).
