@@ -47,7 +47,7 @@ describe.skipIf(skipDbTests)("the rest of what a reader is told", () => {
       await t.account(PHONE)];
     const answers = [newOpaqueId("acct"), gone.id, before.id, now.id].map((id) => checkReader(t.pool, id));
     expect(await Promise.all(answers)).toEqual(["no_account", "account_gone", "ok", "ok"]);
-    expect(await listReports(t.pool, { staff: "s1", account: gone.id })).toEqual({ answer: "not_shown" });
+    expect(await listReports(t.pool, { staff: "s1", account: gone.id })).toEqual({ answer: "reader_gone" });
   });
   const randomLine = () => "55555555-5555-4555-8555-555555555555";
 

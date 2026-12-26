@@ -86,17 +86,37 @@ const ANSWERS: Record<Decision["answer"], string> = {
 };
 const NOTHING = ["Nothing was done."];
 
+// What the person reads in the app, quoted from apps/mobile/src/viewmodel/suspendedTexts.ts (T-053 K3d2 / 479).
+export const PERSON_READS: Record<"suspend" | "ban", Partial<Record<AccountStatusReason, string>>> = {
+  suspend: {
+    rules: "Your account is suspended. Reason: our rules were broken.",
+    harassment: "Your account is suspended. Reason: insults or harassment.",
+    spam: "Your account is suspended. Reason: advertising or unwanted messages.",
+    review: "Your account is suspended while we look into something.",
+    adults_only: "Your account is suspended. Yaarian is for adults only.",
+  },
+  ban: {
+    rules: "Your account can no longer be used, because it broke our rules.",
+    harassment: "Your account can no longer be used, because it broke our rules.",
+    spam: "Your account can no longer be used, because it broke our rules.",
+    adults_only: "Your account can no longer be used. Yaarian is for adults only.",
+  },
+};
+
 // For a grave case the only word is "our rules": a word used for grave cases alone would be a warning (account-status.ts).
-function offered(category: string, adultsOnly: boolean): AccountStatusReason[] {
-  if (!GRAVE.includes(category)) return ["rules", "harassment", "spam", "review"];
+// `review` is offered for a suspension only (F-T-053-479).
+function offered(category: string, adultsOnly: boolean, word: "suspend" | "ban"): AccountStatusReason[] {
+  if (!GRAVE.includes(category)) return word === "suspend" ? ["rules", "harassment", "spam", "review"] : ["rules", "harassment", "spam"];
   return category === "minor_safety" && adultsOnly ? ["rules", "adults_only"] : ["rules"];
 }
 
-async function chooseReason({ terminal, adultsOnly }: Deciding, category: string): Promise<AccountStatusReason | undefined> {
-  const reasons = offered(category, adultsOnly);
+async function chooseReason({ terminal, adultsOnly }: Deciding, category: string, word: "suspend" | "ban"):
+  Promise<AccountStatusReason | undefined> {
+  const reasons = offered(category, adultsOnly, word);
   if (reasons.length === 1) return reasons[0];
-  const list = reasons.map((reason, i) => `${i + 1} ${REASONS[reason]}`).join("   ");
-  const choice = await terminal.ask(`Reason: ${list}   (Enter: 1) `);
+  terminal.print(reasons.flatMap((reason, i) => [`${i + 1} ${REASONS[reason]}`,
+    `   The person reads: ${PERSON_READS[word][reason]}`]));
+  const choice = await terminal.ask("Reason: (Enter: 1) ");
   return reasons[Number(choice || "1") - 1];
 }
 
@@ -232,7 +252,7 @@ async function preserveFrom(deciding: Deciding, view: ReportView): Promise<strin
 export async function decideOnReport(deciding: Deciding, view: ReportView, word: Word): Promise<string[]> {
   if (word === "preserve") return preserveFrom(deciding, view);
   if (word === "close") return closeFrom(deciding, view);
-  const reason = await chooseReason(deciding, view.category);
+  const reason = await chooseReason(deciding, view.category, word);
   if (!reason) return NOTHING;
   const { accountId, handle } = view.reported;
   const current = await readAccountConfirm(deciding.pool, deciding.reader, accountId);
@@ -243,6 +263,7 @@ export async function decideOnReport(deciding: Deciding, view: ReportView, word:
     ...BARS[word], ...BOTH,
     ...fresh.newerAccount ? ["This is a newer account of the same phone."] : [],
     ...word === "ban" && fresh.deletedByPerson ? ["The person has deleted this account."] : [],
+    ...PERSON_READS[word][reason] ? [`The person reads: ${PERSON_READS[word][reason]}`] : [],
     "About:", ...nameOf(deciding, handle),
     `The person is ${fresh.status} now.`,
     ...fresh.reason ? [`Current reason: ${said(fresh.reason)}.`] : [],

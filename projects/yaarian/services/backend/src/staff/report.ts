@@ -27,6 +27,8 @@ const ReportView = z.strictObject({
   decisions: z.array(z.strictObject({ at: z.date(), action: z.string(), reason, until })),
   reporter: z.strictObject({ handle: theirs.nullable(), reports: count, people: count, noBreach: count,
     falseReports: count }),
+  // Other open reports by the same reporter line about the same reported line, so every report of a flood line can be opened.
+  samePair: z.array(z.string()),
 });
 export type ReportView = z.infer<typeof ReportView>;
 
@@ -78,6 +80,9 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
         count(*) FILTER (WHERE r.outcome = 'false_report')::int AS "falseReports"
       FROM reports r JOIN accounts b ON b.id = r.target WHERE r.reporter = ANY($1) AND r.target <> ALL($2)`,
     [by, mine]) },
+    samePair: (await db.query<{ id: string }>(`SELECT id FROM reports
+      WHERE closed_at IS NULL AND reporter = ANY($1) AND target = ANY($2) AND id <> $3
+      ORDER BY created_at, id`, [by, about, found.id])).rows.map((row) => row.id),
   };
 }
 
@@ -94,7 +99,9 @@ async function raisesQuestion(db: PoolClient, mine: string[], seen: { reporter: 
 type ReadAnswer = Shown<ReportView> | { answer: "not_found" | "about_you" | "you_know_them" };
 
 // `confirmed`: the reader has said yes to the question after `you_know_them`.
-export function readReport(pool: Pool, reader: Reader, id: string, { confirmed = false } = {}): Promise<ReadAnswer> {
+// `logOpen`: false when re-reading the same open report after a decision by the same reader (T-053 K3d2 / 483).
+export function readReport(pool: Pool, reader: Reader, id: string, { confirmed = false, logOpen = true } = {}):
+  Promise<ReadAnswer> {
   return logged<ReadAnswer>(pool, async (db) => {
     const mine = await ownIds(db, reader);
     const select = () => one<Found & { openedBefore: boolean }>(db, `SELECT id, reporter, target, category,
@@ -106,7 +113,7 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
     if (mine.includes(seen.target)) return { answer: "about_you" };
     const youKnowThem = await raisesQuestion(db, mine, seen);
     if (youKnowThem && !confirmed) return { answer: "you_know_them" };
-    if (await openReport(db, reader.staff, id) === "not_found") return { answer: "not_found" };
+    if (logOpen && await openReport(db, reader.staff, id) === "not_found") return { answer: "not_found" };
     // Read again under the report's lock.
     const found = (await select())!;
     const result = found.outcome === null ? null
@@ -117,7 +124,7 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
   });
 }
 
-type DeclineAnswer = { answer: "noted" | "not_found" | "about_you" | "not_asked" | "busy" | "not_shown" };
+type DeclineAnswer = { answer: "noted" | "not_found" | "about_you" | "not_asked" | "busy" | "not_shown" | "reader_gone" };
 
 // The reader said no to the question. A line is written only for a report that is there and raises it: the log cannot be
 // changed, and nothing is written for what did not happen.

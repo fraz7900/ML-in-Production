@@ -7,6 +7,9 @@ import type { PoolClient } from "pg";
 import { one } from "../db.js";
 import { HttpError } from "../http.js";
 
+// A single state read again (before confirmation, after unsure, after a decision) and the same open report read again by the
+// same reader after a decision write NO line in the log, because nothing is shown that the reader did not have on the screen
+// already; opening a report and reading a list keep their lines (T-053 K3d2 / 483).
 export const STAFF_ACTIONS = ["list", "open_report", "close_report", "reopen_report", "preserve", "suspend", "ban", "lift",
   "close_account", "invite", "refused"] as const;
 export const REPORT_OUTCOMES = ["no_breach", "cannot_tell", "breach_no_action", "breach_action", "false_report",

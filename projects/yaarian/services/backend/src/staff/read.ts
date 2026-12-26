@@ -39,14 +39,15 @@ const InForce = z.strictObject({
 export type ReportList = z.infer<typeof ReportList>;
 export type InForce = z.infer<typeof InForce>;
 
-export type Shown<T> = { answer: "shown"; view: T } | { answer: "busy" | "not_shown" };
+export type Shown<T> = { answer: "shown"; view: T } | { answer: "busy" | "not_shown" | "reader_gone" };
 
 // Fixed words only: a database error carries rows.
 export async function logged<T>(pool: Pool, work: (db: PoolClient) => Promise<T>):
-  Promise<T | { answer: "busy" | "not_shown" }> {
+  Promise<T | { answer: "busy" | "not_shown" | "reader_gone" }> {
   try {
     return await transactWithin(pool, READ_BUDGET_MS, work);
   } catch (error) {
+    if (error instanceof Error && error.message === "staff_account_unknown") return { answer: "reader_gone" };
     return { answer: error instanceof HttpError && error.status === 503 ? "busy" : "not_shown" };
   }
 }
@@ -158,11 +159,12 @@ const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ pr
   z.strictObject({ gone: z.literal(true) })]);
 export type Now = z.infer<typeof Now>;
 
-// What is true now, for after a decision whose outcome is not known: of a person by any account, or of a report.
+// What is true now, for after a decision whose outcome is not known or changed: of a person by any account, or of a report.
+// Writes no log line (T-053 K3d2 / 483): nothing is shown that the reader did not already have on screen.
 export function stateNow(pool: Pool, reader: Reader, about: { accountId: string } | { reportId: string }):
   Promise<Shown<Now>> {
   return logged(pool, async (db) => {
-    await writeStaffLog(db, { staff: reader.staff, action: "list" });
+    await ownIds(db, reader);
     const found = "accountId" in about ? { status: (await standing(db, about.accountId)).status }
       : await one(db, "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [about.reportId]);
     return { answer: "shown" as const, view: Now.parse(found ?? { gone: true }) };
