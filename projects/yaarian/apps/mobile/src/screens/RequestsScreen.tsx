@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 
 import type { ApiClient } from "../api/client";
-import type { ReadableFriendRequest } from "../api/endpoints";
+import type { ReadableFriendRequest, ReadableFriendRequestAnswer } from "../api/endpoints";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import type { EventBus } from "../events/bus";
 import { useHandles } from "../hooks/useHandles";
@@ -23,7 +23,7 @@ export interface RequestsScreenProps {
   bus: EventBus;
   onFriendsChanged: () => void;
   /** Called after accepting a question request, so the app may open the new chat. */
-  onAcceptedQuestion?: (request: ReadableFriendRequest) => void;
+  onAcceptedQuestion?: (request: ReadableFriendRequestAnswer) => void;
   /** Owns the session's handle book; without one, requests show a generic name. */
   scope: SessionScope | undefined;
   /** Moves on when the requests are to be read again. */
@@ -87,8 +87,10 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, onAcceptedQuest
     const input: FriendRequestAction = { requestId: row.id, action };
     try {
       const updated = await api.actOnFriendRequest(input);
-      recordChange(updated);
-      set((current) => [...applyRequestEvent(current ?? [], updated, me)]);
+      const { friendship: _friendship, ...request } = updated;
+      void _friendship;
+      recordChange(request);
+      set((current) => [...applyRequestEvent(current ?? [], request, me)]);
       if (updated.status === "accepted") {
         onFriendsChanged();
         if (mounted.current && action === "accept" && isQuestionPrompt(updated.introPromptId)) onAcceptedQuestion?.(updated);

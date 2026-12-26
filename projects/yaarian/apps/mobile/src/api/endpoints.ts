@@ -96,6 +96,26 @@ export const ReadableFriendship = Friendship.extend({ opener: readableOpener }).
     : { id: item.id, friend: item.friend, friendHandle: item.friendHandle, since: item.since };
 });
 
+/** `POST /v1/friend-requests/:id/actions`: optional `friendship` on `accept` (older servers omit it; F-T-055-153). */
+export const ReadableFriendRequestAnswer = z
+  .strictObject({
+    id: FriendRequestId,
+    from: AccountId,
+    to: AccountId,
+    introPromptId: z.string(),
+    introLanguage: LanguageCode.optional(),
+    introInterest: InterestSlug.optional(),
+    status: FriendRequestStatus,
+    createdAt: UtcTimestamp,
+    expiresAt: UtcTimestamp,
+    friendship: ReadableFriendship.optional(),
+  })
+  .refine(knownPlaceholderOk, "intro placeholder must match the prompt: exactly the one value it needs")
+  .refine((request) => request.from !== request.to, "cannot send a friend request to yourself")
+  .refine((answer) => answer.friendship === undefined || answer.status === "accepted", "only an accepted request comes with a friendship")
+  .refine((answer) => answer.friendship === undefined || answer.friendship.friend === answer.from, "the new friend is the sender of the request");
+export type ReadableFriendRequestAnswer = z.infer<typeof ReadableFriendRequestAnswer>;
+
 /** `GET /v1/friendships`. */
 export const FriendshipList = z.strictObject({ items: z.array(ReadableFriendship).max(MAX_LIST_ITEMS) });
 export type FriendshipList = z.infer<typeof FriendshipList>;

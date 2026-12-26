@@ -46,6 +46,7 @@ import {
   PATHS,
   ProfileCardReply,
   ReadableFriendRequest,
+  ReadableFriendRequestAnswer,
 } from "./endpoints";
 import { APP_VERSION } from "../config";
 import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
@@ -433,13 +434,13 @@ export class ApiClient {
     return await this.request({ method: "GET", path: PATHS.friendRequests, response: FriendRequestList });
   }
 
-  async actOnFriendRequest(input: unknown): Promise<ReadableFriendRequest> {
+  async actOnFriendRequest(input: unknown): Promise<ReadableFriendRequestAnswer> {
     const action = FriendRequestAction.parse(input);
     return await this.request({
       method: "POST",
       path: PATHS.friendRequestAction(action.requestId),
       body: action,
-      response: ReadableFriendRequest,
+      response: ReadableFriendRequestAnswer,
     });
   }
 

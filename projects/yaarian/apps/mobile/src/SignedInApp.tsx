@@ -323,9 +323,15 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
     chatWithRef.current = chatWith;
     coveredRef.current = covered;
   }
-  const acceptedQuestion = (request: { from: AccountId }) => {
+  const acceptedQuestion = (request: { from: AccountId; friendship?: Friendship }) => {
     if (tabRef.current !== "requests" || coveredRef.current || chatWithRef.current !== null) return;
-    // Reuse the single `friends` LoaderStore read triggered by `onFriendsChanged()` — zero extra GET (F-T-055-152, 155).
+    // Prefer the friendship returned directly on accept (works past the 200-friend list cap, F-T-055-153).
+    if (request.friendship !== undefined) {
+      pendingLanding.current = null;
+      openChat(request.friendship);
+      return;
+    }
+    // Older server without `friendship`: reuse the single `friends` LoaderStore read triggered by `onFriendsChanged()` (F-T-055-152, 155).
     pendingLanding.current = { from: request.from, gen: navGen.current };
   };
   useEffect(() => {
