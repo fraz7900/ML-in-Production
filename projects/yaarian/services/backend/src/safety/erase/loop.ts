@@ -67,10 +67,12 @@ export function createEraseLoop(options: EraseLoopOptions) {
 
   async function dueCandidates(): Promise<Array<{ id: string; ended: string }>> {
     const ended = endedForGoodAtSql("f");
+    // Emit UTC ISO-8601 with all six microsecond digits so DateStyle/TimeZone never changes the mark (F-T-052-780).
+    const endedText = `to_char((${ended}) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
     if (mark) {
       // Same (${ended}, f.id) comparison and ORDER BY collation so pairs sharing ended are never skipped or repeated (F-T-052-602/590).
       return (await options.pool.query<{ id: string; ended: string }>(
-        `SELECT f.id, ${ended}::text AS ended
+        `SELECT f.id, ${endedText} AS ended
          FROM friendships f
          WHERE f.chat_erased_at IS NULL
            AND ${dueForChatEraseSql("f")}
@@ -80,7 +82,7 @@ export function createEraseLoop(options: EraseLoopOptions) {
       )).rows;
     }
     return (await options.pool.query<{ id: string; ended: string }>(
-      `SELECT f.id, ${ended}::text AS ended
+      `SELECT f.id, ${endedText} AS ended
        FROM friendships f
        WHERE f.chat_erased_at IS NULL
          AND ${dueForChatEraseSql("f")}

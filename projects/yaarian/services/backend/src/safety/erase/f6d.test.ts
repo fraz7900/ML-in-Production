@@ -254,71 +254,60 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
     }
   });
 
-  it("578: sends SET LOCAL statement_timeout before COMMIT and bounds work inside COMMIT; sends nothing extra without option", async () => {
+  it("578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option", async () => {
     const suite = await isolatedDatabase();
     try {
       await suite.pool.query(`
-        CREATE TABLE f6d_defer_tbl (id int PRIMARY KEY);
+        CREATE TABLE f6d_defer_tbl (id int PRIMARY KEY, val text NOT NULL);
+        INSERT INTO f6d_defer_tbl VALUES (1, 'old');
         CREATE FUNCTION f6d_defer_sleep() RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN PERFORM pg_sleep(1.5); RETURN NEW; END $$;
-        CREATE CONSTRAINT TRIGGER f6d_defer_trig AFTER INSERT ON f6d_defer_tbl
+        CREATE CONSTRAINT TRIGGER f6d_defer_trig AFTER UPDATE ON f6d_defer_tbl
           DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION f6d_defer_sleep();
       `);
 
-      const seenTimeoutBeforeCommit: number[] = [];
-      const origConnectCommit = suite.pool.connect.bind(suite.pool);
-      const commitPool = new Proxy(suite.pool, {
-        get(target, prop) {
-          if (prop === "connect") {
-            return async () => {
-              const client = await origConnectCommit();
-              const cQuery = client.query.bind(client);
-              let lastSetTimeout: number | undefined;
-              return new Proxy(client, {
-                get(c, cp) {
-                  if (cp === "query") {
-                    return (req: unknown, vals?: unknown[]) => {
-                      const sql = typeof req === "string" ? req : (req as { text?: string })?.text ?? "";
-                      const m = sql.match(/^SET LOCAL statement_timeout = (\d+)$/);
-                      if (m) lastSetTimeout = Number(m[1]);
-                      if (sql === "COMMIT" && lastSetTimeout !== undefined) {
-                        seenTimeoutBeforeCommit.push(lastSetTimeout);
-                      }
-                      return vals !== undefined ? cQuery(req as string, vals) : cQuery(req as string);
-                    };
-                  }
-                  const v = Reflect.get(c, cp, c);
-                  return typeof v === "function" ? v.bind(c) : v;
-                },
-              });
-            };
+      const waiter = await suite.pool.connect();
+      const observer = await suite.pool.connect();
+      const waiterPid = (await waiter.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
+      let txPid = 0;
+      let sawBlocker = false;
+      let waiterStart = 0;
+      let waiterElapsed = 0;
+      let waiterPromise: Promise<unknown> | undefined;
+      let stopPoll = false;
+      const pollPromise = (async () => {
+        while (!stopPoll && !sawBlocker) {
+          if (txPid > 0 && waiterStart > 0) {
+            const res = await observer.query<{ pids: number[] }>(
+              "SELECT pg_blocking_pids($1) AS pids",
+              [waiterPid],
+            );
+            if (res.rows[0]?.pids.includes(txPid)) sawBlocker = true;
           }
-          const v = Reflect.get(target, prop, target);
-          return typeof v === "function" ? v.bind(target) : v;
-        },
-      });
+          if (!sawBlocker) await new Promise((r) => setTimeout(r, 10));
+        }
+      })();
       const start = performance.now();
-      await expect(
-        transact(commitPool, async (db) => {
-          await db.query("INSERT INTO f6d_defer_tbl VALUES (1)");
-          await db.query("SELECT pg_sleep(0.35)");
-        }, { statementTimeoutMs: 1_000, transactionTimeoutMs: 1_000 }),
-      ).rejects.toThrow(/statement timeout|Query read timeout/i);
-      const elapsed = performance.now() - start;
-      expect(elapsed).toBeLessThan(1_350);
-      expect(seenTimeoutBeforeCommit).toHaveLength(1);
-      expect(seenTimeoutBeforeCommit[0]).toBeLessThanOrEqual(700);
-      // Confirm on a second connection that the server cancelled COMMIT and freed the lock before 1.5s.
-      const checker = await suite.pool.connect();
-      try {
-        await checker.query("BEGIN");
-        await checker.query("SET LOCAL lock_timeout = 500");
-        await checker.query("SELECT id FROM f6d_defer_tbl WHERE id = 1 FOR UPDATE");
-        await checker.query("ROLLBACK");
-      } finally {
-        checker.release();
-      }
-      expect(performance.now() - start).toBeLessThan(1_350);
+      const txError = await transact(suite.pool, async (db) => {
+        txPid = (await db.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]!.pid;
+        await db.query("UPDATE f6d_defer_tbl SET val = 'new' WHERE id = 1");
+        waiterStart = performance.now();
+        waiterPromise = waiter.query("SELECT val FROM f6d_defer_tbl WHERE id = 1 FOR UPDATE").then((r) => {
+          waiterElapsed = performance.now() - start;
+          return r.rows[0]?.val;
+        });
+        await db.query("SELECT pg_sleep(0.35)");
+      }, { statementTimeoutMs: 1_000, transactionTimeoutMs: 1_000 }).then(() => null, (e: Error) => e);
+      const waiterVal = await waiterPromise;
+      stopPoll = true;
+      await pollPromise;
+      waiter.release();
+      observer.release();
+      expect(txError).toBeInstanceOf(Error);
+      expect(txError!.message).toMatch(/statement timeout|Query read timeout/i);
+      expect(sawBlocker).toBe(true);
+      expect(waiterElapsed).toBeLessThan(1_350);
+      expect(waiterVal).toBe("old");
 
       // Without transactionTimeoutMs: zero SET LOCAL before COMMIT.
       const seenSql: string[] = [];

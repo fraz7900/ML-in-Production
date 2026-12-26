@@ -107,6 +107,7 @@ describe.skipIf(skipDbTests)("F6e: deferred constraints before COMMIT, UTC mark,
                 await client.query(`SET TimeZone = '${tz}'`);
                 return await (vals !== undefined ? client.query(sql as string, vals) : client.query(sql as string));
               } finally {
+                await client.query("RESET DateStyle; RESET TimeZone");
                 client.release();
               }
             };
@@ -129,9 +130,12 @@ describe.skipIf(skipDbTests)("F6e: deferred constraints before COMMIT, UTC mark,
           await suite.pool.query("UPDATE friendships SET removed_at = $1::timestamptz WHERE id = $2", [sameEnded, fr]);
           frs.push(fr);
         }
-        frs.sort();
-        const failing = frs.slice(0, 5);
-        const healthy = frs[5]!;
+        const pgOrdered = (await suite.pool.query<{ id: string }>(
+          "SELECT id FROM friendships WHERE id = ANY($1) ORDER BY id ASC",
+          [frs],
+        )).rows.map((r) => r.id);
+        const failing = pgOrdered.slice(0, 5);
+        const healthy = pgOrdered[5]!;
         await suite.pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '48 hours' WHERE id = 1");
 
         await holder.query("BEGIN");

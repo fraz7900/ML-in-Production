@@ -93,11 +93,19 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
   const remainingMs = () => deadline === undefined ? undefined : Math.max(0, Math.floor(deadline - performance.now()));
   let expiry: Error | undefined;
   let discard: Error | true | undefined;
+  let inCommitCheck = false;
   const markDiscard = (error: unknown) => { discard ??= error instanceof Error ? error : true; };
   const expireNow = (error = new Error(QUERY_EXPIRY_MESSAGE)): never => {
     expiry = error;
     client.release(error);
     throw error;
+  };
+  const rollbackBeforeCommit = async () => {
+    try {
+      await runRaw({ text: "ROLLBACK" }, CLIENT_EXPIRY_MARGIN_MS);
+    } catch (rbError) {
+      markDiscard(rbError);
+    }
   };
   const CONTROL_SQL = /^\s*(?:BEGIN|COMMIT|ROLLBACK|SET\s+LOCAL)\b/i;
   const runRaw = (config: QueryConfig, timeoutMs: number) => {
@@ -123,7 +131,10 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
         throw error;
       }
       rem = remainingMs();
-      if (rem !== undefined && rem <= 0) expireNow();
+      if (rem !== undefined && rem <= 0) {
+        if (inCommitCheck) await rollbackBeforeCommit();
+        expireNow();
+      }
       effectiveCap = Math.min(effectiveCap, rem!);
     }
     const queryTimeout = rem === undefined ? cap + CLIENT_EXPIRY_MARGIN_MS
@@ -142,18 +153,14 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
       throw error;
     }
     // Check deadline OUTSIDE try/catch so a late answer releases the client exactly once (F-T-052 F6c A).
-    if (deadline !== undefined && performance.now() > deadline) expireNow();
+    if (deadline !== undefined && performance.now() > deadline) {
+      if (inCommitCheck) await rollbackBeforeCommit();
+      expireNow();
+    }
     return res;
   }
   const db: PoolClient = Object.assign(Object.create(client) as PoolClient, { query });
   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, hooks.statementTimeoutMs);
-  async function rollbackBeforeCommit() {
-    try {
-      await runRaw({ text: "ROLLBACK" }, CLIENT_EXPIRY_MARGIN_MS);
-    } catch (rbError) {
-      markDiscard(rbError);
-    }
-  }
   async function commit(result?: T) {
     if (expiry) throw expiry;
     try {
@@ -163,23 +170,19 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
       throw error;
     }
     if (deadline !== undefined) {
-      const rem = remainingMs()!;
-      if (rem <= 0) {
+      // The final write of COMMIT itself cannot be limited by the server; run deferred work here first (F-T-052-578).
+      if (remainingMs()! <= 0) {
         await rollbackBeforeCommit();
         expireNow();
       }
-      // A slow answer to this SET itself (timing.mts) is known and not repaired here.
+      inCommitCheck = true;
       try {
-        await runRaw({ text: `SET LOCAL statement_timeout = ${rem}` }, rem + CLIENT_EXPIRY_MARGIN_MS);
+        await query("SET CONSTRAINTS ALL IMMEDIATE");
       } catch (error) {
-        if (isQueryExpiry(error)) expireNow(error);
-        if (isConnectionLost(error)) markDiscard(error);
-        else await rollbackBeforeCommit();
+        if (!expiry && !discard) await rollbackBeforeCommit();
         throw error;
-      }
-      if (performance.now() > deadline) {
-        await rollbackBeforeCommit();
-        expireNow();
+      } finally {
+        inCommitCheck = false;
       }
     }
     await query("COMMIT");
