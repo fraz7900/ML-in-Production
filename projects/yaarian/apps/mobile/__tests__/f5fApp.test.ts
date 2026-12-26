@@ -291,3 +291,45 @@ test.each(["tab", "openChat", "leaveChat"] as const)("F-T-048-790: after thanks 
     q.app.unmount();
   }
 });
+
+// Waiting -> setup (404) -> save profile -> tabs: stable banner key keeps the thanks line visible and unspoken again.
+test.each(["ios", "android"] as const)("F-T-048-790: thanks said on waiting screen stays across setup (404) and saved profile (%s)", async (os) => {
+  const spy = spyThanks(os);
+  const q = await phoneApp();
+  const report = deferred<Response>();
+  const profileWait = deferred<Response>();
+  let app = q.app;
+  try {
+    await openChat(q);
+    q.answers.set(REPORTS, () => report.promise);
+    await press(app, "Report message", 0);
+    await press(app, "Harassment");
+    await press(app, "Send report");
+    await press(app, "Back");
+    q.answers.set(PROFILE, () => profileWait.promise);
+    q.answers.set("PUT /v1/me/profile", () => jsonResponse({ ...CARD, accountId: ME, handle: "me_here", interests: [] }));
+    app.unmount();
+    app = q.rebuild();
+    await app.pass();
+    expect(app.text()).toContain("Loading");
+    report.resolve(ok());
+    await app.pass();
+    expect(spy.said()).toBe(1);
+    expect(spy.fills()).toBe(1);
+    expect(liveThanksVisible(app)).toBe(true);
+    profileWait.resolve(jsonResponse({ error: "not_found" }, 404));
+    await app.pass();
+    expect(app.text()).toContain("Set up your profile");
+    expect(spy.said()).toBe(1);
+    expect(spy.fills()).toBe(1);
+    expect(liveThanksVisible(app)).toBe(true);
+    await press(app, "English");
+    await press(app, "Save profile");
+    expect(action(app, "Find friends")).toBeDefined();
+    expect(spy.said()).toBe(1);
+    expect(spy.fills()).toBe(1);
+    expect(liveThanksVisible(app)).toBe(true);
+  } finally {
+    app.unmount();
+  }
+});
