@@ -64,9 +64,12 @@ export interface SignedInAppProps {
   environment?: AppEnvironment | null;
   /** Called each time the event socket opens: the moment the phone is really online. */
   onOnline?: () => void;
-  /** Called once when an open event socket closes: the server also closes it for a suspended account (T-053). */
-  onOffline?: () => void;
-  /** Called when the event socket has failed to connect three times in a row (D-351); what follows is the caller's. */
+  /** Called when an open event socket has stood for a while (F-T-048-509). */
+  onStood?: () => void;
+  /**
+   * Called when the connection is not to be had: a socket that stood is lost (the server also closes it for a suspended
+   * account, T-053), or three in a row have failed or closed soon (D-351). What follows is the caller's.
+   */
   onRefused?: () => void;
   /** A question that lies over the whole app, which stays running under it (T-048). */
   cover?: ReactNode;
@@ -101,7 +104,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 }
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
-export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onOffline, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined, follows = null, callsOut = false }: SignedInAppProps) {
+export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onStood, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined, follows = null, callsOut = false }: SignedInAppProps) {
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -146,8 +149,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   practiceRef.current = practice;
   const onOnlineRef = useRef(onOnline);
   onOnlineRef.current = onOnline;
-  const onOfflineRef = useRef(onOffline);
-  onOfflineRef.current = onOffline;
+  const onStoodRef = useRef(onStood);
+  onStoodRef.current = onStood;
   const onRefusedRef = useRef(onRefused);
   onRefusedRef.current = onRefused;
   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
@@ -200,8 +203,8 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
 
   useEffect(
     () => {
-      let open = false; // so that the failed reconnects after a closing ask nothing more
-      let refusals = 0; // failed connections since the last one that opened
+      let stood = false; // the open connection has stood for a while: its loss is news at once
+      let refusals = 0; // connections since the last that stood: failed, or closed soon after they opened
       return connectEvents({
         url: eventsUrl(wsOrigin, PATHS.events),
         token: session.sessionToken,
@@ -215,15 +218,18 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
           setSocketStatus(status);
           socketOpen.current = status === "open";
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
-          if (status === "closed" && !open && ++refusals === REFUSALS_BEFORE_ASKING) onRefusedRef.current?.();
+          if (status === "closed" && (stood || ++refusals === REFUSALS_BEFORE_ASKING)) onRefusedRef.current?.();
+          if (status === "closed") stood = false;
           if (status === "open") {
-            refusals = 0;
             joined.opened();
             practiceRef.current?.online();
             onOnlineRef.current?.();
           }
-          if (status === "closed" && open) onOfflineRef.current?.();
-          open = status === "open";
+        },
+        onStood: () => {
+          stood = true;
+          refusals = 0;
+          onStoodRef.current?.();
         },
       });
     },

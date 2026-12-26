@@ -25,9 +25,9 @@ jest.mock("react", () =>
 );
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
-const socket: { onStatus: (status: string) => void } = { onStatus: () => undefined };
+const socket: { onStatus: (status: string) => void; onStood?: () => void } = { onStatus: () => undefined };
 jest.mock("../src/events/eventSocket", () => ({
-  connectEvents: (options: { onStatus: (status: string) => void }) => ((socket.onStatus = options.onStatus), () => undefined),
+  connectEvents: (options: typeof socket) => (Object.assign(socket, options), () => undefined),
 }));
 /** What every load of the app has given; null while it is still loading. */
 const mockLoaded: { data: unknown } = { data: null };
@@ -431,14 +431,17 @@ describe("D-351: an event connection that fails three times tells so, once", () 
     expect(t.onRefused).toHaveBeenCalledTimes(1);
   });
 
-  it("counts anew after a connection, and the end of a connection is no failure", () => {
+  it("counts anew after a connection that stood, whose end is told at once and is no failure", () => {
     const t = mounted();
     t.fail(2);
-    t.run("connecting", "open", "closed");
-    t.fail(2);
-    expect(t.onRefused).not.toHaveBeenCalled();
-    t.fail(1);
+    t.run("connecting", "open");
+    socket.onStood!();
+    t.run("closed");
     expect(t.onRefused).toHaveBeenCalledTimes(1);
+    t.fail(2);
+    expect(t.onRefused).toHaveBeenCalledTimes(1);
+    t.fail(1);
+    expect(t.onRefused).toHaveBeenCalledTimes(2);
   });
 
   // The rule that follows the third failure is the controller's (T-048 A7d, a7dFixes); here, that the app reaches it.

@@ -178,11 +178,14 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   // No signed-in app without the session's live scope (F-T-048-487): only a 401 that is held while a deletion is open
   // closes it under a sign-in, and nothing of the app may send or listen any more then.
   if (scope === null) {
+    // Not under the delete screen: a screen reader would find it there (F-T-048-506).
     return over(
-      <Screen title="Yaarian">
-        <Notice text={notice === "" ? null : notice} tone="error" />
-        <Button label={DELETE_ENTRY} kind="secondary" onPress={askDelete} />
-      </Screen>,
+      deleteScreen === null ? (
+        <Screen title="Yaarian">
+          <Notice text={notice === "" ? null : notice} tone="error" />
+          <Button label={DELETE_ENTRY} kind="secondary" onPress={askDelete} />
+        </Screen>
+      ) : null,
     );
   }
   return over(
@@ -200,11 +203,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       onDelete={() => {
         if (!callUp()) askDelete();
       }}
-      onOnline={() => {
-        auth.connectionOpened();
-        auth.onForeground();
-      }}
-      onOffline={() => void auth.checkAccount()}
+      onOnline={() => auth.connectionAccepted()}
+      onStood={() => auth.connectionOpened()}
       onRefused={() => auth.connectionRefused(sessionToken)}
       // Under the delete screen an empty cover keeps the app out of reach.
       cover={

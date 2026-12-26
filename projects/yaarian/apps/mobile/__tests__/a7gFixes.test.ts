@@ -147,7 +147,8 @@ it("509: a connection that is closed at once makes the wait grow; one that has s
 it("508, 509: the app tells a lost connection and three that did not stand, and an opening that stood", () => {
   const onRefused = jest.fn();
   const onStood = jest.fn();
-  const api = { forSession: () => api } as never;
+  const quiet = () => new Promise<never>(() => undefined);
+  const api = { forSession: () => api, listFriends: quiet, getCatalog: quiet, getMyProfile: quiet } as never;
   mountShimmed(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined, onRefused, onStood }).render();
   const statuses = (...all: string[]) => all.forEach((status) => mockSocket.onStatus(status));
   statuses("open", "closed", "open", "closed");

@@ -25,9 +25,9 @@ jest.mock("react", () =>
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 jest.mock("../src/calls/rollout", () => ({ ...(jest.requireActual("../src/calls/rollout") as object), PRACTICE_SCREENS_ENABLED: true }));
-const socket: { onStatus: (status: string) => void } = { onStatus: () => undefined };
+const socket: { onStatus: (status: string) => void; onStood?: () => void } = { onStatus: () => undefined };
 jest.mock("../src/events/eventSocket", () => ({
-  connectEvents: (options: { onStatus: (status: string) => void }) => ((socket.onStatus = options.onStatus), () => undefined),
+  connectEvents: (options: typeof socket) => (Object.assign(socket, options), () => undefined),
 }));
 jest.mock("../src/hooks/useLoader", () => ({
   useLoader: () => ({ data: null, loading: true, error: null, errorCode: null, reload: () => undefined, set: () => undefined }),
@@ -278,7 +278,7 @@ describe("what happens then", () => {
 });
 
 describe("what is shown, and the socket", () => {
-  type Element = { type: unknown; props: { children?: unknown; text?: string; onOffline?: () => void } };
+  type Element = { type: unknown; props: { children?: unknown; text?: string; onRefused?: () => void } };
 
   it("instead of the app the one screen, and nothing of the app", async () => {
     const t = await phone();
@@ -314,24 +314,28 @@ describe("what is shown, and the socket", () => {
     expect(ended).toBe(true);
   });
 
-  it("one question for each closing of an open socket, none for the failed reconnects", () => {
-    const onOffline = jest.fn();
-    const api = { forSession: () => api } as never;
-    mountShimmed(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined, onOffline }).render();
+  it("each loss of a socket that stood is told at once, and the failed tries after it not one by one", () => {
+    const onRefused = jest.fn();
+    const quiet = () => new Promise<never>(() => undefined);
+    const api = { forSession: () => api, listFriends: quiet, getCatalog: quiet, getMyProfile: quiet } as never;
+    mountShimmed(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined, onRefused }).render();
     for (const status of ["connecting", "closed", "connecting", "open"]) socket.onStatus(status);
-    expect(onOffline).not.toHaveBeenCalled();
+    socket.onStood!();
+    expect(onRefused).not.toHaveBeenCalled();
     for (const status of ["closed", "connecting", "closed", "connecting", "closed"]) socket.onStatus(status);
-    expect(onOffline).toHaveBeenCalledTimes(1);
+    expect(onRefused).toHaveBeenCalledTimes(1);
     socket.onStatus("open");
+    socket.onStood!();
     socket.onStatus("closed");
-    expect(onOffline).toHaveBeenCalledTimes(2);
+    expect(onRefused).toHaveBeenCalledTimes(2);
   });
 
   it("the app's socket closing asks the server", async () => {
+    jest.spyOn(Math, "random").mockReturnValue(0); // the question goes at once (A7g: under the one rule)
     const t = await phone();
     const root = mountShimmed(AppRoot as unknown as (p: object) => Element, { origins: ORIGINS, store: t.store, fetchImpl: t.fetchImpl });
     const before = t.asked();
-    root.render().props.onOffline!();
+    root.render().props.onRefused!();
     await flush();
     expect([t.asked(), t.view().barred !== null]).toEqual([before + 1, true]);
   });

@@ -22,6 +22,8 @@ export interface EventSocketOptions<E = ServerEvent> {
   token: string;
   onEvent: (event: E) => void;
   onStatus: (status: SocketStatus) => void;
+  /** The connection that is open has stood for a while. */
+  onStood?: () => void;
   createSocket?: SocketFactory;
   /** Source of chance in [0, 1) for the waits between connections. */
   chance?: () => number;
@@ -41,6 +43,11 @@ const BACKOFF_SPREAD_SHARE = 0.5;
  * at once do not come back in one second (F-T-052-290).
  */
 const RECONNECT_SCATTER_MS = 5_000;
+/**
+ * A connection has stood when it was open this long. One that is accepted and closed sooner counts as refused: the wait
+ * keeps growing (F-T-048-509).
+ */
+const STOOD_AFTER_MS = 10_000;
 
 /**
  * Authenticated event stream (`GET /v1/events`). The session token travels in the
@@ -64,6 +71,7 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
   let backoff = INITIAL_BACKOFF_MS;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let socket: SocketLike | null = null;
+  let standing: ReturnType<typeof setTimeout> | undefined;
 
   const open = () => {
     options.onStatus("connecting");
@@ -76,7 +84,10 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
         current.close();
         return;
       }
-      backoff = INITIAL_BACKOFF_MS;
+      standing = setTimeout(() => {
+        backoff = INITIAL_BACKOFF_MS;
+        options.onStood?.();
+      }, STOOD_AFTER_MS);
       options.onStatus("open");
     };
     current.onmessage = ({ data }) => {
@@ -86,11 +97,13 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
       if (frame.kind === "event") options.onEvent(frame.event);
       if (frame.kind === "update_required") {
         stopped = true;
+        clearTimeout(standing);
         options.onStatus("update_required");
         current.close();
       }
     };
     current.onclose = () => {
+      clearTimeout(standing);
       if (stopped) return;
       options.onStatus("closed");
       const draw = options.chance ?? chance;
@@ -104,6 +117,7 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
   open();
   return () => {
     stopped = true;
+    clearTimeout(standing);
     if (timer !== null) clearTimeout(timer);
     socket?.close();
   };
