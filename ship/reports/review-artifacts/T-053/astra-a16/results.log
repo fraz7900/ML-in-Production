@@ -1,0 +1,92 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > is off when unsaid in development 19ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > is off when unsaid in test 6ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > is shut and marked missing when unsaid in staging 18ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > is shut and marked missing when unsaid in production 3ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of staging with a fixed code when unsaid 2052ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of production with a fixed code when unsaid 3206ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > keeps the table to its own file and takes a code before the account's insert 8ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > makes a code of the contract's form and keeps only its hash, good for the time it was given 83ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets one phone in with a code, and no second one with the same code 101ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > gives every bad code the same reply, before anything about the handle 172ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > does not use up a code when the handle is taken 54ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > asks no code of a phone with a living account, and leaves a code it sends unused 205ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers a suspended phone without looking at its good code 55ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers a banned phone without looking at its good code 50ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > refuses a code that runs out while its row is waited for 2013ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > judges a code's time at the claim, not at the start of the transaction (F-T-051-84) 510ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > asks a code of a phone whose accounts are all closed 42ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > looks at no code where the server asks for none 28ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > checks form, name and rate limits before the code, as before 33ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > logs a fixed code only, and sends neither code nor anything but its hash to the database 31ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets the same registration, sent twice at once, go the way of a phone with an account 316ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets exactly one of two phones in with one code 121ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > does not use up its code when the phone gets an account meanwhile 205ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > never commits the removal of a code it refused, also when the phone has an account by then 262ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > counts a new code's time from the moment it is made, inside a long transaction too 1212ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers 503 when there is no connection, and logs database_pool_full 287ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers 503 when there is no connection, and logs database_no_answer 247ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > counts the wait for a code's row in the time of the registration 372ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 418ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned 359ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line 304ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing 385ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit 439ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays 407ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account 439ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation 368ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force 352ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over 389ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row 365ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored 336ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests 387ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown 350ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531) 320ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > waits for the newest account's key, and carries what happened under it (531) 92ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > begins again when a newer account has come and gone meanwhile (531) 164ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is suspended (531) 56ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is banned (531) 68ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says barred when the newest account of the line is, whichever account is named (534) 94ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > lets one phone join with two codes at the same moment (535 a) 170ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > answers 403, not a taken handle, when the line already has its living account (535 b) 112ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533) 4110ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533) 3982ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533) 4000ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533) 4047ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533) 3954ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by the person's own app (532, 533) 3941ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533) 3896ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by the person's own app (532, 533) 3949ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > gives 30 days until the contents are erased (533) 22ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says unsure when the COMMIT of a closing gets no answer (533) 16ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > A16 populated migration with an older registration in flight 1543ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > A16 lost reply after a successful COMMIT and retry 46ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > A16 same linked code two phones and concurrent close retries 353ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > A16 two keys held in sequence, exact rows and dates on third account 205ms
+stdout | src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > A16 staff close while stopped and recovery on restart
+A16 at ready [ 'accepted', 'accepted', 'ringing', 'ringing' ]
+
+stdout | src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > A16 staff close while stopped and recovery on restart
+A16 recovery ms 3073
+
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > A16 staff close while stopped and recovery on restart 3970ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a active person, until null, why null 73ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until 2027-01-02T03:04:05.000Z, why review 14ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why adults_only 11ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why harassment 13ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a suspended person, until null, why null 11ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > tells a banned person, until null, why null 10ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > answers 401 without a sign-in and to a closed account, also one closed while it was asking 15ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > limits how often it is asked, each account for itself 82ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 2020-01-01T00:00:00.000Z, the edge of what is stored 12ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > can say the end 9999-12-31T23:59:59.999Z, the edge of what is stored 10ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > gives no statement that bars or lifts by hand, in the README (D-494, F-T-053-241) 1ms
+ ✓ src/auth/account-status.test.ts > T-053 S1b the status of one's own account (requires compose) > keeps in the database only what fits the status 96ms
+
+ Test Files  4 passed (4)
+      Tests  77 passed (77)
+   Start at  01:35:33
+   Duration  65.32s (tests 95%, import 3%, transform 2%)
+

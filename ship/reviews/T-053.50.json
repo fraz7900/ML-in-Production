@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "INCONCLUSIVE",
+  "reviewed_head": "8fbfe94f2f520930c10529a4381e717b518c2750",
+  "base": "7469e817c0dc68cab9d1cdd82861034d0537be3d",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "5a2def75-9e68-4139-82c1-2b116d1fbe56"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts",
+    "projects/yaarian/packages/shared/src/index.ts",
+    "projects/yaarian/packages/shared/src/profiles.ts",
+    "projects/yaarian/packages/shared/src/safety.ts",
+    "projects/yaarian/services/backend/src/auth/account-status.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts",
+    "projects/yaarian/services/backend/src/safety/routes.ts"
+  ],
+  "written_at": "2026-12-26T06:38:25.029619+00:00",
+  "gate": "INCONCLUSIVE",
+  "findings": {
+    "summary": "INCOMPLETE for release approval. T-053 K3c1 and K3c1b, A16 fresh Astra round 1, base 7469e817, head 8fbfe94f. Reviewed 7469e817..43c8b1d5 and d4c1ef37..8fbfe94f at the joined head. Four new MINOR findings. No gating failure reproduced in the functional checks. Built shared at head. All 72 touched tests and five A16 checks passed in one serial run with one worker, module cache off, isolated loopback database yaarian_astra_a16_test dropped. Evidence in data/astra-a16/{run.mjs,config.mjs,extra.ts,results.log}. Old findings below refer to F-T-053 IDs.\n531 fixed in the tested cases. Older code, both block directions, unchanged restriction expiry, a successor closing during a wait, retry after another successor, refusal with code retained for suspended and banned. A16 saw the first key granted and the second waiting on its own holder before changing the expiry and closing the second account.\n532 fixed for live delivery in four staff and four app cases with one event each. Staff leave the call live for the server. With the app stopped the four calls remained live through readiness, then reached ended twice, cancelled and declined by 3073 ms after readiness. The timer has no startup pass. No durable event replay promised by M1.\n533 fixed. 30 days, live events, unsure before commit and A16 fault after successful COMMIT. Retry returned already with one erasure and one close audit row.\n534 fixed for suspended and banned via either ID. 535 fixed for the same-phone retry and the tested 403 line conflict versus 409 handle conflict. 536 fixed as documentation under D-547 at README line 66. 537 remains assigned to erasure under D-547.\nOne linked code across two phones yielded one success and one 403 in five A16 rounds. Concurrent closure gave done and already. Two distinct codes on the same phone can return two created responses through ordinary replacement. These are separate from consuming one code twice. A living phone enters replacement, including confirmation for a used account. Both route limits precede registration. The linked path skips the used-account cap by express brief and keeps the line counted for later replacements.\nLock review found no reversed account key order in the listed paths. Claim takes the code row then named and maximum lock_seq keys. Pair keys use ascending account order. Replacement takes (0,0) before the account. Staff decisions follow successors forward. Making a code inserts a fresh row. Close and deletion take the account key first. Registration has a 5 s budget. Staff close relies on per-statement bounds, with no whole-operation bound demonstrated. Migration 039 waited behind old claim SQL on 20000 accounts and 5000 codes. The old transaction completed, all 4999 remaining rows had null links and another old plain claim succeeded.\nBad invitation HTTP fixtures gave 403 invitation_required. Other errors retain their own contracts. Linked refusals were checked at registrar level. Ordinary application log tests excluded code and hash, and the invite audit row omitted account ID. D-498 requires account ID on close_account. No blanket no-ID claim.\nUnverified beyond these checks: every transition at every wait or commit, the full pair matrix, end-to-end linked HTTP and log coverage, outsider inference, exact latency parity with block, crash during delivery, separate OS processes, real media, use of linked codes by a running old binary, indefinite waits under arbitrary load, full suite, standalone scans, typecheck and lint. No adversarial security verdict.",
+    "findings": [
+      {
+        "id": "F-T-053-601",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3c1b.test.ts",
+        "line": 111,
+        "title": "Concurrent tests can release the wrong lock barrier or time out",
+        "evidence": "[ordinary mistake] The polls at 111 and 185 count every ungranted advisory lock on the cluster. An unrelated waiter can satisfy the first poll or keep the second above two. The older codes.test.ts loops at 267, 317 and 361 also proceed after 200 polls without requiring a match. Require the expected key and blocker in this database before continuing. The scoped A16 control checks the held and awaited keys for the same PID.",
+        "test": "data/astra-a16/extra.ts:52 and results.log line 67. Static review of the original polls.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-602",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3c1b.test.ts",
+        "line": 242,
+        "title": "The call test accepts a missed immediate wake-up",
+        "evidence": "[ordinary mistake] The 532 brief includes when the peer hears the event. A 10 s poll accepts ordinary 3 s periodic cleanup even without a prompt pass. The subsequent delay proves uniqueness only. Assert that the decision wakes the loop before a periodic pass, or hold the periodic tick while expecting the first event. A16 measured the fallback after a restart, which is a different case from a running listener.",
+        "test": "data/astra-a16/extra.ts:73 and results.log lines 68-74. Static comparison with src/calls/must-end.ts.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-603",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/codes.ts",
+        "line": 53,
+        "title": "Issuance and registration use different definitions of newest",
+        "evidence": "[ordinary mistake] Issuance uses closed_at then opaque id. Registration uses the highest lock_seq. Equal closure timestamps or a backwards clock can attach a new invitation to an older row. Registration rechecks the line so this is a stored-reference discrepancy. Use the same sequence ordering for both.",
+        "test": "Static comparison with src/auth/replace.ts:137. src/staff/codes.test.ts:100 uses distinct increasing dates only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-604",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 68,
+        "title": "The invitation storage and deletion notes still describe plain codes only",
+        "evidence": "[ordinary mistake] Migration 039 adds an account reference to an outstanding linked invitation. Line 68 still describes the 036 columns and line 88 says a new registration after deletion carries nothing. Explain the linked exception and distinguish an outstanding link from the deleted row after use. Document compatible server versions for issuing linked codes before command rollout.",
+        "test": "Static comparison with migrations/039_linked_invitations.sql:3, src/auth/invitations.ts and README.md:66.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault searchIndex put in screens/DiscoveryScreen.tsx
+FAIL searchIndex ./a15.test.ts (6.596 s)
+  ● held tile follows identity through reordered search
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: [Function onResponderRelease]
+    Received: serializes to the same string
+
+      33 |  items=[...cards].reverse();change();await app.pass();
+      34 |  expect(tiles()[0].words).toMatch(/^calm_fox/);
+    > 35 |  expect(tiles()[1].props.onResponderRelease).toBe(held.props.onResponderRelease);
+         |                                              ^
+      36 |  up();await app.pass();expect(opened).toBe(cards[0].accountId);
+      37 | });
+      38 | const hi="Send friend request",ask="Ask a question",send="Send this question",choose="Choose other words",other="We both speak English!";
+
+      at toBe (../../../../data/astra-a15/check/a15.test.ts:35:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+fault friendIndex put in screens/FriendsScreen.tsx
+FAIL friendIndex ./a15.test.ts (5.749 s)
+  ● held tile follows identity through reordered friends
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: [Function onResponderRelease]
+    Received: serializes to the same string
+
+      33 |  items=[...cards].reverse();change();await app.pass();
+      34 |  expect(tiles()[0].words).toMatch(/^calm_fox/);
+    > 35 |  expect(tiles()[1].props.onResponderRelease).toBe(held.props.onResponderRelease);
+         |                                              ^
+      36 |  up();await app.pass();expect(opened).toBe(cards[0].accountId);
+      37 | });
+      38 | const hi="Send friend request",ask="Ask a question",send="Send this question",choose="Choose other words",other="We both speak English!";
+
+      at toBe (../../../../data/astra-a15/check/a15.test.ts:35:46)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+fault keyedSend put in screens/ProfileScreen.tsx
+FAIL searchIndex ./sendRace.test.ts
+  ● does not substitute a default request during an active touch
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "introPromptId": "hi_connect",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   },
+    + ]
+
+      54 |     await app.pass();
+      55 |     expect(app.problems).toEqual([]);
+    > 56 |     expect(sent).toEqual([]);
+         |                  ^
+      57 |   } finally {
+      58 |     app.unmount();
+      59 |     globalThis.WebSocket=socket;
+
+      at Object.toEqual (../../../../data/astra-a15/check/sendRace.test.ts:56:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL friendIndex ./sendRace.test.ts
+  ● does not substitute a default request during an active touch
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "introPromptId": "hi_connect",
+    +     "to": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   },
+    + ]
+
+      54 |     await app.pass();
+      55 |     expect(app.problems).toEqual([]);
+    > 56 |     expect(sent).toEqual([]);
+         |                  ^
+      57 |   } finally {
+      58 |     app.unmount();
+      59 |     globalThis.WebSocket=socket;
+
+      at Object.toEqual (../../../../data/astra-a15/check/sendRace.test.ts:56:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 4 failed, 2 passed, 6 total
+Tests:       4 failed, 18 skipped, 5 passed, 27 total
+Snapshots:   0 total
+Time:        18.267 s
+Ran all test suites with tests matching "held tile|does not substitute" in 3 projects.

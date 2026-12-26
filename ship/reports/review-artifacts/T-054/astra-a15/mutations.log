@@ -1,0 +1,88 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault lowPreview put in screens/ProfileScreen.tsx
+FAIL lowPreview ../../../projects/yaarian/apps/mobile/__tests__/lookWalkLight.test.ts (6.487 s)
+
+
+  ● Test suite failed to run
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+    - Array []
+    + Array [
+    +   "colour #1C1411 of \"Hi! I'd like to connect\"",
+    +   "colour #1C1411 of \"Salaam! Nice to meet you\"",
+    +   "colour #1C1411 of \"I'm new here and happy to make a friend\"",
+    +   "colour #1C1411 of \"Want to chat about culture and everyday life?\"",
+    +   "colour #1C1411 of \"Want to practise English together?\"",
+    +   "colour #1C1411 of \"We both speak English!\"",
+    +   "colour #1C1411 of \"Happy to help with English if you help with yours\"",
+    +   "colour #1C1411 of \"We share an interest in music\"",
+    +   "colour #1C1411 of \"Would love your music recommendations\"",
+    + ]
+
+       8 | afterAll(() => {
+       9 |   expect(walk.looked()).toBeGreaterThan(20);
+    > 10 |   expect([...walk.seen]).toEqual([]);
+         |                          ^
+      11 | });
+      12 |
+
+      at Object.toEqual (__tests__/lookWalkLight.test.ts:10:26)
+
+fault draftBlank put in ui/kit.tsx
+FAIL lowPreview ../../../projects/yaarian/apps/mobile/__tests__/lookWalkDark.test.ts
+
+
+  ● Test suite failed to run
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 11
+
+    - Array []
+    + Array [
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"Hi! I'd like to connect\"",
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"Salaam! Nice to meet you\"",
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"I'm new here and happy to make a friend\"",
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"Want to chat about culture and everyday life?\"",
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"Want to practise English together?\"",
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"We both speak English!\"",
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"Happy to help with English if you help with yours\"",
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"We share an interest in music\"",
+    +   "low contrast 1.00: #1C1411 on #1C1411 for \"Would love your music recommendations\"",
+    + ]
+
+       8 | afterAll(() => {
+       9 |   expect(walk.looked()).toBeGreaterThan(20);
+    > 10 |   expect([...walk.seen]).toEqual([]);
+         |                          ^
+      11 | });
+      12 |
+
+      at Object.toEqual (__tests__/lookWalkDark.test.ts:10:26)
+
+
+Test Suites: 2 failed, 4 passed, 6 total
+Tests:       46 passed, 46 total
+Snapshots:   0 total
+Time:        22.657 s
+Ran all test suites in 2 projects.
