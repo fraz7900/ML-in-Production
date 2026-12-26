@@ -16,11 +16,13 @@ import { elapsed, useTapGuard } from "./tapGuard";
 import { CoveredContext } from "./Underneath";
 import { useBackButton } from "./useBackButton";
 import { CALL_TAP_GUARD_MS } from "./useCallArrival";
+import { useSpoken } from "./useSpoken";
 
 export const BLOCK_CONFIRM_TEXT = "You won't see or reach each other any more. You can't undo this.";
 
 function BlockBack({ onKeep }: { onKeep: () => void }) {
   useBackButton(onKeep);
+  useSpoken(BLOCK_CONFIRM_TEXT);
   return null;
 }
 
@@ -155,6 +157,22 @@ export function SafetyPanel({
   };
   /** A block and a report each have their own line, so that neither takes the other's place (F-T-033-561). */
   const covered = useContext(CoveredContext);
+  const isCovered = covered();
+  const wasCovered = useRef(isCovered);
+  if (wasCovered.current && !isCovered) {
+    blockCame.current = now();
+    formOpenedAt.current = now();
+  }
+  wasCovered.current = isCovered;
+  const nameRef = useRef(name);
+  nameRef.current = name;
+  const categoryRef = useRef(category);
+  categoryRef.current = category;
+  const formKey = `${target.context} ${target.messageId}`;
+  const formKeyRef = useRef(formKey);
+  formKeyRef.current = formKey;
+  const reportFormKey = (request: SafetyRequest) =>
+    request.kind === "report" ? `${request.report.context} ${request.report.messageId}` : "";
   const reportOnWay = useSyncExternalStore(outbox?.subscribe ?? neverChanges, outbox?.getReportOnWay ?? noneOnWay);
   const say = (request: SafetyRequest, text: string, failure = false) => {
     const changed = latest.current[request.kind].text !== text;
@@ -172,9 +190,15 @@ export function SafetyPanel({
           // It has worked since: the old failure is not true any more. A Block says so (D-449), except on an ended call (D-473).
           if (request.kind === "block" && blockFailureSeen === undefined) say(request, BLOCKED_TEXT);
           else if (request.kind === "block") put(request.kind, NO_LINE);
-          else lateThanks(request);
-        } else if (unseen && request.kind === "report" && openNow.current && shownFor(personOf(request))) {
-          // The form shows the words that have just arrived, though it never saw them fail: they do not go without a word.
+          else if (reportFormKey(request) === formKeyRef.current) lateThanks(request);
+        } else if (
+          unseen &&
+          request.kind === "report" &&
+          openNow.current &&
+          shownFor(personOf(request)) &&
+          reportFormKey(request) === formKeyRef.current
+        ) {
+          // Only the form for the same message and place shows late thanks (579).
           if (request.report.text !== undefined && latestWords.current.trim() === request.report.text) lateThanks(request);
         }
         // A success nobody else acts on does here what a successful Block does here.
@@ -190,8 +214,8 @@ export function SafetyPanel({
   /** A request failed: this panel says it while it can, else the session's box does. A call holds its own Block. */
   const unread = (request: SafetyRequest, since: number) => {
     if (request.kind === "block" && blockFailureSeen?.() === true) return;
-    if (shownFor(personOf(request))) outbox?.show(request, name, since, screen);
-    else outbox?.keep(request, name, since);
+    if (shownFor(personOf(request))) outbox?.show(request, nameRef.current, since, screen);
+    else outbox?.keep(request, nameRef.current, since);
   };
 
   /**
@@ -249,6 +273,11 @@ export function SafetyPanel({
   const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraft(target.accountId, next));
   // The open form shows the words, and what is typed in it is drawn at once.
   if (isOpen && place !== undefined) outbox?.draftShownAt(target.accountId, place);
+  useEffect(() => {
+    if (!isOpen || target.messageId === undefined || outbox === null) return;
+    outbox.setOpenMessageForm(target.accountId, target.messageId);
+    return () => outbox.setOpenMessageForm(target.accountId, null);
+  }, [isOpen, target.accountId, target.messageId, outbox]);
   const latestWords = useRef(words);
   latestWords.current = words;
   const openNow = useRef(isOpen);
@@ -262,7 +291,12 @@ export function SafetyPanel({
   /** An answer that comes after the failure was said: thanks, and the form goes if nothing was changed since. */
   const lateThanks = (request: SafetyRequest) => {
     say(request, REPORT_THANKS_TEXT);
-    if (chosen.current === lastSent.current && outbox?.draft(personOf(request)) === "") setOpen(false);
+    const cleared = outbox?.draft(personOf(request)) === "" || outbox === null;
+    if (request.kind === "report") {
+      const afterWords = cleared ? "" : latestWords.current.trim();
+      setSentSnapshot(`${request.report.category} ${request.report.messageId} ${afterWords}`);
+    }
+    if (formKeyRef.current === reportFormKey(request) && cleared) setOpen(false);
   };
 
   const currentSnapshot = `${category} ${target.messageId} ${words.trim()}`;
@@ -270,29 +304,36 @@ export function SafetyPanel({
 
   const submitReport = () => {
     if (isOpen && !formGuard()) return Promise.resolve();
+    const sentFormKey = formKeyRef.current;
     const tapped = chosen.current;
-    const snap = currentSnapshot;
     lastSent.current = tapped;
     const text = words.trim();
     if (category === null || alreadySent || outbox?.reportUnderWay(true) === false) return Promise.resolve();
+    const sentCategory = category;
+    const sentMessageId = target.messageId;
     const report = {
       targetAccountId: target.accountId,
       context: target.context,
-      category,
+      category: sentCategory,
       ...(text === "" ? {} : { text }),
-      ...(target.messageId === undefined ? {} : { messageId: target.messageId }),
+      ...(sentMessageId === undefined ? {} : { messageId: sentMessageId }),
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
     const request: SafetyRequest = { kind: "report", report };
     const finish = () => {
-      // Only the form that sent this report says thanks or changes its words (579).
-      if (chosen.current !== tapped) return;
+      // Bound to message and place (579), not to reason (626 / F-T-033-862).
+      if (formKeyRef.current !== sentFormKey) return;
       say(request, REPORT_THANKS_TEXT);
-      setSentSnapshot(snap);
       const nowWords = (outbox === null ? latestWords.current : outbox.draft(target.accountId)).trim();
-      if (nowWords !== "" && nowWords !== text) return;
+      if (nowWords !== "" && nowWords !== text) {
+        setSentSnapshot(`${sentCategory} ${sentMessageId} ${text}`);
+        return;
+      }
+      // Remember the state AFTER the success (empty words), so Send stays off until edited (578b).
+      setSentSnapshot(`${sentCategory} ${sentMessageId} `);
       setOwn("");
-      setOpen(false);
+      // Leave the form open if the user picked another reason while sending (F-T-033-862 / 626).
+      if (categoryRef.current === sentCategory) setOpen(false);
     };
     return run(request, () => api.report(report), REPORT_THANKS_TEXT, finish, true).finally(() => outbox?.reportUnderWay(false));
   };
@@ -322,6 +363,9 @@ export function SafetyPanel({
           kind="danger"
           onPressIn={confirmGuard.pressIn}
           onPressOut={confirmGuard.pressOut}
+          {...(confirmGuard.touchStart === undefined ? {} : { onTouchStart: confirmGuard.touchStart })}
+          {...(confirmGuard.touchEnd === undefined ? {} : { onTouchEnd: confirmGuard.touchEnd })}
+          {...(confirmGuard.touchCancel === undefined ? {} : { onTouchCancel: confirmGuard.touchCancel })}
           onPress={() => {
             if (!confirmGuard()) return;
             setConfirmingBlock(false);
@@ -339,17 +383,20 @@ export function SafetyPanel({
         <Button
           label="Block"
           kind="link"
-          onPressIn={isOpen ? () => {
+          onPressIn={isOpen && !inCall ? () => {
             blockReady?.pressIn?.();
             formGuard.pressIn();
           } : blockReady?.pressIn}
-          onPressOut={isOpen ? () => {
+          onPressOut={isOpen && !inCall ? () => {
             blockReady?.pressOut?.();
             formGuard.pressOut();
           } : blockReady?.pressOut}
+          {...(isOpen && !inCall && formGuard.touchStart !== undefined ? { onTouchStart: formGuard.touchStart } : {})}
+          {...(isOpen && !inCall && formGuard.touchEnd !== undefined ? { onTouchEnd: formGuard.touchEnd } : {})}
+          {...(isOpen && !inCall && formGuard.touchCancel !== undefined ? { onTouchCancel: formGuard.touchCancel } : {})}
           onPress={() => {
             if (blockReady?.() === false) return;
-            if (isOpen && !formGuard()) return;
+            if (isOpen && !inCall && !formGuard()) return;
             if (inCall) return performBlock();
             blockCame.current = now();
             setConfirmingBlock(true);
@@ -371,6 +418,9 @@ export function SafetyPanel({
             disabled={reportOnWay || category === null || alreadySent}
             onPressIn={formGuard.pressIn}
             onPressOut={formGuard.pressOut}
+            {...(formGuard.touchStart === undefined ? {} : { onTouchStart: formGuard.touchStart })}
+            {...(formGuard.touchEnd === undefined ? {} : { onTouchEnd: formGuard.touchEnd })}
+            {...(formGuard.touchCancel === undefined ? {} : { onTouchCancel: formGuard.touchCancel })}
             onPress={() => void submitReport()}
           />
         </View>

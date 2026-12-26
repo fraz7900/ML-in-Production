@@ -9,6 +9,7 @@ import { SafetyPanel } from "../src/ui/ReportPanel";
 import { incoming, ringing } from "../test-support/callFakes";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeMessage } from "../test-support/fixtures";
 import { memoryStorage, sessionOf } from "../test-support/storageFakes";
+import { BackHandler } from "react-native";
 
 const ORIGINS = { http: "https://api.example.test", ws: "wss://api.example.test" };
 const THANKS = "Thanks, we received your report.";
@@ -82,7 +83,7 @@ function startReal() {
   const owner = appOwnerFor(store, { origins: ORIGINS, fetchImpl });
 
   const buttons = (label: string) =>
-    app.drawn().filter((d) => d.touchable && d.props.accessibilityRole === "button" && d.words === label);
+    app.drawn().filter((d) => typeof d.type === "string" && d.touchable && d.props.accessibilityRole === "button" && d.words === label);
   const has = (label: string) => buttons(label).length > 0 && buttons(label).some((b) => b.props.disabled !== true);
   const hit = (label: string, index = 0) => {
     const list = buttons(label);
@@ -296,5 +297,70 @@ test("403: a late failure after the person is gone does not put their removed ha
   await c.app.pass(3_000);
   expect(c.app.text()).toContain("may not have been sent");
   expect(c.app.text()).not.toContain("calm_fox");
+  c.done();
+});
+
+test("k6: a form open from its first drawing (Report message) guards Send report for 500 ms", async () => {
+  const c = startReal();
+  await c.openChat();
+  await c.tap("Report message", 0);
+  await c.tap("Harassment");
+  await c.tap("Send report");
+  await c.app.pass(100);
+  expect(c.reports).toEqual([]);
+  await c.app.pass(500);
+  await c.tap("Send report");
+  await c.app.pass(100);
+  expect(c.reports).toHaveLength(1);
+  c.done();
+});
+
+test("k7: Android Back button closes the Block confirmation question and nothing else", async () => {
+  const listeners: (() => boolean)[] = [];
+  jest.spyOn(BackHandler, "addEventListener").mockImplementation(((_evt: string, cb: () => boolean) => {
+    listeners.push(cb);
+    return { remove: () => undefined };
+  }) as never);
+  const c = startReal();
+  await c.openChat();
+  await c.tap("Block");
+  expect(c.app.text()).toContain("Block calm_fox?");
+  expect(listeners.length).toBeGreaterThan(0);
+  const handled = listeners.at(-1)!();
+  await c.app.pass(20);
+  expect(handled).toBe(true);
+  expect(c.app.text()).not.toContain("Block calm_fox?");
+  expect(c.blocks).toEqual([]);
+  c.done();
+});
+
+test("k13: red Block button uses touchStart so a finger down before 500 ms is refused even after 600 ms", async () => {
+  const c = startReal();
+  await c.openChat();
+  await c.tap("Block");
+  await c.app.pass(100);
+  const b = c.buttons("Block").at(-1)!;
+  (b.props.onTouchStart as (() => void) | undefined)?.();
+  await c.app.pass(600);
+  (b.props.onTouchEnd as (() => void) | undefined)?.();
+  (b.props.onClick as ((e: object) => void) | undefined)?.({});
+  await c.app.pass(50);
+  expect(c.blocks).toEqual([]);
+  c.done();
+});
+
+test("k14: Send report button uses touchStart so a finger down before 500 ms is refused even after 600 ms", async () => {
+  const c = startReal();
+  await c.openChat();
+  await c.tap("Report message", 0);
+  await c.tap("Harassment");
+  await c.app.pass(100);
+  const b = c.buttons("Send report")[0]!;
+  (b.props.onTouchStart as (() => void) | undefined)?.();
+  await c.app.pass(600);
+  (b.props.onTouchEnd as (() => void) | undefined)?.();
+  (b.props.onClick as ((e: object) => void) | undefined)?.({});
+  await c.app.pass(50);
+  expect(c.reports).toEqual([]);
   c.done();
 });

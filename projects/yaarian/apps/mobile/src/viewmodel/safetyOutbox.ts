@@ -108,6 +108,8 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly drafts = new Map<AccountId, string>();
   /** Where the words of a person were typed or shown. */
   private readonly places = new Map<AccountId, ReadonlySet<string>>();
+  /** Which message's report form is currently showing the person's draft (579). */
+  private readonly openMessageForm = new Map<AccountId, string>();
   /** For each report: when it was last sent from a form, and whether every answer to it was a clear refusal. */
   private readonly written = new Map<string, number>();
   private readonly refused = new Map<string, boolean>();
@@ -167,15 +169,23 @@ export class SafetyOutbox implements ScopeOwned {
     if (this.places.get(accountId)?.has(place) === true) this.setDraft(accountId, "");
   }
 
+  /** Tracks which message's report form is currently open for `accountId` (579). */
+  setOpenMessageForm(accountId: AccountId, messageId: string | null): void {
+    if (messageId === null) this.openMessageForm.delete(accountId);
+    else this.openMessageForm.set(accountId, messageId);
+  }
+
   private forgetDraft(accountId: AccountId): void {
     this.drafts.delete(accountId);
     this.places.delete(accountId);
   }
 
-  /** The words that were sent are done with; others that were typed since stay. */
+  /** The words that were sent are done with; others that were typed since, or shown in another message's form (579), stay. */
   private forgetDraftOf(request: SafetyRequest): void {
     if (request.kind !== "report" || request.report.text === undefined) return;
     const person = request.report.targetAccountId;
+    const shownMsg = this.openMessageForm.get(person);
+    if (shownMsg !== undefined && request.report.messageId !== undefined && shownMsg !== request.report.messageId) return;
     if (this.draft(person).trim() === request.report.text) this.forgetDraft(person);
   }
 
@@ -369,7 +379,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    for (const held of [this.drafts, this.places, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
+    for (const held of [this.drafts, this.places, this.openMessageForm, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();

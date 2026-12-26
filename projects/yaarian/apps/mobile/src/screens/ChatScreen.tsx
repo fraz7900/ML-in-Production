@@ -10,6 +10,8 @@ import { useResync } from "../hooks/useResync";
 import { Button, Field, Notice, Row, Screen, Tile } from "../ui/kit";
 import { SafetyPanel } from "../ui/ReportPanel";
 import { SaidError } from "../ui/SaidError";
+import { elapsed, useTapGuard } from "../ui/tapGuard";
+import { CALL_TAP_GUARD_MS } from "../ui/useCallArrival";
 import { space, TOUCH_HEIGHT } from "../ui/theme";
 import { themed, useText } from "../ui/useStyles";
 import { CHAT_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
@@ -111,6 +113,13 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     />
   );
   const reportingMessage = reporting !== null;
+  const backGuardSince = useRef(Number.NEGATIVE_INFINITY);
+  const wasReporting = useRef(reportingMessage);
+  if (reportingMessage !== wasReporting.current) {
+    backGuardSince.current = elapsed();
+    wasReporting.current = reportingMessage;
+  }
+  const backGuard = useTapGuard(elapsed, backGuardSince, CALL_TAP_GUARD_MS);
 
   return (
     <View style={styles.root}>
@@ -120,7 +129,11 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
           accessibilityElementsHidden={reportingMessage}
           importantForAccessibility={reportingMessage ? "no-hide-descendants" : "auto"}
         >
-          <Screen title={gone ? "Report" : friendship.friendHandle} onBack={gone ? onGone : onBack}>
+          <Screen
+            title={gone ? "Report" : friendship.friendHandle}
+            onBack={gone ? onGone : () => { if (backGuard()) onBack(); }}
+            {...(gone ? {} : { backGuard })}
+          >
             {gone ? (
               reportOnly ? <SaidError text={CHAT_GONE_REPORT_TEXT} /> : null
             ) : (
@@ -167,7 +180,12 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
         </View>
       )}
       {reportingMessage ? (
-        <Screen title="Report" onBack={gone ? onGone : () => setReporting(null)} focusTitle>
+        <Screen
+          title="Report"
+          onBack={gone ? onGone : () => { if (backGuard()) setReporting(null); }}
+          {...(gone ? {} : { backGuard })}
+          focusTitle
+        >
           {gone && reportOnly ? <SaidError text={CHAT_GONE_REPORT_TEXT} /> : null}
           <Text style={look.strong}>About this message:</Text>
           <Tile>

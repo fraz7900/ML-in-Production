@@ -5,6 +5,7 @@ import { UPDATE_LINE } from "../viewmodel/updateTexts";
 import { radius, space, TOUCH_HEIGHT, type } from "./theme";
 import { UpdateContext } from "./updateContext";
 import { themed, useColours, useText } from "./useStyles";
+import type { TapGuard } from "./tapGuard";
 
 const never = () => () => undefined;
 
@@ -29,14 +30,27 @@ function FocusedTitle({ title }: { title: string }) {
   );
 }
 
-export function Screen({ title, children, onBack, focusTitle = false }: { title: string; children: ReactNode; onBack?: () => void; focusTitle?: boolean }) {
+export function Screen({ title, children, onBack, backGuard, focusTitle = false }: { title: string; children: ReactNode; onBack?: () => void; backGuard?: TapGuard; focusTitle?: boolean }) {
   const styles = useStyles();
   const text = useText();
   return (
     <View style={styles.screen}>
       <StatusLetters />
       <View style={styles.header}>
-        {onBack === undefined ? null : <Button label="Back" onPress={onBack} kind="link" />}
+        {onBack === undefined ? null : (
+          <Button
+            label="Back"
+            onPress={onBack}
+            kind="link"
+            {...(backGuard === undefined ? {} : {
+              onPressIn: backGuard.pressIn,
+              onPressOut: backGuard.pressOut,
+              onTouchStart: backGuard.touchStart,
+              onTouchEnd: backGuard.touchEnd,
+              onTouchCancel: backGuard.touchCancel,
+            })}
+          />
+        )}
         {focusTitle ? (
           <FocusedTitle title={title} />
         ) : (
