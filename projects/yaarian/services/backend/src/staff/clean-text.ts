@@ -94,11 +94,17 @@ function wrap(line: string, room: number): string[] {
 }
 
 /**
+ * A text that a person wrote or chose. It is not a string, so the compiler refuses to print it as one: `framed` takes it.
+ */
+export interface Theirs { readonly unframed: string }
+
+/**
  * The lines to print for a person's text, none wider than `width` columns.
  * Column counts are only close: they go by code point, and terminals differ on
  * emoji, ambiguous-width signs and Indic scripts.
  */
-export function framed(text: string | null | undefined, width: number): string[] {
+export function framed(words: string | Theirs | null | undefined, width: number): string[] {
+  const text = typeof words === "object" ? words?.unframed : words;
   if (!Number.isInteger(width) || width < MIN_WIDTH) {
     throw new RangeError(`width must be a whole number of at least ${MIN_WIDTH}`);
   }

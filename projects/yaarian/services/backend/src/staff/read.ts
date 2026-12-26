@@ -1,0 +1,174 @@
+// T-053 K3a: what staff see of reports. All reading for the staff command is here and in report.ts. Each answer writes its log
+// line and reads in one transaction, and gives what it read only after the COMMIT is confirmed: no line, no text. Every answer
+// is parsed by a strict shape, so a column that a query picks up by mistake refuses the whole answer. Nothing is told of a
+// report about the reader but how many are open.
+import type { Pool, PoolClient } from "pg";
+import { z } from "zod";
+
+import { transactWithin } from "../budget.js";
+import { one } from "../db.js";
+import { HttpError } from "../http.js";
+import { writeStaffLog } from "./store.js";
+
+export const PAGE_SIZE = 10;
+const READ_BUDGET_MS = 2_000;
+const URGENT = ["minor_safety", "threats_or_violence", "self_harm"];
+
+// `account`: the reader's own Yaarian account (STAFF_ACCOUNT). Without it, nothing is hidden or asked about.
+export interface Reader { staff: string; account?: string }
+
+export const count = z.int().nonnegative();
+export const reason = z.string().nullable();
+export const until = z.date().nullable();
+// A text of a person (clean-text.ts `Theirs`): only `framed` prints it.
+export const theirs = z.strictObject({ unframed: z.string() });
+export const wrap = (text: string | null) => text === null ? null : { unframed: text };
+const ReportList = z.strictObject({
+  page: count, lines: count, reports: count,
+  // Reports about the reader: their number, and until when the longest of them is kept.
+  aboutYou: z.strictObject({ reports: count, keptUntil: until }),
+  // Of the reports of one line: how many there are, how many nobody has opened, and whether any is preserved.
+  list: z.array(z.strictObject({ reportId: z.string(), category: z.string(), context: z.string(), at: z.date(),
+    urgent: z.boolean(), unopened: count, preserved: z.boolean(), count })),
+});
+const InForce = z.strictObject({
+  page: count, total: count,
+  list: z.array(z.strictObject({ accountId: z.string(), handle: theirs.nullable(), status: z.string(), until, reason,
+    own: z.boolean(), deletedByPerson: z.boolean(), reports: count.nullable(), reporterBlocked: z.boolean().nullable() })),
+});
+export type ReportList = z.infer<typeof ReportList>;
+export type InForce = z.infer<typeof InForce>;
+
+export type Shown<T> = { answer: "shown"; view: T } | { answer: "busy" | "not_shown" };
+
+// Fixed words only: a database error carries rows.
+export async function logged<T>(pool: Pool, work: (db: PoolClient) => Promise<T>):
+  Promise<T | { answer: "busy" | "not_shown" }> {
+  try {
+    return await transactWithin(pool, READ_BUDGET_MS, work);
+  } catch (error) {
+    return { answer: error instanceof HttpError && error.status === 503 ? "busy" : "not_shown" };
+  }
+}
+
+// One person is all accounts of one phone.
+export const PERSON = (a: string) => `COALESCE(${a}.line_id::text, ${a}.id)`;
+export async function lineOf(db: PoolClient, id: string): Promise<string[]> {
+  // Two halves, so that each uses an index.
+  return (await db.query<{ id: string }>(`SELECT id FROM accounts WHERE id = $1
+    UNION SELECT b.id FROM accounts a JOIN accounts b ON b.line_id = a.line_id WHERE a.id = $1`, [id])).rows
+    .map((row) => row.id);
+}
+
+// A person as staff are told of them, from any account of the phone: by the living account, and without one by the newest.
+// A closed account's name may hold its id (auth/replace.ts), so only a living account has a handle: null says that the
+// person no longer has an account. Every screen asks here, so that no two say different things about one person.
+export interface Standing {
+  id: string; handle: string | null; status: string; until: Date | null; reason: string | null; deletedByPerson: boolean;
+}
+export async function standing(db: PoolClient, id: string): Promise<Standing> {
+  return (await one<Standing>(db, `SELECT a.id, CASE WHEN a.status <> 'closed' THEN a.handle END AS handle, a.status,
+      a.suspended_until AS until,
+      CASE WHEN a.status IN ('suspended', 'banned') THEN COALESCE(a.status_reason, 'rules') END AS reason,
+      EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson"
+    FROM accounts a WHERE a.id = ANY($1) ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`,
+  [await lineOf(db, id)]))!;
+}
+
+// Either way round, between an account of $1 and one of $2.
+export const between = (a: string, b: string) =>
+  `((${a} = ANY($1) AND ${b} = ANY($2)) OR (${a} = ANY($2) AND ${b} = ANY($1)))`;
+
+// An account that is set and not there would leave the protection off without a word.
+export async function ownIds(db: PoolClient, { account }: Reader): Promise<string[]> {
+  if (account === undefined) return [];
+  if (await readerState(db, account) !== "ok") throw new Error("staff_account_unknown");
+  return lineOf(db, account);
+}
+
+// `account_gone`: there is no living account on its phone, so a reader who registered anew would not be hidden.
+export async function checkReader(db: Pool | PoolClient, account: string): Promise<"ok" | "no_account" | "account_gone"> {
+  return readerState(db, account);
+}
+async function readerState(db: Pool | PoolClient, account: string) {
+  const found = await one<{ living: boolean }>(db, `SELECT EXISTS (SELECT 1 FROM accounts b
+      WHERE (b.id = a.id OR b.line_id = a.line_id) AND b.status <> 'closed') AS living FROM accounts a WHERE a.id = $1`,
+  [account]);
+  return !found ? "no_account" : found.living ? "ok" : "account_gone";
+}
+
+const OPEN = `WITH open AS (
+  SELECT r.id, r.category, r.context, r.created_at, r.opened_at, r.preserved, r.category = ANY($2) AS urgent,
+    ${PERSON("a")} AS by_person, ${PERSON("b")} AS about_person
+  FROM reports r JOIN accounts a ON a.id = r.reporter JOIN accounts b ON b.id = r.target
+  WHERE r.closed_at IS NULL AND r.target <> ALL($1))`;
+
+export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown<ReportList>> {
+  return logged(pool, async (db) => {
+    const mine = await ownIds(db, reader);
+    await writeStaffLog(db, { staff: reader.staff, action: "list" });
+    // A line stands for one person's reports about one other: the most urgent of them, then the oldest.
+    const list = (await db.query(`${OPEN}, lines AS (
+        SELECT DISTINCT ON (by_person, about_person) *, count(*) OVER pair::int AS count,
+          count(*) FILTER (WHERE opened_at IS NULL) OVER pair::int AS unopened, bool_or(preserved) OVER pair AS any_preserved
+        FROM open WINDOW pair AS (PARTITION BY by_person, about_person)
+        ORDER BY by_person, about_person, urgent DESC, created_at, id)
+      SELECT id AS "reportId", category, context, created_at AS at, urgent, unopened, any_preserved AS preserved, count
+      FROM lines ORDER BY urgent DESC, created_at, id LIMIT $3 OFFSET $4`,
+    [mine, URGENT, PAGE_SIZE, page * PAGE_SIZE])).rows;
+    const totals = await one(db, `${OPEN} SELECT count(*)::int AS reports,
+        count(DISTINCT (by_person, about_person))::int AS lines
+      FROM open`, [mine, URGENT]);
+    const aboutYou = await one(db, `SELECT count(*)::int AS reports, max(retain_until) AS "keptUntil"
+      FROM reports WHERE closed_at IS NULL AND target = ANY($1)`, [mine]);
+    return { answer: "shown" as const, view: ReportList.parse({ page, ...totals, aboutYou, list }) };
+  });
+}
+
+const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ preserved: z.boolean(), closed: z.boolean() }),
+  z.strictObject({ gone: z.literal(true) })]);
+export type Now = z.infer<typeof Now>;
+
+// What is true now, for after a decision whose outcome is not known: of a person by any account, or of a report.
+export function stateNow(pool: Pool, reader: Reader, about: { accountId: string } | { reportId: string }):
+  Promise<Shown<Now>> {
+  return logged(pool, async (db) => {
+    await writeStaffLog(db, { staff: reader.staff, action: "list" });
+    const found = "accountId" in about ? { status: (await standing(db, about.accountId)).status }
+      : await one(db, "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [about.reportId]);
+    return { answer: "shown" as const, view: Now.parse(found ?? { gone: true }) };
+  });
+}
+
+// The kept reports about a person, and whether one of those who sent them has blocked the person. With no report left that
+// is not known, and it is not said to be no.
+async function reportsAbout(db: PoolClient, about: string[]) {
+  return one(db, `WITH sent AS (SELECT reporter FROM reports WHERE target = ANY($1)),
+    senders AS (SELECT reporter AS id FROM sent
+      UNION SELECT p.id FROM sent JOIN accounts a ON a.id = sent.reporter JOIN accounts p ON p.line_id = a.line_id)
+    SELECT (SELECT count(*)::int FROM sent) AS reports,
+      CASE WHEN EXISTS (SELECT 1 FROM sent) THEN EXISTS (SELECT 1 FROM blocks
+        WHERE blocker IN (SELECT id FROM senders) AND target = ANY($1)) END AS "reporterBlocked"`, [about]);
+}
+
+// Every suspension and ban, so that a lift is possible when the report is gone.
+export function inForce(pool: Pool, reader: Reader, page = 0): Promise<Shown<InForce>> {
+  return logged(pool, async (db) => {
+    const mine = await ownIds(db, reader);
+    await writeStaffLog(db, { staff: reader.staff, action: "list" });
+    const barred = "FROM accounts x WHERE x.status IN ('suspended', 'banned')";
+    // The ten first, then what is said about them: the counts are not worked out for the people on the pages before.
+    const chosen = (await db.query<{ id: string }>(`SELECT x.id ${barred} ORDER BY lower(x.handle), x.id LIMIT $1 OFFSET $2`,
+      [PAGE_SIZE, page * PAGE_SIZE])).rows;
+    const list = [];
+    for (const { id } of chosen) {
+      const person = await standing(db, id);
+      const own = mine.includes(id);
+      list.push({ accountId: id, handle: wrap(person.handle), status: person.status, until: person.until, reason: person.reason,
+        own, deletedByPerson: person.deletedByPerson,
+        ...own ? { reports: null, reporterBlocked: null } : await reportsAbout(db, await lineOf(db, id)) });
+    }
+    const total = await one(db, `SELECT count(*)::int AS total ${barred}`);
+    return { answer: "shown" as const, view: InForce.parse({ page, ...total, list }) };
+  });
+}
