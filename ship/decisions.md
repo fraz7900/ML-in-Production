@@ -6549,3 +6549,11 @@ six are the recommended options"). The operator's message, quoted:
 - The user has chosen one of three looks for the app and named new features, with three choices about them. The words and the plan with sizes are in a local file, as every proposal for features before (this repository is public). Nothing of it is built before the user has answered the questions 36 to 38; the repairs for the first outside test stay first.
 - What it changes now: the design of the erasing job (T-052 E6) must hold a list that a new table cannot escape.
 - `PROJECT.md` is unchanged. Whatever goes against its product rules needs a pull request that the user merges first.
+
+## D-532 (2026-12-25, 22:15 EST): orchestrator (owner of T-052): the design of the erasing job goes to the second reviewer
+
+- `T-052/e6-design.md` (measured in a test database) is accepted as the basis, subject to Astra's check; no code before that. The job begins two days before the promised date, goes in small steps, counts what is left before it says "finished", and keeps a shell of the account.
+- One rule of it changes what people can do, the same for everybody: with somebody who is no longer there for you, the server answers about old requests, calls and messages for 28 days. An old message can then no longer be reported, the person still can. Without it, the day of the erasing would show who was deleted and so who has blocked. Accepted by the orchestrator; the user is told and may object.
+- Before the first person outside is let in: E6a (table map, migration) and E6b (a list of deletions that is kept apart from the backups, so that a restore does not bring deleted people back).
+- The model test is written by another author than the job.
+- Asked of the user: 39 (how long a deleted name stays taken), 40 (how long a chat is kept that ended by a block), 41 (more exact words in the app), 42 (how long backups are kept).
