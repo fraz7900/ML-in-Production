@@ -63,7 +63,7 @@ export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
   const { accountId } = await signOut(tx.db, key, heldCall);
   const closed = await closeRow(tx.db, key, onlyIf);
   if (!closed) return undefined;
-  if (between !== "nothing") await uncommitted(between(closed.lineId));
+  if (between !== "nothing") await uncommitted(() => between(closed.lineId));
   await endOpen(tx, accountId, heldCall);
   return closed;
 }
@@ -72,14 +72,15 @@ export async function closeAccount(tx: ClosingTransaction, key: AccountKey,
 export async function endForBarred(tx: ClosingTransaction, key: AccountKey,
   { between, heldCall }: { between: () => Promise<void>; heldCall: Closing["heldCall"] }): Promise<void> {
   const { accountId } = await signOut(tx.db, key, heldCall);
-  await uncommitted(between());
+  await uncommitted(between);
   await endOpen(tx, accountId, heldCall);
 }
 
-// An error marked to commit would store a closing that has done only half: it goes up unmarked (F-T-052-211).
-async function uncommitted(between: Promise<void>): Promise<void> {
+// An error marked to commit would store a closing that has done only half: it goes up unmarked (F-T-052-211). The
+// function is called in here, so that a throw before its promise does too (F-T-051-346).
+async function uncommitted(between: () => Promise<void>): Promise<void> {
   try {
-    await between;
+    await between();
   } catch (error) {
     if (error instanceof HttpError && error.commit) throw new HttpError(error.status, error.code, false, error.logCode);
     throw error;

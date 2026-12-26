@@ -16,7 +16,7 @@ import { idleMedia, tableLock, type ParkTable } from "../pair-lock-harness.js";
 import type { Services } from "../services.js";
 import { callPeople, type Person } from "../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../test-db.js";
-import { closeAccount, type Closing } from "./close-account.js";
+import { closeAccount, endForBarred, type Closing } from "./close-account.js";
 
 const today: Closing = { onlyIf: "not-closed", between: "nothing", heldCall: "skip", mark: "none", erase: "nothing" };
 const waiting: Closing = { ...today, heldCall: "wait" };
@@ -201,16 +201,32 @@ describe.skipIf(skipDbTests)("T-052 E2: one function closes an account (requires
   });
 
   // F-T-052-211: an error marked to commit would leave the row closed and everything else open.
-  it.each([["without a budget", undefined], ["within a budget", 5_000]] as const)(
-    "commits nothing when `between` fails with an error marked to commit, %s", async (_, budget) => {
+  // F-T-051-346, 347: also one thrown before a promise is returned, and in the closing of a barred account too.
+  const marked = () => new HttpError(409, "conflict", true);
+  const failing = [
+    ["its promise fails", async (): Promise<void> => { throw marked(); }],
+    ["it throws at once", (): Promise<void> => { throw marked(); }],
+  ] as const;
+  const closings = [
+    ["a closing", (db: PoolClient, deliver: Deliver, key: AccountKey, between: () => Promise<void>) =>
+      close(db, deliver, key, { ...today, between })],
+    ["a barred account's end", (db: PoolClient, deliver: Deliver, key: AccountKey, between: () => Promise<void>) =>
+      endForBarred({ db, deliver, services }, key, { between, heldCall: "skip" })],
+  ] as const;
+  it("commits nothing when `between` marks its error to commit, however it fails, in either closing", async () => {
+    // One account for every case: nothing is stored, so each finds it as the first did.
     const of = await busy();
-    await expect(change(suite.pool, async (db, deliver) => {
-      await close(db, deliver, await keyOf(db, of.id), { ...today, between: async () => {
-        throw new HttpError(409, "conflict", true);
-      } });
-    }, budget)).rejects.toMatchObject({ status: 409, code: "conflict", commit: false });
-    expect([(await account(of.id)).status, (await account(of.id)).sessions, await states(of), sent])
-      .toEqual(["active", 1, untouched, []]);
+    for (const [what, run] of closings) {
+      for (const [how, between] of failing) {
+        for (const budget of [undefined, 5_000]) {
+          const which = `${what}, ${how}, budget ${budget}`;
+          await expect(change(suite.pool, async (db, deliver) => { await run(db, deliver, await keyOf(db, of.id), between); }, budget),
+            which).rejects.toMatchObject({ status: 409, code: "conflict", commit: false });
+          expect([(await account(of.id)).status, (await account(of.id)).sessions, await states(of), sent], which)
+            .toEqual(["active", 1, untouched, []]);
+        }
+      }
+    }
   });
 
   // F-T-052-226: the proof holds under the mark of its own transaction, not under a later one on the same client.
