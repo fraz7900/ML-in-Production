@@ -24,6 +24,8 @@ export interface EventSocketOptions<E = ServerEvent> {
   onStatus: (status: SocketStatus) => void;
   /** The connection that is open has stood for a while. */
   onStood?: () => void;
+  /** Subscribes to foreground returns: resets the wait and pulls a longer pending retry forward. Returns an unsubscribe. */
+  onForeground?: (listener: () => void) => () => void;
   createSocket?: SocketFactory;
   /** Source of chance in [0, 1) for the waits between connections. */
   chance?: () => number;
@@ -70,10 +72,29 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
   let stopped = false;
   let backoff = INITIAL_BACKOFF_MS;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let timerDueAt: number | null = null;
+  let lastAttemptAt = 0;
+  let inFlight = false;
   let socket: SocketLike | null = null;
   let standing: ReturnType<typeof setTimeout> | undefined;
 
+  const firstWait = () => {
+    const draw = options.chance ?? chance;
+    return INITIAL_BACKOFF_MS - Math.floor(draw() * INITIAL_BACKOFF_MS * BACKOFF_SPREAD_SHARE) + Math.floor(draw() * RECONNECT_SCATTER_MS);
+  };
+
+  const scheduleOpen = (delayMs: number) => {
+    timerDueAt = Date.now() + delayMs;
+    timer = setTimeout(() => {
+      timer = null;
+      timerDueAt = null;
+      open();
+    }, delayMs);
+  };
+
   const open = () => {
+    inFlight = true;
+    lastAttemptAt = Date.now();
     options.onStatus("connecting");
     const current = create(options.url, [subprotocol, token]);
     socket = current;
@@ -97,28 +118,44 @@ function connect<E>(options: EventSocketOptions<E>, subprotocol: string, parse: 
       if (frame.kind === "event") options.onEvent(frame.event);
       if (frame.kind === "update_required") {
         stopped = true;
+        inFlight = false;
         clearTimeout(standing);
         options.onStatus("update_required");
         current.close();
       }
     };
     current.onclose = () => {
+      inFlight = false;
       clearTimeout(standing);
       if (stopped) return;
       options.onStatus("closed");
       const draw = options.chance ?? chance;
-      const scatter = backoff === INITIAL_BACKOFF_MS ? Math.floor(draw() * RECONNECT_SCATTER_MS) : 0;
-      timer = setTimeout(open, backoff - Math.floor(draw() * backoff * BACKOFF_SPREAD_SHARE) + scatter);
+      // Extra wait by chance up to the third wait (1, 2, 4 s) so a second restart is not followed by a rush (F-T-048-538).
+      const scatter = backoff <= 4 * INITIAL_BACKOFF_MS ? Math.floor(draw() * RECONNECT_SCATTER_MS) : 0;
+      scheduleOpen(backoff - Math.floor(draw() * backoff * BACKOFF_SPREAD_SHARE) + scatter);
       backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
     };
     current.onerror = () => current.close();
   };
 
+  const stopForeground = options.onForeground?.(() => {
+    if (stopped) return;
+    backoff = INITIAL_BACKOFF_MS;
+    if (inFlight || timer === null || timerDueAt === null) return;
+    const targetAt = Math.max(Date.now(), lastAttemptAt + firstWait());
+    if (targetAt >= timerDueAt) return;
+    clearTimeout(timer);
+    scheduleOpen(Math.max(0, targetAt - Date.now()));
+  });
+
   open();
   return () => {
     stopped = true;
+    stopForeground?.();
     clearTimeout(standing);
     if (timer !== null) clearTimeout(timer);
+    timer = null;
+    timerDueAt = null;
     socket?.close();
   };
 }

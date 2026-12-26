@@ -56,9 +56,12 @@ switched on.
 **A suspension (T-053).** Our server's 403 `{"error":"suspended"}` to any signed-in request is recognised in one place in
 `ApiClient`, before the caller hears anything; the key stays. `AuthController` then suspends the scope: every owned object
 is closed but those with `hold` (the box of reports), nothing new is made, and `App` shows one screen instead of
-`SignedInApp`, which closes the socket. `GET /v1/account/status` alone says how the account stands: asked after the 403,
-on "Check again", at a return to the app, after a renewal, and once when an open socket closes. Only `active` opens the
-app again, with new objects and fresh reads; no answer and a server without the route change nothing.
+`SignedInApp`, which closes the socket. `GET /v1/account/status` alone says how the account stands: asked after the 403, on "Check again", at a return to the
+app (while barred, or after 60 s during a watch), after a renewal (while barred), after an accepted events connection
+is lost (0 to 10 s, never less than 60 s after the last question on this sign-in, either clock; a watch waiting longer
+is put forward), or after the third refused connection (0 to 10 s, then every 5 to 7 minutes). Never two watch questions
+at once. An answer asked for before a connection was accepted opens or bars nothing. Only `active` opens the app again,
+with new objects and fresh reads; no answer and a server without the route change nothing.
 
 ## 2. Resource state and ordering
 

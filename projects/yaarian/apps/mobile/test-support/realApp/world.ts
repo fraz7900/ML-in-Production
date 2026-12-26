@@ -4,6 +4,7 @@ import * as React from "react";
 import { AppState } from "react-native";
 
 import { AppRoot } from "../../App";
+import { appOwnerFor } from "../../src/session/appOwner";
 import { SessionStore } from "../../src/session/sessionStore";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeMessage, makeRequest } from "../fixtures";
 import { accountFor, memoryStorage, sessionOf } from "../storageFakes";
@@ -61,6 +62,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
     }
     if (server.refusal !== null) return no(server.refusal === "unauthorized" ? 401 : 403, server.refusal);
     if (line === "POST /v1/session/renew") return jsonResponse({ expiresAt: in30Days() });
+    if (line === "GET /v1/account/status") return jsonResponse({ status: "active" });
     if (line === "DELETE /v1/session" || line === "POST /v1/reports") return empty();
     if (line === "DELETE /v1/account") return jsonResponse({ eraseBy: in30Days() });
     if (line === "POST /v1/blocks") {
@@ -142,6 +144,7 @@ export function startApp({ signedIn = true, locked = false } = {}) {
     await online();
   };
   const unmount = () => {
+    appOwnerFor(store, { origins: ORIGINS, fetchImpl }).auth.connectionOpened(); // app-level watch outlives the unmounted screen (D-342)
     app.unmount();
     phone.WebSocket = realSocket;
   };

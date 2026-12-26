@@ -67,10 +67,10 @@ export interface SignedInAppProps {
   /** Called when an open event socket has stood for a while (F-T-048-509). */
   onStood?: () => void;
   /**
-   * Called when the connection is not to be had: a socket that stood is lost (the server also closes it for a suspended
-   * account, T-053), or three in a row have failed or closed soon (D-351). What follows is the caller's.
+   * Called when the connection is not to be had: an accepted socket is lost (`accepted = true`, however short it stood),
+   * or three in a row have failed without being accepted (`accepted = false`, D-351). The caller decides what follows.
    */
-  onRefused?: () => void;
+  onRefused?: (accepted?: boolean) => void;
   /** A question that lies over the whole app, which stays running under it (T-048). */
   cover?: ReactNode;
   /** Whether our server has said that this app is too old (T-051 H12b). */
@@ -203,11 +203,12 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
 
   useEffect(
     () => {
-      let stood = false; // the open connection has stood for a while: its loss is news at once
-      let refusals = 0; // connections since the last that stood: failed, or closed soon after they opened
+      let accepted = false; // the open connection was accepted by the server: its loss is news at once
+      let refusals = 0; // connections since the last that stood: failed without being accepted
       return connectEvents({
         url: eventsUrl(wsOrigin, PATHS.events),
         token: session.sessionToken,
+        onForeground: (listener) => watchForeground(AppState, listener),
         onEvent: (event) => {
           bus.publish(event);
           // Friendship changes are handled here, not by whichever screen happens to be mounted.
@@ -218,16 +219,19 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
           setSocketStatus(status);
           socketOpen.current = status === "open";
           refreshOnSocketStatus(runtimeRef.current, status); // a cancel or end lost in a socket gap is re-read over REST
-          if (status === "closed" && (stood || ++refusals === REFUSALS_BEFORE_ASKING)) onRefusedRef.current?.();
-          if (status === "closed") stood = false;
+          if (status === "closed") {
+            if (accepted) onRefusedRef.current?.(true);
+            else if (++refusals === REFUSALS_BEFORE_ASKING) onRefusedRef.current?.(false);
+            accepted = false;
+          }
           if (status === "open") {
+            accepted = true;
             joined.opened();
             practiceRef.current?.online();
             onOnlineRef.current?.();
           }
         },
         onStood: () => {
-          stood = true;
           refusals = 0;
           onStoodRef.current?.();
         },

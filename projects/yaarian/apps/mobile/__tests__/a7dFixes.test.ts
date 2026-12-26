@@ -137,6 +137,7 @@ describe("the one rule while the events connection is refused", () => {
     const late = deferred<unknown>();
     t.status.mockReturnValueOnce(late.promise);
     await t.refused();
+    t.auth.connectionAccepted();
     t.auth.connectionOpened();
     late.resolve(SUSPENDED);
     await flush();

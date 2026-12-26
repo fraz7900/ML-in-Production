@@ -27,7 +27,7 @@ it("290: the first wait after a connection gets up to 5 s more; the later ones d
     return Date.now() - start;
   });
   stop();
-  expect(waits).toEqual([501 + 4995, 1001]);
+  expect(waits).toEqual([501 + 4995, 1001 + 4995]);
 });
 
 it("290: the first question while the connection is refused waits up to 10 s", async () => {

@@ -190,8 +190,10 @@ export class AuthController {
   private lastRenewAttempt: { elapsedMs: number; dateMs: number; waitMs: number } | null = null;
   /** A trigger arrived while an attempt was running: check once more when it ends (F-T-033-364). */
   private returnedDuringAttempt = false;
-  /** Set while the events connection is refused: the sign-in's status is asked again and again (D-351). */
-  private watch: { token: string; cancel: () => void; elapsedMs: number; dateMs: number } | null = null;
+  /** Set while the events connection is refused or lost: the sign-in's status is asked again and again (D-351). */
+  private watch: { token: string; cancel: () => void; elapsedMs: number; dateMs: number; dueMs: number } | null = null;
+  /** When the last status question went out (both clocks); belongs to the current sign-in (F-T-048-536, 539). */
+  private lastAsked: { elapsedMs: number; dateMs: number } | null = null;
   /** The status questions that have no answer yet, whoever asked. */
   private questionsOut = 0;
   private readonly chance: () => number;
@@ -328,29 +330,55 @@ export class AuthController {
     void this.maybeRenew(false);
   }
 
-  /** The events connection was accepted: the server is in reach, so a renewal that is due may go. */
+  /** The events connection was accepted: the server is in reach, so a renewal that is due may go, and what was asked before this opens or bars nothing (F-T-048-492). */
   connectionAccepted(): void {
+    this.countsFrom = this.asked + 1;
     void this.maybeRenew(false);
   }
 
   /**
-   * The one rule for an events connection that is not to be had (D-351, F-T-048-491, 508): the account's status is asked
-   * soon after a connection is lost or three have failed, then every 5 to 7 minutes, and at a return to the app after a
-   * minute; never while another question is out. It ends when a connection has stood or the sign-in stops counting as
-   * good. A lost or refused question counts as asked, nothing more.
+   * The one rule for an events connection that is not to be had (D-351, F-T-048-491, 508, 536, 539):
+   * - If a connection that had been accepted is lost (`accepted`), however short it stood, the status is asked after
+   *   0 to 10 seconds, but never less than 60 seconds after the last question on this sign-in (either clock reaching
+   *   60 s clears the floor). If a watch is already waiting longer than that, its question is put forward.
+   * - After the third refused connection (`!accepted`), the status is asked after 0 to 10 seconds.
+   * In both cases, subsequent questions come every 5 to 7 minutes, and at a return to the app after 60 seconds; never
+   * while another question is out. A connection that has stood ends the watch.
    */
-  connectionRefused(token: string): void {
-    if (this.token() !== token || this.view.barred !== null || this.keyDead() || this.watch !== null) return;
-    this.watch = { token, cancel: () => undefined, elapsedMs: 0, dateMs: 0 };
-    const wait = Math.floor(this.chance() * WATCH_FIRST_SPREAD_MS);
-    if (wait === 0) void this.askWhileRefused();
-    else this.watch.cancel = this.schedule(() => void this.askWhileRefused(), wait);
+  connectionRefused(token: string, accepted = false): void {
+    if (this.token() !== token || this.view.barred !== null || this.keyDead()) return;
+    if (this.watch !== null) {
+      if (!accepted) return;
+      const wait = this.acceptedLossWait();
+      if (this.watch.dueMs <= this.monotonicNow() + wait) return;
+      this.watch.cancel();
+      this.scheduleWatch(this.watch, wait);
+      return;
+    }
+    const wait = accepted ? this.acceptedLossWait() : Math.floor(this.chance() * WATCH_FIRST_SPREAD_MS);
+    this.watch = { token, cancel: () => undefined, elapsedMs: 0, dateMs: 0, dueMs: 0 };
+    this.scheduleWatch(this.watch, wait);
   }
 
-  /** The connection has stood: the watch ends, and what was asked before this opens or bars nothing (F-T-048-492). */
+  private acceptedLossWait(): number {
+    const spread = Math.floor(this.chance() * WATCH_FIRST_SPREAD_MS);
+    if (this.lastAsked === null) return spread;
+    const elapsedAgo = this.monotonicNow() - this.lastAsked.elapsedMs;
+    const dateAgo = this.now().getTime() - this.lastAsked.dateMs;
+    if (elapsedAgo >= WATCH_ON_RETURN_MS || dateAgo >= WATCH_ON_RETURN_MS) return spread;
+    const floor = Math.min(WATCH_ON_RETURN_MS - elapsedAgo, WATCH_ON_RETURN_MS - dateAgo);
+    return Math.max(spread, floor);
+  }
+
+  private scheduleWatch(watch: NonNullable<AuthController["watch"]>, delayMs: number): void {
+    watch.dueMs = this.monotonicNow() + delayMs;
+    if (delayMs === 0) void this.askWhileRefused();
+    else watch.cancel = this.schedule(() => void this.askWhileRefused(), delayMs);
+  }
+
+  /** The connection has stood: the watch ends. */
   connectionOpened(): void {
     this.endWatch();
-    this.countsFrom = this.asked + 1;
   }
 
   private endWatch(): void {
@@ -363,12 +391,12 @@ export class AuthController {
     if (watch === null) return;
     watch.cancel();
     if (this.questionsOut > 0) {
-      watch.cancel = this.schedule(() => void this.askWhileRefused(), WATCH_BUSY_MS);
+      this.scheduleWatch(watch, WATCH_BUSY_MS);
       return;
     }
     watch.elapsedMs = this.monotonicNow();
     watch.dateMs = this.now().getTime();
-    watch.cancel = this.schedule(() => void this.askWhileRefused(), WATCH_EVERY_MS + Math.floor(this.chance() * WATCH_SPREAD_MS));
+    this.scheduleWatch(watch, WATCH_EVERY_MS + Math.floor(this.chance() * WATCH_SPREAD_MS));
     await this.checkAccount();
   }
 
@@ -384,8 +412,11 @@ export class AuthController {
   }
 
   /**
-   * Asks the server how the account stands: after its 403, on "Check again", at a return to the app, after a renewal, and
-   * once when an open event socket closes. Only the server's word bars or opens, never the phone's clock. No answer, or a
+   * Asks the server how the account stands: after its 403, on "Check again", at a return to the app (while barred, or
+   * after 60 s during a watch), after a renewal (while barred), after an accepted events connection is lost (0 to 10 s,
+   * never less than 60 s after the last question on this sign-in, either clock), or after the third refused connection
+   * (0 to 10 s, then every 5 to 7 minutes). Never two watch questions at once. An answer asked before a connection was
+   * accepted opens or bars nothing. Only the server's word bars or opens, never the phone's clock. No answer, or a
    * server without this route, changes nothing about that.
    */
   async checkAccount(): Promise<void> {
@@ -393,6 +424,7 @@ export class AuthController {
     const read = this.sessionApi?.accountStatus?.bind(this.sessionApi);
     if (token === null || read === undefined) return;
     const asked = (this.asked += 1);
+    this.lastAsked = { elapsedMs: this.monotonicNow(), dateMs: this.now().getTime() };
     const era = this.eraOfLife();
     let answer: AccountStatusView | typeof TIMEOUT;
     this.questionsOut += 1;
@@ -453,10 +485,11 @@ export class AuthController {
     return elapsedMs - last.elapsedMs < last.waitMs && nowMs - dateMs < last.waitMs;
   }
 
-  /** A new session starts with no attempt made and none running; whatever ended the last one cancelled its check. */
+  /** A new session starts with no attempt made, none running, and no status-question timestamp. */
   private resetRenewal(): void {
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
+    this.lastAsked = null;
   }
 
   /**
