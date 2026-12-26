@@ -169,7 +169,7 @@ describe("7. u7: a list started before send answered and resolving after does no
     let listCall = 0;
     const api = {
       getProfile: async () => ({ accountId: FRIEND, handle: "calm_fox", ...CATALOG }),
-      listFriendRequests: () => (listCall++ === 0 ? oldList.promise : Promise.resolve({ items: [] })),
+      listFriendRequests: () => (listCall++ === 1 ? oldList.promise : Promise.resolve({ items: [] })),
       sendFriendRequest: () => send.promise,
     };
     const s1 = mount(React.createElement(ProfileScreen, { api: api as never, profile: { accountId: FRIEND, handle: "calm_fox", ...CATALOG }, own: OWN, onBack: () => undefined }));
@@ -179,15 +179,18 @@ describe("7. u7: a list started before send answered and resolving after does no
       const sendBtn = s1.find("Send hello", (one) => typeof one.type === "string" && typeof one.props.onClick === "function" && one.words.includes("Send"));
       (sendBtn.props.onClick as (e: object) => void)(clickEvent);
       await s1.pass();
-      // Open s2 while send is in flight: s2's listFriendRequests starts BEFORE send answers.
+      // Open s2 while send is in flight: s2's listFriendRequests (call #2) starts BEFORE send answers.
       s2 = mount(React.createElement(ProfileScreen, { api: api as never, profile: { accountId: FRIEND, handle: "calm_fox", ...CATALOG }, own: OWN, onBack: () => undefined }));
       await s2.pass();
+      expect(listCall).toBe(2);
       send.resolve();
       await s1.pass();
       // Now s2's older list started BEFORE send answered resolves with [] — must NOT wipe memory!
       oldList.resolve({ items: [] });
       await s2.pass();
       expect(wasAsked(api, FRIEND)).toBe(true);
+      expect(s2.text()).not.toContain("Send friend request");
+      expect(s2.text()).not.toContain("Ask a question");
     } finally {
       s2?.unmount();
       s1.unmount();
