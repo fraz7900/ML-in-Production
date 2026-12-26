@@ -206,7 +206,7 @@ REST uses the authorization bearer header. Send the complete shared request obje
 | GET | `/v1/profiles/:accountId` | Visible profile |
 | GET | `/v1/discovery` | Filtered profile page |
 | GET, POST | `/v1/friend-requests` | Up to 200 requests in `items`, or the created request |
-| POST | `/v1/friend-requests/:id/actions` | Updated request |
+| POST | `/v1/friend-requests/:id/actions` | Updated request (`FriendRequestAnswer`; on `accept`, includes the new `friendship` as `GET /v1/friendships` shows it) |
 | GET | `/v1/friendships` | Up to 200 active friendships in `items` |
 | GET, POST | `/v1/friendships/:id/messages` | Latest 200 messages in `items`, oldest first, or the created message |
 | GET, PUT | `/v1/friendships/:id/call-consent` | Viewer consent projection |
