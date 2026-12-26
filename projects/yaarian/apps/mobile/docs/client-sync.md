@@ -61,7 +61,12 @@ app (while barred, or once per watch after 60 s, also after refusals, D-540), af
 is lost (0 to 10 s, never less than 60 s after the last question on this sign-in, either clock; a watch waiting longer
 is put forward), or after the third refused connection (0 to 10 s, then every 5 to 7 minutes; a watch question that gets
 no answer is retried once after 60 s before the 5 to 7 minutes). Never two watch questions
-at once. An answer asked for before a connection was accepted opens or bars nothing. Only `active` opens the app again,
+at once. An answer asked for before a connection was accepted opens or bars nothing. A *proof* is an `active` status
+answer or an accepted events connection (whether barred or not); every signed-in request records the proof count when
+sent. A 403 `suspended` from a request as new as the latest proof bars immediately. A 403 from an older request does
+not bar and is not ignored: it immediately asks `GET /v1/account/status` with a new question (one status question at a
+time, bypassing the 60 s watch floor). On no answer, that doubt check retries after 5 s and 15 s, then leaves the rest
+to the watch; all timers stop on sign-out. Only `active` opens the app again,
 with new objects and fresh reads; no answer and a server without the route change nothing.
 
 ## 2. Resource state and ordering

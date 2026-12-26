@@ -106,10 +106,14 @@ export class SafetyOutbox implements ScopeOwned {
   private reportOnWay = false;
   /** Words for a report that the server does not have yet, by person (T-053 S9). In memory only, like all here. */
   private readonly drafts = new Map<AccountId, string>();
+  /** Per-form drafts keyed by person, place, and message (F-T-048-579). */
+  private readonly scopedDrafts = new Map<string, string>();
   /** Where the words of a person were typed or shown. */
   private readonly places = new Map<AccountId, ReadonlySet<string>>();
   /** Which message's report form is currently showing the person's draft (579). */
   private readonly openMessageForm = new Map<AccountId, string>();
+  /** Every open report form (with or without a messageId), by instance token (661). */
+  private readonly openForms = new Set<object>();
   /** For each report: when it was last sent from a form, and whether every answer to it was a clear refusal. */
   private readonly written = new Map<string, number>();
   private readonly refused = new Map<string, boolean>();
@@ -151,6 +155,20 @@ export class SafetyOutbox implements ScopeOwned {
 
   draft = (accountId: AccountId): string => this.drafts.get(accountId) ?? "";
 
+  draftFor = (accountId: AccountId, scopeKey: string): string => {
+    const key = `${accountId}\0${scopeKey}`;
+    return this.scopedDrafts.has(key) ? this.scopedDrafts.get(key)! : (this.drafts.get(accountId) ?? "");
+  };
+
+  setDraftFor(accountId: AccountId, scopeKey: string, words: string): void {
+    if (this.closed) return;
+    const key = `${accountId}\0${scopeKey}`;
+    this.scopedDrafts.set(key, words);
+    if (words === "") this.forgetDraft(accountId);
+    else this.drafts.set(accountId, words);
+    this.publish(this.people);
+  }
+
   /** Empty words are no draft. */
   setDraft(accountId: AccountId, words: string): void {
     if (this.closed) return;
@@ -166,24 +184,42 @@ export class SafetyOutbox implements ScopeOwned {
 
   /** "Close" at `place`: it gives up only words that were typed or shown there. */
   giveUpDraft(accountId: AccountId, place: string): void {
-    if (this.places.get(accountId)?.has(place) === true) this.setDraft(accountId, "");
+    if (this.places.get(accountId)?.has(place) !== true) return;
+    const prefix = `${accountId}\0`;
+    for (const key of [...this.scopedDrafts.keys()]) {
+      if (key.startsWith(prefix)) this.scopedDrafts.delete(key);
+    }
+    this.setDraft(accountId, "");
   }
 
   /** Tracks which message's report form is currently open for `accountId` (579). */
   setOpenMessageForm(accountId: AccountId, messageId: string | null): void {
     if (messageId === null) this.openMessageForm.delete(accountId);
     else this.openMessageForm.set(accountId, messageId);
+    this.publish(this.people);
   }
+
+  hasOpenMessageForm = (): boolean => this.openMessageForm.size > 0;
+
+  setFormOpen(token: object, open: boolean): void {
+    if (open) this.openForms.add(token);
+    else this.openForms.delete(token);
+    this.publish(this.people);
+  }
+
+  hasOpenForm = (): boolean => this.openForms.size > 0;
 
   private forgetDraft(accountId: AccountId): void {
     this.drafts.delete(accountId);
     this.places.delete(accountId);
   }
 
-  /** The words that were sent are done with; others that were typed since, or shown in another message's form (579), stay. */
+  /** The words that were sent are done with; others that were typed since, or belonging to another form (579), stay. */
   private forgetDraftOf(request: SafetyRequest): void {
     if (request.kind !== "report" || request.report.text === undefined) return;
     const person = request.report.targetAccountId;
+    const scopeKey = `${person}\0${request.report.context}\0${request.report.messageId ?? ""}`;
+    if (this.scopedDrafts.get(scopeKey)?.trim() === request.report.text) this.scopedDrafts.set(scopeKey, "");
     const shownMsg = this.openMessageForm.get(person);
     if (shownMsg !== undefined && request.report.messageId !== undefined && shownMsg !== request.report.messageId) return;
     if (this.draft(person).trim() === request.report.text) this.forgetDraft(person);
@@ -379,7 +415,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    for (const held of [this.drafts, this.places, this.openMessageForm, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
+    for (const held of [this.drafts, this.scopedDrafts, this.places, this.openMessageForm, this.openForms, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();

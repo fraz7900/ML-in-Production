@@ -191,8 +191,9 @@ export function createPracticeCard(
       };
     },
     touchStart: () => {
-      // A finger that stayed down on a replaced card starts anew on the new card (F-T-052-454).
-      if (active === null || active.place !== place) active = { place: ready ? place : -1, count: 1 };
+      // Keep the guard across any number of fingers on the same card until all end (F-T-052-517);
+      // a replaced/gone card resets `active` inside `guard()` (F-T-052-454).
+      if (active === null || (active.place !== -1 && active.place !== place)) active = { place: ready ? place : -1, count: 1 };
       else active = { place: active.place, count: active.count + 1 };
       ended = null;
     },

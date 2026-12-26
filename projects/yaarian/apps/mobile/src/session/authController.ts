@@ -177,8 +177,14 @@ export class AuthController {
   private asked = 0;
   /** An answer to a question below this number counts for nothing: a newer answer, or a newer refusal, was heard. */
   private countsFrom = 0;
-  /** Advances on every accepted connection or active status answer; ignores older 403 suspended replies (F-T-048-565). */
+  private static readonly DOUBT_RETRY_MS = [5_000, 15_000] as const;
+
+  /** Advances on every accepted connection or active status answer; ignores older 403 suspended replies (F-T-048-565, 662). */
   private liftMark = 0;
+  /** Question number (`this.asked`) when the latest doubtful 403 arrived; only a question sent after it ends doubt. */
+  private doubtSince: number | null = null;
+  private doubtAttempt = 0;
+  private doubtTimer: (() => void) | null = null;
   /** Identifies the latest registration save: a completion of an earlier one changes nothing. */
   private saveGeneration = 0;
   private readonly listeners = new Set<Listener>();
@@ -337,11 +343,10 @@ export class AuthController {
     void this.maybeRenew(false);
   }
 
-  /** The events connection was accepted: the server is in reach, so a renewal that is due may go, and what was asked before this opens or bars nothing (F-T-048-492). */
+  /** The events connection was accepted: the server is in reach, so a renewal that is due may go, and this counts as a proof (F-T-048-492, 565). */
   connectionAccepted(): void {
     this.countsFrom = this.asked + 1;
-    // Only lifting an active bar invalidates in-flight 403 suspended replies; otherwise open-triggered refreshes would drop their own 403.
-    if (this.view.barred !== null) this.liftMark += 1;
+    this.liftMark += 1;
     void this.maybeRenew(false);
   }
 
@@ -422,14 +427,34 @@ export class AuthController {
     return this.liftMark;
   }
 
+  private endDoubt(): void {
+    this.doubtTimer?.();
+    this.doubtTimer = null;
+    this.doubtSince = null;
+    this.doubtAttempt = 0;
+  }
+
+  private requestDoubtCheck(): void {
+    this.doubtTimer?.();
+    this.doubtTimer = null;
+    this.doubtSince = this.asked;
+    if (this.questionsOut > 0) return;
+    void this.askAccount(true);
+  }
+
   /**
    * Our server answered 403 `suspended` to a request that carried `token` (T-053). The key stays. Everything that runs is
-   * closed before this returns, and the server is asked for more. A refusal from a request sent before `liftMark`
-   * (e.g. before a lift or an accepted connection) does not bar again (F-T-048-565).
+   * closed before this returns, and the server is asked for more. A refusal from a request sent before the latest proof
+   * (F-T-048-565, 662) does not bar at once: it asks the status immediately (5 s / 15 s retry on no answer).
    */
   suspended(token: string, asked?: number): void {
     if (this.token() !== token || this.view.barred !== null) return;
-    if (asked !== undefined && asked < this.liftMark) return;
+    if (asked !== undefined && asked < this.liftMark) {
+      this.doubtAttempt = 0;
+      this.requestDoubtCheck();
+      return;
+    }
+    this.endDoubt();
     this.countsFrom = this.asked + 1; // what was asked before this refusal opens nothing
     this.bar(null);
     void this.checkAccount();
@@ -447,7 +472,7 @@ export class AuthController {
     await this.askAccount();
   }
 
-  private async askAccount(): Promise<boolean> {
+  private async askAccount(fromDoubt = false): Promise<boolean> {
     const token = this.token();
     const read = this.sessionApi?.accountStatus?.bind(this.sessionApi);
     if (token === null || read === undefined) return false;
@@ -468,8 +493,17 @@ export class AuthController {
       this.questionsOut -= 1;
     }
     // Only an answer outdates an older question; a failure speaks for the newest one alone (F-T-053-137).
-    if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) return answer !== TIMEOUT;
-    if (answer !== TIMEOUT) this.countsFrom = asked;
+    const clearsDoubt = this.doubtSince !== null && asked > this.doubtSince;
+    if (this.token() !== token || (answer === TIMEOUT ? asked !== this.asked : asked < this.countsFrom)) {
+      if (this.doubtSince !== null && this.questionsOut === 0 && this.token() === token && this.view.barred === null && !this.keyDead()) {
+        void this.askAccount(true);
+      }
+      return answer !== TIMEOUT;
+    }
+    if (answer !== TIMEOUT) {
+      this.countsFrom = asked;
+      if (clearsDoubt) this.endDoubt();
+    }
     if (answer !== TIMEOUT && answer.status === "active") {
       this.liftMark += 1;
       this.accountAlive(era);
@@ -477,11 +511,27 @@ export class AuthController {
     const { barred } = this.view;
     if (answer === TIMEOUT) {
       if (barred !== null) this.update({ barred: { ...barred, unanswered: true } });
+      else if ((fromDoubt || clearsDoubt) && !this.keyDead()) {
+        const delay = AuthController.DOUBT_RETRY_MS[this.doubtAttempt];
+        if (delay !== undefined) {
+          this.doubtAttempt += 1;
+          this.doubtTimer?.();
+          this.doubtTimer = this.schedule(() => {
+            this.doubtTimer = null;
+            if (this.view.barred === null && !this.keyDead()) this.requestDoubtCheck();
+          }, delay);
+        } else {
+          this.endDoubt();
+        }
+      }
     } else if (answer.status !== "active") {
       this.bar(answer);
     } else if (barred !== null) {
       this.hooks.suspend?.(false);
       this.update({ barred: null });
+    }
+    if (this.doubtSince !== null && this.doubtTimer === null && this.questionsOut === 0 && this.token() === token && this.view.barred === null && !this.keyDead()) {
+      void this.askAccount(true);
     }
     return answer !== TIMEOUT;
   }
@@ -525,6 +575,7 @@ export class AuthController {
     this.renewAttempt = null;
     this.lastRenewAttempt = null;
     this.lastAsked = null;
+    this.endDoubt();
   }
 
   /**
@@ -832,6 +883,7 @@ export class AuthController {
   async sessionRejected(rejectedToken: string): Promise<void> {
     if (this.view.state.kind !== "signedIn" || this.view.state.session.sessionToken !== rejectedToken) return;
     if (this.keyDead()) return; // already heard: a late 401 sends nothing again
+    this.endDoubt();
     if (this.view.deletion !== null) this.refused = rejectedToken;
     // Close the live part of the session synchronously on the FIRST 401, whoever heard it (F-T-052-591, 606).
     const ending = this.view.state.session;

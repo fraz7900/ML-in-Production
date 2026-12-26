@@ -21,9 +21,11 @@ import { useSpoken } from "./useSpoken";
 export const BLOCK_CONFIRM_TEXT = "You won't see or reach each other any more. You can't undo this.";
 
 function BlockBack({ onKeep }: { onKeep: () => void }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => setShown(true), []);
   useBackButton(onKeep);
   useSpoken(BLOCK_CONFIRM_TEXT);
-  return null;
+  return <Notice text={shown ? BLOCK_CONFIRM_TEXT : null} live />;
 }
 
 const CATEGORIES: readonly { value: ReportCategory; label: string }[] = [
@@ -130,6 +132,7 @@ export function SafetyPanel({
   const inCall = target.context === "call" || onBlockStart !== undefined || blockFailureSeen !== undefined;
   const [open, setOpen] = useState(false);
   const [confirmingBlock, setConfirmingBlock] = useState(false);
+  const blockSending = useRef(false);
   const blockCame = useRef(Number.NEGATIVE_INFINITY);
   const confirmGuard = useTapGuard(now, blockCame, CALL_TAP_GUARD_MS);
   const [sentSnapshot, setSentSnapshot] = useState<string | null>(null);
@@ -266,17 +269,24 @@ export function SafetyPanel({
     succeeded(request, BLOCKED_TEXT, onBlocked);
   };
 
-  // The words are kept with the session, so that a ring that replaces the call's screen loses none (T-053 S9).
-  const kept = useSyncExternalStore(outbox?.subscribe ?? neverChanges, () => outbox?.draft(target.accountId) ?? "");
+  // The words are kept with the session, keyed by person, place, and message (T-053 S9, F-T-048-579).
+  const draftScope = `${target.context}\0${target.messageId ?? ""}`;
+  const kept = useSyncExternalStore(outbox?.subscribe ?? neverChanges, () => outbox?.draftFor(target.accountId, draftScope) ?? "");
   const [own, setOwn] = useState("");
   const words = outbox === null ? own : kept;
-  const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraft(target.accountId, next));
+  const setWords = (next: string) => (outbox === null ? setOwn(next) : outbox.setDraftFor(target.accountId, draftScope, next));
   // The open form shows the words, and what is typed in it is drawn at once.
   if (isOpen && place !== undefined) outbox?.draftShownAt(target.accountId, place);
+  const formToken = useRef({});
   useEffect(() => {
-    if (!isOpen || target.messageId === undefined || outbox === null) return;
-    outbox.setOpenMessageForm(target.accountId, target.messageId);
-    return () => outbox.setOpenMessageForm(target.accountId, null);
+    if (!isOpen || outbox === null) return;
+    const token = formToken.current;
+    outbox.setFormOpen(token, true);
+    if (target.messageId !== undefined) outbox.setOpenMessageForm(target.accountId, target.messageId);
+    return () => {
+      outbox.setFormOpen(token, false);
+      if (target.messageId !== undefined) outbox.setOpenMessageForm(target.accountId, null);
+    };
   }, [isOpen, target.accountId, target.messageId, outbox]);
   const latestWords = useRef(words);
   latestWords.current = words;
@@ -291,7 +301,8 @@ export function SafetyPanel({
   /** An answer that comes after the failure was said: thanks, and the form goes if nothing was changed since. */
   const lateThanks = (request: SafetyRequest) => {
     say(request, REPORT_THANKS_TEXT);
-    const cleared = outbox?.draft(personOf(request)) === "" || outbox === null;
+    const formScope = request.kind === "report" ? `${request.report.context}\0${request.report.messageId ?? ""}` : draftScope;
+    const cleared = outbox?.draftFor(personOf(request), formScope) === "" || outbox === null;
     if (request.kind === "report") {
       const afterWords = cleared ? "" : latestWords.current.trim();
       setSentSnapshot(`${request.report.category} ${request.report.messageId} ${afterWords}`);
@@ -324,7 +335,7 @@ export function SafetyPanel({
       // Bound to message and place (579), not to reason (626 / F-T-033-862).
       if (formKeyRef.current !== sentFormKey) return;
       say(request, REPORT_THANKS_TEXT);
-      const nowWords = (outbox === null ? latestWords.current : outbox.draft(target.accountId)).trim();
+      const nowWords = (outbox === null ? latestWords.current : outbox.draftFor(target.accountId, draftScope)).trim();
       if (nowWords !== "" && nowWords !== text) {
         setSentSnapshot(`${sentCategory} ${sentMessageId} ${text}`);
         return;
@@ -356,7 +367,6 @@ export function SafetyPanel({
       <View style={{ gap: 8 }}>
         <BlockBack onKeep={() => setConfirmingBlock(false)} />
         <Text accessibilityRole="header" style={look.strong}>{name === null ? "Block this person?" : `Block ${name}?`}</Text>
-        <Text style={look.body}>{BLOCK_CONFIRM_TEXT}</Text>
         <Button label="Go back" kind="link" onPress={() => setConfirmingBlock(false)} />
         <Button
           label="Block"
@@ -367,7 +377,8 @@ export function SafetyPanel({
           {...(confirmGuard.touchEnd === undefined ? {} : { onTouchEnd: confirmGuard.touchEnd })}
           {...(confirmGuard.touchCancel === undefined ? {} : { onTouchCancel: confirmGuard.touchCancel })}
           onPress={() => {
-            if (!confirmGuard()) return;
+            if (!confirmGuard() || blockSending.current) return;
+            blockSending.current = true;
             setConfirmingBlock(false);
             performBlock();
           }}
@@ -398,6 +409,7 @@ export function SafetyPanel({
             if (blockReady?.() === false) return;
             if (isOpen && !inCall && !formGuard()) return;
             if (inCall) return performBlock();
+            blockSending.current = false;
             blockCame.current = now();
             setConfirmingBlock(true);
           }}

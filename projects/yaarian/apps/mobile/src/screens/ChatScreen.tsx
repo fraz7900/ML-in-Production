@@ -59,7 +59,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
   /** Only the report form is left: it was open when the person went, and the server still takes the report. */
   const [reportOnly, setReportOnly] = useState(false);
   const formOpen = useRef(false);
-  useResync(resyncs, () => (gone ? undefined : reload()));
+  useResync(resyncs, () => (gone ? undefined : reload({ silent: true })));
   useEffect(() => {
     if (!gone) return;
     setWasGone(true);
