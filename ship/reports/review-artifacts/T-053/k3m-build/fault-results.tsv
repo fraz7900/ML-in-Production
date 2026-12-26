@@ -1,0 +1,13 @@
+fault	result	test	loaded
+enter-keeps-found	RED	393: empty Enter drops the found bio state	true
+enter-drops-happened	RED	393: empty Enter drops the found bio state	true
+bars-keeps-found	RED	393: empty Enter in bars list drops	true
+decline-no-reread	RED	754/394: declining another report re-reads	true
+decline-second-open-log	RED	754/394: declining another report re-reads	true
+fg-replays-non-replayable	RED	752/392: same-width fg on an open report	true
+fg-accepts-confirmed-word	RED	752/392: same-width fg at empty confirmation	true
+code-lost-after-fg	RED	752: code page replays after fg	true
+closed-meanwhile-promises-code	RED	750: closedMeanwhile never promises type code	true
+final-line-promises-code	RED	750/751: Ctrl-C final line never promises type code	true
+753-early-code-page	RED	753: the actual invitation code appears exactly once	true
+753-raw-repeat-after-enter	RED	753: the actual invitation code appears exactly once	true
