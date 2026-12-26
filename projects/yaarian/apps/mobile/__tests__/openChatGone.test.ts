@@ -3,6 +3,9 @@ import * as React from "react";
 import { AppState } from "react-native";
 
 import { ApiClient } from "../src/api/client";
+import { EventBus } from "../src/events/bus";
+import { SessionScope } from "../src/sync/sessionScope";
+import { PracticeLayer } from "../src/ui/PracticeLayer";
 import { ChatScreen } from "../src/screens/ChatScreen";
 import { DiscoveryScreen } from "../src/screens/DiscoveryScreen";
 import { FriendsScreen } from "../src/screens/FriendsScreen";
@@ -105,7 +108,8 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-async function app() {
+/** `scoped`: with the session's scope, so that the card of a practice call and its report panel are there. */
+async function app(scoped = false) {
   const answers = new Map<string, () => Response>();
   const good = (line: string, body: unknown) => void answers.set(line, () => jsonResponse(body));
   const no = (line: string, status: number, error: string) => void answers.set(line, () => jsonResponse({ error }, status));
@@ -123,7 +127,8 @@ async function app() {
     return answers.get(line)?.() ?? jsonResponse({ error: "internal" }, 500);
   }) as unknown as typeof fetch;
   const api = new ApiClient({ baseUrl: ORIGINS.http, getToken: () => null, onUnauthorized: () => undefined, fetchImpl });
-  const t = tree(React.createElement(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined }) as never);
+  const scope = scoped ? { scope: new SessionScope({ api: api.forSession(sessionOf("A").sessionToken), bus: new EventBus() }) } : {};
+  const t = tree(React.createElement(SignedInApp, { api, session: sessionOf("A"), wsOrigin: ORIGINS.ws, onSignOut: () => undefined, ...scope }) as never);
   await t.settle();
 
   const of = (type: unknown) => t.all().filter((element) => element.type === type);
@@ -241,6 +246,42 @@ describe("an open chat", () => {
     a.gone();
     await a.front();
     expect(a.said()).not.toContain("calm_fox");
+  });
+});
+
+describe("A7c: what A7b1's own list left without a test", () => {
+  it("a message that gets a 404 reads the history again, and the chat closes", async () => {
+    const a = await app();
+    await openChat(a);
+    await a.type("Message", "are you there");
+    a.gone();
+    a.no(`POST /v1/friendships/${FRIENDSHIP}/messages`, 404, "not_found");
+    await a.press("Send");
+    expect(a.notices()).toContain(CHAT_GONE_TEXT);
+  });
+
+  it("a second page of search results is read again with the first", async () => {
+    const a = await app();
+    await a.press("Find friends");
+    await a.press("music");
+    a.good(DISCOVERY, { items: [CARD], nextCursor: "page2" });
+    await a.press("Browse");
+    await a.press("Show more");
+    const before = a.sent.filter((line) => line === DISCOVERY).length;
+    a.good(DISCOVERY, { items: [], nextCursor: "page2" });
+    await a.front();
+    expect(a.sent.filter((line) => line === DISCOVERY).length - before).toBe(2);
+    expect(a.said()).not.toContain("calm_fox");
+  });
+
+  it("the name on the card's report panel goes with the person", async () => {
+    const a = await app(true);
+    const reporting = () => a.of(PracticeLayer)[0]!.props as unknown as { reporting: { open: object | null; set: (next: object) => void } };
+    reporting().reporting.set({ accountId: FRIEND, name: "calm_fox", requestId: "req" });
+    await a.t.settle();
+    a.gone();
+    await a.reconnect();
+    expect(reporting().reporting.open).toMatchObject({ accountId: FRIEND, name: null });
   });
 });
 

@@ -82,6 +82,31 @@ describe("236: nothing speaks from beneath a cover", () => {
     ]);
   });
 
+  it("and everything that speaks through the two hooks is known, with what keeps it silent", () => {
+    const sources = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const path = join(dir, name);
+        return statSync(path).isDirectory() ? sources(path) : [path];
+      });
+    const speaking = sources(join(__dirname, "../src"))
+      .filter((file) => /use(Practice)?Spoken\(/.test(readFileSync(file, "utf8")) && !/\/use(Practice)?Spoken\.ts$/.test(file))
+      .map((file) => file.split("/src/")[1])
+      .sort();
+    // Outside every `Underneath` the hook's own question answers "not covered": such a speaker says how it keeps silent.
+    expect(speaking).toEqual([
+      "screens/ConfirmScreen.tsx", // beneath: the context; as a question of its own it lies on top
+      "screens/DeleteScreen.tsx", // on top
+      "screens/RegisterScreen.tsx", // the whole app
+      "screens/SuspendedScreen.tsx", // the whole app; not drawn under the delete screen
+      "screens/UpdateCover.tsx", // on top
+      "ui/CallLayer.tsx", // outside every cover: by `unreachable`, tested with F-T-052-273
+      "ui/PracticeCard.tsx", // given the layer's hook, which is told `covered`
+      "ui/PracticeLayer.tsx", // the same hook, with `underCall`
+      "ui/PracticeWait.tsx", // passes `covered` itself
+      "ui/SaidError.tsx", // the context; outside every `Underneath` it is the screen on top
+    ]);
+  });
+
   // PracticePart and ReportPanel: their own tests of F-T-033-721 answer the question with "covered".
   it("the two hooks and the report's words say nothing with a cover on top, and speak without one", () => {
     const context = CoveredContext as unknown as { _currentValue: () => boolean };
