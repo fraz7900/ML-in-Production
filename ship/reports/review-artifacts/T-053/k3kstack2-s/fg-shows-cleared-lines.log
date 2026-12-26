@@ -1,0 +1,68 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ × src/staff/k3k-resume.test.ts > 696: foregrounding does not replay a cleared line at an unchanged width 5ms
+   → expected '\u001b[2J\u001b[3J\u001b[HPRIVATE-LIN…' not to contain 'PRIVATE-LINE'
+ ✓ src/staff/k3k-resume.test.ts > 696: foregrounding does not replay cached text in a narrow terminal at an unchanged width 1ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+     Errors  1 error
+   Start at  14:14:48
+   Duration  270ms (transform 64%, import 31%, tests 4%, worker 1%)
+
+stderr | src/staff/k3k-resume.test.ts
+LOADED fg-shows-cleared-lines
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3k-resume.test.ts > 696: foregrounding does not replay a cleared line at an unchanged width
+AssertionError: expected '\u001b[2J\u001b[3J\u001b[HPRIVATE-LIN…' not to contain 'PRIVATE-LINE'
+
+- Expected
++ Received
+
+- PRIVATE-LINE
++ [2J[3J[HPRIVATE-LINE
++ Enter: 
+
+ ❯ src/staff/k3k-resume.test.ts:25:34
+     23|     process.emit("SIGCONT");
+     24|     expect(written.join("")).toContain(expected);
+     25|     expect(written.join("")).not.toContain("PRIVATE-LINE");
+       |                                  ^
+     26|     input.write("\n");
+     27|     expect(await pending).toBe("");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: closed
+ ❯ leave src/staff/terminal.ts:37:15
+     35|     left = why;
+     36|     waiting?.(new Left(why));
+     37|     reader.close();
+       |               ^
+     38|   };
+     39|   const clearScreen = () => { output.write("\x1b[2J\x1b[3J\x1b[H"); };
+ ❯ Interface.<anonymous> src/staff/terminal.ts:76:28
+ ❯ Interface.emit node:events:526:24
+ ❯ Interface.close node:internal/readline/interface:564:10
+ ❯ Object.close src/staff/terminal.ts:97:27
+ ❯ src/staff/k3k-resume.test.ts:29:10
+ ❯ ../../node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2949:64
+ ❯ ../../node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35
+ ❯ ../../node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26
+ ❯ ../../node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { why: 'closed' }
+This error originated in "src/staff/k3k-resume.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+

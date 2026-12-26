@@ -1,0 +1,260 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3r-s/own/cut.probe.test.ts > stop before final log then SIGTERM while stopped 2183ms
+ ✓ ../../../../data/k3r-s/own/cut.probe.test.ts > stop before final log then SIGHUP while stopped 2341ms
+ ✓ ../../../../data/k3r-s/own/cut.probe.test.ts > same width resumes a code while still at write it down 1952ms
+ ✓ ../../../../data/k3r-s/own/cut.probe.test.ts > stop during read then shrink and fg 2618ms
+stdout | ../../../../data/k3r-s/extra.probe.test.ts > Enter redraw after deletion
+[
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 19:07 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_2\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ \n' +
+    '│ en\n' +
+    'Bio kept with this report:\n' +
+    '│ current only sentinel\n' +
+    'Bio now:\n' +
+    '│ current only sentinel\n' +
+    'The bio now is the one that was reported.\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_1\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    'p preserve, s suspend, x ban, e empty bio, c close, b back: []\n',
+  '\n' +
+    'Report: other, from a profile, 2026-12-26 19:07 UTC\n' +
+    'Words of the reporter:\n' +
+    '(no text)\n' +
+    'No friendship between the two is stored.\n' +
+    'The reporter has blocked the reported person: no.\n' +
+    '\n' +
+    'Reported person:\n' +
+    '│ end_2\n' +
+    'Interests and languages of the reported account:\n' +
+    '│ \n' +
+    '│ en\n' +
+    'Bio kept with this report:\n' +
+    '│ current only sentinel\n' +
+    'Bio now:\n' +
+    '│ current only sentinel\n' +
+    'The bio now is the one that was reported.\n' +
+    'Reported account made: 0 h ago\n' +
+    'Now: active\n' +
+    'Other reports about this person: 0, by 0 other people; 0 by this reporter.\n' +
+    'Of the other reports, closed as no breach: 0, as false: 0.\n' +
+    'Earlier decisions: none\n' +
+    '\n' +
+    'Reporter:\n' +
+    '│ end_1\n' +
+    'Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\n' +
+    'p preserve, s suspend, x ban, e empty bio, c close, b back: [b]\n'
+] [
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'open_report',
+    report_id: 'rpt_v54nJHkChAzEGJSLh9YojVsy',
+    account_id: null,
+    reason: null
+  },
+  {
+    staff: 's1',
+    action: 'list',
+    report_id: null,
+    account_id: null,
+    reason: null
+  }
+]
+
+ × ../../../../data/k3r-s/extra.probe.test.ts > Enter redraw after deletion 1392ms
+   → expected '\nReport: other, from a profile, 2026…' not to contain 'current only sentinel'
+stdout | ../../../../data/k3r-s/extra.probe.test.ts > second reader returns and closes after our close before issue
+[
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  'The old account is closed. This person has had another account since. Nothing was done. Look the handle up again.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [q]'
+] [
+  { staff: 's1', action: 'list', account_id: null, report_id: null },
+  {
+    staff: 's1',
+    action: 'close_account',
+    account_id: 'acct_lx_3Bpd9zlow0nx0W4Prr8cw',
+    report_id: null
+  },
+  { staff: 's2', action: 'invite', account_id: null, report_id: null },
+  {
+    staff: 's2',
+    action: 'close_account',
+    account_id: 'acct_r45uHxUF_fMujdVZmcRqcCiZ',
+    report_id: null
+  }
+]
+
+ × ../../../../data/k3r-s/extra.probe.test.ts > second reader returns and closes after our close before issue 1163ms
+   → expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain 'Nothing was done.'
+stdout | ../../../../data/k3r-s/extra.probe.test.ts > old handle with newer closed successor
+[
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [4]',
+  'Type the exact handle: [end_4]',
+  '',
+  'This account is already closed. Make a linked invitation code for it.',
+  '│ end_4',
+  'Account since: 2026-12-26 UTC.',
+  'Closed: 2026-12-26 UTC (by us).',
+  'Only go on if you know this person and they asked you themselves.',
+  'Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.',
+  'Type code to do it, or anything else to go back: [code]',
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  'This person has had another account since. Nothing was done. Look the handle up again.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [4]',
+  'Type the exact handle: [end_4]',
+  '',
+  'This account is already closed. Make a linked invitation code for it.',
+  '│ end_4',
+  'Account since: 2026-12-26 UTC.',
+  'Closed: 2026-12-26 UTC (by us).',
+  'Only go on if you know this person and they asked you themselves.',
+  'Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.',
+  'Type code to do it, or anything else to go back: [code]',
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  'This person has had another account since. Nothing was done. Look the handle up again.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [q]'
+]
+
+ ✓ ../../../../data/k3r-s/extra.probe.test.ts > old handle with newer closed successor 1227ms
+stdout | ../../../../data/k3r-s/extra.probe.test.ts > unknown plain then cancelled new then failed list
+[
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  'It is not known whether a code was made; nobody can see it. Make a new one. Nothing was done.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [2]',
+  '<clear>',
+  'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.',
+  'It is not known whether a code was made; nobody can see it. Make a new one. It could not be read. Nothing is shown.',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave',
+  '> [q]'
+]
+
+ ✓ ../../../../data/k3r-s/extra.probe.test.ts > unknown plain then cancelled new then failed list 919ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 6 passed (8)
+   Start at  14:07:32
+   Duration  16.41s (tests 90%, transform 5%, import 4%)
+
+stopped {
+ "signal": "SIGTERM",
+ "made": 0,
+ "end": [
+  "No code was made.",
+  "shell$"
+ ]
+}
+stopped {
+ "signal": "SIGHUP",
+ "made": 0,
+ "end": [
+  "No code was made.",
+  "shell$"
+ ]
+}
+resume {
+ "visible": true
+}
+stopped in lookup {
+ "screen": "Protection off: ST\nAFF_ACCOUNT is not\n set, so reports a\nbout you are not h\nidden.\nWindow is too narr\now (under 24 colum\nns). Make it wider\n to read reports.\n1 open reports   2\n in force now   3\nMake an invitation\n code   4 Somebody\n lost their phone\n  q leave\n>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "status": "active"
+}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3r-s/extra.probe.test.ts > Enter redraw after deletion
+AssertionError: expected '\nReport: other, from a profile, 2026…' not to contain 'current only sentinel'
+
+- Expected
++ Received
+
+- current only sentinel
++
++ Report: other, from a profile, 2026-12-26 19:07 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ end_2
++ Interests and languages of the reported account:
++ │ 
++ │ en
++ Bio kept with this report:
++ │ current only sentinel
++ Bio now:
++ │ current only sentinel
++ The bio now is the one that was reported.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ end_1
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++ p preserve, s suspend, x ban, e empty bio, c close, b back: [b]
++
+
+ ❯ ../../../../data/k3r-s/extra.probe.test.ts:15:25
+     13|  console.log(reports,await k.lines())
+     14|  expect(reports).toHaveLength(2)
+     15|  expect(reports[1]).not.toContain("current only sentinel")
+       |                         ^
+     16|  }finally{await k.close()}
+     17| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3r-s/extra.probe.test.ts > second reader returns and closes after our close before issue
+AssertionError: expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain 'Nothing was done.'
+
+Expected: "Nothing was done."
+Received: "<clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [4] Type the exact handle: [end_3]  Close this account because the person lost their phone. │ end_3 Account since: 2026-12-26 UTC. Last used on this phone: about 2026-12-26 UTC. Only go on if you know this person and they asked you themselves. Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. Type close to do it, or anything else to go back: [close] <clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. The old account is closed. This person has had another account since. Nothing was done. Look the handle up again. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [q]"
+
+ ❯ ../../../../data/k3r-s/extra.probe.test.ts:31:28
+     29|  console.log(out.slice(-4),await k.lines())
+     30|  expect(await k.sql("SELECT after_account_id FROM invitations")).toHav…
+     31|  expect(out.join(" ")).not.toContain("Nothing was done.")
+       |                            ^
+     32|  }finally{await k.close()}
+     33| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

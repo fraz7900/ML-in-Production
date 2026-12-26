@@ -1,0 +1,91 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio 377ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending 320ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 449ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account 561ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed 487ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu 457ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first 348ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred) 296ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living) 249ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found) 241ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing 226ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed 363ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens 523ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend) 282ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban) 243ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance 234ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance 304ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance 248ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer 329ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer 366ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer 278ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer 287ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer 398ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer 362ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed 261ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence 251ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred) 356ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living) 284ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found) 281ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain 260ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction 359ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report 347ms
+ × src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page 265ms
+   → expected { answer: 'shown', …(1) } to deeply equal { answer: 'shown', …(1) }
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation 312ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself 317ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates 243ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account 274ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired 267ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt 360ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made 271ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list 338ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads 325ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread 406ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted 291ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted 293ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer 334ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag 340ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling) 404ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account) 349ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 48 passed (49)
+   Start at  14:10:12
+   Duration  18.16s (tests 94%, transform 4%, import 2%)
+
+stderr | src/staff/k3k-repro.test.ts
+LOADED wrongTotal
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page
+AssertionError: expected { answer: 'shown', …(1) } to deeply equal { answer: 'shown', …(1) }
+
+- Expected
++ Received
+
+  {
+    "answer": "shown",
+    "view": {
+      "list": [],
+      "page": 12,
+-     "total": 1,
++     "total": 0,
+    },
+  }
+
+ ❯ src/staff/k3k-repro.test.ts:363:56
+    361|     const person = await t.account();
+    362|     expect((await real().ban(person.id, "rules")).answer).toBe("done");
+    363|     expect(await inForce(t.pool, { staff: "s1" }, 12)).toEqual({ answe…
+       |                                                        ^
+    364|   });
+    365|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

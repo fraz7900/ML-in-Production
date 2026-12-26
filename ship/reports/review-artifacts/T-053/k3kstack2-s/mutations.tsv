@@ -1,0 +1,67 @@
+index	name	set	result	tests	first failing case or filter
+0	wrongTotal	old	RED	Tests  1 failed | 48 passed (49)	715: keeps a nonzero total on an empty in-force page 265ms
+1	noClosed	old	RED	Tests  1 failed | 48 passed (49)	715: does not ask to preserve after another reader closes the displayed report 305ms
+2	barred	old	RED	Tests  1 failed | 48 passed (49)	696/713: says which newer account is barred (suspend) 280ms
+3	noRecheck	old	RED	Tests  1 failed | 48 skipped (49)	332: checks the bio again before it asks for confirmation 401ms
+4	unmarked	old	RED	Tests  1 failed | 48 skipped (49)	332: frames the account handle in the bio confirmation itself 373ms
+5	falseOwner	old	GREEN	Tests  1 passed | 48 skipped (49)	own deletion
+6	closing-untracked	old	RED	Tests  1 failed | 2 passed | 46 skipped (49)	696/713: tracks the full sequence for a close issuance 300ms
+7	interrupted-state-unsaid	old	RED	Tests  1 failed | 48 skipped (49)	696: leaving during a confirmed closing tracks that no linked code was made 337ms
+8	barred-between-unsaid	old	RED	Tests  1 failed | 48 skipped (49)	696: a bar during confirmation prevents any staff closing attempt 308ms
+9	sticky-not-in-list	old	RED	Tests  1 failed | 48 skipped (49)	691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 313ms
+10	sticky-stays-in-list	old	RED	Tests  1 failed | 48 skipped (49)	691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 321ms
+11	sticky-not-in-bars	old	RED	Tests  1 failed | 48 skipped (49)	696: a pending outcome appears on a successful in-force read and is then consumed 271ms
+12	sticky-stays-in-bars	old	RED	Tests  1 failed | 48 skipped (49)	696: a pending outcome appears on a successful in-force read and is then consumed 275ms
+13	narrow-bars-lift	old	RED	Tests  1 failed | 48 skipped (49)	696: a narrow in-force line cannot be lifted 254ms
+14	own-line-lift	old	RED	Tests  1 failed | 48 skipped (49)	696: a own in-force line cannot be lifted 365ms
+15	throw-is-not-tracked	old	RED	Tests  1 failed | 48 skipped (49)	696: a refused decision with a thrown result is still tracked as uncertain 271ms
+16	running-untracked	old	RED	Tests  3 failed | 46 skipped (49)	696/713: tracks the full sequence for a plain issuance 299ms
+17	preserve-without-flags	old	RED	Tests  1 failed | 48 skipped (49)	696: preserving rechecks the closed flag under the write transaction 388ms
+18	idle-not-set-close	old	RED	Tests  1 failed | 48 skipped (49)	696: starts close confirmation with idle before tracking its answer 335ms
+19	idle-not-set-preserve	old	RED	Tests  1 failed | 48 skipped (49)	696: starts preserve confirmation with idle before tracking its answer 326ms
+20	idle-not-set-bar	old	RED	Tests  1 failed | 48 skipped (49)	696: starts suspend confirmation with idle before tracking its answer 337ms
+21	idle-not-set-lift	old	RED	Tests  1 failed | 48 skipped (49)	696: starts lift confirmation with idle before tracking its answer 207ms
+22	empty-offers-deleted	old	RED	Tests  1 failed | 48 skipped (49)	696: a barred person's deletion is named at the bio reread 338ms
+23	empty-any-shown-text	old	RED	Tests  1 failed | 48 skipped (49)	332: checks the bio again before it asks for confirmation 392ms
+24	state-reason-unsaid	old	RED	Tests  1 failed | 48 skipped (49)	696: explains the current suspension reason and end after an uncertain answer 361ms
+25	state-end-unsaid	old	RED	Tests  1 failed | 48 skipped (49)	696: explains the current suspension reason and end after an uncertain answer 307ms
+26	preserve-closed-not-compared	old	RED	Tests  1 failed | 48 skipped (49)	696: preserving rechecks the closed flag under the write transaction 391ms
+27	preserved-closed-not-compared	old	RED	Tests  1 failed | 48 skipped (49)	696: a stale preserved-report check also compares the closed flag 421ms
+28	newer-status-any	old	RED	Tests  1 failed | 48 skipped (49)	696: a successor that is already closed is not called a newer living account 331ms
+29	found-oldest	old	GREEN	Tests  1 passed | 48 skipped (49)	reused handle
+30	in-force-total-of-rows	old	RED	Tests  1 failed | 48 skipped (49)	715: keeps a nonzero total on an empty in-force page 315ms
+31	live-pair-closed-too	old	RED	Tests  1 failed | 1 passed | 47 skipped (49)	696: re-reads the report pair after m (closed sibling) 390ms
+32	live-pair-of-one-account	old	RED	Tests  1 failed | 1 passed | 47 skipped (49)	696: re-reads the report pair after m (earlier account) 356ms
+33	closed-handle-raw	old	RED	Tests  1 failed | 48 skipped (49)	696: a real staff closing shows a framed handle and both dates 311ms
+34	closed-no-age	old	RED	Tests  1 failed | 48 skipped (49)	696: a real staff closing shows a framed handle and both dates 297ms
+35	fg-draws-narrow	old	RED	Tests  1 failed | 1 passed (2)	696: foregrounding does not replay cached text in a narrow terminal at an unchanged width 4ms
+36	fg-shows-cleared-lines	old	RED	Tests  1 failed | 1 passed (2)	696: foregrounding does not replay a cleared line at an unchanged width 5ms
+37	noPlainTrack	old	RED	Tests  1 failed | 48 skipped (49)	696/713: tracks the full sequence for a plain issuance 272ms
+38	noLinkedTrack	old	RED	Tests  1 failed | 48 skipped (49)	696/713: tracks the full sequence for a linked issuance 311ms
+39	idlePlain	old	RED	Tests  1 failed | 48 skipped (49)	696/713: tracks the full sequence for a plain issuance 219ms
+40	idleLost	old	RED	Tests  1 failed | 48 skipped (49)	696/713: tracks the full sequence for a close issuance 311ms
+41	alwaysPerson	old	RED	Tests  1 failed | 1 passed | 47 skipped (49)	690: names the colleague who closed the account while confirmation was pending 222ms
+42	neverSaid	old	RED	Tests  1 failed | 1 passed | 47 skipped (49)	690: names a staff closing on the account and report without exposing the current bio 356ms
+43	refusedUnsaid	old	RED	Tests  3 failed | 46 skipped (49)	696: tracks the closing even when the code was refused (barred) 257ms
+44	stickyLift	old	RED	Tests  1 failed | 48 skipped (49)	696: an uncertain lift remains visible through subsequent failed report reads 339ms
+45	stickyDone	old	RED	Tests  1 failed | 1 passed | 47 skipped (49)	696: an uncertain lift remains visible through subsequent failed report reads 334ms
+46	stickyReport	old	RED	Tests  1 failed | 48 skipped (49)	696: a result shown by a successful report reread is not shown again on the list 379ms
+47	plainOnlySticky	own	GREEN	Tests  3 passed | 46 skipped (49)	plain issuance|pending outcome|starting another
+48	forgetAfterTwo	own	RED	Tests  2 failed | 47 skipped (49)	691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 342ms
+49	loseLookup	own	RED	Tests  1 failed | 1 passed | 47 skipped (49)	691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 337ms
+50	fakeStored	own	RED	Tests  1 failed | 48 skipped (49)	691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 422ms
+51	staleOnDifferentDay	own	RED	Tests  1 failed | 48 skipped (49)	714: refuses a linked code if the displayed account was succeeded and the successor was closed 517ms
+52	linkPlain	own	RED	Tests  1 failed | 2 passed | 46 skipped (49)	714: refuses a linked code if the displayed account was succeeded and the successor was closed 482ms
+53	colleagueInsteadOfSelf	own	GREEN	Tests  4 passed | 45 skipped (49)	690:|own deletion|intervening
+54	closedHidesEvidence	own	RED	Tests  1 failed | 1 passed | 47 skipped (49)	690: names a staff closing on the account and report without exposing the current bio 378ms
+55	noNow	own	GREEN	Tests  1 passed | 48 skipped (49)	330:
+56	denyLive	own	GREEN	Tests  1 passed | 48 skipped (49)	330:
+57	wrongEqual	own	RED	Tests  1 failed | 48 skipped (49)	320: a refused decision on a different account with the same bio never claims the text changed 420ms
+58	exposeTarget	own	RED	Tests  3 failed | 46 skipped (49)	714: refuses a linked code if the displayed account was succeeded and the successor was closed 282ms
+59	leakAfterReply	own	GREEN	Tests  5 passed | 44 skipped (49)	tracks the full sequence|pending outcome|starting another
+60	wrongExpiry	own	GREEN	Tests  5 passed | 44 skipped (49)	tracks the full sequence|pending outcome|starting another
+61	mistakenClosure	own	RED	Tests  1 failed | 1 passed | 47 skipped (49)	690: names a staff closing on the account and report without exposing the current bio 394ms
+62	ownerOnAccount	old	RED	Tests  1 failed | 48 skipped (49)	696/713: distinguishes a person's own deletion from staff closing on both screens 481ms
+63	main-invitation-not-given	old	RED	Tests  1 failed | 9 skipped (10)	696: staff command final screen (gate off) 5894ms
+64	main-line-when-left-only	old	RED	Tests  1 failed | 9 skipped (10)	696: staff command final screen (normal exit) 1111ms
+65	main-code-unknown-unknown	old	RED	Tests  1 failed | 9 skipped (10)	696: staff command final screen (uncertain linked code) 1087ms

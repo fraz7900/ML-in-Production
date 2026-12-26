@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3r-s/c/hold.probe.test.ts > interrupt while writing invitation plain 1463ms
+ ✓ ../../../../data/k3r-s/c/hold.probe.test.ts > interrupt while writing invitation linked 1539ms
+ ✓ ../../../../data/k3r-s/c/hold.probe.test.ts > interrupt while writing invitation term 1555ms
+ ✓ ../../../../data/k3r-s/c/hold.probe.test.ts > resize narrow then fg then widen at close 4313ms
+ ✓ ../../../../data/k3r-s/c/hold.probe.test.ts > resize to 24 before fg at bio 3598ms
+ ✓ ../../../../data/k3r-s/c/resume.probe.test.ts > 18 columns while stopped at new lost-phone prompt 3717ms
+ ✓ ../../../../data/k3r-s/c/resume.probe.test.ts > closed terminal during invitation write 2344ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  14:05:31
+   Duration  22.22s (tests 94%, transform 3%, import 3%)
+
+interrupt {
+ "mode": "plain",
+ "end": "No code was made. code 130 shell$",
+ "made": 0,
+ "status": "active"
+}
+interrupt {
+ "mode": "linked",
+ "end": "The old account is closed. No code was made. Make one from Somebody lost their phone with the same handle. code 130 shell$",
+ "made": 0,
+ "status": "closed"
+}
+interrupt {
+ "mode": "term",
+ "end": "No code was made. code 1 shell$",
+ "made": 0,
+ "status": "active"
+}
+resize {
+ "narrow": "Press Enter to go\nback because the w\nindow width change\nd.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "wide": "Press Enter to go back because the window width changed.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "status": "active"
+}
+24 fg {
+ "back": "Press Enter to go back b\necause the window width\nchanged.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+}
+18 fg {
+ "back": "Press Enter to go\nback because the w\nindow width change\nd.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "status": "active"
+}
+closed tty during insert {
+ "made": 0
+}
+no server running on /tmp/tmux-1000/yaarian_k3rs_398377_1798311946794

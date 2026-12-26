@@ -1,0 +1,147 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending
+ × src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 342ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'The old account is closed.'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'It is not known whether a code was ma…'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'The old account is closed.'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'It is not known whether a code was ma…'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'The old account is closed.'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'It is not known whether a code was ma…'
+   → expected undefined to be defined
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list
+ × src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads 330ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'It is not known whether it was done.'
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling)
+ ↓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account)
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 47 skipped (49)
+   Start at  14:12:04
+   Duration  2.64s (tests 66%, transform 25%, import 10%)
+
+stderr | src/staff/k3k-repro.test.ts
+LOADED forgetAfterTwo
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display (3 times)
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'The old account is closed.'
+
+- Expected
++ Received
+
+- The old account is closed.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3k-repro.test.ts:114:25
+    112|     expect(menus).toHaveLength(6);
+    113|     for (const page of menus.slice(1, 5)) {
+    114|       expect.soft(page).toContain("The old account is closed.");
+       |                         ^
+    115|       expect.soft(page).toContain("It is not known whether a code was …
+    116|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display (3 times)
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'It is not known whether a code was ma…'
+
+- Expected
++ Received
+
+- It is not known whether a code was made
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3k-repro.test.ts:115:25
+    113|     for (const page of menus.slice(1, 5)) {
+    114|       expect.soft(page).toContain("The old account is closed.");
+    115|       expect.soft(page).toContain("It is not known whether a code was …
+       |                         ^
+    116|     }
+    117|     const successfulRead = pages.find((page) => !page.includes("q leav…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display
+AssertionError: expected undefined to be defined
+ ❯ src/staff/k3k-repro.test.ts:118:28
+    116|     }
+    117|     const successfulRead = pages.find((page) => !page.includes("q leav…
+    118|     expect(successfulRead).toBeDefined();
+       |                            ^
+    119|     expect(menus.at(-1)).not.toContain("not known");
+    120|     expect(pages.join("\n")).not.toContain("Invitation code (valid");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'It is not known whether it was done.'
+
+- Expected
++ Received
+
+- It is not known whether it was done.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3k-repro.test.ts:461:53
+    459|     const menus = pages.filter((page) => page.includes("q leave"));
+    460|     expect(menus).toHaveLength(4);
+    461|     for (const page of menus.slice(1)) expect(page).toContain("It is n…
+       |                                                     ^
+    462|   });
+    463|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "90322c2338daca496fe63e0ccc4a209561814c7a",
+  "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "e32e9a64-18e9-4bc5-865c-e91817286fb3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-26T19:18:59.757534+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 90322c2338daca496fe63e0ccc4a209561814c7a vs bc1f3e4383ae995ed9b912744567564f517d3a51. Enter repaints stale active status after a committed closure (743, same redraw as T-055-390). 695 still misses the Ctrl-C route. No wrong-account code found. Pre-commit interruptions rolled back. Deferred COMMIT can store one unseen code, lost acknowledgement stays uncertain. Same-width fg redisplays the pending code screen only until acknowledgement. No unexpected log fields observed. Shared build and 67 K3k tests passed. 66 marked faults across both tasks, 9 of 15 independent faults detected by selected tests. Not verified: full suite, exhaustive schedules or every older mutation outside K3k. Replay in data/k3r-s/REPLAY.md.",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "id": "F-T-053-741",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/terminal.ts",
+        "line": 87,
+        "title": "A repeated prompt can still resume with an unframed bio line",
+        "evidence": "[ordinary mistake] K3b §5. Open a report at width 100, shrink normally to 24, type z (unoffered), stop and fg. The prompt recorded 24 but lastLines were formatted at 100. The real redraw prints Done. alone from the bio. Both bases also replay lastLines without checking rendering width. The original stopped resize at confirmation is fixed. Record the width with the content.",
+        "test": "data/k3r-s/own/redraw.probe.test.ts (reflow), redraw.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-742",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3k-repro.test.ts",
+        "line": 275,
+        "title": "The issuance tests missed a repeated code and loss of the plain-code notice",
+        "evidence": "[ordinary mistake] K3k 691 and K3c2 §2. In separate marked runs the selected issuance tests passed with formatCode printed again after acknowledgement, expiry changed to 30 days and plain success bypassing remember. The first two variants each passed five focused cases, the third passed three. Check the actual display and next failed read for a successful plain code.",
+        "test": "data/k3r-s/plants.mjs, focus.mjs, marks.txt, leakAfterReply.log, wrongExpiry.log, plainOnlySticky.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-743",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 353,
+        "title": "Enter clears and reprints an active account after a colleague has closed it",
+        "evidence": "[ordinary mistake] K3a §2 requires current standing and K3k 690 correct closure attribution. At the report menu s2 closes the target via closeAccount and commits. Enter clears the screen and draws Now: active with suspend and ban again. A fresh read returns closed and closedByStaff. The new continue screen path reuses answer. The same path handles a changed-width resume after clearing the display. Both bases just reprompted on blank input. No stale write demonstrated. Refresh before repaint or return to the list. Same cause as F-T-055-390.",
+        "test": "data/k3r-s/state.probe.test.ts (report redrawn), state.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-740",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 99,
+        "title": "The changed-account refusal also says nothing was done after a committed closing",
+        "evidence": "[ordinary mistake] s1 closes A. Before its invitation, s2 issues a linked code, the person rejoins under the same handle, and s2 closes B. s1 correctly stores no code for B. The screen says The old account is closed. This person has had another account since. Nothing was done. Look the handle up again. The log proves s1 did close A. K3k 714 supplies that refusal sentence for a changed account, so the denial could refer only to the code. The combined outcome is ambiguous. The last line already uses No code was made.",
+        "test": "data/k3r-s/extra.probe.test.ts (second reader), redraw.log",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-053-690",
+        "status": "fixed",
+        "evidence": "Both closure origins distinct on lookup and report. Second reader sees colleague and code route.",
+        "test": "data/k3r-s/prior.log"
+      },
+      {
+        "id": "F-T-053-678",
+        "status": "fixed",
+        "evidence": "Both closure origins distinct on lookup and report. Second reader sees colleague and code route.",
+        "test": "data/k3r-s/prior.log"
+      },
+      {
+        "id": "F-T-053-691",
+        "status": "fixed",
+        "evidence": "Ack loss on real invite after closure survives failed reads in 2 and 1. Closure done/ack/rollback survive three failed lists.",
+        "test": "data/k3r-s/prior.log"
+      },
+      {
+        "id": "F-T-053-710",
+        "status": "fixed",
+        "evidence": "Ack loss on real invite after closure survives failed reads in 2 and 1. Closure done/ack/rollback survive three failed lists.",
+        "test": "data/k3r-s/prior.log"
+      },
+      {
+        "id": "F-T-053-711",
+        "status": "fixed",
+        "evidence": "No invitation after interrupt during blocked insert. During commit the simulated late result tracks closed_code_unseen. Terminal loss also leaves zero.",
+        "test": "data/k3r-s/oldtty.log, opusTTY.log, prior.log"
+      },
+      {
+        "id": "F-T-053-693",
+        "status": "fixed",
+        "evidence": "One successful lift notice. Later missing report gives its reason.",
+        "test": "data/k3r-s/prior.log"
+      },
+      {
+        "id": "F-T-053-694",
+        "status": "fixed",
+        "evidence": "One successful lift notice. Later missing report gives its reason.",
+        "test": "data/k3r-s/prior.log"
+      },
+      {
+        "id": "F-T-053-714",
+        "status": "fixed",
+        "evidence": "Real same-handle return and second closure refused, zero codes. Direct SQL rename of same ID still permits issue, outside the account-ID check.",
+        "test": "data/k3r-s/prior.log"
+      },
+      {
+        "id": "F-T-053-712",
+        "status": "fixed",
+        "evidence": "Stopped at 18 or 24 columns, old text suppressed. No close even after widening. No empty.",
+        "test": "data/k3r-s/oldtty.log, opusTTY.log"
+      },
+      {
+        "id": "F-T-053-465",
+        "status": "fixed",
+        "evidence": "Stopped at 18 or 24 columns, old text suppressed. No close even after widening. No empty.",
+        "test": "data/k3r-s/oldtty.log, opusTTY.log"
+      },
+      {
+        "id": "F-T-053-715",
+        "status": "fixed",
+        "evidence": "Inner join losing the total and disabling the early preserve closed check each turned 715 red.",
+        "test": "data/k3r-s/mutations.tsv (wrongTotal, noClosed)"
+      },
+      {
+        "id": "F-T-053-695",
+        "status": "not-fixed",
+        "evidence": "The original screen cases work for real closures. Ctrl-C after a colleague closed the account during confirmation still erases the recovery route. The precheck at menu.ts:171 returns with idle and main prints no line. The old stub for already also returns no route as the row is still active.",
+        "test": "data/k3r-s/own/final.probe.test.ts, state.log, prior.log"
+      },
+      {
+        "id": "F-T-053-692",
+        "status": "fixed",
+        "evidence": "The old late-result probe tracked closed_code_unseen. Real deferred COMMIT on plain and linked after Ctrl-C left one code and invite log line with a truthful recovery line and no code printed.",
+        "test": "data/k3r-s/prior.log, headtty.log"
+      },
+      {
+        "id": "F-T-053-696",
+        "status": "fixed",
+        "evidence": "Applicable original behavioral changes caught, including tracking, sticky notices, foregrounding, preserve checks and child final screens. found-oldest is equivalent under accounts_handle. Clearing moved from idle to running. New gaps are separate.",
+        "test": "data/k3r-s/mutations.tsv, marks.txt, REPLAY.md"
+      },
+      {
+        "id": "F-T-053-713",
+        "status": "fixed",
+        "evidence": "barred, ownerOnAccount (the original falseOwner location) and noPlainTrack all red. The raw first-occurrence replacement now affects a different notice.",
+        "test": "data/k3r-s/mutations.tsv, marks.txt"
+      }
+    ]
+  }
+}

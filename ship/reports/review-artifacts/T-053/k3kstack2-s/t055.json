@@ -1,0 +1,56 @@
+{
+  "summary": "FAIL at 90322c2338daca496fe63e0ccc4a209561814c7a vs e1f5619757274d937ef7a25bcae25e8f855d8d4d. A deleted person's current bio returns after Enter, reproduced with distinct kept and current text in tmux (390). Lost actual COMMIT reply after deletion, empty, edit and equal rewrite is truthful. The original stopped resize is fixed. Repeated prompt reflow tracked as T-053-741. No bio in observed staff log rows. Not verified: full suite, exhaustive schedules or all log sinks. Focused mutation results and replay in data/k3r-s/.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-055-390",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 353,
+      "title": "Enter redraws a deleted account’s current bio from the old report view",
+      "evidence": "[ordinary mistake] T-055 b1-b2 §2 and K3j 181 allow only the kept copy after deletion. In tmux, save Report copy, report the profile, change the bio and open the report. Stop at its menu, delete through DELETE /v1/account (200), resize 100 to 80 and fg. The warning clears the report. Enter then prints the later text as Bio now, Now: active and e empty bio. Plain Enter after deletion also clears and prints this stale view. Both bases reprompted on empty input. Read again before redisplaying, suppress current data on failure.",
+      "test": "data/k3r-s/own/redraw.probe.test.ts (delete), extra.probe.test.ts (Enter), redraw.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-055-391",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/k3k-repro.test.ts",
+      "line": 144,
+      "title": "The lost-reply test misses a missing current state and a denial for a living account",
+      "evidence": "[ordinary mistake] K3k 330. In separate loaded runs noNow removed the current bio state from unsure and denyLive added Nothing was done after a lost reply for a live account. The 330 test passed in both runs. Assert the state after deletion and include a non-deleted case.",
+      "test": "data/k3r-s/plants.mjs, focus.mjs, marks.txt, noNow.log, denyLive.log",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {
+      "id": "F-T-055-330",
+      "status": "fixed",
+      "evidence": "Real committed empty then deletion and lost reply stays unknown.",
+      "test": "data/k3r-s/prior.log"
+    },
+    {
+      "id": "F-T-055-320",
+      "status": "fixed",
+      "evidence": "Replacement after question, same text. No claim of changed text or completed action.",
+      "test": "data/k3r-s/prior.log"
+    },
+    {
+      "id": "F-T-055-331",
+      "status": "fixed",
+      "evidence": "Replacement after question, same text. No claim of changed text or completed action.",
+      "test": "data/k3r-s/prior.log"
+    },
+    {
+      "id": "F-T-055-332",
+      "status": "fixed",
+      "evidence": "Both removing the pre-question text comparison and unframing the handle turned the respective K3k test red.",
+      "test": "data/k3r-s/mutations.tsv (noRecheck, unmarked)"
+    }
+  ]
+}
