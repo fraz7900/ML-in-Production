@@ -59,10 +59,10 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
 
   it("480: stops in under 2 s after a healthy events socket using its own pools", async () => {
     const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, maintenance: true });
-    let captured: Revocations | undefined;
+    const captured: Revocations[] = [];
     const origListen = Revocations.prototype.listen;
     Revocations.prototype.listen = async function (this: Revocations) {
-      captured = this;
+      captured.push(this);
       return origListen.call(this);
     };
     try {
@@ -80,7 +80,7 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
       ]);
       const elapsed = performance.now() - start;
       // Release if timed out so the pool doesn't hang vitest teardown.
-      if (outcome !== "stopped") await captured?.close();
+      if (outcome !== "stopped") await captured[0]?.close();
       expect(outcome).toBe("stopped");
       expect(elapsed).toBeLessThan(2_000);
       expect(unhandled).toEqual([]);
@@ -92,11 +92,12 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
   it("463: stops cleanly within 60 s when both LISTEN replies are slow (5.5 s each, > 10 s pluginTimeout)", async () => {
     const app = buildApp({ config: suite.config, redisPrefix: suite.redisPrefix, maintenance: true });
     const origListen = Revocations.prototype.listen;
-    const ready = Promise.withResolvers<void>();
-    let captured: Revocations | undefined;
+    let markReady!: () => void;
+    const ready = new Promise<void>((resolve) => { markReady = resolve; });
+    const captured: Revocations[] = [];
     let listens = 0;
     Revocations.prototype.listen = async function (this: Revocations) {
-      captured = this;
+      captured.push(this);
       const pool = (this as unknown as { pool: { connect: () => Promise<{ query: (...args: unknown[]) => Promise<unknown> }> } }).pool;
       const connectOrig = pool.connect.bind(pool);
       pool.connect = async () => {
@@ -106,7 +107,7 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
           const result = await queryOrig(...args);
           if (String(args[0]).startsWith("LISTEN")) {
             listens += 1;
-            ready.resolve();
+            markReady();
             await pause(5_500);
           }
           return result;
@@ -120,14 +121,14 @@ describe.skipIf(skipDbTests)("T-051 J3e shutdown with own pools (requires compos
       const token = await makeToken(app, "j3e_slow");
       const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", token]);
       ws.onerror = () => undefined;
-      await Promise.race([ready.promise, pause(5_000).then(() => { throw new Error("LISTEN never started"); })]);
+      await Promise.race([ready, pause(5_000).then(() => { throw new Error("LISTEN never started"); })]);
       const start = performance.now();
       const outcome = await Promise.race([
         app.close().then(() => "stopped" as const, (err: unknown) => `error:${String(err)}`),
         pause(20_000).then(() => "timeout" as const),
       ]);
       const elapsed = performance.now() - start;
-      if (outcome !== "stopped") await captured?.close();
+      if (outcome !== "stopped") await captured[0]?.close();
       expect(listens).toBeGreaterThanOrEqual(1);
       expect(outcome).toBe("stopped");
       expect(elapsed).toBeLessThan(20_000);

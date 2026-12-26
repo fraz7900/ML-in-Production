@@ -324,7 +324,7 @@ export function buildApp(options: Options = {}) {
     mustEndClosed = mustEnd?.close();
   });
   // What a staff command ended is read and told on the maintenance pool: it costs no request.
-  registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined,
+  const closeRevocations = registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined,
     { channel: ENDED_CHANNEL, heard: endedListener(pools.maintenance, services.delivery, () => mustEnd?.now()) });
   registerAuth(app, services);
   registerAccountStatus(app, services);
@@ -448,6 +448,7 @@ export function buildApp(options: Options = {}) {
     await webhook?.close();
     await removals.close();
     redis.disconnect();
+    await closeRevocations();
     await readyPool.end();
     if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
   });
