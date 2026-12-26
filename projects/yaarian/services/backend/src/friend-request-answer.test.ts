@@ -137,4 +137,18 @@ describe.skipIf(skipDbTests)("T-055 P1 accept answer carries friendship (require
       await suite.pool.query("DROP FUNCTION IF EXISTS fail_p1_accept()");
     }
   });
+
+  it("280/290: accept answer since equals the friendships.since column stored in the database", async () => {
+    const [sender, recipient] = await s.users(2);
+    const req = await sendRequest(sender!, recipient!.accountId, "ask_tea");
+    const reply = await accept(recipient!, req.id);
+    expect(reply.statusCode).toBe(200);
+    const answer = FriendRequestAnswer.parse(reply.json());
+    const stored = await suite.pool.query<{ since: Date }>(
+      "SELECT since FROM friendships WHERE id = $1",
+      [answer.friendship!.id],
+    );
+    expect(stored.rows).toHaveLength(1);
+    expect(answer.friendship!.since).toBe(stored.rows[0]!.since.toISOString());
+  });
 });

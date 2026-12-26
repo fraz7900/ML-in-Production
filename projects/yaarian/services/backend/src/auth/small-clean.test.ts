@@ -250,4 +250,128 @@ describe.skipIf(skipDbTests)("small cleaning (T-052 F4)", { timeout: 60_000 }, (
       await suite.close();
     }
   });
+
+  it("622: stops the pass when step 1 cannot get a connection, but still runs step 2 on a statement error", async () => {
+    const suite = await isolatedDatabase();
+    try {
+      // Case A: pool.connect() rejects on step 1 -> must NOT call connect() a second time!
+      let connectCalls = 0;
+      const warnings: string[] = [];
+      const fullPool = {
+        connect: async () => {
+          connectCalls += 1;
+          throw new Error("timeout exceeded when trying to connect");
+        },
+      } as unknown as typeof suite.pool;
+      await runSmallCleanOnce(fullPool, (code) => warnings.push(code));
+      expect(connectCalls).toBe(1);
+      expect(warnings).toEqual(["small_clean_failed"]);
+
+      // Case B: step 1 gets a connection and its statement fails -> step 2 MUST still run.
+      const codeExp = await createInvitation(suite.pool, 3600);
+      await suite.pool.query(
+        "UPDATE invitations SET expires_at = clock_timestamp() - interval '25 hours' WHERE code_hash = $1",
+        [hashOf(codeExp)],
+      );
+      let stmtCalls = 0;
+      const warnings2: string[] = [];
+      const stmtFailPool = {
+        connect: async () => {
+          stmtCalls += 1;
+          const client = await suite.pool.connect();
+          const origQuery = client.query.bind(client);
+          const wrapped = Object.create(client) as typeof client;
+          wrapped.query = ((request: unknown, values?: unknown) => {
+            const text = typeof request === "string" ? request : (request as { text?: string })?.text ?? "";
+            if (text.includes("account_erasures")) return Promise.reject(new Error("statement failed"));
+            return values !== undefined ? origQuery(request as string, values as unknown[]) : origQuery(request as string);
+          }) as typeof client.query;
+          wrapped.release = (err?: Error | boolean) => client.release(err);
+          return wrapped;
+        },
+      } as unknown as typeof suite.pool;
+      await runSmallCleanOnce(stmtFailPool, (code) => warnings2.push(code));
+      expect(stmtCalls).toBe(2);
+      expect(warnings2).toEqual(["small_clean_failed"]);
+      expect(await one(suite.pool, "SELECT 1 FROM invitations WHERE code_hash = $1", [hashOf(codeExp)])).toBeUndefined();
+    } finally {
+      await suite.close();
+    }
+  });
+
+  it("611/620: repeats after success and after failure, and close() waits for a pass under way", async () => {
+    vi.useFakeTimers();
+    try {
+      const suite = await isolatedDatabase();
+      try {
+        let passes = 0;
+        let releasePass!: () => void;
+        let passStarted!: () => void;
+        let holdPass = false;
+        const started = new Promise<void>((resolve) => { passStarted = resolve; });
+        const pool = {
+          connect: async () => {
+            passes += 1;
+            if (holdPass) {
+              passStarted();
+              await new Promise<void>((resolve) => { releasePass = resolve; });
+            }
+            // Fail first pass (connect error), succeed on subsequent passes.
+            if (passes === 1) throw new Error("first pass fails");
+            return suite.pool.connect();
+          },
+        } as unknown as typeof suite.pool;
+        const warnings: string[] = [];
+        const handle = startSmallClean(pool, (code) => warnings.push(code));
+        // First delay (60 s): runs pass 1 (fails, logs once).
+        await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS);
+        expect(passes).toBe(1);
+        expect(warnings).toEqual(["small_clean_failed"]);
+        // Next interval (5 min): repeats after failure and runs pass 2.
+        holdPass = true;
+        await vi.advanceTimersByTimeAsync(5 * 60_000);
+        await started;
+        expect(passes).toBe(2);
+        // close() waits for pass 2 to finish before resolving.
+        let closed = false;
+        const closing = handle.close().then(() => { closed = true; });
+        await Promise.resolve();
+        expect(closed).toBe(false);
+        releasePass();
+        await closing;
+        expect(closed).toBe(true);
+      } finally {
+        await suite.close();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("611/620: buildApp starts small cleaning only when maintenance is true", async () => {
+    const suite = await isolatedDatabase();
+    vi.useFakeTimers();
+    const origConnect = suite.pool.connect.bind(suite.pool);
+    try {
+      let calls = 0;
+      const appOff = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: false });
+      await appOff.ready();
+      suite.pool.connect = (async () => { calls += 1; return origConnect(); }) as typeof suite.pool.connect;
+      await vi.advanceTimersByTimeAsync(SMALL_CLEAN_FIRST_DELAY_MS + 1_000);
+      expect(calls).toBe(0);
+      await appOff.close();
+
+      // With maintenance: true on a fresh app, advancing past the first delay triggers small cleaning.
+      const spy = vi.spyOn(await import("./small-clean.js"), "startSmallClean");
+      const appOn = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
+      await appOn.ready();
+      expect(spy).toHaveBeenCalledTimes(1);
+      await appOn.close();
+      spy.mockRestore();
+    } finally {
+      suite.pool.connect = origConnect;
+      vi.useRealTimers();
+      await suite.close();
+    }
+  });
 });

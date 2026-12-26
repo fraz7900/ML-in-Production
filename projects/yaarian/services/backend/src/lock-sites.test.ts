@@ -175,4 +175,11 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
       `${process.env.YAARIAN_LOCK_SCAN_REPORT === "1" ? `${sites.map((s) => `${s.file}:${s.line} ${s.kind} ${s.text}`).join("\n")}\n` : ""}`);
     if (FENCE_LANDED) expect(lines).toEqual([]);
   });
+
+  it("rejects updating account_erasures outside auth/small-clean.ts or without FOR UPDATE SKIP LOCKED", () => {
+    const outside = fenced({ "calls/routes.ts": 'await db.query("UPDATE account_erasures SET sign_in_hash = NULL");' });
+    expect(s0Violations(outside).some((v) => v.rule.includes("account_erasures"))).toBe(true);
+    const unlocked = fenced({ "auth/small-clean.ts": 'await db.query("UPDATE account_erasures SET sign_in_hash = NULL");' });
+    expect(s0Violations(unlocked).some((v) => v.rule.includes("account_erasures"))).toBe(true);
+  });
 });
