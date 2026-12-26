@@ -23,11 +23,14 @@ import {
 import { DISCOVERY_LABELS } from "../viewmodel/labels";
 import { ProfileScreen } from "./ProfileScreen";
 import { SaidError } from "../ui/SaidError";
+import { TOUCH_HEIGHT } from "../ui/theme";
+import { useText } from "../ui/useStyles";
 import { PROFILE_GONE_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 
 /** Filtered browsing only: pick interests and/or languages, then page through the results. */
 export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, practice = null, resyncs = 0 }: { api: ApiClient; catalog: Catalog; own: ProfileCard; blockPeer?: (accountId: AccountId) => Promise<"ok" | "failed">; outbox?: SafetyOutbox | null; practice?: PracticeDoor | null; resyncs?: number }) {
+  const look = useText();
   const [filters, setFilters] = useState<DiscoveryFilters>(EMPTY_FILTERS);
   const [list, setList] = useState<DiscoveryListState>(EMPTY_DISCOVERY);
   const [searched, setSearched] = useState(false);
@@ -100,13 +103,13 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
     <Screen title={DISCOVERY_LABELS.title}>
       {gone ? <SaidError text={PROFILE_GONE_TEXT} /> : null}
       <Notice text={DISCOVERY_LABELS.filterHint} />
-      <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.interestsHeading}</Text>
+      <Text style={look.strong}>{DISCOVERY_LABELS.interestsHeading}</Text>
       <Row>
         {catalog.interests.map((slug) => (
           <Chip key={slug} label={slug} selected={filters.interests.includes(slug)} onPress={() => changeFilters(toggleInterest(filters, slug, catalog))} />
         ))}
       </Row>
-      <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.languagesHeading}</Text>
+      <Text style={look.strong}>{DISCOVERY_LABELS.languagesHeading}</Text>
       <Row>
         {catalog.languages.map((code) => (
           <Chip key={code} label={code} selected={filters.languages.includes(code)} onPress={() => changeFilters(toggleLanguage(filters, code, catalog))} />
@@ -118,10 +121,10 @@ export function DiscoveryScreen({ api, catalog, own, blockPeer, outbox = null, p
         <Pressable key={card.accountId} accessibilityRole="button" onPress={() => {
           setGone(false);
           setSelected(card);
-        }} style={{ paddingVertical: 8 }}>
+        }} style={{ paddingVertical: 8, minHeight: TOUCH_HEIGHT }}>
           <View>
-            <Text style={{ fontWeight: "600" }}>{card.handle}</Text>
-            <Text>{[...card.languages, ...card.interests].join(" · ")}</Text>
+            <Text style={look.strong}>{card.handle}</Text>
+            <Text style={look.body}>{[...card.languages, ...card.interests].join(" · ")}</Text>
           </View>
         </Pressable>
       ))}

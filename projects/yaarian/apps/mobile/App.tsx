@@ -16,6 +16,7 @@ import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
 import { SaidError } from "./src/ui/SaidError";
 import { useLeaveQuestion } from "./src/ui/useLeaveQuestion";
+import { themed, useColours } from "./src/ui/useStyles";
 import { GIVE_UP, MAKE_NEW_ACCOUNT, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT, TRY_AGAIN } from "./src/viewmodel/accountTexts";
 import { overlayShown } from "./src/viewmodel/callUi";
 import { DELETE_ENTRY, DELETE_UNKNOWN_TEXT } from"./src/viewmodel/deletionTexts";
@@ -28,6 +29,8 @@ export interface AppRootProps {
   environment?: AppEnvironment | null;
 }
 
+const useStyles = themed((c) => ({ waiting: { flex: 1, justifyContent: "center", backgroundColor: c.page } }));
+
 /** The signed-in or signed-out app for an already validated backend origin. */
 export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
   // The sign-in belongs to the running app, not to this screen (D-342): appearing shows it, and going away takes only
@@ -37,6 +40,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   const updateState = useSyncExternalStore(update.subscribe, update.getState);
 
   useEffect(() => screenShown(), [screenShown]);
+  const styles = useStyles();
+  const colour = useColours();
 
   useEffect(
     () =>
@@ -53,8 +58,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   const { state } = view;
   if (state.kind === "loading") {
     return (
-      <View style={{ flex: 1, justifyContent: "center" }}>
-        <ActivityIndicator />
+      <View style={styles.waiting}>
+        <ActivityIndicator color={colour.action} />
       </View>
     );
   }
@@ -90,13 +95,13 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
         return (
           <Screen title="Yaarian">
             <SaidError text={view.error} good />
-            <ActivityIndicator />
+            <ActivityIndicator color={colour.action} />
           </Screen>
         );
       }
       return (
-        <View style={{ flex: 1, justifyContent: "center" }}>
-          <ActivityIndicator />
+        <View style={styles.waiting}>
+          <ActivityIndicator color={colour.action} />
         </View>
       );
     }

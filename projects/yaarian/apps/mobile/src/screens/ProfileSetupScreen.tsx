@@ -6,6 +6,7 @@ import type { ApiClient } from "../api/client";
 import type { Catalog } from "../catalog";
 import { messageFor } from "../hooks/useLoader";
 import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
+import { useText } from "../ui/useStyles";
 import {
   EMPTY_PROFILE_DRAFT,
   PROFILE_SETUP_HINT,
@@ -28,6 +29,7 @@ export function ProfileSetupScreen({
   /** Always reachable, so a user who cannot finish setup is never trapped. */
   onSignOut: () => void;
 }) {
+  const look = useText();
   const [draft, setDraft] = useState<ProfileDraft>(EMPTY_PROFILE_DRAFT);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,13 +50,13 @@ export function ProfileSetupScreen({
   return (
     <Screen title="Set up your profile">
       <Notice text={PROFILE_SETUP_HINT} />
-      <Text style={{ fontWeight: "600" }}>Languages (pick at least one)</Text>
+      <Text style={look.strong}>Languages (pick at least one)</Text>
       <Row>
         {catalog.languages.map((code) => (
           <Chip key={code} label={code} selected={draft.languages.includes(code)} onPress={() => setDraft(toggleDraftLanguage(draft, code, catalog))} />
         ))}
       </Row>
-      <Text style={{ fontWeight: "600" }}>Interests</Text>
+      <Text style={look.strong}>Interests</Text>
       <Row>
         {catalog.interests.map((slug) => (
           <Chip key={slug} label={slug} selected={draft.interests.includes(slug)} onPress={() => setDraft(toggleDraftInterest(draft, slug, catalog))} />

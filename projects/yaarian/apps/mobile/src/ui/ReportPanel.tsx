@@ -10,6 +10,7 @@ import {
   keyOf, personOf, refusedAsItIs, wordsTooLong, type BlockPeer, type SafetyOutbox, type SafetyRequest,
 } from "../viewmodel/safetyOutbox";
 import { Button, Chip, Notice, Row } from "./kit";
+import { useText } from "./useStyles";
 import { ReportWords } from "./ReportWords";
 import { CoveredContext } from "./Underneath";
 
@@ -107,6 +108,7 @@ export function SafetyPanel({
   /** Told whether the report form is open. */
   onOpenChange?: (open: boolean) => void;
 }) {
+  const look = useText();
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [lines, setLines] = useState<Lines>(NO_LINES);
@@ -285,7 +287,7 @@ export function SafetyPanel({
       </Row>
       {open ? (
         <View style={{ gap: 8 }}>
-          <Text>What is the problem?</Text>
+          <Text style={look.body}>What is the problem?</Text>
           <Row>
             {CATEGORIES.map((item) => (
               <Chip key={item.value} label={item.label} selected={category === item.value} onPress={() => setCategory(item.value)} />

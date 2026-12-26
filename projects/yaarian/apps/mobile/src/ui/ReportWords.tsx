@@ -1,9 +1,11 @@
 /** "What happened?" of the report form (T-053 S9). What is typed goes nowhere but into the report: no log, no storage. */
 import { REPORT_TEXT_MAX_LENGTH } from "@yaarian/shared";
 import { useContext } from "react";
-import { AccessibilityInfo, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, Text, TextInput, View } from "react-native";
 
+import { space, type } from "./theme";
 import { CoveredContext } from "./Underneath";
+import { themed, useText } from "./useStyles";
 
 export const REPORT_WORDS_LABEL = "What happened? (optional)";
 export const REPORT_WORDS_HINT = "Please do not write names, addresses or phone numbers.";
@@ -14,6 +16,8 @@ export const REPORT_COUNT_FROM = 100;
 export const leftText = (left: number): string => `${left} ${left === 1 ? "character" : "characters"} left`;
 
 export function ReportWords({ value, onChange }: { value: string; onChange: (words: string) => void }) {
+  const styles = useStyles();
+  const text = useText();
   const left = REPORT_TEXT_MAX_LENGTH - value.length;
   const covered = useContext(CoveredContext);
   const change = (words: string): void => {
@@ -23,7 +27,7 @@ export function ReportWords({ value, onChange }: { value: string; onChange: (wor
   };
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{REPORT_WORDS_LABEL}</Text>
+      <Text style={text.strong}>{REPORT_WORDS_LABEL}</Text>
       <TextInput
         accessibilityLabel={REPORT_WORDS_LABEL}
         value={value}
@@ -35,14 +39,13 @@ export function ReportWords({ value, onChange }: { value: string; onChange: (wor
         importantForAutofill="no"
         style={styles.input}
       />
-      {left > REPORT_COUNT_FROM ? null : <Text>{leftText(Math.max(left, 0))}</Text>}
-      <Text>{REPORT_WORDS_HINT}</Text>
+      {left > REPORT_COUNT_FROM ? null : <Text style={text.small}>{leftText(Math.max(left, 0))}</Text>}
+      <Text style={text.small}>{REPORT_WORDS_HINT}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  field: { gap: 4 },
-  label: { fontWeight: "600" },
-  input: { borderWidth: 1, borderColor: "#c8ced3", borderRadius: 8, padding: 10, minHeight: 96, maxHeight: 200, textAlignVertical: "top" },
-});
+const useStyles = themed((c) => ({
+  field: { gap: 8 },
+  input: { borderWidth: 1, borderColor: c.fieldEdge, borderRadius: space.medium, padding: 12, minHeight: 96, maxHeight: 200, textAlignVertical: "top", backgroundColor: c.field, color: c.text, fontSize: type.body },
+}));

@@ -1,7 +1,7 @@
 /** "Practice call" on a profile, and the line about my own state (T-041 S7 P8). */
 import type { ProfileCard } from "@yaarian/shared";
 import { useContext, useEffect, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, Switch, Text, View } from "react-native";
 
 import type { PracticeSession } from "../practice/meeting";
 import { messageFor } from "../hooks/loaderStore";
@@ -13,7 +13,9 @@ import {
   SENTENCE_GROUP,
 } from "../viewmodel/practiceTexts";
 import { Notice } from "./kit";
+import { radius, TOUCH_HEIGHT, type } from "./theme";
 import { CoveredContext } from "./Underneath";
+import { themed, useText } from "./useStyles";
 
 const nothing = (): (() => void) => () => undefined;
 const unknown = (): null => null;
@@ -24,6 +26,7 @@ function useOwnState(own: PracticeDoor["own"] | null) {
 }
 
 function ChoiceButton({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="radio"
@@ -31,7 +34,7 @@ function ChoiceButton({ label, selected, onPress }: { label: string; selected: b
       onPress={onPress}
       style={[styles.choice, selected && styles.choiceOn]}
     >
-      <Text>{label}</Text>
+      <Text style={[styles.choiceText, selected && styles.choiceTextOn]}>{label}</Text>
     </Pressable>
   );
 }
@@ -45,6 +48,8 @@ export interface PracticePartProps {
 
 /** Give it the profile's account as key: a choice never goes over to another person. */
 export function PracticePart({ door, profile, own }: PracticePartProps) {
+  const styles = useStyles();
+  const text = useText();
   const state = useOwnState(door.own);
   const [picked, setPicked] = useState(NOTHING_PICKED);
   /** Why the last tap sent nothing. */
@@ -68,11 +73,11 @@ export function PracticePart({ door, profile, own }: PracticePartProps) {
   };
   return (
     <View style={styles.part}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={text.heading}>
         {PART_TITLE}
       </Text>
       {part.kind === "off" ? (
-        <Text>{part.text}</Text>
+        <Text style={text.body}>{part.text}</Text>
       ) : (
         <>
           <View accessibilityRole="radiogroup" accessibilityLabel={LANGUAGE_GROUP} style={styles.row}>
@@ -87,7 +92,7 @@ export function PracticePart({ door, profile, own }: PracticePartProps) {
               ))}
             </View>
           )}
-          <Text>{PART_HINT}</Text>
+          <Text style={text.small}>{PART_HINT}</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: chosen === null }}
@@ -97,7 +102,7 @@ export function PracticePart({ door, profile, own }: PracticePartProps) {
           >
             <Text style={styles.askText}>{ASK_BUTTON}</Text>
           </Pressable>
-          {problem === null ? null : <Text>{problem}</Text>}
+          {problem === null ? null : <Text style={text.body}>{problem}</Text>}
         </>
       )}
     </View>
@@ -106,6 +111,8 @@ export function PracticePart({ door, profile, own }: PracticePartProps) {
 
 /** My switch "practice requests", there once the server has told its position and practice calls are not off for me. */
 export function PracticeRequestsSwitch({ own }: { own: PracticeSession["own"] | null }) {
+  const styles = useStyles();
+  const text = useText();
   const state = useOwnState(own);
   const subscribe = own?.subscribe ?? nothing;
   const on = useSyncExternalStore(subscribe, own?.requestsOn ?? unknown);
@@ -134,9 +141,9 @@ export function PracticeRequestsSwitch({ own }: { own: PracticeSession["own"] | 
           value={on}
           onValueChange={(value) => void change(value)}
         />
-        <Text style={styles.title}>{PRACTICE_REQUESTS_LABEL}</Text>
+        <Text style={[text.strong, styles.title]}>{PRACTICE_REQUESTS_LABEL}</Text>
       </View>
-      <Text>{PRACTICE_REQUESTS_TEXT}</Text>
+      <Text style={text.small}>{PRACTICE_REQUESTS_TEXT}</Text>
       <Notice text={notice} tone="error" />
     </View>
   );
@@ -144,19 +151,23 @@ export function PracticeRequestsSwitch({ own }: { own: PracticeSession["own"] | 
 
 /** One line in Settings, for someone who only wants to be asked and never opens a profile. */
 export function PracticeStateLine({ own }: { own: PracticeDoor["own"] | null }) {
+  const styles = useText();
   const text = ownStateText(useOwnState(own));
-  return text === null ? null : <Text>{text}</Text>;
+  return text === null ? null : <Text style={styles.body}>{text}</Text>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   part: { gap: 8 },
-  setting: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
-  title: { fontWeight: "600" },
+  setting: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: TOUCH_HEIGHT },
+  // Beside a switch: takes another line instead of running off the side.
+  title: { flexShrink: 1 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   column: { gap: 8 },
-  choice: { minHeight: 48, justifyContent: "center", borderWidth: 1, borderColor: "#c8ced3", borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
-  choiceOn: { backgroundColor: "#d7efe6", borderColor: "#0b6e4f", borderWidth: 2 },
-  ask: { minHeight: 48, justifyContent: "center", alignItems: "center", paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, backgroundColor: "#0b6e4f" },
+  choice: { minHeight: TOUCH_HEIGHT, justifyContent: "center", borderWidth: 2, borderColor: "transparent", borderRadius: radius.tile, paddingVertical: 8, paddingHorizontal: 16, backgroundColor: c.tint },
+  choiceOn: { backgroundColor: c.chosen, borderColor: c.text },
+  choiceText: { color: c.text, fontSize: type.body },
+  choiceTextOn: { color: c.onChosen, fontWeight: "600" },
+  ask: { minHeight: TOUCH_HEIGHT, justifyContent: "center", alignItems: "center", paddingVertical: 8, paddingHorizontal: 24, borderRadius: radius.round, backgroundColor: c.action },
   disabled: { opacity: 0.4 },
-  askText: { color: "#fff", fontWeight: "600" },
-});
+  askText: { color: c.onAction, fontSize: type.body, fontWeight: "600" },
+}));

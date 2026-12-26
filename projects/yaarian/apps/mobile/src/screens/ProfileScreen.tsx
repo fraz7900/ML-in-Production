@@ -10,6 +10,7 @@ import { Button, Chip, Notice, Row, Screen } from "../ui/kit";
 import { PracticePart } from "../ui/PracticePart";
 import { SafetyPanel } from "../ui/ReportPanel";
 import { SaidError } from "../ui/SaidError";
+import { useText } from "../ui/useStyles";
 import { PROFILE_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { PracticeDoor } from "../viewmodel/practiceAsk";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
@@ -34,6 +35,7 @@ export interface ProfileScreenProps {
 }
 
 export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack }: ProfileScreenProps) {
+  const look = useText();
   const choices = introChoices(own);
   const [choiceKey, setChoiceKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -69,8 +71,8 @@ export function ProfileScreen({ api, profile, own, onBack, blockPeer, outbox = n
         <SaidError text={PROFILE_GONE_REPORT_TEXT} />
       ) : (
         <>
-          <Text>{[...profile.languages, ...profile.interests].join(" · ")}</Text>
-          <Text style={{ fontWeight: "600" }}>{DISCOVERY_LABELS.chooseIntro}</Text>
+          <Text style={look.body}>{[...profile.languages, ...profile.interests].join(" · ")}</Text>
+          <Text style={look.strong}>{DISCOVERY_LABELS.chooseIntro}</Text>
           <Row>
             {choices.map((item) => (
               <Chip key={item.key} label={item.label} selected={choiceKey === item.key} onPress={() => setChoiceKey(item.key)} />

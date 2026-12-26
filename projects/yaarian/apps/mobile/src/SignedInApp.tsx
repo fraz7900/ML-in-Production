@@ -33,6 +33,7 @@ import { Button, Notice, Row, Screen } from "./ui/kit";
 import { SafetyNotices } from "./ui/SafetyNotices";
 import { Underneath } from "./ui/Underneath";
 import { UpdateContext } from "./ui/updateContext";
+import { themed } from "./ui/useStyles";
 import { CHAT_GONE_TEXT } from "./viewmodel/goneTexts";
 import { createLatestOnly } from "./viewmodel/latestOnly";
 import { safetyOutboxFor } from "./viewmodel/safetyOutbox";
@@ -86,6 +87,7 @@ const REFUSALS_BEFORE_ASKING = 3;
 
 /** The whole of the signed-in app: every screen within follows this notice (F-T-051-238). */
 function Root({ follows, children }: { follows: UpdateNotice | null; children: ReactNode }) {
+  const styles = useStyles();
   return (
     <UpdateContext.Provider value={follows}>
       <View style={styles.root}>{children}</View>
@@ -105,6 +107,7 @@ function WaitScreen({ title, state, onSignOut }: { title: string; state: Pick<Lo
 
 /** Simple state-based navigation (the pinned dependencies have no navigation library). */
 export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDelete, notice = null, noticeTone = "error", scope, environment = null, onOnline, onStood, onRefused, cover = null, update = "none", onUpdateNotNow = () => undefined, follows = null, callsOut = false }: SignedInAppProps) {
+  const styles = useStyles();
   // Everything this session starts is pinned to ITS token: work still running after a sign-out and a new
   // registration can only ever reach the old (now invalid) account, never the new one.
   const api = useMemo(() => scope?.api ?? rootApi.forSession(session.sessionToken), [scope, rootApi, session.sessionToken]);
@@ -369,7 +372,7 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#fff" },
+const useStyles = themed((c) => ({
+  root: { flex: 1, backgroundColor: c.page },
   updateLine: { position: "absolute", top: 36, left: 16, right: 16, alignItems: "center" },
-});
+}));

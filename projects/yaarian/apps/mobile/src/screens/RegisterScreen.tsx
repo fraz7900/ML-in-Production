@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppState, Switch, Text, View } from "react-native";
 
 import { Button, Field, Notice, Screen } from "../ui/kit";
+import { useText } from "../ui/useStyles";
 import { useSpoken } from "../ui/useSpoken";
 import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../viewmodel/invitationTexts";
 import { UPDATE_LINE, UPDATE_TEXT, UPDATE_TITLE } from "../viewmodel/updateTexts";
@@ -41,6 +42,7 @@ interface Asked {
 export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, invited = false, onSubmit }: RegisterScreenProps) {
   // In memory only, and gone with the screen: the account the server named, with the registration that was asked about.
   const [asked, setAsked] = useState<Asked | null>(null);
+  const look = useText();
   // Under that question the form says nothing; what is still true is said when it is seen again (F-T-051-360).
   const seen = asked === null;
   useSpoken(seen && tooOld ? `${UPDATE_TITLE}. ${UPDATE_TEXT}` : null);
@@ -120,7 +122,7 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
       {/* Both lines are always there, so that Android reads them out when they are filled. */}
       <Notice text={tooOld ? UPDATE_TITLE : null} tone="error" live />
       <Notice text={tooOld ? UPDATE_TEXT : null} live />
-      <Text>Make friends and chat now; voice calls are coming soon.</Text>
+      <Text style={look.body}>Make friends and chat now; voice calls are coming soon.</Text>
       {/* While a request is out, nothing of it can be changed (F-T-048-396). */}
       <Field label="Choose a handle" value={form.handle} onChangeText={(handle) => setForm({ ...form, handle })} maxLength={20} editable={!busy} />
       <Notice text={HANDLE_ADVICE} />
@@ -132,7 +134,7 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
           disabled={busy}
           onValueChange={(value) => setForm(toggleAdult(form, value))}
         />
-        <Text style={{ flex: 1 }}>{ADULT_DECLARATION}</Text>
+        <Text style={[look.body, { flex: 1 }]}>{ADULT_DECLARATION}</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Switch
@@ -141,7 +143,7 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
           disabled={busy}
           onValueChange={(acceptedTerms) => setForm({ ...form, acceptedTerms })}
         />
-        <Text style={{ flex: 1 }}>{TERMS_ACCEPTANCE}</Text>
+        <Text style={[look.body, { flex: 1 }]}>{TERMS_ACCEPTANCE}</Text>
       </View>
       <Notice text={invited ? INVITATION_TEXT : null} live />
       {invited ? (

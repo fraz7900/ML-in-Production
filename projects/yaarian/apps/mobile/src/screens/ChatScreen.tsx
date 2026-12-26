@@ -10,6 +10,7 @@ import { useResync } from "../hooks/useResync";
 import { Button, Field, Notice, Row, Screen } from "../ui/kit";
 import { SafetyPanel } from "../ui/ReportPanel";
 import { SaidError } from "../ui/SaidError";
+import { useText } from "../ui/useStyles";
 import { CHAT_GONE_REPORT_TEXT } from "../viewmodel/goneTexts";
 import type { SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { applyChatEvent, isMine, mergeMessages, validDraft } from "../viewmodel/chat";
@@ -40,6 +41,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
     // A live message that arrived before the (slow) history response must survive it.
     merge: (loaded, current) => mergeMessages(loaded, current ?? []),
   });
+  const look = useText();
   const [draft, setDraft] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [reporting, setReporting] = useState<ChatMessage["id"] | null>(null);
@@ -99,7 +101,7 @@ export function ChatScreen({ api, me, friendship, bus, onBack, onBlocked, blockP
           <Notice text={history.error ?? notice} tone="error" />
           {(history.data ?? []).map((message) => (
             <View key={message.id} style={{ alignSelf: isMine(message, me) ? "flex-end" : "flex-start", maxWidth: "85%", gap: 2 }}>
-              <Text>{message.text}</Text>
+              <Text style={look.body}>{message.text}</Text>
               {isMine(message, me) ? null : <Button label="Report message" kind="link" onPress={() => setReporting(message.id)} />}
             </View>
           ))}

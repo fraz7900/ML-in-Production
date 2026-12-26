@@ -1,9 +1,10 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { WaitActionKey, WaitModel } from "../viewmodel/practiceWait";
 import { Button } from "./kit";
 import { usePracticeSpoken } from "./usePracticeSpoken";
+import { themed, useText } from "./useStyles";
 
 export interface PracticeWaitProps {
   model: WaitModel;
@@ -14,6 +15,8 @@ export interface PracticeWaitProps {
 
 /** Sending, waiting, "not sent" and the ending, on the whole screen. No countdown and no bar. */
 export function PracticeWait({ model, onAction, covered }: PracticeWaitProps) {
+  const styles = useStyles();
+  const text = useText();
   usePracticeSpoken(covered ? null : model.text);
   return (
     <SafeAreaView
@@ -22,7 +25,7 @@ export function PracticeWait({ model, onAction, covered }: PracticeWaitProps) {
       importantForAccessibility={covered ? "no-hide-descendants" : "auto"}
     >
       <ScrollView contentContainerStyle={styles.middle}>
-        <Text style={styles.text}>
+        <Text style={text.heading}>
           {model.text}
         </Text>
       </ScrollView>
@@ -36,9 +39,8 @@ export function PracticeWait({ model, onAction, covered }: PracticeWaitProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  all: { flex: 1, backgroundColor: "#fff" },
+const useStyles = themed((c) => ({
+  all: { flex: 1, backgroundColor: c.page },
   middle: { flexGrow: 1, justifyContent: "center", padding: 24 },
-  text: { fontSize: 18 },
   buttons: { paddingHorizontal: 24, paddingBottom: 16, gap: 12 },
-});
+}));

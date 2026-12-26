@@ -4,14 +4,16 @@
  */
 import type { TalkRequest } from "@yaarian/shared";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { AnswerDoor } from "../practice/meeting";
 import { defaultSchedule } from "../sync/resource";
 import { createPracticeCard } from "../viewmodel/practiceCard";
 import { CANCEL, CLOSE, NOT_NOW_BUTTON, REPORT_OR_BLOCK, YES_BUTTON } from "../viewmodel/practiceTexts";
+import { radius, TOUCH_HEIGHT, type } from "./theme";
 import { useShownSentence } from "./useShownSentence";
+import { themed, useText } from "./useStyles";
 
 export interface PracticeCardProps {
   door: AnswerDoor;
@@ -29,6 +31,7 @@ const silent = (): void => undefined;
 
 /** `guarded`: told when a touch begins and ends, for the buttons that wait out the card's first second. */
 function CardButton({ label, onPress, quiet = false, guarded }: { label: string; onPress: () => void; quiet?: boolean; guarded?: { touch: () => void; lift: () => void } }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -43,6 +46,8 @@ function CardButton({ label, onPress, quiet = false, guarded }: { label: string;
 
 /** A new session brings a new door: give the component that session's key. */
 export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSpoken = silent }: PracticeCardProps) {
+  const styles = useStyles();
+  const text = useText();
   const [model] = useState(() => createPracticeCard(door, setTimer));
   useEffect(() => model.start(), [model]);
   const view = useSyncExternalStore(model.subscribe, model.get);
@@ -55,7 +60,7 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
     return (
       <SafeAreaView style={styles.full}>
         <ScrollView contentContainerStyle={styles.middle}>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text accessibilityRole="header" style={text.heading}>
             {view.title}
           </Text>
         </ScrollView>
@@ -69,16 +74,16 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
     <SafeAreaView key={`${view.kind}:${requestId}`} edges={["top"]} style={styles.card}>
       <ScrollView ref={scroll} onLayout={onPartLayout} style={styles.scroll} contentContainerStyle={styles.body}>
         {view.kind === "text" ? (
-          <Text style={styles.title}>{view.text}</Text>
+          <Text style={text.heading}>{view.text}</Text>
         ) : (
           <>
-            <Text accessibilityRole="header" style={styles.title}>
+            <Text accessibilityRole="header" style={text.heading}>
               {view.title}
             </Text>
-            <Text>{view.sentence}</Text>
-            {view.inCall === null ? null : <Text>{view.inCall}</Text>}
+            <Text style={text.body}>{view.sentence}</Text>
+            {view.inCall === null ? null : <Text style={text.body}>{view.inCall}</Text>}
             {/* In the part that scrolls: at the largest type the title stays (F-T-041-2562). */}
-            {view.noMicrophone === null ? null : <Text onLayout={onSentenceLayout}>{view.noMicrophone}</Text>}
+            {view.noMicrophone === null ? null : <Text onLayout={onSentenceLayout} style={text.body}>{view.noMicrophone}</Text>}
             <CardButton
               label={REPORT_OR_BLOCK}
               quiet
@@ -101,7 +106,7 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
           <CardButton label={YES_BUTTON} onPress={() => model.yes(requestId)} guarded={model} />
           <CardButton label={NOT_NOW_BUTTON} onPress={() => model.notNow(requestId)} quiet guarded={model} />
           {/* Below the answers, and its line is kept also when empty: nothing moves them (F-T-041-2479). */}
-          <Text numberOfLines={1} accessible={view.more !== null}>
+          <Text numberOfLines={1} accessible={view.more !== null} style={text.body}>
             {view.more ?? " "}
           </Text>
         </View>
@@ -110,20 +115,19 @@ export function PracticeCard({ door, onReport, setTimer = defaultSchedule, useSp
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   card: {
-    position: "absolute", top: 0, left: 0, right: 0, maxHeight: "60%", backgroundColor: "#fff", borderBottomWidth: 1,
-    borderColor: "#c8ced3",
+    position: "absolute", top: 0, left: 0, right: 0, maxHeight: "60%", backgroundColor: c.tile, borderBottomWidth: 1,
+    borderColor: c.divider,
   },
-  full: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "#fff" },
+  full: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.page },
   scroll: { flexGrow: 0, flexShrink: 1 },
   body: { padding: 16, gap: 8 },
   middle: { flexGrow: 1, justifyContent: "center", padding: 16 },
-  title: { fontSize: 18, fontWeight: "700" },
   buttons: { paddingHorizontal: 16, paddingBottom: 12, gap: 8 },
-  button: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  loud: { backgroundColor: "#0b6e4f" },
+  button: { minHeight: TOUCH_HEIGHT, paddingVertical: 12, paddingHorizontal: 16, borderRadius: radius.round, alignItems: "center", justifyContent: "center" },
+  loud: { backgroundColor: c.action },
   quiet: { backgroundColor: "transparent" },
-  loudText: { color: "#fff", fontWeight: "600" },
-  quietText: { color: "#0b6e4f", fontWeight: "600" },
-});
+  loudText: { color: c.onAction, fontSize: type.body, fontWeight: "600" },
+  quietText: { color: c.action, fontSize: type.body, fontWeight: "600" },
+}));

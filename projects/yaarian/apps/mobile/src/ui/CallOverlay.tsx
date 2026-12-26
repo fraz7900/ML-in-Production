@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { CallActionKey, CallOverlayModel } from "../viewmodel/callUi";
 import { Button, Notice, Row } from "./kit";
+import { themed, useText } from "./useStyles";
 
 export interface CallOverlayProps {
   model: CallOverlayModel;
@@ -20,6 +21,8 @@ export interface CallOverlayProps {
 
 /** The full-screen call surface. Display only: every press is an intent the controller checks against the shown gen. */
 export function CallOverlay({ model, onAction, safety, notices = null, ready = () => true, unreachable = false }: CallOverlayProps) {
+  const styles = useStyles();
+  const text = useText();
   const press = (key: CallActionKey) => {
     if (ready()) onAction(key);
   };
@@ -51,11 +54,11 @@ export function CallOverlay({ model, onAction, safety, notices = null, ready = (
     >
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <ScrollView contentContainerStyle={styles.scrolled} keyboardShouldPersistTaps="handled">
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text accessibilityRole="header" style={text.title}>
             {model.title}
           </Text>
           {/* Android reads a change of the text out by this; on iOS `CallLayer` announces it (`useSpoken`). */}
-          <Text accessibilityLiveRegion="polite" style={styles.status}>
+          <Text accessibilityLiveRegion="polite" style={text.body}>
             {model.status}
           </Text>
           {model.time === undefined ? null : <Notice text={model.time} live />}
@@ -69,10 +72,8 @@ export function CallOverlay({ model, onAction, safety, notices = null, ready = (
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: { ...StyleSheet.absoluteFill, backgroundColor: "#fff", padding: 24, paddingTop: 72, gap: 16 },
-  title: { fontSize: 24, fontWeight: "700" },
-  status: { fontSize: 16 },
+const useStyles = themed((c) => ({
+  overlay: { ...StyleSheet.absoluteFill, backgroundColor: c.page, padding: 24, paddingTop: 72, gap: 16 },
   scrolled: { gap: 16 },
   fill: { flex: 1, gap: 16 },
-});
+}));

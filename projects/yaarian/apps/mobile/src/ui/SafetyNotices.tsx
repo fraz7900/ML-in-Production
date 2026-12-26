@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 
 import { reportsOf, unsentText, type BlockPeer, type SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { Button, Row } from "./kit";
+import { radius, type } from "./theme";
+import { themed, useText } from "./useStyles";
 
 /**
  * The box for a block or a report that failed out of sight. It takes its own room below what it follows and covers
@@ -10,6 +12,8 @@ import { Button, Row } from "./kit";
  * their newest report, and the number of what else is held.
  */
 export function SafetyNotices({ outbox, blockPeer, covered = false }: { outbox: SafetyOutbox; blockPeer?: BlockPeer; covered?: boolean }) {
+  const styles = useStyles();
+  const text = useText();
   const people = useSyncExternalStore(outbox.subscribe, outbox.getSnapshot);
   const reportOnWay = useSyncExternalStore(outbox.subscribe, outbox.getReportOnWay);
   const newest = people[people.length - 1];
@@ -38,15 +42,15 @@ export function SafetyNotices({ outbox, blockPeer, covered = false }: { outbox: 
           <Button label="Close" kind="secondary" onPress={() => outbox.dismiss(newest.accountId)} />
         </Row>
       )}
-      {more > 0 ? <Text>{`and ${more} more`}</Text> : null}
+      {more > 0 ? <Text style={text.body}>{`and ${more} more`}</Text> : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((c) => ({
   room: { flexGrow: 0, flexShrink: 1, maxHeight: "33%" },
   // The smallest height keeps the message readable where the screen is full; the box then ends below the lower edge.
-  box: { minHeight: 96, borderWidth: 1, borderColor: "#b3261e", borderRadius: 10, margin: 8, backgroundColor: "#fff" },
+  box: { minHeight: 96, borderWidth: 1, borderColor: c.error, borderRadius: radius.tile, margin: 8, backgroundColor: c.tile },
   content: { padding: 12, gap: 8 },
-  text: { color: "#b3261e" },
-});
+  text: { color: c.error, fontSize: type.body },
+}));

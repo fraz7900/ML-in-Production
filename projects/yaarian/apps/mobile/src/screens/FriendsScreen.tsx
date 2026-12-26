@@ -5,6 +5,8 @@ import type { Loaded } from "../hooks/useLoader";
 import type { FriendshipList } from "../api/endpoints";
 import { Notice, Screen } from "../ui/kit";
 import { SaidError } from "../ui/SaidError";
+import { TOUCH_HEIGHT } from "../ui/theme";
+import { useText } from "../ui/useStyles";
 
 interface FriendsScreenProps {
   friends: Loaded<FriendshipList>;
@@ -14,6 +16,7 @@ interface FriendsScreenProps {
 }
 
 export function FriendsScreen({ friends, onOpen, gone = null }: FriendsScreenProps) {
+  const look = useText();
   const items = friends.data?.items ?? [];
   return (
     <Screen title="Friends">
@@ -21,8 +24,8 @@ export function FriendsScreen({ friends, onOpen, gone = null }: FriendsScreenPro
       <Notice text={friends.error} tone="error" />
       {items.length === 0 && !friends.loading ? <Notice text="No friends yet. Browse to find people and send a request." /> : null}
       {items.map((friendship) => (
-        <Pressable key={friendship.id} accessibilityRole="button" onPress={() => onOpen(friendship)} style={{ paddingVertical: 10 }}>
-          <Text style={{ fontWeight: "600" }}>{friendship.friendHandle}</Text>
+        <Pressable key={friendship.id} accessibilityRole="button" onPress={() => onOpen(friendship)} style={{ paddingVertical: 10, minHeight: TOUCH_HEIGHT, justifyContent: "center" }}>
+          <Text style={look.strong}>{friendship.friendHandle}</Text>
         </Pressable>
       ))}
     </Screen>

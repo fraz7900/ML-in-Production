@@ -9,6 +9,7 @@ import { useHandles } from "../hooks/useHandles";
 import { useResync } from "../hooks/useResync";
 import type { SessionScope } from "../sync/sessionScope";
 import { Button, Notice, Row, Screen } from "../ui/kit";
+import { useText } from "../ui/useStyles";
 import { createLatestOnly } from "../viewmodel/latestOnly";
 import { applyRequestEvent, inboxRows, mergeRequests, type RequestAction, type RequestRow } from "../viewmodel/requests";
 
@@ -26,6 +27,7 @@ export interface RequestsScreenProps {
 }
 
 export function RequestsScreen({ api, me, bus, onFriendsChanged, scope, resyncs = 0 }: RequestsScreenProps) {
+  const look = useText();
   const inbox = useLoader(() => api.listFriendRequests().then((list) => list.items), { merge: mergeRequests });
   const [notice, setNotice] = useState<string | null>(null);
   const { set } = inbox;
@@ -70,8 +72,8 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, scope, resyncs 
   const renderRows = (list: RequestRow[]) =>
     list.map((row) => (
       <View key={row.id} style={{ gap: 6 }}>
-        <Text style={{ fontWeight: "600" }}>{row.direction === "incoming" ? `From ${handleOf(row.counterpart)}` : `To ${handleOf(row.counterpart)}`}</Text>
-        <Text>{row.introText}</Text>
+        <Text style={look.strong}>{row.direction === "incoming" ? `From ${handleOf(row.counterpart)}` : `To ${handleOf(row.counterpart)}`}</Text>
+        <Text style={look.body}>{row.introText}</Text>
         <Row>
           {row.actions.map((action) => (
             <Button key={action} label={ACTION_LABEL[action]} kind={action === "accept" ? "primary" : "secondary"} onPress={() => void act(row, action)} />
@@ -83,9 +85,9 @@ export function RequestsScreen({ api, me, bus, onFriendsChanged, scope, resyncs 
   return (
     <Screen title="Requests">
       <Notice text={inbox.error ?? notice} tone="error" />
-      <Text style={{ fontWeight: "600" }}>Received</Text>
+      <Text style={look.strong}>Received</Text>
       {rows.incoming.length === 0 ? <Notice text="No requests waiting." /> : renderRows(rows.incoming)}
-      <Text style={{ fontWeight: "600" }}>Sent</Text>
+      <Text style={look.strong}>Sent</Text>
       {rows.outgoing.length === 0 ? <Notice text="No pending requests." /> : renderRows(rows.outgoing)}
     </Screen>
   );
