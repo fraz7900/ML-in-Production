@@ -208,4 +208,19 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
       expect(s0Violations(mutated)).toContainEqual(expect.objectContaining({ file, rule }));
     });
   });
+
+  describe.each([
+    ["invitations", "calls/routes.ts", "T-051 the invitations table outside auth/invitations.ts and the registration"],
+    ["account_erasures", "auth/small-clean.ts", "T-052 account_erasures update without FOR UPDATE SKIP LOCKED"],
+  ])("560: quoted comment markers with %s", (table, file, rule) => {
+    it.each([
+      ["a preceding quoted line comment marker", `SELECT '--'; DELETE FROM ${table}`],
+      ["surrounding quoted block comment markers", `SELECT '/*'; DELETE FROM ${table}; SELECT '*/'`],
+      ["a quoted line comment marker in DELETE", `DELETE FROM ${table} WHERE note = '--'`],
+      ["a quoted line comment marker in UPDATE", `UPDATE ${table} SET note = '--' WHERE false`],
+    ])("rejects a forbidden write with %s", (_name, sql) => {
+      const mutated = fenced({ [file]: `await db.query(\`${sql}\`);` });
+      expect(s0Violations(mutated)).toContainEqual(expect.objectContaining({ file, rule }));
+    });
+  });
 });
