@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "3c08c71290ba7103265c75c56b87d662e7b17af6",
+  "base": "33f847da0446dbb943928b0242646f22dd54e792",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "90d063d3-a461-4025-9f23-58e5858ebf5b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T04:47:24.002797+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 A7h 33f847da..3c08c712, fresh Opus, round 1; judged at 18912aac with the real React. No BLOCKER, no MAJOR, no new finding. 336, 337, 338 and 340 are fixed. D-533 holds: a missed message is seen 50 ms after the return (one answer of the model) with an open connection, with one found dead and with the events refused, and after 3050 ms when each answer takes 3 s. Cost: a return with an open connection is 2 requests (friends, the open chat); ten returns in ten seconds 20 requests, no connection and no status question; without network 5 connections and 1 question, with events refused 6 and 1; a look every 10 s for an hour 720 requests. Live events come back in the foreground after 3.1 s in the middle, 6.1 s at the longest. Search, 200 random orders: no hole and nothing old in lists of one page; 83 longer lists were left alone, as D-533 wants: people who are gone since stay on them until the next search, and each of 76 taps on one said so and took the card away. Old answers that came last changed nothing in friends, chat, requests and profile. Faults of my own: h1 to h10, each loaded, each noticed by the app's tests. The joining 60b801db is git's own automatic merge of its parents, nothing by hand; no older test lost anything of value. The join with A7i made one sentence of the sync document wrong again: F-T-048-564 in the file of A7i. Checks for all four slices together: 47 test files with 794 tests green, typecheck and lint clean. Not verified: a phone, a real server or network, sleep with real timers, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-052-336",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 81,
+        "title": "\"Show more\" under way during a return leaves a hole in the search",
+        "evidence": "[ordinary mistake] A list of more than one page, or with its next page under way, is left as it is. 200 random orders of searches, slow pages and returns: 0 holes; \"Show more\" goes on without a gap.",
+        "test": "data/t048-a7hij-opus-r1/timed.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-337",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/sync/joinedRefresh.ts",
+        "line": 35,
+        "title": "A return within 2 s of waking time after an opening reads nothing, although the phone slept in between",
+        "evidence": "[missing context] Friends and the open chat are read at every return. After an hour of sleep with the clock of the process standing still the message is read and shown.",
+        "test": "data/t048-a7hij-opus-r1/timed.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-338",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 43,
+        "title": "\"About 200 a second\" holds only when the server is back at once",
+        "evidence": "[ordinary mistake] The number is no longer claimed. Measured at the joined head with 1000 phones: 217 to 227 connections in the busiest second after each of three restarts.",
+        "test": "data/t048-a7hij-opus-r1/crowdRestart.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-340",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 163,
+        "title": "The sync document does not describe the new waits",
+        "evidence": "[ordinary mistake] Section 5 now describes them, and what it says of the reads agrees with the app. Its last sentences, on the waits of the connection, were right in A7h and became out of date by the join with A7i: F-T-048-564.",
+        "test": "read, and data/t048-a7hij-opus-r1/returns.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

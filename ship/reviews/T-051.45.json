@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "cd53900f32c1e783f88eb715ab2f946ff3057664",
+  "base": "7b1ad38ec702939ddb14fb589e8c4449d884ae74",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "550dfa22-b74c-4931-aff0-a5ea570a29f3"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/revocations.ts",
+    "projects/yaarian/services/backend/src/calls/routes.ts"
+  ],
+  "written_at": "2026-12-26T04:47:23.284467+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS by class. T-051 J3b 7b1ad38e..cd53900f. Eight fixed, including both earlier majors. F-T-051-384 remains open in a narrower overlap. I grade it MAJOR against J3b item 7, pre-existing as in A8 because the same pass on the base never checks the switch at all. This differs from the Opus disposition and needs adjudication. No new or regressed gating defect. Selected J3 tests 124 passed, 4 excluded. No real media, container, connection cuts or full suite. No increase for Opus 413–415. Keep the upgrade limit unless the cost of longer waits is accepted. For monitoring, allow more than one second for a probe, alert on consecutive readiness failures and use health separately for liveness. Stop order matters. Remove upgrade admission and stop occupancy and must-end before the subscription wait, drain work before ending pools. The HTTP cutoff starts before server.close, so it assumes preClose finishes within the cutoff. Other explicit checkouts in db.ts, budget.ts, auth/session-lookup.ts and rooms/media.ts have scoped releases. Pending deliveries can still race pool shutdown and are best effort.",
+    "findings": [
+      {
+        "id": "F-T-051-331",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/ready.ts",
+        "line": 57,
+        "title": "Late answers could restore readiness",
+        "evidence": "[ordinary mistake] A pending round keeps its own monotonic start. Checks before and after the race refuse a late success. The completed result has a separate one-second cache, so a faster individual dependency answer may be nearly two seconds old. A negative is also cached and a pending check suppresses new work until settled.",
+        "test": "ready.test.ts selected cases passed. data/astra-a9/timing.mts advanced the clock after an await. Two callers saw false, then a fresh round restored true.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-326",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/revocations.ts",
+        "line": 16,
+        "title": "Events handshake could keep a lease after shutdown",
+        "evidence": "[missing context] The closed flag precedes the await. Waiting sign-ins refuse and the client is returned. A close during the first LISTEN can still wait for the second LISTEN, but keeps no lease afterwards.",
+        "test": "events-stop.test.ts passed. data/astra-a9/timing.mts paused each LISTEN with three waiters. One release and three 503s each time.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-311",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 101,
+        "title": "Slow permitted sign-in may exceed the upgrade limit",
+        "evidence": "[ordinary mistake] Comment and test now distinguish a waiting sign-in from an established socket.",
+        "test": "Read upgrade.test.ts:154. No connection cuts run.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-321",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 199,
+        "title": "Overlapping requests lacked routing assertions",
+        "evidence": "[ordinary mistake] The four cases now assert the requests seen by onRequest.",
+        "test": "Read diff only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-327",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 256,
+        "title": "Request timeout not pinned",
+        "evidence": "[ordinary mistake] The literal 30000 is asserted before shortening the test.",
+        "test": "Read diff only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-336",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/check-image.ts",
+        "line": 90,
+        "title": "Image migration contents were not checked",
+        "evidence": "[ordinary mistake] Hashes keyed by file are compared to the labeled commit. Explicit unknown uses the checkout.",
+        "test": "Image checker self-test passed without an image. No Docker.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-371",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 125,
+        "title": "Readiness pool absent from capacity sum",
+        "evidence": "[ordinary mistake] The same one-client constant is included in sizing and pool creation.",
+        "test": "pool-isolation.test.ts passed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-384",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/calls/routes.ts",
+        "line": 304,
+        "title": "Practice can switch off before reservation and still get a room",
+        "evidence": "[missing context] The original already-off case passes. J3b point 7 also says the pass opens none while practice is off. Hold room_cleanup until the pass is waiting there, after the new SELECT. Switch practice off and confirm no reservation exists, then release. The pass reserves and opens with enabled=false and stores room_ready_at. The next must-end pass ends the call. No token or new call demonstrated. Revalidate at reservation and send, explicitly settling a known unsent reservation. Define the boundary for a send already underway.",
+        "test": "data/astra-a9/practice.mts from projects/yaarian with YAARIAN_TEST_DATABASE=yaarian_astra_a9_test DEPLOY_ENV=test timeout 45s node_modules/.bin/tsx ../../data/astra-a9/practice.mts. Real PostgreSQL, fake media. Expected [], observed [false].",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-391",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 140,
+        "title": "Placeholder LiveKit host accepted with friend calls enabled",
+        "evidence": "[ordinary mistake] Staging and production startup now select friend_calls_need_livekit for .invalid with friend calls on.",
+        "test": "calls-off.test.ts and settings-list.test.ts passed.",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "be1b36c783e1e42d4f136574903ea5a0b8a9337d",
+  "base": "3c08c71290ba7103265c75c56b87d662e7b17af6",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "90d063d3-a461-4025-9f23-58e5858ebf5b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T04:47:24.125377+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-052 A7h2 3c08c712..be1b36c7 (tests only), fresh Opus, round 1; judged at 18912aac. No BLOCKER, no MAJOR, one new MINOR (391). F-T-052-346 is fixed. Points of T-048: F-T-048-527 is fixed: the walk now presses and types at the native part, and the planted mistakes with dead, grey or wordless buttons, dead fields and invisible screens are red (a1 to a14, a16, b1 to b10, d1; a15, a listener that is left behind, is not noticed, as the builder says). F-T-048-528 is fixed for the four states that were asked for (c2, c6, c7, c11 red) and deferred for the rest (c1, c3, c4, c8, c9, c10, c12, c13 not noticed, named openly by the builder). 13 dead buttons and fields of my own: 11 red (Report message, the form's Back, Send report, its words and reasons, Send, Message, Show more, the friend request, its answers, Save profile); the box's Close and Try again are not noticed. Is anything allowed to do nothing that should do something? One place is left, \"Try again\" while the phone is locked, and that is right. The allowance for \"Report message\" is gone. No older test lost anything of value. To know: on a heavily loaded computer the walk can go red by its limit of 5 s alone; it did once here (load about 33) and was green when repeated. Checks: 47 test files with 794 tests green for all four slices together, typecheck and lint clean. Not verified: the full app run.",
+    "findings": [
+      {
+        "id": "F-T-052-346",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/Underneath.tsx",
+        "line": 47,
+        "title": "Four breaks that undo 289 and 303 go unnoticed by the app's tests",
+        "evidence": "[ordinary mistake] q23, q25 and q28 are red in a7fGuards.test.ts, q21 in walk.test.ts; each fault proven loaded.",
+        "test": "data/t048-a7hij-opus-r1/faults.js, q21, q23, q25, q28",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-391",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/walk.test.ts",
+        "line": 17,
+        "title": "The box of unsent reports, a profile that is gone and the content of the message form are not walked",
+        "evidence": "[missing context] The part of F-T-048-528 that is likeliest in a first test. A throw in the box (c1) or in a profile that is gone (c8), dead \"Close\" and \"Try again\" in the box (e10, e11) leave the walk green. It also stays green when the form of \"Report message\" lacks the quoted words (e14) or the panel (e15); those two are noticed by a7jReportMessage.test.ts. Suggestion: one report that fails, its box, \"Try again\", and one card of somebody who is gone.",
+        "test": "data/t048-a7hij-opus-r1/walk-faults.js, c1, c8, e10, e11, e14, e15",
+        "decision": null
+      }
+    ]
+  }
+}

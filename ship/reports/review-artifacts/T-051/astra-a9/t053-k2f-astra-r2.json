@@ -1,0 +1,29 @@
+{
+  "summary": "PASS. T-053 K2f 34376f07..032823a1 tested at 3471d419. Both findings fixed against the written checks. No new gating issue. 77 tests passed in lift-and-end, decisions and calls-must-end. Additional PostgreSQL checks in data/astra-a9/staff.mts. The final clock read is a decision-time guarantee only. A simulated 500 ms application delay before sending COMMIT left the account still active past its requested end, then the commit returned done and the account was suspended. This is outside the last application write wait in K2f point 2. Today's command only offers until_lifted. Before offering dates, specify minimum lead time and how expired suspensions are lifted. No increase for Opus 491. The stale staff view is already assigned to K3d under D-536. No real media, forced disconnects, full suite or running server restart.",
+  "findings": [
+    {
+      "id": "F-T-053-401",
+      "severity": "BLOCKER",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+      "line": 157,
+      "title": "Quick lift could save a call from a suspension",
+      "evidence": "[missing context] The check covers both participants and both live states on the living account under its exclusive key. Friend start, accept and practice accept take that key shared. A held call forces call_ending without a lift line until cleanup succeeds. Inactive status remains a cause even with practice disabled. A stopped server leaves the refusal in force until the call is ended. Deletion ended the call before lift closed the account. No permanent refusal found with functioning passes and released locks.",
+      "test": "staff/lift-and-end.test.ts and calls-must-end.test.ts passed. data/astra-a9/staff.mts also verified the shared account key was unavailable at the lift log write, disabled practice ended, and a banned caller who deleted stayed closed.",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-402",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/decide.ts",
+      "line": 132,
+      "title": "Suspension could expire during a write wait",
+      "evidence": "[ordinary mistake] The final dbNow follows writes including the log and savepoint release. EndPassed rolls back and maps to bad_end. No later application query precedes COMMIT. A pause or commit wait can still cross the deadline, as measured separately.",
+      "test": "staff/lift-and-end.test.ts passed for an account row wait. data/astra-a9/staff.mts confirmed a blocked log insert before expiry, then bad_end with active status and unchanged log count. Separate delayed COMMIT case described in summary.",
+      "decision": null
+    }
+  ]
+}

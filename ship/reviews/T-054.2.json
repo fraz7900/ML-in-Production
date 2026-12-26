@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "PASS",
+  "reviewed_head": "62d0a77ee4cf56cb0860c4d650f1dcf204b211f9",
+  "base": "38f473bdf6bc68eddd0327aa1241aa93a3417166",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "a2222d18-6c32-4448-a715-a5c9b94044ad"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T04:47:23.642825+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-054 L2 (38f473bd..62d0a77e), round 1, judged at head 5c41c198. No BLOCKER, no MAJOR, 2 MINOR (16, 17). Checks at 5c41c198: typecheck clean; eslint on apps, packages and services clean; 61 touched and neighbouring suites, 977 tests, pass. The full app run was not repeated (brief). Drawn with the real React in light and dark, and measured in the headless browser at 390, 360 and 320 wide, at once and twice the letter size. Not tried: a real phone, TalkBack, VoiceOver, the real keyboard, the status bar. What holds: old against new in words, order, roles, labels and live regions on registration, the locked and waiting views, settings, edit profile, sign out, delete: the only differences are the two switches that became rows with the role checkbox (asked for). Every tap area measured is 48 high. At 320 wide and twice the letter size nothing runs over the edge and everything can be scrolled to. Pre-existing, not counted: Field replaces a caller's autoCapitalize by none (kit.tsx 113), so a message or a bio does not begin with a capital by itself.",
+    "findings": [
+      {
+        "id": "F-T-054-16",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 102,
+        "title": "Every field centres its words from top to bottom, also those of many lines",
+        "evidence": "[ordinary mistake] textAlignVertical=\"center\" stands after {...input} and so wins over the caller. In a high field on Android (bio, a report's words) the first words begin in the middle. Fix: \"top\" when input.multiline. Read from the source, not seen on a phone.",
+        "test": "read; not seen on a phone",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-17",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/lookAround.test.ts",
+        "line": 104,
+        "title": "The test at twice the letter size proves only that there is something to scroll",
+        "evidence": "[ordinary mistake] Its name says without clipping, but the test tool knows no sizes and the test looks for the scroll container only. A fixed or a maximum height on a chip stays green. Fix: the rule of F-T-054-1, or a name that says what is tested.",
+        "test": "faults fixedConst and fixedMax in data/t054-opus-r1/faults.js",
+        "decision": null
+      }
+    ]
+  }
+}

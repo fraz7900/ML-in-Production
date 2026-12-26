@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "PASS",
+  "reviewed_head": "38f473bdf6bc68eddd0327aa1241aa93a3417166",
+  "base": "33f847da0446dbb943928b0242646f22dd54e792",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "a2222d18-6c32-4448-a715-a5c9b94044ad"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T04:47:23.526148+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-054 L1, L1b, L1c (33f847da..38f473bd), round 1, judged at head 5c41c198. No BLOCKER, no MAJOR, 4 MINOR (1 to 4). Checks at 5c41c198: typecheck clean; eslint on apps, packages and services clean; 61 touched and neighbouring suites, 977 tests, pass. The full app run was not repeated (brief). Drawn with the real React in light and dark, and measured in the headless browser at 390, 360 and 320 wide, at once and twice the letter size. Not tried: a real phone, TalkBack, VoiceOver, the real keyboard, the status bar. What holds: contrast of every pair as drawn on the screens of the slice of friends and chat: lowest in light 4.57 (grey on the pale tint), lowest in dark 5.62 (white on red); no faded words there. A change from light to dark and back, while open, was tried on 12 screens: each equals a start in that mode and no colour of the other one stays. The Android claim (dark without a new package) holds from the source: the template's theme is DayNight, uiMode is among the configChanges and userInterfaceStyle is automatic; expo-system-ui is needed only to force a mode. The picture book is an honest likeness and says that it is one; it writes only with LOOK_BOOK=1 and only into the ignored data/, so its script may stay.",
+    "findings": [
+      {
+        "id": "F-T-054-1",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/look.test.ts",
+        "line": 38,
+        "title": "The rule against fixed heights and foreign colours sees only the plainest spelling",
+        "evidence": "[ordinary mistake] Promise: a colour outside the theme or a fixed height turns a test red. The patterns take only `height:` followed by a digit and a colour name that stands directly as a text. Not seen: `height: TOUCH_HEIGHT`, `maxHeight: 48`, a colour name in a ternary, a border colour that is computed. The walk does not help for these: it never judges heights that are fixed, nor borders. My faults fixedConst, fixedMax and edgeConst were loaded and stayed green. Fix: let the pattern take `(max)?height:` with anything but the known exceptions, and let faults() also judge borderColor and a style with height or maxHeight on what holds words.",
+        "test": "data/t054-opus-r1/source-rules.js; faults fixedConst, fixedMax, edgeConst in data/t054-opus-r1/faults.js",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-2",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/test-support/lookWalk.ts",
+        "line": 20,
+        "title": "The walk accepts any two colours of the theme on each other, also unreadable ones",
+        "evidence": "[ordinary mistake] faults() asks only whether a colour belongs to the scheme. Words of an own message in the action colour on the action colour (contrast 1:1) and chip words in the colour of a field's edge pass the light and the dark walk. lookTheme compares pairs that a list names, not those that are drawn. Fix: carry the nearest ground down the tree and ask for 4.5:1 for every Text. Nothing unreadable is drawn today on the screens I measured.",
+        "test": "faults wrongPair and greyOnGrey in data/t054-opus-r1/faults.js, data/t054-opus-r1/logs/faults4.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-3",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 211,
+        "title": "The field in focus is told apart by the colour of its edge alone",
+        "evidence": "[missing context] The width of the edge stays the same on purpose, so that nothing jumps; then colour is the only sign besides the cursor. Fix: keep the outer size and draw a thicker edge in focus with one point less padding.",
+        "test": "read; drawn in data/t054-opus-r1/draw.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-4",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/test-support/lookBook.ts",
+        "line": 3,
+        "title": "The picture book cannot show some faults of the look",
+        "evidence": "[ordinary mistake] It is drawn at one width with the browser's fonts and leaves out numberOfLines, what is disabled or can be tapped, and draws a placeholder like typed words. So the two-line bio, the dead frame of a tile (F-T-054-35) and the bubble sizes at other widths cannot be judged from it. Fix: one line at the head that names these gaps; a second sheet at 320 with twice the letter size would have shown the broken tab words (F-T-054-41).",
+        "test": "compared with data/t054-opus-r1/shot.ts and data/t054-opus-r1/measure.py",
+        "decision": null
+      }
+    ]
+  }
+}

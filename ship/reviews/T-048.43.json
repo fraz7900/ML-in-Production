@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "18912aacda2cfafa99895b9a2f405015703fb258",
+  "base": "60b801db4ccd8b9431fafc3d0b53726b95c69ebe",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "90d063d3-a461-4025-9f23-58e5858ebf5b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T04:47:24.365684+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL, by one MAJOR with a small repair (576): the second tap of a double tap on \"Report message\" can block the friend at once. Four new MINOR (577 to 580). T-048 A7j 60b801db..18912aac, fresh Opus, round 1, with the real React. The grade of 576 rests on point 5 of the brief, 'All guards stay: double taps'; whoever reads that as the older guards only would call it MINOR, as the same fault on the practice card was (F-T-041-2599, then without a written criterion and with places calculated by hand). What the slice is for works: in 40 random orders with 96 reports, 73 of them about a message, the id sent was always that of the message shown; two messages touched in one instant show and send the same one; \"Send report\" twice in one instant sends one report. The hidden chat: nothing in it can be reached, tapped or heard; it goes on reading (one history and one reading of friends for each return), and new messages and the half-written one are there after Back. Over the open form: a call, and \"please update\" with \"Not now\", bring back form, words and message; a suspension shows its screen, and after the lift the friends and the box with the report that failed; a friend who is gone leaves the form with its sentence, the report goes out with the right id, and Back leads to the friends; the own deletion on another phone leads to registration. After sending: the thanks, the form stays, Back leads to the chat. Faults of my own j1 to j12, each loaded: 9 noticed, 3 not (580). With a guard for \"Block\" and the chat's \"Back\" in memory the double taps do nothing and the app's tests are green; the walk needs a pause before it taps \"Block\". Checks for all four slices together: 47 test files with 794 tests green, typecheck and lint clean. Not verified: a phone; the letter widths in the layouts are assumed; the place in a scrolled chat after Back; whether the keyboard stays open over the form when \"Report message\" is tapped while writing; the focus of a screen reader, on opening and after Back; the full app run.",
+    "findings": [
+      {
+        "id": "F-T-048-576",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 93,
+        "title": "The second tap of a double tap on \"Report message\" blocks the friend",
+        "evidence": "[missing context] The form appears under the finger, and its first row holds \"Block\", which acts at the first tap and without a question. A tap on it 60 ms after \"Report message\" sent one POST /v1/blocks: the friendship is gone, for somebody who only wanted to report. Laid out with React Native's own layout engine, the middle of the first \"Report message\" lies on \"Block\" in 72 of 108 layouts (four phone sizes, several letter widths and line heights, three chats), with up to 46 % of its area: at 390 wide the link is at x 16-108, y 181-229 and \"Block\" at x 16-81, y 162-210. In a scrolled chat any message can stand at that height. Before the slice the second tap did nothing. It breaks point 5 of the brief ('All guards stay: double taps'); the practice card has a guard of one second for exactly this (PracticeReport.tsx:48-50), and here the panel is built without `blockReady`. Repair, tried: give the panel `useTapGuard(elapsed, <time of the opening>, 1_000)` as `blockReady`.",
+        "test": "data/t048-a7hij-opus-r1/layout.test.ts, both tests; the second is red, green with FAULT=fixGuard",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-577",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ChatScreen.tsx",
+        "line": 114,
+        "title": "A double tap on the form's \"Back\" also leaves the chat and loses the message being written",
+        "evidence": "[missing context] \"Back\" stands at the same place in the form and in the chat (x 16-42, y 56-104). Two taps within 60 ms lead to the list of friends, and the half-written message is gone. Point 1 of the brief wants the chat, at the same place. Same repair as 576, tried: the chat's Back waits a second after the form has gone.",
+        "test": "data/t048-a7hij-opus-r1/layout.test.ts, 'the taps themselves'; green with FAULT=fixGuard",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-578",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 252,
+        "title": "After the thanks the message form stays ready to send, and a second tap sends a second report",
+        "evidence": "[ordinary mistake] `setOpen(false)` does nothing while `openOnly` holds: the reason stays chosen and \"Send report\" active. A second tap sends the same message again without the words, and says thanks again. The form for a person closes. Suggestion: forget the reason after a success, or leave only the thanks and Back.",
+        "test": "data/t048-a7hij-opus-r1/report.test.ts, T5",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-579",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 223,
+        "title": "Words and thanks of one message appear at another",
+        "evidence": "[missing context] Words typed for one message stand in the form of the next; they are visible, and nothing goes out before a reason is chosen, as the builder says openly. Not said: when the report about the first message is still on its way and the second form is opened, the words vanish there and \"Thanks, we received your report.\" is said over a message that nobody has reported. No wrong id is sent. Suggestion: tie the thanks to the message, or say which report it was.",
+        "test": "data/t048-a7hij-opus-r1/report.test.ts, T4 and T7",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-580",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7jReportMessage.test.ts",
+        "line": 1,
+        "title": "Three breaks of the new form go unnoticed by the app's tests",
+        "evidence": "[ordinary mistake] j5: the focus no longer goes to the title. j7: the hidden chat stays drawn beneath the form when the friend is gone. j9: a late thanks is judged by the closed form instead of the open one. The code is right in all three.",
+        "test": "data/t048-a7hij-opus-r1/faults.js, j5, j7, j9",
+        "decision": null
+      }
+    ]
+  }
+}

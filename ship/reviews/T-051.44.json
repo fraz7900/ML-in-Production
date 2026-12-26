@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "7b1ad38ec702939ddb14fb589e8c4449d884ae74",
+  "base": "819bb17418cd32de9cc5b70f69d1bfe6c580f65e",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "550dfa22-b74c-4931-aff0-a5ea570a29f3"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/access.test.ts",
+    "projects/yaarian/packages/shared/src/access.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+    "projects/yaarian/services/backend/src/auth/close-account.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/auth/invitations.ts",
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-26T04:47:23.161068+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-051 J3a 819bb174..7b1ad38e including b13ab4db, checked at cd53900f. All ten points fixed. No new findings. 124 selected tests passed across J3a and J3b, four excluded to avoid interrupting connections. No full suite or real media. The transaction owner still must propagate errors and roll back a no-match if sign-ins must survive. Replacement retries on no match and deletion throws. Neither callback catches errors or launches detached writes. Intentionally skipped calls depend on the sweep and must-end pass. No upgrade of Opus 401–403.",
+    "findings": [
+      {
+        "id": "F-T-051-346",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.ts",
+        "line": 82,
+        "title": "A synchronous callback failure could commit part of a closing",
+        "evidence": "[ordinary mistake] Both paths invoke the callback inside the try. The replacement and erasure callbacks await their writes. Status, code and logCode survive while commit is cleared. Errors outside the callback retain their original semantics.",
+        "test": "auth/close-account.test.ts:216 passed all eight combinations and checked account, sessions, requests, call and deliveries.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-347",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/auth/close-account.test.ts",
+        "line": 216,
+        "title": "Missing rollback coverage for barred accounts",
+        "evidence": "[ordinary mistake] The same matrix exercises endForBarred on a suspended account.",
+        "test": "auth/close-account.test.ts passed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-348",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 77,
+        "title": "Pool wait and connection timeout indistinguishable in logs",
+        "evidence": "[ordinary mistake] The two pg messages now select distinct fixed log codes with the same client response.",
+        "test": "auth/invitations.test.ts pool-full case passed. Silent socket case inspected only.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-266",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-off.test.ts",
+        "line": 326,
+        "title": "Practice admission with friend calls disabled lacked coverage",
+        "evidence": "[ordinary mistake] An accepted practice request creates one room, issues both tokens and permits the join.",
+        "test": "calls-off.test.ts passed using media doubles.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-267",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/calls-off.test.ts",
+        "line": 343,
+        "title": "Rejections could hide side effects of successful writes",
+        "evidence": "[ordinary mistake] The successful write set plus two refusal-only routes is compared with the route list, including the webhook. The practice request enables practice for creation.",
+        "test": "calls-off.test.ts passed.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-268",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 76,
+        "title": "Push description too broad",
+        "evidence": "[ordinary mistake] The text preserves ordinary mutual consent pushes.",
+        "test": "Read against consent and delivery code.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-269",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 76,
+        "title": "Older server ignores friend switch",
+        "evidence": "[ordinary mistake] Rollback caveat identifies f06bb521.",
+        "test": "README and config inspection.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-281",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 114,
+        "title": "Redis startup failure unclear",
+        "evidence": "[ordinary mistake] Failed startup ping maps to redis_unreachable. The table distinguishes startup and runtime.",
+        "test": "settings-list.test.ts passed and app.ts and index.ts inspected. No outage simulated.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-282",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 115,
+        "title": "Configuration changes have lasting effects",
+        "evidence": "[ordinary mistake] The table describes renewed confirmation and permanent consent reset.",
+        "test": "Read README against replace.ts and startup barrier.",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-283",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/config.ts",
+        "line": 38,
+        "title": "Literal placeholders accepted as keys",
+        "evidence": "[ordinary mistake] The parser rejects bracketed placeholders independently of length. Quoted variants remain the existing Opus point.",
+        "test": "settings-list.test.ts passed.",
+        "decision": null
+      }
+    ]
+  }
+}

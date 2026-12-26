@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "FAIL",
+  "reviewed_head": "5c41c1983c09ae3b60980ac9b5a0f8a4ece7dfb1",
+  "base": "a60b6931e11fa4b5155fc5b3d3289ff833ac19c9",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "a2222d18-6c32-4448-a715-a5c9b94044ad"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T04:47:23.880711+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-054 L3 and L3b (a60b6931..5c41c198 without the merge of 18912aac), round 1. No BLOCKER, 4 MAJOR (33 to 36), 8 MINOR (37 to 44). Checks at 5c41c198: typecheck clean; eslint on apps, packages and services clean; 61 touched and neighbouring suites, 977 tests, pass. The full app run was not repeated (brief). Drawn with the real React in light and dark, and measured in the headless browser at 390, 360 and 320 wide, at once and twice the letter size. Not tried: a real phone, TalkBack, VoiceOver, the real keyboard, the status bar. What holds: one tap sends exactly the hello that is shown; other words that were chosen go out with the list open or shut and after a failure; two quick taps send one; the language that is sent stays the code. All 8 languages of the server have a name, an unknown code shows itself, and every ready-made sentence with every language and interest reads right. \"You both\" appears only from what is in both profiles, not before the own one is loaded, and follows a change. Long chips stay inside their row at 320 and twice the letter size. The letter in the circle is not read out. The two smallest fixes that I tried in memory turn 33 and 34 green, and the dark walk stays green.",
+    "findings": [
+      {
+        "id": "F-T-054-33",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 125,
+        "title": "With a question picked, the big button \"Send friend request\" sends the hello instead",
+        "evidence": "[ordinary mistake] Broken: L3b item 4, 'What is sent, and the guards, stay'. Open \"Ask a question\", pick a question: there are now two filled buttons, \"Send friend request\" and below it \"Send\". The first one sends hi_connect; the question does not go out, and the other person gets a request that was not meant. At 9c3f2cbf that button was off until a hello had been chosen. Fix: disabled also while the questions are open (`|| asking`), or hide hello and button then. The first was tried in memory: green.",
+        "test": "data/t054-opus-r1/send.test.ts, QUESTION; with the fix: data/t054-opus-r1/logs/fixes.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-34",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 111,
+        "title": "The message field grows without end instead of stopping at five lines",
+        "evidence": "[ordinary mistake] Broken: L3 item 7, 'growing to five lines'; the builder's text claims maxHeight 120. ChatScreen hands Field a style with that height (150, 180, 197), but Field writes its own style after {...input}, so the caller's never reaches the TextInput. A long message pushes the conversation away. lookPeople does not look at it. Fix: add input.style to the list in Field; tried in memory: green. 120 is a fixed number too: at twice the letter size it is about two lines, so better five times the scaled line height.",
+        "test": "data/t054-opus-r1/composer.test.ts, COMPOSER; with the fix: data/t054-opus-r1/logs/fixes.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-35",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/FriendsScreen.tsx",
+        "line": 30,
+        "title": "The frame of a friend's or a result's tile does not take the tap",
+        "evidence": "[ordinary mistake] Broken: L3 item 2, 'The whole tile can be tapped, as today'. The Pressable lies inside the Tile, whose padding of 16 is dead on every side. Measured at 390: a friend's tile is 342 x 88, of which 310 x 56 react, 58 % (56 % at 320); a search result 71 to 79 %. The same in DiscoveryScreen.tsx 133. Fix: give the Pressable the look of the tile, or move the padding into it.",
+        "test": "data/t054-opus-r1/people.test.ts, TILE; sizes: data/t054-opus-r1/logs/measure.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-36",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 274,
+        "title": "Block looks like Report beside it and blocks at one tap, with nothing red",
+        "evidence": "[missing context] Broken: L3 item 4, 'Block's last step is red'. Block has only one step, so that tap is the last one. It was a red filled button; now it is a word in the coral of every link, 8 points beside \"Report\", 40 wide. One slip ends the friendship. The brief wants it quiet too, and L3b item 5 asks only for the left edge, so the orchestrator should choose: letters in the error colour and more room (smallest), or a quiet word that opens a question whose last step is red (a change of what the app does).",
+        "test": "data/t054-opus-r1/people.test.ts, BLOCK",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-37",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 117,
+        "title": "The hello that will be sent stands without a word that says so",
+        "evidence": "[ordinary mistake] The heading \"Choose an intro\" is gone, which is not in the list of allowed changes. The sentence has the style of the other person's bio just above and reads as if that person had said it, for a screen reader too. Fix: a small grey line such as \"Your hello\" (new words: orchestrator), or a quiet tile.",
+        "test": "data/t054-opus-r1/words.test.ts, data/t054-opus-r1/pages/words-old2.txt against words-new.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-38",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 104,
+        "title": "On the profile the bio stands before the chips, L3b item 4 asks for chips, then bio",
+        "evidence": "[ordinary mistake] L3b: 'Order: circle, name, common line, chips, bio'. L3 item 4 had it the other way round, and that order stayed; search has the new one. Fix: swap the two blocks.",
+        "test": "data/t054-opus-r1/pages/words-new.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-39",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 127,
+        "title": "\"Choose other words\" opens up to 34 chips above the button and says nothing of being open",
+        "evidence": "[ordinary mistake] With 5 languages and 8 interests in common the list pushes \"Send friend request\" some 2000 points down, and the chosen sentence is out of sight above the list. The link has no expanded state for a screen reader. Fix: close the list after a choice, and set accessibilityState expanded.",
+        "test": "data/t054-opus-r1/draw.test.ts, measured with data/t054-opus-r1/measure.py",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-40",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 52,
+        "title": "When the own profile changes and the chosen hello falls away, the button goes off without a word",
+        "evidence": "[ordinary mistake] The key is chosen once (45); if its language leaves the own profile while the screen is open, choice becomes null, the sentence vanishes and the button is off. Rare. Fix: fall back to the first hello, which is then shown, never sent unseen.",
+        "test": "data/t054-opus-r1/send.test.ts, CHANGED OWN",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-41",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 449,
+        "title": "At twice the letter size the words of the tabs break in the middle",
+        "evidence": "[missing context] At 360 and 320 wide: Friend/s, Reque/sts, Setting/s. Nothing is cut and the row stays one row, as asked, but it reads badly. The brief allows wrapping. Fix: less side padding, or a limit to the scale of these words only.",
+        "test": "data/t054-opus-r1/pages/rest-light-320-2.html, measured in the browser, not on a phone",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-42",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/lookPeople.test.ts",
+        "line": 96,
+        "title": "Two tests promise much in their names and check almost nothing",
+        "evidence": "[ordinary mistake] Requests: only that some Text exists. Chat: only that a Tile exists and that constants of the theme have their value. My faults acceptPlain, bubbleWide, bubbleSides, corners and questionSmall were loaded and stayed green, as did cutBio, tabNoSign and tabUnsaid. Fix: check the kind of Accept and Decline, side, width and corners of both bubbles, the heading of a question, and selected and the line of a tab.",
+        "test": "faults acceptPlain, bubbleWide, bubbleSides, corners, questionSmall, cutBio, tabNoSign, tabUnsaid in data/t054-opus-r1/faults.js, data/t054-opus-r1/logs/faults.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-43",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 74,
+        "title": "No test I ran holds that the chosen hello is shown and goes out, and as a code",
+        "evidence": "[ordinary mistake] Loaded and green in the 8 suites that name the discovery code or a request, in each of three projects: always send the first hello (firstAlways); send \"English\" instead of \"en\" (nameSent), which the server would refuse; do not show the hello (hidden). The code is right today. Fix: take over the first four tests of my probe.",
+        "test": "data/t054-opus-r1/send.test.ts; data/t054-opus-r1/logs/faults3.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-44",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/displayNames.ts",
+        "line": 28,
+        "title": "\"You both like urdu poetry\": the language loses its capital",
+        "evidence": "[missing context] L3b item 2 wants small letters for interests and a capital for languages; the server's list has urdu-poetry, which is both. Fix: keep the capital of a word that is a language's name.",
+        "test": "data/t054-opus-r1/people.test.ts, NAMES",
+        "decision": null
+      }
+    ]
+  }
+}

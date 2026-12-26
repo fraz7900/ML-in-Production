@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "c3ab5a87a93369f7db19febfd2b4097c1e49df14",
+  "base": "33f847da0446dbb943928b0242646f22dd54e792",
+  "reviewer": {
+    "profile": "second-review-opus-claude2",
+    "model": "claude-opus-5-6",
+    "agent_id": "90d063d3-a461-4025-9f23-58e5858ebf5b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T04:47:24.250459+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-048 A7i 33f847da..c3ab5a87, joined with be1b36c7 in 60b801db, fresh Opus, round 1; judged at 18912aac with the real React. No BLOCKER and no MAJOR; five new MINOR (561 to 564, 566), one of them a regression, and one older one named (565). I advise to take 561 to 563 into the next pass: three small changes, tried in memory, the app's tests stay green. 492, 536, 538 and 540 are fixed, 537 is fixed but for sleep (562), 539 is fixed for a phone that is left alone (563 for returns). The repeat after 60 s without an answer works: told after 65 s in the middle, 70.5 s at the longest. The builder's numbers, compared with the app, hold. Per phone and hour: refused 10 questions and 158 connections; no network 11 and 159; accepted and closed at once 60 and 160; cut after 8 s 60 and 118 (74 % of the time without live events, up to 30 s in one piece); after 11 s 59 and 251; after 60 s 57 and 57; least gap 60 s, never two questions at once. A suspended person whose connections are accepted knew it after 59.5 s at the longest in 240 random orders, and after 328.5 s while no connection was accepted (376 s in 60 further orders). An active person was not shut out by a status question; in 2 of the 240 orders the slow refusal of an ordinary request did it (565). Busiest hour 19 questions, 89 connections. Ten returns in ten seconds: 0 questions and 0 connections, without network 1 and 5. 1000 phones: the busiest second has 217 to 227 connections after the first restart, 220 to 226 after the second and 223 to 226 after the third, and 118 to 124 questions; an hour without a server 11.3 questions a phone, at most 127 questions and 313 connections in a second at first, all back within 30 s. After each of five ways out nothing goes out with the old key (750 orders). The joining is identical to git's own automatic merge. Faults of my own i1 to i13, each loaded: 9 noticed, 4 not (566). Checks for all four slices together: 47 test files with 794 tests green, typecheck and lint clean. Not verified: a phone, sleep with real timers (whether a phone's timers and clocks behave as in 562), a real server and its load, a proxy, the full app run.",
+    "findings": [
+      {
+        "id": "F-T-048-561",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 145,
+        "title": "A return after the clock was set back puts the reconnection off by as much as the clock was set back",
+        "evidence": "[ordinary mistake] The time of the last attempt is a wall clock time. Clock set back by a minute while the app waits to reconnect, then a return: live events after 61 to 65 s; by an hour: 3601 to 3604 s. Without the return 16.5 to 29.5 s, and before the slice never more than 30 s. A return still reads friends and the open chat, so a message is late, not lost; the news of a suspension is late too. MINOR because a clock is seldom set back by hand while the app waits. Repair, tried: count with the clock that only goes forward, and never let a return make a wait longer.",
+        "test": "data/t048-a7hij-opus-r1/clock.test.ts, 'set back by a minute', 'by an hour', 'two returns'; green with FAULT=fixClock",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-562",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 146,
+        "title": "After a sleep in which the timers stood still, a return does not put the long wait forward",
+        "evidence": "[missing context] What is left of 537. The wait should have ended during the sleep by the wall clock, so the return leaves the timer alone, although it still has its whole rest to run: live events after 17 to 29 s instead of 1.5 to 5 s. The same when the clock is set forward. Not checked on a phone. The repair of 561 covers it.",
+        "test": "data/t048-a7hij-opus-r1/clock.test.ts, 'set forward by an hour'; green with FAULT=fixClock",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-563",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 329,
+        "title": "At a return the 60 s between two questions do not hold",
+        "evidence": "[ordinary mistake] A watch that has not asked yet carries the time 0, so a return takes it for older than 60 s and asks at once, whatever `lastAsked` says. A network that cuts after 11 s and a look every 10 s: 257 questions an hour, least gap 10 s; a connection closed just before each return, every 20 s: 180 an hour. The brief and client-sync.md say never less than 60 s. MINOR and not MAJOR: the written bound is for the loss of a connection and holds there; it needs a bad network and a person who keeps returning, and costs one small request each time. Repair, tried: compare with `lastAsked`; then 59 to 60 an hour, least gap 60 s.",
+        "test": "data/t048-a7hij-opus-r1/returns.test.ts, 'an hour of looking in', 'every 20 s for an hour'; with FAULT=fixFloor 60 s",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-564",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 171,
+        "title": "The waits of the connection in the sync document are those from before the join",
+        "evidence": "[missing context] Written in A7h, out of date by A7i: the extra 0 to 5 s are now given up to the third wait, not only to the first, and a return to the app starts the waits anew, which the text does not say.",
+        "test": "read",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-565",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 415,
+        "title": "The slow 403 of an ordinary request can bar a person whose suspension was lifted meanwhile",
+        "evidence": "[missing context] An ordinary request is refused during the suspension, its answer is slow, the suspension is lifted and a new connection accepted, then the 403 arrives: the suspended screen appears. The status question that follows takes it away again. 2 of 240 random orders. The rule of 492 covers the status questions only. Older than the slice.",
+        "test": "data/t048-a7hij-opus-r1/orders2-0.test.ts to orders2-3.test.ts, rows 'active barred'",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-566",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/App.tsx",
+        "line": 208,
+        "title": "Four breaks go unnoticed by the app's tests, one of them undoes 536 and 539 in the app",
+        "evidence": "[ordinary mistake] i8: App.tsx no longer hands on `accepted`: the rule for a lost accepted connection is gone from the app, and none of the 17 or so test files that touch it, nor the walk, notices, because they call the controller themselves (not every test of the app was run with it). i11: the count of refusals starts anew at an opening. i12: a return no longer starts the waits anew, although a test's name says so. i13: the time of the last question survives a new sign-in. The code is right in all four. Most wanted is one test through the whole app for i8.",
+        "test": "data/t048-a7hij-opus-r1/faults.js, i8, i11, i12, i13; moments.test.ts can be taken over for i8",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-492",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 335,
+        "title": "An answer asked for before the connection opened can bar an active person again",
+        "evidence": "[ordinary mistake] An answer asked for before an accepted connection opens or bars nothing. Both of my earlier rows are green.",
+        "test": "data/t048-a7hij-opus-r1/old-answer.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-536",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 221,
+        "title": "A suspension in the first 10 s of a connection can stay unknown for up to 7 minutes",
+        "evidence": "[missing context] Suspended at every moment of a connection: known after 0.5 to 59.5 s, before 417.5 s.",
+        "test": "data/t048-a7hij-opus-r1/moments.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-537",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 141,
+        "title": "On a network that cuts every 8 s, and in short visits, live events are mostly away",
+        "evidence": "[missing context] Ten visits of 6 s: live events 1 to 6 s after each return, before 15 to 30 s. What is left after a sleep is F-T-048-562. On a network that cuts every 8 s it stays as it was (74 % without live events); the brief did not ask for that.",
+        "test": "data/t048-a7hij-opus-r1/moments.test.ts, hours0.test.ts to hours3.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-538",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/eventSocket.ts",
+        "line": 134,
+        "title": "A second restart within 10 s brings all phones back in one second",
+        "evidence": "[missing context] 1000 phones: 220 to 226 connections in the busiest second after the second restart, 223 to 226 after the third; before 1000 and 750.",
+        "test": "data/t048-a7hij-opus-r1/crowdRestart.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-539",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/session/authController.ts",
+        "line": 365,
+        "title": "A connection that is lost every 11 s still asks 251 times an hour",
+        "evidence": "[missing context] 59 questions an hour, least gap 60 s, for a phone that is left alone. With returns see F-T-048-563.",
+        "test": "data/t048-a7hij-opus-r1/hours0.test.ts to hours3.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-540",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/docs/client-sync.md",
+        "line": 60,
+        "title": "Two texts still tell the old rule",
+        "evidence": "[ordinary mistake] Both tell the new rule. The 60 s they promise do not hold at a return: F-T-048-563.",
+        "test": "read",
+        "decision": null
+      }
+    ]
+  }
+}

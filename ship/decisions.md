@@ -6594,3 +6594,14 @@ six are the recommended options"). The operator's message, quoted:
 - Decided for version 1: names are not set free and blocks are not removed; every closing for good is written to a journal on the machine before the person gets the answer, and copied away every minute; after a restore the server refuses to start until a human has run one command that repeats the closings and erases what is overdue; the profile is erased first, and a room that does not settle holds back only the rest of its call.
 - Accepted by the orchestrator: if the whole machine is lost for good within the minute after a deletion, that deletion can be undone by a restore. It is written in the README.
 - What must stand before the first person outside is let in, and what by day 27 after the first deletion, is in `T-052/e6-design-r2-brief.md`. No code before the second check.
+
+## D-538 (2026-12-25, 23:55 EST): orchestrator: Block asks once, except during a call
+
+- Two reviews showed on the same evening that a friend can be blocked by mistake: the second tap of a double tap on "Report message" can land on "Block" (F-T-048-576), and in the new look "Block" stands beside "Report" and looks the same (F-T-054-36). A block ends the friendship and cannot be undone in this version.
+- From now on "Block" on a profile, in a chat and in the report form opens one question: "Go back" first, "Block" red. During a call it stays one tap, because there it must stop the call at once.
+
+## D-539 (2026-12-25, 23:55 EST): orchestrator: verdicts of the evening
+
+- Second reviewer (A9): J3a, J3b and K2f passed. F-T-051-384 stays open as an older MAJOR: if practice calls are switched off at the very moment in which a room is being prepared, the room is still opened, and the call ends a moment later. No practice call exists in the first test; it is repaired before practice calls are switched on (T-041).
+- App: A7h, A7h2 and A7i passed, A7j failed (576). The look: L1, L2 and the joining passed, L3 failed (F-T-054-33 to 36). Repairs: T-048 A7k and T-054 L4, both on the joined app `5bc63404`.
+- Built and in review: K3c1 `43c8b1d5`, J3c `5053212d`, K3d1 `546a5a90`, K3d2 `181c69bc`, T-055 b1 `6296d1a4`. The design of the erasing job, revision 2, is with the second reviewer again.
