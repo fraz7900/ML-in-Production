@@ -1,0 +1,15 @@
+fault loadFail put in hooks/loaderStore.ts
+FAIL __tests__/a7qSearchMeet.test.ts (5.26 s)
+  ● F-T-052-498: LoaderStore.loading is true iff inFlight.size > 0 › S4a & S4b: clears loading when an overtaken older read resolves or fails
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        5.343 s
+Ran all test suites matching __tests__/(a7qSearchMeet)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

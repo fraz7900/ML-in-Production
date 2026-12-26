@@ -1,0 +1,71 @@
+  console.log
+    before true [
+      {
+        at: 12210,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      },
+      { at: 12980, line: 'GET /v1/account/status', denied: false },
+      { at: 12980, line: 'GET /v1/friendships', denied: true },
+      {
+        at: 12980,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: true
+      },
+      { at: 15380, line: 'GET /v1/friendships', denied: false },
+      {
+        at: 15380,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      }
+    ] Back | Report | About this message: | hello m2 | Block | What is the problem? | Harassment | Hate | Sexual content | Someone under 18 | Threats or violence | Self-harm | Spam or scam | Impersonation | Other | What happened? (optional) | Please do not write names, addresses or phone numbers. | Send report
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/open565.test.ts:9:39)
+
+  console.log
+    after [
+      {
+        at: 12980,
+        suspended: true,
+        done: 19480,
+        others: 0,
+        barred: false,
+        lost: false
+      },
+      {
+        at: 18980,
+        suspended: false,
+        done: 19030,
+        others: 1,
+        barred: true,
+        lost: false
+      }
+    ] [
+      {
+        at: 15380,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      },
+      { at: 18980, line: 'GET /v1/account/status', denied: false },
+      { at: 19030, line: 'GET /v1/friendships', denied: false },
+      { at: 19030, line: 'GET /v1/catalog', denied: false },
+      { at: 19030, line: 'GET /v1/me/profile', denied: false },
+      { at: 19030, line: 'GET /v1/friendships', denied: false }
+    ] Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/open565.test.ts:10:38)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/open565.test.ts
+  ● accepted reconnect after lift, older refusals cannot close the open report
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "still writing"
+    Received: undefined
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        1.036 s, estimated 2 s
+Ran all test suites matching q/open565.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

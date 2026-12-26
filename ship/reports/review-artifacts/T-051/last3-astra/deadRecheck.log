@@ -1,0 +1,17 @@
+fault deadRecheck put in screens/DiscoveryScreen.tsx
+FAIL __tests__/a7qSearchMeet.test.ts
+  ● F-T-052-457 (416): skipped refresh while Browse is out is made up (2 reads total) › makes up the skipped refresh after Browse resolves
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [{"promise": Promise {}, "reject": [Function anonymous], "resolve": [Function anonymous]}]
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 15 passed, 16 total
+Snapshots:   0 total
+Time:        1.765 s, estimated 2 s
+Ran all test suites matching __tests__/(a7qSearchMeet|a7pAnswersAndFinger)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

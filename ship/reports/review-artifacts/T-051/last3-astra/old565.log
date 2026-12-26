@@ -1,0 +1,26 @@
+FAIL ../../../../data/last3-astra/original565.test.ts
+  ● T-048 A7k2: clock, return floor, late suspended, and App.tsx:208 › 565: a slow 403 suspended from before connectionAccepted() does not bar an active person
+
+    expect(received).toBeNull()
+
+    Received: {"status": null, "unanswered": false}
+
+      92 |     auth.connectionAccepted();
+      93 |     auth.suspended(token, sentBefore);
+    > 94 |     expect(auth.getView().barred).toBeNull();
+         |                                   ^
+      95 |
+      96 |     // A current refusal (same or newer, or unspecified) still bars.
+      97 |     accountStatus.mockImplementationOnce(async () => ({ status: "suspended" as const, until: null, reason: "rules" as const }) as never);
+
+      at Object.toBeNull (../../../../data/last3-astra/original565.test.ts:94:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 4 skipped, 1 passed, 6 total
+Snapshots:   0 total
+Time:        1.194 s
+Ran all test suites matching last3-astra/(original565|app-last-q/q/postlift).test with tests matching "565:|after known lift".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

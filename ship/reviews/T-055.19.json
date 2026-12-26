@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "base": "da1d7c6a58ef0163f24f805beb0fb9bf3237f9b3",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "53b80de8-22d5-44e7-9670-c79579de90d5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T09:13:11.110957+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-055 da1d7c6a..de22ac49, fresh Astra round 2. 101 is fixed for separate renders but still violates b9 item 1 before the first busy render. The synchronous dirty ref has no drawing consumer, only the tab decision. The matching saving state still has this race. 153, 141–143 and 96–99 excluded as requested. 152, 154 and 155 are discussed with T-052. Mobile typecheck and all 467 changed-suite tests passed. Real React, simulated transports. See data/last3-astra/README.md and table.md for commands, older tests and individual faults. No device, live backend, native speech or full suite rerun.",
+    "findings": [
+      {
+        "id": "F-T-055-151",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/events/serverEvents.ts",
+        "line": 19,
+        "title": "Unknown questions are still dropped from real request events",
+        "evidence": "[missing context] Both event versions and both request types tolerate a future prompt without inventing occurredAt. Requiring it again failed b10 and b8 cases. The mounted inbox displays the fallback.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-101",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 138,
+        "title": "The phone's back button on the open, changed form asks nothing",
+        "evidence": "[missing context] The new listener asks on a dirty edit, returns on a clean form and waits after a busy render. The new same-turn race is 206.",
+        "test": "data/last3-astra/app-last-q/q/more.test.ts and more.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-102",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 406,
+        "title": "The reminder of the update stands at the bottom edge in the chat, at set-up and while waiting",
+        "evidence": "[missing context] The update reminder participates in layout before setup, wait and chat content. The old absolute-position probe assumes the removed layout.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-103",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 133,
+        "title": "The keyboard is not put away when the question comes over the field",
+        "evidence": "[missing context] The leave prompt dismisses the keyboard on entry for both local and tab confirmation.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-104",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 155,
+        "title": "'Please remove any language or interest ...' stays after the wrong chip was taken away",
+        "evidence": "[missing context] The language and interest handlers reset the error on change. The old unlisted-choice warning clears on removal.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-105",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 227,
+        "title": "A plain button jumps by a point when it is switched off, and chosen chips are hard to tell while saving",
+        "evidence": "[missing context] Transparent borders reserve space for disabled links and secondary buttons. Disabled chosen chips have a separate outline.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-116",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b9bFaults.test.ts",
+        "line": 82,
+        "title": "'Leave' that stays on Settings instead of going to the tab that was asked for is not noticed",
+        "evidence": "[ordinary mistake] The b9b Leave case checks the destination tab and the same-batch test verifies it cannot bypass dirty state.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-117",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b9bFaults.test.ts",
+        "line": 124,
+        "title": "A button that is dead on one screen only passes the walk",
+        "evidence": "[ordinary mistake] b9b now drives the isolated tile, report-only reasons and setup bio instead of relying on any similar control elsewhere.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-118",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b9bFaults.test.ts",
+        "line": 153,
+        "title": "Three wrong states that a screen reader hears are noticed by no suite",
+        "evidence": "[ordinary mistake] The tests check the expanded and selected accessibility states on the specific controls.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-156",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 104,
+        "title": "A successful profile refresh leaves a removed bio on screen",
+        "evidence": "[missing context] ProfileScreen replaces current with the fresh card including a missing bio. A new visit is keyed.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-157",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 163,
+        "title": "A successful Block returns to the blocked person's bio in search",
+        "evidence": "[missing context] The block callback removes the card and the search filters blocked ids from late pages. The old one-tap probe does not confirm the block.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-158",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 494,
+        "title": "A final input and a tap delivered before the next render can lose the word",
+        "evidence": "[missing context] Typing, then chip, save, Back or a tab reads the current draft or dirty ref. Reverting to initial contents after a failed save and revisiting passed. Reinstating React state for the tab gate failed l6.",
+        "test": "data/last3-astra/app-last-q/q/more.test.ts and more.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-159",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/chat.ts",
+        "line": 11,
+        "title": "A friend named You produces the same opener attribution as the viewer",
+        "evidence": "[missing context] The viewer still gets You. A friend named You receives the @ prefix, including case variants.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-160",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/__tests__/b9bFaults.test.ts",
+        "line": 172,
+        "title": "The walk selects ten questions but only checks sending tea",
+        "evidence": "[missing context] The b9b suite exercises all ten questions and collapse. Older loops reusing a successfully sent profile cannot continue under 73.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-191",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 138,
+        "title": "At the first set-up the phone's back button does nothing any more, without a word",
+        "evidence": "[missing context] Initial setup no longer consumes hardware Back. Installing a fallback listener again fails l6. The edit form owns a listener only outside the leave question.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-206",
+        "severity": "MAJOR",
+        "status": "open",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 130,
+        "title": "The new Android Back listener opens Leave during a pending save",
+        "evidence": "[ordinary mistake] b9 item 1 requires hardware Back to wait during save. In a real React AppRoot with simulated Android events edit, change About you, hold PUT, press Save and deliver hardware Back in the same turn. One PUT is pending, yet Leave appears and works after 620 ms, returning to Settings. handleBack still reads busy from the last render. Read saving.current synchronously here and guard tab switches in the parent likewise. Ordinary Back, revert, failed save and second visit pass. See more.test.ts and more.log.",
+        "test": "data/last3-astra/app-last-q/q/more.test.ts and more.log",
+        "class": "new"
+      }
+    ]
+  }
+}

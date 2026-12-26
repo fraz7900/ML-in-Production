@@ -1,0 +1,39 @@
+fault missingApiGuard put in screens/ProfileScreen.tsx
+FAIL __tests__/l5HeldPress.test.ts
+  ● F-T-054-91: a held Send press whose effective hello changes before release sends nothing
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+  ● F-T-054-92: a second tap 100ms after closing Ask a question does not send a friend request
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+  ● F-T-054-93: Ask a question stays in the same mounted Row when the list opens and closes
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+  ● F-T-055-157: blocking a person removes their Discovery card and an older page does not bring it back
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+FAIL __tests__/b9Fixes.test.ts
+  ● F-T-054-72, 73, 74: notice sits above list, chips disabled while sending, nothing offered after send
+
+    expect(received).toBeDefined()
+
+    Received: undefined
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       5 failed, 10 passed, 15 total
+Snapshots:   0 total
+Time:        1.129 s, estimated 2 s
+Ran all test suites matching __tests__/(l6AskedAlready|l5HeldPress|b9Fixes)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

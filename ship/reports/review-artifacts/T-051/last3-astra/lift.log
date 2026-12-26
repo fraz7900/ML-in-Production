@@ -1,0 +1,29 @@
+fault lift put in session/authController.ts
+FAIL __tests__/a7n2LateRefusal.test.ts (6.147 s)
+  ● 565: slow 403 suspended arriving 3000 ms late after lift does not bar active person
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+  ● 565: slow 403 suspended arriving 6000 ms late after lift does not bar active person
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+  ● 565: slow 403 suspended arriving 9000 ms late after lift does not bar active person
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 5 passed, 8 total
+Snapshots:   0 total
+Time:        6.271 s
+Ran all test suites matching __tests__/(a7n2LateRefusal)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

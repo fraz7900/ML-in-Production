@@ -1,0 +1,23 @@
+fault holdHello put in screens/ProfileScreen.tsx
+FAIL __tests__/l5HeldPress.test.ts
+  ● F-T-054-91: a held Send press whose effective hello changes before release sends nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "introPromptId": "hi_connect",
+    +     "to": "acct_FFFFFFFFFFFFFFFFFFFFFF",
+    +   },
+    + ]
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 14 passed, 15 total
+Snapshots:   0 total
+Time:        1.604 s, estimated 2 s
+Ran all test suites matching __tests__/(l6AskedAlready|l5HeldPress|b9Fixes)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

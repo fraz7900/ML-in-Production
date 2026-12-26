@@ -1,0 +1,22 @@
+fault loadOK put in hooks/loaderStore.ts
+FAIL __tests__/a7qSearchMeet.test.ts (5.366 s)
+  ● F-T-052-498: LoaderStore.loading is true iff inFlight.size > 0 › S4a & S4b: clears loading when an overtaken older read resolves or fails
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+  ● F-T-052-498: LoaderStore.loading is true iff inFlight.size > 0 › L3: acceptedQuestion never lands from a much later list after newer read returned empty
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Tea or coffee"
+    Received string:        "Backcalm_foxVoice calls are coming soon.calm_fox asked: Tea or coffee, and how do you make it?MessageSendReportBlock"
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 7 passed, 9 total
+Snapshots:   0 total
+Time:        5.446 s
+Ran all test suites matching __tests__/(a7qSearchMeet)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

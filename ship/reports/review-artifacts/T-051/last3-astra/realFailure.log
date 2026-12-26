@@ -1,0 +1,16 @@
+fault realFailure put in screens/ProfileScreen.tsx
+FAIL __tests__/b9Fixes.test.ts
+  ● F-T-054-72, 73, 74: notice sits above list, chips disabled while sending, nothing offered after send
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Something went wrong"
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishUrduMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionChoose an introHi! I'd like to connectSalaam! Nice to meet youI'm new here and happy to make a friendWant to chat about culture and everyday life?Want to practise English together?We both speak English!Happy to help with English if you help with yoursWe share an interest in musicWould love your music recommendationsReportBlock"
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 14 passed, 15 total
+Snapshots:   0 total
+Time:        1.275 s, estimated 2 s
+Ran all test suites matching __tests__/(l6AskedAlready|l5HeldPress|b9Fixes)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

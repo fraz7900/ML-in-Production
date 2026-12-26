@@ -1,0 +1,45 @@
+fault baseAuth put in session/appOwner.ts
+fault baseAuth put in api/client.ts
+fault baseAuth put in session/authController.ts
+  console.log
+    [
+      {
+        at: 15310,
+        suspended: false,
+        done: 17310,
+        others: 0,
+        barred: false,
+        lost: false
+      },
+      {
+        at: 18410,
+        suspended: true,
+        done: null,
+        others: 0,
+        barred: true,
+        lost: false
+      }
+    ] [
+      {
+        at: 12210,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      },
+      { at: 15310, line: 'GET /v1/account/status', denied: false },
+      { at: 15410, line: 'GET /v1/friendships', denied: true },
+      {
+        at: 15410,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: true
+      },
+      { at: 18410, line: 'GET /v1/account/status', denied: false }
+    ] Yaarian | Loading… | Check again | Sign out | Delete my account undefined
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:13:10)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 skipped, 1 passed, 7 total
+Snapshots:   0 total
+Time:        1.113 s, estimated 6 s
+Ran all test suites matching q/astra.test with tests matching "status sampled".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

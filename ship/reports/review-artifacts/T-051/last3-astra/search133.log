@@ -1,0 +1,23 @@
+fault search133 put in screens/DiscoveryScreen.tsx
+FAIL __tests__/a7qSearchMeet.test.ts (5.66 s)
+  ● F-T-052-496: Browse fails while an older refresh is out › S1a: refresh out, Browse fails, then refresh fails -> failure is said once
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /went wrong|try again|connection|reach/i
+    Received string:  "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowsecalm_foxYou both like music and speak EnglishEnglishMusic"
+
+  ● Two-read interleaving matrix (Browse, Show more, refresh, filter change) x (answer, fail) › never leaves a stale page, missing card from Show more, stuck browsing flag, or silent double-failure
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /went wrong|try again|connection|reach/i
+    Received string:  "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowsecalm_foxYou both like music and speak EnglishEnglishMusicaa_oneYou both like music and speak EnglishEnglishMusicbb_twoYou both like music and speak EnglishEnglishMusicShow more"
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 14 passed, 16 total
+Snapshots:   0 total
+Time:        6.364 s
+Ran all test suites matching __tests__/(a7qSearchMeet|a7pAnswersAndFinger)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

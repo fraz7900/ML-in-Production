@@ -1,0 +1,30 @@
+fault holdAsk put in screens/ProfileScreen.tsx
+FAIL __tests__/b9bFaults.test.ts
+  ● F-T-054-75 (33): question preview stands above Send this question
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 89
+    Received:   121
+
+  ● F-T-055-160: every one of the ten questions sends its own introPromptId, and Ask a question closes the list
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "introPromptId": "ask_song",
+    -     "to": "acct_FFFFFFFFFFFFFFFFFFFFFF",
+    -   },
+    - ]
+    + Array []
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 5 passed, 7 total
+Snapshots:   0 total
+Time:        1.219 s
+Ran all test suites matching __tests__/(b9bFaults)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

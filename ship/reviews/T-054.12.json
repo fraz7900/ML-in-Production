@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "FAIL",
+  "reviewed_head": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "base": "da1d7c6a58ef0163f24f805beb0fb9bf3237f9b3",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "53b80de8-22d5-44e7-9670-c79579de90d5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T09:13:10.994976+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-054 da1d7c6a..de22ac49, fresh Astra round 2. 73 still violates b9 point 2 on a second visit even with a server remembering the request. The server prevents a duplicate, but the app attempts it. The merge preserved ProfileScreen from 4e6b9d5c and DiscoveryScreen from 6818e5de exactly. F-T-054-36 is fixed by D-538. The later profile and setup changes do not change T-048 guards. Mobile typecheck and all 467 changed-suite tests passed. Real React, simulated transports. See data/last3-astra/README.md and table.md for commands, older tests and individual faults. No device, live backend, native speech or full suite rerun.",
+    "findings": [
+      {
+        "id": "F-T-054-91",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 122,
+        "title": "A delayed profile save can substitute the default hello under a held Send button",
+        "evidence": "[missing context] The effective choice keys the button and the press records the offer. The old sendRace flow cannot leave a saving form now. The isolated held-choice test in l5HeldPress and a15 fallback pass.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-92",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 64,
+        "title": "Closing an empty question list puts Send friend request under the same finger",
+        "evidence": "[missing context] An empty list closed just before tapping Send is protected. The second tap at the old measured coordinates passed with steps.log present.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-93",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 220,
+        "title": "Ask a question loses its original focus target when the list opens",
+        "evidence": "[missing context] The keyed Ask toggle stays in the same row across expansion and collapse.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-94",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/test-support/lookWalk.ts",
+        "line": 49,
+        "title": "The contrast walk misses invisible text in a filled input",
+        "evidence": "[missing context] Contrast checks examine nonempty input values and placeholders. l5HeldPress exercises both.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-95",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 270,
+        "title": "An open report leaves two enabled filled actions on the profile",
+        "evidence": "[missing context] The literal screen-wide count remains two as a15 shows. I accepted the explicit per-form reading because L3 asks for a primary report action separately. No second friend-request action.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-72",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 184,
+        "title": "'Friend request sent.' and every error stand below the open list, out of sight",
+        "evidence": "[missing context] Feedback is next to or replaces Send, above the choices. Live-region props exist. Actual speech and visibility at every font size were not measured.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-73",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 59,
+        "title": "After a sent hello or question the same person is offered a hello again at the next visit",
+        "evidence": "[missing context] b9 point 2. Send successfully, Back, open the same card, wait 900 ms. With a persistent pending request and either a 4 s list read or a 500, both offers are enabled. Tap Send and a second POST goes out. A 409 then shows the pending sentence. The unchanged H1 mock forgets the request, so use my two second-visit rows instead. Keep a session-scoped pending fact and distinguish unknown, failed and confirmed absent. Give a retry on failed lookup and keep Report and Block reachable.",
+        "test": "data/last3-astra/app-last-q/q/astra.test.ts and meet.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-74",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 238,
+        "title": "While a request is on its way the words under 'You will send:' can still be changed",
+        "evidence": "[missing context] Both chip lists and the toggles disable during sending. The old probe that tries to change a disabled chip now fails as expected.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-75",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/kit.tsx",
+        "line": 1,
+        "title": "Seven faults in the repairs of the look stay unnoticed",
+        "evidence": "[ordinary mistake] The added L6 assertions inspect tab size, idle and focus geometry and the intro heading. b9b covers the earlier tile and preview cases.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 257,
+        "title": "After a finger slid off Send, one activation by a screen reader is swallowed",
+        "evidence": "[ordinary mistake] The chip handlers clear the recorded offer. The H3 finger and H4 accessibility probes both sent on the first activation after changing hello.",
+        "test": "data/last3-astra/touched.log, probes.log, meet.log and source inspection",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-121",
+        "severity": "MINOR",
+        "status": "open",
+        "decision": null,
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 137,
+        "title": "A conflict does not prove that you sent a request",
+        "evidence": "[ordinary mistake] The catch always says you sent a request and they need to accept. The existing backend checkCreate also returns 409 for an existing friendship, and migration 001_core.sql has a direction-independent pending pair index. An incoming request can be waiting for YOU instead. Confirm the state or use neutral wording.",
+        "test": "data/last3-astra/app-last-q/q/astra.test.ts (409 rendering), backend src/friends.ts 167 and 217 read",
+        "class": "new"
+      }
+    ]
+  }
+}

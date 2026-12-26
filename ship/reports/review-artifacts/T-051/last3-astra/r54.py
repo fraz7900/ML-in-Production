@@ -1,0 +1,13 @@
+from record import *
+record(54,"FAIL","73 still violates b9 point 2 on a second visit even with a server remembering the request. The server prevents a duplicate, but the app attempts it. The merge preserved ProfileScreen from 4e6b9d5c and DiscoveryScreen from 6818e5de exactly. F-T-054-36 is fixed by D-538. The later profile and setup changes do not change T-048 guards.",{
+91:"The effective choice keys the button and the press records the offer. The old sendRace flow cannot leave a saving form now. The isolated held-choice test in l5HeldPress and a15 fallback pass.",
+92:"An empty list closed just before tapping Send is protected. The second tap at the old measured coordinates passed with steps.log present.",
+93:"The keyed Ask toggle stays in the same row across expansion and collapse.",
+94:"Contrast checks examine nonempty input values and placeholders. l5HeldPress exercises both.",
+95:"The literal screen-wide count remains two as a15 shows. I accepted the explicit per-form reading because L3 asks for a primary report action separately. No second friend-request action.",
+72:"Feedback is next to or replaces Send, above the choices. Live-region props exist. Actual speech and visibility at every font size were not measured.",
+73:"!!b9 point 2. Send successfully, Back, open the same card, wait 900 ms. With a persistent pending request and either a 4 s list read or a 500, both offers are enabled. Tap Send and a second POST goes out. A 409 then shows the pending sentence. The unchanged H1 mock forgets the request, so use my two second-visit rows instead. Keep a session-scoped pending fact and distinguish unknown, failed and confirmed absent. Give a retry on failed lookup and keep Report and Block reachable.",
+74:"Both chip lists and the toggles disable during sending. The old probe that tries to change a disabled chip now fails as expected.",
+75:"The added L6 assertions inspect tab size, idle and focus geometry and the intro heading. b9b covers the earlier tile and preview cases.",
+106:"The chip handlers clear the recorded offer. The H3 finger and H4 accessibility probes both sent on the first activation after changing hello."},
+[(121,"MINOR","new","screens/ProfileScreen.tsx",137,"A conflict does not prove that you sent a request","The catch always says you sent a request and they need to accept. The existing backend checkCreate also returns 409 for an existing friendship, and migration 001_core.sql has a direction-independent pending pair index. An incoming request can be waiting for YOU instead. Confirm the state or use neutral wording.","app-last-q/q/astra.test.ts (409 rendering), backend src/friends.ts 167 and 217 read")])

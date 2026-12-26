@@ -1,0 +1,23 @@
+fault search127 put in screens/DiscoveryScreen.tsx
+FAIL __tests__/a7qSearchMeet.test.ts (5.635 s)
+  ● F-T-052-497: Show more overtaken refresh never drops a person › S2: refresh out, Show more tapped, refresh answers first with new person on top -> bb_two stays
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "bb_two"
+    Received string:    "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowsenew_oneYou both like music and speak EnglishEnglishMusiccalm_foxYou both like music and speak EnglishEnglishMusicaa_oneYou both like music and speak EnglishEnglishMusiccc_threeYou both like music and speak EnglishEnglishMusicdd_fourYou both like music and speak EnglishEnglishMusic"
+
+  ● Two-read interleaving matrix (Browse, Show more, refresh, filter change) x (answer, fail) › never leaves a stale page, missing card from Show more, stuck browsing flag, or silent double-failure
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "bb_two"
+    Received string:    "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowsenew_oneYou both like music and speak EnglishEnglishMusiccalm_foxYou both like music and speak EnglishEnglishMusicaa_oneYou both like music and speak EnglishEnglishMusiccc_threeYou both like music and speak EnglishEnglishMusicdd_fourYou both like music and speak EnglishEnglishMusic"
+
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 14 passed, 16 total
+Snapshots:   0 total
+Time:        6.307 s
+Ran all test suites matching __tests__/(a7qSearchMeet|a7pAnswersAndFinger)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

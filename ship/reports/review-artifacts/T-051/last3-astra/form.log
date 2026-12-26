@@ -1,0 +1,42 @@
+fault form put in ui/ReportPanel.tsx
+FAIL __tests__/a7nReportAndBlock.test.ts
+  ● k6: a form open from its first drawing (Report message) guards Send report for 500 ms
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "category": "harassment",
+    +     "context": "chat",
+    +     "messageId": "msg_1111111111111111111111",
+    +     "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   },
+    + ]
+
+  ● k14: Send report button uses touchStart so a finger down before 500 ms is refused even after 600 ms
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "category": "harassment",
+    +     "context": "chat",
+    +     "messageId": "msg_1111111111111111111111",
+    +     "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +   },
+    + ]
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 22 passed, 24 total
+Snapshots:   0 total
+Time:        8.633 s
+Ran all test suites matching __tests__/(a7nReportAndBlock|walk)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

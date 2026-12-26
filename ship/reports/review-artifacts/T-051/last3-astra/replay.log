@@ -1,0 +1,520 @@
+FAIL ../../../../data/last3-astra/app-last-q/q/more.test.ts
+  ● Console
+
+    console.log
+      Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicCcc_threeYou both like music and speak EnglishEnglishMusicDdd_fourYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/more.test.ts:28:58)
+
+    console.log
+      Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCan't reach Yaarian. Check your connection.Ccalm_foxYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/more.test.ts:41:10)
+
+    console.log
+      before BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileLeave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings after leave SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my accountFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/more.test.ts:78:10)
+
+  ● manual Browse overtaken by Show more must not cut the tail off page one
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "bb_two"
+    Received string:    "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicCcc_threeYou both like music and speak EnglishEnglishMusicDdd_fourYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+      27 |  q.reads[0].resolve(page("c2",card(ID("N"),"new_one"),fox,A));await turn();
+      28 |  q.reads[1].resolve(page(null,C,D));await turn();console.log(q.s.text());
+    > 29 |  expect(q.s.text()).toContain("bb_two");
+         |                     ^
+      30 |  }finally{q.end()}
+      31 | });
+      32 | test("three reads: older refresh settles last after middle success and failed Show more",async()=>{
+
+      at Object.toContain (../../../../data/last3-astra/app-last-q/q/more.test.ts:29:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a late 404 from a left profile removes the card
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+      49 |  tile.props.onClick({nativeEvent:{},stopPropagation(){},preventDefault(){},persist(){}});await turn();await press(q.s,"Back");
+      50 |  r.resolve(no(404,"not_found"));await turn();await turn();
+    > 51 |  expect(q.s.text()).not.toContain("calm_fox")
+         |                         ^
+      52 |  }finally{q.end()}
+      53 | });
+      54 | test("Android dirty edit after failure, revert, back, second visit",async()=>{
+
+      at Object.toContain (../../../../data/last3-astra/app-last-q/q/more.test.ts:51:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Android save and Back delivered in one batch cannot abandon pending save
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "hello"
+    Received: undefined
+
+      77 |  if(initial.includes("Your changes are not saved."))await press(s,"Leave");
+      78 |  console.log("before",initial,"after leave",s.text());
+    > 79 |  expect(s.field("About you")?.props.value).toBe("hello");
+         |                                            ^
+      80 |  expect(s.text()).not.toContain("Your changes are not saved.");
+      81 |  }finally{s.render(null)}
+      82 | });
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/more.test.ts:79:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Android Block question is a live announcement
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      85 |  try{await press(s,"calm_fox");await press(s,"Block");
+      86 |  expect(s.text()).toContain("You won't see");
+    > 87 |  expect(s.hosts().some(h=>h.props.accessibilityLiveRegion==="polite"&&s.words(h).includes("You won't see"))).toBe(true);
+         |                                                                                                              ^
+      88 |  }finally{s.render(null)}
+      89 | });
+      90 |
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/more.test.ts:87:110)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/open565.test.ts
+  ● Console
+
+    console.log
+      before true [
+        {
+          at: 12210,
+          line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+          denied: false
+        },
+        { at: 12980, line: 'GET /v1/account/status', denied: false },
+        { at: 12980, line: 'GET /v1/friendships', denied: true },
+        {
+          at: 12980,
+          line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+          denied: true
+        },
+        { at: 15380, line: 'GET /v1/friendships', denied: false },
+        {
+          at: 15380,
+          line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+          denied: false
+        }
+      ] Back | Report | About this message: | hello m2 | Block | What is the problem? | Harassment | Hate | Sexual content | Someone under 18 | Threats or violence | Self-harm | Spam or scam | Impersonation | Other | What happened? (optional) | Please do not write names, addresses or phone numbers. | Send report
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/open565.test.ts:9:39)
+
+    console.log
+      after [
+        {
+          at: 12980,
+          suspended: true,
+          done: 19480,
+          others: 0,
+          barred: false,
+          lost: false
+        },
+        {
+          at: 18980,
+          suspended: false,
+          done: 19030,
+          others: 1,
+          barred: true,
+          lost: false
+        }
+      ] [
+        {
+          at: 15380,
+          line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+          denied: false
+        },
+        { at: 18980, line: 'GET /v1/account/status', denied: false },
+        { at: 19030, line: 'GET /v1/friendships', denied: false },
+        { at: 19030, line: 'GET /v1/catalog', denied: false },
+        { at: 19030, line: 'GET /v1/me/profile', denied: false },
+        { at: 19030, line: 'GET /v1/friendships', denied: false }
+      ] Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/open565.test.ts:10:38)
+
+  ● accepted reconnect after lift, older refusals cannot close the open report
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "still writing"
+    Received: undefined
+
+       8 |  t.w.wait.delete(STATUS);t.w.suspended=false;t.w.wait.delete(FRIENDS);t.w.wait.delete(HISTORY);
+       9 |  await t.run(4500,()=>{},100);console.log("before",t.online(),t.all.slice(-6),e.text());expect(t.online()).toBe(true);expect(e.field(WORDS)?.props.value).toBe("still writing");
+    > 10 |  await t.run(3000,()=>{},50);console.log("after",t.asked,t.all.slice(-6),e.text());expect(e.field(WORDS)?.props.value).toBe("still writing");done()
+         |                                                                                                                        ^
+      11 | })
+      12 |
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/open565.test.ts:10:120)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/astra.test.ts
+  ● Console
+
+    console.log
+      [
+        {
+          at: 15310,
+          suspended: false,
+          done: 17310,
+          others: 0,
+          barred: false,
+          lost: false
+        }
+      ] [
+        { at: 700, line: 'GET /v1/friendships', denied: false },
+        {
+          at: 12210,
+          line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+          denied: false
+        },
+        { at: 15310, line: 'GET /v1/account/status', denied: false },
+        { at: 15410, line: 'GET /v1/friendships', denied: true },
+        {
+          at: 15410,
+          line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+          denied: true
+        }
+      ] Back | calm_fox | Voice calls are coming soon. | This call can't be made right now | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block 1
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:13:10)
+
+    console.log
+      0
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:20:10)
+
+    console.log
+      1 words for m1
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:20:10)
+
+    console.log
+      0 words for m2
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:20:10)
+
+    console.log
+      Back | calm_fox | Voice calls are coming soon. | Something went wrong. Please try again. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:36:10)
+
+    console.log
+      Friends | Something went wrong. Please try again. | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:36:10)
+
+    console.log
+      [
+        { at: 12310, line: 'GET /v1/friendships', denied: false },
+        { at: 12340, line: 'GET /v1/discovery', denied: false }
+      ]
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:49:10)
+
+    console.log
+      slow Back | quiet_owl | Q | You both like music and speak English | English | Music | You will send: | Hi! I'd like to connect | Send friend request | Choose other words | Ask a question | Report | Block | Friends | Find friends | Requests | Settings [
+        'Back',
+        'Send friend request',
+        'Choose other words',
+        'Ask a question',
+        'Report',
+        'Block',
+        'Friends',
+        'Find friends',
+        'Requests',
+        'Settings'
+      ]
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:52:85)
+
+    console.log
+      Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:53:93)
+
+    console.log
+      [
+        { at: 12310, line: 'GET /v1/friendships', denied: false },
+        { at: 12340, line: 'GET /v1/discovery', denied: false }
+      ]
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:49:10)
+
+    console.log
+      failed Back | quiet_owl | Q | You both like music and speak English | English | Music | You will send: | Hi! I'd like to connect | Send friend request | Choose other words | Ask a question | Report | Block | Friends | Find friends | Requests | Settings [
+        'Back',
+        'Send friend request',
+        'Choose other words',
+        'Ask a question',
+        'Report',
+        'Block',
+        'Friends',
+        'Find friends',
+        'Requests',
+        'Settings'
+      ]
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:52:85)
+
+    console.log
+      Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:53:93)
+
+  ● status sampled active before suspension must not override a later genuine refusal
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      12 |  await t.front();await step(4000);
+      13 |  console.log(t.asked,t.all.slice(-5),e.text(),t.owner.auth.currentAsked?.());
+    > 14 |  expect(t.barred()).toBe(true);done();
+         |                     ^
+      15 | });
+      16 | test("draft belongs to the message after editing another and returning",async()=>{
+      17 |  const {e,done}=await chat();
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/astra.test.ts:14:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● draft belongs to the message after editing another and returning
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "words for m1"
+    Received: "words for m2"
+
+      19 |  await e.tap("Report message",i);await step(650);
+      20 |  console.log(i,e.field(WORDS)?.props.value);
+    > 21 |  if(i===0&&e.field(WORDS)?.props.value!=="")expect(e.field(WORDS)?.props.value).toBe("words for m1");
+         |                                                                                 ^
+      22 |  await e.type(WORDS,"words for m"+(i+1));await e.tap("Back");await step(650);
+      23 |  }done()
+      24 | });
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/astra.test.ts:21:81)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● success on chat-level report cannot clear matching words in another message form
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "important"
+    Received: ""
+
+      27 |  await e.tap("Report");await step(650);await e.tap("Harassment");await e.type(WORDS,"important");await e.tap("Send report");
+      28 |  await e.tap("Report message",1);await step(650);await e.type(WORDS,"important");await step(3100);
+    > 29 |  expect(e.field(WORDS)?.props.value).toBe("important");done()
+         |                                      ^
+      30 | });
+      31 | test.each(["chat","friends"])("silent failed background %s",async(where)=>{
+      32 |  const {e,t,done}=await chat();
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/astra.test.ts:29:38)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● silent failed background chat
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /went wrong|try again/i
+    Received string:      "Back | calm_fox | Voice calls are coming soon. | Something went wrong. Please try again. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block"
+
+      34 |  t.w.special.set(where==="friends"?FRIENDS:HISTORY,()=>no(500,"internal"));
+      35 |  await t.front();await step(500);
+    > 36 |  console.log(e.text());expect(e.text()).not.toMatch(/went wrong|try again/i);done()
+         |                                             ^
+      37 | });
+      38 | test.each(["slow","failed"])("second visit while outgoing list %s",async(mode)=>{
+      39 |  const {e,t,done}=await chat();await e.tap("Back");
+
+      at toMatch (../../../../data/last3-astra/app-last-q/q/astra.test.ts:36:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● silent failed background friends
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /went wrong|try again/i
+    Received string:      "Friends | Something went wrong. Please try again. | C | calm_fox | Friends | Find friends | Requests | Settings"
+
+      34 |  t.w.special.set(where==="friends"?FRIENDS:HISTORY,()=>no(500,"internal"));
+      35 |  await t.front();await step(500);
+    > 36 |  console.log(e.text());expect(e.text()).not.toMatch(/went wrong|try again/i);done()
+         |                                             ^
+      37 | });
+      38 | test.each(["slow","failed"])("second visit while outgoing list %s",async(mode)=>{
+      39 |  const {e,t,done}=await chat();await e.tap("Back");
+
+      at toMatch (../../../../data/last3-astra/app-last-q/q/astra.test.ts:36:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● second visit while outgoing list slow
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      52 |  await e.tap(e.buttons().find(x=>x.includes("quiet_owl"))!);await step(900);console.log(mode,e.text(),e.buttons());
+      53 |  if(e.has("Send friend request"))await e.tap("Send friend request");await step(200);console.log(e.text());
+    > 54 |  expect(t.count(post)).toBe(1);done()
+         |                        ^
+      55 | })
+      56 |
+
+      at toBe (../../../../data/last3-astra/app-last-q/q/astra.test.ts:54:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● second visit while outgoing list failed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      52 |  await e.tap(e.buttons().find(x=>x.includes("quiet_owl"))!);await step(900);console.log(mode,e.text(),e.buttons());
+      53 |  if(e.has("Send friend request"))await e.tap("Send friend request");await step(200);console.log(e.text());
+    > 54 |  expect(t.count(post)).toBe(1);done()
+         |                        ^
+      55 | })
+      56 |
+
+      at toBe (../../../../data/last3-astra/app-last-q/q/astra.test.ts:54:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last3-astra/original565.test.ts
+  ● T-048 A7k2: clock, return floor, late suspended, and App.tsx:208 › 565: a slow 403 suspended from before connectionAccepted() does not bar an active person
+
+    expect(received).toBeNull()
+
+    Received: {"status": null, "unanswered": false}
+
+      92 |     auth.connectionAccepted();
+      93 |     auth.suspended(token, sentBefore);
+    > 94 |     expect(auth.getView().barred).toBeNull();
+         |                                   ^
+      95 |
+      96 |     // A current refusal (same or newer, or unspecified) still bars.
+      97 |     accountStatus.mockImplementationOnce(async () => ({ status: "suspended" as const, until: null, reason: "rules" as const }) as never);
+
+      at Object.toBeNull (../../../../data/last3-astra/original565.test.ts:94:35)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last3-astra/orders.test.ts
+  ● Console
+
+    console.log
+      { checked: 2432, hidden: 44 }
+
+      at Object.log (../../../../data/last3-astra/orders.test.ts:21:10)
+
+  ● two and three reads, new epoch, success/failure, explicit/silent, all settlement orders
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 44
+
+      20 |  }
+      21 |  console.log({checked,hidden});
+    > 22 |  expect(hidden).toBe(0);
+         |                 ^
+      23 | });
+      24 |
+
+      at Object.toBe (../../../../data/last3-astra/orders.test.ts:22:17)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/landing.test.ts
+  ● Console
+
+    console.log
+      RequestsReceivedSSomeoneWhich song do you never get tired of?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/landing.test.ts:26:10)
+
+    console.log
+      Backcalm_foxVoice calls are coming soon.calm_fox asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/landing.test.ts:28:10)
+
+  ● no loaded list, failed read after acceptance, later return must not navigate
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /asked: /
+    Received string:      "Backcalm_foxVoice calls are coming soon.calm_fox asked: Tea or coffee, and how do you make it?MessageSendReportBlock"
+
+      26 |  console.log(q.s.text());expect(q.s.text()).not.toMatch(ASKED);
+      27 |  await q.a.front();await q.list(q.reads.length-1,F[0]);
+    > 28 |  console.log(q.s.text());expect(q.s.text()).not.toMatch(ASKED);
+         |                                                 ^
+      29 |  }finally{q.end()}
+      30 | })
+
+      at Object.toMatch (../../../../data/last3-astra/app-last-q/q/landing.test.ts:28:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/two.test.ts
+  ● second finger does not grant first finger held since guarded arrival
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+      29 | test("second finger does not grant first finger held since guarded arrival",async()=>{
+      30 |  const c=await card();c.f.down();c.clock.advance(1100);c.f.second();c.get().onTouchEnd?.({nativeEvent:{touches:[{}]}});c.f.up();await turn();
+    > 31 |  expect(c.door.yes).not.toHaveBeenCalled();c.end()
+         |                         ^
+      32 | })
+
+      at Object.toHaveBeenCalled (../../../../data/last3-astra/app-last-q/q/two.test.ts:31:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+
+Test Suites: 7 failed, 1 passed, 8 total
+Tests:       16 failed, 7 passed, 23 total
+Snapshots:   0 total
+Time:        3.65 s, estimated 6 s
+Ran all test suites matching last3-astra/(app-last-q/q/(two|astra|more|landing|open565|postlift)|orders|original565).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

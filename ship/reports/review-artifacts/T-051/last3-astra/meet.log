@@ -1,0 +1,324 @@
+  console.log
+    [
+      {
+        at: 15310,
+        suspended: false,
+        done: 17310,
+        others: 0,
+        barred: false,
+        lost: false
+      }
+    ] [
+      { at: 700, line: 'GET /v1/friendships', denied: false },
+      {
+        at: 12210,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: false
+      },
+      { at: 15310, line: 'GET /v1/account/status', denied: false },
+      { at: 15410, line: 'GET /v1/friendships', denied: true },
+      {
+        at: 15410,
+        line: 'GET /v1/friendships/fshp_CCCCCCCCCCCCCCCCCCCCCC/messages',
+        denied: true
+      }
+    ] Back | calm_fox | Voice calls are coming soon. | This call can't be made right now | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block 1
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:13:10)
+
+  console.log
+    0
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:20:10)
+
+  console.log
+    1 words for m1
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:20:10)
+
+  console.log
+    0 words for m2
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:20:10)
+
+  console.log
+    Back | calm_fox | Voice calls are coming soon. | Something went wrong. Please try again. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:36:10)
+
+  console.log
+    Friends | Something went wrong. Please try again. | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:36:10)
+
+  console.log
+    [
+      { at: 12310, line: 'GET /v1/friendships', denied: false },
+      { at: 12340, line: 'GET /v1/discovery', denied: false }
+    ]
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:49:10)
+
+  console.log
+    slow Back | quiet_owl | Q | You both like music and speak English | English | Music | You will send: | Hi! I'd like to connect | Send friend request | Choose other words | Ask a question | Report | Block | Friends | Find friends | Requests | Settings [
+      'Back',
+      'Send friend request',
+      'Choose other words',
+      'Ask a question',
+      'Report',
+      'Block',
+      'Friends',
+      'Find friends',
+      'Requests',
+      'Settings'
+    ]
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:52:85)
+
+  console.log
+    Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:53:93)
+
+  console.log
+    [
+      { at: 12310, line: 'GET /v1/friendships', denied: false },
+      { at: 12340, line: 'GET /v1/discovery', denied: false }
+    ]
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:49:10)
+
+  console.log
+    failed Back | quiet_owl | Q | You both like music and speak English | English | Music | You will send: | Hi! I'd like to connect | Send friend request | Choose other words | Ask a question | Report | Block | Friends | Find friends | Requests | Settings [
+      'Back',
+      'Send friend request',
+      'Choose other words',
+      'Ask a question',
+      'Report',
+      'Block',
+      'Friends',
+      'Find friends',
+      'Requests',
+      'Settings'
+    ]
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:52:85)
+
+  console.log
+    Back | quiet_owl | Q | You both like music and speak English | English | Music | You've sent a request. You'll be friends when they accept. | Report | Block | Friends | Find friends | Requests | Settings
+
+      at log (../../../../data/last3-astra/app-last-q/q/astra.test.ts:53:93)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/astra.test.ts
+  ● status sampled active before suspension must not override a later genuine refusal
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+  ● draft belongs to the message after editing another and returning
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "words for m1"
+    Received: "words for m2"
+
+  ● success on chat-level report cannot clear matching words in another message form
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "important"
+    Received: ""
+
+  ● silent failed background chat
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /went wrong|try again/i
+    Received string:      "Back | calm_fox | Voice calls are coming soon. | Something went wrong. Please try again. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block"
+
+  ● silent failed background friends
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /went wrong|try again/i
+    Received string:      "Friends | Something went wrong. Please try again. | C | calm_fox | Friends | Find friends | Requests | Settings"
+
+  ● second visit while outgoing list slow
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+  ● second visit while outgoing list failed
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+  console.log
+    S1a: Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCan't reach Yaarian. Check your connection.Ccalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:27:13)
+
+  console.log
+    S1b: reads 3
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:37:33)
+
+  console.log
+    S1c: reads 3 Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:47:33)
+
+  console.log
+    S2: Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicBbb_twoYou both like music and speak EnglishEnglishMusicCcc_threeYou both like music and speak EnglishEnglishMusicDdd_fourYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:66:13)
+
+  console.log
+    S4a reads 2
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:82:62)
+
+  console.log
+    S4a: FriendsNo friends yet. Browse to find people and send a request.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:85:13)
+
+  console.log
+    L1: Backcalm_foxVoice calls are coming soon.calm_fox asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:109:13)
+
+  console.log
+    L2 after the failure: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:118:13)
+
+  console.log
+    L2 after a later read: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:120:13)
+
+  console.log
+    L3 reads 2
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:128:60)
+
+  console.log
+    L3 after a later list: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:133:13)
+
+  console.log
+    I1: RequestsSomething went wrong. Please try again.ReceivedSentFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet.test.ts:143:13)
+
+  console.log
+    reads 2
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet3.test.ts:38:51)
+
+  console.log
+    after the first list: RequestsReceivedNo requests waiting.SentNo pending requests.FriendsFind friendsRequestsSet
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet3.test.ts:39:36)
+
+  console.log
+    after the second: Backslow_hareVoice calls are coming soon.slow_hare asked: Which song do you never get tire
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet3.test.ts:40:59)
+
+  console.log
+    set-up: Set up your profilePick 1 to 5 languages and up to 10 interests. Friends and peo | listeners 0 | taken false
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet3.test.ts:48:11)
+
+  console.log
+    H1 second visit: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet3.test.ts:65:13)
+
+  console.log
+    H2: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestCan't reach Yaarian. Check your connection.Choose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet3.test.ts:72:13)
+
+  console.log
+    H4 after one activation: 1
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet3.test.ts:88:54)
+
+  console.log
+    H4 after two: 1
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet3.test.ts:88:152)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/meet3.test.ts
+  ● H1: sent, Back, opened again: is the hello offered once more?
+
+    expect(received).toBeUndefined()
+
+    Received: {"children": [{"children": [{"children": [], "id": 908, "props": {"said": "Send friend request"}, "type": "#text"}], "id": 909, "props": {"children": "Send friend request", "style": [{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}, "type": "Text"}], "id": 910, "props": {"accessibilityRole": "button", "accessibilityState": {"busy": false, "checked": undefined, "disabled": false, "expanded": undefined, "selected": undefined}, "accessibilityValue": {"max": undefined, "min": undefined, "now": undefined, "text": undefined}, "accessible": true, "children": [<Text style={[{"color": "#FFFFFF", "fontSize": 16, "fontWeight": "600"}, false, false, false]}>Send friend request</Text>, <PressabilityDebugView color="red" />], "collapsable": false, "focusable": true, "onBlur": [Function onBlur], "onClick": [Function onClick], "onFocus": [Function onFocus], "onResponderGrant": [Function onResponderGrant], "onResponderMove": [Function onResponderMove], "onResponderRelease": [Function onResponderRelease], "onResponderTerminate": [Function onResponderTerminate], "onResponderTerminationRequest": [Function onResponderTerminationRequest], "onStartShouldSetResponder": [Function onStartShouldSetResponder], "onTouchCancel": [Function onTouchCancel], "onTouchEnd": [Function touchEnd], "onTouchStart": [Function onTouchStart], "style": [{"alignItems": "center", "borderRadius": 999, "justifyContent": "center", "minHeight": 48, "paddingHorizontal": 24, "paddingVertical": 8}, {"backgroundColor": "#B8431F"}, false]}, "type": "View"}
+
+  console.log
+    R1: Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block | said [] | reports 1
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:15:11)
+
+  console.log
+    R1 again: l content | Someone under 18 | Threats or violence | Self-harm | Spam or scam | Impersonation | Other | What happened? (optional) | Please do not write names, addresses or phone numbers. | Send report words:
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:16:64)
+
+  console.log
+    R2: Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block | Your report about calm_fox may not have been sent. Try again. | Try again | Close | said []
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:22:11)
+
+  console.log
+    R3: 1 Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:26:11)
+
+  console.log
+    R4 taps needed: 1
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:32:11)
+
+  console.log
+    R5 failed: Back | calm_fox | Voice calls are coming soon. | hello m1 | Report message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block | We don't know if this person is blocked. Please try again.
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:36:11)
+
+  console.log
+    R5 after: 2 Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:38:11)
+
+  console.log
+    R6 thanks: ats or violence | Self-harm | Spam or scam | Impersonation | Other | What happened? (optional) | Please do not write names, addresses or phone numbers. | Send report | Thanks, we received your report. Send on: false
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:42:11)
+
+  console.log
+    S5: status asked after 2900 barred after 60900 status answers [[145260,false,146260],[205260,true,206260]]
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:52:11)
+
+  console.log
+    S5b: mark 0 -> 1 ignored true barred after 59700 ms
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/meet2.test.ts:63:11)
+
+Test Suites: 2 failed, 2 passed, 4 total
+Tests:       8 failed, 28 passed, 36 total
+Snapshots:   0 total
+Time:        5.802 s
+Ran all test suites matching q/(astra|meet[23]?).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

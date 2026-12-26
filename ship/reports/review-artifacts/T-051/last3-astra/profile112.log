@@ -1,0 +1,16 @@
+fault profile112 put in screens/ProfileScreen.tsx
+FAIL __tests__/l6AskedAlready.test.ts
+  ● F-T-054-73: outgoing pending request hides offers, ending restores them, and conflict shows the sent sentence
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "You've sent a request. You'll be friends when they accept."
+    Received string:    "Backquiet_owlYou both like music and speak EnglishEnglishUrduMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 14 passed, 15 total
+Snapshots:   0 total
+Time:        5.789 s
+Ran all test suites matching __tests__/(l6AskedAlready|l5HeldPress|b9Fixes)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

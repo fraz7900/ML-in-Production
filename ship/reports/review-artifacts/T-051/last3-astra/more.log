@@ -1,0 +1,98 @@
+  console.log
+    Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicCcc_threeYou both like music and speak EnglishEnglishMusicDdd_fourYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/more.test.ts:28:58)
+
+  console.log
+    Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCan't reach Yaarian. Check your connection.Ccalm_foxYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/more.test.ts:41:10)
+
+  console.log
+    before BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileLeave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings after leave SettingsCall settings and quiet hours aren't available yet. Voice calls are coming soon.Edit your profileSign out on this phoneDelete my accountFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/more.test.ts:78:10)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/more.test.ts
+  ● manual Browse overtaken by Show more must not cut the tail off page one
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "bb_two"
+    Received string:    "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicCcc_threeYou both like music and speak EnglishEnglishMusicDdd_fourYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+      27 |  q.reads[0].resolve(page("c2",card(ID("N"),"new_one"),fox,A));await turn();
+      28 |  q.reads[1].resolve(page(null,C,D));await turn();console.log(q.s.text());
+    > 29 |  expect(q.s.text()).toContain("bb_two");
+         |                     ^
+      30 |  }finally{q.end()}
+      31 | });
+      32 | test("three reads: older refresh settles last after middle success and failed Show more",async()=>{
+
+      at Object.toContain (../../../../data/last3-astra/app-last-q/q/more.test.ts:29:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a late 404 from a left profile removes the card
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+      49 |  tile.props.onClick({nativeEvent:{},stopPropagation(){},preventDefault(){},persist(){}});await turn();await press(q.s,"Back");
+      50 |  r.resolve(no(404,"not_found"));await turn();await turn();
+    > 51 |  expect(q.s.text()).not.toContain("calm_fox")
+         |                         ^
+      52 |  }finally{q.end()}
+      53 | });
+      54 | test("Android dirty edit after failure, revert, back, second visit",async()=>{
+
+      at Object.toContain (../../../../data/last3-astra/app-last-q/q/more.test.ts:51:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Android save and Back delivered in one batch cannot abandon pending save
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "hello"
+    Received: undefined
+
+      77 |  if(initial.includes("Your changes are not saved."))await press(s,"Leave");
+      78 |  console.log("before",initial,"after leave",s.text());
+    > 79 |  expect(s.field("About you")?.props.value).toBe("hello");
+         |                                            ^
+      80 |  expect(s.text()).not.toContain("Your changes are not saved.");
+      81 |  }finally{s.render(null)}
+      82 | });
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/more.test.ts:79:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Android Block question is a live announcement
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      85 |  try{await press(s,"calm_fox");await press(s,"Block");
+      86 |  expect(s.text()).toContain("You won't see");
+    > 87 |  expect(s.hosts().some(h=>h.props.accessibilityLiveRegion==="polite"&&s.words(h).includes("You won't see"))).toBe(true);
+         |                                                                                                              ^
+      88 |  }finally{s.render(null)}
+      89 | });
+      90 |
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/more.test.ts:87:110)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 2 passed, 6 total
+Snapshots:   0 total
+Time:        2.523 s
+Ran all test suites matching q/more.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

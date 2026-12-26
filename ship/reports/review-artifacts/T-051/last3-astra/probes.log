@@ -1,0 +1,898 @@
+FAIL ../../../../data/last3-astra/app-last-q/hij/report.test.ts (9.071 s)
+  ● Console
+
+    console.log
+      after sending, still at the form: about hello m2; buttons Back | Block | Harassment | Hate | Sexual content | Someone under 18 | Threats or violence | Self-harm | Spam or scam | Impersonation | Other; said ["Thanks, we received your report."]
+      after thanks, report about the message: "Send report" can be tapped: false; reports sent: [{"category":"harassment","text":"they were rude","messageId":"msg_m1XXXXXXXXXXXXXXXXXXXX"}]; said ["Thanks, we received your report."]
+      after thanks, report about the person: "Send report" can be tapped: false; reports sent: [{"category":"harassment","text":"they were rude"}]; said ["Thanks, we received your report."]
+      two messages in one tick: shown hello m3, sent msg_m3XXXXXXXXXXXXXXXXXXXX
+      m1 on its way at m2's form: words "words about m1" then "words about m1"; texts ["What happened? (optional)","Please do not write names, addresses or phone numbers.","Send report"]; said []; sent ["msg_m1XXXXXXXXXXXXXXXXXXXX"]
+      failed: ["Please do not write names, addresses or phone numbers.","Send report","Something went wrong. Please try again."]; said ["Something went wrong. Please try again."]
+      failed, after Back: ["Block","Your report about calm_fox may not have been sent. Try again.","Try again","Close"]
+      failed, then m3: about hello m3, words "words about m2"
+      Try again at m3's form: sent msg_m2XXXXXXXXXXXXXXXXXXXX,msg_m2XXXXXXXXXXXXXXXXXXXX; words now "words about m2"; texts ["What happened? (optional)","Please do not write names, addresses or phone numbers.","Send report"]
+      a return at the form: 1 readings of the messages, 1 of the friends; said []
+      call over the form: buttons during ["Back","Block","Harassment","Hate","Sexual content","Someone under 18","Threats or violence","Self-harm","Spam or scam","Impersonation","Other","Send report","Report","Block","Decline"]; after: about hello m2, words "half", buttons ["Back","Block","Harassment","Hate","Sexual content","Someone under 18","Threats or violence","Self-harm","Spam or scam","Impersonation","Other","Send report","Report","Block","Close"]
+      too old: texts ["Please update Yaarian","This version is too old and no longer works properly. Get the new version the same way you got this one.","Not now"]; buttons ["Not now"]
+      after Not now: about hello m2, words "half"
+      suspended at the form: ["Yaarian","Your account is suspended.\nReason: our rules were broken.","Check again","Sign out"]; buttons ["Check again","Sign out","Delete my account"]
+      lifted: ["Friends","C","calm_fox","Friends","Find friends","Requests"]; buttons ["Ccalm_fox","Friends","Find friends","Requests","Settings","Try again","Close"]
+      gone, words "": ["Back","Report","This chat is no longer available. You can still send your report.","About this message:","hello m2","Block","What is the problem?","Harassment","Hate","Sexual content","Someone under 18","Threats or violence","Self-harm","Spam or scam","Impersonation","Other","What happened? (optional)","Please do not write names, addresses or phone numbers.","Send report"]; said ["This chat is no longer available. You can still send your report."]
+      gone, sent: ["Send report","Thanks, we received your report."]; after Back ["Friends","This chat is no longer available. Anything you had not sent in it is gone.","No friends yet. Browse to find people and send a request."]
+      gone, words "half": ["Back","Report","This chat is no longer available. You can still send your report.","About this message:","hello m2","Block","What is the problem?","Harassment","Hate","Sexual content","Someone under 18","Threats or violence","Self-harm","Spam or scam","Impersonation","Other","What happened? (optional)","Please do not write names, addresses or phone numbers.","Send report"]; said ["This chat is no longer available. You can still send your report."]
+      gone, sent: ["Send report","Thanks, we received your report."]; after Back ["Friends","This chat is no longer available. Anything you had not sent in it is gone.","No friends yet. Browse to find people and send a request."]
+      401 at the form: ["Welcome to Yaarian","Make friends and chat now; voice calls are coming soon.","Choose a handle","Pick a nickname. Don't use your real name."]
+      Block from the form: requests 0, then ["Back","Report","About this message:","hello m2"]
+      failed Block: ["Report","Block","We don't know if this person is blocked. Please try again."]; at the form ["Send report","We don't know if calm_fox is blocked. Try again.","Try again","Close"]
+      random orders: 112 reports, 104 with a message; wrong: 0
+
+      at Object.log (../../../../data/last3-astra/app-last-q/hij/report.test.ts:12:24)
+
+  ● T4 words typed for one message, then another message
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1
+    Received:   0
+
+  ● T2 the hidden chat: goes on reading, new messages are there after Back, nothing is said
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "hello m5"
+    Received string:    "Back,Report,About this message:,hello m1,Block,What is the problem?,Harassment,Hate,Sexual content,Someone under 18,Threats or violence,Self-harm,Spam or scam,Impersonation,Other,What happened? (optional),Please do not write names, addresses or phone numbers.,Send report"
+
+  ● T12 the own account is deleted on another phone; T14 Block from the form
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+FAIL ../../../../data/last3-astra/a14/a14.test.ts
+  ● control, leaving and coming back during GET
+
+    no Settings in: Backquiet_owlVoice calls are coming soon.quiet_owl asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+  ● one successful read containing the new friendship suffices
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the 201st accepted friend gets the question too
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● block clears the visible bio on return to search
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -   },
+    - ]
+    + Array []
+
+  ● late list cannot reopen a friendship already gone on foreground refresh
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● ten previews and sends match, only one request per double click
+
+    no Ask a question in: Backquiet_owlYou both like music and speak EnglishEnglishMusicIn their own wordsOld wordsFriend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+FAIL ../../../../data/last3-astra/bio/form.test.ts
+  ● reading the profile when the form opens › Save, 'Back' and open again before the server has saved: the first saving is not undone by the second
+
+    no button "Edit your profile" in: BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishUrduInterestsMusicChessAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.11 of 160Save profileFriendsFind friendsRequestsSettings
+
+  ● the rest of the form › the same mistake twice is said twice on an iPhone
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [["Please leave out links, addresses and phone numbers. You can share them in a chat with a friend.", {"queue": true}]]
+
+FAIL ../../../../data/last3-astra/bio/form7.test.ts
+  ● Console
+
+    console.info
+      the app deals with the phone's back button on the changed form: true | asks: true
+
+      at Object.info (../../../../data/last3-astra/bio/form7.test.ts:86:11)
+
+    console.info
+      a space more: [{"interests":["music"],"languages":["en"],"bio":"first words"}]
+
+      at Object.info (../../../../data/last3-astra/bio/form7.test.ts:188:13)
+
+    console.info
+      Keyboard.dismiss calls at the question: 1
+
+      at Object.info (../../../../data/last3-astra/bio/form7.test.ts:198:11)
+
+    console.info
+      the sentence is still there after the chip was taken away: false
+
+      at Object.info (../../../../data/last3-astra/bio/form7.test.ts:206:11)
+
+    console.info
+      still in the list after a late 'gone': true
+
+      at Object.info (../../../../data/last3-astra/bio/form7.test.ts:254:13)
+
+  ● two savings: the first fails, more is changed, the second takes all; twice tapped goes once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+FAIL ../../../../data/last3-astra/look/l4.test.ts
+  ● Console
+
+    console.info
+      0 Back
+      1 quiet_owl
+      2 You both like music and speak English
+      3 Urdu
+      4 English
+      5 Music
+      6 In their own words
+      7 I miss the sea
+      8 Friend request sent.
+      9 Report
+      10 Block
+      11 
+      12
+
+      at Object.info (../../../../data/last3-astra/look/l4.test.ts:158:11)
+
+    console.info
+      ["Back",{"busy":false,"disabled":false}]
+      ["Report",{"busy":false,"disabled":false}]
+      ["Block",{"busy":false,"disabled":false}]
+
+      at Object.info (../../../../data/last3-astra/look/l4.test.ts:160:11)
+
+    console.info
+      friend tap function role button accessible true label undefined {"minHeight":56,"backgroundColor":"#FFFFFF","borderRadius":24,"padding":16,"flexDirection":"row","alignItems":"center","gap":16} stops inside: 0
+
+      at info (../../../../data/last3-astra/look/l4.test.ts:184:13)
+          at _loop.next (<anonymous>)
+
+    console.info
+      search tap function role button accessible true label undefined {"minHeight":48,"backgroundColor":"#FFFFFF","borderRadius":24,"padding":16,"gap":16} stops inside: 0
+
+      at info (../../../../data/last3-astra/look/l4.test.ts:184:13)
+          at _loop.next (<anonymous>)
+
+    console.info
+      results 1
+
+      at Object.info (../../../../data/last3-astra/look/l4.test.ts:189:11)
+
+    console.info
+      Back | quiet_owl | You both like music and speak English | English
+
+      at Object.info (../../../../data/last3-astra/look/l4.test.ts:193:11)
+
+  ● Q1: every state of the profile has one filled button, and it sends the words above it or nothing
+
+    no "Choose other words" in Back | Report | Block
+
+  ● Q1: own profile changes: the chosen hello falls away, the first takes its place
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Hi! I'd like to connect"
+    Received: null
+
+  ● FOURTH TAP: a tap that comes right after the answer to a sent question
+
+    TypeError: Cannot read properties of undefined (reading 'words')
+
+  ● WHILE SENDING: another chip may be tapped, and the words above change though others are on their way
+
+    "We both speak English!" is off
+
+FAIL ../../../../data/last3-astra/a15/a15.test.ts
+  ● one filled action with a question and report open
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  ["Send this question", "Send report"]
+
+  ● second tap at the measured center of the empty question toggle
+
+    ENOENT: no such file or directory, open '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/last3-astra/a15/../steps.log'
+
+  ● 35 hellos and 10 questions match their exact payloads and their displayed substitutions
+
+    no "Salaam! Nice to meet you" in Back | Report | Block
+
+FAIL ../../../../data/last3-astra/bio/people.test.ts (9.398 s)
+  ● the profile of somebody, joined › a bio, other words, then a question: each sends what is chosen
+
+    no button "Ask a question" in: Backquiet_owlYou both speak EnglishEnglishChessIn their own wordstea, booksFriend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+FAIL ../../../../data/last3-astra/bio/late.test.ts
+  ● words typed while the first saving is on its way are not thrown away by its answer
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "second words, and a third sentence"
+    Received: undefined
+
+  ● the answer to a saving that was left does not close the form that was opened after it
+
+    no button "Edit your profile" in: BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.12 of 160Save profileFriendsFind friendsRequestsSettings
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › opens the chat when nothing came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another tab came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another tab and back came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another chat came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › a cover came between, and goes again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+FAIL ../../../../data/last3-astra/app-last-q/hij/layout.test.ts
+  ● Console
+
+    console.log
+      second tap on Block 60 ms after the form came: 0 block(s) sent; the screen: Backcalm_foxVoice calls are coming soon.
+      Back twice within 60 ms: the chat; the message box afterwards: "half a message"
+
+      at Object.log (../../../../data/last3-astra/app-last-q/hij/layout.test.ts:76:11)
+
+  ● a second tap at the same place, 60 ms after "Report message"
+
+    spawnSync /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/last3-astra/app-last-q/hij/layout-bin ENOENT
+
+FAIL ../../../../data/last3-astra/app-last-q/q/block.test.ts
+  ● Console
+
+    console.log
+      the chat: after a double tap on red: question open again true; blocks 1; then: Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:31:13)
+
+    console.log
+      the chat: failed: t message | hello m2 | Report message | hello m3 | Report message | Message | Send | Report | Block | We don't know if this person is blocked. Please try again.; said ["You won't see or reach each other any more. You can't undo this.","We don't know if this person is blocked. Please try again."]
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:42:13)
+
+    console.log
+      the chat: failure under the question: ge | hello m3 | Report message | Message | Send | Block calm_fox? | You won't see or reach each other any more. You can't undo this. | Go back | Block || after Go back: hello m3 | Report message | Message | Send | Report | Block | We don't know if this person is blocked. Please try again.
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:49:13)
+
+    console.log
+      the chat: the question said: ["You won't see or reach each other any more. You can't undo this."]
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:60:56)
+
+    console.log
+      the chat: after a ring: question true; block at a tap at once: 1; buttons Back,Report message,Report message,Report message,Report,Block,Report,Block,Close
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:72:13)
+
+    console.log
+      the chat: gone: Friends | This chat is no longer available. Anything you had not sent in it is gone. | No friends yet. Browse to find people and send a request. | Friends | Find friends | Requests | Settings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:78:13)
+
+    console.log
+      the person's form: after a double tap on red: question open again true; blocks 1; then: Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:31:13)
+
+    console.log
+      the person's form: failed:  | What happened? (optional) | Please do not write names, addresses or phone numbers. | Send report | We don't know if this person is blocked. Please try again.; said ["You won't see or reach each other any more. You can't undo this.","We don't know if this person is blocked. Please try again."]
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:42:13)
+
+    console.log
+      the person's form: failure under the question: ge | hello m3 | Report message | Message | Send | Block calm_fox? | You won't see or reach each other any more. You can't undo this. | Go back | Block || after Go back:  not write names, addresses or phone numbers. | Send report | We don't know if this person is blocked. Please try again.
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:49:13)
+
+    console.log
+      the person's form: the question said: ["You won't see or reach each other any more. You can't undo this."]
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:60:56)
+
+    console.log
+      the person's form: after a ring: question true; block at a tap at once: 1; buttons Back,Report message,Report message,Report message,Report,Block,Harassment,Hate,Sexual content,Someone under 18,Threats or violence,Self-harm,Spam or scam,Impersonation,Other,Report,Block,Close
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:72:13)
+
+    console.log
+      the person's form: gone: Back | Report | This chat is no longer available. You can still send your report. | Block this person? | You won't see or reach each other any more. You can't undo this. | Go back | Block
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:78:13)
+
+    console.log
+      the message's form: after a double tap on red: question open again true; blocks 1; then: Friends | C | calm_fox | Friends | Find friends | Requests | Settings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:31:13)
+
+    console.log
+      the message's form: failed:  | What happened? (optional) | Please do not write names, addresses or phone numbers. | Send report | We don't know if this person is blocked. Please try again.; said ["You won't see or reach each other any more. You can't undo this.","We don't know if this person is blocked. Please try again."]
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:42:13)
+
+    console.log
+      the message's form: failure under the question: Back | Report | About this message: | hello m2 | Block calm_fox? | You won't see or reach each other any more. You can't undo this. | Go back | Block || after Go back:  not write names, addresses or phone numbers. | Send report | We don't know if this person is blocked. Please try again.
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:49:13)
+
+    console.log
+      the message's form: the question said: ["You won't see or reach each other any more. You can't undo this."]
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:60:56)
+
+    console.log
+      the message's form: after a ring: question true; block at a tap at once: 1; buttons Back,Block,Harassment,Hate,Sexual content,Someone under 18,Threats or violence,Self-harm,Spam or scam,Impersonation,Other,Report,Block,Close
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:72:13)
+
+    console.log
+      the message's form: gone: Back | Report | This chat is no longer available. You can still send your report. | About this message: | hello m2 | Block this person? | You won't see or reach each other any more. You can't undo thi
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/block.test.ts:78:13)
+
+  ● the chat › both taps in one tick on the red button send one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}]
+
+  ● the person's form › both taps in one tick on the red button send one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}]
+
+  ● the message's form › both taps in one tick on the red button send one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}]
+
+FAIL ../../../../data/last3-astra/look/send.test.ts
+  ● Console
+
+    console.info
+      Back
+      quiet_owl
+      You both like music and speak English
+      Urdu
+      English
+      Music
+      In their own words
+      I miss the sea
+      You will send:
+      Hi! I'd like to connect
+      Send friend request
+      
+      Choose other words
+      Ask a question
+      Report
+      Block
+
+      at Object.info (../../../../data/last3-astra/look/send.test.ts:43:11)
+
+    console.info
+      Back  transparent
+      Send this question  #B8431F
+      Ask a question  transparent
+      Which song do you never get tired of?  #F6C35B
+      What is your favourite word in any language?  #FCE6DA
+      What do you like to cook, or to eat?  #FCE6DA
+      Which film could you watch again and again?  #FCE6DA
+      Which day of the year do you look forward to?  #FCE6DA
+      What made you smile this week?  #FCE6DA
+      What would you like to learn this year?  #FCE6DA
+      What does your perfect day off look like?  #FCE6DA
+      Tea or coffee, and how do you make it?  #FCE6DA
+      Which saying did you hear most when you grew up?  #FCE6DA
+      Report  transparent
+      Block  transparent
+
+      at Object.info (../../../../data/last3-astra/look/send.test.ts:46:11)
+
+    console.info
+      own changed: false Back | quiet_owl | You both like music and speak Urdu | Urdu | English | Music | In their own words | I miss the sea | You will send: | Hi! I'd like to connect | Send friend request |  | Choose other words | Ask a question | Choose an intro | Hi! I'd like to connect | Salaam! Nice to meet you | I'm new here and happy to make a friend | Want to chat about culture and everyday life? | Want to practise Urdu together? | We both speak Urdu! | Happy to help with Urdu if you help with yours | We share an interest in music | Would love your music recommendations | Report | Block |  |
+
+      at Object.info (../../../../data/last3-astra/look/send.test.ts:114:11)
+
+  ● QUESTION: with a question picked, the big button does not send something else
+
+    no "Send friend request" in Back | Send this question | Ask a question | Which song do you never get tired of? | What is your favourite word in any language? | What do you like to cook, or to eat? | Which film could you watch again and again? | Which day of the year do you look forward to? | What made you smile this week? | What would you like to learn this year? | What does your perfect day off look like? | Tea or coffee, and how do you make it? | Which saying did you hear most when you grew up? | Report | Block
+
+  ● DOUBLE: two quick taps send one; a tap after the answer sends a second
+
+    no "Send friend request" in Back | Report | Block
+
+FAIL ../../../../data/last3-astra/look/people.test.ts
+  ● Console
+
+    console.info
+      Block is drawn in [ 'transparent', '#B8431F' ] one tap blocks: false
+
+      at Object.info (../../../../data/last3-astra/look/people.test.ts:49:11)
+
+  ● BLOCK: the tap that blocks is red (the error or danger colour) somewhere
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+FAIL ../../../../data/last3-astra/a15/sendRace.test.ts
+  ● does not substitute a default request during an active touch
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+FAIL ../../../../data/last3-astra/app-last-q/a11/look.test.ts
+  ● Console
+
+    console.log
+      [ '#B9AEA8', '#3D2D26' ]
+
+      at Object.log (../../../../data/last3-astra/app-last-q/a11/look.test.ts:34:10)
+
+  ● lifted update line fits above title at double size, even assuming one line of one em
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+FAIL ../../../../data/last3-astra/app-last-q/a11/check.test.ts
+  ● Console
+
+    console.log
+      {
+        attempts: 3844,
+        checks: 241,
+        first: [ 12253, 72253, 432253, 792253 ]
+      }
+
+      at Object.log (../../../../data/last3-astra/app-last-q/a11/check.test.ts:42:10)
+
+  ● D-528 only refusals, no return or acceptance, no second automatic check within five minutes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        5000,
+    +   65000,
+      ]
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/peer.test.ts
+  ● a failed report hands a gone name to the safety hint
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/clock.test.ts
+  ● boundary observation: two failed connections then no callback from the third
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 2
+    Received array:  [{"closed": false, "onclose": [Function anonymous], "onerror": [Function anonymous], "onmessage": [Function anonymous], "onopen": [Function anonymous], "open": false, "protocol": "yaarian.v1", "token": "yr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, {"closed": false, "onclose": [Function anonymous], "onerror": [Function anonymous], "onmessage": [Function anonymous], "onopen": [Function anonymous], "open": false, "protocol": "yaarian.v1", "token": "yr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/profile.test.ts
+  ● manual Browse pending, later refresh wins
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+  ● same account opened again after a newer successful search
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/practice.test.ts
+  ● one continuous touch on Yes leaves and returns
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/touch.test.ts
+  ● one continuous touch from inside the guard, leave and reenter = true
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/access.test.ts
+  ● cancelled touch before accessibility click with wall adjustment -60000
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+
+Summary of all failing tests
+FAIL ../../../../data/last3-astra/app-last-q/hij/report.test.ts (9.071 s)
+  ● T4 words typed for one message, then another message
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1
+    Received:   0
+
+  ● T2 the hidden chat: goes on reading, new messages are there after Back, nothing is said
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "hello m5"
+    Received string:    "Back,Report,About this message:,hello m1,Block,What is the problem?,Harassment,Hate,Sexual content,Someone under 18,Threats or violence,Self-harm,Spam or scam,Impersonation,Other,What happened? (optional),Please do not write names, addresses or phone numbers.,Send report"
+
+  ● T12 the own account is deleted on another phone; T14 Block from the form
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+FAIL ../../../../data/last3-astra/a14/a14.test.ts
+  ● control, leaving and coming back during GET
+
+    no Settings in: Backquiet_owlVoice calls are coming soon.quiet_owl asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+  ● one successful read containing the new friendship suffices
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the 201st accepted friend gets the question too
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● block clears the visible bio on return to search
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   Object {
+    -     "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -   },
+    - ]
+    + Array []
+
+  ● late list cannot reopen a friendship already gone on foreground refresh
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● ten previews and sends match, only one request per double click
+
+    no Ask a question in: Backquiet_owlYou both like music and speak EnglishEnglishMusicIn their own wordsOld wordsFriend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+FAIL ../../../../data/last3-astra/bio/form.test.ts
+  ● reading the profile when the form opens › Save, 'Back' and open again before the server has saved: the first saving is not undone by the second
+
+    no button "Edit your profile" in: BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishUrduInterestsMusicChessAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.11 of 160Save profileFriendsFind friendsRequestsSettings
+
+  ● the rest of the form › the same mistake twice is said twice on an iPhone
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 1
+    Received array:  [["Please leave out links, addresses and phone numbers. You can share them in a chat with a friend.", {"queue": true}]]
+
+FAIL ../../../../data/last3-astra/bio/form7.test.ts
+  ● two savings: the first fails, more is changed, the second takes all; twice tapped goes once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+FAIL ../../../../data/last3-astra/look/l4.test.ts
+  ● Q1: every state of the profile has one filled button, and it sends the words above it or nothing
+
+    no "Choose other words" in Back | Report | Block
+
+  ● Q1: own profile changes: the chosen hello falls away, the first takes its place
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "Hi! I'd like to connect"
+    Received: null
+
+  ● FOURTH TAP: a tap that comes right after the answer to a sent question
+
+    TypeError: Cannot read properties of undefined (reading 'words')
+
+  ● WHILE SENDING: another chip may be tapped, and the words above change though others are on their way
+
+    "We both speak English!" is off
+
+FAIL ../../../../data/last3-astra/a15/a15.test.ts
+  ● one filled action with a question and report open
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  ["Send this question", "Send report"]
+
+  ● second tap at the measured center of the empty question toggle
+
+    ENOENT: no such file or directory, open '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/last3-astra/a15/../steps.log'
+
+  ● 35 hellos and 10 questions match their exact payloads and their displayed substitutions
+
+    no "Salaam! Nice to meet you" in Back | Report | Block
+
+FAIL ../../../../data/last3-astra/bio/people.test.ts (9.398 s)
+  ● the profile of somebody, joined › a bio, other words, then a question: each sends what is chosen
+
+    no button "Ask a question" in: Backquiet_owlYou both speak EnglishEnglishChessIn their own wordstea, booksFriend request sent.ReportBlockFriendsFind friendsRequestsSettings
+
+FAIL ../../../../data/last3-astra/bio/late.test.ts
+  ● words typed while the first saving is on its way are not thrown away by its answer
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "second words, and a third sentence"
+    Received: undefined
+
+  ● the answer to a saving that was left does not close the form that was opened after it
+
+    no button "Edit your profile" in: BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.12 of 160Save profileFriendsFind friendsRequestsSettings
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › opens the chat when nothing came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another tab came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another tab and back came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › another chat came between
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+  ● the builder's three guards again, with an answer of its own for each of the two reads of the friends › a cover came between, and goes again
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+FAIL ../../../../data/last3-astra/app-last-q/hij/layout.test.ts
+  ● a second tap at the same place, 60 ms after "Report message"
+
+    spawnSync /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/last3-astra/app-last-q/hij/layout-bin ENOENT
+
+FAIL ../../../../data/last3-astra/app-last-q/q/block.test.ts
+  ● the chat › both taps in one tick on the red button send one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}]
+
+  ● the person's form › both taps in one tick on the red button send one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}]
+
+  ● the message's form › both taps in one tick on the red button send one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}, {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB"}]
+
+FAIL ../../../../data/last3-astra/look/send.test.ts
+  ● QUESTION: with a question picked, the big button does not send something else
+
+    no "Send friend request" in Back | Send this question | Ask a question | Which song do you never get tired of? | What is your favourite word in any language? | What do you like to cook, or to eat? | Which film could you watch again and again? | Which day of the year do you look forward to? | What made you smile this week? | What would you like to learn this year? | What does your perfect day off look like? | Tea or coffee, and how do you make it? | Which saying did you hear most when you grew up? | Report | Block
+
+  ● DOUBLE: two quick taps send one; a tap after the answer sends a second
+
+    no "Send friend request" in Back | Report | Block
+
+FAIL ../../../../data/last3-astra/look/people.test.ts
+  ● BLOCK: the tap that blocks is red (the error or danger colour) somewhere
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+FAIL ../../../../data/last3-astra/a15/sendRace.test.ts
+  ● does not substitute a default request during an active touch
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+FAIL ../../../../data/last3-astra/app-last-q/a11/look.test.ts
+  ● lifted update line fits above title at double size, even assuming one line of one em
+
+    TypeError: Cannot read properties of undefined (reading 'props')
+
+FAIL ../../../../data/last3-astra/app-last-q/a11/check.test.ts
+  ● D-528 only refusals, no return or acceptance, no second automatic check within five minutes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        5000,
+    +   65000,
+      ]
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/peer.test.ts
+  ● a failed report hands a gone name to the safety hint
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/clock.test.ts
+  ● boundary observation: two failed connections then no callback from the third
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 2
+    Received array:  [{"closed": false, "onclose": [Function anonymous], "onerror": [Function anonymous], "onmessage": [Function anonymous], "onopen": [Function anonymous], "open": false, "protocol": "yaarian.v1", "token": "yr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, {"closed": false, "onclose": [Function anonymous], "onerror": [Function anonymous], "onmessage": [Function anonymous], "onopen": [Function anonymous], "open": false, "protocol": "yaarian.v1", "token": "yr1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/profile.test.ts
+  ● manual Browse pending, later refresh wins
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+  ● same account opened again after a newer successful search
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/practice.test.ts
+  ● one continuous touch on Yes leaves and returns
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/touch.test.ts
+  ● one continuous touch from inside the guard, leave and reenter = true
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+FAIL ../../../../data/last3-astra/app-last-q/a10/access.test.ts
+  ● cancelled touch before accessibility click with wall adjustment -60000
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+
+Test Suites: 21 failed, 19 passed, 40 total
+Tests:       44 failed, 241 passed, 285 total
+Snapshots:   0 total
+Time:        73.96 s
+Ran all test suites matching last3-astra/(app-last-q/(q|a11|a10|hij/(clock|report|layout|old-answer|returns|moments))|a14/a14|a15/(a15|sendRace)|bio/(form|people|late|dark)|look/(l4|people|dark-switch|send)).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

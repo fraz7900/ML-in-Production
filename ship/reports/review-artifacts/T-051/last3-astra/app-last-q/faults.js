@@ -1,0 +1,62 @@
+// Each fault: { file (under src/, or App.tsx), from (exactly one place), to }, or a list of them.
+const REQ = "screens/RequestsScreen.tsx";
+const CHAT = "screens/ChatScreen.tsx";
+const GUARD = "ui/tapGuard.ts";
+const PANEL = "ui/ReportPanel.tsx";
+const AUTH = "session/authController.ts";
+module.exports = {
+  // ---- A7m (head 3eaee613)
+  m1: { file: REQ, from: "return [...mergeRequests(loaded, recent)];", to: "return [...mergeRequests(loaded, [...(inbox.data ?? []), ...recent])];" },
+  m2: { file: REQ, from: "changedDuringLoad.current.set(event.request.id, event.request);", to: "" },
+  m3: { file: REQ, from: "changedDuringLoad.current.set(updated.id, updated);", to: "" },
+  m3b: { file: REQ, from: "useResync(resyncs, () => reload());", to: "useResync(resyncs, () => undefined);" },
+  m4: { file: "screens/DiscoveryScreen.tsx", from: "const mine = latest.current.begin();\n    const page = await api.discover(query);\n    if (!latest", to: "const mine = latest.current.peek();\n    const page = await api.discover(query);\n    if (!latest" },
+  m4b: { file: "screens/DiscoveryScreen.tsx", from: "if (!latest.current.isCurrent(mine)) return;\n    setList(appendPage(EMPTY_DISCOVERY, page));", to: "setList(appendPage(EMPTY_DISCOVERY, page));" },
+  m5: { file: CHAT, from: "(closed.current ? [] : mergeMessages(loaded, current ?? []))", to: "mergeMessages(loaded, current ?? [])" },
+  m6: { file: CHAT, from: "if (closed.current) return;\n      set((current)", to: "set((current)" },
+  m7: { file: CHAT, from: "if (closed.current) return;\n      setNotice(messageFor(failure));", to: "setNotice(messageFor(failure));" },
+  m8: { file: CHAT, from: "if (!closed.current && event.type", to: "if (event.type" },
+  m9: { file: CHAT, from: "if (gone) closed.current = true;", to: "" },
+  m10: { file: GUARD, from: "if (active.current === null) active.current = { at: now(), count: 1 };", to: "if (true) active.current = { at: now(), count: 1 };" },
+  m11: { file: GUARD, from: "const at = active.current?.at ?? ended.current?.at ?? began.current?.at ?? now();", to: "const at = began.current?.at ?? now();" },
+  m12: { file: GUARD, from: "if (active.current === null) began.current = { at: now() };", to: "began.current = { at: now() }; active.current = null;" },
+  m13: { file: GUARD, from: "active.current = null;\n      ended.current = null;\n    },\n    pressIn", to: "ended.current = active.current; active.current = null;\n    },\n    pressIn" },
+  m14: { file: "screens/ConfirmScreen.tsx", from: "{...(guard.touchStart === undefined ? {} : { onTouchStart: guard.touchStart })}", to: "" },
+  m15: { file: "screens/DeleteScreen.tsx", from: "{...(guard.touchStart === undefined ? {} : { onTouchStart: guard.touchStart })}", to: "" },
+  m16: { file: "screens/SuspendedScreen.tsx", from: "{...(guard.touchStart === undefined ? {} : { onTouchStart: guard.touchStart })}", to: "" },
+  m17: { file: "ui/PracticeCard.tsx", from: "onTouchStart: guarded.touchStart,", to: "" },
+  m18: { file: "ui/kit.tsx", from: "{...(onTouchStart === undefined ? {} : { onTouchStart })}", to: "" },
+  m19: { file: "viewmodel/practiceCard.ts", from: "active?.place ?? ended?.place ?? touched?.place ?? null", to: "touched?.place ?? null" },
+  m20: { file: AUTH, from: 'void this.hooks.ending(ending, "rejected").catch(() => undefined);\n    if (this.view.deletion === "sending") {', to: 'if (this.view.deletion === null) void this.hooks.ending(ending, "rejected").catch(() => undefined);\n    if (this.view.deletion === "sending") {' },
+  m21: { file: "App.tsx", from: "export default function App() {", to: 'export default function App() {\n  throw new Error("planted: the outermost piece breaks");' },
+  m22: { file: "App.tsx", from: "<AppRoot origins={origins} store={deviceSessionStore} environment={environment} />", to: "<View />" },
+  // ---- A7k (head 9c5c6210)
+  k1: { file: PANEL, from: "blockCame.current = now();", to: "" },
+  k2: { file: PANEL, from: "if (!confirmGuard()) return;", to: "" },
+  k3: { file: PANEL, from: "if (isOpen && !formGuard()) return;", to: "" },
+  k4: { file: PANEL, from: "if (isOpen && !formGuard()) return Promise.resolve();", to: "" },
+  k5: { file: PANEL, from: "if (isOpen && !wasOpen.current) formOpenedAt.current = now();", to: "" },
+  k6: { file: PANEL, from: "useRef(isOpen ? now() : Number.NEGATIVE_INFINITY)", to: "useRef(Number.NEGATIVE_INFINITY)" },
+  k7: { file: PANEL, from: "<BlockBack onKeep={() => setConfirmingBlock(false)} />", to: "" },
+  k8: { file: PANEL, from: "if (chosen.current !== tapped) return;", to: "" },
+  k9: { file: PANEL, from: "|| alreadySent || outbox", to: "|| outbox" },
+  k10: { file: PANEL, from: "category === null || alreadySent}", to: "category === null}" },
+  k11: { file: PANEL, from: "if (inCall) return performBlock();", to: "" },
+  k12: { file: PANEL, from: "target.context === \"call\" || onBlockStart !== undefined || blockFailureSeen !== undefined", to: "true" },
+  k13: { file: PANEL, from: "onPressIn={confirmGuard.pressIn}", to: "" },
+  k14: { file: PANEL, from: "onPressIn={formGuard.pressIn}", to: "" },
+  k15: { file: PANEL, from: "name === null ? \"Block this person?\" : `Block ${name}?`", to: "\"Block this person?\"" },
+  k16: { file: PANEL, from: "setSentSnapshot(snap);", to: "" },
+  k17: { file: "events/eventSocket.ts", from: "timerDueAt = elapsed() + delayMs;", to: "timerDueAt = Date.now() + delayMs;" },
+  k18: { file: "events/eventSocket.ts", from: "lastAttemptAt = elapsed();", to: "lastAttemptAt = Date.now();" },
+  k19: { file: PANEL, from: "if (!onlyIfSameForm) say(request, done);", to: "say(request, done);" },
+  // ---- A7k2 (head 78da5184)
+  s1: { file: AUTH, from: "watch !== null && cooled && (", to: "watch !== null && (" },
+  s2: { file: AUTH, from: "|| since(floor.dateMs, this.now().getTime())", to: "" },
+  s3: { file: AUTH, from: "|| since(floor.elapsedMs, this.monotonicNow())", to: "" },
+  s4: { file: AUTH, from: "if (asked !== undefined && asked < this.countsFrom) return;", to: "" },
+  s5: { file: "events/eventSocket.ts", from: "if (wasAccepted) lastAttemptAt = elapsed();", to: "" },
+  s6: { file: "events/eventSocket.ts", from: "if (wasAccepted) lastAttemptAt = elapsed();", to: "lastAttemptAt = elapsed();" },
+  s7: { file: "events/eventSocket.ts", from: "const elapsed = () => performance.now();", to: "const elapsed = () => Date.now();" },
+  s8: { file: "session/appOwner.ts", from: "onSuspended: (token) => controller?.suspended(token)", to: "onSuspended: () => undefined" },
+};

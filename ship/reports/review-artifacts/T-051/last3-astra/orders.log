@@ -1,0 +1,86 @@
+  console.log
+    Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicCcc_threeYou both like music and speak EnglishEnglishMusicDdd_fourYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/more.test.ts:28:58)
+
+  console.log
+    Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCan't reach Yaarian. Check your connection.Ccalm_foxYou both like music and speak EnglishEnglishMusicShow moreFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/more.test.ts:41:10)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/more.test.ts
+  ● manual Browse overtaken by Show more must not cut the tail off page one
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "bb_two"
+    Received string:    "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseNnew_oneYou both like music and speak EnglishEnglishMusicCcalm_foxYou both like music and speak EnglishEnglishMusicAaa_oneYou both like music and speak EnglishEnglishMusicCcc_threeYou both like music and speak EnglishEnglishMusicDdd_fourYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+  ● a late 404 from a left profile removes the card
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "calm_fox"
+    Received string:        "Find friendsPick at least one interest or language, then browse.InterestsMusicLanguagesEnglishBrowseCcalm_foxYou both like music and speak EnglishEnglishMusicFriendsFind friendsRequestsSettings"
+
+  ● Android save and Back delivered in one batch cannot abandon pending save
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Your changes are not saved."
+    Received string:        "BackEdit your profilePick 1 to 5 languages and up to 10 interests. Friends and people browsing can see them.Languages (pick at least one)EnglishInterestsMusicAbout youA few words. Everybody who finds you can read this. Please leave out your full name and where you live.5 of 160Save profileLeave?Your changes are not saved.Keep editingLeaveFriendsFind friendsRequestsSettings"
+
+  ● Android Block question is a live announcement
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+  console.log
+    RequestsReceivedSSomeoneWhich song do you never get tired of?AcceptDeclineSentNo pending requests.FriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/landing.test.ts:26:10)
+
+  console.log
+    Backcalm_foxVoice calls are coming soon.calm_fox asked: Tea or coffee, and how do you make it?MessageSendReportBlock
+
+      at Object.log (../../../../data/last3-astra/app-last-q/q/landing.test.ts:28:10)
+
+FAIL ../../../../data/last3-astra/app-last-q/q/landing.test.ts
+  ● no loaded list, failed read after acceptance, later return must not navigate
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /asked: /
+    Received string:      "Backcalm_foxVoice calls are coming soon.calm_fox asked: Tea or coffee, and how do you make it?MessageSendReportBlock"
+
+FAIL ../../../../data/last3-astra/app-last-q/q/two.test.ts
+  ● second finger does not grant first finger held since guarded arrival
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "treq_TTTTTTTTTTTTTTTTTTTTTT"
+
+  console.log
+    { checked: 2432, hidden: 44 }
+
+      at Object.log (../../../../data/last3-astra/orders.test.ts:21:10)
+
+FAIL ../../../../data/last3-astra/orders.test.ts
+  ● two and three reads, new epoch, success/failure, explicit/silent, all settlement orders
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 44
+
+Test Suites: 4 failed, 4 total
+Tests:       7 failed, 2 passed, 9 total
+Snapshots:   0 total
+Time:        2.793 s
+Ran all test suites matching last3-astra/(orders|app-last-q/q/(more|two|landing)).test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,26 @@
+fault missMark put in session/authController.ts
+FAIL ../../../../data/last3-astra/app-last-q/q/postlift.test.ts
+  ● after known lift another new suspension bars on first real refusal
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       7 |  t.w.suspended=true;t.cut();await t.front();await step(350);expect(t.barred()).toBe(true);
+       8 |  t.w.suspended=false;await t.front();await step(500);expect(t.barred()).toBe(false);
+    >  9 |  t.w.suspended=true;await t.front();await step(500);expect(t.barred()).toBe(true);
+         |                                                                        ^
+      10 |  done()
+      11 | })
+
+      at Object.toBe (../../../../data/last3-astra/app-last-q/q/postlift.test.ts:9:72)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        1.248 s
+Ran all test suites matching q/postlift.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

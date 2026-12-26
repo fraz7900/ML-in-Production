@@ -1,0 +1,17 @@
+fault back put in screens/ProfileSetupScreen.tsx
+FAIL __tests__/l6AskedAlready.test.ts
+  ● F-T-055-191: first profile set-up without onBack registers no BackHandler listener
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: "hardwareBackPress", [Function anonymous]
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 9 passed, 10 total
+Snapshots:   0 total
+Time:        5.379 s
+Ran all test suites matching __tests__/(l6AskedAlready|b9Fixes)[.]test.ts$.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
