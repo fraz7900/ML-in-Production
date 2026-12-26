@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "FAIL",
+  "reviewed_head": "18fa131e72ad42cd751cc14f2c50f305a129f1eb",
+  "base": "43390d9d83ccd52d0d7c681c462078ad9f8cd1ae",
+  "reviewer": {
+    "profile": "second-review-opus-claude4",
+    "model": "claude-opus-5-6",
+    "agent_id": "01818011-bfd1-4c9e-aead-28b798ab98bf"
+  },
+  "critical_files": [
+    "projects/yaarian/packages/shared/src/bio.test.ts",
+    "projects/yaarian/packages/shared/src/bio.ts",
+    "projects/yaarian/packages/shared/src/contracts.test.ts",
+    "projects/yaarian/packages/shared/src/friends.ts"
+  ],
+  "written_at": "2026-12-26T08:43:54.452379+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL. T-055 slice 0, 43390d9d..18fa131e, read and tried at 18fa131e. No BLOCKER, one new MAJOR (231), 5 MINOR (232 to 236). 141, 142 and 143 are fixed in their named cases; the contract part of 153 is sound, 153 stays open for the server and the app. 231: the new honest form for full hours lets every phone number through when it is written in pairs ('0-3, 0-0, 1-2, 3-4, 5-6, 7-8'); all of these were refused before. The hole behind sessions ('2019-23, 2024-56') is larger than before too, but it is named and worth it; the hour pairs are neither named nor hidden. Of 258 honest sentences 68 are refused, 14 of them newly; the list was picked to press on the rules, so this is no rate for ordinary bios. Checks: 584 shared tests passed, typecheck clean, eslint clean on packages/shared (the whole 'npm run lint' stops at 38 errors, all in another reviewer's scratch under projects/yaarian/data). The Hermes compiler accepts all 40 patterns, also the 16 built at run time, and refuses a wrong property as control. Time: no text of 319 to 320 units, about 8,000 of them made of some 50 awkward pieces in pairs, took more than 2 ms in Node. Planted faults: 65, each proven loaded, 35 caught, 30 missed. Not verified: a running Hermes (only its compiler; its answers and its times), a phone, the server and app slices of 153, scripts/check.sh, database tests. F-T-055-8 (D-544, 43) was not judged again.",
+    "findings": [
+      {
+        "id": "F-T-055-231",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 138,
+        "title": "Every phone number passes when it is written in pairs, because each pair counts as working hours",
+        "evidence": "[ordinary mistake] Refused at 43390d9d, taken at 18fa131e: '0-3, 0-0, 1-2, 3-4, 5-6, 7-8', '0300 12, 3-4, 5-6, 7-8', '0300, 12-3, 4-5, 6-7', '+92, 3-0, 0-1, 2-3, 4-5, 6-7', the same in Urdu digits with the Urdu comma, also with points for commas. Of 20,000 random mobile numbers written in pairs 0 passed before and all 20,000 pass now. Two single digits with a dash are always a FULL_HOUR pair, any number of pairs is taken out, and up to six more digits may stand openly beside them. The head of the file promises to stop long numbers with signs between them; its exceptions are pictures and years. Here every digit is in its order and nothing is hidden. The project's own test refuses '03-00, 12-34, 567', the same way of writing with two digits. The short date opens a smaller hole of the kind ('03.01.23, 4.5.67'). Why MAJOR: documented behaviour is broken, with a reproduction, for every number. The harm is limited, because a number in words passes by design and reports exist. Fix, tried in repair.mjs: count the digits of hours and short dates too, and refuse from ten digits on together with the rest. Then 0 of 20,000 pass, and all honest examples of the brief that were tried stay; only three full ranges of two-digit hours ('10-12, 14-16, 18-20') are refused. The other way is a human decision to name the hole in the head.",
+        "test": "data/contract-r4-opus/ways.mjs, repair.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-232",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 91,
+        "title": "An IP address passes behind a point, and an IPv6 address when a word or two colons touch it",
+        "evidence": "[ordinary mistake] Taken: 'ip.192.0.2.1', 'Server.192.0.2.1' (a forgotten space), 'my ip…192.0.2.1' (three points after NFKD), '...192.0.2.1', '192. 0. 2. 1', the Urdu full stop between the numbers, '2001:db8::1:port', 'ip::2001:db8::1'. The start asks for no point before the first number so that 1.2.3.4.5 is spared; asking for no digit with a point before it ((?<![\\d]|\\d[.\\u3002])) should do that and stop the first four (an idea, not tried). Rare, so MINOR; the forms named in 141 are all refused.",
+        "test": "data/contract-r4-opus/ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-233",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 117,
+        "title": "Honest text that was taken before is refused: 'B.Sc.IT' and mottos of single words at the end of the bio",
+        "evidence": "[missing context] Newly refused: 'I study B.Sc.IT', 'B.Tech.IT', 'Eat.Sleep.Live', 'Love.Laugh.Live', 'Learn.Grow.Live', 'Read.Write.Blog', 'Books.Tea.Us', 'Family.Friends.Me', 'Peace.Love.Me'; by the address rule 'Mic check 1.2.3.4', 'Chapter 1.2.3.4 of my life', 'Km 0.0.0.0', 'Dad::2 kids'; by the drawn signs '1990 ★ 2010 ★ 2020'. The comment 'no sentence is one word' does not hold for mottos, which are written so in bios. B.Sc.IT is a usual degree. Fix: let the rule for the end ask that no 'word.' stands directly before (Chai.Me stays refused), and let a degree take '.IT' or '.Ed' behind it.",
+        "test": "data/contract-r4-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-234",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 130,
+        "title": "Honest sentences that were refused before and still are: numbers in lakh, verses, scores, ages, degrees in other letters",
+        "evidence": "[missing context] What is left of 96 to 98. Large numbers as they are written in the countries of the start: '10,00,000 steps', '25,00,000', in Hindi and Urdu digits too, the Arabic thousands sign ('١٬٠٠٠٬٠٠٠'), '12,500,000', '1250000'. Verses: 'Quran 2:255-257', 'Surah 2:285-286', 'Surah 55:13, 94:5', 'Psalm 23:1-4, 91:1-2', 'Gita 2.47, 18.66' (also in Devanagari and Arabic digits). Degrees: 'B.COM student', 'B.com student', 'B.sc/M.sc', 'b.sc/b.ed'. Numbers: 'Kids: 2, 5, 7, 11, 13', 'Dad of 4: 14, 12, 9, 6', 'My best: 87, 102, 64', '4-4-2, 4-3-3, 3-5-2', 'Born 12-05-90, 3 kids', '2019-23 | 2023-25', '2019 - 23, 2 kids, 1990', 'Teacher 05/2010-07/2015'. Others: 'Node.js/React developer', 'he/him.they/them', 'tea @5pm'. Cheapest and most useful: lakh grouping (\\d{1,2}(,\\d\\d)*,000), the sign U+066C, a verse (\\d{1,3}:\\d{1,3}(-\\d{1,3})?) under the same limit as in 231, and COM in the list of degrees.",
+        "test": "data/contract-r4-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-235",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/bio.test.ts",
+        "line": 41,
+        "title": "30 of 65 planted faults in the new lines are not caught",
+        "evidence": "[ordinary mistake] The most useful to close: FriendRequestAnswer without 'strict' (an unknown key would pass) and FriendRequest from and to the same person (its check was moved here; no shared test has it). For addresses: numbers of 200 to 249, any three digits as an octet, the start and the end of the rule (1.2.3.4.5), an IPv6 address in full with letters (the example in the test is caught as a phone number), the bounds of two and eight groups, the need for a digit. For sites: '.mx', '.id', 'chai. net', a path behind capital letters, '/~'. Degrees: the letters before and after, the list from Pharm to Plan. Honest numbers: '24/7' (its line can go without a red test), the same sign twice in a short date, five zeros or more, a session with a stroke. A few are the same in effect (the address looked for in the sentence or in the text as read, 'F' and 'D' of the degrees in the examples).",
+        "test": "data/contract-r4-opus/faults.mjs, fault-list.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-236",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 186,
+        "title": "The answer to an acceptance says nothing about the order of the rollout, and does not tie the opener to the request",
+        "evidence": "[missing context] An app that reads with FriendRequestAnswer refuses the answer of a server that does not send the friendship yet: the acceptance is done, and the app shows a failure; trying again gives 409. The comment should say: server first, then the app, or the app takes a missing friendship and looks at the list. An app of today drops the new key and goes on (checked with FriendRequest). A later question fails this strict schema in two places, the request and the opener, so the app's tolerance for unknown ids must cover both in one answer. The schema also takes an opener with another question than the request, one asked by the person who accepts, an opener for a 'hello', and a question without an opener. The server builds all of it, so nothing is wrong today; one more check or a server test would hold it. Otherwise sound: the route holds the keys of both accounts and refuses with 404 if one is not active, so at that moment a friendship with a handle always exists; the answer goes only to the one who accepts and tells nothing that the list does not; a second acceptance is 409 as the comment says.",
+        "test": "data/contract-r4-opus/answer.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-141",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 91,
+        "title": "Literal IP addresses and email addresses with a bracketed IP pass the bio check",
+        "evidence": "[ordinary mistake] All named forms are refused, also in Urdu and Hindi digits, wide letters, behind a word, in brackets, with a port, a path or a zone, and IPv4 inside IPv6. The rest stands in 232.",
+        "test": "data/contract-r4-opus/ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-142",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 85,
+        "title": "Two currency signs turn into letters before the number check",
+        "evidence": "[ordinary mistake] Fixed: all 2,253 signs of the classes that the file names were tried between the groups of a number, and all are refused. Prices with ₨, Rs and ₹ stay honest. The fault without the new line is caught.",
+        "test": "data/contract-r4-opus/ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-143",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 73,
+        "title": "The second of two adjacent decimal alphabets turns into all nines",
+        "evidence": "[ordinary mistake] Fixed: counted to the start of the row, modulo ten; the test now goes to U+1FFFF, holds U+116DA, and catches the old fault.",
+        "test": "projects/yaarian/packages/shared/src/bio.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-96",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 103,
+        "title": "The new rule 'any ending with something behind a stroke' refuses degrees and forgotten spaces",
+        "evidence": "[missing context] The named degrees and sentences pass. Small letters ('B.sc/M.sc') stand in 234.",
+        "test": "data/contract-r4-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-97",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 103,
+        "title": "'B.Com student from Lahore' is refused as a link",
+        "evidence": "[missing context] B.Com, M.Com and I.Com pass, and B.Sc.com stays refused. 'B.COM' and 'B.com' stand in 234.",
+        "test": "data/contract-r4-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-98",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 130,
+        "title": "Study sessions, short dates and large numbers are still refused as phone numbers",
+        "evidence": "[ordinary mistake] The named sentences pass, except 'Kids: 2, 5, 7, 11, 13' (in 234). The form for hours opened 231.",
+        "test": "data/contract-r4-opus/honest.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-99",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/packages/shared/src/bio.ts",
+        "line": 107,
+        "title": "Some openly written links and numbers still pass",
+        "evidence": "[missing context] What the brief says was done is done. Not done, as the brief says: 'insta @ name', black ringed digits, the Chinese zero. Seen beside them: 'Follow Chai.Me now' (not at the end), 'Chai.Art/abc' and 'chai۔com' with the Urdu full stop pass. The price of the rule for the end stands in 233.",
+        "test": "data/contract-r4-opus/ways.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-153",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/packages/shared/src/friends.ts",
+        "line": 192,
+        "title": "Accepting a question with 200 existing friends cannot open the new chat",
+        "evidence": "[missing context] The first part, the contract, is sound and does not hold this slice back (see 236). As a whole it stays open: at this head neither the server nor the app uses FriendRequestAnswer.",
+        "test": "data/contract-r4-opus/answer.mjs",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "base": "258e6b2fa44979ba22111591c9f5595dee576a2c",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "93b74cf6-04a5-4af5-8e20-2aaed5fdc97d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T08:52:10.147059+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-055 in the joined app 258e6b2f..de22ac49, fresh Opus (O2), last short delta, whole app with the real React. 158 and 191 are repaired. The question \"Your changes are not saved.\" is asked exactly when something is unsaved in ten walks: untouched, typed and tab in one turn, typed and taken back, after a new drawing of the app, a chip, a saving that failed, a good one, the second visit, the phone's back, back during a saving. Nothing drawn needed the old state: the form draws its own question, and the tab reads the ref at the tap. Not verified: a phone, a real keyboard.",
+    "findings": [
+      {
+        "id": "F-T-055-158",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/SignedInApp.tsx",
+        "line": 494,
+        "title": "A final input and a tap delivered before the next render can lose the word",
+        "evidence": "[missing context] The tab reads a ref that the form sets at the change itself. A first letter, or a chip, and a tab in one turn asks.",
+        "test": "data/last4-opus/app-last-q/q/unsaved.test.ts, U1 to U8; data/last4-opus/log-hole.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-191",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileSetupScreen.tsx",
+        "line": 138,
+        "title": "At the first set-up the phone's back button does nothing any more, without a word",
+        "evidence": "[missing context] At the first set-up nobody listens now (0 listeners, the press is not taken), so the phone does what it does on every first screen. In the form with a \"Back\" it still asks, keeps, asks again and goes back, and waits during a saving.",
+        "test": "data/last4-opus/log-meet.txt, 'set-up'; data/last4-opus/app-last-q/q/unsaved.test.ts, U9 and U10",
+        "decision": null
+      }
+    ]
+  }
+}

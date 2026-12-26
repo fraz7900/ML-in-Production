@@ -1,0 +1,1 @@
+var r0 = /\p{Nonsense}/u;

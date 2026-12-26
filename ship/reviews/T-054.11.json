@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "PASS",
+  "reviewed_head": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "base": "258e6b2fa44979ba22111591c9f5595dee576a2c",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "93b74cf6-04a5-4af5-8e20-2aaed5fdc97d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T08:52:10.033599+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS. T-054 in the joined app 258e6b2f..de22ac49, fresh Opus (O2), last short delta, whole app with the real React. 73 is repaired: at the second visit nothing is offered to somebody whose request stands, neither a hello nor a question, and an old list that answers late does not bring the offer back. The older probe H1 stays red only because its server forgets the request it has just been sent; the same walk with a server that lists it is green (A1). While my list is loading, for that moment, and when it cannot be read, until the next reading, the hello is still offered; the server refuses a second request and the person reads \"You've sent a request. You'll be friends when they accept.\", which is true there. 106 is repaired. What is new are sentences, all MINOR, because no written rule says what `conflict` must read as: 136 is the one worth repairing before the test. Not verified: a phone, a real screen reader, more than 200 requests (the server lists the newest 200 only).",
+    "findings": [
+      {
+        "id": "F-T-054-73",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 85,
+        "title": "After a sent hello or question the same person is offered a hello again at the next visit",
+        "evidence": "[missing context] The profile asks the server for my requests at each visit and each new connection, and hides the offers while one stands. During the loading, or without an answer, the offer is there and a tap says that a request was sent.",
+        "test": "data/last4-opus/app-last-q/q/asked.test.ts, A1, A2, A3, A6, A7 (green); data/last4-opus/log-asked.txt; log-meet.txt, H1 (red, its server forgets)",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-106",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 257,
+        "title": "After a finger slid off Send, one activation by a screen reader is swallowed",
+        "evidence": "[ordinary mistake] The noted offer is cleared when another hello or question is chosen; the first activation goes.",
+        "test": "data/last4-opus/log-meet.txt, H4: one after one activation, and still one after two",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-136",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 137,
+        "title": "\"You've sent a request\" is said to somebody who has sent none",
+        "evidence": "[missing context] The server answers `conflict` in three cases: my request stands, THEIR request to me stands (one pending request for each pair, 001_core.sql:40), or we are friends already (friends.ts:167). The search lists all three kinds of people. In the second case the app says \"You've sent a request. You'll be friends when they accept.\" and takes the offers away: both wait for each other, though one tap on Accept under Requests is all that is missing. In the third it says the same about a friend. Before, it said \"Something went wrong\". MINOR, because no written rule names the words; the first case is likely among invited friends who look for each other. Repair: the list that is read here has the answer: `from` this person and pending: \"They have already asked you. Answer under Requests.\"; otherwise a neutral sentence.",
+        "test": "data/last4-opus/app-last-q/q/asked.test.ts, A4 and A5 (red); data/last4-opus/log-asked.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-137",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 184,
+        "title": "An old error stands alone where the sent request should be named",
+        "evidence": "[missing context] The request reaches the server but its answer is lost: \"Can't reach Yaarian. Check your connection.\" With the connection back the list says that the request stands, the buttons go, and the old error stays as the only sentence, so the person thinks that nothing was sent. Repair: when the list says that it stands, set the notice to the sentence too.",
+        "test": "data/last4-opus/app-last-q/q/asked.test.ts, A8 (red); data/last4-opus/log-asked.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-138",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 92,
+        "title": "On an open profile the hello comes back as soon as the other person has accepted",
+        "evidence": "[missing context] Sent, the profile stays open, the other one accepts, a new connection reads the list: `accepted` is not `pending`, so \"Friend request sent.\" goes and \"Send friend request\" is offered to a friend; the tap gives the wrong sentence of 136. Before, the offer stayed away on the open screen. Repair: count `accepted` as well, or ask the list of friends.",
+        "test": "data/last4-opus/app-last-q/q/accepted.test.ts, 'accepted' (red; pending, declined and expired are green); data/last4-opus/log-hole3.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-75",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/l6AskedAlready.test.ts",
+        "line": 131,
+        "title": "Seven faults in the repairs of the look stay unnoticed",
+        "evidence": "[ordinary mistake] The field that jumps at the focus (l3f) and the missing heading 'Choose an intro' (l37) are noticed now. Still unnoticed: the words of the tabs three times as large (l41). The new test looks at `fontSize`; the limit is `maxFontSizeMultiplier` at SignedInApp.tsx:103. Repair: ask for that number.",
+        "test": "data/last4-opus/app-last-q/faults4.js; data/last4-opus/log-faults.txt (30 test files for each fault)",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-139",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/l6AskedAlready.test.ts",
+        "line": 38,
+        "title": "Six lines of the repairs of 73 and 106 can go without a red test",
+        "evidence": "[ordinary mistake] p2 and p7: an old list that answers after the sending brings the hello back (my probe A6 turns red for both, no test of the app does). p8: the same after `conflict`. p6: 'Friend request sent.' stays after a decline. p11: 106 for a question; only the hello is tested. p13: the open question list after `conflict`. Noticed: p1, p3, p4, p5, p9, p10, p12.",
+        "test": "data/last4-opus/app-last-q/faults4.js; data/last4-opus/log-faults.txt; data/last4-opus/log-faults-own.txt",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+  console.log
+    A2 while loading, offered: true
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/asked.test.ts:49:29)
+
+  console.log
+    A2 after the tap: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/asked.test.ts:51:13)
+
+  console.log
+    A3 list failed, offered: true | words: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/asked.test.ts:60:13)
+
+  console.log
+    A4 offered: true
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/asked.test.ts:68:29)
+
+  console.log
+    A4 after the tap: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/asked.test.ts:70:13)
+
+  console.log
+    A5 after the tap: Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/asked.test.ts:78:13)
+
+  console.log
+    A8: Backquiet_owlQYou both like music and speak EnglishEnglishMusicCan't reach Yaarian. Check your connection.ReportBlockFriendsFind friendsRequestsSettings
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/asked.test.ts:104:13)
+
+FAIL ../../../../data/last4-opus/app-last-q/q/asked.test.ts
+  ● A4 this person has asked ME: the server says conflict; the app must not say that I have sent a request
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /You've sent a request|Friend request sent/
+    Received string:      "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings"
+
+      68 |     await q.open(); console.log("A4 offered:", q.s.button(OFFER) !== undefined);
+      69 |     await press(q.s, OFFER); q.posts[0]!.resolve(no(409, "conflict")); await turn(); await turn();
+    > 70 |     console.log("A4 after the tap:", q.s.text()); expect(q.s.text()).not.toMatch(SENT);
+         |                                                                          ^
+      71 |   } finally { q.end(); }
+      72 | });
+      73 | test("A5 we are friends already: conflict; the app must not say 'You'll be friends when they accept'", async () => {
+
+      at Object.toMatch (../../../../data/last4-opus/app-last-q/q/asked.test.ts:70:74)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A5 we are friends already: conflict; the app must not say 'You'll be friends when they accept'
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /You'll be friends when/
+    Received string:      "Backquiet_owlQYou both like music and speak EnglishEnglishMusicYou've sent a request. You'll be friends when they accept.ReportBlockFriendsFind friendsRequestsSettings"
+
+      76 |     q.a.good("GET /v1/friendships", { items: [{ id: "fshp_" + "S".repeat(22), friend: FRIEND, friendHandle: "quiet_owl", since: "2026-12-25T10:00:00.000Z" }] });
+      77 |     await q.open(); await press(q.s, OFFER); q.posts[0]!.resolve(no(409, "conflict")); await turn(); await turn();
+    > 78 |     console.log("A5 after the tap:", q.s.text()); expect(q.s.text()).not.toMatch(/You'll be friends when/);
+         |                                                                          ^
+      79 |   } finally { q.end(); }
+      80 | });
+      81 | test("A6 a list asked for before the sending and answered after it does not bring the offer back", async () => {
+
+      at Object.toMatch (../../../../data/last4-opus/app-last-q/q/asked.test.ts:78:74)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A8 a sending failed, then the list says a request stands: the sentence is about the request
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /You've sent a request|Friend request sent/
+    Received string:  "Backquiet_owlQYou both like music and speak EnglishEnglishMusicCan't reach Yaarian. Check your connection.ReportBlockFriendsFind friendsRequestsSettings"
+
+      102 |     await q.open(); await press(q.s, OFFER); q.posts[0]!.reject(new Error("offline")); await turn(); await turn();
+      103 |     q.now.list = items(mine()); await q.a.online(); await q.a.front(); await turn();
+    > 104 |     console.log("A8:", q.s.text()); expect(q.s.button(OFFER)).toBeUndefined(); expect(q.s.text()).toMatch(SENT); expect(q.s.text()).not.toMatch(/reach|went wrong/);
+          |                                                                                                   ^
+      105 |   } finally { q.end(); }
+      106 | });
+      107 |
+
+      at Object.toMatch (../../../../data/last4-opus/app-last-q/q/asked.test.ts:104:99)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 5 passed, 8 total
+Snapshots:   0 total
+Time:        1.982 s
+Ran all test suites matching app-last-q/q/asked[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

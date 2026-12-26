@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "FAIL",
+  "reviewed_head": "de22ac4938e2cac79ccbe65964e50013d9e6fa9d",
+  "base": "258e6b2fa44979ba22111591c9f5595dee576a2c",
+  "reviewer": {
+    "profile": "second-review-opus-claude3",
+    "model": "claude-opus-5-6",
+    "agent_id": "93b74cf6-04a5-4af5-8e20-2aaed5fdc97d"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-26T08:52:09.917845+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL, by one half of 497 with little harm. T-052 in the joined app 258e6b2f..de22ac49, fresh Opus (O2), last short delta, whole app with the real React. 496 and 498 are repaired: in 1368 orders of two and three readings of the search no failure stays unsaid, and in 3264 orders of the ordered loader (answer, failure, silent, with and without a list, with a new epoch) it is never wrong about loading, data or error. 497 is repaired for the case that was reported, a refresh that answers under \"Show more\". The same hole is still there when it is not a refresh but the person's own Browse that is out: Browse, \"Show more\" on the old list, Browse answers first with one new person on top, then page 2: one person is missing until the next search. da1d7c6a dropped that answer (read in the old code), 258e6b2f and this head do not. MAJOR only by the written sentence of a7h-brief point 2, 'the hole after \"Show more\" must be impossible afterwards', as in the last round; the harm alone is MINOR: two quick taps on a slow connection while somebody new comes in, and the next Browse heals it. If the user accepts that, T-052 PASSES; nothing else is open above MINOR. Not verified: a phone, the full app run (the builder's).",
+    "findings": [
+      {
+        "id": "F-T-052-496",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 93,
+        "title": "A search that fails while an older refresh is out says nothing, and is never read again by itself",
+        "evidence": "[missing context] The old reproductions S1a to S1d are green unchanged. In every order in which all readings fail, a refresh made up meanwhile included, the failure is said.",
+        "test": "data/last4-opus/log-meet.txt; data/last4-opus/app-last-q/q/hole.test.ts; data/last4-opus/log-hole4.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-497",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 82,
+        "title": "\"Show more\" can leave a person out again",
+        "evidence": "[missing context] Repaired for a refresh: S2 is green, also with a server that sorts and pages as the real one does. What remains: the person taps Browse again, and then \"Show more\" on the old list before Browse has answered. Browse answers first and puts a new first page there (one new person on top, so the last one of the old page 1 has slipped to page 2); then the next page arrives, which was asked for with the end of the OLD page, and is added. The one between the two is on neither: shown H J K N P Q, missing M. The check for `browsing` stands only in `reread`; in `browse` the answer of a Browse that a \"Show more\" has overtaken is still used. 1 of 72 orders of two readings, 48 of 1296 of three, each with a Browse before a \"Show more\". Repair, tried in memory: add a next page only to the list whose end it was asked for (`current.nextCursor !== cursor ? current : appendPage(...)`), and count `pages` only then. With it no order leaves a hole.",
+        "test": "data/last4-opus/app-last-q/q/hole.test.ts, S3 (red; green with fixS3 of faults4.js); data/last4-opus/log-hole4.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-498",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/hooks/loaderStore.ts",
+        "line": 65,
+        "title": "A list stays \"loading\" for ever after an overtaken answer",
+        "evidence": "[ordinary mistake] S4a, S4b and L3 are green unchanged. Every order of two and three readings agrees with a model made from the rule: loading exactly while one is out, a failure said only if nothing newer has answered, and never hidden when it stands.",
+        "test": "data/last4-opus/loader-orders.test.ts; data/last4-opus/log-loader.txt; data/last4-opus/log-meet.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-457",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/a7qSearchMeet.test.ts",
+        "line": 158,
+        "title": "Breaks of the repairs go unnoticed, and the test for 416 tests nothing",
+        "evidence": "[ordinary mistake] Better: the test for 416 is real now (f1 is noticed), and so are both new lines of the loader (o1, o2) and the five that carry the repair of the search (d5, d7, d9, d12, f1). Taken back without any red test, 30 test files for each: d1, d2, d4, d6, d11, d13, the places where the kept message is cleared (d11 matters by reading: a later refresh that fails would say the old error), d3, d8 (perhaps without effect) and d10, the refresh that is made up after an overtaken one. The older ones of the last round (l2, l3, m2, r1, r2, c1, m5, m6, m8, g2, t4, f2) were not planted again; no test for them was added.",
+        "test": "data/last4-opus/app-last-q/faults4.js; data/last4-opus/log-faults.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-536",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/DiscoveryScreen.tsx",
+        "line": 83,
+        "title": "After Browse, \"Show more\" and a refresh the longer list shrinks to one page and is not read again by itself",
+        "evidence": "[missing context] The same cause as 497: Browse answers and `browsing` is set to false though \"Show more\" is still out, so the waiting refresh starts. \"Show more\" answers (two pages), then the refresh puts one page there while `pages` stays 2. D-533 wants a longer list left alone, and from then on no return or new connection reads it anew until the next Browse. 39 of 1296 orders. Repair: set `browsing` to false only if the newest browsing has answered, and look at `pages` again when the refresh answers. The small repair of 497 alone does not close it.",
+        "test": "data/last4-opus/app-last-q/q/hole.test.ts, 'every order of 3 readings', the rows 'not read again'; data/last4-opus/log-hole4.txt",
+        "decision": null
+      }
+    ]
+  }
+}

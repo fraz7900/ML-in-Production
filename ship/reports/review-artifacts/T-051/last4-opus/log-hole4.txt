@@ -1,0 +1,223 @@
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+● Validation Warning:
+
+  Option "passWithNoTests" is not supported in an individual project configuration.
+  Move it to the root configuration.
+
+  Configuration Documentation:
+  https://jestjs.io/docs/configuration
+
+fault fixS3 put in screens/DiscoveryScreen.tsx
+FAIL fixS3 ../../../../data/last4-opus/app-last-q/q/hole.test.ts (250.529 s)
+  ● Console
+
+    console.log
+      S3 shown HJK missing
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/hole.test.ts:45:13)
+
+    console.log
+      S2 shown JKMNPQ missing
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/hole.test.ts:54:13)
+
+    console.log
+      2 readings, 72 cases
+      one page on the screen, but it is not read again: 1
+         browse>more | answered in order 01 | failed none
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/hole.test.ts:92:13)
+
+    console.log
+      3 readings, 1296 cases
+      one page on the screen, but it is not read again: 73
+         browse>browse>more | answered in order 120 | failed none
+         browse>browse>more | answered in order 120 | failed 0
+         browse>browse>more | answered in order 102 | failed none
+         browse>browse>more | answered in order 102 | failed 0
+         browse>browse>more | answered in order 102 | failed 1
+         browse>browse>more | answered in order 021 | failed none
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/hole.test.ts:92:13)
+
+  ● every order of 2 readings: no hole, a failure is said, the search goes on being read
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "one page on the screen, but it is not read again",
+    + ]
+
+      91 |     }
+      92 |     console.log(`${n} readings, ${cases} cases\n${[...bad].map(([what, all]) => `${what}: ${all.length}\n   ${all.slice(0, 6).join("\n   ")}`).join("\n")}`);
+    > 93 |     expect([...bad.keys()]).toEqual([]);
+         |                             ^
+      94 |   });
+      95 | }
+      96 |
+
+      at Object.toEqual (../../../../data/last4-opus/app-last-q/q/hole.test.ts:93:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every order of 3 readings: no hole, a failure is said, the search goes on being read
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "one page on the screen, but it is not read again",
+    + ]
+
+      91 |     }
+      92 |     console.log(`${n} readings, ${cases} cases\n${[...bad].map(([what, all]) => `${what}: ${all.length}\n   ${all.slice(0, 6).join("\n   ")}`).join("\n")}`);
+    > 93 |     expect([...bad.keys()]).toEqual([]);
+         |                             ^
+      94 |   });
+      95 | }
+      96 |
+
+      at Object.toEqual (../../../../data/last4-opus/app-last-q/q/hole.test.ts:93:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL none ../../../../data/last4-opus/app-last-q/q/hole.test.ts (247.197 s)
+  ● Console
+
+    console.log
+      S3 shown HJKNPQ missing M
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/hole.test.ts:45:13)
+
+    console.log
+      S2 shown JKMNPQ missing
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/hole.test.ts:54:13)
+
+    console.log
+      2 readings, 72 cases
+      hole: without a refresh: 1
+         browse>more | answered in order 01 | failed none: missing M
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/hole.test.ts:92:13)
+
+    console.log
+      3 readings, 1296 cases
+      hole: without a refresh: 40
+         browse>browse>more | answered in order 120 | failed none: missing KM
+         browse>browse>more | answered in order 120 | failed 0: missing KM
+         browse>browse>more | answered in order 102 | failed none: missing KM
+         browse>browse>more | answered in order 102 | failed 0: missing KM
+         browse>browse>more | answered in order 102 | failed 1: missing M
+         browse>browse>more | answered in order 021 | failed none: missing M
+      one page on the screen, but it is not read again: 39
+         browse>more>refresh | answered in order 201 | failed none
+         browse>more>refresh | answered in order 201 | failed 2
+         browse>more>refresh | answered in order 021 | failed none
+         browse>more>refresh | answered in order 021 | failed 2
+         browse>more>refresh | answered in order 012 | failed none
+         browse>more>refresh | answered in order 012 | failed 2
+      hole: with a refresh: 8
+         refresh>browse>more | answered in order 120 | failed none: missing KM
+         refresh>browse>more | answered in order 120 | failed 0: missing KM
+         refresh>browse>more | answered in order 102 | failed none: missing KM
+         refresh>browse>more | answered in order 102 | failed 0: missing KM
+         refresh>browse>more | answered in order 012 | failed none: missing KM
+         refresh>browse>more | answered in order 012 | failed 0: missing KM
+
+      at Object.log (../../../../data/last4-opus/app-last-q/q/hole.test.ts:92:13)
+
+  ● S3: Browse is out, Show more is tapped, Browse answers first with one new person on top: nobody is missing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "M",
+    + ]
+
+      44 |     q.out[0]!.ok(); await turn(); q.out[1]!.ok(); await turn();
+      45 |     console.log("S3 shown", q.shown().join(""), "missing", q.missing().join(""));
+    > 46 |     expect(q.missing()).toEqual([]);
+         |                         ^
+      47 |   } finally { q.end(); }
+      48 | });
+      49 | test("S2 again with this server: a refresh is out, Show more is tapped, the refresh answers first", async () => {
+
+      at Object.toEqual (../../../../data/last4-opus/app-last-q/q/hole.test.ts:46:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every order of 2 readings: no hole, a failure is said, the search goes on being read
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "hole: without a refresh",
+    + ]
+
+      91 |     }
+      92 |     console.log(`${n} readings, ${cases} cases\n${[...bad].map(([what, all]) => `${what}: ${all.length}\n   ${all.slice(0, 6).join("\n   ")}`).join("\n")}`);
+    > 93 |     expect([...bad.keys()]).toEqual([]);
+         |                             ^
+      94 |   });
+      95 | }
+      96 |
+
+      at Object.toEqual (../../../../data/last4-opus/app-last-q/q/hole.test.ts:93:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● every order of 3 readings: no hole, a failure is said, the search goes on being read
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "hole: without a refresh",
+    +   "one page on the screen, but it is not read again",
+    +   "hole: with a refresh",
+    + ]
+
+      91 |     }
+      92 |     console.log(`${n} readings, ${cases} cases\n${[...bad].map(([what, all]) => `${what}: ${all.length}\n   ${all.slice(0, 6).join("\n   ")}`).join("\n")}`);
+    > 93 |     expect([...bad.keys()]).toEqual([]);
+         |                             ^
+      94 |   });
+      95 | }
+      96 |
+
+      at Object.toEqual (../../../../data/last4-opus/app-last-q/q/hole.test.ts:93:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       5 failed, 3 passed, 8 total
+Snapshots:   0 total
+Time:        497.918 s
+Ran all test suites in 2 projects.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
