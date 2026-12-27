@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/projects/paseo-trial-repo/data/orch-f8/fresh/projects/yaarian/services/backend
+
+LOADED stall
+ ❯ src/upgrade.test.ts (36 tests | 1 failed | 35 skipped) 1443ms
+   ❯ upgrade requests that get no upgrade (requires compose) (36)
+     × RACE408 gives a whole request a limit, and says so to the client (F-T-051-135) 587ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > RACE408 gives a whole request a limit, and says so to the client (F-T-051-135)
+AssertionError: expected '' to be 'HTTP/1.1 408 Request Timeout' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 408 Request Timeout
+
+ ❯ src/upgrade.test.ts:307:26
+    306|   });
+    307|
+    308|   it("does not let that limit touch an answer under way", async () => {
+       |                         ^
+    309|     const app = build();
+    310|     app.server.requestTimeout = app.server.headersTimeout = 1_000;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  09:21:40
+   Duration  2.15s (tests 70%, transform 20%, import 10%)
+
