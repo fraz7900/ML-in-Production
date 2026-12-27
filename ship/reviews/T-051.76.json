@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "c8700cfa3f1a43a9362da881e7c49b23feca7756",
+  "base": "42202323eef972623cd174e1160cc80ff4c65b99",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0a82ec37-2864-42a5-9fd5-a71405bdc661"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T13:31:58.613989+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS on README lines 84, 175 and 449 at c8700cfa3f1a43a9362da881e7c49b23feca7756 against 42202323eef972623cd174e1160cc80ff4c65b99. The compiled server migrated a new database and erased a 49-hour chat with ERASING=chats. A simulated failure of the erase_line update produced erase_failed. Separate rehearsal result: the normal invitation, chat, moderation, deletion and restart paths worked. F-T-051-701 fails the no-call-suggestion criterion. All findings predate the diff. See REPLAY.md for scope and limits.",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-051-701",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 223,
+        "title": "A recipient can still get a voice invitation while friend calls are off",
+        "evidence": "[missing context] Rehearsal step 3 requires that no reply suggest a call is possible. With FRIEND_CALLS_ENABLED=false, C sent a valid fixed voice_later intro to D. POST returned 201, the recipient got a request event and GET returned that prompt. Passing that real pending item to the current mobile inboxRows produced “Up for a voice chat once we're friends?” (apps/mobile/src/viewmodel/requests.ts:22, rendered by screens/RequestsScreen.tsx:122). The ordinary sender picker hides this option at viewmodel/discovery.ts:117. The backend accepts it and the reader still displays it. This requires a sender outside the current picker. It never permits a call. Refuse that choice while off and render a neutral fallback for existing incoming items.",
+        "test": "data/dress/REPLAY.md (node data/dress/run.cjs then node data/dress/verify.cjs). run.cjs:161, trace.log:49–52, verify.cjs prints F-T-051-701 reproduced using the captured recipient reply",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-702",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 209,
+        "title": "The HTTP table excludes a supported profile field",
+        "evidence": "[ordinary mistake] The PUT row says only interests and languages are accepted. A valid bio in the same body returned 200, appeared in discovery and on the profile, and was later shown in the staff report. Line 436 and shared/src/profiles.ts correctly describe the optional bio and its null and omitted cases. Update the table.",
+        "test": "data/dress/REPLAY.md (node data/dress/run.cjs then node data/dress/verify.cjs). run.cjs profile(), trace.log:26–38 and 145–209",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-703",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 426,
+        "title": "The working directory changes for staff and erase commands without an instruction",
+        "evidence": "[ordinary mistake] The README starts in projects/yaarian. After the documented workspace build, src/staff/main.ts, dist/staff/main.js and dist/safety/erase/main.js do not exist there. The checkout staff example uses source, and the built path appears only in the image command. Line 452 gives a bare Node path. State cd services/backend for both local tools, give the compiled staff command with STAFF_NAME and tell the reader to share the same settings. Both commands ran from there.",
+        "test": "data/dress/REPLAY.md (node data/dress/run.cjs then node data/dress/verify.cjs). REPLAY.md working directory checks and run.cjs:39–58",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-704",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 66,
+        "title": "Copying the grouped staff code directly into the HTTP header loses the invitation attempt",
+        "evidence": "[ordinary mistake] The staff command shows four groups with spaces. The Invitation-Code header takes exactly 16 uppercase characters without the spaces. The README refers to access.ts but omits this conversion and points first at internal code creation functions. The built claimInvitation rejected the grouped form before asking the database. The compact form reached the stub and actual compact codes gave 201 in the rehearsal. The app has a normalizer. Give the staff menu path and raw HTTP format together.",
+        "test": "data/dress/REPLAY.md (node data/dress/run.cjs then node data/dress/verify.cjs). run.cjs:64–67 and 148–152, verify.cjs grouped versus compact input with a stub, packages/shared/src/access.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-705",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 165,
+        "title": "The sample needs an explicit local launch sequence",
+        "evidence": "[ordinary mistake] The sample supplies settings but no checkout example loads them. The earlier commands seed development data and the test database automation does not create the staging database. The operator has to supply a fresh database, keep seed out, load the same file into each process and start the server first to migrate before staff. The workspace start script only runs node dist/index.js. A file on disk alone does not export variables. Document one ordered sequence and the ready check for a clean installation.",
+        "test": "data/dress/REPLAY.md (node data/dress/run.cjs then node data/dress/verify.cjs). REPLAY.md launch sequence, services/backend/package.json scripts.start, trace.log:1–13",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-706",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 200,
+        "title": "The HTTP reference omits routes needed to verify a barred account and disabled practice",
+        "evidence": "[ordinary mistake] The table ends at line 222 without GET /v1/account/status, GET and PUT /v1/me/practice or the talk request list, creation, single read and actions. Account status is explained separately at line 416. I had to find the practice endpoints in src/talk/reads.ts and routes.ts. The v2 consent read, write and confirm paths are also absent. Add the paths or point directly to those contracts and describe practice_off. This matters when requestsOn is true in the same response.",
+        "test": "data/dress/REPLAY.md (node data/dress/run.cjs then node data/dress/verify.cjs). run.cjs calls() and bar(), trace.log:93–119 and 262–264, 390–392",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-707",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 76,
+        "title": "Disabled-call examples need an existing-call qualification",
+        "evidence": "[ordinary mistake] A new database has no existing call. With a well-formed unused call ID, accept and token both returned 404 not_found, while the paragraph gives 409 and 403 not_accepted without saying when. Lookup precedes the disabled-kind decision. A real warmed friendship gave 409 conflict on creation. The same paragraph correctly allows consent and settings to remain writable. Explicitly distinguish personal receiveCalls and mutual consent from server availability so operators can interpret the successful replies and both consent.updated events.",
+        "test": "data/dress/REPLAY.md (node data/dress/run.cjs then node data/dress/verify.cjs). run.cjs:109–129 and trace.log:87–119, src/calls/routes.ts:606–613 and src/rooms/routes.ts:36–41",
+        "decision": null
+      }
+    ]
+  }
+}

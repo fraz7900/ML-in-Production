@@ -1,0 +1,691 @@
+Redis 9 initially empty
+initial tables [{"count":"0"}]
+node dist/index.js PID 3064986
+readyz 200 healthz 200
+migrations [{"count":"41","max":"042_erase_ground.sql"}]
+erase check 0 clock=2026-12-27T13:27:01.409Z line=2026-12-25T13:27:01.012Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none 
+PTY null Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+plain invitation produced
+plain invitation produced
+plain invitation produced
+plain invitation produced
+plain invitation produced
+staff exit [0,null]
+- GET /v1/catalog 200 {"interests":["cricket","urdu-poetry","chess","cycling","cooking","gardening","music","reading"],"languages":["en","ur","pa","ar","es","fr","hi","bn"]} 
+- POST /v1/accounts 403 {"error":"invitation_required"} 
+- POST /v1/accounts 403 {"error":"invitation_required"} 
+- POST /v1/accounts 201 {"accountId":"acct_GY2IEKKgLJu0gj6oHYHTU30n","handle":"LarkAmber","expiresAt":"2027-12-27T13:27:02.230Z","ageAssurance":"declared"} 
+- POST /v1/accounts 403 {"error":"invitation_required"} 
+- POST /v1/accounts 201 {"accountId":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","handle":"LarkBlue","expiresAt":"2027-12-27T13:27:02.247Z","ageAssurance":"declared"} 
+- POST /v1/accounts 201 {"accountId":"acct_ECIspq-G09O8eCQOe4s29NOe","handle":"LarkCyan","expiresAt":"2027-12-27T13:27:02.254Z","ageAssurance":"declared"} 
+- POST /v1/accounts 201 {"accountId":"acct_rPaGsMDEFneyPgnucMTHUUZR","handle":"LarkDusk","expiresAt":"2027-12-27T13:27:02.260Z","ageAssurance":"declared"} 
+- POST /v1/accounts 201 {"accountId":"acct_Nk1610OPaKILMfhpflmNzYOp","handle":"LarkDusk","expiresAt":"2027-12-27T13:27:02.275Z","ageAssurance":"declared"} 
+Dusk GET /v1/me/profile 401 {"error":"unauthorized"} 
+Amber PUT /v1/me/profile 200 {"accountId":"acct_GY2IEKKgLJu0gj6oHYHTU30n","handle":"LarkAmber","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Amber"} 
+Blue PUT /v1/me/profile 200 {"accountId":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","handle":"LarkBlue","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Blue"} 
+Cyan PUT /v1/me/profile 200 {"accountId":"acct_ECIspq-G09O8eCQOe4s29NOe","handle":"LarkCyan","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Cyan"} 
+Dusk PUT /v1/me/profile 200 {"accountId":"acct_Nk1610OPaKILMfhpflmNzYOp","handle":"LarkDusk","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Dusk"} 
+- POST /v1/accounts 409 {"error":"conflict"} Existing-Account present
+- POST /v1/accounts 201 {"accountId":"acct_cWMg97I1zHAmPTMbYcCyE63d","handle":"LarkMint","expiresAt":"2027-12-27T13:27:02.349Z","ageAssurance":"declared"} 
+Cyan GET /v1/me/profile 401 {"error":"unauthorized"} 
+Cyan PUT /v1/me/profile 200 {"accountId":"acct_cWMg97I1zHAmPTMbYcCyE63d","handle":"LarkMint","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Mint"} 
+Blue PUT /v1/me/profile 400 {"error":"invalid_request"} 
+Blue PUT /v1/me/profile 400 {"error":"invalid_request"} 
+Blue PUT /v1/me/profile 400 {"error":"invalid_request"} 
+Amber GET /v1/discovery?languages=en 200 {"items":[{"accountId":"acct_Nk1610OPaKILMfhpflmNzYOp","handle":"LarkDusk","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Dusk"},{"accountId":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","handle":"LarkBlue","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Blue"},{"accountId":"acct_cWMg97I1zHAmPTMbYcCyE63d","handle":"LarkMint","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Mint"}],"nextCursor":null} 
+Blue GET /v1/profiles/acct_GY2IEKKgLJu0gj6oHYHTU30n 200 {"accountId":"acct_GY2IEKKgLJu0gj6oHYHTU30n","handle":"LarkAmber","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Amber"} 
+WS open Amber yaarian.v1
+WS open Blue yaarian.v1
+WS open Cyan yaarian.v1
+WS open Dusk yaarian.v1
+Amber POST /v1/friend-requests 201 {"id":"freq_cnc5fVuAA7O6Ei3CnFcFwTgY","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","to":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","introPromptId":"ask_tea","status":"pending","createdAt":"2026-12-27T13:27:02.727Z","expiresAt":"2027-01-10T13:27:02.727Z"} 
+WS Blue friend.request.received  
+Blue GET /v1/friend-requests 200 {"items":[{"id":"freq_cnc5fVuAA7O6Ei3CnFcFwTgY","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","to":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","introPromptId":"ask_tea","status":"pending","createdAt":"2026-12-27T13:27:02.727Z","expiresAt":"2027-01-10T13:27:02.727Z"}]} 
+Blue POST /v1/friend-requests/freq_cnc5fVuAA7O6Ei3CnFcFwTgY/actions 200 {"id":"freq_cnc5fVuAA7O6Ei3CnFcFwTgY","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","to":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","introPromptId":"ask_tea","status":"accepted","createdAt":"2026-12-27T13:27:02.727Z","expiresAt":"2027-01-10T13:27:02.727Z","friendship":{"id":"fshp_1XUPYruSQDjBVen2oKk2K1NI","friend":"acct_GY2IEKKgLJu0gj6oHYHTU30n","friendHandle":"LarkAmber","since":"2026-12-27T13:27:02.767Z","opener":{"askedBy":"acct_GY2IEKKgLJu0gj6oHYHTU30n","introPromptId":"ask_tea"}}} 
+WS Amber friend.request.updated  
+WS Blue friend.request.updated  
+Cyan POST /v1/friend-requests 201 {"id":"freq_NxUq6cBLIt7S9xZWNigOmdCS","from":"acct_cWMg97I1zHAmPTMbYcCyE63d","to":"acct_Nk1610OPaKILMfhpflmNzYOp","introPromptId":"voice_later","status":"pending","createdAt":"2026-12-27T13:27:02.813Z","expiresAt":"2027-01-10T13:27:02.813Z"} 
+WS Dusk friend.request.received  
+Dusk GET /v1/friend-requests 200 {"items":[{"id":"freq_NxUq6cBLIt7S9xZWNigOmdCS","from":"acct_cWMg97I1zHAmPTMbYcCyE63d","to":"acct_Nk1610OPaKILMfhpflmNzYOp","introPromptId":"voice_later","status":"pending","createdAt":"2026-12-27T13:27:02.813Z","expiresAt":"2027-01-10T13:27:02.813Z"}]} 
+Dusk POST /v1/friend-requests/freq_NxUq6cBLIt7S9xZWNigOmdCS/actions 200 {"id":"freq_NxUq6cBLIt7S9xZWNigOmdCS","from":"acct_cWMg97I1zHAmPTMbYcCyE63d","to":"acct_Nk1610OPaKILMfhpflmNzYOp","introPromptId":"voice_later","status":"declined","createdAt":"2026-12-27T13:27:02.813Z","expiresAt":"2027-01-10T13:27:02.813Z"} 
+WS Dusk friend.request.updated  
+WS Cyan friend.request.updated  
+Amber GET /v1/friendships 200 {"items":[{"id":"fshp_1XUPYruSQDjBVen2oKk2K1NI","friend":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","friendHandle":"LarkBlue","since":"2026-12-27T13:27:02.767Z","opener":{"askedBy":"acct_GY2IEKKgLJu0gj6oHYHTU30n","introPromptId":"ask_tea"}}]} 
+Blue GET /v1/friendships 200 {"items":[{"id":"fshp_1XUPYruSQDjBVen2oKk2K1NI","friend":"acct_GY2IEKKgLJu0gj6oHYHTU30n","friendHandle":"LarkAmber","since":"2026-12-27T13:27:02.767Z","opener":{"askedBy":"acct_GY2IEKKgLJu0gj6oHYHTU30n","introPromptId":"ask_tea"}}]} 
+Amber POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_V3KTVEe7pXZRmaLdrlY540wZ","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","text":"Juniper tea","sentAt":"2026-12-27T13:27:02.855Z"} 
+WS Amber chat.message  Juniper tea
+WS Blue chat.message  Juniper tea
+Blue POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_hjAy-Muf6QbtR_nIgV_JPOH3","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","text":"Silver coffee","sentAt":"2026-12-27T13:27:03.131Z"} 
+WS Amber chat.message  Silver coffee
+WS Blue chat.message  Silver coffee
+WS closed Blue 1005
+Amber POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_51bJWiwhBuCYyW0mCnJRG_oH","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","text":"Walnut tea","sentAt":"2026-12-27T13:27:03.565Z"} 
+WS Amber chat.message  Walnut tea
+WS open Blue yaarian.v1
+Blue GET /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 200 {"items":[{"id":"msg_V3KTVEe7pXZRmaLdrlY540wZ","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","text":"Juniper tea","sentAt":"2026-12-27T13:27:02.855Z"},{"id":"msg_hjAy-Muf6QbtR_nIgV_JPOH3","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","text":"Silver coffee","sentAt":"2026-12-27T13:27:03.131Z"},{"id":"msg_51bJWiwhBuCYyW0mCnJRG_oH","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","text":"Walnut tea","sentAt":"2026-12-27T13:27:03.565Z"}]} 
+Blue POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_cKptuDuMFjcqYHANZIEsuLv3","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","text":"Silver coffee 0","sentAt":"2026-12-27T13:27:03.631Z"} 
+WS Blue chat.message  Silver coffee 0
+WS Amber chat.message  Silver coffee 0
+Amber POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_wAqeUiRQ6gz5Tiudzt6KLN1O","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","text":"Juniper tea 0","sentAt":"2026-12-27T13:27:03.656Z"} 
+WS Amber chat.message  Juniper tea 0
+WS Blue chat.message  Juniper tea 0
+Blue POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_l1EbpD_hDth8qMVp8zU2FIlF","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","text":"Silver coffee 1","sentAt":"2026-12-27T13:27:03.677Z"} 
+WS Amber chat.message  Silver coffee 1
+WS Blue chat.message  Silver coffee 1
+Amber POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_hDJEw06DUuovL_Hem3NOtT8J","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","text":"Juniper tea 1","sentAt":"2026-12-27T13:27:03.701Z"} 
+WS Amber chat.message  Juniper tea 1
+WS Blue chat.message  Juniper tea 1
+Blue POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_UY040X5uTilgVp54JeO8FxlR","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","text":"Silver coffee 2","sentAt":"2026-12-27T13:27:03.722Z"} 
+WS Blue chat.message  Silver coffee 2
+WS Amber chat.message  Silver coffee 2
+Amber POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_qpTSVYl87Lp_bGUkD0tFgWx-","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_GY2IEKKgLJu0gj6oHYHTU30n","text":"Juniper tea 2","sentAt":"2026-12-27T13:27:03.743Z"} 
+WS Amber chat.message  Juniper tea 2
+WS Blue chat.message  Juniper tea 2
+Blue POST /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 201 {"id":"msg_C6uHqFH-hcptbF7v3gv4LYS8","friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","text":"Silver coffee 3","sentAt":"2026-12-27T13:27:03.762Z"} 
+Amber GET /v1/me/call-settings 200 {"receiveCalls":true,"quietHours":null,"revision":1} 
+Amber PUT /v1/me/call-settings 200 {"receiveCalls":true,"quietHours":null,"revision":1} 
+WS Amber chat.message  Silver coffee 3
+WS Blue chat.message  Silver coffee 3
+WS Amber consent.updated false 
+WS Blue consent.updated false 
+Amber PUT /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/call-consent 200 {"friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","mine":true,"mutual":false,"warmedUp":true} 
+WS Amber consent.updated false 
+Blue PUT /v2/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/call-consent 200 {"friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","mine":true,"mutual":true,"warmedUp":true} 
+WS Blue consent.updated true 
+WS Amber consent.updated true 
+Amber GET /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/call-consent 200 {"friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","mine":true,"mutual":true,"warmedUp":true} 
+Blue GET /v2/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/call-consent 200 {"friendshipId":"fshp_1XUPYruSQDjBVen2oKk2K1NI","mine":true,"mutual":true,"warmedUp":true} 
+Blue POST /v2/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/call-consent/confirm 200 {"revision":1} 
+Amber GET /v3/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/call-consent 404 {"error":"not_found"} 
+Amber PUT /v3/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/call-consent 404 {"error":"not_found"} 
+Amber POST /v3/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/call-consent/confirm 404 {"error":"not_found"} 
+Amber POST /v1/calls 409 {"error":"conflict"} 
+Blue GET /v1/calls/call_p0sjvJTVPNOK4P3rRJmkEZs3 404 {"error":"not_found"} 
+Blue POST /v1/calls/call_p0sjvJTVPNOK4P3rRJmkEZs3/actions 404 {"error":"not_found"} 
+Blue POST /v1/calls/call_p0sjvJTVPNOK4P3rRJmkEZs3/actions 404 {"error":"not_found"} 
+Blue POST /v1/calls/call_p0sjvJTVPNOK4P3rRJmkEZs3/actions 404 {"error":"not_found"} 
+Blue POST /v1/calls/call_p0sjvJTVPNOK4P3rRJmkEZs3/actions 404 {"error":"not_found"} 
+Blue POST /v1/calls/call_p0sjvJTVPNOK4P3rRJmkEZs3/token 404 {"error":"not_found"} 
+Cyan GET /v1/me/practice 200 {"state":"practice_off","requestsOn":true} 
+Cyan PUT /v1/me/practice 200 {"state":"practice_off","requestsOn":true} 
+Amber POST /v1/talk-requests 409 {"error":"practice_off"} 
+Cyan GET /v1/talk-requests 200 {"items":[]} 
+Cyan GET /v1/talk-requests/treq_Mgo7B2qTqZ3QBKr2Bnh8Z0AN 404 {"error":"not_found"} 
+Cyan POST /v1/talk-requests/treq_Mgo7B2qTqZ3QBKr2Bnh8Z0AN/actions 404 {"error":"not_found"} 
+Cyan POST /v1/talk-requests/treq_Mgo7B2qTqZ3QBKr2Bnh8Z0AN/actions 404 {"error":"not_found"} 
+Cyan POST /v1/talk-requests/treq_Mgo7B2qTqZ3QBKr2Bnh8Z0AN/actions 404 {"error":"not_found"} 
+calls and talk requests [{"calls":"0","requests":"0"}]
+Blue POST /v1/friend-requests 201 {"id":"freq_h1Oc59McU7wxCThVBFKxKJQJ","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","to":"acct_cWMg97I1zHAmPTMbYcCyE63d","introPromptId":"ask_tea","status":"pending","createdAt":"2026-12-27T13:27:03.965Z","expiresAt":"2027-01-10T13:27:03.965Z"} 
+WS Cyan friend.request.received  
+Cyan GET /v1/friend-requests 200 {"items":[{"id":"freq_h1Oc59McU7wxCThVBFKxKJQJ","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","to":"acct_cWMg97I1zHAmPTMbYcCyE63d","introPromptId":"ask_tea","status":"pending","createdAt":"2026-12-27T13:27:03.965Z","expiresAt":"2027-01-10T13:27:03.965Z"},{"id":"freq_NxUq6cBLIt7S9xZWNigOmdCS","from":"acct_cWMg97I1zHAmPTMbYcCyE63d","to":"acct_Nk1610OPaKILMfhpflmNzYOp","introPromptId":"voice_later","status":"declined","createdAt":"2026-12-27T13:27:02.813Z","expiresAt":"2027-01-10T13:27:02.813Z"}]} 
+Cyan POST /v1/friend-requests/freq_h1Oc59McU7wxCThVBFKxKJQJ/actions 200 {"id":"freq_h1Oc59McU7wxCThVBFKxKJQJ","from":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","to":"acct_cWMg97I1zHAmPTMbYcCyE63d","introPromptId":"ask_tea","status":"accepted","createdAt":"2026-12-27T13:27:03.965Z","expiresAt":"2027-01-10T13:27:03.965Z","friendship":{"id":"fshp_sr9h-7_TiMawx1fzzuE_SlZW","friend":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","friendHandle":"LarkBlue","since":"2026-12-27T13:27:03.999Z","opener":{"askedBy":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","introPromptId":"ask_tea"}}} 
+WS Cyan friend.request.updated  
+WS Blue friend.request.updated  
+Cyan POST /v1/friendships/fshp_sr9h-7_TiMawx1fzzuE_SlZW/messages 201 {"id":"msg_XsfDbTUAlqY_92AnnmVViyiY","friendshipId":"fshp_sr9h-7_TiMawx1fzzuE_SlZW","from":"acct_cWMg97I1zHAmPTMbYcCyE63d","text":"Winter chess","sentAt":"2026-12-27T13:27:04.013Z"} 
+WS Cyan chat.message  Winter chess
+WS Blue chat.message  Winter chess
+Blue POST /v1/blocks 204 {} 
+WS Blue block.applied  
+Cyan GET /v1/profiles/acct_Q47ocL5zYIp2bzRrHwSSFLiF 404 {"error":"not_found"} 
+Cyan POST /v1/friendships/fshp_sr9h-7_TiMawx1fzzuE_SlZW/messages 404 {"error":"not_found"} 
+Blue GET /v1/friendships 200 {"items":[{"id":"fshp_1XUPYruSQDjBVen2oKk2K1NI","friend":"acct_GY2IEKKgLJu0gj6oHYHTU30n","friendHandle":"LarkAmber","since":"2026-12-27T13:27:02.767Z","opener":{"askedBy":"acct_GY2IEKKgLJu0gj6oHYHTU30n","introPromptId":"ask_tea"}}]} 
+Blue POST /v1/reports 204 {} 
+Amber POST /v1/reports 204 {} 
+PTY null Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+PTY 1 1
+Open reports: 2 in 2 lines. Page 1.
+1. harassment, chat, 0 h old, not opened
+2. harassment, profile, 0 h old, not opened
+Number to open, n next, p previous, b back:
+PTY 2 2
+Report: harassment, from a profile, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Violet profile
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ LarkDusk
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio kept with this report:
+│ Moonlit chess with Dusk
+Bio now:
+│ Moonlit chess with Dusk
+The bio now is the one that was reported.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ LarkAmber
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, e empty bio, c close, b back:
+PTY e e
+
+Empty the bio of this person. It is not brought back. The person can write a new one.
+A copy kept with a report stays with the report.
+About:
+│ LarkDusk
+The bio that is emptied:
+│ Moonlit chess with Dusk
+Type empty to do it, or anything else to go back:
+PTY empty empty
+Report: harassment, from a profile, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Violet profile
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ LarkDusk
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio kept with this report:
+│ Moonlit chess with Dusk
+Bio now: none.
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: 1
+  2026-12-27 13:27 UTC: empty bio
+
+Reporter:
+│ LarkAmber
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+Done.
+p preserve, s suspend, x ban, c close, b back:
+Dusk GET /v1/me/profile 200 {"accountId":"acct_Nk1610OPaKILMfhpflmNzYOp","handle":"LarkDusk","interests":["chess"],"languages":["en"]} 
+PTY s s
+1 our rules
+   The person reads: Your account is suspended. Reason: our rules were broken.
+2 harassment
+   The person reads: Your account is suspended. Reason: insults or harassment.
+3 spam
+   The person reads: Your account is suspended. Reason: advertising or unwanted messages.
+4 review
+   The person reads: Your account is suspended while we look into something.
+Reason: (Enter: 1)
+PTY 2 2
+
+Suspend this person until it is lifted. This command cannot end it on a date.
+To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.
+Open requests end, and a running call ends. Ended calls and requests do not come back.
+The person reads: Your account is suspended. Reason: insults or harassment.
+About:
+│ LarkDusk
+The person is active now.
+Reason: harassment.
+Type suspend to do it, or anything else to go back:
+WS closed Dusk 1008
+PTY suspend suspend
+Report: harassment, from a profile, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Violet profile
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ LarkDusk
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio kept with this report:
+│ Moonlit chess with Dusk
+Bio now: none.
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: suspended until lifted, reason: harassment
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: 2
+  2026-12-27 13:27 UTC: empty bio
+  2026-12-27 13:27 UTC: suspend, reason: harassment
+
+Reporter:
+│ LarkAmber
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+Done.
+p preserve, x ban, c close, b back:
+Dusk GET /v1/me/profile 403 {"error":"suspended"} 
+Dusk GET /v1/account/status 200 {"status":"suspended","until":null,"reason":"harassment"} 
+WS after suspend 3
+PTY b b
+Open reports: 2 in 2 lines. Page 1.
+1. harassment, chat, 0 h old, not opened
+2. harassment, profile, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY b b
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+PTY 2 2
+In force now: 1. Page 1.
+1. suspended until lifted, reason: harassment
+│ LarkDusk
+Reports kept: 1. A reporter has blocked this person: no.
+Type the number of a line to lift it.
+n next, p previous, b back:
+PTY 1 1
+
+Lift. The account can be used again.
+Friends see this person again and can write to them. Ended calls and requests do not come back.
+About:
+│ LarkDusk
+The person is suspended now.
+Current reason: harassment.
+A reporter has blocked this person: no.
+Type lift to do it, or anything else to go back:
+PTY lift lift
+In force now: 0. Page 1.
+Type the number of a line to lift it.
+
+Done.
+n next, p previous, b back:
+PTY b b
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+Dusk GET /v1/account/status 200 {"status":"active"} 
+Dusk GET /v1/me/profile 200 {"accountId":"acct_Nk1610OPaKILMfhpflmNzYOp","handle":"LarkDusk","interests":["chess"],"languages":["en"]} 
+WS open Dusk yaarian.v1
+PTY 1 1
+Open reports: 2 in 2 lines. Page 1.
+1. harassment, chat, 0 h old, not opened
+2. harassment, profile, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY 2 2
+Report: harassment, from a profile, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Violet profile
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ LarkDusk
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio kept with this report:
+│ Moonlit chess with Dusk
+Bio now: none.
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: 3
+  2026-12-27 13:27 UTC: empty bio
+  2026-12-27 13:27 UTC: suspend, reason: harassment
+  2026-12-27 13:27 UTC: lift
+
+Reporter:
+│ LarkAmber
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, c close, b back:
+PTY x x
+1 our rules
+   The person reads: Your account can no longer be used, because it broke our rules.
+2 harassment
+   The person reads: Your account can no longer be used, because it broke our rules.
+3 spam
+   The person reads: Your account can no longer be used, because it broke our rules.
+Reason: (Enter: 1)
+PTY 2 2
+
+Ban this person. Only a lift ends a ban.
+To friends, to people with an open request and to somebody in a call it looks like a block, while it lasts.
+Open requests end, and a running call ends. Ended calls and requests do not come back.
+The person reads: Your account can no longer be used, because it broke our rules.
+About:
+│ LarkDusk
+The person is active now.
+Reason: harassment.
+Type ban to do it, or anything else to go back:
+WS closed Dusk 1008
+PTY ban ban
+Report: harassment, from a profile, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Violet profile
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ LarkDusk
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio kept with this report:
+│ Moonlit chess with Dusk
+Bio now: none.
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: banned, reason: harassment
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: 4
+  2026-12-27 13:27 UTC: empty bio
+  2026-12-27 13:27 UTC: suspend, reason: harassment
+  2026-12-27 13:27 UTC: lift
+  2026-12-27 13:27 UTC: ban, reason: harassment
+
+Reporter:
+│ LarkAmber
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+Done.
+p preserve, c close, b back:
+Dusk GET /v1/me/profile 403 {"error":"suspended"} 
+Dusk GET /v1/account/status 200 {"status":"banned","reason":"harassment"} 
+WS after ban 3
+PTY b b
+Open reports: 2 in 2 lines. Page 1.
+1. harassment, chat, 0 h old, not opened
+2. harassment, profile, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY b b
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+PTY 2 2
+In force now: 1. Page 1.
+1. banned, reason: harassment
+│ LarkDusk
+Reports kept: 1. A reporter has blocked this person: no.
+Type the number of a line to lift it.
+n next, p previous, b back:
+PTY 1 1
+
+Lift. The account can be used again.
+Friends see this person again and can write to them. Ended calls and requests do not come back.
+About:
+│ LarkDusk
+The person is banned now.
+Current reason: harassment.
+A reporter has blocked this person: no.
+Type lift to do it, or anything else to go back:
+PTY lift lift
+In force now: 0. Page 1.
+Type the number of a line to lift it.
+
+Done.
+n next, p previous, b back:
+PTY b b
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+Dusk GET /v1/account/status 200 {"status":"active"} 
+Dusk GET /v1/me/profile 200 {"accountId":"acct_Nk1610OPaKILMfhpflmNzYOp","handle":"LarkDusk","interests":["chess"],"languages":["en"]} 
+WS open Dusk yaarian.v1
+PTY 1 1
+Open reports: 2 in 2 lines. Page 1.
+1. harassment, chat, 0 h old, not opened
+2. harassment, profile, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY 2 2
+Report: harassment, from a profile, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Violet profile
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ LarkDusk
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio kept with this report:
+│ Moonlit chess with Dusk
+Bio now: none.
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: 5
+  2026-12-27 13:27 UTC: empty bio
+  2026-12-27 13:27 UTC: suspend, reason: harassment
+  2026-12-27 13:27 UTC: lift
+  2026-12-27 13:27 UTC: ban, reason: harassment
+  2026-12-27 13:27 UTC: lift
+
+Reporter:
+│ LarkAmber
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, c close, b back:
+PTY c c
+Result: 1 no breach   2 cannot tell   3 breach no action   4 breach action   5 false report   6 passed on
+PTY 4 4
+One sentence on why:
+PTY Bio removed in rehearsal. Bio removed in rehearsal.
+
+Close this report. It leaves the list of open reports. This command cannot open it again.
+It is deleted when its time is over unless it is preserved.
+Result: breach action.
+Sentence:
+│ Bio removed in rehearsal.
+Type close to do it, or anything else to go back:
+PTY close close
+Report: harassment, from a profile, 2026-12-27 13:27 UTC
+Closed by s1 on 2026-12-27 13:27 UTC: breach action
+Note on the result:
+│ Bio removed in rehearsal.
+Words of the reporter:
+│ Violet profile
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ LarkDusk
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio kept with this report:
+│ Moonlit chess with Dusk
+Bio now: none.
+The bio now is not the one that was reported.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: 5
+  2026-12-27 13:27 UTC: empty bio
+  2026-12-27 13:27 UTC: suspend, reason: harassment
+  2026-12-27 13:27 UTC: lift
+  2026-12-27 13:27 UTC: ban, reason: harassment
+  2026-12-27 13:27 UTC: lift
+
+Reporter:
+│ LarkAmber
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+Closed.
+p preserve, s suspend, x ban, b back:
+PTY b b
+Open reports: 1 in 1 lines. Page 1.
+1. harassment, chat, 0 h old, not opened
+Number to open, n next, p previous, b back:
+PTY 1 1
+Report: harassment, from a chat, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Copper evidence
+Reported message, sent 2026-12-27 13:27 UTC:
+│ Juniper tea
+The two are friends since 2026-12-27 13:27 UTC.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ LarkAmber
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio now:
+│ Moonlit chess with Amber
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ LarkBlue
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, e empty bio, c close, b back:
+PTY b b
+Open reports: 1 in 1 lines. Page 1.
+1. harassment, chat, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY b b
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+Amber DELETE /v1/account 200 {"eraseBy":"2027-01-26T13:27:06.241Z"} 
+WS closed Amber 1008
+WS after delete 3
+Amber GET /v1/me/profile 401 {"error":"unauthorized"} 
+Blue GET /v1/friendships 200 {"items":[]} 
+Blue GET /v1/profiles/acct_GY2IEKKgLJu0gj6oHYHTU30n 404 {"error":"not_found"} 
+Blue GET /v1/friendships/fshp_1XUPYruSQDjBVen2oKk2K1NI/messages 404 {"error":"not_found"} 
+PTY 1 1
+Open reports: 1 in 1 lines. Page 1.
+1. harassment, chat, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY 1 1
+Report: harassment, from a chat, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Copper evidence
+Reported message, sent 2026-12-27 13:27 UTC:
+│ Juniper tea
+The two were friends since 2026-12-27 13:27 UTC until the account was closed (2026-12-27 UTC).
+The reporter has blocked the reported person: no.
+
+Reported person:
+This account is closed. If the person has registered again, that is not seen here.
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio now: not shown.
+Reported account made: 0 h ago
+Now: closed
+The person has deleted this account.
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ LarkBlue
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, c close, b back:
+PTY b b
+Open reports: 1 in 1 lines. Page 1.
+1. harassment, chat, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY b b
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+staff exit [0,null]
+- POST /v1/accounts 403 {"error":"invitation_required"} 
+- POST /v1/accounts 201 {"accountId":"acct_bsyCUkXMYis4LNB9AzG6ct16","handle":"LarkAspen","expiresAt":"2027-12-27T13:27:06.677Z","ageAssurance":"declared"} 
+Aspen PUT /v1/me/profile 200 {"accountId":"acct_bsyCUkXMYis4LNB9AzG6ct16","handle":"LarkAspen","interests":["chess"],"languages":["en"],"bio":"Autumn chess"} 
+WS open Aspen yaarian.v1
+Blue GET /v1/friendships 200 {"items":[]} 
+Aspen GET /v1/friendships 200 {"items":[]} 
+Aspen POST /v1/friend-requests 201 {"id":"freq_a9hbH68Q1_5uwrCX1Qr38G9-","from":"acct_bsyCUkXMYis4LNB9AzG6ct16","to":"acct_Nk1610OPaKILMfhpflmNzYOp","introPromptId":"ask_tea","status":"pending","createdAt":"2026-12-27T13:27:06.722Z","expiresAt":"2027-01-10T13:27:06.722Z"} 
+WS Dusk friend.request.received  
+Dusk GET /v1/friend-requests 200 {"items":[{"id":"freq_a9hbH68Q1_5uwrCX1Qr38G9-","from":"acct_bsyCUkXMYis4LNB9AzG6ct16","to":"acct_Nk1610OPaKILMfhpflmNzYOp","introPromptId":"ask_tea","status":"pending","createdAt":"2026-12-27T13:27:06.722Z","expiresAt":"2027-01-10T13:27:06.722Z"},{"id":"freq_NxUq6cBLIt7S9xZWNigOmdCS","from":"acct_cWMg97I1zHAmPTMbYcCyE63d","to":"acct_Nk1610OPaKILMfhpflmNzYOp","introPromptId":"voice_later","status":"declined","createdAt":"2026-12-27T13:27:02.813Z","expiresAt":"2027-01-10T13:27:02.813Z"}]} 
+Dusk POST /v1/friend-requests/freq_a9hbH68Q1_5uwrCX1Qr38G9-/actions 200 {"id":"freq_a9hbH68Q1_5uwrCX1Qr38G9-","from":"acct_bsyCUkXMYis4LNB9AzG6ct16","to":"acct_Nk1610OPaKILMfhpflmNzYOp","introPromptId":"ask_tea","status":"accepted","createdAt":"2026-12-27T13:27:06.722Z","expiresAt":"2027-01-10T13:27:06.722Z","friendship":{"id":"fshp_u8vn-cBVqxetvhaVgow-caWS","friend":"acct_bsyCUkXMYis4LNB9AzG6ct16","friendHandle":"LarkAspen","since":"2026-12-27T13:27:06.741Z","opener":{"askedBy":"acct_bsyCUkXMYis4LNB9AzG6ct16","introPromptId":"ask_tea"}}} 
+WS Dusk friend.request.updated  
+WS Aspen friend.request.updated  
+Dusk POST /v1/friendships/fshp_u8vn-cBVqxetvhaVgow-caWS/messages 201 {"id":"msg_q85DUHKzVHDnJFW0grzl84ZP","friendshipId":"fshp_u8vn-cBVqxetvhaVgow-caWS","from":"acct_Nk1610OPaKILMfhpflmNzYOp","text":"Still here after restart","sentAt":"2026-12-27T13:27:06.755Z"} 
+chats [{"id":"fshp_1XUPYruSQDjBVen2oKk2K1NI","chat_erased_at":null,"opener_prompt_id":"ask_tea","clear":false,"messages":"10"},{"id":"fshp_sr9h-7_TiMawx1fzzuE_SlZW","chat_erased_at":null,"opener_prompt_id":"ask_tea","clear":false,"messages":"1"},{"id":"fshp_u8vn-cBVqxetvhaVgow-caWS","chat_erased_at":null,"opener_prompt_id":"ask_tea","clear":false,"messages":"1"}]
+erase check 0 clock=2026-12-27T13:27:06.952Z line=2026-12-25T13:27:01.012Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none 
+WS Dusk chat.message  Still here after restart
+WS Aspen chat.message  Still here after restart
+erase check 0 clock=2026-12-27T13:27:07.150Z line=2026-12-25T13:27:01.012Z would_move_hours=0.0 due=1 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=49.0 
+chats [{"id":"fshp_1XUPYruSQDjBVen2oKk2K1NI","chat_erased_at":"2026-12-27T13:28:01.153Z","opener_prompt_id":null,"clear":true,"messages":"0"},{"id":"fshp_sr9h-7_TiMawx1fzzuE_SlZW","chat_erased_at":null,"opener_prompt_id":"ask_tea","clear":false,"messages":"1"},{"id":"fshp_u8vn-cBVqxetvhaVgow-caWS","chat_erased_at":null,"opener_prompt_id":"ask_tea","clear":false,"messages":"1"}]
+erase check 0 clock=2026-12-27T13:28:01.461Z line=2026-12-25T13:28:01.094Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none 
+report copy retained [{"intact":true}]
+PTY null Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+PTY 1 1
+Open reports: 1 in 1 lines. Page 1.
+1. harassment, chat, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY 1 1
+Report: harassment, from a chat, 2026-12-27 13:27 UTC
+Words of the reporter:
+│ Copper evidence
+Reported message, sent 2026-12-27 13:27 UTC:
+│ Juniper tea
+The two were friends since 2026-12-27 13:27 UTC until the account was closed (2026-12-25 UTC).
+The reporter has blocked the reported person: no.
+
+Reported person:
+This account is closed. If the person has registered again, that is not seen here.
+Interests and languages of the reported account:
+│ chess
+│ en
+Bio now: not shown.
+Reported account made: 0 h ago
+Now: closed
+The person has deleted this account.
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ LarkBlue
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, c close, b back:
+PTY b b
+Open reports: 1 in 1 lines. Page 1.
+1. harassment, chat, 0 h old, opened
+Number to open, n next, p previous, b back:
+PTY b b
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+staff exit [0,null]
+connected before shutdown [1,1,1,1]
+WS closed Aspen 1005
+WS closed Dusk 1005
+WS closed Blue 1005
+WS closed Cyan 1005
+SIGTERM 3064986 [0,null] 29 ms
+node dist/index.js PID 3068759
+readyz 200 healthz 200
+Aspen GET /v1/me/profile 200 {"accountId":"acct_bsyCUkXMYis4LNB9AzG6ct16","handle":"LarkAspen","interests":["chess"],"languages":["en"],"bio":"Autumn chess"} 
+WS open Aspen yaarian.v1
+Blue GET /v1/me/profile 200 {"accountId":"acct_Q47ocL5zYIp2bzRrHwSSFLiF","handle":"LarkBlue","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Blue"} 
+WS open Blue yaarian.v1
+Cyan GET /v1/me/profile 200 {"accountId":"acct_cWMg97I1zHAmPTMbYcCyE63d","handle":"LarkMint","interests":["chess"],"languages":["en"],"bio":"Moonlit chess with Mint"} 
+WS open Cyan yaarian.v1
+Dusk GET /v1/me/profile 200 {"accountId":"acct_Nk1610OPaKILMfhpflmNzYOp","handle":"LarkDusk","interests":["chess"],"languages":["en"]} 
+WS open Dusk yaarian.v1
+Aspen GET /v1/friendships/fshp_u8vn-cBVqxetvhaVgow-caWS/messages 200 {"items":[{"id":"msg_q85DUHKzVHDnJFW0grzl84ZP","friendshipId":"fshp_u8vn-cBVqxetvhaVgow-caWS","from":"acct_Nk1610OPaKILMfhpflmNzYOp","text":"Still here after restart","sentAt":"2026-12-27T13:27:06.755Z"}]} 
+Aspen POST /v1/friendships/fshp_u8vn-cBVqxetvhaVgow-caWS/messages 201 {"id":"msg_U5nKR_ro2OLRHEwgw-ffEztI","friendshipId":"fshp_u8vn-cBVqxetvhaVgow-caWS","from":"acct_bsyCUkXMYis4LNB9AzG6ct16","text":"Maple on restart","sentAt":"2026-12-27T13:28:02.876Z"} 
+WS Aspen chat.message  Maple on restart
+WS Dusk chat.message  Maple on restart
+erase check 0 clock=2026-12-27T13:28:03.449Z line=2026-12-25T13:28:01.094Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none 
+WS closed Cyan 1005
+WS closed Blue 1005
+WS closed Aspen 1005
+WS closed Dusk 1005
+SIGTERM 3068759 [0,null] 24 ms
+dropped yaarian_dress_test
+Redis 9 deleted by exact name 26 remaining 0
+server log lines 108 sensitive matches 0
