@@ -1,0 +1,76 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/k3s-menu.test.ts
+K3S_LOADED 821 decisions.ts
+
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true)
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status 331ms
+   → expected 'Report: other, from a profile, 2026-1…' to contain 'The person was banned at that moment.…'
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  06:00:14
+   Duration  1.98s (tests 57%, transform 30%, import 12%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'The person was banned at that moment.…'
+
+- Expected
++ Received
+
+- The person was banned at that moment. Nothing was done.
++ Report: other, from a profile, 2026-12-27 10:00 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h1_h87iE3
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: 2
++   2026-12-27 11:00 UTC: ban, reason: rules
++   2026-12-27 11:00 UTC: lift
++
++ Reporter:
++ │ h2_-U9bhj
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ The person is banned. Nothing was done.
++ p preserve, s suspend, x ban, c close, b back: 
+
+ ❯ src/staff/k3s-menu.test.ts:151:22
+    149|     } } });
+    150|     expect(pages[5]).toContain("Now: active");
+    151|     expect(pages[5]).toContain("The person was banned at that moment. …
+       |                      ^
+    152|   });
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

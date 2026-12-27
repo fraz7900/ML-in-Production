@@ -1,0 +1,81 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/k3s-menu.test.ts
+K3S_LOADED 820 menu.ts
+
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false) 246ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true) 258ms
+   → expected +0 to be 1 // Object.is equality
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 skipped (15)
+   Start at  06:00:12
+   Duration  1.98s (tests 65%, transform 22%, import 12%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false)
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ Close this account because the person lost their phone.
++ │ h1_JrJpO4
++ Account since: 2026-12-27 UTC.
++ Last used on this phone: about not known.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type close to do it, or anything else to go back: 
+
+ ❯ src/staff/k3s-menu.test.ts:133:26
+    131|     expect(count(pages[6]!, CODE_MADE)).toBe(1);
+    132|     expect(pages[8]).toContain("Type close");
+    133|     expect(pages[8]).not.toContain(missing);
+       |                          ^
+    134|     expect(count(pages[8]!, CODE_MADE)).toBe(1);
+    135|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/staff/k3s-menu.test.ts:134:41
+    132|     expect(pages[8]).toContain("Type close");
+    133|     expect(pages[8]).not.toContain(missing);
+    134|     expect(count(pages[8]!, CODE_MADE)).toBe(1);
+       |                                         ^
+    135|   });
+    136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

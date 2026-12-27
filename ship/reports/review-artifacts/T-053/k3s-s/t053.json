@@ -1,0 +1,45 @@
+{
+  "head": "9d9016706dd0b33fe2c4f5d2b329000d98ed780f",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "decision": null,
+  "verdict": "FAIL",
+  "summary": "Two gating findings in the 783/820 interaction and the new 762 message. One pre-existing fallback issue. All 17 K3s tests pass. Older test changes match the approvals. See data/k3s-s/REPLAY.md.",
+  "findings": [
+    {
+      "id": "F-T-053-850",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 252,
+      "title": "Enter hides restart advice after a mistyped handle while the reader is still gone",
+      "evidence": "[ordinary mistake] K3s 783 and review point 3 require keeping the restart advice until a successful read confirms recovery. Make a code, enter 4 and an unknown handle, have a colleague close the reader account, choose 1, press Enter. The head shows both notices, then only the code receipt even when the reader remains closed, checkout fails or times out. After a linked replacement, only the receipt is correct. At line 142 the typo now preserves state.sticky. Even though refreshMenuNotice only filters reader_gone on ok, afterEnter calls keptNow (237), suppressing all kept lines whenever sticky is nonempty. The base kept restart advice on the first Enter in this exact path, though it lost the receipt and never cleared the advice on recovery. Without the typo the interaction was already present. Keep the independent warning alongside the receipt until ok.",
+      "test": "data/k3s-s/verify.probe.test.ts lines 50-73, live read, busy read and slow read. Compare verify.log:4-110 and previous.log:4-114. The first two warning counts at line 69 pass on base, fail at head. See REPLAY.md.",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-851",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 430,
+      "title": "The report can say there are no others while offering one more",
+      "evidence": "[ordinary mistake] K3s 762 and the K3n 760 rule forbid a sentence from one read contradicting the next page. Open the first of two reports, close its sibling and press m. Insert a new report of the same pair after livePairOf finishes but before readReport starts. The new branch sets the message using the first read. The refreshed page says 'No other open report.' immediately above 'm more reports (1)'. The base offers one more without that contradiction. The head correctly logs one opening. Determine whether to show this sentence from the refreshed view.samePair used to build the prompt.",
+      "test": "data/k3s-s/verify.probe.test.ts lines 74-103, 762 arrives. Compare verify.log:110-138 and previous.log:115-140. See REPLAY.md.",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-852",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 434,
+      "title": "A failed pair read can open a sibling that was just closed",
+      "evidence": "[ordinary mistake] With two reports, close the other one before m and fail only the livePairOf checkout. Both revisions fall back to the previous pair, display the closed sibling and log it. The log is accurate for what was displayed, but the intended 762 behavior is to stay on the current report when no other report is open. This fallback predates K3s.",
+      "test": "data/k3s-s/verify.probe.test.ts lines 74-112, 762 pair fails and sibling closed. Compare verify.log:222-251 and previous.log:223-252. See REPLAY.md.",
+      "decision": null
+    }
+  ]
+}

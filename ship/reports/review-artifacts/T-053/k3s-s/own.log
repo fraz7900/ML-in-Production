@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3s-s/own.probe.test.ts > A. each confirmation page carries every kept sentence once, cleared on the way or not 3313ms
+ ✓ ../../../../data/k3s-s/own.probe.test.ts > B. every way out of the lost phone: the decision was seen before, once on a page, never twice 4379ms
+ ✓ ../../../../data/k3s-s/own.probe.test.ts > C. a handle nobody has between the decision and the page 13ms
+ ✓ ../../../../data/k3s-s/own.probe.test.ts > D. a refusal in the present tense beside a newer page (banned) 61ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  06:21:01
+   Duration  9.49s (tests 93%, transform 4%, import 2%)
+
+A {
+ "seen": 240,
+ "wrong": []
+}
+B []
+C false [
+ "A code was made.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \nType the exact handle: \n",
+ "A code was made. No account has that handle.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \nType the exact handle: \n",
+ "A code was made.\n\nClose this account because the person lost their phone.\n│ end_2\nAccount since: 2026-12-27 UTC.\nLast used on this phone: about 2026-12-27 UTC.\nOnly go on if you know this person and they asked you themselves.\nFriends and chats do not come back. Blocks and call restrictions carry over with the linked code.\nType close to do it, or anything else to go back: \n",
+ "Nothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \n"
+]
+C true [
+ "A code was made.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \nType the exact handle: \n",
+ "A code was made. No account has that handle.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \nType the exact handle: \n",
+ "Press Enter to read the page again.\n",
+ "A code was made.\n\nClose this account because the person lost their phone.\n│ end_2\nAccount since: 2026-12-27 UTC.\nLast used on this phone: about 2026-12-27 UTC.\nOnly go on if you know this person and they asked you themselves.\nFriends and chats do not come back. Blocks and call restrictions carry over with the linked code.\nType close to do it, or anything else to go back: \n",
+ "Nothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \n"
+]
+C {
+ "not cleared": [
+  1,
+  1,
+  1,
+  0
+ ],
+ "cleared": [
+  1,
+  1,
+  0,
+  1,
+  0
+ ]
+}
+D answer {
+ "answer": "banned"
+}
+D [
+ "Now: active",
+ "The person was banned at that moment. Nothing was done."
+]

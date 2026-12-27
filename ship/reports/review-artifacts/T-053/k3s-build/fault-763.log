@@ -1,0 +1,118 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/k3s-menu.test.ts
+K3S_LOADED 763 menu.ts
+
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word 221ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'This person has had another account s…'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'Look up this person\'s newest handle …'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Type code'
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  06:00:03
+   Duration  1.87s (tests 54%, transform 33%, import 13%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'This person has had another account s…'
+
+- Expected
++ Received
+
+- This person has had another account since.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ This account is already closed. Make a linked invitation code for it.
++ │ h1_icEo_9
++ Account since: 2026-12-27 UTC.
++ Closed: 2026-12-27 UTC.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type code to do it, or anything else to go back: 
+
+ ❯ src/staff/k3s-menu.test.ts:75:27
+     73|     }];
+     74|     const pages = await play(inputs);
+     75|     expect.soft(pages[2]).toContain("This person has had another accou…
+       |                           ^
+     76|     expect.soft(pages[2]).toContain("Look up this person's newest hand…
+     77|     expect(pages[2]).not.toContain("Type code");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'Look up this person\'s newest handle …'
+
+- Expected
++ Received
+
+- Look up this person's newest handle instead.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ This account is already closed. Make a linked invitation code for it.
++ │ h1_icEo_9
++ Account since: 2026-12-27 UTC.
++ Closed: 2026-12-27 UTC.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type code to do it, or anything else to go back: 
+
+ ❯ src/staff/k3s-menu.test.ts:76:27
+     74|     const pages = await play(inputs);
+     75|     expect.soft(pages[2]).toContain("This person has had another accou…
+     76|     expect.soft(pages[2]).toContain("Look up this person's newest hand…
+       |                           ^
+     77|     expect(pages[2]).not.toContain("Type code");
+     78|     expect(pages[2]).not.toContain(newest.handle);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Type code'
+
+- Expected
++ Received
+
+- Type code
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ This account is already closed. Make a linked invitation code for it.
++ │ h1_icEo_9
++ Account since: 2026-12-27 UTC.
++ Closed: 2026-12-27 UTC.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type code to do it, or anything else to go back: 
+
+ ❯ src/staff/k3s-menu.test.ts:77:26
+     75|     expect.soft(pages[2]).toContain("This person has had another accou…
+     76|     expect.soft(pages[2]).toContain("Look up this person's newest hand…
+     77|     expect(pages[2]).not.toContain("Type code");
+       |                          ^
+     78|     expect(pages[2]).not.toContain(newest.handle);
+     79|     const issued = await play(["4", newest.handle, "code", "", "q"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

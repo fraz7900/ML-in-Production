@@ -7096,3 +7096,12 @@ K3s: the orchestrator approves one expectation of k3k-repro.test.ts:399 to chang
 **State 06:03 EST 2026-12-27.** dbf1cbef (F8, F8b, F9): Astra ef65eaa0 PASS for T-048 (T-048.76; 830, 831, 835 to 838 fixed) and PASS for T-054 (T-054.33; 200, 220, 221 fixed). New, MINOR, pre-existing, backlog: F-T-048-840 (a second attempt's failure erases the same words typed after the only 204), the retry path of 837 (sendAgain writes after sign-out), F-T-054-230 and 231 (two profiles of one person open at once). The fresh Opus 98fe7d07 is still reading.
 
 **State 06:10 EST 2026-12-27.** dbf1cbef: Opus 98fe7d07 PASS for T-048 (T-048.77) and T-054 (T-054.34). New MINOR for the backlog: F-T-048-845, 846, 847, F-T-054-235, 236, 237 (236 = 230, 235 is near 231; 846 = the retry path Astra named). Pull request opened from agent/T-048-f8-report-words. K3s: before its reviews the orchestrator had one more point repaired (783: a failed read must not drop the line "Your account is gone").
+
+**State 06:19 EST 2026-12-27.** K3s is built and pushed at 9d9016706dd0b33fe2c4f5d2b329000d98ed780f (Sol 7530a44f; +321 -29 with tests; 16 planted faults red). Fresh Astra fb481aa1 (codex-work, because codex-personal is near its 5-hour limit) and fresh Opus d96088e6 (claude5) have the go, brief T-053/k3s-review-brief.md. The orchestrator's own run of all staff tests, the lock scan, typecheck and lint is under way.
+
+### State 2026-12-27 06:26: staff menu K3s, first review round (T-053, T-055)
+Head 9d9016706dd0b33fe2c4f5d2b329000d98ed780f. Astra (fb481aa1): T-053 FAIL (T-053.71), T-055 PASS (T-055.55).
+Findings: F-T-053-850 MAJOR regression (the restart advice disappears behind a kept receipt while the reader is still gone);
+F-T-053-851 MAJOR new ("No other open report." above an offer of one more); F-T-053-852 MINOR pre-existing (a failed pair read can open a closed sibling).
+Opus (d96088e6) is still reading. One joint repair round follows its verdict. Evidence: ship/reports/review-artifacts/T-053/k3s-s/.
+#213 waits for the human (D-587 PENDING). #214 waits for GitHub's long check.

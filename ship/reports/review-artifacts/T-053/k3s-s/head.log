@@ -1,0 +1,655 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: live read
+Refresh live read elapsed 2 hits 1
+
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: live read
+live read [
+  'A code was made. Your account is gone. Nothing could be read. Start the command again.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'A code was made.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'A code was made.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> '
+] [
+  { action: 'invite', report_id: null },
+  { action: 'list', report_id: null },
+  { action: 'close_account', report_id: null }
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: live read 243ms
+   → expected [ 1, +0, +0 ] to deeply equal [ 1, 1, +0 ]
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: busy read
+Refresh busy read elapsed 0 hits 1
+
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: busy read
+busy read [
+  'A code was made. Your account is gone. Nothing could be read. Start the command again.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'A code was made.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'A code was made.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> '
+] [
+  { action: 'invite', report_id: null },
+  { action: 'list', report_id: null },
+  { action: 'close_account', report_id: null }
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: busy read 243ms
+   → expected [ 1, +0, +0 ] to deeply equal [ 1, 1, +0 ]
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: slow read
+Refresh slow read elapsed 2001 hits 1
+
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: slow read
+slow read [
+  'A code was made. Your account is gone. Nothing could be read. Start the command again.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'A code was made.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'A code was made.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> '
+] [
+  { action: 'invite', report_id: null },
+  { action: 'list', report_id: null },
+  { action: 'close_account', report_id: null }
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: slow read 2238ms
+   → expected [ 1, +0, +0 ] to deeply equal [ 1, 1, +0 ]
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: no typo
+Refresh no typo elapsed 1 hits 1
+
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: no typo
+no typo [
+  'A code was made. Your account is gone. Nothing could be read. Start the command again.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'A code was made.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'A code was made.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> '
+] [
+  { action: 'invite', report_id: null },
+  { action: 'close_account', report_id: null }
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: no typo 193ms
+   → expected [ 1, +0, +0 ] to deeply equal [ 1, 1, +0 ]
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: no receipt
+Refresh no receipt elapsed 1 hits 1
+
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: no receipt
+no receipt [
+  'Your account is gone. Nothing could be read. Start the command again.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  'Your account is gone. Nothing could be read. Start the command again.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> ',
+  '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> '
+] [
+  { action: 'list', report_id: null },
+  { action: 'close_account', report_id: null }
+]
+
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: no receipt 181ms
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: arrives
+arrives 3 [ 'first' ] Report: other, from a profile, 2026-12-27 11:21 UTC (2 of 2)
+Words of the reporter:
+│ First report
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h12_nWdTOo
+Interests and languages of the reported account:
+│ music
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 2, by 0 other people; 2 by this reporter.
+Of the other reports, closed as no breach: 1, as false: 0.
+  other: 2 by 1 person
+Earlier decisions: none
+
+Reporter:
+│ h11_RYNu4M
+Reports by this person: 3 about 1 person; closed as no breach: 1, as false: 0.
+
+No other open report.
+p preserve, s suspend, x ban, c close, m more reports (1), b back: 
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: arrives 253ms
+   → expected 'Report: other, from a profile, 2026-1…' not to match /No other open report\.[\s\S]*m more r…/
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: both closed
+both closed 3 [ 'first' ] Report: other, from a profile, 2026-12-27 11:21 UTC
+Closed by s2 on 2026-12-27 11:22 UTC: no breach
+Note on the result:
+│ Checked.
+Words of the reporter:
+│ First report
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h14_3yVKn7
+Interests and languages of the reported account:
+│ music
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 1, by 0 other people; 1 by this reporter.
+Of the other reports, closed as no breach: 1, as false: 0.
+  other: 1 by 1 person
+Earlier decisions: none
+
+Reporter:
+│ h13_WD1nvC
+Reports by this person: 2 about 1 person; closed as no breach: 2, as false: 0.
+
+No other open report.
+p preserve, s suspend, x ban, b back: 
+
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: both closed 254ms
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: current closed
+current closed 3 [ 'first', 'other' ] Report: other, from a profile, 2026-12-27 11:22 UTC
+Words of the reporter:
+│ Other report
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h16_bgAVSd
+Interests and languages of the reported account:
+│ music
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 1, by 0 other people; 1 by this reporter.
+Of the other reports, closed as no breach: 1, as false: 0.
+  other: 1 by 1 person
+Earlier decisions: none
+
+Reporter:
+│ h15_PAI8ql
+Reports by this person: 2 about 1 person; closed as no breach: 1, as false: 0.
+p preserve, s suspend, x ban, c close, b back: 
+
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: current closed 222ms
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: pair fails
+pair fails 3 [ 'first', 'other' ] Report: other, from a profile, 2026-12-27 11:22 UTC (2 of 2)
+Words of the reporter:
+│ Other report
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h18_6_LKuf
+Interests and languages of the reported account:
+│ music
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 1, by 0 other people; 1 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+  other: 1 by 1 person
+Earlier decisions: none
+
+Reporter:
+│ h17_8mQGhU
+Reports by this person: 2 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, c close, m more reports (1), b back: 
+
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: pair fails 226ms
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: pair fails and sibling closed
+pair fails and sibling closed 3 [ 'first', 'other' ] Report: other, from a profile, 2026-12-27 11:22 UTC
+Closed by s2 on 2026-12-27 11:22 UTC: no breach
+Note on the result:
+│ Checked.
+Words of the reporter:
+│ Other report
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h20_forYJ0
+Interests and languages of the reported account:
+│ music
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 1, by 0 other people; 1 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+  other: 1 by 1 person
+Earlier decisions: none
+
+Reporter:
+│ h19_Y0ChpL
+Reports by this person: 2 about 1 person; closed as no breach: 1, as false: 0.
+p preserve, s suspend, x ban, m more reports (1), b back: 
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: pair fails and sibling closed 226ms
+   → expected [ 'first', 'other' ] to deeply equal [ 'first' ]
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: reread fails
+reread fails 3 [ 'first' ] It could not be read. Nothing is shown.
+Open reports: 1 in 1 lines. Page 1.
+1. other, profile, 0 h old, opened
+Number to open, n next, p previous, b back: 
+
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: reread fails 221ms
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 1
+1 [
+  1, 1, 1, 1,
+  1, 1, 0
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 1 181ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 2
+2 [
+  1, 1, 1, 1,
+  1, 1, 0
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 2 179ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 3
+3 [
+  1, 1, 1, 1,
+  1, 1, 1, 1
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 3 171ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 4
+4 [
+  1, 1, 1, 1,
+  1, 1, 1, 0
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 4 179ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then q
+q [ 1, 1, 1, 1, 1 ]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then q 216ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then too narrow
+too narrow [
+  1, 1, 1, 1,
+  1, 1, 1
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then too narrow 224ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+stdout | ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then failed read
+failed read [
+  1, 1, 1, 1,
+  1, 1, 1
+]
+
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then failed read 290ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 763 self 244ms
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 763 staff 253ms
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 763 same time 214ms
+ × ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 763 null line 212ms
+   → new row for relation "accounts" violates check constraint "accounts_closed_check"
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 763 successor during prompt 215ms
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 767 repeated failures beside an uncertain closing in order 255ms
+ ✓ ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 767 repeated failures on report and list after refused preserve 249ms
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 11 passed (25)
+   Start at  06:22:31
+   Duration  8.95s (tests 92%, transform 5%, import 2%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: live read
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: busy read
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: slow read
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 783 restart after a decision + unknown handle: no typo
+AssertionError: expected [ 1, +0, +0 ] to deeply equal [ 1, 1, +0 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   1,
++   0,
+    0,
+  ]
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:69:46
+     67|     const end=pages.slice(-3)
+     68|     console.log(mode,end,await t.lines())
+     69|     expect(end.map(s=>count(s,READER_GONE))).toEqual([1,1,0])
+       |                                              ^
+     70|     if(mode!=="no receipt")expect(end.map(s=>count(s,CODE_MADE))).toEq…
+     71|     expect((await t.lines()).filter(l=>l.action==="list")).toHaveLengt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: arrives
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to match /No other open report\.[\s\S]*m more r…/
+
+- Expected:
+/No other open report\.[\s\S]*m more reports \(1\)/
+
++ Received:
+"Report: other, from a profile, 2026-12-27 11:21 UTC (2 of 2)
+Words of the reporter:
+│ First report
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h12_nWdTOo
+Interests and languages of the reported account:
+│ music
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 2, by 0 other people; 2 by this reporter.
+Of the other reports, closed as no breach: 1, as false: 0.
+  other: 2 by 1 person
+Earlier decisions: none
+
+Reporter:
+│ h11_RYNu4M
+Reports by this person: 3 about 1 person; closed as no breach: 1, as false: 0.
+
+No other open report.
+p preserve, s suspend, x ban, c close, m more reports (1), b back: "
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:101:28
+     99|     if(mode==="arrives"){
+    100|       expect(n).toBeGreaterThanOrEqual(2)
+    101|       expect(pages[3]).not.toMatch(/No other open report\.[\s\S]*m mor…
+       |                            ^
+    102|     }else if(mode==="both closed"){
+    103|       expect(pages[3]).toContain("No other open report.")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 762: pair fails and sibling closed
+AssertionError: expected [ 'first', 'other' ] to deeply equal [ 'first' ]
+
+- Expected
++ Received
+
+  [
+    "first",
++   "other",
+  ]
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:109:22
+    107|       expect(pages[3]).toContain("could not be read")
+    108|     }else if(mode==="pair fails and sibling closed"){
+    109|       expect(opened).toEqual(["first"])
+       |                      ^
+    110|     }else expect(opened).toEqual(["first","other"])
+    111|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 1
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Type the exact handle: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > A code was made.
++ Open reports: 0 in 0 lines. Page 1.
++ Number to open, n next, p previous, b back: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:125:41
+    123|     console.log(mode,counts)
+    124|     expect(counts.every(n=>n<=1)).toBe(true)
+    125|     expect(pages.slice(9).join("")).not.toContain("No account has that…
+       |                                         ^
+    126|     expect(counts.slice(0,5)).toEqual([1,1,1,1,1])
+    127|     if(mode!=="q")expect(counts[5]).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 2
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Type the exact handle: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > In force now: 0. Page 1.
++ Type the number of a line to lift it.
++
++ A code was made.
++ n next, p previous, b back: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:125:41
+    123|     console.log(mode,counts)
+    124|     expect(counts.every(n=>n<=1)).toBe(true)
+    125|     expect(pages.slice(9).join("")).not.toContain("No account has that…
+       |                                         ^
+    126|     expect(counts.slice(0,5)).toEqual([1,1,1,1,1])
+    127|     if(mode!=="q")expect(counts[5]).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 3
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Type the exact handle: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Did this person have an account before? (yes/no) A code was made.
++
++ A plain code brings no blocks along. If they had an account before, go back and answer yes.
++ Type new to do it, or anything else to go back: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. Nothing was done.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:125:41
+    123|     console.log(mode,counts)
+    124|     expect(counts.every(n=>n<=1)).toBe(true)
+    125|     expect(pages.slice(9).join("")).not.toContain("No account has that…
+       |                                         ^
+    126|     expect(counts.slice(0,5)).toEqual([1,1,1,1,1])
+    127|     if(mode!=="q")expect(counts[5]).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then 4
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Type the exact handle: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Type the exact handle: A code was made.
++
++ Close this account because the person lost their phone.
++ │ h26_NCXoO5
++ Account since: 2026-12-27 UTC.
++ Last used on this phone: about not known.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type close to do it, or anything else to go back: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Nothing was done.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:125:41
+    123|     console.log(mode,counts)
+    124|     expect(counts.every(n=>n<=1)).toBe(true)
+    125|     expect(pages.slice(9).join("")).not.toContain("No account has that…
+       |                                         ^
+    126|     expect(counts.slice(0,5)).toEqual([1,1,1,1,1])
+    127|     if(mode!=="q")expect(counts[5]).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then q
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Type the exact handle: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:125:41
+    123|     console.log(mode,counts)
+    124|     expect(counts.every(n=>n<=1)).toBe(true)
+    125|     expect(pages.slice(9).join("")).not.toContain("No account has that…
+       |                                         ^
+    126|     expect(counts.slice(0,5)).toEqual([1,1,1,1,1])
+    127|     if(mode!=="q")expect(counts[5]).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then too narrow
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Type the exact handle: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. Window is too narrow (under 24 columns). Make it wider to read reports.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:125:41
+    123|     console.log(mode,counts)
+    124|     expect(counts.every(n=>n<=1)).toBe(true)
+    125|     expect(pages.slice(9).join("")).not.toContain("No account has that…
+       |                                         ^
+    126|     expect(counts.slice(0,5)).toEqual([1,1,1,1,1])
+    127|     if(mode!=="q")expect(counts[5]).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 820 typo then failed read
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Type the exact handle: Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:125:41
+    123|     console.log(mode,counts)
+    124|     expect(counts.every(n=>n<=1)).toBe(true)
+    125|     expect(pages.slice(9).join("")).not.toContain("No account has that…
+       |                                         ^
+    126|     expect(counts.slice(0,5)).toEqual([1,1,1,1,1])
+    127|     if(mode!=="q")expect(counts[5]).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  ../../../../data/k3s-s/extra.probe.test.ts > staff command K3s menu and decision notices > 763 null line
+error: new row for relation "accounts" violates check constraint "accounts_closed_check"
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ sql src/staff/test-read-fixtures.ts:14:62
+     12|   let db: Awaited<ReturnType<typeof isolatedDatabase>>;
+     13|   let made = 0;
+     14|   const sql = async (text: string, args: unknown[] = []) => (await db.…
+       |                                                              ^
+     15|   beforeAll(async () => { db = await isolatedDatabase(); }, 40_000);
+     16|   afterAll(async () => { await db?.close(); });
+ ❯ Object.account src/staff/test-read-fixtures.ts:26:5
+ ❯ ../../../../data/k3s-s/extra.probe.test.ts:133:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 460, severity: 'ERROR', code: '23514', detail: 'Failing row contains (acct_sYeobpSewFdgMSSX5bx4WgM7, null, h36_x4WgM7, null, 2026-12-16, t, declared, closed, {music}, {en}, t, null, f, 1, 2000036, 2026-12-27 11:22:39.647295+00, null, null, null, 2026-12-27 11:22:39.647+00, t, null, null, , null).', hint: undefined, position: undefined, internalPosition: undefined, internalQuery: undefined, where: undefined, schema: 'suite_px9xwwudmixaaozmcrh6krxz', table: 'accounts', dataType: undefined, constraint: 'accounts_closed_check', file: 'execMain.c', routine: 'ExecConstraints' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+

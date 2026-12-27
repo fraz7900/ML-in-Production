@@ -1,0 +1,397 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes 378ms
+   → expected 'Report: other, from a profile, 2026-1…' to contain 'No other open report.'
+   → expected [ …(2) ] to deeply equal [ { action: 'open_report', …(1) } ]
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word 291ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'This person has had another account s…'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'Look up this person\'s newest handle …'
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Type code'
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail 285ms
+   → expected 2 to be 1 // Object.is equality
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives 314ms
+   → expected 'Your account is gone. Nothing could b…' not to contain 'Your account is gone. Nothing could b…'
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: keeps the restart advice once when the refresh is busy 269ms
+   → expected +0 to be 1 // Object.is equality
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter 250ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Window is too narrow'
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the warning when the window narrowed during confirmation 256ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Window is too narrow'
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false) 251ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true) 320ms
+   → expected +0 to be 1 // Object.is equality
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status 333ms
+   → expected 'Report: other, from a profile, 2026-1…' to contain 'The person was banned at that moment.…'
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling 261ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code 230ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails 302ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails 295ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code 278ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history 240ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite 189ms
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 7 passed (17)
+   Start at  06:22:49
+   Duration  6.35s (tests 88%, transform 8%, import 4%)
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED base read.ts
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED base decisions.ts
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED base menu.ts
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'No other open report.'
+
+- Expected
++ Received
+
+- No other open report.
++ Report: other, from a profile, 2026-12-27 11:22 UTC
++ Words of the reporter:
++ │ First report
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h2_-R87Ce
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 1, by 0 other people; 1 by this reporter.
++ Of the other reports, closed as no breach: 1, as false: 0.
++   other: 1 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_6Bmzjk
++ Reports by this person: 2 about 1 person; closed as no breach: 1, as false: 0.
++ p preserve, s suspend, x ban, c close, b back: 
+
+ ❯ src/staff/k3s-menu.test.ts:61:27
+     59|     }, "b", "b", "q"]);
+     60|     expect(pages[3]).toContain("First report");
+     61|     expect.soft(pages[3]).toContain("No other open report.");
+       |                           ^
+     62|     expect((await t.lines()).filter((row) => row.action === "open_repo…
+     63|       { action: "open_report", report_id: current },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes
+AssertionError: expected [ …(2) ] to deeply equal [ { action: 'open_report', …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "action": "open_report",
+      "report_id": "rpt_lP5QkC4CoCBkXgJS6-5ppjQh",
+    },
++   {
++     "action": "open_report",
++     "report_id": "rpt_lP5QkC4CoCBkXgJS6-5ppjQh",
++   },
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:62:106
+     60|     expect(pages[3]).toContain("First report");
+     61|     expect.soft(pages[3]).toContain("No other open report.");
+     62|     expect((await t.lines()).filter((row) => row.action === "open_repo…
+       |                                                                                                          ^
+     63|       { action: "open_report", report_id: current },
+     64|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'This person has had another account s…'
+
+- Expected
++ Received
+
+- This person has had another account since.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ This account is already closed. Make a linked invitation code for it.
++ │ h3_E350Om
++ Account since: 2026-12-27 UTC.
++ Closed: 2026-12-27 UTC.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type code to do it, or anything else to go back: 
+
+ ❯ src/staff/k3s-menu.test.ts:77:27
+     75|     }];
+     76|     const pages = await play(inputs);
+     77|     expect.soft(pages[2]).toContain("This person has had another accou…
+       |                           ^
+     78|     expect.soft(pages[2]).toContain("Look up this person's newest hand…
+     79|     expect(pages[2]).not.toContain("Type code");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'Look up this person\'s newest handle …'
+
+- Expected
++ Received
+
+- Look up this person's newest handle instead.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ This account is already closed. Make a linked invitation code for it.
++ │ h3_E350Om
++ Account since: 2026-12-27 UTC.
++ Closed: 2026-12-27 UTC.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type code to do it, or anything else to go back: 
+
+ ❯ src/staff/k3s-menu.test.ts:78:27
+     76|     const pages = await play(inputs);
+     77|     expect.soft(pages[2]).toContain("This person has had another accou…
+     78|     expect.soft(pages[2]).toContain("Look up this person's newest hand…
+       |                           ^
+     79|     expect(pages[2]).not.toContain("Type code");
+     80|     expect(pages[2]).not.toContain(newest.handle);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Type code'
+
+- Expected
++ Received
+
+- Type code
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ This account is already closed. Make a linked invitation code for it.
++ │ h3_E350Om
++ Account since: 2026-12-27 UTC.
++ Closed: 2026-12-27 UTC.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type code to do it, or anything else to go back: 
+
+ ❯ src/staff/k3s-menu.test.ts:79:26
+     77|     expect.soft(pages[2]).toContain("This person has had another accou…
+     78|     expect.soft(pages[2]).toContain("Look up this person's newest hand…
+     79|     expect(pages[2]).not.toContain("Type code");
+       |                          ^
+     80|     expect(pages[2]).not.toContain(newest.handle);
+     81|     const issued = await play(["4", newest.handle, "code", "", "q"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/staff/k3s-menu.test.ts:101:77
+     99|     expect(failedReads).toBe(2);
+    100|     expect(pages.at(-1)).toContain(MENU);
+    101|     expect(count(pages.at(-1)!, "It could not be read. Nothing is show…
+       |                                                                             ^
+    102|   });
+    103|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives
+AssertionError: expected 'Your account is gone. Nothing could b…' not to contain 'Your account is gone. Nothing could b…'
+
+- Expected
++ Received
+
+  Your account is gone. Nothing could be read. Start the command again.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ src/staff/k3s-menu.test.ts:113:26
+    111|     expect(pages[1]).toContain(READER_GONE);
+    112|     expect(pages[2]).toContain(READER_GONE);
+    113|     expect(pages[3]).not.toContain(READER_GONE);
+       |                          ^
+    114|     expect(pages[4]).toContain("Open reports:");
+    115|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: keeps the restart advice once when the refresh is busy
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/staff/k3s-menu.test.ts:130:25
+    128|     } } as unknown as Pool;
+    129|     const pages = await play(["1", () => { busy = true; return ""; }, …
+    130|     expect(failedReads).toBe(1);
+       |                         ^
+    131|     expect([pages[1]!, pages[2]!].map((page) => count(page, READER_GON…
+    132|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Window is too narrow'
+
+- Expected
++ Received
+
+- Window is too narrow
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Window is too narrow (under 24 columns). Make it wider to read reports.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ src/staff/k3s-menu.test.ts:138:26
+    136|     const pages = await play(["3", () => { columns = 120; return ""; }…
+    137|     expect(count(pages[1]!, "Window is too narrow")).toBe(1);
+    138|     expect(pages[2]).not.toContain("Window is too narrow");
+       |                          ^
+    139|   });
+    140|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the warning when the window narrowed during confirmation
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Window is too narrow'
+
+- Expected
++ Received
+
+- Window is too narrow
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Window is too narrow (under 24 columns). Make it wider to read reports.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > 
+
+ ❯ src/staff/k3s-menu.test.ts:148:26
+    146|     }, "q"], { width: () => columns });
+    147|     expect(count(pages[3]!, "Window is too narrow")).toBe(1);
+    148|     expect(pages[4]).not.toContain("Window is too narrow");
+       |                          ^
+    149|     expect(await t.sql("SELECT 1 FROM invitations")).toEqual([]);
+    150|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false)
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'No account has that handle.'
+
+- Expected
++ Received
+
+- No account has that handle.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A code was made. No account has that handle.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ Close this account because the person lost their phone.
++ │ h10_rO2LLD
++ Account since: 2026-12-27 UTC.
++ Last used on this phone: about not known.
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Type close to do it, or anything else to go back: 
+
+ ❯ src/staff/k3s-menu.test.ts:162:26
+    160|     expect(count(pages[6]!, CODE_MADE)).toBe(1);
+    161|     expect(pages[8]).toContain("Type close");
+    162|     expect(pages[8]).not.toContain(missing);
+       |                          ^
+    163|     expect(count(pages[8]!, CODE_MADE)).toBe(1);
+    164|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/staff/k3s-menu.test.ts:163:41
+    161|     expect(pages[8]).toContain("Type close");
+    162|     expect(pages[8]).not.toContain(missing);
+    163|     expect(count(pages[8]!, CODE_MADE)).toBe(1);
+       |                                         ^
+    164|   });
+    165|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'The person was banned at that moment.…'
+
+- Expected
++ Received
+
+- The person was banned at that moment. Nothing was done.
++ Report: other, from a profile, 2026-12-27 10:22 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h12_hm2FkZ
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: 2
++   2026-12-27 11:22 UTC: ban, reason: rules
++   2026-12-27 11:22 UTC: lift
++
++ Reporter:
++ │ h13_dAZu2x
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ The person is banned. Nothing was done.
++ p preserve, s suspend, x ban, c close, b back: 
+
+ ❯ src/staff/k3s-menu.test.ts:180:22
+    178|     } } });
+    179|     expect(pages[5]).toContain("Now: active");
+    180|     expect(pages[5]).toContain("The person was banned at that moment. …
+       |                      ^
+    181|   });
+    182|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
