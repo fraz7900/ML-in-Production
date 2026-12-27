@@ -8,7 +8,7 @@ import { ReportWords } from "../src/ui/ReportWords";
 import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 import { FRIEND, jsonResponse } from "../test-support/fixtures";
 import { mountShimmed } from "../test-support/reactShim";
-import { makeGuardClock } from "../test-support/safetyHelpers";
+import { confirmBlock, makeGuardClock } from "../test-support/safetyHelpers";
 import { deferred } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
@@ -73,7 +73,7 @@ function world() {
     clock.pass();
     press("Harassment");
     return {
-      button, press, tree, unmount: mounted.unmount,
+      button, press, tree, unmount: mounted.unmount, advanceGuard: clock.pass,
       words: () => field()?.value,
       type: (words: string) => field()!.onChange!(words),
     };
@@ -82,7 +82,7 @@ function world() {
     const target = TARGETS[at];
     return box.draftFor(FRIEND, `${target.context}\0${"messageId" in target ? target.messageId : ""}`);
   };
-  return { box, form, draft, answer, fetchImpl, timeout: () => jest.advanceTimersByTimeAsync(SAFETY_ANSWER_LIMIT_MS) };
+  return { box, form, draft, answer, replies, fetchImpl, timeout: () => jest.advanceTimersByTimeAsync(SAFETY_ANSWER_LIMIT_MS) };
 }
 
 function sent(at: Place, words = WORDS) {
@@ -242,4 +242,56 @@ test("838 L4: after a late receipt, retyping the sent words does not enable anot
   expect(form.button("Send report")?.disabled).toBe(true);
   form.press("Send report");
   expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+});
+
+describe.each(["report", "block"] as const)("846: %s retry", (kind) => {
+  test.each(["500", "400", "no answer", "204", "204 after timeout"] as const)(
+    "leaves the closed outbox empty after %s",
+    async (outcome) => {
+      const t = world();
+      const form = t.form("chat");
+      if (kind === "report") {
+        form.type(WORDS);
+        form.press("Send report");
+      } else {
+        form.advanceGuard();
+        await confirmBlock(form.press, form.advanceGuard);
+      }
+      expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+      await t.timeout();
+      form.unmount();
+      expect(t.box.getSnapshot()[0]?.requests.map((request) => request.kind)).toEqual([kind]);
+
+      const retry = t.box.retry(FRIEND);
+      expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+      const held = () => Object.fromEntries(Object.entries(t.box)
+        .filter((entry): entry is [string, Map<unknown, unknown> | Set<unknown>] =>
+          (entry[1] instanceof Map || entry[1] instanceof Set) && entry[1].size > 0)
+        .map(([name, entries]) => [name, [...entries]]));
+      expect(held()).toHaveProperty("written");
+      if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      t.box.close();
+      expect(held()).toEqual({});
+
+      if (outcome === "500" || outcome === "400") {
+        const status = Number(outcome);
+        t.replies[1]!.resolve(jsonResponse({ error: status === 400 ? "invalid_request" : "internal" }, status));
+      } else if (outcome === "204") {
+        await t.answer(1);
+      } else {
+        await t.timeout();
+      }
+      await retry;
+      expect(held()).toEqual({});
+      expect(t.box.getSnapshot()).toEqual([]);
+      expect(t.box.getWaitingThanks()).toBeNull();
+
+      if (outcome === "204 after timeout") {
+        await t.answer(1);
+        expect(held()).toEqual({});
+        expect(t.box.getSnapshot()).toEqual([]);
+        expect(t.box.getWaitingThanks()).toBeNull();
+      }
+    },
+  );
 });

@@ -521,6 +521,7 @@ export class SafetyOutbox implements ScopeOwned {
       this.failed(request, error);
     }
     this.settled(since);
+    if (this.closed) return;
     // `block.applied`, or a late success of an equal report, can arrive although this answer says otherwise.
     // A failed report retry that was already accepted earlier tidies up without emitting a second receipt; blocks always keep `unseen = true`.
     if (accepted || this.deliveredAfter(key, since)) return this.sent(request, accepted || request.kind === "block");
