@@ -11,7 +11,7 @@ interface Segment { file: string; name: string; line: number; text: string }
 const OLD_HELPERS = ["lockAccounts", "lockFriendship", "lockActiveFriendship", "activeFriendship", "lockCall"];
 const PATTERNS: Array<[LockKind, RegExp]> = [
   ["row-lock", /\bFOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)\b/],
-  ["advisory-session", /\bpg_(?:try_)?advisory_(?:lock|unlock)(?:_all|_shared)?\s*\(/],
+  ["advisory-session", /\bpg_(?:try_)?advisory_(?:lock|unlock)(?:_all|_shared)?\s*\(/i],
   ["advisory-xact", /\bpg_(?:try_)?advisory_xact_lock(?:_shared)?\s*\(/],
   ["helper-call", new RegExp(`\\b(?:${OLD_HELPERS.join("|")})\\s*\\(`)],
   ["implicit-update", /\bUPDATE (?:friendships|accounts)\b/],
@@ -57,6 +57,46 @@ const NOTICE_KEY = "lockNoticeKey";
 const NOTICE_KEY_CALL = /\blockNoticeKey\s*\(/;
 const NEGATED_FIRST = /pg_advisory_xact_lock(?:_shared)?\s*\(\s*-\s*\$\d/;
 const NEGATED_FIRST_ALL = new RegExp(NEGATED_FIRST.source, "g");
+// The talk key T (S0-13, T-041 S6): a 0 second int, exclusive only, so it shares no key space with A, P, C or R.
+const TALK_KEY = "lockTalkKeys";
+// Any key written ($n, 0) or (lock_seq, 0), in either mode.
+const ZERO_SECOND =
+  /pg_(?:try_)?advisory_xact_lock(?:_shared)?\s*\(\s*(?:\$\d+|(?:\w+\.)?lock_seq)(?:::\w+)?\s*,\s*0(?:::\w+)?\s*\)/;
+const ZERO_SECOND_EXCLUSIVE = /pg_advisory_xact_lock\s*\(\s*\$\d+(?:::\w+)?\s*,\s*0(?:::\w+)?\s*\)/g;
+// The two people, named by two different expressions, and the people of a pair-key call: `[x, y]` or a name of two.
+const PERSON = String.raw`[\w.]+(?:\[\d\])?!?`;
+const TALK_CALL_ARGS = new RegExp(String.raw`^\s*\(\s*\w+\s*,\s*(${PERSON})\s*,\s*(${PERSON})\s*,?\s*\)`);
+const PAIR_PEOPLE = new RegExp(String.raw`^\s*\(\s*\w+\s*,\s*(?:\[\s*(${PERSON})\s*,\s*(${PERSON})\s*,?\s*\]|([\w.]+))\s*,`);
+// Keys that come before the talk keys in the order (F-T-041-1881), beside the pair keys, which lockMembership and lockCall
+// reach; the call key has its own rule.
+const EARLIER_KEYS = ["lockAccountForStatus", NOTICE_KEY];
+// A statement that locks a row or a table, or writes one.
+const ROW_TOUCH =
+  /\b(?:FOR (?:NO KEY UPDATE|UPDATE|KEY SHARE|SHARE)|LOCK TABLE|MERGE INTO|INSERT INTO|DELETE FROM|UPDATE (?:ONLY )?[\w.]+(?: (?:AS )?\w+)? SET)\b/i;
+// T-053 K1: a string that reads as a statement, and all the statements staff/store.ts may run (F-T-053-214).
+const SQL_STATEMENT = /^(?:SELECT|INSERT|UPDATE|DELETE|MERGE|TRUNCATE|ALTER|DROP|CREATE|LOCK|WITH|COPY|SET|DO|CALL|GRANT|REVOKE)\b/i;
+const STAFF_STORE_SQL = /^(?:SELECT [^()]* FROM reports WHERE id = \$1 FOR NO KEY UPDATE|UPDATE reports SET (?:(?!\b(?:SELECT|FROM)\b).)* WHERE id = \$1|INSERT INTO staff_log \([\w, ]+\) VALUES \([$\d, ]+\))$/i;
+// LOCK with `reports` anywhere in its list of tables.
+const LOCKS_REPORTS = /\bLOCK\s+(?:TABLE\s+)?(?:ONLY\s+)?(?:[\w.]+\s*\*?\s*,\s*(?:ONLY\s+)?)*(?:\w+\.)?reports\b/i;
+// F-T-041-1882: a string constant of a file, and a name handed to query() or one() as the statement.
+const SQL_CONSTANT = /\bconst (\w+) = (["'`])((?:\\[\s\S]|(?!\2)[\s\S])*)\2/g;
+const MODULE_CONSTANT = /^(?:export )?const \w+ = (["'`])(?:\\[\s\S]|(?!\1)[\s\S])*\1;?/gm;
+const PASSED_SQL = /\b(?:query|one)\b[^();]*\(\s*(?:\w+\s*,\s*)?([A-Za-z_]\w*)\s*[,)]/g;
+// T-048 S3a: a 0 as SQL may write it in these keys, with or without a cast.
+const ZERO = String.raw`\s*0(?:\s*::\s*\w+)?\s*`;
+// Every exclusive transaction key whose first int is written as 0; the capture is the second int. With 0 it is the
+// replacement key, otherwise an account key A(x), which is exclusive only for a change of the account's status.
+const EXCLUSIVE_ZERO = new RegExp(String.raw`pg_(?:try_)?advisory_xact_lock\s*\(${ZERO},\s*([^),:]+)`, "gi");
+// The replacement key in the shared mode, which conflicts with it all the same (F-T-048-141).
+const SHARED_REPLACEMENT = new RegExp(String.raw`pg_(?:try_)?advisory_xact_lock_shared\s*\(${ZERO},${ZERO}\)`, "i");
+// Every other exclusive transaction key with two ints (F-T-048-124, 166): a first int not written as 0, then a comma.
+// Such a key may still be (0, x), so it belongs to one of the helpers of db.ts below.
+// Unseen (F-T-048-203): a first int with brackets three deep, such as f(g(h(1))), or deeper; a quoted function name; a
+// name or statement put together from several pieces; a comment between the name and its bracket; a lock taken by a
+// function or migration in SQL; in the shared mode a 0 passed as a value or written some other way, such as (0); and a
+// session lock on the line of a function declaration, which S0-5 passes over.
+const EXCLUSIVE_TWO_INTS = new RegExp(
+  String.raw`pg_(?:try_)?advisory_xact_lock\s*\((?!${ZERO},)(?:[^(),]|\((?:[^()]|\([^()]*\))*\))*,`, "gi");
 // A transaction key inside a `pool.query(...)` statement, which may span lines (a statement ends at its `;`).
 const POOL_KEY = /\bpool\s*\.\s*query\b[^;]*?pg_(?:try_)?advisory_xact_lock/g;
 const BOUNDARY = /^(?:export )?(?:async )?function (\w+)|^(?:export )?const (\w+) = (?:async )?\(|^\s+app\.(get|post|put)\("([^"]+)"/;
@@ -176,8 +216,18 @@ function sqlStatements(code: string, prepare = (sql: string) => sql): Array<{ te
 // F-T-041-621: SQL comments are removed while the lines are still apart (a line break may be written as `\n`), so `--` ends at
 // its line. One pattern for both kinds: whichever starts first wins. A `--` or `/*` inside an SQL string value counts too.
 // F-T-041-661: the literal is read as written in the source, so a continued line is joined and `\t` is white space first.
-const stripSqlComments = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\t/g, " ").replace(/\\[nr]/g, "\n")
-  .replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, " ");
+// F-T-041-1602, 1623: a line is continued only after an odd number of backslashes.
+const stripSqlComments = (sql: string) => sql.replace(/(?<!\\)((?:\\\\)*)\\\r?\n/g, "$1").replace(/\\t/g, " ")
+  // F-T-041-1722: `\\n` in the source is a backslash and a letter in the SQL, no line break.
+  .replace(/(?<!\\)((?:\\\\)*)\\[nr]/g, "$1\n").replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, " ");
+
+// F-T-041-1621, 1622: the text on which S0-12b counts brackets, as long as `sql`. Dollar-quoted text is blanked (`$${` is a
+// numbered parameter, not the start of it) and an escaped quote loses its backslash. Nothing is removed from what is judged.
+// An ordinary quoted value is stepped over, so that two `'$$'` do not pair up (F-T-041-1521).
+const forBrackets = (sql: string) => sql
+  .replace(/('(?:[^']|'')*')|\$([A-Za-z_]\w*)?\$(?!\{)[\s\S]*?\$\2\$/g,
+    (quoted: string, value?: string) => value ?? " ".repeat(quoted.length))
+  .replace(/\\(?=['`])/g, " ");
 
 // F-T-029-2721: what S5d-2 refuses on a literal that names accounts, without reading any table. LOCK BOTH is never SQL.
 const LOCK_WORDS = /(?:\b|\d)FOR\b.*\b(?:UPDATE|SHARE)\b|\bLOCK\b(?!\s+BOTH\b)/i;
@@ -260,6 +310,24 @@ function segmentLocks(segment: Segment): { code: string; locks: SqlLock[] } {
 function locksAccountRows(code: string): boolean {
   return sqlStatements(code).some(({ text, start, end }) =>
     ACCOUNT_WRITE.test(text) || rowLocks(text, start, end).some((lock) => lock.tables.includes("accounts")));
+}
+
+// T-052 E2b (F-T-052-61, 82): the proof of an account key comes from db.ts alone. The ordinary ways to write a cast to it, or
+// to give it another name, are refused in any file given here, tests included; a comment line may name them. This is the
+// second line only: what gets past it (`as never`, a type built from another) keyHolds refuses when the server runs.
+const KEY_CAST = new RegExp([
+  String.raw`\bas\s+(?:import\([^)]*\)\s*\.\s*)?AccountKey\b`, // as, also across a line break
+  String.raw`(?<![\w\]])<\s*AccountKey\s*>`, // the angle form; a name before the bracket makes it a generic
+  String.raw`\bAccountKey\s+as\s+\w`, // a renamed import or export
+  String.raw`\btype\s+\w+\s*=\s*AccountKey\s*(?:;|$)`, // another name for it
+].join("|"), "gm");
+export function keyCastViolations(sources: ReadonlyMap<string, string>): RuleViolation[] {
+  return [...sources].flatMap(([file, source]) => {
+    if (file === "db.ts") return [];
+    const code = source.replace(/^[ \t]*(?:\/\/|\*).*$/gm, "");
+    return [...code.matchAll(KEY_CAST)].map((found) => ({ rule: "T-052 a cast to AccountKey outside db.ts", file,
+      line: code.slice(0, found.index).split("\n").length, text: found[0].replace(/\s+/g, " ") }));
+  });
 }
 
 export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolation[] {
@@ -386,7 +454,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   for (const segment of all) {
     if (segment.name !== NOTICE_KEY && !NOTICE_KEY_CALL.test(stripComments(segment.text))) continue;
     const taken = calledNames(inTransaction(segment.text))
-      .filter((name) => name === keyFn?.name || name === CALL_KEY || forbidden.has(name));
+      .filter((name) => name === keyFn?.name || name === CALL_KEY || name === TALK_KEY || forbidden.has(name));
     if (taken.length > 0) out.push(violation("S0-7 a notice job takes only R and the pair_notice row", segment, segment.name));
   }
   // S0-8 (T-029 S2a0, D-200): row-lock modes on calls. A grant takes FOR UPDATE; the consent OFF's live-call lock takes FOR KEY SHARE
@@ -404,7 +472,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // or through any callee (S5c: the pair keys and the call row carry all exclusion). The read segments (GET call and its projection)
   // take no key, helper or row lock; the terminal path takes no key or helper and locks only calls. Absent from a source set without
   // these functions.
-  const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, "lockMembership"]);
+  const keyTakers = new Set([...(keyFn ? [keyFn.name] : []), CALL_KEY, NOTICE_KEY, TALK_KEY, "lockMembership"]);
   const direct = (segment: Segment) => calledNames(inTransaction(segment.text));
   const lockers = new Set([...ACCOUNT_LOCKERS, ...aliasesOf(ACCOUNT_LOCKERS)]);
   // Callees are followed through what the transaction itself runs. A deliver() callback's callees are not: POST's callbacks reach the
@@ -565,14 +633,181 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       }
     }
   }
+  // T-048 S3a: the replacement key only in auth/replace.ts, an exclusive account key only in db.ts lockAccountForStatus.
+  const zeroKeys = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_ZERO)].map((found) => found[1]!.trim());
+  const statusHelper = all.find((segment) => segment.file === "db.ts" && segment.name === "lockAccountForStatus");
+  for (const [file, source] of sources) {
+    const taken = zeroKeys(source);
+    const inHelper = file === "db.ts" && statusHelper ? zeroKeys(statusHelper.text).filter((key) => key !== "0").length : 0;
+    if (taken.filter((key) => key !== "0").length > inHelper) {
+      out.push({ rule: "T-048 exclusive account key outside lockAccountForStatus", file, line: 0, text: file });
+    }
+    if ((taken.includes("0") || SHARED_REPLACEMENT.test(stripComments(source))) && file !== "auth/replace.ts") {
+      out.push({ rule: "T-048 replacement key (0, 0) outside auth/replace.ts", file, line: 0, text: file });
+    }
+  }
+  out.push(...keyCastViolations(sources));
+  // F-T-052-226: who says that a transaction is running decides what an account key proves.
+  for (const [file, source] of sources) {
+    if (file !== "db.ts" && file !== "budget.ts" && !file.endsWith(".test.ts") && /\bwhileRunning\b/.test(stripComments(source))) {
+      out.push({ rule: "T-052 the mark of a running transaction outside db.ts and budget.ts", file, line: 0, text: file });
+    }
+  }
+  // Shared table-text scanner for T-051 invitations and T-052 account_erasures (F-T-051-83, 227, 522).
+  const unescaped = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\[nrtfv]/g, " ");
+  const mentionsTable = (code: string, table: string) =>
+    // SQL comment markers in quoted values can hide statements from the stripped reading.
+    [...sqlStatements(code, unescaped), ...sqlStatements(code, (sql) => unescaped(stripSqlComments(sql)))]
+      .filter(({ text }) => new RegExp(`\\b${table}\\b`, "i").test(text) && !/^\.{1,2}\/[\w./-]+$/.test(text));
+  const ERASURE_READ_INSERT_FILES = new Set([
+    "auth/delete-account.ts", "staff/codes.ts", "staff/read.ts", "staff/decide.ts",
+    "safety/erase/ended.ts", "safety/erase/main.ts",
+  ]);
+  const ERASURE_WRITE_SQL = /\b(?:UPDATE|DELETE|TRUNCATE|MERGE)\b|\bON\s+CONFLICT\b[\s\S]*\bDO\s+UPDATE\b/i;
+  // The staff bio update reads the tombstone through this exact predicate.
+  const ERASURE_EXISTS_READ = /\bEXISTS\s*\(\s*SELECT\s+1\s+FROM\s+account_erasures\s+WHERE\s+account_id\s*=\s*\$\d+\s*\)/gi;
+
+  // T-051 H10: a code's row is taken only by claimInvitation, in a registration and before the insert of its account.
+  for (const [file, source] of sources) {
+    const code = stripComments(source);
+    const touched = mentionsTable(code, "invitations").length > 0;
+    if (file !== "auth/invitations.ts" && (touched || (file !== "auth/replace.ts" && /\bclaimInvitation\b/.test(code)))) {
+      out.push({ rule: "T-051 the invitations table outside auth/invitations.ts and the registration", file, line: 0, text: file });
+    }
+    const erasureHits = mentionsTable(code, "account_erasures");
+    if (erasureHits.length === 0) continue;
+    if (file === "auth/small-clean.ts") {
+      if (erasureHits.some(({ text }) => ERASURE_WRITE_SQL.test(text) && !/FOR\s+UPDATE\s+SKIP\s+LOCKED/i.test(text))) {
+        out.push({ rule: "T-052 account_erasures update without FOR UPDATE SKIP LOCKED", file, line: 0, text: file });
+      }
+    } else if (!ERASURE_READ_INSERT_FILES.has(file)) {
+      out.push({ rule: "T-052 account_erasures outside allowed files", file, line: 0, text: file });
+    } else if (erasureHits.some(({ text }) => {
+      const remaining = text.replace(ERASURE_EXISTS_READ, "");
+      return /\baccount_erasures\b/i.test(remaining) && ERASURE_WRITE_SQL.test(remaining);
+    })) {
+      out.push({ rule: "T-052 account_erasures mutated outside auth/small-clean.ts", file, line: 0, text: file });
+    }
+  }
+  const registration = all.find((segment) => segment.file === "auth/replace.ts" && segment.name === "attempt");
+  if (registration) {
+    const text = stripComments(registration.text);
+    const [claim, insert] = [text.search(/\bclaimInvitation\s*\(/), text.search(/\binsertAccount\s*\(/)];
+    if (claim >= 0 && insert >= 0 && claim > insert) {
+      out.push(violation("T-051 the code's row is taken before the account's insert", registration, registration.name));
+    }
+  }
+  // T-053 K2, T-052 E4: a staff decision and a deletion take the account key through lockAccountForStatus, and themselves no
+  // other key, lock helper or row lock (what they end is locked where it is ended).
+  for (const [file, rule] of [["staff/decide.ts", "T-053"], ["staff/codes.ts", "T-053"], ["auth/delete-account.ts", "T-052"]] as const) {
+    const source = sources.get(file);
+    if (source === undefined) continue;
+    const code = stripComments(source);
+    if (/\bpg_(?:try_)?advisory|\block(?!AccountForStatus\b|Living\b)[A-Z]\w*\s*\(/.test(code)
+      || sqlStatements(code).some(({ text, start, end }) => /^LOCK\b/i.test(text) || rowLocks(text, start, end).length > 0)) {
+      out.push({ rule: `${rule} ${file} takes a lock besides the account key`, file, line: 0, text: file });
+    }
+  }
+  // T-053 K1: a report's row is locked in staff/store.ts only, and that file takes nothing else: it runs the statements of
+  // STAFF_STORE_SQL and its savepoint, and calls no other lock helper and not preserveReport.
+  for (const [file, source] of sources) {
+    const code = stripComments(source);
+    const statements = sqlStatements(code);
+    const onReports = statements.some(({ text, start, end }) => LOCKS_REPORTS.test(text)
+      || rowLocks(text, start, end).some((lock) => lock.tables.includes("reports")));
+    if (file !== "staff/store.ts") {
+      if (onReports) out.push({ rule: "T-053 a report's row locked outside staff/store.ts", file, line: 0, text: file });
+    } else if (statements.some(({ text }) => {
+      // Without its SQL comments, or a comment in front hides what a statement is (F-T-053-226).
+      const sql = stripSqlComments(text).trim();
+      return SQL_STATEMENT.test(sql) && !STAFF_STORE_SQL.test(sql);
+    }) || /\bpg_(?:try_)?advisory|\bpreserveReport\b|\block(?!Report\b)[A-Z]\w*\s*\(/.test(code)) {
+      out.push({ rule: "T-053 staff/store.ts takes something besides a report's row and its log line", file, line: 0, text: file });
+    }
+  }
+  const twoInts = (text: string) => [...stripComments(text).matchAll(EXCLUSIVE_TWO_INTS)].length;
+  // lockAccountForStatus is not one of them: its only right key is written (0, lock_seq), which the rule above judges.
+  const keyHelpers = ["lockPairKeys", CALL_KEY, NOTICE_KEY, TALK_KEY];
+  const helpers = all.filter((segment) => segment.file === "db.ts" && keyHelpers.includes(segment.name));
+  for (const [file, source] of sources) {
+    const inHelpers = file === "db.ts" ? helpers.reduce((sum, segment) => sum + twoInts(segment.text), 0) : 0;
+    if (twoInts(source) > inHelpers) {
+      out.push({ rule: "T-048 exclusive two-int key outside the lock helpers of db.ts", file, line: 0, text: file });
+    }
+  }
+  // S0-13 (T-041 S6, design section 9): the talk keys. (x, 0) only in lockTalkKeys, exclusive, in ascending lock_seq. Every
+  // function that reaches it takes them once, with no row lock or write before them, no key of another kind behind them and
+  // never beside the call key; the one that calls it is in talk/, names two different people and has taken the pair keys of
+  // the same two first. Text order, like the rest.
+  // Not seen: a loop around the call; a deliver() callback; an arrow function without brackets around its parameter; SQL that
+  // reaches query() otherwise than as a literal or as a constant of the same file. Reported although it may be right: a function that writes, or takes the talk keys, in an
+  // earlier transaction of its own; put that into the caller.
+  const talkKey = byName.get(TALK_KEY);
+  for (const [file, source] of sources) {
+    const rest = file === "db.ts" && talkKey ? source.replace(talkKey.text, "") : source;
+    if (ZERO_SECOND.test(stripComments(rest))) {
+      out.push({ rule: "S0-13 a talk key (x, 0) outside lockTalkKeys", file, line: 0, text: file });
+    }
+  }
+  const talkText = talkKey ? stripComments(talkKey.text) : "";
+  const talkCalls = (talkText.match(ADVISORY_CALL) ?? []).length;
+  if (talkKey && (talkCalls === 0 || talkCalls !== (talkText.match(ZERO_SECOND_EXCLUSIVE) ?? []).length
+    || !/ORDER BY lock_seq\b(?!\s+DESC)/i.test(talkText) || /\b(?:reverse|toReversed|sort|toSorted|slice)\s*\(/.test(talkText))) {
+    out.push(violation("S0-13 lockTalkKeys takes (lock_seq, 0) exclusive in ascending order", talkKey, talkKey.name));
+  }
+  const takesTalk = (segment: Segment) => reaches(segment, (s) => calledNames(inTransaction(s.text)).includes(TALK_KEY));
+  const constants = new Map([...sources].map(([file, source]) =>
+    [file, new Map([...stripComments(source).matchAll(SQL_CONSTANT)].map((found) => [found[1]!, `\`${found[3]!}\``]))]));
+  // The text of a function with the constants of its file that it passes as statements. F-T-041-1923: a constant that
+  // stands behind a function is no statement of it; it counts where it is passed.
+  const statementsOf = (segment: Segment) => {
+    const code = inTransaction(segment.text).replace(MODULE_CONSTANT, "");
+    const passed = [...code.matchAll(PASSED_SQL)].map((found) => constants.get(segment.file)?.get(found[1]!) ?? "");
+    return [code, ...passed].join("\n");
+  };
+  const touchesRows = (segment: Segment) =>
+    sqlStatements(statementsOf(segment), stripSqlComments).some(({ text }) => ROW_TOUCH.test(text));
+  const earlierKeys = new Set([...(keyFn ? [keyFn.name] : []), ...EARLIER_KEYS]);
+  // Whether some pair-key call in `code` names exactly these two.
+  const pairKeysOf = (code: string, one: string, two: string) => [...code.matchAll(new RegExp(`\\b${keyFn?.name}\\b`, "g"))]
+    .some((call) => {
+      const [, x, y, both] = PAIR_PEOPLE.exec(code.slice(call.index + call[0].length)) ?? [];
+      const named = both ? [`${both}[0]`, `${both}[1]`] : [x, y];
+      return [one, two].every((person) => named.some((name) => name?.replace("!", "") === person.replace("!", "")));
+    });
+  for (const segment of all.filter((candidate) => candidate.name !== TALK_KEY && takesTalk(candidate))) {
+    const code = inTransaction(segment.text);
+    const takes = [...code.matchAll(/\b(\w+)\s*(?=\()/g)].filter((found) => found[1] !== segment.name
+      && meanings(found[1]!).some((name) => name === TALK_KEY || (byName.has(name) && takesTalk(byName.get(name)!))));
+    const first = takes[0];
+    if (!first) continue;
+    const fail = (why: string) => out.push(violation(`S0-13 ${why}`, segment, segment.name));
+    const before = { ...segment, text: code.slice(0, first.index) };
+    if (takes.length > 1) fail("the talk keys are taken twice");
+    if (reaches(before, touchesRows)) fail("the talk keys after a row lock or a write");
+    if (reaches(segment, (s) => calledNames(inTransaction(s.text)).includes(CALL_KEY))) fail("the talk keys beside the call key");
+    const after = { ...segment, text: code.slice(first.index + first[0].length) };
+    // By the helper's name, or as SQL written out or kept in a constant of the file (F-T-041-1922, 1985).
+    if (reaches(after, (s) => calledNames(inTransaction(s.text)).some((name) => earlierKeys.has(name))
+      || (s.name !== TALK_KEY && s.name !== CALL_KEY && /pg_(?:try_)?advisory_xact_lock/.test(statementsOf(s))))) {
+      fail("another kind of key behind the talk keys");
+    }
+    if (!meanings(first[1]!).includes(TALK_KEY)) continue;
+    const people = TALK_CALL_ARGS.exec(after.text);
+    const two = people && people[1]!.replace("!", "") !== people[2]!.replace("!", "");
+    if (!segment.file.startsWith("talk/")) fail("the talk keys are taken in talk/ only");
+    if (!two) fail("the talk keys for two different people");
+    if (!keyFn || !writtenNames(before.text).includes(keyFn.name)) fail("the talk keys after the pair keys");
+    else if (two && !pairKeysOf(before.text, people[1]!, people[2]!)) fail("the talk keys for the people of the pair keys");
+  }
   // S0-5 (P-static): no session-level advisory lock except the one send fence (one lock, one unlock) in media.ts;
   // transaction-scoped keys go on the transaction's own client, never the pool.
   const sites = [...sources].flatMap(([file, source]) => scanSource(file, source));
   const fence = { lock: 0, unlock: 0 };
   for (const site of sites.filter((candidate) => candidate.kind === "advisory-session")) {
-    const unlock = /unlock/.test(site.text);
+    const unlock = /unlock/i.test(site.text);
     const used = unlock ? ++fence.unlock : ++fence.lock;
-    if (site.file !== "rooms/media.ts" || used > 1 || /_all|_shared|try_/.test(site.text)) {
+    if (site.file !== "rooms/media.ts" || used > 1 || /_all|_shared|try_/i.test(site.text)) {
       out.push({ rule: "S0-5 session-level advisory lock beyond the one media send fence", ...site });
     }
   }
@@ -583,15 +818,19 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       out.push({ rule: "S0-5 transaction key taken on the pool, not the transaction's own client", file, line, text: found[0].replace(/\s+/g, " ").slice(0, 100) });
     }
   }
-  // S0-12 (T-041 S3a/S3b, D-292): over calls/, rooms/, safety/, consent/:
-  // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS, always with ON CONFLICT DO NOTHING.
+  // S0-12 (T-041 S3a/S3b, D-292, S6c1): over calls/, rooms/, safety/, consent/, talk/:
+  // (a) INSERT INTO calls only in calls/routes.ts POST /V1/CALLS and, for an accepted request, in calls/practice-start.ts
+  // startPracticeCall; always with ON CONFLICT DO NOTHING.
   // (b) UPDATE calls [AS alias] SET state only in calls/, with a WHERE clause that names state (and not `state <> 'ringing' OR ...`).
-  // Every such UPDATE of a statement is judged by what follows it, up to the bracket that closes the CTE around it.
+  // Every such UPDATE of a statement is judged by what follows it, up to the next one or the bracket that closes the CTE around
+  // it, whichever comes first.
   // Known text-scan limits (D-207, F-T-041-405): SET (state, ...) =, MERGE INTO calls, state of another table, tautologies (state = state, OR true),
-  // a WHERE inside a subquery of the SET part before `state =`, a comment mark inside an SQL string value, and white space written
-  // as another escape (`\x09`, `\u0009`).
+  // a WHERE inside a subquery of the SET part before `state =`, a comment mark inside an SQL string value, white space written
+  // as another escape (`\x09`, `\u0009`), the words `UPDATE calls SET` inside an SQL value, which end the statement there, and
+  // an E-string with an escaped apostrophe (`E'it\\'s)'`), whose bracket counts as SQL (F-T-041-1721).
   if (!legacyFixture) {
-    const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent)\//.test(segment.file));
+    const scope = all.filter((segment) => /^(?:calls|rooms|safety|consent|talk)\//.test(segment.file));
+    const mayInsert = new Set(["calls/routes.ts POST /V1/CALLS", "calls/practice-start.ts startPracticeCall"]);
     const hasStatePredicate = (text: string) => {
       const where = text.split(/\bRETURNING\b/i)[0]!.split(/\bWHERE\b/i).slice(1).join(" WHERE ");
       return where.length > 0 && /\bstate\b/i.test(where) && !/\bstate\s*<>\s*'ringing'\s+OR\b/i.test(where);
@@ -600,15 +839,16 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     for (const segment of scope) {
       for (const { text: norm } of sqlStatements(stripComments(segment.text), stripSqlComments)) {
         if (/\bINSERT\s+INTO\s+(?:\w+\.)?calls\b/i.test(norm)) {
-          if (segment.file !== "calls/routes.ts" || segment.name !== "POST /V1/CALLS") {
+          if (!mayInsert.has(`${segment.file} ${segment.name}`)) {
             out.push(violation("S0-12a INSERT INTO calls outside POST /V1/CALLS", segment, norm.slice(0, 100)));
           } else if (!/\bON\s+CONFLICT\s+DO\s+NOTHING\b/i.test(norm)) {
             out.push(violation("S0-12a INSERT INTO calls without ON CONFLICT DO NOTHING", segment, norm.slice(0, 100)));
           }
         }
-        for (const { index } of norm.matchAll(UPDATE_CALLS_SET)) {
-          const rest = norm.slice(index);
-          const update = rest.slice(0, topLevel(rest).close); // F-T-041-643
+        const updates = [...norm.matchAll(UPDATE_CALLS_SET)];
+        for (const [position, { index }] of updates.entries()) {
+          const rest = norm.slice(index, updates[position + 1]?.index); // F-T-041-1601
+          const update = rest.slice(0, topLevel(forBrackets(rest)).close); // F-T-041-643
           const setPart = update.split(/\bWHERE\b/i)[0]!.split(/\bRETURNING\b/i)[0]!;
           // F-T-041-602: a state change assigns to `state` (after SET or a comma); a comparison of it does not.
           if (!/(?:\bSET|,)\s*state\s*=/i.test(setPart)) continue;

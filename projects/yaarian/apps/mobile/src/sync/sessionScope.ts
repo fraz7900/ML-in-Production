@@ -1,10 +1,10 @@
 /**
  * The session scope (design: docs/client-sync.md sections 1 and 6). It opens when a session becomes signed in and
- * closes when it ends. `AppRoot` owns it (through `ScopeOwner`), NOT the `SignedInApp` tree, so unmounting a screen
- * cancels nothing. It holds the session-pinned `ApiClient`, the `EventBus`, one object per synced thing (created lazily
+ * closes when it ends. The app's owner holds it (`session/appOwner.ts`, through `ScopeOwner`), NOT a screen, so
+ * unmounting a screen cancels nothing. It holds the session-pinned `ApiClient`, the `EventBus`, one object per synced thing (created lazily
  * through `owned`, kept until the scope closes), and a generation that guards late completions.
  */
-import type { ApiClient } from "../api/client";
+import type { ApiClient, ApiClientOptions } from "../api/client";
 import { EventBus } from "../events/bus";
 import type { SessionHooks } from "../session/authController";
 import type { StoredSession } from "../session/sessionStore";
@@ -17,37 +17,68 @@ export const SIGN_OUT_DRAIN_MS = 5_000;
 export interface ScopeOwned {
   finish(): Promise<void>;
   close(): void;
+  /** Only what outlives a suspension has it (T-053): called as the rest is closed. */
+  hold?(): void;
 }
 
 export interface ScopeContext {
   api: ApiClient;
+  /** For what outlives a suspension: silent while one lasts and once the scope is closed, and usable again after it. */
+  lasting: ApiClient;
   bus: EventBus;
 }
 
 export type ScopeState = "open" | "draining" | "closed";
 type Schedule = (run: () => void, delayMs: number) => () => void;
+type Live = NonNullable<ApiClientOptions["live"]>;
 
-export interface SessionScopeOptions extends ScopeContext {
+export interface SessionScopeOptions {
+  api: ApiClient;
+  bus: EventBus;
+  /** A client of this session that sends only while `live` says so. Without it `api` is used as it is. */
+  pin?: ((live: Live) => ApiClient) | undefined;
   schedule?: Schedule | undefined;
   /** Called once when the scope closes, so its owner can let go of it. */
   onClose?: (() => void) | undefined;
 }
 
 export class SessionScope {
-  readonly api: ApiClient;
   readonly bus: EventBus;
+  private readonly pin: (live: Live) => ApiClient;
+  private readonly lasting: ApiClient;
+  private client: ApiClient;
+  /** Increases at each suspension: a client made before one stays silent for good (F-T-053-351). */
+  private era = 0;
   private phase: ScopeState = "open";
   private count = 1;
+  private suspended = false;
   private readonly objects = new Map<string, ScopeOwned>();
   private draining: Promise<void> | null = null;
   private readonly schedule: Schedule;
   private readonly onClose: (() => void) | undefined;
 
-  constructor({ api, bus, schedule, onClose }: SessionScopeOptions) {
-    this.api = api;
+  constructor({ api, bus, pin, schedule, onClose }: SessionScopeOptions) {
     this.bus = bus;
     this.schedule = schedule ?? defaultSchedule;
     this.onClose = onClose;
+    this.pin = pin ?? (() => api);
+    this.lasting = this.pin(() => this.mayAsk());
+    this.client = this.pinned();
+  }
+
+  /** The session's client of this moment. What a screen or an object took before a suspension sends nothing after it. */
+  get api(): ApiClient {
+    return this.client;
+  }
+
+  private mayAsk(): boolean {
+    return this.phase !== "closed" && !this.suspended;
+  }
+
+  private pinned(): ApiClient {
+    const born = this.era;
+    // While a sign-out drains nothing new is read (F-T-048-466); what has to leave (a hang-up, a report) still leaves.
+    return this.pin((method) => born === this.era && this.mayAsk() && (method !== "GET" || this.phase !== "draining"));
   }
 
   get state(): ScopeState {
@@ -69,9 +100,29 @@ export class SessionScope {
     if (this.phase !== "open") return null;
     const existing = this.objects.get(key);
     if (existing !== undefined) return existing as T;
-    const created = create({ api: this.api, bus: this.bus });
+    if (this.suspended) return null;
+    const created = create({ api: this.api, lasting: this.lasting, bus: this.bus });
     this.objects.set(key, created);
     return created;
+  }
+
+  /**
+   * A suspension (T-053): everything that runs is closed now, but what holds, and nothing new is made. When it is over
+   * the next use makes new objects.
+   */
+  suspend(on: boolean): void {
+    if (this.phase !== "open") return;
+    this.suspended = on;
+    if (!on) return;
+    this.count += 1;
+    this.era += 1; // before anything is closed
+    this.client = this.pinned();
+    for (const item of this.objects.values()) item.hold?.(); // first: it lets go of what is closed next
+    for (const [key, item] of [...this.objects]) {
+      if (item.hold !== undefined) continue;
+      this.objects.delete(key);
+      item.close();
+    }
   }
 
   /** Sign-out: each owned object finishes its queue, bounded by SIGN_OUT_DRAIN_MS; then the scope closes. */
@@ -108,7 +159,7 @@ export class SessionScope {
 }
 
 /**
- * Opens the scope for `session`. Its pinned client reports a 401 to the scope BEFORE the reply reaches a resource, so
+ * Opens the scope for `session`. Its pinned client reports our server's 401 to the scope BEFORE the reply reaches a resource, so
  * the scope is closed before any further pending entry is sent (section 6); then `onRejected` tells the controller.
  */
 export function openScope(options: {
@@ -119,17 +170,19 @@ export function openScope(options: {
   onClose?: (() => void) | undefined;
 }): SessionScope {
   let scope: SessionScope | null = null;
-  const api = options.rootApi.forSession(options.session.sessionToken, {
-    onUnauthorized: (token) => {
+  const handlers = {
+    onUnauthorized: (token: string) => {
       scope?.close();
       options.onRejected(token);
     },
-  });
-  scope = new SessionScope({ api, bus: new EventBus(), schedule: options.schedule, onClose: options.onClose });
+  };
+  const lateSuccess: ApiClient["lateSuccess"] = new Set();
+  const pin = (live: Live) =>options.rootApi.forSession(options.session.sessionToken, handlers, { live, lateSuccess });
+  scope = new SessionScope({ api: options.rootApi, pin, bus: new EventBus(), schedule: options.schedule, onClose: options.onClose });
   return scope;
 }
 
-/** What `AppRoot` keeps next to the `AuthController`: at most one scope that is not closed. */
+/** What the app's owner keeps next to the `AuthController`: at most one scope that is not closed. */
 export class ScopeOwner implements SessionHooks {
   private scope: SessionScope | null = null;
 
@@ -155,6 +208,10 @@ export class ScopeOwner implements SessionHooks {
       },
     });
     this.scope = opened;
+  }
+
+  suspend(on: boolean): void {
+    this.scope?.suspend(on);
   }
 
   /** A rejection closes the scope synchronously (no drain: the token is dead); a sign-out drains it. */

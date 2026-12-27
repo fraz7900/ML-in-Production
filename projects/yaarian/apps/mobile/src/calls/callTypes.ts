@@ -31,6 +31,15 @@ export type EndedReason =
 
 export type CallRole = "caller" | "callee";
 
+/** A practice call's times, as the server sent them, and the name it was joined with. */
+export interface PracticeFacts {
+  createdAt: string;
+  endsAt: string;
+  peerName: string | null;
+  /** Absent until something is to be said of the call's time: two minutes before its end, or ended by it. */
+  time?: "twoMinutesLeft" | "timeOver";
+}
+
 /** What React sees: display-safe, no media handles and no credentials. */
 export interface CallSnapshot {
   phase: CallPhase;
@@ -41,6 +50,8 @@ export interface CallSnapshot {
   peerId: string | null;
   friendshipId: string | null;
   endedReason: EndedReason | null;
+  /** Present only for a practice call. */
+  practice?: PracticeFacts;
   /** The call overlay is visible. False when idle and after a local expiry. */
   overlay: boolean;
   /** The server ring deadline once the id is bound; null before. */

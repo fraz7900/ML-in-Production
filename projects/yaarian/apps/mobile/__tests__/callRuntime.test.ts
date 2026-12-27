@@ -60,6 +60,15 @@ describe("call runtime: composition owned by the session scope", () => {
     expect(t.api.of("accept")).toHaveLength(0);
   });
 
+  test("the microphone question of the practice screens is the capture's (T-041 S7 P10a)", async () => {
+    const t = setup();
+    await expect(t.runtime.requestMicrophone()).resolves.toBe("granted");
+    t.capture.permission = "denied";
+    await expect(t.runtime.requestMicrophone()).resolves.toBe("denied");
+    expect(t.capture.permissionRequests).toBe(2);
+    await expect(setup({ native: "unavailable" }).runtime.requestMicrophone()).resolves.toBe("denied");
+  });
+
   test("routes every bus event to the controller", async () => {
     const t = setup();
     t.bus.publish(ringing(incoming(t.clock)));
@@ -127,10 +136,12 @@ describe("call runtime: composition owned by the session scope", () => {
 
   test("finish() (sign-out drain) resolves and leaves the runtime closed", async () => {
     const t = setup({ acceptEnabled: true });
-    await ringAndAccept(t);
-    await t.runtime.finish();
+    const call = await ringAndAccept(t);
+    const finishing = t.runtime.finish();
     expect(t.api.of("end")).toHaveLength(1); // the live call is hung up (one REST end) before the runtime closes
     expect(t.room.disconnects).toBe(1);
+    t.api.last("end").resolve(view({ ...call, state: "ended" }));
+    await finishing;
     t.bus.publish(ringing(incoming(t.clock, { id: "call_BBBBBBBBBBBBBBBBBBBBBB" })));
     expect(t.controller.snapshot().phase).toBe("idle");
   });
@@ -180,9 +191,11 @@ describe("call runtime inside the session scope (401 and sign-out fences)", () =
 
   test("the sign-out drain tears the call down and closes the scope", async () => {
     const t = scoped();
-    await ringAndAccept(t);
-    await t.scope.drain();
+    const call = await ringAndAccept(t);
+    const draining = t.scope.drain();
     expect(t.room.disconnects).toBe(1);
+    t.api.last("end").resolve(view({ ...call, state: "ended" }));
+    await draining;
     expect(t.scope.state).toBe("closed");
     expect(t.controller.snapshot().phase).toBe("idle");
   });

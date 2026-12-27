@@ -152,14 +152,14 @@ describe.skipIf(skipDbTests)("T-030 slice 2 auth deadlines and session validatio
     await app.close();
   });
 
-  it("A8 keeps validation outcomes: 401 for malformed, expired and suspended; a PoolClient is reused", async () => {
+  it("A8 keeps validation outcomes: 401 for malformed and expired, 403 for suspended; a PoolClient is reused", async () => {
     await expect(authenticate(db.pool, "nope", deadlineAfter(2_000))).rejects.toMatchObject({ status: 401 });
     await expect(authenticate(db.pool, undefined)).rejects.toMatchObject({ status: 401 });
     await db.pool.query("UPDATE sessions SET expires_at = now() - interval '1 second' WHERE token_hash = $1", [sha256(token())]);
     await expect(authenticate(db.pool, token(), deadlineAfter(2_000))).rejects.toMatchObject({ status: 401 });
     await db.pool.query("UPDATE sessions SET expires_at = now() + interval '1 day' WHERE token_hash = $1", [sha256(token())]);
     await db.pool.query("UPDATE accounts SET status = 'suspended' WHERE id = $1", [user.accountId]);
-    await expect(authenticate(db.pool, token(), deadlineAfter(2_000))).rejects.toMatchObject({ status: 401 });
+    await expect(authenticate(db.pool, token(), deadlineAfter(2_000))).rejects.toMatchObject({ status: 403 });
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [user.accountId]);
 
     const connect = vi.spyOn(db.pool, "connect");

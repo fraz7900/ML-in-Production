@@ -10,6 +10,7 @@ import type { PoolClient } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { enforceEraBarrier, readServingEra } from "./consent/era.js";
+import { CHILD_TIMEOUT_MS, lockWait } from "./pr139-lock-wait.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Suite = Awaited<ReturnType<typeof isolatedDatabase>>;
@@ -32,19 +33,18 @@ describe.skipIf(skipDbTests)("PR #139 round-2 reproductions (requires compose; Y
       const child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
         env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: suite.config.DATABASE_URL, REDIS_URL: suite.config.REDIS_URL,
           CONSENT_ERA: "2", PORT: "0" },
-        timeout: 16_000,
+        timeout: CHILD_TIMEOUT_MS,
       });
       let output = "";
       child.stderr.on("data", chunk => { output += String(chunk); });
       const done = new Promise<number | null>(resolve => child.on("close", resolve));
-      const start = Date.now();
-      for (const connection of held.slice(0, 2)) {
-        while (!(await connection.query("SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))")).rowCount) {
-          if (Date.now() - start > 9_500) throw new Error("wait not observed");
-          await delay(50);
-        }
-        await delay(3_400);
-        await connection.query("COMMIT");
+      // Both waits must be seen. Each hold counts from the start of the wait, so a late look does not lengthen it. The
+      // first leaves 2.4 s of the 5 s budget to see the second; the two plus a third budget would pass Fastify's 10 s.
+      for (const [index, [lock, holdMs]] of ([["the consent_era row", 2_600], ["friendships", 3_500]] as const).entries()) {
+        const waited = await lockWait(held[index]!, child);
+        expect(waited, `no lock wait seen on ${lock}`).toBeDefined();
+        await delay(Math.max(0, holdMs - waited!));
+        await held[index]!.query("COMMIT");
       }
       const code = await done;
       expect({ code, output }).toEqual({ code: 1, output: "consent_era_blocked\n" });
@@ -59,7 +59,8 @@ describe.skipIf(skipDbTests)("PR #139 round-2 reproductions (requires compose; Y
     try {
       await connection.query("BEGIN");
       await readServingEra(connection, 1);
-      const result = await enforceEraBarrier(suite.pool, 1, { lockTimeoutMs: 300 })
+      // The row stays held, so a barrier that waits for it fails at any budget; 5 s is room for a slow connection.
+      const result = await enforceEraBarrier(suite.pool, 1, { lockTimeoutMs: 5_000 })
         .then(value => JSON.stringify(value), (error: Error & { cause?: { code?: string } }) =>
           `${error.constructor.name} ${error.message} cause=${error.cause?.code}`);
       expect(result).toBe(JSON.stringify({ era: 1, reset: false }));

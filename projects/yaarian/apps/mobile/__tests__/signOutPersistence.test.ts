@@ -34,6 +34,7 @@ describe("sign-out while a registration save is in flight (F-T-010-1a)", () => {
     const gate = deferred();
     storage.gates.set(`set ${SESSION_KEY}`, gate.promise);
     const { controller } = appOver(storage);
+    await controller.load();
     await controller.register(FORM); // signed in; the save has started and is blocked mid-write
     await later();
     expect(storage.log).toContain(`set ${SESSION_KEY}`);

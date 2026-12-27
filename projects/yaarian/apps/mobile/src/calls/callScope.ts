@@ -4,7 +4,7 @@ import type { AppEnvironment } from "../config";
 import type { SessionScope } from "../sync/sessionScope";
 import { consentToggleView } from "../viewmodel/consent";
 import { defaultSchedule } from "../sync/resource";
-import { createCallApi } from "./callApi";
+import { createCallApi, createPracticeCallApi } from "./callApi";
 import { createCallRuntime, type CallRuntime } from "./callRuntime";
 import { installFetchGuard } from "./fetchGuard";
 import { createUnavailableNative, type NativeCallDeps } from "./nativeBridges";
@@ -39,13 +39,14 @@ function shippedNative(): NativeCallDeps {
  * anything else is sent). Null once the scope is draining or closed.
  */
 export function callRuntimeFor(scope: SessionScope, options: CallScopeOptions): CallRuntime | null {
-  return scope.owned("calls", () =>
+  return scope.owned("calls", ({ api }) =>
     createCallRuntime({
-      api: createCallApi(scope.api, { environment: options.environment }),
+      api: createCallApi(api, { environment: options.environment }),
+      practiceApi: createPracticeCallApi(api),
       bus: scope.bus,
       selfId: options.selfId,
       environment: options.environment,
-      blockPeer: (peerId) => scope.api.block({ accountId: peerId }),
+      blockPeer: (peerId) => api.block({ accountId: peerId }),
       native: options.native ?? shippedNative(),
       now: options.now ?? Date.now,
       setTimer: options.setTimer ?? defaultSchedule,

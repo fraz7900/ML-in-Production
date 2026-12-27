@@ -6,6 +6,7 @@ import type { ApiClient } from "../api/client";
 import type { QuietHoursSync } from "../session/quietHoursSync";
 import { messageFor, useLoader } from "../hooks/useLoader";
 import { Button, Field, Notice, Screen } from "../ui/kit";
+import { useText } from "../ui/useStyles";
 import { formatClock, parseClock, toLocalWindow, toUtcQuietHours, type LocalQuietWindow } from "../viewmodel/quietHours";
 
 const DEFAULT_START = "22:00";
@@ -27,6 +28,7 @@ export function SettingsScreen({
   quietSync: QuietHoursSync;
   onSignOut: () => void;
 }) {
+  const look = useText();
   const settings = useLoader(() => api.getCallSettings());
   const [start, setStart] = useState<string | null>(null);
   const [end, setEnd] = useState<string | null>(null);
@@ -92,9 +94,9 @@ export function SettingsScreen({
           value={current?.receiveCalls ?? false}
           onValueChange={(value) => void saveReceiveCalls(value)}
         />
-        <Text>Receive calls from friends</Text>
+        <Text style={[look.body, { flexShrink: 1 }]}>Receive calls from friends</Text>
       </View>
-      <Text style={{ fontWeight: "600" }}>Quiet hours (your local time)</Text>
+      <Text style={look.strong}>Quiet hours (your local time)</Text>
       <Field label="From" value={startText} onChangeText={setStart} />
       <Field label="Until" value={endText} onChangeText={setEnd} />
       <Button label="Save quiet hours" disabled={current === null} onPress={saveQuietHours} />

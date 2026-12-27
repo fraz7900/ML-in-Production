@@ -44,6 +44,7 @@ describe("registration", () => {
   it("signs in and saves the session", async () => {
     const storage = memoryStorage();
     const { controller, register } = controllerWith(storage);
+    await controller.load();
     await controller.register(FORM);
     await controller.settled();
     expect(register).toHaveBeenCalledTimes(1);
@@ -56,6 +57,7 @@ describe("registration", () => {
     const storage = memoryStorage({ "yaarian.installId": INSTALL_ID }); // an existing install id: only the session save fails
     storage.failOn.add("set");
     const { controller, register } = controllerWith(storage);
+    await controller.load();
     await controller.register(FORM);
     expect(register).toHaveBeenCalledTimes(1);
     expect(controller.getView().state.kind).toBe("signedIn");

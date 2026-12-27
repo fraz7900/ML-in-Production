@@ -100,6 +100,7 @@ export async function roomDecision(db: PoolClient, services: Services, stage: Ro
   if (call.kind === "practice") return practiceDecision(db, stage, call, context);
   // The contract refuses "open" and every unknown kind before it looks at any fact.
   if (call.kind !== "friend") return callEligibility({ kind: (call as { kind: string }).kind, stage, facts: null });
+  if (!services.config.FRIEND_CALLS_ENABLED) return { eligible: false, reason: "kind_disabled" };
   if (!friendship) return { eligible: false, reason: "not_friends" };
   const warmed = await warmedProjection(db, friendship.id, services.config.warmup, now); // F-T-029-1423: the one projection, a read
   return callEligibility({ kind: call.kind, stage, facts: {
@@ -132,7 +133,9 @@ export function roomRefusal(kind: CallRow["kind"], reason: CallRefusalReason, re
 /**
  * A call that is over is refused before anything about the two people is read, whatever ended it: the same words, the same
  * statements and no waiting for the clean-up of its room (F-T-041-701, 821). A friend call's ring that ran out says so to
- * both, whatever happened between them afterwards; a block within the ring's time leaves the call in another state.
+ * both, whatever happened between them afterwards. A block within the ring's time ends the call in another state, except
+ * when it skipped a held row and the ring ran out before the loop got to it: that call is stored and answered as a ring
+ * that ran out, which gives nothing away (F-T-041-1743).
  */
 export function refuseEndedCall(call: CallRow): void {
   if (call.state === "ringing" || call.state === "accepted") return;

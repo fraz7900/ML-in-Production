@@ -16,7 +16,7 @@ import { drainDetached, JoinCheckError, processInboxEvent, type JoinOutcome } fr
 import type { Media, RoomInfo } from "./rooms/media.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import type { Services } from "./services.js";
-import { isolatedDatabase, skipDbTests } from "./test-db.js";
+import { isolatedDatabase, skipDbTests, testDatabaseUrl } from "./test-db.js";
 
 // T-019.1d-i (design 2): the join decision with a generation snapshot, the lock budget, and the inbox processing.
 // Media is faked here (no LiveKit needed); the removal itself is T-019.1d-ii.
@@ -238,7 +238,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     expect(probes).toBe(2);
   });
 
-  it("fails as a check error, deciding nothing, when the generation keeps changing past the budget", async () => {
+  it("fails as a check error, deciding nothing, after repeated looks at a changing generation and most of the budget", async () => {
     const w = await world();
     let n = 0;
     probe = async () => {
@@ -250,7 +250,7 @@ describe.skipIf(skipDbTests)("join check decision (requires compose; YAARIAN_DB_
     const started = performance.now();
     // Room for at least two probes on a slow machine.
     await expect(processInboxEvent(services({ ...db.config, JOIN_CHECK_LOCK_WAIT_MS: 1_500 }), id)).rejects.toBeInstanceOf(JoinCheckError);
-    // The budget ended the retries, not an earlier error.
+    // A lower bound on the time and the number of looks only: neither shows why the retries ended.
     expect(performance.now() - started).toBeGreaterThanOrEqual(1_400);
     expect(n).toBeGreaterThan(1);
     expect(await row(id)).toMatchObject({ state: "pending", work: "check" });
@@ -450,24 +450,12 @@ describe.skipIf(skipDbTests)("webhook intake runs the join check when given one"
 });
 
 describe.skipIf(skipDbTests)("F-T-019-1209 migration 015 on a database that already has inbox rows", () => {
-  const url = new URL(readConfig().DATABASE_URL);
   const schema = `inbox_mig_${randomUUID().slice(0, 10).replaceAll("-", "_")}`;
   let owner: Pool;
   let pool: Pool;
 
   beforeAll(async () => {
-    // The database the other suites use; they create it on first use, so do the same here.
-    url.searchParams.delete("options");
-    url.pathname = "/postgres";
-    const admin = new Pool({ connectionString: url.href });
-    try {
-      if (!(await admin.query("SELECT 1 FROM pg_database WHERE datname = 'yaarian_t009_test'")).rowCount) {
-        await admin.query("CREATE DATABASE yaarian_t009_test").catch(() => undefined);
-      }
-    } finally {
-      await admin.end();
-    }
-    url.pathname = "/yaarian_t009_test";
+    const url = await testDatabaseUrl();
     owner = new Pool({ connectionString: url.href });
     await owner.query(`CREATE SCHEMA ${schema}`);
     url.searchParams.set("options", `-c search_path=${schema}`);

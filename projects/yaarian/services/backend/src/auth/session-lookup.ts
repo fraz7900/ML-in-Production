@@ -10,12 +10,15 @@ export interface Session {
   expiresAt: Date;
   tokenHash: string;
   checkedAt: Date;
+  status: "active" | "suspended" | "banned" | "closed";
 }
 
+// The status is read, not filtered: what a suspended person is told differs from what a dead sign-in is told (T-053).
 const SESSION_SQL = `
-  SELECT account_id AS "accountId", expires_at AS "expiresAt", token_hash AS "tokenHash", clock_timestamp() AS "checkedAt"
+  SELECT account_id AS "accountId", expires_at AS "expiresAt", token_hash AS "tokenHash", clock_timestamp() AS "checkedAt",
+    accounts.status
   FROM sessions JOIN accounts ON accounts.id = sessions.account_id
-  WHERE token_hash = $1 AND expires_at > clock_timestamp() AND accounts.status = 'active'
+  WHERE token_hash = $1 AND expires_at > clock_timestamp()
 `;
 
 // Bound a wait without cancelling it: the loser's outcome is always consumed, so it never becomes unhandled.

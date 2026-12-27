@@ -277,16 +277,17 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect(rows[0].token_hash).toMatch(/^[a-f0-9]{64}$/);
     expect(rows[0].token_hash).not.toBe(account.sessionToken);
     expect((await send("POST", "/v1/accounts", undefined, requestBody("GROVE_MOTH"))).statusCode).toBe(409);
-    expect((await send("POST", "/v1/accounts", undefined, { ...body, handle: "grove_leaf" })).statusCode).toBe(409);
     expect((await send("GET", `/v1/me/profile?sessionToken=${account.sessionToken}`)).statusCode).toBe(401);
     expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "not_found" });
     const updated = await profile(account, [], ["en"]);
     expect(ProfileCard.parse(updated.json())).toEqual({ accountId: account.accountId, handle: account.handle,
       interests: [], languages: ["en"] });
+    // Since T-048 S3a the same phone replaces an account only while it is unused; this one now has a profile.
+    expect((await send("POST", "/v1/accounts", undefined, { ...body, handle: "grove_leaf" })).statusCode).toBe(409);
     expect((await send("GET", "/v1/me/profile", account)).json()).toEqual(updated.json());
     for (const status of ["suspended", "banned"]) {
       await db.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [account.accountId, status]);
-      expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "unauthorized" });
+      expect((await send("GET", "/v1/me/profile", account)).json()).toEqual({ error: "suspended" });
     }
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [account.accountId]);
     await db.pool.query("UPDATE sessions SET expires_at = clock_timestamp() WHERE account_id = $1", [account.accountId]);
@@ -893,7 +894,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     expect((await action(b, call.id, "accept")).statusCode).toBe(200);
     failRoomClose.add(call.id);
     try {
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       expect((await token(b, call.id)).statusCode).toBe(403);
       const { rows } = await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1", [call.id]);
       expect(rows).toEqual([{ attempts: 1 }]);
@@ -925,8 +926,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       });
       try {
         const reply = operation === "block" ? await block(a, b) : await action(a, call.id, "end");
-        expect(reply.statusCode).toBe(503);
-        expect(reply.json()).toEqual({ error: "internal" });
+        expect(reply.statusCode).toBe(operation === "block" ? 204 : 503);
+        if (operation === "end") expect(reply.json()).toEqual({ error: "internal" });
       } finally {
         fault.mockRestore();
       }
@@ -952,7 +953,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const fault = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       new Response('{"msg":"unrelated failure"}', { status }));
     try {
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       expect((await db.pool.query("SELECT attempts FROM room_cleanup WHERE call_id = $1", [call.id])).rows)
         .toEqual([{ attempts: 1 }]);
     } finally {
@@ -1125,7 +1126,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       request = Promise.resolve(token(a, call.id));
       await expect.poll(async () => (await db.pool.query(SEND_LOCK_WAITERS, [call.id])).rowCount, { timeout: 4000 }).toBe(1);
       expect(await provisioningStates(call.id)).toEqual([{ state: "sending" }]);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       const nonce = (await db.pool.query("SELECT nonce FROM room_provisioning WHERE call_id = $1", [call.id])).rows[0].nonce;
       // The README release, taken before the sender gets the lock (same session, so the try-lock is re-entrant).
       await holder.query(OPERATOR_RELEASE, [call.id, nonce]);
@@ -1207,7 +1208,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     let sender: Sender | undefined;
     try {
       await paused.promise;
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       const nonce = await reservedNonce(call.id);
       expect(nonce).toBeDefined();
@@ -1249,7 +1250,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const request = Promise.resolve(token(a, call.id));
     try {
       await paused.promise;
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       const nonce = await reservedNonce(call.id);
       expect(nonce).toBeDefined();
@@ -1280,7 +1281,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       const request = server.request(`/v1/calls/${call.id}/token`, a).catch(() => undefined);
       await server.line("OPENING");
       expect(await sendLockHolders(call.id)).toHaveLength(1);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       const nonce = await reservedNonce(call.id);
       expect(nonce).toBeDefined();
@@ -1311,7 +1312,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     try {
       expect((await server.request(`/v1/calls/${call.id}/token`, a)).status).toBe(503);
       expect(proxy.held).toHaveLength(1);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
       const nonce = await reservedNonce(call.id);
@@ -1354,7 +1355,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const request=Promise.resolve(token(a,call.id));
     try {
       await paused.promise;
-      expect((await block(a,b)).statusCode).toBe(503);
+      expect((await block(a,b)).statusCode).toBe(204);
       await new Promise(r=>setTimeout(r,2200));
       await retryCleanupNow(call.id);
       const rows=await db.pool.query("SELECT nonce FROM room_reconciliation WHERE call_id=$1 AND provisioning_state='sending' AND updated_at < now()-interval '2 seconds' AND alerted",[call.id]);
@@ -1392,7 +1393,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const proxy = await intermediary("unavailable");
     try {
       expect((await token(a, call.id)).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await waitPast(new Date(Date.parse(expiresAt) + 5_300));
       await retryCleanupNow(call.id);
       expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
@@ -1415,7 +1416,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const proxy = await intermediary("redirect");
     try {
       expect((await token(a, call.id)).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       expect([await cleanupRows(call.id), await provisioningStates(call.id)]).toEqual([1, [{ state: "ambiguous" }]]);
@@ -1437,7 +1438,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const proxy = await intermediary("unavailable");
     try {
       expect((await token(a, call.id)).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       // Everything a timer rule could look at is long past.
       await db.pool.query("UPDATE room_cleanup SET created_at = created_at - interval '1 day', retry_at = clock_timestamp() WHERE call_id = $1", [call.id]);
       await db.pool.query("UPDATE calls SET latest_token_exp_at = clock_timestamp() - interval '1 day' WHERE id = $1", [call.id]);
@@ -1539,7 +1540,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
       await retryCleanupNow(call.id);
       const replay = await join(jwt);
       replay?.destroy();
-      expect(terminated.statusCode).toBe(503);
+      expect(terminated.statusCode).toBe(operation === "block" ? 204 : 503);
       if (retried) expect(retried.statusCode).toBe(operation === "block" ? 204 : 503);
       expect(pending).toBe(1);
       expect(await cleanupRows(call.id)).toBe(0);
@@ -1560,7 +1561,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     try {
       expect((await action(b, call.id, "accept")).statusCode).toBe(503);
       expect((await action(b, call.id, "accept")).statusCode).toBe(503);
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       await retryCleanupNow(call.id);
       expect(await cleanupRows(call.id)).toBe(1);
       expect(fault.held).toHaveLength(1);
@@ -1598,7 +1599,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     const before = logLines.length;
     failRoomClose.add(call.id);
     try {
-      expect((await block(a, b)).statusCode).toBe(503);
+      expect((await block(a, b)).statusCode).toBe(204);
       expect((await action(a, call.id, "end")).statusCode).toBe(503);
       expect(logLines.slice(before)).not.toContain('{"error":"room_cleanup_stuck"}\n');
 
@@ -2032,7 +2033,7 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
     await refused("not_adult");
     await db.pool.query("UPDATE accounts SET declared_adult = true, status = 'suspended' WHERE id = $1", [b.accountId]);
     await refused("suspended");
-    expect((await token(b, forcedId)).statusCode).toBe(401);
+    expect((await token(b, forcedId)).statusCode).toBe(403);
     await db.pool.query("UPDATE accounts SET status = 'active' WHERE id = $1", [b.accountId]);
     const forcedRoom = await liveKit.createRoom({ name: forcedId });
     roomsOpened.add(forcedId);
@@ -2085,8 +2086,8 @@ describe.skipIf(skipDbTests)("backend integration (requires compose; YAARIAN_DB_
 
   it("rate-limits repeated registration attempts through Redis", async () => {
     const body = requestBody("grove_tulip");
-    expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(201);
-    for (let attempt = 0; attempt < 4; attempt++) expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(409);
+    // Since T-048 S3a a repeat replaces the unused account, as after a lost reply; the limit per phone still counts it.
+    for (let attempt = 0; attempt < 5; attempt++) expect((await send("POST", "/v1/accounts", undefined, body)).statusCode).toBe(201);
     expect((await send("POST", "/v1/accounts", undefined, body)).json()).toEqual({ error: "rate_limited" });
   });
 

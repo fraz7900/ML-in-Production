@@ -354,6 +354,9 @@ describe.skipIf(skipDbTests)("T-041 S3b: practice and friend calls", () => {
         kind: "friend", friendship_id: ab, talk_request_id: null, caller: a.accountId, callee: b.accountId, state: "ringing",
         accepted_at: null, planned_end_at: null, ended_at: null, end_kind: null, accept_session_digest: null,
       });
+      // The stored ring time is the configured one (F-T-041-1624): the server stores both ends from one reading of the clock.
+      expect((row.ring_expires_at as Date).getTime() - (row.created_at as Date).getTime())
+        .toBe(suite.config.CALL_RING_TIMEOUT_SECONDS * 1000);
       const view = {
         id: row.id as string, friendshipId: ab, caller: a.accountId, callee: b.accountId, state: "ringing",
         createdAt: (row.created_at as Date).toISOString(), ringExpiresAt: (row.ring_expires_at as Date).toISOString(),

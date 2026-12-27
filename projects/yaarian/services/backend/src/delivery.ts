@@ -138,7 +138,10 @@ export class Delivery {
   // held until the provider's promise really settles, even after a timeout has released the queue worker.
   private readonly outstanding = new Set<string>();
 
-  constructor(private readonly push: Push | undefined, readonly warnDropped: () => void = () => undefined) {
+  // `warnEventRefused`: a talk or friend request that ended has no event, because the contract refuses its row
+  // (F-T-041-2027).
+  constructor(private readonly push: Push | undefined, readonly warnDropped: () => void = () => undefined,
+    readonly warnEventRefused: (of: "talk" | "friend") => void = () => undefined) {
     this.pushes = new DeliveryQueue(warnDropped);
   }
 
@@ -245,6 +248,9 @@ export class Delivery {
 
 const deliveryQueues = new WeakMap<Pool, DeliveryQueue>();
 const pushPools = new WeakMap<Pool, Pool>();
+// The pool a push is checked on when it goes out: the one made for pushes, so that busy requests or a busy sweep do not
+// cost a push (F-T-041-1421). A pool that no app registered is its own.
+export const pushPool = (pool: Pool): Pool => pushPools.get(pool) ?? pool;
 
 /**
  * `stamps` (the notice job, F-T-029-1542): the exact generation pair (the two owners' write stamps, side a then side b) the push
@@ -253,7 +259,7 @@ const pushPools = new WeakMap<Pool, Pool>();
  */
 export async function friendshipPushEligible(pool: Pool, friendship: string, sender: string, recipient: string,
   requireMutual: boolean, warmup: WarmupPolicy, stamps?: { a: string; b: string }): Promise<boolean> {
-  return Boolean(await one(pushPools.get(pool) ?? pool, `
+  return Boolean(await one(pushPool(pool), `
     SELECT clock_timestamp()
     FROM friendships f
     JOIN accounts a ON a.id = $2 AND a.status = 'active'
@@ -338,18 +344,21 @@ export async function changeWithin<T>(pool: Pool, budget: { ms: number; caps: Bu
 }
 
 export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: Delivery, rate: RateLimiter,
-  admit: AdmissionScope, v3?: V3Delivery): void {
+  admit: AdmissionScope, v3?: V3Delivery, also?: ConstructorParameters<typeof Revocations>[1]): () => Promise<void> {
   const eventProtocol = eventProtocolFor(v3 !== undefined);
   const queue = deliveryQueues.get(pools.foreground) ?? new DeliveryQueue(delivery.warnDropped);
   for (const writer of [pools.foreground, pools.maintenance]) {
     deliveryQueues.set(writer, queue);
     pushPools.set(writer, pools.delivery);
   }
-  const revocations = new Revocations(pools.preAuth);
+  const revocations = new Revocations(pools.preAuth, also);
   // Structural bound: socket-authorization transactions never hold more than WORKERS pool connections.
   const authorizations = new Admission(WORKERS);
   const recipientAuthorizations = new Admission(SOCKET_AUTHORIZATION_SLOTS);
-  app.addHook("preClose", async () => revocations.close());
+  // Start releasing the LISTEN client in preClose without blocking it (F-T-051-463); app.ts awaits it before pool.end() (F-T-051-480).
+  let revocationsClosing: Promise<void> | undefined;
+  const closeRevocations = () => (revocationsClosing ??= revocations.close());
+  app.addHook("preClose", async () => { void closeRevocations(); });
   const sessions = new WeakMap<FastifyRequest, { session: Session; token: string; protocol: EventProtocol }>();
   void app.register(websocket, {
     options: { maxPayload: 1024, handleProtocols: eventProtocol },
@@ -473,4 +482,5 @@ export function registerEvents(app: FastifyInstance, pools: AppPools, delivery: 
       });
     });
   });
+  return closeRevocations;
 }

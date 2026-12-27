@@ -160,14 +160,15 @@ describe("call REST adapter: cancellation and the 401 fence", () => {
     await expect(api.getCall(CALL_ID, controller.signal)).rejects.toMatchObject({ code: "network" });
   });
 
-  it("reports a 401 to the owner before the response body is read", async () => {
+  // S3d, turned (384): it expected the owner to hear it before the body was read. The body now says whose 401 it is.
+  it("384: reports our 401 to the owner after its body is read and before the caller has the reply", async () => {
     const order: string[] = [];
     const response = jsonResponse({ error: "unauthorized" }, 401);
     const read = response.text.bind(response);
     response.text = async () => (order.push("body"), await read());
     const { api } = harness(() => response, (token) => order.push(`401:${token}`));
-    await expect(api.act(CALL_ID, "end")).rejects.toBeInstanceOf(ApiError);
-    expect(order).toEqual([`401:${TOKEN}`, "body"]);
+    await expect(api.act(CALL_ID, "end").catch((failure: unknown) => (order.push("caller"), Promise.reject(failure)))).rejects.toBeInstanceOf(ApiError);
+    expect(order).toEqual(["body", `401:${TOKEN}`, "caller"]);
   });
 });
 

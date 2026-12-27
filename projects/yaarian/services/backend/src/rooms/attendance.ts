@@ -8,7 +8,8 @@ import { transact } from "../db.js";
 
 // The record may cost only a short moment (F-T-041-901, 904, 943). A join's own limits let a statement wait for as long as
 // the whole join may take, so an allowed person would be removed; leaves that wait hold the connections the joins need;
-// and while the closing pass waits, no maintenance pass runs, so friends' rings end late.
+// and while the closing pass waits, no next maintenance pass starts, so room clean-up, removal retries, the reconciling of
+// accepted calls, expired requests, warm-up and report deletion wait. Friends' rings have their own timer (F-T-041-1681).
 const RECORD_LOCK_TIMEOUT_MS = 250;
 const RECORD_STATEMENT_TIMEOUT_MS = 500;
 const SET_LIMITS = "SELECT set_config('lock_timeout', $1, true), set_config('statement_timeout', $2, true)";
@@ -62,16 +63,20 @@ export async function closeAttendance(pool: Pool, left: Connection): Promise<voi
 
 /**
  * The maintenance step for leaves that never came. A bounded number of rows per pass: one statement for a large backlog
- * would not fit into the short limit, and then no pass would ever close anything. A row a leave closes meanwhile stays.
+ * would not fit into the short limit, and then no pass would ever close anything. A row that somebody holds is left to a
+ * later pass, so it does not hold up the others (F-T-041-922); a row a leave has closed meanwhile stays as it is.
  */
 export async function closeUnknownAttendance(pool: Pool): Promise<void> {
   await transact(pool, async (db) => {
     await db.query(SET_LIMITS, RECORD_LIMITS);
-    await db.query(`UPDATE call_attendance a SET left_source = 'unknown', left_at = GREATEST(a.joined_at, c.ended_at)
-      FROM calls c
-      WHERE c.id = a.call_id AND a.left_at IS NULL AND (a.call_id, a.participant_sid) IN (
+    // MATERIALIZED: the rows are picked and locked once, so the limit holds. Only attendance rows are locked.
+    await db.query(`WITH due AS MATERIALIZED (
         SELECT o.call_id, o.participant_sid FROM call_attendance o JOIN calls e ON e.id = o.call_id
-        WHERE o.left_at IS NULL AND e.ended_at < clock_timestamp() - $1 * interval '1 second' LIMIT $2)`,
+        WHERE o.left_at IS NULL AND e.ended_at < clock_timestamp() - $1 * interval '1 second'
+        LIMIT $2 FOR UPDATE OF o SKIP LOCKED)
+      UPDATE call_attendance a SET left_source = 'unknown', left_at = GREATEST(a.joined_at, c.ended_at)
+      FROM calls c, due d
+      WHERE c.id = a.call_id AND a.call_id = d.call_id AND a.participant_sid = d.participant_sid AND a.left_at IS NULL`,
     [LEAVE_WAIT_SECONDS, CLOSING_PASS_ROWS]);
   }, { statementTimeoutMs: RECORD_STATEMENT_TIMEOUT_MS });
 }

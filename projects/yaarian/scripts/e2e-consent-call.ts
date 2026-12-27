@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
-import { fork } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
 
 import {
   Block, Call, CallAction, CallConsentState, CallConsentUpdate, CallRequest, ChatMessage,
-  DiscoveryPage, DiscoveryQuery, Friendship, FriendRequest, FriendRequestAction, FriendRequestCreate,
+  DiscoveryPage, DiscoveryQuery, Friendship, FriendRequest, FriendRequestAction, FriendRequestAnswer, FriendRequestCreate,
   InterestSlug, LanguageCode, MAX_INTERESTS, MAX_LANGUAGES, ProfileCard, RegisterRequest, RegisterResponse,
   SendChatMessage, roomTokenResponseSchema, utcMillis, type CallId, type FriendshipId, type ServerEvent,
 } from "@yaarian/shared";
@@ -15,7 +12,7 @@ import { z } from "zod";
 
 import { withBackend } from "./e2e-backend.js";
 import { EventStream, HttpClient, refused, success } from "./e2e-client.js";
-import type { MediaPeer } from "./e2e-media.js";
+import { verifyLiveKitMedia } from "./e2e-media-run.js";
 import { inspectToken } from "./e2e-token.js";
 
 const catalogSchema = z.strictObject({ interests: z.array(InterestSlug), languages: z.array(LanguageCode) });
@@ -26,25 +23,6 @@ const profileUpdate = z.strictObject({
 const friendshipList = z.strictObject({ items: z.array(Friendship).max(200) });
 const roomToken = roomTokenResponseSchema({ allowLocalDev: true });
 const passed = (label: string) => console.log(`PASS ${label}`);
-
-async function verifyLiveKitMedia(callId: CallId, peers: readonly [MediaPeer, MediaPeer]): Promise<void> {
-  // Keep native SDK output off both test streams. Tokens travel over IPC.
-  const child = fork(fileURLToPath(new URL("./e2e-media.ts", import.meta.url)), {
-    env: { TMPDIR: process.env.TMPDIR },
-    execArgv: ["--import", "tsx"],
-    stdio: ["ignore", "ignore", "ignore", "ipc"],
-  });
-  const exited = once(child, "exit").catch(() => [null]);
-  const timer = setTimeout(() => child.kill("SIGKILL"), 30_000);
-  child.send({ callId, peers }, (error) => { if (error) child.kill("SIGKILL"); });
-  try {
-    const [code] = await exited;
-    assert(code !== 2, "generated audio did not reach both LiveKit peers");
-    assert(code === 0, "LiveKit media verification failed");
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 interface Peer {
   account: RegisterResponse;
@@ -97,7 +75,7 @@ async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
   const accepted = success(await recipient.http.request({
     method: "POST", path: `/v1/friend-requests/${request.id}/actions`,
     body: FriendRequestAction.parse({ requestId: request.id, action: "accept" }),
-  }, FriendRequest), "accept friend request");
+  }, FriendRequestAnswer), "accept friend request");
   assert(accepted.id === request.id && accepted.status === "accepted", "friend request was not accepted");
   const ids = await Promise.all([[sender, recipient], [recipient, sender]].map(async ([me, friend]) => {
     assert(me && friend);
@@ -109,6 +87,7 @@ async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
   }));
   assert(ids[0] && ids[0] === ids[1], "friends disagree on friendship ID");
   const friendshipId = ids[0];
+  assert(accepted.friendship?.id === friendshipId, "the accept answer names another friendship than the lists");
   allowFriendship((event) => {
     switch (event.type) {
       case "friend.request.updated":

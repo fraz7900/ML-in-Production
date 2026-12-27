@@ -6,6 +6,7 @@ import { AccountId, CallId, EventId } from "./common.js";
 import { CallConsentOffer, CallConsentState, CallSettingsState } from "./consent.js";
 import { OrderedConsentOffer } from "./consent-ordered.js";
 import { FriendRequest } from "./friends.js";
+import { TalkRequest } from "./talk.js";
 
 /**
  * Server -> client events over the authenticated WebSocket `GET /v1/events` (session token in the
@@ -17,6 +18,9 @@ import { FriendRequest } from "./friends.js";
  *
  * Delivery rules the server must follow:
  * - friend.request.received: to the recipient; friend.request.updated: to both sides.
+ * - talk.request.received: to the recipient, and never for a request that is stored but not shown to them.
+ * - talk.request.updated: to both sides, but never to the recipient of a request that was not shown to them, and not to an
+ *   account that has just been closed.
  * - consent.updated: always to the toggling account's own sessions; to the friend ONLY when the change
  *   makes consent mutual. Revoking is silent for the friend. When a friendship first becomes warmed up,
  *   each side gets its own projection (`warmedUp: true`, its own `mine`, `mutual: false`).
@@ -50,6 +54,8 @@ const consentEvent = z.strictObject({ ...envelope, type: z.literal("consent.upda
 export const ServerEvent = z.discriminatedUnion("type", [
   z.strictObject({ ...envelope, type: z.literal("friend.request.received"), request: FriendRequest }),
   z.strictObject({ ...envelope, type: z.literal("friend.request.updated"), request: FriendRequest }),
+  z.strictObject({ ...envelope, type: z.literal("talk.request.received"), request: TalkRequest }),
+  z.strictObject({ ...envelope, type: z.literal("talk.request.updated"), request: TalkRequest }),
   z.strictObject({ ...envelope, type: z.literal("chat.message"), message: ChatMessage }),
   consentEvent,
   z.strictObject({ ...envelope, type: z.literal("call_settings.updated"), settings: CallSettingsState }),
@@ -74,6 +80,8 @@ export type ServerEvent = z.infer<typeof ServerEvent>;
 export const SERVER_EVENT_TYPES = [
   "friend.request.received",
   "friend.request.updated",
+  "talk.request.received",
+  "talk.request.updated",
   "chat.message",
   "consent.updated",
   "call_settings.updated",

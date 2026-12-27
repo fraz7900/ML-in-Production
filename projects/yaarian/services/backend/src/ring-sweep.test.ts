@@ -18,7 +18,8 @@ vi.mock("./calls/routes.js", async (load) => {
   } };
 });
 
-const FAILED = '{"error":"internal"}\n';
+// Written once a minute at most, so that the sweep came again is seen by the ring that it ends.
+const FAILED = '{"error":"ring_sweep_failed"}\n';
 function latch() {
   let release!: () => void;
   const released = new Promise<void>((resolve) => { release = resolve; });
@@ -177,7 +178,8 @@ describe.skipIf(skipDbTests)("T-041 S3c ring sweep (requires compose; YAARIAN_DB
     // The pass ends an over-age call after the place where it used to expire rings.
     const overAge = await call(h.app, 0, "accepted");
     await expect.poll(() => state(overAge.id), { timeout: 3_000 }).toBe("ended");
-    await expect.poll(() => h.logs.filter((line) => line === FAILED).length, { timeout: 4_000 }).toBeGreaterThan(1);
+    await expect.poll(() => h.logs, { timeout: 4_000 }).toContain(FAILED);
+    expect(await state(ring.id)).toBe("ringing");
     await drop();
     await expect.poll(() => state(ring.id), { timeout: 3_000 }).toBe("expired");
   });

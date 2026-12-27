@@ -1,70 +1,73 @@
-import { createHash, randomBytes } from "node:crypto";
-
 import {
-  RegisterRequest, RegisterResponse, RenewSessionResponse, SessionToken, newOpaqueId,
+  CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, ExistingAccountValue, INVITATION_HEADER, RegisterRequest,
+  RenewSessionResponse, SessionToken,
 } from "@yaarian/shared";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 
-import { admitAuthenticated } from "../admission.js";
+import { admitAuthenticated, requestSignal } from "../admission.js";
 import { containsObviousNameOrPlace } from "../catalog.js";
-import { DAY_MS } from "../config.js";
-import { dbNow, one, transact, type Db } from "../db.js";
+import { one, transact, type Db } from "../db.js";
 import { HttpError, parse } from "../http.js";
-import type { RateLimiter } from "../limits.js";
+import type { Services } from "../services.js";
+import { isBarred, markSignedIn } from "./barred.js";
 import { requestDeadline, type Deadline } from "./deadline.js";
+import { SESSION_TTL_SECONDS, digest, registrar } from "./replace.js";
 import { lookupSession, type Session } from "./session-lookup.js";
 
 export type { Session };
 
-const SESSION_TTL_SECONDS = (30 * DAY_MS) / 1000;
-const digest = (token: string) => createHash("sha256").update(token).digest("hex");
+interface SignIn { whileSuspended?: boolean }
 
-export async function authenticate(db: Db, token: unknown, deadline?: Deadline): Promise<Session> {
+/** The session behind a key. 401: no such sign-in, or a closed account. 403 `suspended`: suspended or banned. */
+export async function authenticate(db: Db, token: unknown, deadline?: Deadline, { whileSuspended }: SignIn = {}): Promise<Session> {
   const parsed = SessionToken.safeParse(token);
   if (!parsed.success) throw new HttpError(401, "unauthorized");
   return admitAuthenticated(db, deadline, async (lookupDb) => {
     const session = await lookupSession(lookupDb, digest(parsed.data), deadline);
-    if (!session || session.expiresAt <= session.checkedAt) throw new HttpError(401, "unauthorized");
+    if (!session || session.expiresAt <= session.checkedAt || session.status === "closed") throw new HttpError(401, "unauthorized");
+    if (isBarred(session) && !whileSuspended) throw new HttpError(403, "suspended");
     return session;
   });
 }
 
-function requestSession(pool: Pool, request: FastifyRequest): Promise<Session> {
+export function requestSession(pool: Pool, request: FastifyRequest, options?: SignIn): Promise<Session> {
   const token = /^Bearer ([^ ]+)$/i.exec(request.headers.authorization ?? "")?.[1];
-  return authenticate(pool, token, requestDeadline(request));
+  return authenticate(pool, token, requestDeadline(request), options).then((session) => markSignedIn(request, session));
 }
 
 export function viewer(pool: Pool, request: FastifyRequest): Promise<string> {
   return requestSession(pool, request).then((session) => session.accountId);
 }
 
-export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter): void {
+export function registerAuth(app: FastifyInstance, services: Services): void {
+  const { pool, rate } = services;
+  const register = registrar(services);
   app.post("/v1/accounts", async (request, reply) => {
     const body = parse(RegisterRequest, request.body);
+    // Its form is checked before the database is read; the value is never logged.
+    const closeAccount = parse(ExistingAccountValue.optional(), request.headers[CLOSE_ACCOUNT_HEADER.toLowerCase()]);
     if (containsObviousNameOrPlace(body.handle)) throw new HttpError(400, "invalid_request");
     await rate.check("registerGlobal", "all");
-    await rate.check("register", body.installId.toLowerCase());
-    const result = await transact(pool, async (db) => {
-      const accountId = newOpaqueId("acct");
-      const sessionToken = `yr1_${randomBytes(32).toString("base64url")}`;
-      const expiresAt = new Date((await dbNow(db)).getTime() + 30 * DAY_MS);
-      const inserted = await one(db, `
-        INSERT INTO accounts (id, install_id, handle, client_version, terms_version, declared_adult)
-        VALUES ($1, $2, $3, $4, $5, true) ON CONFLICT DO NOTHING RETURNING id
-      `, [accountId, body.installId, body.handle, body.clientVersion, body.acceptedTermsVersion]);
-      if (!inserted) throw new HttpError(409, "conflict");
-      await db.query("INSERT INTO sessions VALUES ($1, $2, $3)", [digest(sessionToken), accountId, expiresAt]);
-      return RegisterResponse.parse({
-        accountId, handle: body.handle, sessionToken, expiresAt: expiresAt.toISOString(), ageAssurance: "declared",
-      });
-    });
-    return reply.header("cache-control", "no-store").code(201).send(result);
+    const installId = body.installId.toLowerCase();
+    await rate.check("register", installId);
+    // Only the hash goes to the database, so no statement, error or log of it can show the id.
+    const outcome = await register({ installHash: digest(installId), handle: body.handle,
+      clientVersion: body.clientVersion, termsVersion: body.acceptedTermsVersion, closeAccount,
+      invitation: request.headers[INVITATION_HEADER.toLowerCase()] }, requestSignal());
+    reply.header("cache-control", "no-store");
+    if (outcome.kind === "confirm") {
+      // The one reply that carries the value. Nothing was written.
+      reply.header(EXISTING_ACCOUNT_HEADER, outcome.value);
+      throw new HttpError(409, "conflict");
+    }
+    return reply.code(201).send(outcome.response);
   });
 
   app.post("/v1/session/renew", async (request, reply) => {
     if (request.body !== undefined) throw new HttpError(400, "invalid_request");
-    const session = await requestSession(pool, request);
+    // Open to a suspended person, as sign-out and the own status are: none of them may cost them the sign-in (T-053).
+    const session = await requestSession(pool, request, { whileSuspended: true });
     await rate.check("sessionRenew", session.accountId);
     const updated = await transact(pool, async (db) => {
       // Lock the session row before reading clock_timestamp() in the UPDATE: PostgreSQL evaluates the WHERE clause
@@ -87,7 +90,7 @@ export function registerAuth(app: FastifyInstance, pool: Pool, rate: RateLimiter
 
   app.delete("/v1/session", async (request, reply) => {
     if (request.body !== undefined) throw new HttpError(400, "invalid_request");
-    const session = await requestSession(pool, request);
+    const session = await requestSession(pool, request, { whileSuspended: true });
     await pool.query("DELETE FROM sessions WHERE token_hash = $1", [session.tokenHash]);
     return reply.header("cache-control", "no-store").code(204).send();
   });

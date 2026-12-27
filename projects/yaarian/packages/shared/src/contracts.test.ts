@@ -22,8 +22,10 @@ import {
   DisplayHandle,
   FriendRequest,
   FriendRequestAction,
+  FriendRequestAnswer,
   FriendRequestCreate,
   Friendship,
+  FriendshipOpener,
   INTRO_PROMPT_IDS,
   INTRO_PROMPTS,
   InterestSlug,
@@ -36,6 +38,7 @@ import {
   CallParticipantIdentity,
   ringIsLive,
   ProfileCard,
+  ProfileUpdate,
   projectConsentState,
   RegisterRequest,
   RegisterResponse,
@@ -115,12 +118,21 @@ const valid: Array<[string, z.ZodType, Record<string, unknown>]> = [
     ProfileCard,
     { accountId: bob, handle: "Bilal_99", interests: ["cricket"], languages: ["ur", "en"] },
   ],
+  ["ProfileCard with a bio", ProfileCard, { accountId: bob, handle: "Bilal_99", interests: [], languages: ["ur"], bio: "Gardener, cricket fan." }],
+  ["ProfileUpdate", ProfileUpdate, { interests: ["cricket"], languages: ["ur"] }],
+  ["ProfileUpdate that takes the bio away", ProfileUpdate, { interests: [], languages: ["ur"], bio: null }],
   ["DiscoveryQuery", DiscoveryQuery, { interests: ["cricket"], languages: [], limit: 20 }],
   ["DiscoveryPage", DiscoveryPage, { items: [], nextCursor: null }],
   ["FriendRequestCreate", FriendRequestCreate, { to: bob, introPromptId: "hi_connect" }],
   ["FriendRequest", FriendRequest, friendRequest],
   ["FriendRequestAction", FriendRequestAction, { requestId, action: "accept" }],
   ["Friendship", Friendship, { id: friendshipId, friend: bob, friendHandle: "Bilal_99", since: ts }],
+  ["FriendshipOpener", FriendshipOpener, { askedBy: alice, introPromptId: "ask_song" }],
+  [
+    "Friendship with an opener",
+    Friendship,
+    { id: friendshipId, friend: bob, friendHandle: "Bilal_99", since: ts, opener: { askedBy: bob, introPromptId: "ask_tea" } },
+  ],
   ["SendChatMessage", SendChatMessage, { friendshipId, text: "salaam!" }],
   ["ChatMessage", ChatMessage, chatMessage],
   ["CallConsentUpdate", CallConsentUpdate, { friendshipId, enabled: true }],
@@ -236,15 +248,57 @@ describe("registration", () => {
 });
 
 describe("friend requests and chat", () => {
-  it("offers a closed list of 8-12 short prompts with only profile placeholders", () => {
-    expect(INTRO_PROMPT_IDS.length).toBeGreaterThanOrEqual(8);
-    expect(INTRO_PROMPT_IDS.length).toBeLessThanOrEqual(12);
+  it("offers two closed lists of 8-12 short prompts, hellos and questions, with only profile placeholders", () => {
+    for (const kind of ["hello", "question"]) {
+      const count = INTRO_PROMPT_IDS.filter((id) => INTRO_PROMPTS[id].kind === kind).length;
+      expect(count, kind).toBeGreaterThanOrEqual(8);
+      expect(count, kind).toBeLessThanOrEqual(12);
+    }
     for (const id of INTRO_PROMPT_IDS) {
-      const { text, placeholder } = INTRO_PROMPTS[id];
+      const { kind, text, placeholder } = INTRO_PROMPTS[id];
+      if (kind === "question") expect(text, id).toMatch(/\?$/);
       expect(text.length, id).toBeLessThanOrEqual(60);
       const placeholders = text.match(/\{[a-z]+\}/g) ?? [];
       expect(placeholders, id).toEqual(placeholder === null ? [] : [`{${placeholder}}`]);
     }
+  });
+
+  it("reads a card with a bio of an earlier rule, and writes only one of today's", () => {
+    const card = { accountId: bob, handle: "Bilal_99", interests: [], languages: ["ur"], bio: "see example.com" };
+    expect(ProfileCard.parse(card)).toEqual(card);
+    expect(DiscoveryPage.safeParse({ items: [card], nextCursor: null }).success).toBe(true);
+    expect(ProfileUpdate.safeParse({ interests: [], languages: ["ur"], bio: card.bio }).success).toBe(false);
+  });
+
+  it("opens a chat only with a question", () => {
+    expect(FriendshipOpener.safeParse({ askedBy: alice, introPromptId: "hi_connect" }).success).toBe(false);
+    expect(FriendshipOpener.safeParse({ askedBy: alice, introPromptId: "ask_song", introLanguage: "ur" }).success).toBe(false);
+    expect(FriendshipOpener.safeParse({ askedBy: alice, introPromptId: "ask_song", text: "hello" }).success).toBe(false);
+  });
+
+  it("answers an acceptance, and nothing else, with the new friendship (F-T-055-153)", () => {
+    const friendship = { id: friendshipId, friend: alice, friendHandle: "chai_lover", since: ts, opener: { askedBy: alice, introPromptId: "ask_tea" } };
+    const hello = { ...friendRequest, status: "accepted" };
+    expect(FriendRequestAnswer.safeParse({ ...hello, friendship: { ...friendship, opener: undefined } }).success).toBe(true);
+    expect(FriendRequestAnswer.safeParse({ ...hello, friendship }).success).toBe(false);
+    const accepted = { ...hello, introPromptId: "ask_tea", introInterest: undefined };
+    expect(FriendRequestAnswer.parse({ ...accepted, friendship })).toEqual({ ...accepted, friendship });
+    expect(FriendRequestAnswer.safeParse(accepted).success).toBe(false);
+    for (const friend of [bob, id("acct", "c")]) expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, friend } }).success, friend).toBe(false);
+    for (const status of ["pending", "declined", "cancelled", "expired"]) {
+      expect(FriendRequestAnswer.safeParse({ ...friendRequest, status }).success, status).toBe(true);
+      expect(FriendRequestAnswer.safeParse({ ...accepted, status, friendship }).success, status).toBe(false);
+    }
+    expect(FriendRequestAnswer.safeParse({ ...friendRequest, introInterest: undefined }).success).toBe(false);
+    expect(FriendRequestAnswer.safeParse({ ...friendRequest, to: alice }).success).toBe(false);
+    expect(FriendRequest.safeParse({ ...friendRequest, to: alice }).success).toBe(false);
+    expect(FriendRequestAnswer.safeParse({ ...friendRequest, note: "hello" }).success).toBe(false);
+    // The question on top of the chat is the one that the request carried, asked by its sender (F-T-055-236).
+    expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, opener: undefined } }).success).toBe(true);
+    expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, opener: { askedBy: alice, introPromptId: "ask_song" } } }).success).toBe(false);
+    expect(FriendRequestAnswer.safeParse({ ...accepted, friendship: { ...friendship, opener: { askedBy: bob, introPromptId: "ask_tea" } } }).success).toBe(false);
+    // The request itself, in lists and events, stays without it.
+    expect(FriendRequest.safeParse({ ...accepted, friendship }).success).toBe(false);
   });
 
   it.each(["hey_there", "", "custom", "Hi! I'd like to connect"])("rejects unknown prompt id %j", (introPromptId) => {
@@ -693,7 +747,7 @@ describe("v2 consent offer and confirmation", () => {
   it("accepts exactly the confirmation error codes", () => {
     const codes = [
       "bad_request", "invalid_request", "unauthorized", "not_found", "conflict",
-      "receipt_expired", "rate_limited", "internal",
+      "receipt_expired", "rate_limited", "internal", "suspended",
     ];
     expect([...shared.CallConsentConfirmErrorCode.options].sort()).toEqual(codes.sort());
     for (const error of codes) {
@@ -719,9 +773,15 @@ describe("v2 consent offer and confirmation", () => {
 });
 
 describe("signaling and push", () => {
+  const talkRequest = {
+    id: id("treq", "t"), kind: "practice", requester: alice, recipient: bob, language: "ur", promptId: "practice_short",
+    status: "pending", createdAt: "2026-12-23T10:00:00.000Z", expiresAt: "2026-12-23T10:01:00.000Z",
+  };
   const events = [
     { ...env, type: "friend.request.received", request: friendRequest },
     { ...env, type: "friend.request.updated", request: { ...friendRequest, status: "accepted" } },
+    { ...env, type: "talk.request.received", request: talkRequest },
+    { ...env, type: "talk.request.updated", request: { ...talkRequest, status: "closed" } },
     { ...env, type: "chat.message", message: chatMessage },
     { ...env, type: "consent.updated", state: consentProjection },
     { ...env, type: "call_settings.updated", settings: { receiveCalls: true, quietHours: null, revision: 3 } },

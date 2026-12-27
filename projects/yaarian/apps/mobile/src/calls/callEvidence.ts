@@ -1,6 +1,7 @@
 import { CallIneligibleReason, utcMillis, type Call, type CallState } from "@yaarian/shared";
 
 import { ApiError } from "../api/errors";
+import type { PracticeCallView } from "./callApi";
 import type { EndedReason } from "./callTypes";
 
 /** The call as this controller expects it: the ids it bound or attempted. */
@@ -8,7 +9,20 @@ export interface CallIdentity {
   callId: string | null;
   callerId: string;
   calleeId: string;
-  friendshipId: string;
+  /** Null for a practice call. */
+  friendshipId: string | null;
+  /** The request a practice call was made from; absent for a friend call. */
+  requestId?: string;
+}
+
+/** A practice call is this one only if it was made from the expected request. A friend slot expects none. */
+export function matchesPracticeIdentity(call: PracticeCallView["call"], expected: CallIdentity): boolean {
+  return (
+    (expected.callId === null || call.id === expected.callId) &&
+    call.caller === expected.callerId &&
+    call.callee === expected.calleeId &&
+    call.requestId === expected.requestId
+  );
 }
 
 export function matchesIdentity(call: Call, expected: CallIdentity): boolean {

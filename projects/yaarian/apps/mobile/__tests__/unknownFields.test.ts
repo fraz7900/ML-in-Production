@@ -8,10 +8,11 @@ import { z } from "zod";
 
 import { ApiClient } from "../src/api/client";
 import { PATHS } from "../src/api/endpoints";
-import { createCallApi, type CallApi } from "../src/calls/callApi";
+import { createCallApi, createPracticeCallApi, type CallApi, type PracticeCallApi } from "../src/calls/callApi";
 import { EventBus, type BusEvent } from "../src/events/bus";
 import { connectEvents, type SocketStatus } from "../src/events/eventSocket";
 import { parseServerFrame, parseServerFrameV2 } from "../src/events/serverEvents";
+import { createPracticeApi, type PracticeApi } from "../src/practice/practiceApi";
 import * as serverData from "../src/serverData";
 import { AuthController } from "../src/session/authController";
 import { SessionStore } from "../src/session/sessionStore";
@@ -102,7 +103,13 @@ function clientFor(body: unknown, urls: string[] = [], status = 200): ApiClient 
 const profile = { accountId: FRIEND, handle: "chai_lover", interests: ["cricket"], languages: ["ur"] };
 const request = makeRequest({ introPromptId: "practise_language", introLanguage: "ur" });
 const message = makeMessage("A", "2026-12-16T12:00:00.000Z");
-const friendship = { id: FRIENDSHIP, friend: FRIEND, friendHandle: "chai_lover", since: "2026-12-16T09:00:00.000Z" };
+const friendship = {
+  id: FRIENDSHIP,
+  friend: FRIEND,
+  friendHandle: "chai_lover",
+  since: "2026-12-16T09:00:00.000Z",
+  opener: { askedBy: FRIEND, introPromptId: "ask_tea" },
+};
 const consent = { friendshipId: FRIENDSHIP, mine: true, mutual: true, warmedUp: true, revision: 3 };
 const receipt = `cr1_${"a".repeat(341)}A`;
 const offer = { friendshipId: FRIENDSHIP, mine: true, mutual: false, warmedUp: true, receipt };
@@ -122,6 +129,12 @@ const REPLIES: Record<string, ReplyCase> = {
     run: (c) => c.register({ installId: INSTALL_ID, clientVersion: "1.0.0", handle: "chai_lover", declaredAdult: true, acceptedTermsVersion: "2026-12-16" }),
     reply: { accountId: ME, handle: "chai_lover", sessionToken: TOKEN, expiresAt: "2099-01-01T00:00:00.000Z", ageAssurance: "declared" },
   },
+  renewSession: {
+    run: (c) => c.renewSession(),
+    reply: { expiresAt: "2099-02-01T00:00:00.000Z" },
+  },
+  deleteAccount: { run: (c) => c.deleteAccount(), reply: { eraseBy: "2027-01-24T12:00:00.000Z" } },
+  getAccountStatus: { run: (c) => c.getAccountStatus(), reply: { status: "suspended", until: "2026-12-30T10:00:00.000Z", reason: "spam" } },
   discover: { run: (c) => c.discover({ languages: ["ur"] }), reply: { items: [profile, { ...profile, accountId: ME }], nextCursor: null } },
   getCatalog: { run: (c) => c.getCatalog(), reply: { interests: ["cricket"], languages: ["ur"] } },
   getMyProfile: { run: (c) => c.getMyProfile(), reply: profile },
@@ -129,8 +142,12 @@ const REPLIES: Record<string, ReplyCase> = {
   saveMyProfile: { run: (c) => c.saveMyProfile({ interests: [], languages: ["ur"] }), reply: profile },
   sendFriendRequest: { run: (c) => c.sendFriendRequest({ to: FRIEND, introPromptId: "hi_connect" }), reply: request },
   listFriendRequests: { run: (c) => c.listFriendRequests(), reply: { items: [request] } },
-  actOnFriendRequest: { run: (c) => c.actOnFriendRequest({ requestId: request.id, action: "accept" }), reply: request },
-  listFriends: { run: (c) => c.listFriends(), reply: { items: [friendship] } },
+  actOnFriendRequest: {
+    run: (c) => c.actOnFriendRequest({ requestId: request.id, action: "accept" }),
+    reply: { ...request, status: "accepted", friendship: { ...friendship, friend: request.from } },
+    optional: ["friendship", "friendship.opener"],
+  },
+  listFriends: { run: (c) => c.listFriends(), reply: { items: [friendship] }, optional: ["items.0.opener"] },
   listMessages: { run: (c) => c.listMessages(FRIENDSHIP as never), reply: { items: [message] } },
   sendMessage: { run: (c) => c.sendMessage({ friendshipId: FRIENDSHIP, text: "hi" }), reply: message },
   getCallConsent: { run: (c) => c.getCallConsent(FRIENDSHIP as never), reply: consent, optional: ["revision"] },
@@ -144,6 +161,7 @@ const REPLIES: Record<string, ReplyCase> = {
 
 /** 204 endpoints: there is no body to read. */
 const NO_BODY: Record<string, (client: ApiClient) => Promise<unknown>> = {
+  deleteSession: (c) => c.deleteSession(),
   block: (c) => c.block({ accountId: FRIEND }),
   report: (c) => c.report({ targetAccountId: FRIEND, context: "profile", category: "spam_or_scam" }),
 };
@@ -163,11 +181,46 @@ const CALL_REPLIES: Record<keyof CallApi, ReplyCase> = {
   },
 };
 
-const ALL_REPLIES: [string, ReplyCase][] = Object.entries({ ...REPLIES, ...CALL_REPLIES });
-
 const EVENT_ID = `evt_${"H".repeat(22)}`;
 const ringing = makeCall();
 const callEvent = (type: string) => ({ event: { type, callId: CALL_ID } });
+const talkRequest = {
+  id: `treq_${"T".repeat(22)}`, kind: "practice", requester: FRIEND, recipient: ME, language: "ur", promptId: "practice_short",
+  status: "pending", createdAt: "2026-12-16T12:00:00.000Z", expiresAt: "2026-12-16T12:01:00.000Z",
+};
+
+const practiceApi = (client: ApiClient) => createPracticeApi(client);
+const talkCreate = { kind: "practice", to: FRIEND, language: "ur", promptId: "practice_short", idempotencyKey: INSTALL_ID };
+
+const PRACTICE_REPLIES: Record<keyof PracticeApi, ReplyCase> = {
+  create: { run: (c) => practiceApi(c).create(talkCreate), reply: { ...talkRequest, requester: ME, recipient: FRIEND } },
+  list: { run: (c) => practiceApi(c).list(), reply: { items: [talkRequest] } },
+  one: { run: (c) => practiceApi(c).one(talkRequest.id), reply: talkRequest },
+  act: { run: (c) => practiceApi(c).act(talkRequest.id, "cancel"), reply: talkRequest },
+  // `requestsOn` may be missing: a server from before the switch (S6e1).
+  ownState: { run: (c) => practiceApi(c).ownState(), reply: { state: "ready", requestsOn: true }, optional: ["requestsOn"] },
+  setRequests: { run: (c) => practiceApi(c).setRequests(true), reply: { state: "ready", requestsOn: true }, optional: ["requestsOn"] },
+};
+
+const practiceCall = {
+  id: CALL_ID, kind: "practice", requestId: talkRequest.id, caller: FRIEND, callee: ME, language: "ur",
+  state: "accepted", createdAt: "2026-12-16T12:00:00.000Z", endsAt: "2026-12-16T12:30:00.000Z", acceptedByThisSession: true,
+};
+
+const PRACTICE_CALL_REPLIES: Record<keyof PracticeCallApi, ReplyCase> = {
+  accept: { run: (c) => createPracticeCallApi(c).accept(talkRequest.id), reply: practiceCall, optional: MARKED },
+  get: { run: (c) => createPracticeCallApi(c).get(CALL_ID), reply: practiceCall, optional: MARKED },
+  end: { run: (c) => createPracticeCallApi(c).end(CALL_ID), reply: practiceCall, optional: MARKED },
+};
+
+// The practice adapters share method names with the others (`act`, `get`, `end`): prefixed, so that no row replaces another.
+const prefixed = (prefix: string, table: Record<string, ReplyCase>) =>
+  Object.entries(table).map(([name, reply]): [string, ReplyCase] => [`${prefix} ${name}`, reply]);
+const ALL_REPLIES: [string, ReplyCase][] = [
+  ...Object.entries({ ...REPLIES, ...CALL_REPLIES }),
+  ...prefixed("practice", PRACTICE_REPLIES),
+  ...prefixed("practice call", PRACTICE_CALL_REPLIES),
+];
 
 interface EventCase {
   event: Node;
@@ -177,6 +230,8 @@ interface EventCase {
 const EVENTS: Record<string, EventCase> = {
   "friend.request.received": { event: { type: "friend.request.received", request } },
   "friend.request.updated": { event: { type: "friend.request.updated", request } },
+  "talk.request.received": { event: { type: "talk.request.received", request: talkRequest } },
+  "talk.request.updated": { event: { type: "talk.request.updated", request: { ...talkRequest, status: "closed" } } },
   "chat.message": { event: { type: "chat.message", message } },
   "consent.updated": { event: { type: "consent.updated", state: consent }, optional: ["state.revision"] },
   "call_settings.updated": { event: { type: "call_settings.updated", settings }, optional: ["settings.revision"] },
@@ -210,6 +265,12 @@ afterEach(() => {
 });
 
 describe("the tables cover everything the app reads from the server", () => {
+  it("has a row for every case of every table", () => {
+    const tables = [REPLIES, CALL_REPLIES, PRACTICE_REPLIES, PRACTICE_CALL_REPLIES];
+    const cases = tables.reduce((sum, table) => sum + Object.keys(table).length, 0);
+    expect(new Set(ALL_REPLIES.map(([name]) => name)).size).toBe(cases);
+  });
+
   it("has a case for every ApiClient endpoint method", () => {
     const transport = ["constructor", "forSession", "request", "send"];
     const client = clientFor({}) as unknown as Node;
@@ -223,9 +284,15 @@ describe("the tables cover everything the app reads from the server", () => {
     expect(methods.sort()).toEqual(Object.keys(CALL_REPLIES).sort());
   });
 
+  it("has a case for every practice adapter method", () => {
+    const methods = Object.keys(practiceApi(clientFor({})));
+    expect(methods.sort()).toEqual(Object.keys(PRACTICE_REPLIES).sort());
+    expect(Object.keys(createPracticeCallApi(clientFor({}))).sort()).toEqual(Object.keys(PRACTICE_CALL_REPLIES).sort());
+  });
+
   it("requests every REST path (the events path is the socket)", async () => {
     const urls: string[] = [];
-    for (const { run, reply } of Object.values(REPLIES)) await run(clientFor(reply, urls));
+    for (const { run, reply } of Object.values({ ...REPLIES, ...PRACTICE_REPLIES })) await run(clientFor(reply, urls));
     for (const run of Object.values(NO_BODY)) await run(clientFor(undefined, urls, 204));
     const paths = urls.map((url) => new URL(url).pathname);
     const unrequested = Object.entries(PATHS)
@@ -300,6 +367,7 @@ describe("rules that span fields still hold after dropping", () => {
     ["a missing intro placeholder", "sendFriendRequest", { ...request, introPromptId: "shared_interest" }],
     ["equal quiet-hour ends", "getCallSettings", { ...settings, quietHours: { startUtcMinute: 5, endUtcMinute: 5 } }],
     ["a room server that is not wss", "fetchRoomToken", { token: "a.b.c", serverUrl: "ws://lk.example.invalid", expiresAt: "2026-12-16T12:00:30.000Z" }],
+    ["a friendship whose friend is not the sender", "actOnFriendRequest", { ...request, status: "accepted", friendship: { ...friendship, friend: request.to } }],
   ])("%s is refused with extra keys present", async (_name, method, body) => {
     const { run } = Object.fromEntries(ALL_REPLIES)[method]!;
     await expect(run(clientFor(everywhere(body)))).rejects.toBeDefined();
@@ -425,6 +493,7 @@ describe("a dropped key named like private data", () => {
     const storage = memoryStorage();
     const client = clientFor(everywhere(REPLIES.register!.reply));
     const app = new AuthController(new SessionStore(storage, () => INSTALL_ID), (body) => client.register(body));
+    await app.load();
     await app.register(REGISTER_FORM);
     await app.settled();
     expect(app.getView().state.kind).toBe("signedIn");
@@ -557,11 +626,11 @@ describe("server data is read in one place", () => {
     expect(filesCalling((name) => name === "json" || name === "text")).toEqual(["api/client.ts"]);
   });
 
-  it("only the call adapter passes its own reply schema to the client", () => {
+  it("only the call and practice adapters pass their own reply schemas to the client", () => {
     const sendsSchema = (name: string, args: ts.NodeArray<ts.Expression>) =>
       name === "send" &&
       args.some((arg) => ts.isObjectLiteralExpression(arg) && arg.properties.some((property) => property.name?.getText() === "response"));
-    expect(filesCalling(sendsSchema)).toEqual(["calls/callApi.ts"]);
+    expect(filesCalling(sendsSchema).sort()).toEqual(["calls/callApi.ts", "practice/practiceApi.ts"]);
   });
 });
 

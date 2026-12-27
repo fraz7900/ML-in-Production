@@ -25,6 +25,12 @@ describe("selected transport from a stats report", () => {
     expect(readSelectedTransport(report({ remote: { protocol: "UDP", port: 7882 } }))).toEqual({ transport: "udp", remotePort: 7882 });
   });
 
+  // F-T-039-81: over adb reverse the server can see another source address/port, yielding a prflx local candidate.
+  test("keeps a peer-reflexive (prflx) local candidate readable", () => {
+    const prflx: [string, object][] = [["L1", { type: "local-candidate", id: "L1", protocol: "tcp", port: 40000, candidateType: "prflx" }]];
+    expect(readSelectedTransport(report({ extra: prflx }))).toEqual({ transport: "tcp", remotePort: 7881 });
+  });
+
   test("returns a new object with exactly those two fields: no address can reach a log or a screen", () => {
     const result = readSelectedTransport(report({ remote: { relatedAddress: ADDRESS, url: `stun:${ADDRESS}` } }));
     expect(Object.keys(result ?? {}).sort()).toEqual(["remotePort", "transport"]);

@@ -3,11 +3,12 @@
 // block. Everything the other person gets is compared as a whole: events and pushes in their order, then GET, each of the four
 // actions, a room token and a report.
 import type { FriendRequest } from "@yaarian/shared";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
+import { RateLimiter } from "./limits.js";
 import { idleMedia } from "./pair-lock-harness.js";
-import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
+import { againOn503, callPeople, type Person, type TestCall } from "./test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
 type Act = (actor: Person, them: Person, call: TestCall) => Promise<unknown>;
@@ -28,7 +29,12 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
   beforeAll(async () => { suite = await isolatedDatabase(); }, 20_000);
   // Each test closes its app: a ring sweep left running would take the next test's ring and send its events elsewhere.
   afterEach(async () => { for (const close of open.splice(0).reverse()) await close(); }, 20_000);
-  afterAll(async () => { await suite?.close(); }, 20_000);
+  // The closings make more accounts than the registration limit for everybody allows. Every other limit stays (F-T-041-1462).
+  const check = RateLimiter.prototype.check;
+  const limit = vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, operation, subject) {
+    if (operation !== "registerGlobal") await check.call(this, operation, subject);
+  });
+  afterAll(async () => { limit.mockRestore(); await suite?.close(); }, 20_000);
 
   // `maintenance` starts the ring sweep: only the ring that runs out by itself needs it.
   async function start(maintenance = false) {
@@ -85,7 +91,7 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     const labels = new Map([[them.accountId, "<them>"], [actor.accountId, "<actor>"], [them.handle, "<their handle>"],
       [actor.handle, "<actor's handle>"], [call.id, "<call>"], [call.friendshipId ?? "", "<friendship>"], [request?.id ?? "", "<request>"], [call.requestId ?? "", "<talk request>"]]);
     return plain({ ...await stretch(), looks, request }, labels) as
-      { events: Array<{ type: string }>; pushes: unknown[]; looks: Array<{ body: { state?: string } }>; request?: object };
+      { events: Array<{ type: string }>; pushes: unknown[]; looks: Array<{ name: string; body: { state?: string } }>; request?: object };
   }
 
   const succeeds = async (reply: PromiseLike<{ statusCode: number }>) => expect([200, 204]).toContain((await reply).statusCode);
@@ -106,6 +112,30 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
     expect(ordinary.events.map((event) => event.type)).toEqual([type]);
     expect(ordinary.looks[0]!.body.state).toBe(state);
     expect(await record(app, setup, byCaller, blocks(app))).toStrictEqual(ordinary);
+  });
+
+  // S5c3 (design section 6): the closing of an account, by a replacement or by a deletion, is compared the same way. It
+  // records the room and closes nothing behind the commit; a hang-up that meets such a record tries the close itself, so it
+  // answers as after a block (F-T-052-162). No maintenance pass runs here. The closing is asked again after a slow 503.
+  const closes = (app: Started): Act => async (actor) =>
+    expect((await againOn503(await app.people.closing(actor))).statusCode).toBe(201);
+  const deletes = (app: Started): Act => async (actor) =>
+    expect((await againOn503(() => app.people.send("DELETE", "/v1/account", actor))).statusCode).toBe(200);
+
+  it.each([
+    ["friend ringing, the caller cancels or closes the account", "ringing", true, "cancel", "call.cancelled"],
+    ["friend ringing, the callee declines or closes the account", "ringing", false, "decline", "call.declined"],
+    ["friend call, the caller hangs up or closes the account", "accepted", true, "end", "call.ended"],
+    ["friend call, the callee hangs up or closes the account", "accepted", false, "end", "call.ended"],
+    ["practice call, the caller hangs up or closes the account", "practice", true, "end", "call.ended"],
+    ["practice call, the callee hangs up or closes the account", "practice", false, "end", "call.ended"],
+  ] as const)("%s: the other person gets the same", async (_name, kind, byCaller, name, type) => {
+    const app = await start();
+    const setup = () => kind === "practice" ? app.people.practiceCall() : app.people.friendCall(kind);
+    const ordinary = await record(app, setup, byCaller, does(app, name));
+    expect(ordinary.events.map((event) => event.type)).toEqual([type]);
+    expect(await record(app, setup, byCaller, closes(app))).toStrictEqual(ordinary);
+    expect(await record(app, setup, byCaller, deletes(app))).toStrictEqual(ordinary);
   });
 
   // The one wanted difference (design section 3, row 23; D-363): an open friend request between the two ends with the block.
@@ -130,9 +160,37 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
       });
       expect(itself.events.map((event) => event.type)).toEqual(["call.expired"]);
       expect(itself.pushes).toEqual(byCaller ? [{ kind: "call.missed", friendshipId: "<friendship>" }] : []);
-      // The row is held until the block waits for it, so the ring sweep cannot take it first.
-      const blocked = await record(app, setup, byCaller, (actor, them, call) => succeeds(
-        app.people.whileHeld((db) => app.people.ringOut(db, call.id), () => app.people.block(actor, them))));
+      // The ring runs out uncommitted and the block is answered before the commit: it sees a ring that is still on and skips
+      // its held row (S5c2). The order needs no loop and no timer (F-T-041-1742, 1761); the ring sweep or the loop then ends it.
+      const blocked = await record(app, setup, byCaller, async (actor, them, call) => {
+        const holder = await suite.pool.connect();
+        try {
+          await holder.query("BEGIN");
+          await app.people.ringOut(holder, call.id);
+          await succeeds(app.people.block(actor, them));
+          expect(await state(call.id)).toBe("ringing");
+          await holder.query("COMMIT");
+        } finally {
+          await holder.query("ROLLBACK");
+          holder.release();
+        }
+        await expect.poll(() => state(call.id), { timeout: 5_000 }).toBe("expired");
+      });
       expect(blocked).toStrictEqual(itself);
     });
+
+  it("lets a hang-up try an untried room record once, and leaves a failed one to the loop", async () => {
+    const close = vi.fn(async () => { throw new Error("away"); });
+    const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix,
+      media: { ...idleMedia, close } });
+    open.push(() => app.close());
+    await app.ready();
+    const people = callPeople(app, suite.pool);
+    const call = await people.friendCall("accepted");
+    expect((await people.send("DELETE", "/v1/account", call.caller)).statusCode).toBe(200);
+    for (let asked = 0; asked < 2; asked++) {
+      expect((await people.action(call.callee, call.id, "end")).statusCode).toBe(503);
+      expect(close).toHaveBeenCalledTimes(1);
+    }
+  });
 });

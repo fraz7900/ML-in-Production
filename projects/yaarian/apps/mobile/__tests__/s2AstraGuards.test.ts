@@ -43,6 +43,7 @@ it("308 first signed-in publication already has a scope", async () => {
   const app = new AuthController(new SessionStore(memoryStorage(),()=>INSTALL_ID), async()=>({...sessionOf("A"),ageAssurance:"declared"}) as never,undefined,owner);
   const states: unknown[] = [];
   app.subscribe(()=>{if(app.getView().state.kind==="signedIn") states.push(owner.current()?.state);});
+  await app.load();
   await app.register(REGISTER_FORM);
   expect(states[0]).toBe("open");
 });

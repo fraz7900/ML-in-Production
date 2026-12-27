@@ -8,7 +8,7 @@ import { consentFake, consentState } from "../test-support/scopeHarness";
 const mockCleanup: (() => void)[] = [];
 jest.mock("react", () => {
   const shim = jest.requireActual("../test-support/reactShim").shimmedReact(jest.requireActual("react"));
-  return {...shim, useEffect:(fn:()=>()=>void)=>shim.useEffect(()=>mockCleanup.push(fn()))};
+  return {...shim, useEffect:(fn:()=>()=>void)=>shim.useEffect(()=>{mockCleanup.push(fn())})};
 });
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
 jest.mock("expo-secure-store", () => ({}));

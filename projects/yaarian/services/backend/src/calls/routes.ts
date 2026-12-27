@@ -10,7 +10,7 @@ import type { Config } from "../config.js";
 import { consents, warmUp } from "../consent/routes.js";
 import { warmedProjection, warmedSql, warmupArgs } from "../consent/warmup.js";
 import { blocked, dbNow, lockCallKey, lockPairKeys, one, readAccounts, snapshot, transact, type Account, type Db } from "../db.js";
-import { change, type Deliver, type Delivery, keyedAuthorize } from "../delivery.js";
+import { change, type Deliver, keyedAuthorize, pushPool } from "../delivery.js";
 import { checkedFriendship, otherFriend, type FriendRow } from "../friends.js";
 import { HttpError, param, parse, requireSame } from "../http.js";
 import {
@@ -80,7 +80,7 @@ export function callView(row: CallRow, language?: TalkCallView["language"]): Cal
 }
 
 /** A REST call reply for one authenticated requester: `Call`, `CallView` (`Call-View: 2`), or `TalkCallView`. */
-async function callReply(pool: Pool, request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
+export async function callReply(pool: Pool, request: FastifyRequest, reply: FastifyReply, session: Session, row: CallRow) {
   reply.header("cache-control", "private, no-store").header("vary", CALL_VIEW_HEADER);
   if (row.kind === "friend") return withMarker(callView(row), row, session, wantsCallView(request));
   if (row.kind !== "practice") throw new HttpError(404, "not_found");
@@ -172,9 +172,16 @@ function acceptRefusal(reason: CallIneligibleReason): HttpError {
     ? new HttpError(409, reason, true) : new HttpError(409, "not_accepted", true, reason);
 }
 
-function expired(delivery: Delivery, deliver: Deliver, row: FriendCallRow): void {
+function expired(services: Services, deliver: Deliver, row: FriendCallRow): void {
+  const { delivery } = services;
+  const pool = pushPool(services.pool);
   deliver([row.caller, row.callee], (account) => delivery.event([account], { type: "call.expired", callId: row.id }));
-  deliver([row.callee], (account) => delivery.standard(account, { kind: "call.missed", friendshipId: row.friendship_id }));
+  // Never to a closed account: its phone has the new account by then (T-041 S5c3). Asked when the push goes out, so a
+  // closing after the expiry counts too.
+  // With friend calls off nothing is pushed, also for a ring from before the switch.
+  if (!services.config.FRIEND_CALLS_ENABLED) return;
+  deliver([row.callee], (account) => delivery.standard(account, { kind: "call.missed", friendshipId: row.friendship_id },
+    async () => (await pool.query("SELECT 1 FROM accounts WHERE id = $1 AND status <> 'closed'", [account])).rowCount === 1));
 }
 
 export function callDeadline(call: CallRow, config: Config): number {
@@ -222,7 +229,7 @@ export async function expireCall(db: PoolClient, services: Services, deliver: De
   const updated = await one<CallRow>(db, "UPDATE calls SET state = 'expired' WHERE id = $1 AND state = 'ringing' RETURNING *", [call.id]);
   if (!updated) throw new Error(`expireCall updated no row for ${call.id}`);
   await closeCallRoom(db, deliver, services, call.id, closeRoom);
-  expired(services.delivery, deliver, call);
+  expired(services, deliver, call);
   return updated;
 }
 
@@ -236,7 +243,7 @@ export async function expireRingingCalls(services: Services): Promise<void> {
     `);
     for (const call of rows) {
       await recordRoomCleanup(db, call.id); // no close here: the sweep must not wait for LiveKit (F-T-041-401)
-      expired(services.delivery, deliver, call);
+      expired(services, deliver, call);
     }
   });
 }
@@ -286,11 +293,17 @@ export async function sendRoomProvisioning(services: Services, call: CallRow, at
   });
 }
 
-async function prepareRoom(services: Services, id: string): Promise<CallRow> {
+export async function prepareRoom(services: Services, id: string): Promise<CallRow> {
   const reservation = await change(services.pool, async (db, deliver) => {
     const { call, now } = await lockCall(db, id);
     const fresh = await expireCall(db, services, deliver, call, now);
     if (fresh.state !== "accepted" || fresh.room_ready_at) return { call: fresh };
+    // No room for a friend call while they are off: the loop ends it (calls/must-end.ts).
+    if (fresh.kind === "friend" && !services.config.FRIEND_CALLS_ENABLED) return { call: fresh };
+    // Nor for a practice call while practice is switched off (F-T-051-384).
+    if (fresh.kind === "practice" && !await one(db, "SELECT 1 FROM call_kind_switches WHERE kind = $1 AND enabled", [fresh.kind])) {
+      return { call: fresh };
+    }
     const pending = await pendingProvisioning(db, id);
     if (pending) {
       await db.query("UPDATE calls SET room_retry_at = clock_timestamp() + interval '2 seconds' WHERE id = $1", [id]);
@@ -495,6 +508,8 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     const me = session.accountId;
     const { friendshipId } = parse(CallRequest, request.body);
     await rate.check("calls", me);
+    // Switched off: before anything about the pair is read, so every id gets the same answer in the same time.
+    if (!config.FRIEND_CALLS_ENABLED) throw new HttpError(409, "conflict");
     // Plain-read refusal (F-T-029-1781), then the media RPC, both before any lock (H-110). A caller refused for its own or the pair's
     // state gets main's reply holding no C key or call lock. The decision under the locks uses the RPC result only if the previous
     // call is still the probed one, in the same state and room generation.
@@ -592,6 +607,10 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       if (call.kind !== "friend" && action !== "end") throw new HttpError(409, "conflict");
       if (action !== "end" && (action === "cancel" ? call.caller : call.callee) !== me) {
         throw new HttpError(404, "not_found");
+      }
+      // Also a repeated accept, which would go on to make the room. Not `conflict`, as in acceptRefusal.
+      if (action === "accept" && call.kind === "friend" && !config.FRIEND_CALLS_ENABLED) {
+        throw new HttpError(409, "not_accepted", true, "kind_disabled");
       }
       if (action === "end" && fresh.state === "ended") {
         return { ...fresh, cleanupPending: Boolean(await pendingProvisioning(db, id)) };

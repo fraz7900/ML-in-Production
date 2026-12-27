@@ -248,6 +248,7 @@ describe("storage across session generations (M3)", () => {
       return { ...sessionOf(letter), accountId: accountFor(letter), sessionToken: tokenFor(letter), ageAssurance: "declared" } as never;
     });
     const auth = new AuthController(store, register);
+    await auth.load();
     const settled = async () => {
       await (auth as unknown as { settled?: () => Promise<void> }).settled?.();
     };

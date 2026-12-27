@@ -1,16 +1,39 @@
 // T-041 S5a: people and calls for the ending tests. Friend calls go through the real routes; a practice call is seeded.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
-import { FriendRequest, RegisterResponse } from "@yaarian/shared";
+import { CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, FriendRequest, RegisterResponse } from "@yaarian/shared";
 import type { HTTPMethods } from "fastify";
 import type { Pool } from "pg";
 
 import type { buildApp } from "./app.js";
+import { REGISTRATION_BUDGET_MS } from "./auth/replace.js";
 import { seedPracticeCall } from "./test-practice-call.js";
 
 export type Person = RegisterResponse;
 export interface TestCall { id: string; caller: Person; callee: Person; friendshipId?: string; requestId?: string }
 let counter = 0;
+
+// A closing waits for the key (0, 0), which belongs to the database and so to every suite of the test database: it can
+// answer 503 for what another test file holds (F-T-041-1422). A test then asks again, as a person would who taps again:
+// the app does not ask by itself. Only after a 503 that took that wait, which uses up a registration's whole budget: the
+// 5 s less 1 s of slack, so more than 4 s. A quicker 503 has another reason and stays a failure (F-T-041-1541).
+const KEY_WAIT_MS = REGISTRATION_BUDGET_MS - 1_000;
+// How long the one request took that gave a reply, for an `ask` that makes more than one (F-T-041-1522).
+const took = new WeakMap<object, number>();
+export async function timed<T extends object>(request: () => PromiseLike<T>): Promise<T> {
+  const started = performance.now();
+  const reply = await request();
+  took.set(reply, performance.now() - started);
+  return reply;
+}
+export async function againOn503<T extends { statusCode: number }>(ask: () => PromiseLike<T>): Promise<T> {
+  for (let asked = 1; ; asked++) {
+    const started = performance.now();
+    const reply = await ask();
+    const waited = took.get(reply) ?? performance.now() - started;
+    if (reply.statusCode !== 503 || waited <= KEY_WAIT_MS || asked > 3) return reply;
+  }
+}
 
 export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
   const send = (method: HTTPMethods, url: string, by?: Person, payload?: object) => app.inject({ method, url,
@@ -78,5 +101,19 @@ export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
       client.release();
     }
   };
-  return { send, person, askFriend, action, block, enabled, friendCall, practiceCall, ringOut, whileHeld };
+  // The closing of an account (T-048): its phone registers again and, if the account was used, names it. Returns the act,
+  // to be run when the test wants it.
+  const closing = async (who: Person, handle = `end_${++counter}`) => {
+    const installId = randomUUID();
+    await pool.query("UPDATE accounts SET install_hash = $2 WHERE id = $1",
+      [who.accountId, createHash("sha256").update(installId).digest("hex")]);
+    const payload = { installId, handle, clientVersion: "1.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true };
+    return async () => {
+      const first = await timed(() => send("POST", "/v1/accounts", undefined, payload));
+      const value = first.headers[EXISTING_ACCOUNT_HEADER.toLowerCase()];
+      return value === undefined ? first : timed(() => app.inject({ method: "POST", url: "/v1/accounts", payload,
+        headers: { [CLOSE_ACCOUNT_HEADER]: String(value) } }));
+    };
+  };
+  return { send, person, askFriend, action, block, enabled, friendCall, practiceCall, ringOut, whileHeld, closing };
 }

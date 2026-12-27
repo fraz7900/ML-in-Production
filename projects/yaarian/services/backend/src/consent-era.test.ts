@@ -368,9 +368,9 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
   });
 
   describe("startup failure codes through the executable (F-T-030-1121)", () => {
-    async function runExecutable(era: number) {
+    async function runExecutable(era: number, more: NodeJS.ProcessEnv = {}) {
       const env = { ...process.env, DEPLOY_ENV: "development", DATABASE_URL: suite.config.DATABASE_URL, REDIS_URL: suite.config.REDIS_URL,
-        CONSENT_ERA: String(era), PORT: "0" };
+        CONSENT_ERA: String(era), PORT: "0", ...more };
       const child = spawn("../../node_modules/.bin/tsx", ["src/index.ts"], { env, cwd: process.cwd() });
       let output = "";
       child.stdout.on("data", chunk => { output += String(chunk); });
@@ -384,6 +384,15 @@ describe.skipIf(skipDbTests)("T-030 slice 5b restore barrier (requires compose; 
       expect(await runExecutable(4)).toEqual({ code: 1, output: "consent_era_behind\n" });
       expect(await storedEra()).toBe(5);
       await setEra(1);
+    });
+
+    // F-T-051-281: the one dependency whose absence the start can name. Port 1 has no listener.
+    it("says redis_unreachable when there is no Redis at the start", { timeout: 20_000 }, async () => {
+      await setEra(1);
+      const result = await runExecutable(1, { REDIS_URL: "redis://127.0.0.1:1" });
+      expect(result.code).toBe(1);
+      expect(result.output).toContain("redis_unreachable\n");
+      expect(result.output).not.toContain("startup_failed");
     });
 
     it("prints only consent_era_blocked when a consent write still holds the era row for the whole lock wait", { timeout: 20_000 }, async () => {

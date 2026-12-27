@@ -175,4 +175,96 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
       `${process.env.YAARIAN_LOCK_SCAN_REPORT === "1" ? `${sites.map((s) => `${s.file}:${s.line} ${s.kind} ${s.text}`).join("\n")}\n` : ""}`);
     if (FENCE_LANDED) expect(lines).toEqual([]);
   });
+
+  it.each([
+    ["outside allowed files", "calls/routes.ts", 'await db.query("SELECT 1 FROM account_erasures");'],
+    ["UPDATE ONLY", "auth/delete-account.ts", 'await db.query("UPDATE ONLY account_erasures SET sign_in_hash = NULL");'],
+    ["DELETE", "staff/codes.ts", 'await db.query("DELETE FROM account_erasures");'],
+    ["DELETE FROM ONLY", "staff/read.ts", 'await db.query("DELETE FROM ONLY account_erasures");'],
+    ["public. prefix", "staff/decide.ts", 'await db.query("UPDATE public.account_erasures SET sign_in_hash = NULL");'],
+    ["comment between words", "staff/decide.ts", 'await db.query("UPDATE /* c */ account_erasures SET sign_in_hash = NULL");'],
+    ["escaped line break", "calls/routes.ts", 'await db.query("SELECT 1 FROM account_\\\nerasures");'],
+    ["TRUNCATE", "auth/delete-account.ts", 'await db.query("TRUNCATE account_erasures");'],
+    ["MERGE", "staff/codes.ts", 'await db.query("MERGE INTO account_erasures e USING x ON true WHEN MATCHED THEN DELETE");'],
+    ["upsert (ON CONFLICT DO UPDATE)", "auth/delete-account.ts", 'await db.query("INSERT INTO account_erasures (account_id) VALUES ($1) ON CONFLICT (account_id) DO UPDATE SET sign_in_hash = NULL");'],
+    ["second statement in small-clean.ts without lock", "auth/small-clean.ts",
+      'await db.query("WITH v AS (SELECT 1 FROM account_erasures FOR UPDATE SKIP LOCKED) UPDATE account_erasures SET sign_in_hash = NULL");\nawait db.query("UPDATE account_erasures SET sign_in_hash = NULL");'],
+  ])("522: rejects account_erasures %s", (_name, file, code) => {
+    const mutated = fenced({ [file]: code });
+    expect(s0Violations(mutated).some((v) => v.rule.includes("account_erasures"))).toBe(true);
+  });
+
+  const bioQuery = "UPDATE accounts SET bio = '' WHERE id = $1 AND bio = $2 AND bio <> ''\n"
+    + "      AND NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) RETURNING id";
+  const erasureRead = "EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1)";
+
+  it("522: accepts the staff bio update's exact tombstone read", () => {
+    const staff = productionSources().get("staff/decide.ts")!;
+    expect(staff).toContain(bioQuery);
+    for (const sql of [bioQuery, bioQuery.replace(erasureRead,
+      "exists(\nselect 1\tFROM account_erasures\nwhere account_id=$12 )")]) {
+      const source = fenced({ "staff/decide.ts": `await db.query(${JSON.stringify(sql)});` });
+      expect(s0Violations(source).filter(({ rule }) => rule.includes("account_erasures"))).toEqual([]);
+    }
+  });
+
+  it.each([
+    ["bio update with a deleting CTE", "staff/decide.ts",
+      `WITH erased AS (DELETE FROM account_erasures RETURNING account_id) ${bioQuery}`],
+    ["bio update with a second statement", "staff/decide.ts",
+      `${bioQuery}; UPDATE account_erasures SET sign_in_hash = NULL`],
+    ["bio update with another subquery", "staff/decide.ts",
+      `UPDATE accounts SET bio = '' WHERE id IN (SELECT account_id FROM account_erasures FOR UPDATE)`],
+    ["bio update outside the file list", "profiles.ts", bioQuery],
+    ["deletion with the exact predicate", "staff/decide.ts",
+      `DELETE FROM account_erasures WHERE ${erasureRead}`],
+    ["bio update in the small cleaner", "auth/small-clean.ts", bioQuery],
+    ["update in the erase eligibility helper", "safety/erase/ended.ts", "UPDATE account_erasures SET sign_in_hash = NULL"],
+    ["delete in the erase CLI", "safety/erase/main.ts", "DELETE FROM account_erasures"],
+  ])("522: refuses %s", (_name, file, sql) => {
+    const source = fenced({ [file]: `await db.query(${JSON.stringify(sql)});` });
+    expect(s0Violations(source)).toContainEqual(expect.objectContaining({
+      file, rule: expect.stringContaining("account_erasures"),
+    }));
+  });
+
+  describe.each([
+    ["invitations", "calls/routes.ts", "T-051 the invitations table outside auth/invitations.ts and the registration"],
+    ["account_erasures", "auth/small-clean.ts", "T-052 account_erasures update without FOR UPDATE SKIP LOCKED"],
+  ])("530: SQL line comments in %s", (table, file, rule) => {
+    it.each([
+      ["real line break before DELETE", `-- comment\nDELETE FROM ${table}`],
+      ["real line break before table", `DELETE FROM -- comment\n${table}`],
+      ["escaped line break before DELETE", `-- comment\\nDELETE FROM ${table}`],
+      ["escaped line break before table", `DELETE FROM -- comment\\n${table}`],
+    ])("rejects a forbidden write with a %s", (_name, sql) => {
+      const mutated = fenced({ [file]: `await db.query(\`${sql}\`);` });
+      expect(s0Violations(mutated)).toContainEqual(expect.objectContaining({ file, rule }));
+    });
+  });
+
+  describe.each([
+    ["invitations", "calls/routes.ts", "T-051 the invitations table outside auth/invitations.ts and the registration"],
+    ["account_erasures", "auth/small-clean.ts", "T-052 account_erasures update without FOR UPDATE SKIP LOCKED"],
+  ])("560: quoted comment markers with %s", (table, file, rule) => {
+    it.each([
+      ["a preceding quoted line comment marker", `SELECT '--'; DELETE FROM ${table}`],
+      ["surrounding quoted block comment markers", `SELECT '/*'; DELETE FROM ${table}; SELECT '*/'`],
+      ["a quoted line comment marker in DELETE", `DELETE FROM ${table} WHERE note = '--'`],
+      ["a quoted line comment marker in UPDATE", `UPDATE ${table} SET note = '--' WHERE false`],
+    ])("rejects a forbidden write with %s", (_name, sql) => {
+      const mutated = fenced({ [file]: `await db.query(\`${sql}\`);` });
+      expect(s0Violations(mutated)).toContainEqual(expect.objectContaining({ file, rule }));
+    });
+  });
+
+  it.each(["-- FOR UPDATE SKIP LOCKED", "/* FOR UPDATE SKIP LOCKED */"])(
+    "551: rejects a cleaner update with the lock only in %s", (comment) => {
+      const file = "auth/small-clean.ts";
+      const mutated = fenced({ [file]: `await db.query(\`UPDATE account_erasures SET sign_in_hash = NULL ${comment}\`);` });
+      expect(s0Violations(mutated)).toContainEqual(expect.objectContaining({
+        file, rule: "T-052 account_erasures update without FOR UPDATE SKIP LOCKED",
+      }));
+    },
+  );
 });

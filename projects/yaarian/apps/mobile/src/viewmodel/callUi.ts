@@ -1,6 +1,7 @@
 import type { CallController } from "../calls/CallController";
-import type { CallSnapshot, EndedReason } from "../calls/callTypes";
+import type { CallSnapshot, EndedReason, PracticeFacts } from "../calls/callTypes";
 import { BLOCK_FAILED_TEXT } from "./block";
+import { CALL_ENDED_TEXT, CONNECTING_TEXT, END_CALL, lengthText, TIME_OVER_TEXT, TWO_MINUTES_TEXT } from "./practiceTexts";
 
 export type CallActionKey = "accept" | "decline" | "cancel" | "hangup" | "dismiss";
 
@@ -20,9 +21,11 @@ export interface CallOverlayModel {
   note: string | null;
   actions: readonly CallAction[];
   showSafety: boolean;
+  /** Only a practice call has it: what is said of its time, null for nothing. */
+  time?: string | null;
 }
 
-const NEUTRAL_END = "The call ended.";
+const NEUTRAL_END = CALL_ENDED_TEXT;
 const FRIEND_SIDE = "This friend can't take calls right now.";
 const CANNOT_CONTINUE = "This call can't continue.";
 
@@ -70,17 +73,21 @@ function statusAndActions(snapshot: CallSnapshot, peer: string, acceptEnabled: b
       return { status: `${peer} is calling you`, actions: acceptEnabled ? [accept, decline] : [decline], note: acceptEnabled ? null : DECLINE_NOTE };
     }
     case "accepting":
-      return { status: "Connecting…", actions: [{ key: "decline", label: "Cancel", kind: "danger" }], note: null };
+      return { status: CONNECTING_TEXT, actions: [{ key: "decline", label: "Cancel", kind: "danger" }], note: null };
     case "joining":
-      return { status: "Connecting…", actions: [{ key: "hangup", label: "End call", kind: "danger" }], note: null };
+      return { status: CONNECTING_TEXT, actions: [{ key: "hangup", label: END_CALL, kind: "danger" }], note: null };
     case "active":
-      return { status: activeStatus(snapshot, peer), actions: [{ key: "hangup", label: "End call", kind: "danger" }], note: null };
+      return { status: activeStatus(snapshot, peer), actions: [{ key: "hangup", label: END_CALL, kind: "danger" }], note: null };
     default: {
-      const status = snapshot.endedReason === "peerAbsent" ? `${peer} is not connected. The call ended.` : endedText(snapshot.endedReason);
+      const status = snapshot.endedReason === "peerAbsent" ? `${peer} is not connected. ${CALL_ENDED_TEXT}` : endedText(snapshot.endedReason);
       return { status, actions: [{ key: "dismiss", label: "Close", kind: "secondary" }], note: null };
     }
   }
 }
+
+/** Which buttons the call's screen has now, to notice when another one comes under a finger. */
+export const callButtons = (snapshot: CallSnapshot, acceptEnabled: boolean): string =>
+  statusAndActions(snapshot, "", acceptEnabled).actions.map((action) => action.key).join();
 
 /** Our room is connected. The other person's absence comes first: without them there is no call, whatever our audio does. */
 function activeStatus(snapshot: CallSnapshot, peer: string): string {
@@ -89,9 +96,12 @@ function activeStatus(snapshot: CallSnapshot, peer: string): string {
   return snapshot.connected ? `On a call with ${peer}` : "Connecting audio…";
 }
 
+/** Whether the call's screen is up, over everything else. */
+export const overlayShown = (snapshot: CallSnapshot): boolean => snapshot.phase !== "idle" && snapshot.overlay;
+
 /** What the call overlay shows for a snapshot, or null when it is hidden. Pure: no media, no credentials. */
 export function callOverlayModel(snapshot: CallSnapshot, options: { peerLabel: string; acceptEnabled: boolean; blockFailed?: boolean }): CallOverlayModel | null {
-  if (snapshot.phase === "idle" || !snapshot.overlay) return null;
+  if (!overlayShown(snapshot)) return null;
   const blockFailed = options.blockFailed === true; // F-T-015-710: the call already ended locally, but the person is not blocked
   const shown = statusAndActions(snapshot, options.peerLabel, options.acceptEnabled);
   return {
@@ -100,9 +110,17 @@ export function callOverlayModel(snapshot: CallSnapshot, options: { peerLabel: s
     peerId: snapshot.peerId,
     title: options.peerLabel,
     ...shown,
+    ...(snapshot.practice?.time === "timeOver" ? { status: TIME_OVER_TEXT } : {}),
     note: blockFailed ? BLOCK_FAILED_TEXT : shown.note,
     showSafety: snapshot.peerId !== null && (snapshot.endedReason !== "blocked" || blockFailed),
+    ...(snapshot.practice === undefined ? {} : { time: timeText(snapshot.phase, snapshot.practice) }),
   };
+}
+
+/** From the moment we are in the room: how long the call lasts, later that two minutes are left. */
+function timeText(phase: CallSnapshot["phase"], { createdAt, endsAt, time }: PracticeFacts): string | null {
+  if (phase !== "active") return null;
+  return time === "twoMinutesLeft" ? TWO_MINUTES_TEXT : lengthText(Math.round((Date.parse(endsAt) - Date.parse(createdAt)) / 60_000));
 }
 
 /** A press goes to the controller with the gen and call id the user SAW, so a stale press is refused there. */

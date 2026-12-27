@@ -1,10 +1,10 @@
-import type { CallIneligibleReason, CallRefusalReason } from "@yaarian/shared";
+import type { CallIneligibleReason, CallRefusalReason, TalkRefusalCode } from "@yaarian/shared";
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 
 export const ERROR_CODES = [
   "bad_request", "invalid_request", "unauthorized", "not_found", "conflict", "rate_limited", "receipt_expired",
-  "internal", "startup_failed", "runtime_failed",
+  "internal", "startup_failed", "runtime_failed", "invitation_required", "client_too_old",
 ] as const;
 export const LIST_LIMIT = 200;
 
@@ -13,10 +13,10 @@ export function listResponse<S extends z.ZodType>(item: S, items: unknown) {
 }
 
 export class HttpError extends Error {
-  constructor(readonly status: number, readonly code: (typeof ERROR_CODES)[number] | CallIneligibleReason,
+  constructor(readonly status: number, readonly code: (typeof ERROR_CODES)[number] | CallIneligibleReason | TalkRefusalCode,
     readonly commit = false,
-    /** A fixed code for the log, where the reply must not say why. */
-    readonly logCode?: CallRefusalReason) {
+    /** A fixed code for the log, where the reply must not say why. `talk_insert_met_row`: a fault of a talk create. */
+    readonly logCode?: CallRefusalReason | "talk_insert_met_row") {
     super(code);
   }
 }

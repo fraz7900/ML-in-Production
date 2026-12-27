@@ -4,6 +4,7 @@ import { CALL_VIEW_HEADER, CALL_VIEW_HEADER_VALUE, CallView, TalkCallView, type 
 import type { FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 
+import { markSignedIn } from "../auth/barred.js";
 import { authenticate, type Session } from "../auth/routes.js";
 
 // T-014 Backend A (D-112; accept-marker-design.md Part A). Only the digest of the accepting login session is stored,
@@ -15,7 +16,8 @@ const VIEW_HEADER = CALL_VIEW_HEADER.toLowerCase();
 
 /** The authenticated session behind a request (same bearer rule as `viewer`, but it keeps the token hash). */
 export function bearerSession(pool: Pool, request: FastifyRequest): Promise<Session> {
-  return authenticate(pool, BEARER.exec(request.headers.authorization ?? "")?.[1]);
+  return authenticate(pool, BEARER.exec(request.headers.authorization ?? "")?.[1])
+    .then((session) => markSignedIn(request, session));
 }
 
 /** SHA-256 over an unambiguous (JSON array) encoding of a fixed domain, the call and the session's token hash. */
