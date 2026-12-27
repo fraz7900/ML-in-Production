@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6b-hold.test.ts (5 tests | 1 failed) 4486ms
+   ❯ F6b Part 2 static guards (550/538/539, 589/606) (1)
+     × flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception) 32ms
+ ❯ src/safety/erase/ended.test.ts (2 tests | 1 failed) 1568ms
+   ❯ single definition guard for ended / barred_at (1)
+     × only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend/src/safety/erase/test-f7-story.ts",
++ ]
+
+ ❯ src/safety/erase/ended.test.ts:228:23
+    226|       }
+    227|     }
+    228|     expect(offenders).toEqual([]);
+       |                       ^
+    229|   });
+    230| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 static guards (550/538/539, 589/606) > flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception)
+AssertionError: expected [ …(2) ] to deeply equal [ 'staff/read.ts' ]
+
+- Expected
++ Received
+
+  [
++   "safety/erase/test-f7-story.ts",
+    "staff/read.ts",
+  ]
+
+ ❯ src/safety/erase/f6b-hold.test.ts:53:21
+     51|       }
+     52|     }
+     53|     expect(matches).toEqual(["staff/read.ts"]);
+       |                     ^
+     54|   });
+     55| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 5 passed (7)
+   Start at  02:24:11
+   Duration  7.40s (tests 84%, import 9%, transform 7%)
+

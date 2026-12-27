@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "a047413ee6df01e18464124d84fb4ae6797edd95",
+  "base": "618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "bc5fb1f1-1773-4548-aa89-42f607276873"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T07:35:37.327261+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "a047413ee6df01e18464124d84fb4ae6797edd95",
+    "base": "618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6",
+    "verdict": "PASS",
+    "summary": "Fresh Opus review (O) of 618fed9a..a047413e. The two merges add nothing of their own: the slice 964d5afd..e2068090 has the same patch hash as b7ad045f..618fed9a, the first merge's patch is exactly b7ad045f..495b8c44, and the second merge leaves the tree unchanged. The last commit touches two test files and closes 650 (a start that fails) and 640. One new MINOR finding, not gating: the close added to the finally of 601 waits for the start, so a start that hangs is reported as a bare time-out. GitHub's run at this head: not looked at.",
+    "findings": [
+      {
+        "id": "F-T-051-655",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+        "line": 102,
+        "title": "601: the close added to the finally can hang and hide the real error when the start, or a job's close, never settles",
+        "evidence": "[ordinary mistake] onClose awaits `startup`. Planted: start() never settles (as a migration that waits for a lock would). At a047413e case 601 ends with 'Test timed out in 15000ms' and Fastify's 'Plugin did not start in time' is nowhere in the output; with the line taken out the case shows that error after about 10 s. Second plant, a throw after ready() plus a job whose close never settles: with the line, a time-out and the four cases after it fail with 'Maximum call stack size exceeded' (the mocks are never restored); without it, the planted error shows and the other cases are green. Still red in every run, so it only makes a red run harder to read. 602 and 610 also end in a bare time-out on a hanging start, for 610 both before and after this commit. Possible way out: restore the mocks first and give the close in the finally a limit, e.g. a race with a few real seconds.",
+        "test": "data/srv4c-o/logs/one601-start-never-settles.log; one601-old-start-never-settles.log; f-601-throws-close-hangs.log; f-old-601-throws-close-hangs.log; one602-start-never-settles.log; one610-start-never-settles.log; one610-old-start-never-settles.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-650",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+        "line": 130,
+        "title": "602 and 610 waited for the ping without watching a failed start",
+        "evidence": "[ordinary mistake] Planted: the start throws before the ping. Old lines: 602 and 610 time out at 15 s each and J5a after them fails with 'Maximum call stack size exceeded'. New lines: each case fails in under 1 s with 'planted: start fails'. 601, a throw after ready(), counted 200 ms after the clean-up: old 0 jobs closed, 5 of 5 intervals live, 1 connection; new 2 jobs closed, 0 live, 0 connections, and the planted error still shows. The cases still catch their own faults: both guards out turns 602 red, clearInterval(noticeTimer) out turns 610 red, a swallowed close error turns 601 red, no ping turns 602 and 610 red at once.",
+        "test": "data/srv4c-o/logs/f-start-fails.log; f-old-start-fails.log; f-601-throws-settled.log; f-old-601-throws-settled.log; f-guard-602.log; f-clear-610.log; f-swallow-601.log; f-no-ping.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-640",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/scripts/phone-test-gaps.test.ts",
+        "line": 43,
+        "title": "The environment restore left names that every object inherits",
+        "evidence": "[ordinary mistake] The first case plants all 12 names of Object.prototype (constructor, toString, __proto__ and so on) and one plain name; the second case looks. Old line: the 12 are still there. New line: none.",
+        "test": "data/srv4c-o/env640.mjs; data/srv4c-o/logs/env640-new-planted.log; env640-old-planted.log",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+scripts/zz-debug.test.ts(4,50): error TS2307: Cannot find module './phone-audio-dump.js' or its corresponding type declarations.
+scripts/zz-debug.test.ts(5,51): error TS2307: Cannot find module './phone-line.js' or its corresponding type declarations.
+scripts/zz-debug.test.ts(6,45): error TS2307: Cannot find module './phone-verdict.js' or its corresponding type declarations.
+scripts/zz-debug.test.ts(84,36): error TS7006: Parameter 'r' implicitly has an 'any' type.
+scripts/zz-debug.test.ts(137,29): error TS7006: Parameter 'r' implicitly has an 'any' type.

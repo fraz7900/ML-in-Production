@@ -1,0 +1,214 @@
+{
+ "start-fails": {
+  "app.ts": [
+   [
+    "  app.register(async (scope) => {\n    startup = start();\n",
+    "  app.register(async (scope) => {\n    if (options.maintenance) throw new Error(\"planted: start fails\");\n    startup = start();\n"
+   ]
+  ]
+ },
+ "old-start-fails": {
+  "app.ts": [
+   [
+    "  app.register(async (scope) => {\n    startup = start();\n",
+    "  app.register(async (scope) => {\n    if (options.maintenance) throw new Error(\"planted: start fails\");\n    startup = start();\n"
+   ]
+  ],
+  "j5a-together.test.ts": [
+   [
+    "    await Promise.race([ping.asked, starting]); // a start that fails before the ping shows its error here\n    await vi.advance",
+    "    await ping.asked;\n    await vi.advance"
+   ],
+   [
+    "    await Promise.race([ping.asked, starting]); // a start that fails before the ping shows its error here\n    const closing",
+    "    await ping.asked;\n    const closing"
+   ]
+  ]
+ },
+ "start-hangs": {
+  "app.ts": [
+   [
+    "  app.register(async (scope) => {\n    startup = start();\n",
+    "  app.register(async (scope) => {\n    if (options.maintenance) await new Promise(() => undefined);\n    startup = start();\n"
+   ]
+  ]
+ },
+ "no-ping": {
+  "app.ts": [
+   [
+    "      await redis.ping().catch(() => {\n",
+    "      await Promise.resolve().catch(() => {\n"
+   ]
+  ]
+ },
+ "no-hook": {
+  "app.ts": [
+   [
+    "    app.addHook(\"onReady\", async () => {\n",
+    "    app.addHook(\"onReady\", async () => {\n      if (options.maintenance) return;\n"
+   ]
+  ]
+ },
+ "601-throws": {
+  "j5a-together.test.ts": [
+   [
+    "    const closed: string[] = [];\n",
+    "    const closed: string[] = [];\n    const iv = vi.spyOn(globalThis, \"setInterval\");\n"
+   ],
+   [
+    "      await app.ready();\n      expect(proxy.clients.size)",
+    "      await app.ready();\n      throw new Error(\"planted half-way\");\n      expect(proxy.clients.size)"
+   ],
+   [
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n      vi.restoreAllMocks();\n",
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n      { const live = iv.mock.results.filter((r) => !(r.value as { _destroyed: boolean })._destroyed).length;\n        process.stdout.write(`PROBE 601 jobs closed=${closed.length} intervals=${iv.mock.results.length} live=${live} clients=${proxy.clients.size}\\n`); }\n      vi.restoreAllMocks();\n"
+   ]
+  ]
+ },
+ "old-601-throws": {
+  "j5a-together.test.ts": [
+   [
+    "    const closed: string[] = [];\n",
+    "    const closed: string[] = [];\n    const iv = vi.spyOn(globalThis, \"setInterval\");\n"
+   ],
+   [
+    "      await app.ready();\n      expect(proxy.clients.size)",
+    "      await app.ready();\n      throw new Error(\"planted half-way\");\n      expect(proxy.clients.size)"
+   ],
+   [
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n      vi.restoreAllMocks();\n",
+    "      { const live = iv.mock.results.filter((r) => !(r.value as { _destroyed: boolean })._destroyed).length;\n        process.stdout.write(`PROBE 601 jobs closed=${closed.length} intervals=${iv.mock.results.length} live=${live} clients=${proxy.clients.size}\\n`); }\n      vi.restoreAllMocks();\n"
+   ]
+  ]
+ },
+ "601-clean-probe": {
+  "j5a-together.test.ts": [
+   [
+    "    const closed: string[] = [];\n",
+    "    const closed: string[] = [];\n    const iv = vi.spyOn(globalThis, \"setInterval\");\n"
+   ],
+   [
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n      vi.restoreAllMocks();\n",
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n      { const live = iv.mock.results.filter((r) => !(r.value as { _destroyed: boolean })._destroyed).length;\n        process.stdout.write(`PROBE 601 jobs closed=${closed.length} intervals=${iv.mock.results.length} live=${live} clients=${proxy.clients.size}\\n`); }\n      vi.restoreAllMocks();\n"
+   ]
+  ]
+ },
+ "601-throws-close-hangs": {
+  "j5a-together.test.ts": [
+   [
+    "      await app.ready();\n      expect(proxy.clients.size)",
+    "      await app.ready();\n      throw new Error(\"planted half-way\");\n      expect(proxy.clients.size)"
+   ],
+   [
+    "return { close: async () => { await job.close(); told(\"small cleaning\"); } };",
+    "return { close: () => new Promise<void>(() => undefined) };"
+   ]
+  ]
+ },
+ "guard-602": {
+  "app.ts": [
+   [
+    "      if (closing) return;\n      timer = setInterval",
+    "      timer = setInterval"
+   ],
+   [
+    "      if (!closeRequested) {\n        mustEnd",
+    "      if (true) {\n        mustEnd"
+   ]
+  ]
+ },
+ "clear-610": {
+  "app.ts": [
+   [
+    "    clearInterval(noticeTimer);\n",
+    ""
+   ]
+  ]
+ },
+ "swallow-601": {
+  "app.ts": [
+   [
+    "      if (job.status === \"rejected\") throw job.reason;\n",
+    ""
+   ]
+  ]
+ },
+ "start-never-settles": {
+  "app.ts": [
+   [
+    "  const start = async (): Promise<void> => {\n    if (options.maintenance) {\n",
+    "  const start = async (): Promise<void> => {\n    if (options.maintenance) {\n      await new Promise(() => undefined);\n"
+   ]
+  ]
+ },
+ "old-start-never-settles": {
+  "app.ts": [
+   [
+    "  const start = async (): Promise<void> => {\n    if (options.maintenance) {\n",
+    "  const start = async (): Promise<void> => {\n    if (options.maintenance) {\n      await new Promise(() => undefined);\n"
+   ]
+  ],
+  "j5a-together.test.ts": [
+   [
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n",
+    ""
+   ],
+   [
+    "    await Promise.race([ping.asked, starting]); // a start that fails before the ping shows its error here\n    await vi.advance",
+    "    await ping.asked;\n    await vi.advance"
+   ],
+   [
+    "    await Promise.race([ping.asked, starting]); // a start that fails before the ping shows its error here\n    const closing",
+    "    await ping.asked;\n    const closing"
+   ]
+  ]
+ },
+ "old-601-throws-close-hangs": {
+  "j5a-together.test.ts": [
+   [
+    "      await app.ready();\n      expect(proxy.clients.size)",
+    "      await app.ready();\n      throw new Error(\"planted half-way\");\n      expect(proxy.clients.size)"
+   ],
+   [
+    "return { close: async () => { await job.close(); told(\"small cleaning\"); } };",
+    "return { close: () => new Promise<void>(() => undefined) };"
+   ],
+   [
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n",
+    ""
+   ]
+  ]
+ },
+ "601-throws-settled": {
+  "j5a-together.test.ts": [
+   [
+    "    const closed: string[] = [];\n",
+    "    const closed: string[] = [];\n    const iv = vi.spyOn(globalThis, \"setInterval\");\n"
+   ],
+   [
+    "      await app.ready();\n      expect(proxy.clients.size)",
+    "      await app.ready();\n      throw new Error(\"planted half-way\");\n      expect(proxy.clients.size)"
+   ],
+   [
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n      vi.restoreAllMocks();\n",
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n      await pause(200);\n      { const live = iv.mock.results.filter((r) => !(r.value as { _destroyed: boolean })._destroyed).length;\n        process.stdout.write(`PROBE 601 jobs closed=${closed.length} intervals=${iv.mock.results.length} live=${live} clients=${proxy.clients.size}\\n`); }\n      vi.restoreAllMocks();\n"
+   ]
+  ]
+ },
+ "old-601-throws-settled": {
+  "j5a-together.test.ts": [
+   [
+    "    const closed: string[] = [];\n",
+    "    const closed: string[] = [];\n    const iv = vi.spyOn(globalThis, \"setInterval\");\n"
+   ],
+   [
+    "      await app.ready();\n      expect(proxy.clients.size)",
+    "      await app.ready();\n      throw new Error(\"planted half-way\");\n      expect(proxy.clients.size)"
+   ],
+   [
+    "      await app.close().catch(() => undefined); // it rejects by design: one job's close fails\n      vi.restoreAllMocks();\n",
+    "      await pause(200);\n      { const live = iv.mock.results.filter((r) => !(r.value as { _destroyed: boolean })._destroyed).length;\n        process.stdout.write(`PROBE 601 jobs closed=${closed.length} intervals=${iv.mock.results.length} live=${live} clients=${proxy.clients.size}\\n`); }\n      vi.restoreAllMocks();\n"
+   ]
+  ]
+ }
+}

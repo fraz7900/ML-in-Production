@@ -1,0 +1,41 @@
+{
+  "summary": "T-051 srv4b Astra PASS at a047413ee6df01e18464124d84fb4ae6797edd95. Three new MINOR test gaps. No open MAJOR or BLOCKER.",
+  "findings": [
+    {
+      "id": "F-T-051-660",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 125,
+      "title": "Setup can bypass cleanup in the new lifecycle cases",
+      "evidence": "[ordinary mistake] In 602, buildApp runs after fake timers and spies are installed and before the try. A synchronous construction error left fake timers and a Redis spy installed and the suite pool able to query accounts in the next test. The observer restored them and closed the suite. Cases 601 and 610 also acquire resources before their try. Register cleanup as resources are acquired and ensure suite cleanup still runs if app.close rejects. Reproduction in extra.py (sync) with check.py, output in sync.log.",
+      "test": "data/srv4b-s/extra.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-661",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 100,
+      "title": "601 only observes pools that opened a connection",
+      "evidence": "[ordinary mistake] Both rejection cases passed with readyPool.end omitted. The proxy sees no connection for this lazy pool until /readyz runs. Exercise readiness before closing or directly verify pool shutdown. Real connected clients were released at HEAD. Reproduction in extra.py (unusedPool) with check.py, output in unusedPool.log.",
+      "test": "data/srv4b-s/extra.py",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-662",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 157,
+      "title": "610 discards errors after the held ping",
+      "evidence": "[ordinary mistake] Throwing immediately after noticeTimer.unref left 610 green. Once ping.asked wins the race, ready converts every later rejection to success. The intervals were cleared as required, but an unexpected startup failure was hidden. Await the original starting promise with closing after releasing the ping. Reproduction in extra.py (lateThrow) with check.py, output in lateThrow.log.",
+      "test": "data/srv4b-s/extra.py",
+      "decision": null
+    }
+  ]
+}

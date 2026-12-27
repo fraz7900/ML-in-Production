@@ -1,0 +1,167 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close 831ms
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open 3181ms
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails 831ms
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output 5820ms
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output 6051ms
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order 908ms
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 612: does not wait for a child that a failed kill left alive 819ms
+
+[T-029 S0 scan] 72 lock sites, 0 S0 violations (enforced)
+
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [scanner] finds explicit locks, advisory forms, helper calls and implicit shared-row updates 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a complete fence 6ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a multi-line key on the transaction's own client and a plain pool read 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control) 4ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166) 5ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461) 7ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] ignore comments when walking a membership route (F-T-029-462) 10ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject no shared account key 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pair key skipped (Opus 323 mutation i) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject shared P removed from the pair helper (Astra 303, 323) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject exclusive P removed from the pair helper 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool across lines (Astra 303) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool in a template literal 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject P taken before A 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject account FOR UPDATE before the keys 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in block (Opus 323 mutation ii) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in a membership route 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through an alias 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through a local wrapper 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject membership with a shared pair key only 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock in media.ts 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pg_advisory_unlock_all 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > reports the S0 rules against the backend sources (enforced once the fence lands) 830ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures outside allowed files 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures UPDATE ONLY 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures DELETE FROM ONLY 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures public. prefix 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures comment between words 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures escaped line break 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures TRUNCATE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures MERGE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures upsert (ON CONFLICT DO UPDATE) 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures second statement in small-clean.ts without lock 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: accepts the staff bio update's exact tombstone read 5ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update with a deleting CTE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update with a second statement 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update with another subquery 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update outside the file list 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses deletion with the exact predicate 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update in the small cleaner 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses update in the erase eligibility helper 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses delete in the erase CLI 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only safety/erase/ended.ts 12ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only safety/erase/main.ts 11ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only staff/read.ts 11ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in calls/routes.ts 3ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in staff/read.ts 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in auth/small-clean.ts 2ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 613: words the note as a condition, as the statement behind a quoted comment mark is real 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a real line break before DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a real line break before table 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a escaped line break before DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a escaped line break before table 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a real line break before DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a real line break before table 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a escaped line break before DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a escaped line break before table 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a preceding quoted line comment marker 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with surrounding quoted block comment markers 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a quoted line comment marker in DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a quoted line comment marker in UPDATE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a preceding quoted line comment marker 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with surrounding quoted block comment markers 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a quoted line comment marker in DELETE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a quoted line comment marker in UPDATE 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 551: rejects a cleaner update with the lock only in -- FOR UPDATE SKIP LOCKED 1ms
+ ✓ src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 551: rejects a cleaner update with the lock only in /* FOR UPDATE SKIP LOCKED */ 1ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio 336ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending 265ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 287ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account 410ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed 267ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu 252ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first 283ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred) 212ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living) 214ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found) 212ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing 220ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed 266ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens 246ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend) 208ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban) 231ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance 204ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance 230ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance 226ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer 240ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer 315ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer 327ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer 267ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer 273ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer 243ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed 224ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence 198ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred) 216ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living) 207ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found) 216ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain 226ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction 270ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report 251ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page 221ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation 326ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself 301ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates 263ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account 255ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired 272ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt 254ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made 260ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list 263ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads 247ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread 307ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted 269ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted 253ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer 258ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag 240ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling) 308ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account) 269ms
+ ✓ src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1141ms
+ ✓ src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 1113ms
+ ✓ src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 880ms
+ ✓ src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 967ms
+ ✓ src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool 1290ms
+ ✓ src/app.test.ts > buildApp > fails startup with a fixed code when DEPLOY_ENV is missing outside tests 479ms
+ ✓ src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing 526ms
+ ✓ src/app.test.ts > buildApp > serves /healthz 72ms
+ ✓ src/app.test.ts > buildApp > answers a malformed URL with a generic 400 8ms
+ ✓ src/app.test.ts > buildApp > answers an unknown route with a generic 404 6ms
+ ✓ src/app.test.ts > buildApp > answers a thrown error with a generic 500 7ms
+ ✓ src/app.test.ts > buildApp > answers hostile thrown values with a generic 500 7ms
+ ✓ src/app.test.ts > buildApp > answers a thrown 4xx error with a generic 400 5ms
+ ✓ src/app.test.ts > buildApp > filters child bindings, request paths and errors thrown after reply 7ms
+ ✓ src/app.test.ts > buildApp > registers health and no random pairing route 13ms
+ ✓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > 591: a Redis ping that finishes after close starts no maintenance timers 86ms
+ ✓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > prints only startup_failed when the port is taken 1078ms
+ ✓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > filters stdout, stderr and process warnings through startup, requests and shutdown 958ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: empty Enter on an open report reads again after a colleague closes the account 295ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 390: empty Enter on an open report hides the current bio after the person deletes the account 378ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743/390: a failed re-read on empty Enter shows no old data and says why 286ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: the notice below the report stays through one empty Enter 360ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: failed re-read on empty Enter after a decision keeps Done. and says the failure without old data 251ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 740: changed-account refusal after our closing says No code was made instead of Nothing was done 255ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: prints the code exactly once and not after Enter 203ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: shows and stores 14 days for a plain invitation code 214ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: keeps the plain code sentence across a failed reading until a reading is shown 263ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 391: lost reply on emptying bio states the present state for a deleted account 417ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 391: lost reply on emptying bio states the present state for a living account 380ms
+
+ Test Files  6 passed (6)
+      Tests  155 passed (155)
+   Start at  02:29:38
+   Duration  49.91s (tests 96%, import 3%, transform 1%)
+

@@ -1,0 +1,41 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+SRV4C-FAULT start-fails loaded in app.ts
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1092ms
+   → planted: start fails
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 934ms
+   → planted: start fails
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 827ms
+   → planted: start fails
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 862ms
+   → planted: start fails
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool 895ms
+   → planted: start fails
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  02:30:41
+   Duration  5.39s (tests 87%, transform 8%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+Error: planted: start fails
+ ❯ projects/yaarian/services/backend/src/app.ts:382:36
+    381|   app.register(async (scope) => {
+    382|     startup = start();
+    383|     await startup;
+       |             ^
+    384|     if (closing) return;
+    385|     registerCalls(scope, services);
+ ❯ Plugin.exec projects/yaarian/node_modules/avvio/lib/plugin.js:138:28
+ ❯ Boot._loadPlugin projects/yaarian/node_modules/avvio/index.js:447:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

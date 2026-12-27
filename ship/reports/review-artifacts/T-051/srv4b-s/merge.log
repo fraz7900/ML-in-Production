@@ -1,0 +1,50 @@
+a047413ee6df01e18464124d84fb4ae6797edd95
+a047413ee6df01e18464124d84fb4ae6797edd95 e2068090060a7277452a26eac1e8cedd2f4f173b test(yaarian): show a failing start and drop inherited names from the env restore
+e2068090060a7277452a26eac1e8cedd2f4f173b 924ff86e807dbea2115cd2df1e3945d7c14b09e8 964d5afd8f69f2d0c2f48efc17614e93af018846 Merge main (964d5afd, the squash of #212 with the same tree as 495b8c44)
+924ff86e807dbea2115cd2df1e3945d7c14b09e8 618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6 495b8c44cc688b9a0f67636b52e8d73a5855b4a6 Merge the last test repairs of #212 (495b8c44) into srv4
+964d5afd8f69f2d0c2f48efc17614e93af018846 5327c9ca7263bcb29bbaa4c9c1f5277793e410fe feat(yaarian): the first outside test: bio, invitations, deletion, staff command, new look (CRITICAL) (#212)
+618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6 98d8d645d16f5a96a8be3174c958bcfcddb59010 test(yaarian): make the staff fixtures' handles ones DisplayHandle takes
+495b8c44cc688b9a0f67636b52e8d73a5855b4a6 7b086685275a2e9bfea6a44a9a19f37912c72576 test(yaarian): bring two end-to-end scripts up to date with the product
+98d8d645d16f5a96a8be3174c958bcfcddb59010 118a42a4193a3aeaa2e86473b58448aff9ef91bf test(yaarian): make the start and stop tests prove what they say
+7b086685275a2e9bfea6a44a9a19f37912c72576 b7ad045f8461a63cf2d5a1bc76cc241a73854a31 test(yaarian): restore the environment in place in phone-test-gaps
+ projects/yaarian/scripts/phone-test-gaps.test.ts   |   2 +-
+ projects/yaarian/services/backend/README.md        |   2 +-
+ projects/yaarian/services/backend/src/app.test.ts  |  34 +++++-
+ projects/yaarian/services/backend/src/app.ts       |   6 +-
+ .../services/backend/src/index-shutdown.test.ts    | 134 +++++++++++++++++++--
+ .../services/backend/src/j5a-together.test.ts      | 114 ++++++++++++++++++
+ .../services/backend/src/lock-sites.test.ts        |  42 ++++++-
+ .../yaarian/services/backend/src/lock-sites.ts     |  44 ++++---
+ .../backend/src/staff/test-read-fixtures.ts        |   2 +-
+ 9 files changed, 343 insertions(+), 37 deletions(-)
+0df76d0433d7dad7fd2ea8bf4f69a7315a55a364
+0df76d0433d7dad7fd2ea8bf4f69a7315a55a364
+2fc5d4012b6f3774ce77463c1433bee0e416ef6e
+2fc5d4012b6f3774ce77463c1433bee0e416ef6e
+a36aef0dc826374e985c7b98bb723c032f211c5f 0000000000000000000000000000000000000000
+a36aef0dc826374e985c7b98bb723c032f211c5f 0000000000000000000000000000000000000000
+197c5aab6edf6e0bf11704c8046c8a8c136bf000 0000000000000000000000000000000000000000
+197c5aab6edf6e0bf11704c8046c8a8c136bf000 0000000000000000000000000000000000000000
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+index c616e8d4..66d1dfea 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -68,8 +68,8 @@ interface Options {
+ const WEBHOOK_HOST = "127.0.0.1";
+ // The ring sweep runs beside the maintenance pass, not in it (F-T-041-401), on the maintenance pool (3 by default). Who draws
+ // on it: the pass 1, this sweep 1, the notice jobs 2, the loop that ends what may not go on 1, the loop for abandoned calls 1
+-// when its switch is on, join checks, the room sweep, and the webhook's own writes, above all the leaves. So more can be
+-// wanted than there are: the first five of these alone can want 6 (F-T-041-1744). Whoever gets no connection within 2.5 s
++// when its switch is on, the small cleaning 1, the erase loop 1, join checks, the room sweep, and the webhook's own writes,
++// above all the leaves. So more can be wanted than there are: the first five of these alone can want 6 (F-T-041-1744). Whoever gets no connection within 2.5 s
+ // (POOL_CHECKOUT_TIMEOUT_MS) fails and logs it; a join check that gets none in JOIN_CHECK_LOCK_WAIT_MS (5 s) removes the
+ // person who joined, which the measurement of D-422 should count. The ring sweep comes again a second later. The loop that ends what may not
+ // go on logs call_must_end_failed and comes again 3 s later, so that an end can take longer than the README says. Design
+@@ -401,6 +401,7 @@ export function buildApp(options: Options = {}) {
+       await redis.ping().catch(() => {
+         throw Object.assign(new Error("redis_unreachable"), { startupCode: "redis_unreachable" });
+       });
++      // A plain close() during the ping reaches preClose only after this hook: the intervals may start, that close ends them.
+       if (closing) return;
+       timer = setInterval(() => {
+         if (maintenance) return;

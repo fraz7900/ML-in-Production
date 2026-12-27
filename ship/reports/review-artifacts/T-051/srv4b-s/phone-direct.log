@@ -1,0 +1,166 @@
+▶ LiveKit start and stop (F-T-039-921, 922)
+  ✔ waits for a start whose parent was killed, says so, and only then looks (1017.293943ms)
+  ✔ is never done while the start outlasts the wait, and Ctrl-C ends the wait (3225.128764ms)
+  ✔ never stops a LiveKit that this run did not begin (10.682991ms)
+  ✖ notes the owner just before compose, and a start by hand clears it (32.882419ms)
+✖ LiveKit start and stop (F-T-039-921, 922) (4287.394857ms)
+▶ two runs at once (F-T-039-923)
+  ✖ the refused run changes nothing (6.432979ms)
+✖ two runs at once (F-T-039-923) (6.664756ms)
+▶ each failure names its step and the way out (F-T-039-924, 925)
+  ✖ port 8081, Postgres and Redis each say what to do (1.899255ms)
+  ✖ blames step 3, the APK, or an unknown cause, never Metro (1.503138ms)
+  ✖ names unplugging, the kill for a lost window, and all places to check (0.980051ms)
+  ✔ --stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit (2.151735ms)
+✖ each failure names its step and the way out (F-T-039-924, 925) (7.105609ms)
+▶ the owner of this run reaches LiveKit (F-T-039-921, 922)
+  ✖ is in the note before start, and the run stops with it (1.239762ms)
+  ✔ lets Ctrl-C end the stop (0.731805ms)
+✖ the owner of this run reaches LiveKit (F-T-039-921, 922) (2.142576ms)
+▶ a failed write of the note (F-T-039-922, 926)
+  ✔ neither starts nor stops LiveKit if the note cannot be written (0.9461ms)
+  ✖ still closes the note after a clean end, and tries the last write twice (6.77489ms)
+✖ a failed write of the note (F-T-039-922, 926) (7.874725ms)
+ℹ tests 13
+ℹ suites 5
+ℹ pass 6
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4314.478825
+
+✖ failing tests:
+
+test at scripts/phone-test-gaps.test.ts:5:2565
+✖ notes the owner just before compose, and a start by hand clears it (32.882419ms)
+  Error: ENOENT: no such file or directory, open '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/srv4b-s/phone-gaps-kF4VxW/data/phone-test-livekit.owner'
+      at readFileSync (node:fs:483:20)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:102:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/srv4b-s/phone-gaps-kF4VxW/data/phone-test-livekit.owner'
+  }
+
+test at scripts/phone-test-gaps.test.ts:5:3019
+✖ the refused run changes nothing (6.432979ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(release)
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:116:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/phone-test-gaps.test.ts:5:5462
+✖ port 8081, Postgres and Redis each say what to do (1.899255ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /port 8081 is already in use.*ss -ltnp/. Input:
+  
+  'Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:168:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.',
+    expected: /port 8081 is already in use.*ss -ltnp/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/phone-test-gaps.test.ts:5:5871
+✖ blames step 3, the APK, or an unknown cause, never Metro (1.503138ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Step 3: start backend \.\.\. failed[\s\S]*Leftover: Database/. Input:
+  
+  'Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:181:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.',
+    expected: /Step 3: start backend \.\.\. failed[\s\S]*Leftover: Database/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/phone-test-gaps.test.ts:5:6755
+✖ names unplugging, the kill for a lost window, and all places to check (0.980051ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Leftover: Remove port 3000[^\n]*unplug/. Input:
+  
+  'Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.'
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:191:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.',
+    expected: /Leftover: Remove port 3000[^\n]*unplug/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/phone-test-gaps.test.ts:6:488
+✖ is in the note before start, and the run stops with it (1.239762ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'start',
+  -   'stop'
+  - ]
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:230:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/phone-test-gaps.test.ts:6:1494
+✖ still closes the note after a clean end, and tries the last write twice (6.77489ms)
+  AssertionError [ERR_ASSERTION]: Refused: another phone-test run is starting or running from this folder. Wait for it, or end it there with Ctrl-C.
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:258:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

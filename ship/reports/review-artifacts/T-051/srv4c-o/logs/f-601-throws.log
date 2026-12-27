@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+SRV4C-FAULT 601-throws loaded in j5a-together.test.ts
+PROBE 601 jobs closed=2 intervals=5 live=0 clients=1
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 940ms
+   → planted half-way
+PROBE 601 jobs closed=2 intervals=5 live=0 clients=1
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 882ms
+   → planted half-way
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 1038ms
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1280ms
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool 1317ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  02:31:32
+   Duration  6.64s (tests 84%, transform 11%, import 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+Error: planted half-way
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:98:13
+     96|       await app.ready();
+     97|       expect(proxy.clients.size).toBeGreaterThan(0);
+     98|       await expect(app.close()).rejects.toThrow(`${failing} close fail…
+       |             ^
+     99|       expect(closed.sort()).toEqual(["erase loop", "small cleaning"]);
+    100|       await expect.poll(() => proxy.clients.size).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

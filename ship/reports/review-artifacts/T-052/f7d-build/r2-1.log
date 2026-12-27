@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-story.test.ts (18 tests | 2 failed | 16 skipped) 2408ms
+   × F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1263ms
+   × F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1143ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 skipped (18)
+   Start at  02:31:38
+   Duration  3.20s (tests 77%, transform 15%, import 7%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ 'erase_failed' ] to not include 'erase_failed'
+ ❯ src/safety/erase/f7-story.test.ts:216:28
+    214|       await chat.ageBy(reason, step);
+    215|       const warnings = await round();
+    216|       expect(warnings).not.toContain("erase_failed");
+       |                            ^
+    217|       const reportAnswer = hours < 48 ? accepted : missing;
+    218|       expect([...await chat.view(), wire(await chat.report("chat")), w…
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
