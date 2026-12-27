@@ -7011,3 +7011,17 @@ Correction, 2026-12-27 01:35 EST: the entry just above is wrong. At that moment 
 - The orchestrator then ran the end-to-end step, which GitHub had never reached for this branch: smoke, practice-call and deletion-app pass; two scripts are out of date. e2e-consent-call.ts reads the answer to an accepted friend request with the old schema (since T-055 it carries the friendship). practice.e2e.ts asks the server through the client of a session that has ended, which since 6f621e83 sends nothing on purpose. The product is right in both cases. Repair j5d2 (T-051/j5d2-brief.md), same builder ec4256f7, one more push.
 - Then a fresh small Opus and a fresh small Astra read b7ad045f to the new head (T-051/j5d-review-brief.md). #212 stays not ready for the merge.
 - dcg 468174 stopped a command of the orchestrator itself (a loop with a variable in a truncating redirect, for log files). Nothing ran; the scripts were then run without writing log files.
+- dcg 378021 (01:55 EST): stopped the red-proof command of ec4256f7 (a redirect of a log into a folder that the same command would have made; rule core.filesystem:redirect-truncate-root-home). Nothing ran. The agent stopped and asked. Not split and not allowed once: the orchestrator dropped the log files from the job; the scripts print to the screen.
+
+### State, 2026-12-27 01:56 EST (orchestrator)
+- srv4b is pushed: 98d8d645d16f5a96a8be3174c958bcfcddb59010 on agent/T-051-srv4-small (one commit, tests, comments, one README sentence; evidence T-051/srv4b-build). Read by the orchestrator: no behaviour of the server changes. The orchestrator's full server run is under way. Then a fresh Opus and a fresh Astra (T-051/srv4b-review-brief.md), after the two small reviews of #212, which go first.
+
+### State, 2026-12-27 02:00 EST (orchestrator)
+- #212: j5d2 is pushed, head 495b8c44cc688b9a0f67636b52e8d73a5855b4a6 (parent 7b086685; two end-to-end scripts, +6 -3, nothing under src; read by the orchestrator, evidence T-051/j5d/build/result-j5d2.md). phone-test-gaps 13 of 13 here, plain and with the stand-in for the newer Node. The orchestrator's run of the whole test:e2e chain and GitHub's checks are under way.
+- Two fresh small delta reviews b7ad045f to 495b8c44 (T-051/j5d-review-brief.md): Opus ed3778cb (claude5), Astra fc9263e4 (codex-personal).
+
+### State, 2026-12-27 02:04 EST (orchestrator)
+- #212 at 495b8c44cc688b9a0f67636b52e8d73a5855b4a6: the fresh Astra (fc9263e4, codex-personal) says PASS, recorded for T-048 and T-051 to T-055; evidence T-051/j5d-s. One MINOR, F-T-051-640 (the clean-up of phone-test-gaps would leave a newly added key such as "constructor"; no case sets one): backlog. The orchestrator's own test:e2e chain at this head: exit 0, all five scripts green. Still open: the Opus delta (ed3778cb) and GitHub's yaarian check.
+
+### State, 2026-12-27 02:05 EST (orchestrator)
+- #212 at 495b8c44cc688b9a0f67636b52e8d73a5855b4a6: the fresh Opus (ed3778cb, claude5) says PASS without a finding, recorded for T-048 and T-051 to T-055; evidence T-051/j5d-o. Both newest records of all six tasks are PASS at this head. Open: GitHub's yaarian check only.

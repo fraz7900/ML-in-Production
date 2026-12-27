@@ -1,0 +1,66 @@
+▶ LiveKit start and stop (F-T-039-921, 922)
+  ✖ waits for a start whose parent was killed, says so, and only then looks (16.442748ms)
+  ✖ is never done while the start outlasts the wait, and Ctrl-C ends the wait (10.356934ms)
+  ✔ never stops a LiveKit that this run did not begin (9.920399ms)
+  ✔ notes the owner just before compose, and a start by hand clears it (135.311886ms)
+✖ LiveKit start and stop (F-T-039-921, 922) (172.94507ms)
+▶ two runs at once (F-T-039-923)
+  ✔ the refused run changes nothing (2.652806ms)
+✔ two runs at once (F-T-039-923) (2.733411ms)
+▶ each failure names its step and the way out (F-T-039-924, 925)
+  ✔ port 8081, Postgres and Redis each say what to do (3.368925ms)
+  ✔ blames step 3, the APK, or an unknown cause, never Metro (4.477171ms)
+  ✔ names unplugging, the kill for a lost window, and all places to check (1.961941ms)
+  ✔ --stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit (2.147815ms)
+✔ each failure names its step and the way out (F-T-039-924, 925) (12.192568ms)
+▶ the owner of this run reaches LiveKit (F-T-039-921, 922)
+  ✔ is in the note before start, and the run stops with it (1.318396ms)
+  ✔ lets Ctrl-C end the stop (0.449004ms)
+✔ the owner of this run reaches LiveKit (F-T-039-921, 922) (1.864413ms)
+▶ a failed write of the note (F-T-039-922, 926)
+  ✔ neither starts nor stops LiveKit if the note cannot be written (0.945049ms)
+  ✔ still closes the note after a clean end, and tries the last write twice (1.16616ms)
+✔ a failed write of the note (F-T-039-922, 926) (2.189736ms)
+ℹ tests 13
+ℹ suites 5
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3194.729174
+
+✖ failing tests:
+
+test at scripts/phone-test-gaps.test.ts:65:3
+✖ waits for a start whose parent was killed, says so, and only then looks (16.442748ms)
+  AssertionError [ERR_ASSERTION]: LiveKit is still starting; waiting for it to finish ...
+  ERROR: LiveKit was still starting after 100 s; nothing was changed.
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:71:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/phone-test-gaps.test.ts:76:3
+✖ is never done while the start outlasts the wait, and Ctrl-C ends the wait (10.356934ms)
+  AssertionError [ERR_ASSERTION]: the first stop ended before the lock wait
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:81:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+SRV4B-FAULT-S2-no-abort loaded
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails
+ × projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output 6130ms
+   → expected false to be true // Object.is equality
+ × projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output 5778ms
+   → expected false to be true // Object.is equality
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 612: does not wait for a child that a failed kill left alive
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 skipped (7)
+   Start at  01:54:29
+   Duration  13.60s (tests 95%, transform 3%, import 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+ FAIL  projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ projects/yaarian/services/backend/src/index-shutdown.test.ts:276:27
+    274|       expect(String(error)).toContain(`${step} timed out`);
+    275|       expect(String(error)).toContain('{"commit":');
+    276|       expect(cancelled()).toBe(true);
+       |                           ^
+    277|     } finally {
+    278|       release();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

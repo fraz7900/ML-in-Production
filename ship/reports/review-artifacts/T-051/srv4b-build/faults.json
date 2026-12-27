@@ -1,0 +1,42 @@
+{
+  "S1-no-flag": {
+    "file": "index-shutdown.test.ts", "tests": ["src/index-shutdown", "-t", "582|612"],
+    "edits": [["        errors.push(error);\n        canWaitForChild = false;\n", "        errors.push(error);\n"]]
+  },
+  "S2-no-abort": {
+    "file": "index-shutdown.test.ts", "tests": ["src/index-shutdown", "-t", "571"],
+    "edits": [["      } finally {\n        controller.abort();\n      }", "      } finally {\n        void controller;\n      }"]]
+  },
+  "F1-one-after-other": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "601"],
+    "edits": [["const closedJobs = await Promise.allSettled([smallClean?.close(), eraseLoop?.close()]);", "await smallClean?.close(); await eraseLoop?.close(); const closedJobs: PromiseSettledResult<unknown>[] = [];"]]
+  },
+  "F2-not-told": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "601"],
+    "edits": [["if (job.status === \"rejected\") throw job.reason;", "void job;"]]
+  },
+  "F3-promise-all": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "601"],
+    "edits": [["const closedJobs = await Promise.allSettled([smallClean?.close(), eraseLoop?.close()]);", "await Promise.all([smallClean?.close(), eraseLoop?.close()]); const closedJobs: PromiseSettledResult<unknown>[] = [];"]]
+  },
+  "G1-no-closing-check": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "602"],
+    "edits": [["      if (closing) return;\n      timer = setInterval(() => {", "      timer = setInterval(() => {"]]
+  },
+  "G2-no-closeRequested": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "602"],
+    "edits": [["if (!closeRequested) {", "if (closeRequested || !closeRequested) {"]]
+  },
+  "G3-neither-guard": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "602"],
+    "edits": [["      if (closing) return;\n      timer = setInterval(() => {", "      timer = setInterval(() => {"], ["if (!closeRequested) {", "if (closeRequested || !closeRequested) {"]]
+  },
+  "H1-interval-kept": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "610"],
+    "edits": [["    clearInterval(noticeTimer);\n", ""]]
+  },
+  "L1-case-sensitive": {
+    "file": "lock-sites.ts", "tests": ["src/lock-sites.test", "-t", "590"],
+    "edits": [["/\\bINSERT\\b/i.test(remaining)))", "/\\bINSERT\\b/.test(remaining)))"]]
+  }
+}

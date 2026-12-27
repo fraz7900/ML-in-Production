@@ -1,0 +1,33 @@
+diff --git a/projects/yaarian/scripts/phone-test-gaps.test.ts b/projects/yaarian/scripts/phone-test-gaps.test.ts
+index 63b2755c..05081520 100644
+--- a/projects/yaarian/scripts/phone-test-gaps.test.ts
++++ b/projects/yaarian/scripts/phone-test-gaps.test.ts
+@@ -27,7 +27,15 @@ if [[ "$1" == ps && -f "$FAKE_DIR/up" ]]; then printf 'b%.0s' {1..64}; echo; fi
+ [[ "$1" != compose ]]
+ `;
+ 
++let checkCleanup = false;
+ beforeEach(() => {
++  if (checkCleanup) {
++    checkCleanup = false;
++    assert.equal(process.env.PATH, savedEnv.PATH);
++    assert.equal(process.env.NODE_OPTIONS, savedEnv.NODE_OPTIONS);
++    assert.equal(process.env.J5D_TEST, undefined);
++    assert.equal(Object.hasOwn(process.env, "constructor"), false, "constructor leaked");
++  }
+   dir = mkdtempSync(join(tmpdir(), "phone-gaps-"));
+   mkdirSync(join(dir, "scripts"));
+   mkdirSync(join(dir, "data"));
+@@ -71,6 +79,12 @@ describe("LiveKit start and stop (F-T-039-921, 922)", () => {
+     assert.ok(res.ok && performance.now() - began > 500, res.stderr);
+     assert.deepEqual(notices, ["LiveKit is still starting; waiting for it to finish ..."]);
+     assert.match(res.stdout, /^Nothing runs\./m);
++    checkCleanup = true;
++    process.env.PATH = "changed";
++    delete process.env.NODE_OPTIONS;
++    process.env.J5D_TEST = "added";
++    process.env["constructor"] = "added";
++    throw new Error("planted case failure");
+   });
+ 
+   it("is never done while the start outlasts the wait, and Ctrl-C ends the wait", async () => {

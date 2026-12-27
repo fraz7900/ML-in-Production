@@ -1,0 +1,17 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+SRV4B-FAULT-D1 loaded
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close 8752ms
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output 14043ms
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output 14240ms
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 612: does not wait for a child that a failed kill left alive
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 4 skipped (7)
+   Start at  01:52:15
+   Duration  38.75s (tests 98%, transform 1%, import 1%)
+

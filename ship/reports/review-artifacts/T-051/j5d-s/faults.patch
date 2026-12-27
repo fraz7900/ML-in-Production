@@ -1,0 +1,59 @@
+diff --git a/projects/yaarian/apps/mobile/e2e/practice.e2e.ts b/projects/yaarian/apps/mobile/e2e/practice.e2e.ts
+index 6bbd1d00..7939cfcf 100644
+--- a/projects/yaarian/apps/mobile/e2e/practice.e2e.ts
++++ b/projects/yaarian/apps/mobile/e2e/practice.e2e.ts
+@@ -310,7 +310,7 @@ test("sign-out while waiting takes the request with it", async () => {
+   const [a, b] = [await start(ALICE), await start(BOB)];
+   ask(a, BOB);
+   const requestId = await cardOf(b);
+-  await a.signOut();
++  a.close(); // omit the sign-out drain
+   await until("the card is gone", () => card(b) === null);
+   // The client of the ended session sends nothing any more, so the server is asked with a client of the test's own.
+   const mine = new ApiClient({ baseUrl: run.baseUrl, getToken: () => ALICE.token });
+diff --git a/projects/yaarian/scripts/e2e-consent-call.ts b/projects/yaarian/scripts/e2e-consent-call.ts
+index f46b991f..14313250 100644
+--- a/projects/yaarian/scripts/e2e-consent-call.ts
++++ b/projects/yaarian/scripts/e2e-consent-call.ts
+@@ -75,7 +75,7 @@ async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
+   const accepted = success(await recipient.http.request({
+     method: "POST", path: `/v1/friend-requests/${request.id}/actions`,
+     body: FriendRequestAction.parse({ requestId: request.id, action: "accept" }),
+-  }, FriendRequestAnswer), "accept friend request");
++  }, z.preprocess((raw) => ({ ...(raw as object), unexpected: true }), FriendRequestAnswer)), "accept friend request");
+   assert(accepted.id === request.id && accepted.status === "accepted", "friend request was not accepted");
+   const ids = await Promise.all([[sender, recipient], [recipient, sender]].map(async ([me, friend]) => {
+     assert(me && friend);
+diff --git a/projects/yaarian/scripts/phone-test-gaps.test.ts b/projects/yaarian/scripts/phone-test-gaps.test.ts
+index 63b2755c..05081520 100644
+--- a/projects/yaarian/scripts/phone-test-gaps.test.ts
++++ b/projects/yaarian/scripts/phone-test-gaps.test.ts
+@@ -27,7 +27,15 @@ if [[ "$1" == ps && -f "$FAKE_DIR/up" ]]; then printf 'b%.0s' {1..64}; echo; fi
+ [[ "$1" != compose ]]
+ `;
+ 
++let checkCleanup = false;
+ beforeEach(() => {
++  if (checkCleanup) {
++    checkCleanup = false;
++    assert.equal(process.env.PATH, savedEnv.PATH);
++    assert.equal(process.env.NODE_OPTIONS, savedEnv.NODE_OPTIONS);
++    assert.equal(process.env.J5D_TEST, undefined);
++    assert.equal(Object.hasOwn(process.env, "constructor"), false, "constructor leaked");
++  }
+   dir = mkdtempSync(join(tmpdir(), "phone-gaps-"));
+   mkdirSync(join(dir, "scripts"));
+   mkdirSync(join(dir, "data"));
+@@ -71,6 +79,12 @@ describe("LiveKit start and stop (F-T-039-921, 922)", () => {
+     assert.ok(res.ok && performance.now() - began > 500, res.stderr);
+     assert.deepEqual(notices, ["LiveKit is still starting; waiting for it to finish ..."]);
+     assert.match(res.stdout, /^Nothing runs\./m);
++    checkCleanup = true;
++    process.env.PATH = "changed";
++    delete process.env.NODE_OPTIONS;
++    process.env.J5D_TEST = "added";
++    process.env["constructor"] = "added";
++    throw new Error("planted case failure");
+   });
+ 
+   it("is never done while the start outlasts the wait, and Ctrl-C ends the wait", async () => {

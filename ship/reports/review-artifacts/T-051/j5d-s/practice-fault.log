@@ -1,0 +1,61 @@
+  console.log
+    "not now": No practice call this time. <name> may be busy.
+    no answer: No practice call this time. <name> may be busy.
+    held: No practice call this time. <name> may be busy.
+
+      at Object.log (e2e/practice.e2e.ts:227:11)
+
+  console.log
+    cancel against yes, how the requests ended: {"cancelled":14,"accepted":6}
+
+      at Object.log (e2e/practice.e2e.ts:282:11)
+
+  console.log
+    sockets cut: both in the call 5082 ms after asking
+
+      at Object.log (e2e/practice.e2e.ts:303:11)
+
+FAIL e2e/practice.e2e.ts (40.98 s)
+  ● sign-out while waiting takes the request with it
+
+    not within 10000 ms: the card is gone
+
+      66 |   const end = Date.now() + withinMs;
+      67 |   while (!holds()) {
+    > 68 |     if (Date.now() > end) throw new Error(`not within ${withinMs} ms: ${what}`);
+         |                                 ^
+      69 |     await new Promise((resolve) => setTimeout(resolve, 20));
+      70 |   }
+      71 | }
+
+      at e2e/practice.e2e.ts:68:33
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 7 passed, 8 total
+Snapshots:   0 total
+Time:        41.061 s
+Ran all test suites matching e2e/practice.
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: the app side failed
+
+1 !== 0
+
+    at runApps (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/e2e-practice-app.ts:74:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async withBackend.onDatabasePlanned.database (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/e2e-practice-app.ts:87:3)
+    at async withBackend (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/e2e-backend.ts:154:9)
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/e2e-practice-app.ts:85:1) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

@@ -1,0 +1,66 @@
+▶ LiveKit start and stop (F-T-039-921, 922)
+  ✖ waits for a start whose parent was killed, says so, and only then looks (1017.250095ms)
+  ✖ is never done while the start outlasts the wait, and Ctrl-C ends the wait (1.498065ms)
+  ✔ never stops a LiveKit that this run did not begin (11.410017ms)
+  ✔ notes the owner just before compose, and a start by hand clears it (145.835811ms)
+✖ LiveKit start and stop (F-T-039-921, 922) (1176.984645ms)
+▶ two runs at once (F-T-039-923)
+  ✔ the refused run changes nothing (3.029154ms)
+✔ two runs at once (F-T-039-923) (3.131187ms)
+▶ each failure names its step and the way out (F-T-039-924, 925)
+  ✔ port 8081, Postgres and Redis each say what to do (3.966422ms)
+  ✔ blames step 3, the APK, or an unknown cause, never Metro (5.8347ms)
+  ✔ names unplugging, the kill for a lost window, and all places to check (2.763009ms)
+  ✔ --stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit (2.757896ms)
+✔ each failure names its step and the way out (F-T-039-924, 925) (15.604175ms)
+▶ the owner of this run reaches LiveKit (F-T-039-921, 922)
+  ✔ is in the note before start, and the run stops with it (1.395342ms)
+  ✔ lets Ctrl-C end the stop (0.715574ms)
+✔ the owner of this run reaches LiveKit (F-T-039-921, 922) (2.221411ms)
+▶ a failed write of the note (F-T-039-922, 926)
+  ✔ neither starts nor stops LiveKit if the note cannot be written (1.231964ms)
+  ✔ still closes the note after a clean end, and tries the last write twice (1.426045ms)
+✔ a failed write of the note (F-T-039-922, 926) (2.753849ms)
+ℹ tests 13
+ℹ suites 5
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1407.57515
+
+✖ failing tests:
+
+test at scripts/phone-test-gaps.test.ts:73:3
+✖ waits for a start whose parent was killed, says so, and only then looks (1017.250095ms)
+  Error: planted case failure
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:87:11)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1905:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at scripts/phone-test-gaps.test.ts:90:3
+✖ is never done while the start outlasts the wait, and Ctrl-C ends the wait (1.498065ms)
+  AssertionError [ERR_ASSERTION]: constructor leaked
+  
+  true !== false
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:37:12)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at Suite.runHook (node:internal/test_runner/test:1289:20)
+      at Test.run (node:internal/test_runner/test:1362:27)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Promise.all (index 0) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+SRV4B-FAULT-S1-no-flag loaded
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+ ↓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order 936ms
+ × projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 612: does not wait for a child that a failed kill left alive 6240ms
+   → expected null to match object { errors: [ …(2) ] }
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 5 skipped (7)
+   Start at  01:52:54
+   Duration  9.21s (tests 90%, transform 6%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 612: does not wait for a child that a failed kill left alive
+AssertionError: expected null to match object { errors: [ …(2) ] }
+
+- Expected:
+{
+  "errors": [
+    Error {
+      "message": "registration failed",
+    },
+    Error {
+      "message": "kill failed",
+    },
+  ],
+}
+
++ Received:
+null
+
+ ❯ projects/yaarian/services/backend/src/index-shutdown.test.ts:324:21
+    322|       await Promise.race([begun, run]);
+    323|       const error = await Promise.race([run, pause(5_000, null, { ref:…
+    324|       expect(error).toMatchObject({ errors: [setupError, killError] });
+       |                     ^
+    325|       expect([living?.exitCode, living?.signalCode]).toEqual([null, nu…
+    326|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

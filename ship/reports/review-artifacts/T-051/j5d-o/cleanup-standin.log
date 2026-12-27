@@ -1,0 +1,23 @@
+✖ 1 fails half-way after adding, changing and deleting (0.805091ms)
+✔ 2 process.env is the same object with the old content (0.70921ms)
+✔ 3 a child without env sees the old content (25.420244ms)
+✔ 4 a child without env sees what a later case sets (22.728999ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.172252
+
+✖ failing tests:
+
+test at ../../data/j5d-o/cleanup-probe.test.ts:26:1
+✖ 1 fails half-way after adding, changing and deleting (0.805091ms)
+  Error: on purpose
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/j5d-o/cleanup-probe.test.ts:30:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)

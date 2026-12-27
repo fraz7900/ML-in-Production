@@ -1,0 +1,4 @@
+{
+ "summary": "PASS. Delta b7ad045f8461a63cf2d5a1bc76cc241a73854a31..495b8c44cc688b9a0f67636b52e8d73a5855b4a6, fresh independent Opus (O), no findings; F-T-051-630 to 639 are unused. The delta is three test files, 11 lines added and 4 removed; nothing that a phone or the server runs. The clean-up restores added, changed and deleted keys in the real environment, also after a case that fails half-way. phone-test-gaps is green plain and with the stand-in (13 of 13), and the old clean-up with the stand-in is red in 3 cases. Both end-to-end scripts are green at the head and red with a planted product fault. Holds for T-048, T-051, T-052, T-053, T-054 and T-055. Not verified: Node 24.24.0 itself, GitHub's run, the full server and app suites, the other three end-to-end scripts.",
+ "findings": []
+}

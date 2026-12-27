@@ -1,0 +1,10 @@
+{
+  "D1": {
+    "file": "index-shutdown.test.ts",
+    "tests": ["src/index-shutdown", "-t", "571|healthy"],
+    "edits": [[
+      "const mode = process.env.YAARIAN_SHUTDOWN_TEST_CASE;\n",
+      "const mode = process.env.YAARIAN_SHUTDOWN_TEST_CASE;\nAtomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 8_000);\n"
+    ]]
+  }
+}

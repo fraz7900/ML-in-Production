@@ -1,0 +1,20 @@
+PASS declared-adult registration and filtered discovery in both directions
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: the accept answer names another friendship than the lists
+    at befriend (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/e2e-consent-call.ts:90:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async exercise (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/e2e-consent-call.ts:245:26)
+    at async withBackend (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/e2e-backend.ts:154:9)
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/e2e-consent-call.ts:349:1) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

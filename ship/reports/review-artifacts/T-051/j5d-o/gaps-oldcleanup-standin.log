@@ -1,0 +1,78 @@
+▶ LiveKit start and stop (F-T-039-921, 922)
+  ✔ waits for a start whose parent was killed, says so, and only then looks (1018.778437ms)
+  ✖ is never done while the start outlasts the wait, and Ctrl-C ends the wait (14.531503ms)
+  ✖ never stops a LiveKit that this run did not begin (14.535236ms)
+  ✖ notes the owner just before compose, and a start by hand clears it (10.233139ms)
+✖ LiveKit start and stop (F-T-039-921, 922) (1060.115271ms)
+▶ two runs at once (F-T-039-923)
+  ✔ the refused run changes nothing (4.626681ms)
+✔ two runs at once (F-T-039-923) (4.768709ms)
+▶ each failure names its step and the way out (F-T-039-924, 925)
+  ✔ port 8081, Postgres and Redis each say what to do (8.686249ms)
+  ✔ blames step 3, the APK, or an unknown cause, never Metro (7.607741ms)
+  ✔ names unplugging, the kill for a lost window, and all places to check (3.129024ms)
+  ✔ --stop keeps a phone that is not ready open, and reports a cleaned one and an idle LiveKit (3.517813ms)
+✔ each failure names its step and the way out (F-T-039-924, 925) (23.365989ms)
+▶ the owner of this run reaches LiveKit (F-T-039-921, 922)
+  ✔ is in the note before start, and the run stops with it (2.673874ms)
+  ✔ lets Ctrl-C end the stop (0.563924ms)
+✔ the owner of this run reaches LiveKit (F-T-039-921, 922) (3.413905ms)
+▶ a failed write of the note (F-T-039-922, 926)
+  ✔ neither starts nor stops LiveKit if the note cannot be written (1.754893ms)
+  ✔ still closes the note after a clean end, and tries the last write twice (2.87675ms)
+✔ a failed write of the note (F-T-039-922, 926) (4.793638ms)
+ℹ tests 13
+ℹ suites 5
+ℹ pass 10
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4332.016793
+
+✖ failing tests:
+
+test at scripts/phone-test-gaps.test.ts:75:3
+✖ is never done while the start outlasts the wait, and Ctrl-C ends the wait (14.531503ms)
+  AssertionError [ERR_ASSERTION]: the first stop ended before the lock wait
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:80:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/phone-test-gaps.test.ts:91:3
+✖ never stops a LiveKit that this run did not begin (14.535236ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(res.ok)
+  
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:94:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/phone-test-gaps.test.ts:99:3
+✖ notes the owner just before compose, and a start by hand clears it (10.233139ms)
+  Error: ENOENT: no such file or directory, open '/tmp/phone-gaps-NSHZQi/data/phone-test-livekit.owner'
+      at readFileSync (node:fs:483:20)
+      at TestContext.<anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/scripts/phone-test-gaps.test.ts:101:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/tmp/phone-gaps-NSHZQi/data/phone-test-livekit.owner'
+  }
