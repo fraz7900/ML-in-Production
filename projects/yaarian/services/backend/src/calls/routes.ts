@@ -105,18 +105,29 @@ export async function lockCall(db: PoolClient, id: string, viewerId?: string): P
 export async function lockCall(db: PoolClient, id: string, viewerId: string | undefined, live: true): Promise<LockedCall | undefined>;
 export async function lockCall(db: PoolClient, id: string, viewerId?: string, live = false): Promise<LockedCall | undefined> {
   const initial = await one<CallRow>(db, "SELECT * FROM calls WHERE id = $1", [id]);
+  if (!initial && live && !viewerId) return undefined;
   if (!initial || (viewerId && viewerId !== initial.caller && viewerId !== initial.callee)) {
     throw new HttpError(404, "not_found");
   }
   await lockPairKeys(db, [initial.caller, initial.callee], "shared");
   const call = await one<CallRow>(db,
     "SELECT * FROM calls WHERE id = $1 AND (NOT $2::boolean OR state IN ('ringing','accepted')) FOR UPDATE", [id, live]);
-  if (!call) return undefined;
+  if (!call) {
+    // A live-only lookup can miss a terminal call. Preserve that path for callers that still have a call to read.
+    if (!live || (viewerId && !await one(db, "SELECT 1 FROM calls WHERE id = $1", [id]))) {
+      throw new HttpError(404, "not_found");
+    }
+    return undefined;
+  }
   const accounts = await readAccounts(db, initial.caller, initial.callee);
   const friendship = call.kind === "friend"
-    ? (await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id]))!
+    ? await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [call.friendship_id])
     : null;
-  return { call, accounts, friendship, now: await dbNow(db) };
+  if ((call.kind === "friend" && !friendship) || !accounts.has(call.caller) || !accounts.has(call.callee)) {
+    if (live && !viewerId) return undefined;
+    throw new HttpError(404, "not_found");
+  }
+  return { call, accounts, friendship: friendship ?? null, now: await dbNow(db) };
 }
 
 // The call read class (design section 3, H-150): one plain statement, no key and no row lock. A ringing row past its window reads
@@ -156,7 +167,8 @@ export async function relationship(db: PoolClient, friendship: FriendRow, accoun
 
 async function ringEligibility(db: PoolClient, friendship: FriendRow, accounts: Map<string, Account>,
   caller: string, callee: string, now: Date, warmed: boolean) {
-  const target = accounts.get(callee)!;
+  const target = accounts.get(callee);
+  if (!target) throw new HttpError(404, "not_found");
   return callRingEligibility({
     ...await relationship(db, friendship, accounts, caller, callee, warmed),
     calleeReceivesCalls: target.receive_calls,
@@ -337,7 +349,13 @@ export async function reconcileAcceptedCalls(services: Services): Promise<void> 
       OR (room_ready_at IS NULL AND room_retry_at <= clock_timestamp())
     ) ORDER BY room_retry_at LIMIT 10
   `, [services.config.CALL_MAX_DURATION_MINUTES]);
-  for (const { id } of rows) await prepareRoom(services, id);
+  for (const { id } of rows) {
+    try {
+      await prepareRoom(services, id);
+    } catch (error) {
+      if (!(error instanceof HttpError && error.status === 404 && error.code === "not_found")) throw error;
+    }
+  }
 }
 
 export async function deliverRing(services: Services, callId: string) {
@@ -346,12 +364,12 @@ export async function deliverRing(services: Services, callId: string) {
     const locked = await lockCall(db, callId, undefined, true);
     if (!locked) return;
     const { call, accounts, friendship, now } = locked;
-    if (call.kind !== "friend") return;
+    if (call.kind !== "friend" || !friendship) return;
     const view = callView(call);
     if (!ringIsLive(view, now)) return;
     // F-T-029-1423: warm-up through the one projection (friendship_warmed), never the persisted edge alone.
     const warmed = await warmedProjection(db, call.friendship_id, services.config.warmup, now);
-    const eligibility = await ringEligibility(db, friendship!, accounts, call.caller, call.callee, now, warmed);
+    const eligibility = await ringEligibility(db, friendship, accounts, call.caller, call.callee, now, warmed);
     if (!eligibility.eligible || !ringIsLive(view, await dbNow(db))) return;
     return view;
   };
@@ -440,13 +458,6 @@ async function probeAcceptedCall(services: Services, target: ProbeTarget | undef
 const probeMatches = (probe: AcceptedProbe, callId: string, acceptedAt: number | null, generation: RoomGeneration) =>
   probe.id === callId && probe.acceptedAt === acceptedAt && sameGeneration(probe.generation, generation);
 
-// The member's friendship row (404 for a stranger or a missing id), read with no lock to find the pair.
-async function pairOf(db: Db, friendshipId: string, me: string): Promise<string[]> {
-  const row = await one<FriendRow>(db, "SELECT * FROM friendships WHERE id = $1", [friendshipId]);
-  if (!row || (row.account_a !== me && row.account_b !== me)) throw new HttpError(404, "not_found");
-  return [row.account_a, row.account_b];
-}
-
 // What one decision statement returns: the facts of a grant (as the voip path reads them), the account statuses and the previous
 // call's accepted_at and room generation, all from the statement's own snapshot, plus the time the statement ran at.
 type RingFacts = Omit<Parameters<typeof callRingEligibility>[0], "calleeInQuietHours"> & {
@@ -514,13 +525,14 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
     // state gets main's reply holding no C key or call lock. The decision under the locks uses the RPC result only if the previous
     // call is still the probed one, in the same state and room generation.
     const target = await snapshot(pool, async (db) => {
-      await pairOf(db, friendshipId, me);
+      await checkedFriendship(db, friendshipId, me);
       await decideRing(db, services, friendshipId, me);
       return readProbeTarget(db, friendshipId, me);
     });
     const probe = await probeAcceptedCall(services, target);
     const result = await change(pool, async (db, deliver) => {
-      const pair = await pairOf(db, friendshipId, me);
+      const initial = await checkedFriendship(db, friendshipId, me);
+      const pair = [initial.account_a, initial.account_b];
       // Call creation class (design section 3): A S, P S, C X, then FU on the previous live call. No account row lock (T-029 S5c).
       await lockPairKeys(db, pair, "shared");
       await lockCallKey(db, pair, "exclusive");
@@ -631,8 +643,9 @@ export function registerCalls(app: FastifyInstance, services: Services): void {
       }
       if (call.kind !== "friend") throw new HttpError(409, "conflict");
       if (await roomCleanupPending(db, id)) throw new HttpError(503, "internal", true);
+      if (!locked.friendship) throw new HttpError(404, "not_found");
       const warmed = await warmedProjection(db, call.friendship_id, config.warmup, now);
-      const eligibility = await ringEligibility(db, locked.friendship!, accounts, call.caller, call.callee, now, warmed);
+      const eligibility = await ringEligibility(db, locked.friendship, accounts, call.caller, call.callee, now, warmed);
       if (!eligibility.eligible) throw acceptRefusal(eligibility.reason);
       const changed = await one<CallRow>(db, `
         UPDATE calls SET state = 'accepted', accepted_at = clock_timestamp(), accept_session_digest = $2

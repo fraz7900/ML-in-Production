@@ -204,13 +204,14 @@ function registerOffers(version: "v1" | "v2", app: FastifyInstance, services: Se
       const ownOffer = queueConsent(deliver, delivery, friendship, me, state);
       if (state.mutual && !wasEnabled) {
         // The in-request rise below announces this stamp pair, so the notice job does not repeat it.
-        const stamps = (await one<{ a: string; b: string }>(db, `
+        const stamps = await one<{ a: string; b: string }>(db, `
           UPDATE pair_notice SET announced_a = oa.write_stamp, announced_b = ob.write_stamp
           FROM friendships f, consent_owners oa, consent_owners ob
           WHERE pair_notice.friendship_id = $1 AND f.id = $1 AND oa.friendship_id = $1 AND oa.account_id = f.account_a
             AND ob.friendship_id = $1 AND ob.account_id = f.account_b
           RETURNING announced_a::text AS a, announced_b::text AS b
-        `, [id]))!;
+        `, [id]);
+        if (!stamps) throw new HttpError(404, "not_found");
         const friendState = projectConsentState(id, true, true, warmed);
         queueConsent(deliver, delivery, friendship, friend, friendState, noticeAuthorize(friendship, theirs, stamps));
         deliver([friend], (account) => delivery.standard(account, { kind: "consent.mutual", friendshipId: id },

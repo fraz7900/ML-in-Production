@@ -25,9 +25,10 @@ describe.skipIf(skipDbTests)("T1 open friendship routes", () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
   let app: ReturnType<typeof buildApp>;
   let people: ReturnType<typeof callPeople>;
+  let probeOccupancy = idleMedia.occupied;
   beforeAll(async () => {
     suite = await isolatedDatabase();
-    app = buildApp({ ...suite, media: idleMedia, config: {
+    app = buildApp({ ...suite, media: { ...idleMedia, occupied: (id) => probeOccupancy(id) }, config: {
       ...suite.config, CONSENT_V3_ENABLED: true, FRIEND_CALLS_ENABLED: true, CALL_RING_TIMEOUT_SECONDS: 60,
     } });
     people = callPeople(app, suite.pool);
@@ -114,13 +115,7 @@ describe.skipIf(skipDbTests)("T1 open friendship routes", () => {
     ]);
   }, 15_000);
 
-  it.each(routes)("%s waits for an open pair and skips the key for an ended pair", async (route) => {
-    const { id, viewer, accounts } = await pair();
-    const { whileHeld } = people;
-    const opened = await whileHeld((db) => lockPairKeys(db as Parameters<typeof lockPairKeys>[0], accounts, "exclusive"),
-      () => ask(route, viewer, id));
-    expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : route === "chat POST" || route === "call create" ? 201 : 200);
-    await unfriend(id);
+  const withoutWait = async (accounts: string[], request: () => ReturnType<typeof ask>) => {
     const holder = await suite.pool.connect();
     const release = new AbortController();
     let running: ReturnType<typeof ask> | undefined;
@@ -128,7 +123,7 @@ describe.skipIf(skipDbTests)("T1 open friendship routes", () => {
       await holder.query("BEGIN");
       await lockPairKeys(holder, accounts, "exclusive");
       const pid = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]?.pid;
-      running = ask(route, viewer, id);
+      running = request();
       const blocked = async () => {
         while (!release.signal.aborted) {
           const wait = await suite.pool.query("SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid]);
@@ -136,14 +131,41 @@ describe.skipIf(skipDbTests)("T1 open friendship routes", () => {
           await delay(10);
         }
       };
-      expect(await Promise.race([running.then(wire), blocked()]), route).toEqual(missing);
+      return await Promise.race([running.then(wire), blocked()]);
     } finally {
       release.abort();
       await holder.query("ROLLBACK");
       holder.release();
       await running;
     }
+  };
+
+  it.each(routes)("%s waits for an open pair and skips the key for an ended pair", async (route) => {
+    const { id, viewer, accounts } = await pair();
+    const request = () => ask(route, viewer, id);
+    const opened = await people.whileHeld((db) => lockPairKeys(db as Parameters<typeof lockPairKeys>[0], accounts, "exclusive"), request);
+    expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : route === "chat POST" || route === "call create" ? 201 : 200);
+    await unfriend(id);
+    expect(await withoutWait(accounts, request), route).toEqual(missing);
   }, 12_000);
+
+  it("call create skips the key when the pair ends during the media probe", async () => {
+    const { id, caller, callee, friendshipId } = await people.friendCall("accepted");
+    if (!friendshipId) throw new Error("test call has no friendship");
+    let probed = false;
+    probeOccupancy = async (callId) => {
+      expect(callId).toBe(id);
+      await unfriend(friendshipId);
+      probed = true;
+      return false;
+    };
+    try {
+      expect(await withoutWait([caller.accountId, callee.accountId], () => ask("call create", caller, friendshipId))).toEqual(missing);
+      expect(probed).toBe(true);
+    } finally {
+      probeOccupancy = idleMedia.occupied;
+    }
+  });
 
   const eraseWhileWaiting = async (route: Route, eraseFriendship: boolean) => {
     const { viewer, id, accounts } = await pair();

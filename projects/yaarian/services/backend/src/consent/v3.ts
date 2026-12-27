@@ -118,20 +118,24 @@ function sealOffer({ scope, arrivedAt }: PairRequest, state: Omit<CallConsentSta
 
 // Called only under the viewer's consent_owners FOR UPDATE lock (readReply and writeConsent).
 async function ownGeneration(db: PoolClient, { friendshipId, account }: PairScope): Promise<string> {
-  return (await one<{ generation: string }>(db,
-    "SELECT generation::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]))!.generation;
+  const owner = await one<{ generation: string }>(db,
+    "SELECT generation::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]);
+  if (!owner) throw new HttpError(404, "not_found");
+  return owner.generation;
 }
 
 // One statement, so one snapshot (F-T-030-1901, 1301): the viewer's own_version and generation, both toggles, and warm-up.
 // No row lock is taken; the friend's own row is never locked, and only the viewer's toggle can show through `mutual`.
 async function mintFacts(db: PoolClient, { friendshipId, account, friend }: PairScope, { config }: Services) {
-  return (await one<{ own_version: string; generation: string; mine: boolean; friend: boolean; warmed: boolean }>(db, `
+  const facts = await one<{ own_version: string; generation: string; mine: boolean; friend: boolean; warmed: boolean }>(db, `
     SELECT own_version::text, generation::text,
       EXISTS (SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $2) AS mine,
       EXISTS (SELECT 1 FROM consents WHERE friendship_id = $1 AND account_id = $3) AS friend,
       ${warmedSql("$1", 4)} AS warmed
     FROM consent_owners WHERE friendship_id = $1 AND account_id = $2
-  `, [friendshipId, account, friend, ...warmupArgs(config.warmup)]))!;
+  `, [friendshipId, account, friend, ...warmupArgs(config.warmup)]);
+  if (!facts) throw new HttpError(404, "not_found");
+  return facts;
 }
 
 // The toggle is read BEFORE the warm-up: warm-up only moves from false to true, so a reply with mine=true always has
@@ -191,10 +195,11 @@ async function writeConsent(db: PoolClient, services: Services, arrival: Arrival
 
 async function confirmOrdered(db: PoolClient, services: Services, arrival: Arrival, id: string, me: string, receipt: string) {
   const { scope } = await openPairRequest(db, services, id, me, false, arrival.arrivedAt);
-  const owner = (await one<{ generation: string; revision: string | null; value: number | null }>(db, `
+  const owner = await one<{ generation: string; revision: string | null; value: number | null }>(db, `
     SELECT generation::text, confirmed_revision::text AS revision, confirmed_value AS value FROM consent_owners
     WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE
-  `, [id, me]))!;
+  `, [id, me]);
+  if (!owner) throw new HttpError(404, "not_found");
   const offered = openReceipt(receipt, me, id, scope.era);
   if (!offered) throw new HttpError(409, "conflict");
   // Checked under the lock against the SCHEDULED release t+2 s, not against now: a receipt that expires at or before the

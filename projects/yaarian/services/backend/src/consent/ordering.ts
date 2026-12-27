@@ -4,6 +4,7 @@ import {
 import type { PoolClient } from "pg";
 
 import { one } from "../db.js";
+import { HttpError } from "../http.js";
 
 /**
  * The W3 write-ordering decision of design #106 section 11 (T-030 slice 4; D-136, D-143). Nothing calls it from a route
@@ -46,7 +47,7 @@ export async function loadOrderedConsent(db: PoolClient, scope: OrderedConsentSc
   const owner = await one<{ own_version: string }>(db, `
     SELECT own_version::text FROM consent_owners WHERE friendship_id = $1 AND account_id = $2 FOR UPDATE
   `, [friendshipId, account]);
-  if (!owner) throw new Error("consent_owner_missing");
+  if (!owner) throw new HttpError(404, "not_found");
   const written = await one<{ high: string }>(db, `
     SELECT high::text FROM consent_writers WHERE friendship_id = $1 AND account_id = $2 AND writer = $3 FOR UPDATE
   `, [friendshipId, account, writer]);
@@ -114,10 +115,11 @@ export async function decideOrderedConsent(db: PoolClient, scope: OrderedConsent
   if (enabled) await db.query("INSERT INTO consents VALUES ($1, $2) ON CONFLICT DO NOTHING", [friendshipId, account]);
   else await db.query("DELETE FROM consents WHERE friendship_id = $1 AND account_id = $2", [friendshipId, account]);
   const next = ownVersion + 1;
-  const own = (await one<{ stamp: string }>(db, `
+  const own = await one<{ stamp: string }>(db, `
     UPDATE consent_owners SET own_version = $3, write_stamp = write_stamp + $4
     WHERE friendship_id = $1 AND account_id = $2 RETURNING write_stamp::text AS stamp
-  `, [friendshipId, account, next, Number(wasEnabled !== enabled)]))!;
+  `, [friendshipId, account, next, Number(wasEnabled !== enabled)]);
+  if (!own) throw new HttpError(404, "not_found");
   if (!enabled) {
     await db.query("UPDATE consent_writers SET last_off = $4 WHERE friendship_id = $1 AND account_id = $2 AND writer = $3",
       [friendshipId, account, writer, next]);
