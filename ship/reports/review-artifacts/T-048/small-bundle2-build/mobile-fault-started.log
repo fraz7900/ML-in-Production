@@ -1,0 +1,57 @@
+  console.error
+    Loaded outbox started
+
+      577 |   return scope.owned("safety", ({ lasting, bus }) => new SafetyOutbox(lasting, bus));
+      578 | }
+    > 579 |
+          | ^
+
+      at Object.error (src/viewmodel/safetyOutbox.ts:579:9)
+      at Object.require (src/ui/ReportPanel.tsx:9:1)
+      at Object.require (__tests__/safetyOutboxClose.test.ts:8:1)
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● closing during started's outbox notice returns zero and retains nothing
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"after": [], "entries": [], "since": 0}
+    Received:
+      {"after": ["written"], "entries": ["reportingMessageIds", "written", "flying"], "since": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "after": Array [],
+    -   "entries": Array [],
+    -   "since": 0,
+    +   "after": Array [
+    +     "written",
+    +   ],
+    +   "entries": Array [
+    +     "reportingMessageIds",
+    +     "written",
+    +     "flying",
+    +   ],
+    +   "since": 1,
+      }
+
+      169 |   box.settled(since);
+      170 |   box.keep(report, "Sam", since);
+    > 171 |   assert.deepEqual({ since, entries, after: retainedEntries(box) }, { since: 0, entries: [], after: [] });
+          |          ^
+      172 | });
+      173 |
+      174 | test("closing during a retry's attempt notice prevents the request", async () => {
+
+      at Object.deepEqual (__tests__/safetyOutboxClose.test.ts:171:10)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        2.285 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".

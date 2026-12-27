@@ -1,0 +1,48 @@
+  console.error
+    Loaded outbox refuse
+
+      578 | }
+      579 |
+
+      at Object.error (src/viewmodel/safetyOutbox.ts:580:9)
+      at Object.require (src/ui/ReportPanel.tsx:9:1)
+      at Object.require (__tests__/safetyOutboxClose.test.ts:8:1)
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● the first press of a drawn report during sign-out drain still sends
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"callCount": 1, "reportOnWay": false}
+    Received:
+      {"callCount": 0, "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "callCount": 1,
+    +   "callCount": 0,
+        "reportOnWay": false,
+      }
+
+      155 |   unmount();
+      156 |
+    > 157 |   assert.deepEqual({ callCount, reportOnWay }, { callCount: 1, reportOnWay: false });
+          |          ^
+      158 | });
+      159 |
+      160 | test("closing during started's outbox notice returns zero and retains nothing", () => {
+
+      at Object.deepEqual (__tests__/safetyOutboxClose.test.ts:157:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        2.447 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".

@@ -7,7 +7,9 @@ Read first `PROJECT.md`, `docs/project-map.md`, Parts C and D of `docs/lessons.m
 
 ## App, `apps/mobile/src/viewmodel/safetyOutbox.ts`
 
-1. **F-T-048-861 (MAJOR, = 870):** `close()` sets `reportOnWay` back, and with it frees the lock "one report at a time". A second "Send report" while the sign-out drains sends the same report twice. A closed box gives nobody the lock: `reportUnderWay(true)` returns false when the box is closed. The reset in `close()` stays.
+1. **F-T-048-861 (MAJOR, = 870):** `close()` sets `reportOnWay` back, and with it frees the lock "one report at a time". A second "Send report" while the sign-out drains sends the same report twice. **Take that reset out of `close()` again** (orchestrator's decision; the first brief never asked for it). The other way that the reviewers tried, to refuse the lock when the box is closed, would also refuse a FIRST report pressed after the close, which main still sends: not that one. In a retry the flag is set back by its own `finally`, so nothing stays set.
+   Approved for this alone: the test "closing during the %s retry notice prevents either send" checks `reportOnWay` after `await retry` instead of during it. Everything else in it stays.
+   New tests, with the panel as in the reviewers' cases: the same drawn "Send report" pressed twice around a close or a draining sign-out sends one request; a first press after the start of the draining sends one request, as on main.
 2. **F-T-048-863 (= 871):** `attempt()` tells the listeners once more, after the guard in `sendAgain()`. If one of them closes the box there, nothing is sent any more.
 3. **F-T-048-862 (= 872):** `started()` tells the listeners through `toBox()`, after its guard. If one of them closes the box there, `started()` returns 0 and nothing is kept.
 
@@ -21,7 +23,7 @@ If this way does not work as described, stop and say what you measured.
 
 ## Proof
 
-1 to 3: the reviewers' reproductions as tests in `__tests__/safetyOutboxClose.test.ts`, red first for the right reason, then green unchanged; each new guard planted away by itself turns a test red. The four tests that are there stay as they are.
+1 to 3: the reviewers' reproductions as tests in `__tests__/safetyOutboxClose.test.ts`, red first for the right reason, then green unchanged; each new guard planted away by itself, and the reset planted back into `close()`, turns a test red. The four tests that are there stay as they are, except the one moment named in 1.
 
 4, cache off, each proven loaded:
 

@@ -1,0 +1,20 @@
+  console.error
+    Loaded outbox main
+
+      573 |
+      574 | /** The session's one box; null once the scope drains or is closed. */
+    > 575 | export function safetyOutboxFor(scope: SessionScope): SafetyOutbox | null {
+          |         ^
+      576 |   return scope.owned("safety", ({ lasting, bus }) => new SafetyOutbox(lasting, bus));
+      577 | }
+      578 |
+
+      at Object.error (src/viewmodel/safetyOutbox.ts:575:9)
+      at Object.require (src/ui/ReportPanel.tsx:9:1)
+      at Object.require (__tests__/safetyOutboxClose.test.ts:8:1)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 skipped, 1 passed, 9 total
+Snapshots:   0 total
+Time:        2.297 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".
