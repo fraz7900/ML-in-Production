@@ -1,0 +1,42 @@
+
+> test
+> jest --passWithNoTests --config ../../../../data/f10/jest-fault.cjs --runInBand --no-cache --runTestsByPath __tests__/f8bReportWords.test.ts -t 847 N3
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 847 N3: a receipt clears the sending message's draft while another message shows the inherited words
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "The first report.",
+    -   "",
+    +   "The first report.",
+      ]
+
+      305 |
+      306 |   await t.answer(0);
+    > 307 |   expect([other.words(), t.draft("m1")]).toEqual([WORDS, ""]);
+          |                                          ^
+      308 |   other.unmount();
+      309 | });
+      310 |
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:307:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 35 skipped, 36 total
+Snapshots:   0 total
+Time:        2.212 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --config ../../../../data/f10/jest-fault.cjs --runInBand --no-cache --runTestsByPath __tests__/f8bReportWords.test.ts -t '847 N3'

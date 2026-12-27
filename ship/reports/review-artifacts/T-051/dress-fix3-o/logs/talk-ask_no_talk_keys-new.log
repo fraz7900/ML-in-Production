@@ -1,0 +1,641 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+file_loaded=block-closing:new
+fault_loaded=ask_no_talk_keys
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends the open requests of the two, both ways, and nothing else 245ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends the account's open requests and tells the others only, never of a held one to the person asked 198ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > stores `expired` at a block for a request whose time is over 84ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > stores `expired` at a closing for a request whose time is over 97ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > lets the asker read a block, a closing and `not now` alike, except for the time 481ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block is not stopped by a row that the contract refuses, which is in the log 76ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing is not stopped by a row that the contract refuses, which is in the log 97ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block whose COMMIT fails ends nothing and tells nobody 67ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing whose COMMIT fails ends nothing and tells nobody 80ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block judges the time after it has the row 1035ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing judges the time after it has the row 1054ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends a request from before the clock went back 77ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends a request from before the clock went back 111ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing waits for a friend request while it holds no talk request 143ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by a block by the asker 155ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by a block by the person asked 150ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by the closing of the asker 160ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block waits for a held row, takes the rows by id and reaches the call after them 118ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing waits for a held row, takes the rows by id and reaches the call after them 104ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a cancel leaves its end and tells nothing more 106ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a decline leaves its end and tells nothing more 79ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a sweep leaves its end and tells nothing more 93ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a cancel leaves its end and tells nothing more 114ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a decline leaves its end and tells nothing more 107ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a sweep leaves its end and tells nothing more 95ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a cancel ends the request, which the other then finds ended 93ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a decline ends the request, which the other then finds ended 102ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a sweep ends the request, which the other then finds ended 100ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a cancel ends the request, which the other then finds ended 148ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a decline ends the request, which the other then finds ended 160ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a sweep ends the request, which the other then finds ended 125ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the create first 154ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the ender first 130ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the create first 136ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the ender first 181ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a create of the same two ends the new request too 149ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a create of the same two ends the new request too 152ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends the call and the requests in one transaction 85ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends the call and the requests in one transaction 85ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > counts a deadlock made on purpose 1022ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > makes no circle and leaves nothing open in 20 mixed rounds with a block 702ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > makes no circle and leaves nothing open in 20 mixed rounds with a closing 722ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > gives a request to nobody without a saved profile, so `used` needs no word for requests 63ms
+file_loaded=routes:new
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers a held request exactly like a shown one, and tells the person asked of the shown one only 282ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > says not_available in one way for every visible reason, and names the reason in the log only 125ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > sends each of the other words with its status 174ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > asks the asker's own state first, and keeps a refused person from waiting 117ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > refuses asking oneself before anything is read about people or requests 68ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > allows ten asks in a minute 152ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > ends a run-out request of either of the two and makes the new one 100ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > waits for a sweep that holds the old row, and ends it itself when the sweep rolls back 149ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > repeats a key with 200, also after the end and after a block, and refuses another choice 125ms
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > answers the same key sent twice at once with 201 and 200 and one request 187ms
+   → quick request resolved before it blocked
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored 165ms
+   → expected [ '0,28000030 ShareLock', …(2) ] to deeply equal [ '0,28000030 ShareLock', …(4) ]
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > holds the sixth open request when two ask at once 190ms
+   → expected [] to deeply equal [ { locktype: 'advisory', …(2) } ]
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > makes all three requests of a circle over three old shown rows 314ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > makes all three requests of a circle over three old held rows 238ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets two ask each other at once, twenty times, with one request each time 141ms
+   → round 0: expected [ 201, 503 ] to deeply equal [ 201, 409 ]
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > tells nobody of anything before the commit 93ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > repeats an accepted and a cancelled request, and waits for nobody to do so 114ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > stamps the lifetime that is set 93ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > leaves a held old request of the other person alone 115ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the account key 150ms
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key, then a switch off 89ms
+   → ask expected {"locktype":"advisory"}; last saw []
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key 84ms
+   → ask expected {"locktype":"advisory"}; last saw []
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the old row, held by a sweep 90ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the old row, held by a cancel 105ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > gives up after 2 s, writes nothing, and lets a later ask of the same person through 2171ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > has 2 s for all its waits together 2115ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > keeps only three creates of a server on a connection, and leaves the rest of the server free 5169ms
+   → timed out after 5000 ms waiting for two more wait for the person asked
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT id FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > has three places for the whole server, also when the creates ask different people 5084ms
+   → timed out after 5000 ms waiting for three wait
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_slow_first_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"SELECT language FROM talk_requests WHERE id = $1"}
+{"app":"t029_second_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place 5102ms
+   → timed out after 5000 ms waiting for three wait
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_second_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_sweep_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_yes_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"SELECT language FROM talk_requests WHERE id = $1"}
+{"app":"t029_closing_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_cancel_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_askD_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_yesA_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets a server shut down while creates wait, for a place or a lock 5082ms
+   → timed out after 5000 ms waiting for three wait for the lock
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_zlbpc1jjnd_yac1gyjrwvn7k10","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_zlbpc1jjnd_yac1gyjrwvn7k10","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_zlbpc1jjnd_yac1gyjrwvn7k10","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_block_suite_zlbpc1jjnd_yac1gyjrwvn7k10","state":"active","wait":"Lock","blockers":"{956371}","query":"WITH open AS (\n    SELECT id FROM talk_requests WHERE status"}
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers 503 and logs its own word when the insert gives no row, and commits nothing 97ms
+file_loaded=accept-beside:new
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was blocked while the yes waited (409 not_available) 267ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A got into a call while the yes waited (409 not_available) 132ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B got into a call while the yes waited (409 conflict) 124ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A signed out while the yes waited (409 not_available) 111ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B signed out while the yes waited (401 unauthorized) 113ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was barred while the yes waited (409 not_available) 103ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B was barred while the yes waited (409 practice_off) 99ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: the switch went off while the yes waited (409 practice_off) 95ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B turned receiving off while the yes waited (200) 145ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins 198ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins 238ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended 2131ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 188ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 180ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 323ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 324ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left 265ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of either person does not wait for a yes, and what it made ends 272ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of the asker waits for the run-out row that a late yes holds 118ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a late yes waits behind a create of the asker that ends the run-out row 86ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a late yes waits behind a create of the person asked that ends the run-out row 86ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round 319ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round 244ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round 254ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round 255ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > refuses a yes while a friend's ring replaces the person's older call 204ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asker of one and the asked of the other 142ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asker of the other 128ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asked of the other 140ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > counts a deadlock made on purpose 1023ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 1180ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block 719ms
+file_loaded=end:new
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > decline stores the end, tells both once, and answers its own repeat again 218ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > cancel stores the end, tells both once, and answers its own repeat again 75ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a expired end 58ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a withdrawn_call end 59ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > answers conflict to both after a withdrawn_block end 69ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > refuses in its order, and says 404 in one way to everybody who has no such action 83ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > allows thirty actions in a minute 136ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a decline after its time, tells both once and answers conflict 64ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > stores `expired` for a cancel after its time, tells both once and answers conflict 76ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > judges the time after the row is locked 1065ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends nothing for somebody who signed out while the action waited 103ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends nothing for somebody who was suspended while the action waited 105ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends nothing for somebody who let the sign-in run out while the action waited 92ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > takes the keys of the two before the row 115ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > tells nothing of an end by an action whose COMMIT fails 85ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > tells nothing of an end by the sweep whose COMMIT fails 72ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends a row that the contract refuses without its event, and the others with theirs 69ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets one of `not now` and cancel end a request that both want to end 151ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is not ended 131ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is cancelled 121ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is run out at an action 107ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is run out in the sweep 89ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > never shows or tells the person asked a held request that is closed by the sweep for a call 92ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > tells the asker alone when a held request ends 154ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets the asker read `not now` and no answer alike, except for the time 368ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > closes in one pass what is over or can no longer lead to a call 1484ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > closes at most 100 in one pass 126ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > does not wait for a row that somebody holds, and takes it a pass later 94ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > skips a row that a cancel is writing 188ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > makes an action wait for the sweep that is writing its row, and refuses it then 139ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets a create go on that waited for a cancel 465ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets a create go on that waited for a `not now` 489ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > lets a create go on that waited for the sweep 455ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends requests while the ring sweep fails, which is in the log with its own word 1640ms
+ ✓ src/talk/end.test.ts > how a practice request ends without a call (requires compose) > ends rings while the sweep of requests fails, which is in the log with its own word 1238ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > answers the same key sent twice at once with 201 and 200 and one request
+Error: quick request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:110:31
+    108|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    109|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    110|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    111|       return (await this.blockedBackends(role, behind)).length > 0;
+    112|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:109:5
+ ❯ PairLockScenario.park src/pair-lock-harness.ts:118:5
+ ❯ src/talk/routes.test.ts:237:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored
+AssertionError: expected [ '0,28000030 ShareLock', …(2) ] to deeply equal [ '0,28000030 ShareLock', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "0,28000030 ShareLock",
+    "0,28000032 ShareLock",
+-   "28000030,0 ExclusiveLock",
+    "28000030,28000032 ShareLock",
+-   "28000032,0 ExclusiveLock",
+  ]
+
+ ❯ src/talk/routes.test.ts:255:25
+    253|       JOIN pg_stat_activity x USING (pid) WHERE l.granted AND l.lockty…
+    254|       AND x.application_name = $1 ORDER BY 1, 2`, slow.appName)).rows.…
+    255|     expect(held.sort()).toEqual([`0,${low} ShareLock`, `0,${high} Shar…
+       |                         ^
+    256|       `${low},0 ExclusiveLock`, `${high},0 ExclusiveLock`].sort());
+    257|     const expectedWait = { locktype: "advisory", first: await seq(a!),…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > holds the sixth open request when two ask at once
+AssertionError: expected [] to deeply equal [ { locktype: 'advisory', …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "first": 28000038,
+-     "locktype": "advisory",
+-     "second": 0,
+-   },
+- ]
++ []
+
+ ❯ src/talk/routes.test.ts:279:20
+    277|     await gate.release();
+    278|     expect([(await first.promise).statusCode, (await second.promise).s…
+    279|     expect(waited).toEqual([expectedWait]);
+       |                    ^
+    280|     expect(await count("recipient = $1 AND NOT held AND status = 'pend…
+    281|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > lets two ask each other at once, twenty times, with one request each time
+AssertionError: round 0: expected [ 201, 503 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   409,
++   503,
+  ]
+
+ ❯ src/talk/routes.test.ts:303:81
+    301|       const [a, b] = [all[i]!, all[i + 1]!];
+    302|       const replies = await Promise.all([ask(a, b, undefined, s.role("…
+    303|       expect(replies.map((reply) => reply.statusCode).sort(), `round $…
+       |                                                                                 ^
+    304|     }
+    305|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key, then a switch off
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key
+Error: ask expected {"locktype":"advisory"}; last saw []
+ ❯ waitFor src/talk/routes.test.ts:107:13
+    105|       });
+    106|     } catch (cause) {
+    107|       throw new Error(`${role.name} expected ${JSON.stringify(expected…
+       |             ^
+    108|     }
+    109|     return seen;
+ ❯ src/talk/routes.test.ts:377:5
+
+Caused by: Error: ask finished before it waited
+ ❯ src/talk/routes.test.ts:97:17
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:17
+ ❯ waitFor src/talk/routes.test.ts:94:7
+ ❯ src/talk/routes.test.ts:377:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > keeps only three creates of a server on a connection, and leaves the rest of the server free
+Error: timed out after 5000 ms waiting for two more wait for the person asked
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT id FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ src/talk/routes.test.ts:434:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > has three places for the whole server, also when the creates ask different people
+Error: timed out after 5000 ms waiting for three wait
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc30","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_slow_first_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"SELECT language FROM talk_requests WHERE id = $1"}
+{"app":"t029_second_suite_n_ojpybe47x3jgxkrqtyzxhu15","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ src/talk/routes.test.ts:454:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place
+Error: timed out after 5000 ms waiting for three wait
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_second_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_sweep_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_yes_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"SELECT language FROM talk_requests WHERE id = $1"}
+{"app":"t029_closing_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_cancel_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_askD_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_yesA_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_n_ojpybe47x3jgxkrqtyzxhu31","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ src/talk/routes.test.ts:468:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > lets a server shut down while creates wait, for a place or a lock
+Error: timed out after 5000 ms waiting for three wait for the lock
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_zlbpc1jjnd_yac1gyjrwvn7k10","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_0yq4myyty2bxzno15c3kivnc32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_zlbpc1jjnd_yac1gyjrwvn7k10","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_zlbpc1jjnd_yac1gyjrwvn7k10","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_block_suite_zlbpc1jjnd_yac1gyjrwvn7k10","state":"active","wait":"Lock","blockers":"{956371}","query":"WITH open AS (\n    SELECT id FROM talk_requests WHERE status"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ src/talk/routes.test.ts:495:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  10 failed | 131 passed (141)
+   Start at  10:06:01
+   Duration  63.59s (tests 97%, import 2%, transform 1%)
+

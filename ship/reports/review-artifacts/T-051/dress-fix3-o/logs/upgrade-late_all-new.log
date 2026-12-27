@@ -1,0 +1,198 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+file_loaded=upgrade:new
+fault_loaded=late_all
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL 191ms
+fault_ran=late_all
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter 118ms
+fault_ran=late_all
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app 427ms
+   → expected '' to be 'HTTP/1.1 403 Forbidden' // Object.is equality
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one that arrives while the server closes, and the server stops
+fault_ran=late_all
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in 422ms
+   → expected '' to be 'HTTP/1.1 401 Unauthorized' // Object.is equality
+fault_ran=late_all
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key 424ms
+   → expected '' to be 'HTTP/1.1 401 Unauthorized' // Object.is equality
+fault_ran=late_all
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path 429ms
+   → expected '' to be 'HTTP/1.1 404 Not Found' // Object.is equality
+fault_ran=late_all
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST 420ms
+   → expected '' to be 'HTTP/1.1 401 Unauthorized' // Object.is equality
+fault_ran=late_all
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS 419ms
+   → expected '' to be 'HTTP/1.1 404 Not Found' // Object.is equality
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > leaves no socket after many refused upgrades, and stops soon
+(node:3322475) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3322475) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+fault_ran=late_all
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out 558ms
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: a long answer that is never read
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: no answer at all
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > 471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable 424ms
+   → expected '' to be 'HTTP/1.1 403 Forbidden' // Object.is equality
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops
+(node:3322475) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3322475) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+fault_ran=late_all
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops when such a packet arrives while the server closes
+(node:3322475) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+fault_ran=late_all
+fault_ran=late_all
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 857ms
+   → expected '' to be 'HTTP/1.1 200 OK' // Object.is equality
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > sends the whole of a long answer to a slow reader, past the time limit
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > does not let that limit touch an answer under way
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops although a request never ends, for Node's own check stops at the close (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > takes the timer of the cut away after the close (F-T-051-144)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134)
+fault_ran=late_all
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows 116ms
+fault_ran=late_all
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133) 425ms
+   → expected false to be true // Object.is equality
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing 419ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app
+AssertionError: expected '' to be 'HTTP/1.1 403 Forbidden' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 403 Forbidden
+
+ ❯ expectStatus src/upgrade.test.ts:40:72
+     38|
+     39| async function expectStatus(app: FastifyInstance, ms: number, status: …
+     40|   expect(await within(app, ms, status, (value) => value === expected))…
+       |                                                                        ^
+     41| }
+     42|
+ ❯ refusedAndLetGo src/upgrade.test.ts:89:5
+ ❯ src/upgrade.test.ts:100:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST
+AssertionError: expected '' to be 'HTTP/1.1 401 Unauthorized' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 401 Unauthorized
+
+ ❯ expectStatus src/upgrade.test.ts:40:72
+     38|
+     39| async function expectStatus(app: FastifyInstance, ms: number, status: …
+     40|   expect(await within(app, ms, status, (value) => value === expected))…
+       |                                                                        ^
+     41| }
+     42|
+ ❯ refusedAndLetGo src/upgrade.test.ts:89:5
+ ❯ src/upgrade.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS
+AssertionError: expected '' to be 'HTTP/1.1 404 Not Found' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 404 Not Found
+
+ ❯ expectStatus src/upgrade.test.ts:40:72
+     38|
+     39| async function expectStatus(app: FastifyInstance, ms: number, status: …
+     40|   expect(await within(app, ms, status, (value) => value === expected))…
+       |                                                                        ^
+     41| }
+     42|
+ ❯ refusedAndLetGo src/upgrade.test.ts:89:5
+ ❯ src/upgrade.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable
+AssertionError: expected '' to be 'HTTP/1.1 403 Forbidden' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 403 Forbidden
+
+ ❯ expectStatus src/upgrade.test.ts:40:72
+     38|
+     39| async function expectStatus(app: FastifyInstance, ms: number, status: …
+     40|   expect(await within(app, ms, status, (value) => value === expected))…
+       |                                                                        ^
+     41| }
+     42|
+ ❯ src/upgrade.test.ts:241:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered
+AssertionError: expected '' to be 'HTTP/1.1 200 OK' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 200 OK
+
+ ❯ expectStatus src/upgrade.test.ts:40:72
+     38|
+     39| async function expectStatus(app: FastifyInstance, ms: number, status: …
+     40|   expect(await within(app, ms, status, (value) => value === expected))…
+       |                                                                        ^
+     41| }
+     42|
+ ❯ src/upgrade.test.ts:291:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/upgrade.test.ts:411:64
+    409|       client(await startServer(app, 0), plain);
+    410|       const forgot = () => sockets[0] !== undefined && deleted.mock.ca…
+    411|       expect(await within(app, 300, forgot, (value) => value)).toBe(tr…
+       |                                                                ^
+    412|     } finally {
+    413|       deleted.mockRestore();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 5 passed | 22 skipped (36)
+   Start at  10:12:46
+   Duration  7.75s (tests 92%, transform 5%, import 3%)
+

@@ -1,0 +1,104 @@
+{
+  "summary": "PASS at b07e5ae7fdc798d7aa24ad4e42049eb51bca21c8 against fcb7337f98e8c268fb970a8adc190ccf16e0f945 (whole: faa74ed440f68e16ea6e5947b8979b98abc948d1). All ids of round 1 are fixed, and so is 760. The two faults of round 1 that cut a used connection, and replies that come 400 ms late, turn the new upgrade.test.ts red and leave the old one green; replies 200 ms late stay green. Four planted lock faults in src/talk turn the new talk files red in the same cases as the old ones, but for one case of random rounds that this pull request does not touch and that catches its fault only now and then in both (8 of 15 old, 5 of 15 new). Three new MINOR findings (765 to 767), none gating. Nothing else in faa74ed4..b07e5ae7 is wrong that round 1 did not see.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-051-750", "severity": "MAJOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 44,
+      "title": "letGo answers before the server has seen the connection",
+      "evidence": "[ordinary mistake] letGo is as it was judged in round 1. `within` also waits for the server's own count of connections first (at most 5 s, then it throws). 23 cases with a stand-still of 400 ms at 0, 100 and 250 ms of every counted wait: all green.",
+      "test": "logs/within-400-at-0.log, within-400-at-100.log, within-400-at-250.log", "decision": null
+    },
+    {
+      "id": "F-T-051-731", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md", "line": 78,
+      "title": "The paragraph on switched-off calls gives not_accepted for every existing call",
+      "evidence": "[ordinary mistake] Unchanged since round 1. Read again against calls/terminal.ts:31-35, calls/routes.ts:606-645 and rooms/eligibility.ts:142: 409 ring_expired, 409 conflict and 403 ring_expired are as written.",
+      "test": "read only", "decision": null
+    },
+    {
+      "id": "F-T-051-740", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md", "line": 186,
+      "title": "Step 1 does not say how to create the database or where its user and password come from",
+      "evidence": "[ordinary mistake] The command of round 1 is still there; only the sentence of 758 was added.",
+      "test": "read only", "decision": null
+    },
+    {
+      "id": "F-T-051-751", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 245,
+      "title": "Reused HTTP and WebSocket connections can die shortly after a successful reply and still pass",
+      "evidence": "[ordinary mistake] Same as 755. After the reply the cases wait 300 ms and 1,000 ms more and only then compare `held` with 1, so at least as long after the second write as at faa74ed4.",
+      "test": "logs/upgrade-short_keepalive-new.log, logs/upgrade-left_timer-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-752", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 89,
+      "title": "A slow refusal can spend the socket release budget before its status is checked",
+      "evidence": "[ordinary mistake] The status is read first, within 30 turns of 10 ms (306 ms measured on a free machine), then letGo has its own 2 s. Every reply 400 ms late: new file 9 red (ordinary and upgrade), old file 0. Upgrades only: 8 red, old 0. 200 ms late: all green.",
+      "test": "logs/upgrade-late_all-new.log, upgrade-late_all-old.log, upgrade-late-new.log, upgrade-late-old.log, upgrade-late200-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-753", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 36,
+      "title": "The slow-answer check can miss a reply just inside its deadline",
+      "evidence": "[ordinary mistake] `within` reads once more after its last turn. 350 turns take 3,564 ms on a free machine, so the limit is met and not much widened.",
+      "test": "read, and the measured turns in REPLAY.md", "decision": null
+    },
+    {
+      "id": "F-T-051-755", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 296,
+      "title": "Two cases no longer notice that the server cuts a used connection shortly after its answer",
+      "evidence": "[ordinary mistake] Both faults of round 1 replayed by this review: connection cut 100 ms after an answer (short_keepalive), cut 500 ms after an answered request (left_timer). File at fcb7337f: 14 of 14 green both times. At the head: 1 red each, the ordinary reused connection and the real WebSocket.",
+      "test": "logs/upgrade-short_keepalive-old.log and -new.log, logs/upgrade-left_timer-old.log and -new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-756", "severity": "MINOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 89,
+      "title": "Eight refusal cases accept a refusal that comes up to 2 s late",
+      "evidence": "[ordinary mistake] Same as 752: the eight cases are red when the refusal is 400 ms late.",
+      "test": "logs/upgrade-late-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-757", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 438,
+      "title": "One case still goes red without a fault when the process is held up",
+      "evidence": "[missing context] It uses `within` for the full 300 ms and then compares the whole list, so a second routed upgrade is still seen. Green with a stand-still of 400 ms at 0, 100 and 250 ms. The four packet cases likewise, with 500 ms.",
+      "test": "logs/within-400-at-0.log, within-400-at-100.log, within-400-at-250.log", "decision": null
+    },
+    {
+      "id": "F-T-051-758", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md", "line": 186,
+      "title": "A password chosen at the prompt may not fit into DATABASE_URL as it is",
+      "evidence": "[missing context] Step 1 now says: only letters and digits in the password, so it can go directly in the database URL.",
+      "test": "read only", "decision": null
+    },
+    {
+      "id": "F-T-051-760", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts", "line": 127,
+      "title": "A parked request is taken for parked as soon as it waits for anything",
+      "evidence": "[ordinary mistake] Planted in src/talk/routes.ts: each create first waits 150 ms for a key of its own, a short wait of another kind. Old files: 15 red, among them the four \"wait for one row\" cases, one of them the case that was red on GitHub. New files: 10 of the 15 are green, among them all four; the 5 left are 767. The cause of the red on GitHub stays unknown, and nothing claims one.",
+      "test": "logs/talk-short_wait-old.log, logs/talk-short_wait-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-765", "severity": "MINOR", "class": "regression", "status": "open",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 151,
+      "title": "\"No answer at all\" goes red without a fault when the process stands still for about half a second",
+      "evidence": "[missing context] The 50 turns before letGo run while the server's 3 s limit is already counting, and the case then wants letGo to take more than 2 s. A stand-still used to be swallowed by the one pause(500); now it is added to it. Measured rest (must be over 2,000 ms), without / with 400 ms / with 600 ms: faa74ed4 2527 / 2419 / 2233, fcb7337f 2522 / 2429 / 2229, head 2476 / 2118 / 1930 (red). At 400 ms, the hold-up the brief names, it is green with 118 ms to spare. With two busy processes on the same core, ten repeats stay at 2428 to 2522 and green, so plain load does not do it. MINOR: no written criterion is broken. Repair: measure from before the wait, or go back to pause(500) followed by one look at `held`.",
+      "test": "node data/dressfix3-o/run.mjs stall: logs/stuck-600-new.log (red), stuck-600-old.log, stuck-600-base.log, stuck-400-*.log; logs/load-2-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-766", "severity": "MINOR", "class": "regression", "status": "open",
+      "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts", "line": 142,
+      "title": "`behind` no longer says which wrong kind the second request waited for",
+      "evidence": "[ordinary mistake] With a yes that takes no keys, the second waits for `transactionid` instead of `advisory`. Now `park` goes on waiting, the yes gives up after its 3 s, the second finishes, and the catch turns that into `undefined`: the red reads waits [], replies [\"503 internal\", \"not run\"]. The old file said waits [\"transactionid\"] at once. The same four cases are red in both, so nothing is missed, but the brief wants the red to say what was seen last, and this one points at a slow machine. Repair: return the last seen kind with the give-up, or throw if a wrong kind was seen.",
+      "test": "node data/dressfix3-o/run.mjs talk: logs/talk-accept_no_keys-new.log against logs/talk-accept_no_keys-old.log", "decision": null
+    },
+    {
+      "id": "F-T-051-767", "severity": "MINOR", "class": "pre-existing", "status": "open",
+      "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts", "line": 373,
+      "title": "The first request of some pairs is still parked at any wait, though the case depends on where it stands",
+      "evidence": "[missing context] \"a block behind a create of the same two\" (block-closing.test.ts:373), `one` in `behind` (accept-beside.test.ts:139), the parked create at accept-beside.test.ts:312 and the first ask in routes.test.ts:249 are parked without a kind. If that first request is seen in a short wait of another kind, the second starts before the first holds its keys: with the 150 ms wait of 760 planted, 5 cases are red, one of them only after 10 s (\"block expected advisory; last saw transactionid\"). The kinds are known in advance (`transactionid`; `advisory` on key 777). The planted wait is longer than a natural one, so this is hardening.",
+      "test": "node data/dressfix3-o/run.mjs more: logs/talk-short_wait-new.log", "decision": null
+    }
+  ]
+}

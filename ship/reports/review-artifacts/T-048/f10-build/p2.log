@@ -1,0 +1,35 @@
+
+> test
+> jest --passWithNoTests --config ../../../../data/f10/jest-fault.cjs --runInBand --no-cache --runTestsByPath __tests__/f9ProfileLines.test.ts -t 237 P2
+
+FAIL __tests__/f9ProfileLines.test.ts
+  ● 237 P2: a refused send's notice survives a friendship appearing and ending
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "You're already connected, or a request is open. Look under Requests and Chats."
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      205 |   expect(listFriendRequests).toHaveBeenCalledTimes(5);
+      206 |   expect(screen.offered()).toBe(true);
+    > 207 |   expect(screen.app.text()).toContain(neutral);
+          |                             ^
+      208 | });
+      209 |
+
+      at Object.toContain (__tests__/f9ProfileLines.test.ts:207:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 skipped, 9 total
+Snapshots:   0 total
+Time:        3.882 s
+Ran all test suites within paths "__tests__/f9ProfileLines.test.ts".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --config ../../../../data/f10/jest-fault.cjs --runInBand --no-cache --runTestsByPath __tests__/f9ProfileLines.test.ts -t '237 P2'

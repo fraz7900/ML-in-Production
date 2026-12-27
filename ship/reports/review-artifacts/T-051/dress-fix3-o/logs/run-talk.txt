@@ -1,0 +1,101 @@
+== talk-accept_no_keys-old: exit 1, ran 120
+file_loaded=routes:old
+fault_loaded=accept_no_keys
+file_loaded=end:old
+file_loaded=block-closing:old
+file_loaded=accept-beside:old
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 196ms
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 192ms
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 223ms
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 163ms
+      Tests  4 failed | 137 passed (141)
+== talk-none-new: exit 0, ran 0
+file_loaded=routes:new
+file_loaded=end:new
+file_loaded=block-closing:new
+file_loaded=accept-beside:new
+      Tests  141 passed (141)
+== talk-ask_no_pair_key-old: exit 1, ran 173
+file_loaded=routes:old
+fault_loaded=ask_no_pair_key
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored 162ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the account key 125ms
+file_loaded=accept-beside:old
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 1000ms
+file_loaded=block-closing:old
+ × src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a create of the same two ends the new request too 100ms
+ × src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a create of the same two ends the new request too 118ms
+file_loaded=end:old
+      Tests  5 failed | 136 passed (141)
+== talk-accept_no_keys-new: exit 1, ran 120
+file_loaded=accept-beside:new
+fault_loaded=accept_no_keys
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 3091ms
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 3122ms
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 3117ms
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 3148ms
+file_loaded=routes:new
+file_loaded=block-closing:new
+file_loaded=end:new
+      Tests  4 failed | 137 passed (141)
+== talk-ask_no_pair_key-new: exit 1, ran 189
+file_loaded=routes:new
+fault_loaded=ask_no_pair_key
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored 134ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the account key 124ms
+file_loaded=accept-beside:new
+file_loaded=block-closing:new
+ × src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a create of the same two ends the new request too 10118ms
+ × src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a create of the same two ends the new request too 10152ms
+file_loaded=end:new
+      Tests  4 failed | 137 passed (141)
+== talk-ask_no_talk_keys-old: exit 1, ran 150
+file_loaded=accept-beside:old
+fault_loaded=ask_no_talk_keys
+file_loaded=routes:old
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > answers the same key sent twice at once with 201 and 200 and one request 109ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored 102ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > holds the sixth open request when two ask at once 119ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets two ask each other at once, twenty times, with one request each time 116ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key, then a switch off 90ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key 91ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > keeps only three creates of a server on a connection, and leaves the rest of the server free 5216ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > has three places for the whole server, also when the creates ask different people 5140ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place 5084ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets a server shut down while creates wait, for a place or a lock 5079ms
+file_loaded=end:old
+file_loaded=block-closing:old
+      Tests  10 failed | 131 passed (141)
+== talk-end_row_first-old: exit 1, ran 170
+file_loaded=routes:old
+fault_loaded=end_row_first
+file_loaded=accept-beside:old
+file_loaded=block-closing:old
+file_loaded=end:old
+ × src/talk/end.test.ts > how a practice request ends without a call (requires compose) > takes the keys of the two before the row 68ms
+      Tests  1 failed | 140 passed (141)
+== talk-ask_no_talk_keys-new: exit 1, ran 150
+file_loaded=block-closing:new
+fault_loaded=ask_no_talk_keys
+file_loaded=routes:new
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > answers the same key sent twice at once with 201 and 200 and one request 187ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored 165ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > holds the sixth open request when two ask at once 190ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets two ask each other at once, twenty times, with one request each time 141ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key, then a switch off 89ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key 84ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > keeps only three creates of a server on a connection, and leaves the rest of the server free 5169ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > has three places for the whole server, also when the creates ask different people 5084ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place 5102ms
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets a server shut down while creates wait, for a place or a lock 5082ms
+file_loaded=accept-beside:new
+file_loaded=end:new
+      Tests  10 failed | 131 passed (141)
+== talk-end_row_first-new: exit 1, ran 170
+file_loaded=end:new
+fault_loaded=end_row_first
+ × src/talk/end.test.ts > how a practice request ends without a call (requires compose) > takes the keys of the two before the row 114ms
+file_loaded=routes:new
+file_loaded=accept-beside:new
+file_loaded=block-closing:new
+      Tests  1 failed | 140 passed (141)
