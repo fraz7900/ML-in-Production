@@ -1,4 +1,4 @@
-# Two timings in one test file (T-051, F-T-051-770, 771, 775, 776). VERY SMALL. NOT TO BE SENT BEFORE THE USER'S ANSWER
+# Two timings in one test file (T-051, F-T-051-770, 771, 775, 776). VERY SMALL. Approved by the user: D-590
 
 Branch `agent/T-051-dress-fixes2`, from `3087b4e93a3bc3dd8c1b4c24268e12b778279564`. Astra (T-051.83, evidence `dress-fix4-s/`). Opus passed the same head (T-051.84, evidence `dress-fix4-o/`) with 775 and 776. Only `src/upgrade.test.ts` and, for 776, one line of `src/talk/accept-beside.test.ts` in `projects/yaarian/services/backend/`. No product code. Same limits as before; scratch `data/dress-fix5/`, own database `yaarian_dressfix5_test`, dropped at the end by its full name.
 
@@ -21,4 +21,4 @@ Proof, each before and after, cache off, proven loaded:
 | Astra `early` (let go after 2.2 s instead of 3 s) | red |
 | no fault | the whole file green, three times, two of them on one shared core |
 
-Then typecheck and lint. One commit with your trailer, push, no pull request.
+Then typecheck and lint. One commit with your trailer, push, no pull request. Before you commit, compare your own diff with the rule above, line by line: which earlier timing is still there, and which is new? Put that in the report, with the full head, the table and the counts. If one point needs more than a few lines, stop and tell the orchestrator. Leave the scratch until it is copied.
