@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { createConnection, createServer, type Socket } from "node:net";
+import { setTimeout as pause } from "node:timers/promises";
 
+import { Redis } from "ioredis";
 import { expect, it, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
@@ -57,6 +59,115 @@ async function databaseProxy(databaseUrl: string) {
     },
   };
 }
+
+// The ping of the maintenance onReady hook, held until the test answers it.
+function heldPing() {
+  let reach!: () => void;
+  let answer!: () => void;
+  const asked = new Promise<void>((resolve) => { reach = resolve; });
+  const pong = new Promise<void>((resolve) => { answer = resolve; });
+  vi.spyOn(Redis.prototype, "ping").mockImplementationOnce(async () => { reach(); await pong; return "PONG"; });
+  return { asked, answer };
+}
+
+it.skipIf(skipDbTests).each(["small cleaning", "erase loop"])(
+  "601: a failing close of the %s keeps neither the other job nor the pools from closing, and is told",
+  async (failing) => {
+    const suite = await isolatedDatabase();
+    const proxy = await databaseProxy(suite.config.DATABASE_URL);
+    const closed: string[] = [];
+    const told = (job: string) => {
+      closed.push(job);
+      if (job === failing) throw new Error(`${job} close failed`);
+    };
+    const startSmallClean = smallClean.startSmallClean;
+    vi.spyOn(smallClean, "startSmallClean").mockImplementation((...args) => {
+      const job = startSmallClean(...args);
+      return { close: async () => { await job.close(); told("small cleaning"); } };
+    });
+    const createEraseLoop = erasing.createEraseLoop;
+    vi.spyOn(erasing, "createEraseLoop").mockImplementation((options) => {
+      const loop = createEraseLoop(options);
+      return { ...loop, close: async () => { await loop.close(); told("erase loop"); } };
+    });
+    const config = readConfig({ DEPLOY_ENV: "test", DATABASE_URL: proxy.url, REDIS_URL: suite.config.REDIS_URL });
+    const app = buildApp({ config, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
+    try {
+      await app.ready();
+      expect(proxy.clients.size).toBeGreaterThan(0);
+      await expect(app.close()).rejects.toThrow(`${failing} close failed`);
+      expect(closed.sort()).toEqual(["erase loop", "small cleaning"]);
+      await expect.poll(() => proxy.clients.size).toBe(0);
+    } finally {
+      vi.restoreAllMocks();
+      await proxy.close();
+      await suite.close();
+    }
+  });
+
+it.skipIf(skipDbTests)("602: a start hook that goes on after the close began starts neither job", async () => {
+  const suite = await isolatedDatabase();
+  const ping = heldPing();
+  const started: string[] = [];
+  const startSmallClean = smallClean.startSmallClean;
+  vi.spyOn(smallClean, "startSmallClean").mockImplementation((...args) => {
+    started.push("small cleaning");
+    return startSmallClean(...args);
+  });
+  const createEraseLoop = erasing.createEraseLoop;
+  vi.spyOn(erasing, "createEraseLoop").mockImplementation((options) => {
+    const loop = createEraseLoop(options);
+    return { ...loop, start() { started.push("erase loop"); loop.start(); } };
+  });
+  // Fake timers only to make Fastify give up on the hook at once.
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
+    maintenance: true });
+  try {
+    const ready = Promise.resolve(app.ready()).then(() => "ready", () => "given up");
+    await ping.asked;
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(await ready).toBe("given up");
+    vi.useRealTimers();
+    await app.close();
+    const intervals = vi.spyOn(globalThis, "setInterval");
+    ping.answer();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(started).toEqual([]);
+    expect(intervals).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+    ping.answer();
+    vi.restoreAllMocks();
+    await app.close();
+    await suite.close();
+  }
+});
+
+it.skipIf(skipDbTests)("610: a plain close during the ping leaves no interval behind", async () => {
+  const suite = await isolatedDatabase();
+  const ping = heldPing();
+  const intervals = vi.spyOn(globalThis, "setInterval");
+  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
+    maintenance: true });
+  try {
+    const ready = Promise.resolve(app.ready()).catch(() => undefined);
+    await ping.asked;
+    const closing = app.close();
+    await pause(200);
+    const before = intervals.mock.results.length;
+    ping.answer();
+    await Promise.all([ready, closing]);
+    const timers = intervals.mock.results.map((result) => result.value as NodeJS.Timeout & { _destroyed: boolean });
+    expect(timers.length, "the hook went on and started its intervals").toBeGreaterThan(before);
+    expect(timers.filter((timer) => !timer._destroyed)).toEqual([]);
+  } finally {
+    ping.answer();
+    vi.restoreAllMocks();
+    await app.close();
+    await suite.close();
+  }
+});
 
 it.skipIf(skipDbTests)("J5a starts, recovers, and closes both maintenance jobs on one pool", async () => {
   const suite = await isolatedDatabase();

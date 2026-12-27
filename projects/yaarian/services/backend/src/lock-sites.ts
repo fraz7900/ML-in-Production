@@ -676,7 +676,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       const stripped = hits((sql) => unescaped(stripSqlComments(sql)));
       // SQL comment markers in quoted values can hide statements from the stripped reading.
       if (stripped || hits(unescaped)) out.push({ rule, file, line: 0, text: file, ...(!stripped && {
-        note: "Only the reading that keeps SQL comments found this hit, so put notes in a // comment outside the SQL.",
+        note: "Only the reading that keeps SQL comments found this hit: if it is a note, put it in a // comment outside the SQL.",
       }) });
     };
     if (file !== "auth/invitations.ts") {

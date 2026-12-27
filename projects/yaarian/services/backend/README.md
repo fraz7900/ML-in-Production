@@ -83,7 +83,7 @@ While off: `POST /v1/calls` answers 409 `conflict` for every id, accepting answe
 
 **What is erased and what is not (T-052).** `account_erasures` (migration 038) says by when the contents must be gone (30 days). With `ERASING=chats` (switched on only after F2, F6c and F7 are green, per design section 8), chats and `opener_*` columns that ended for good are erased 48 to 72 hours after the end. The remaining account contents (profile, consents, calls, requests and bare friendship rows) must still be handled by hand until part 2 runs.
 
-For whoever builds that job or erases by hand: only the account that asked has a row; earlier accounts of the same phone that a new one replaced (same `line_id`, `closed`) have none, so their profiles and chats must be found by the line.
+For whoever builds that job or erases by hand: only the account that asked has a row; earlier accounts of the same phone that a new one replaced (same `line_id`, `closed`) have none, so their profiles must be found by the line. Their chats ended for good when they were closed, and `ERASING=chats` erases them like any other such chat.
 
 **For a rollback past migration 038:** an older server knows no `account_erasures`. Its lift would make a suspended account that was deleted active again, so while it runs, lift no account that has a row there.
 

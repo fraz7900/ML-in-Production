@@ -248,27 +248,38 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
   it.each(["registration", "WebSocket"])("571: bounds a stalled %s and includes the child output", async (step) => {
     let release!: () => void;
     const stalled = new Promise<void>((resolve) => { release = resolve; });
-    if (step === "registration") vi.stubGlobal("fetch", async () => {
+    // F-T-051-611: the limit on the stalled step counts from its start; the child has its own 20 s before that.
+    let begin!: () => void;
+    const begun = new Promise<void>((resolve) => { begin = resolve; });
+    // F-T-051-612: whether the step that ran out of time was also told to stop.
+    let cancelled = () => false;
+    if (step === "registration") vi.stubGlobal("fetch", async (_url: string, init: { signal: AbortSignal }) => {
+      cancelled = () => init.signal.aborted;
+      begin();
       await stalled;
       throw new Error("released by test");
     });
     else vi.stubGlobal("WebSocket", class {
+      static CONNECTING = 0;
+      readyState = 0;
       onerror?: () => void;
-      close() {}
-      constructor() { release = () => this.onerror?.(); }
+      close() { cancelled = () => true; }
+      constructor() { release = () => this.onerror?.(); begin(); }
     });
     const run = runChild("silent").catch((error: unknown) => error);
     try {
+      await Promise.race([begun, run]);
       const error = await Promise.race([run, pause(12_000, null, { ref: false })]);
       expect(error).toBeInstanceOf(Error);
       expect(String(error)).toContain(`${step} timed out`);
       expect(String(error)).toContain('{"commit":');
+      expect(cancelled()).toBe(true);
     } finally {
       release();
       vi.unstubAllGlobals();
       await run;
     }
-  }, 16_000);
+  }, 45_000); // 20 s to start, 5 s for the step before, 12 s for the stalled one, the rest for the clean-up.
 
   it("582: attempts proxy cleanup after a kill error and reports both errors in order", async () => {
     const stop = ChildProcess.prototype.kill;
@@ -293,4 +304,32 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
       vi.restoreAllMocks();
     }
   });
+
+  it("612: does not wait for a child that a failed kill left alive", async () => {
+    const stop = ChildProcess.prototype.kill;
+    const setupError = new Error("registration failed");
+    const killError = new Error("kill failed");
+    let begin!: () => void;
+    const begun = new Promise<void>((resolve) => { begin = resolve; });
+    vi.stubGlobal("fetch", () => Promise.reject(setupError));
+    const kill = vi.spyOn(ChildProcess.prototype, "kill").mockImplementationOnce(() => { begin(); throw killError; });
+    const run = runChild("silent").catch((error: unknown) => error);
+    try {
+      await Promise.race([begun, run]);
+      const error = await Promise.race([run, pause(5_000, null, { ref: false })]);
+      expect(error).toMatchObject({ errors: [setupError, killError] });
+      const living = kill.mock.contexts[0] as ChildProcess;
+      expect([living.exitCode, living.signalCode]).toEqual([null, null]);
+    } finally {
+      const living = kill.mock.contexts[0] as ChildProcess | undefined;
+      if (living && living.exitCode === null && living.signalCode === null) {
+        const ended = new Promise((resolve) => living.once("close", resolve));
+        stop.call(living, "SIGKILL");
+        await ended;
+      }
+      await run;
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  }, 40_000);
 });

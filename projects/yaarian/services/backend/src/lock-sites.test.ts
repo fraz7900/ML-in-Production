@@ -235,6 +235,8 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
         "INSERT INTO account_erasures (account_id) VALUES ($1)",
         'INSERT INTO "account_erasures" (account_id) VALUES ($1)',
         "WITH added AS (INSERT INTO /* tombstone */ account_erasures (account_id) VALUES ($1) RETURNING account_id) SELECT * FROM added",
+        "insert into account_erasures (account_id) values ($1)",
+        "Insert Into Account_Erasures (account_id) Values ($1)",
       ]) {
         const code = `await db.query(\`${sql}\`);`;
         expect.soft(s0Violations(fenced({ [file]: code })), sql).toContainEqual(expect.objectContaining({
@@ -257,6 +259,13 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     expect(scan(commentOnly)).toContainEqual(expect.objectContaining({ file, note: expect.stringContaining("//") }));
     expect(scan(both)).toContainEqual(expect.objectContaining({ file }));
     expect(scan(both).find((hit) => hit.file === file)).not.toHaveProperty("note");
+  });
+
+  it("613: words the note as a condition, as the statement behind a quoted comment mark is real", () => {
+    const code = "await db.query(`SELECT '--'; DELETE FROM account_erasures`);";
+    expect(s0Violations(fenced({ "staff/read.ts": code }))).toContainEqual(expect.objectContaining({
+      file: "staff/read.ts", note: expect.stringContaining("if it is a note"),
+    }));
   });
 
   describe.each([
