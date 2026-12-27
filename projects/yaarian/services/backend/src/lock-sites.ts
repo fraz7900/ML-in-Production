@@ -138,7 +138,23 @@ function stringEnd(text: string, start: number): number {
   return index + 1;
 }
 
-function stripComments(text: string): string {
+// stripComments, sqlStatements and writtenNames are pure functions of their input. One scan, and one planted change after
+// another, reads the same texts again and again, so each result is remembered by its text. No caller changes a result (the
+// arrays are read-only). The memory ends with its test file; the largest file keeps about 10 million characters of texts,
+// some 25 MiB of heap, so it has no cap.
+function remembered<T>(read: (text: string) => T): (text: string) => T {
+  const results = new Map<string, T>();
+  return (text) => {
+    let result = results.get(text);
+    if (result === undefined) results.set(text, result = read(text));
+    return result;
+  };
+}
+
+const stripComments = remembered(withoutComments);
+const writtenNames = remembered((text): readonly string[] => [...text.matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!));
+
+function withoutComments(text: string): string {
   let out = "";
   let index = 0;
   while (index < text.length) {
@@ -201,8 +217,19 @@ interface SqlLock { mode: "UPDATE" | "NO KEY UPDATE" | "KEY SHARE" | "SHARE"; ta
 // and all whitespace collapsed, so `FOR\n UPDATE`, `"id"` and `"calls"` read as `FOR UPDATE`, `id` and `calls`. Each ';'-separated
 // statement of a literal is one statement; `start` and `end` are the literal's offsets in `code`. `prepare` sees each literal
 // while it still has its line breaks.
-function sqlStatements(code: string, prepare = (sql: string) => sql): Array<{ text: string; start: number; end: number }> {
-  const out: Array<{ text: string; start: number; end: number }> = [];
+type Statement = Readonly<{ text: string; start: number; end: number }>;
+type Prepare = (sql: string) => string;
+const asWritten: Prepare = (sql) => sql;
+// One memory for each of the few fixed `prepare` functions: a function made anew at each call would remember nothing.
+const statementReaders = new Map<Prepare, (code: string) => readonly Statement[]>();
+function sqlStatements(code: string, prepare = asWritten): readonly Statement[] {
+  let read = statementReaders.get(prepare);
+  if (!read) statementReaders.set(prepare, read = remembered((text) => readStatements(text, prepare)));
+  return read(code);
+}
+
+function readStatements(code: string, prepare: Prepare): readonly Statement[] {
+  const out: Statement[] = [];
   for (let index = 0; index < code.length; index++) {
     if (!QUOTES.includes(code[index]!)) continue;
     const end = stringEnd(code, index);
@@ -220,6 +247,8 @@ function sqlStatements(code: string, prepare = (sql: string) => sql): Array<{ te
 const stripSqlComments = (sql: string) => sql.replace(/(?<!\\)((?:\\\\)*)\\\r?\n/g, "$1").replace(/\\t/g, " ")
   // F-T-041-1722: `\\n` in the source is a backslash and a letter in the SQL, no line break.
   .replace(/(?<!\\)((?:\\\\)*)\\[nr]/g, "$1\n").replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, " ");
+const unescaped = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\[nrtfv]/g, " ");
+const unescapedCode = (sql: string) => unescaped(stripSqlComments(sql));
 
 // F-T-041-1621, 1622: the text on which S0-12b counts brackets, as long as `sql`. Dollar-quoted text is blanked (`$${` is a
 // numbered parameter, not the start of it) and an escaped quote loses its backslash. Nothing is removed from what is judged.
@@ -356,8 +385,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   // exemption (isOwnRow), S0-2's exclusive pair key, S0-6's pair keys, S0-9's lockCall, S0-10's prelock and probe, S0-11's key
   // call (and its no-read-before-the-key check). S0-5 and S0-8 use no call names (they forbid, from the text). This scan has no
   // S0-3 or S0-4.
-  const writtenNames = (text: string) => [...text.matchAll(/\b(\w+)\s*\(/g)].map((m) => m[1]!);
-  const calledNames = (text: string) => writtenNames(text).flatMap(meanings);
+  const calledNames: (text: string) => readonly string[] = (text) => writtenNames(text).flatMap(meanings);
   // `code` is what of a segment counts: by default what its transaction runs, without the deliver() callbacks dispatched later.
   const callees = (segment: Segment, code = inTransaction, names = calledNames) =>
     names(code(segment.text)).filter((n) => n !== segment.name);
@@ -654,7 +682,6 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     }
   }
   // Shared table-text scanner for T-051 invitations and T-052 account_erasures (F-T-051-83, 227, 522).
-  const unescaped = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\[nrtfv]/g, " ");
   // The scan can read comment words as SQL, so put notes in a // comment outside the SQL.
   const mentionsTable = (code: string, table: string, prepare: (sql: string) => string) =>
     sqlStatements(code, prepare)
@@ -673,7 +700,7 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     const code = stripComments(source);
     const tableHit = (table: string, rule: string, matches: (text: string) => boolean = () => true) => {
       const hits = (prepare: (sql: string) => string) => mentionsTable(code, table, prepare).some(({ text }) => matches(text));
-      const stripped = hits((sql) => unescaped(stripSqlComments(sql)));
+      const stripped = hits(unescapedCode);
       // SQL comment markers in quoted values can hide statements from the stripped reading.
       if (stripped || hits(unescaped)) out.push({ rule, file, line: 0, text: file, ...(!stripped && {
         note: "Only the reading that keeps SQL comments found this hit: if it is a note, put it in a // comment outside the SQL.",
