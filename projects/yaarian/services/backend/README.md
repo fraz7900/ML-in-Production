@@ -444,7 +444,7 @@ The machine clock must come from a time service (NTP): a jump ahead of less than
 Fixed log words (at most once a minute each, no id, no count):
 - `erase_waits_for_clock`: the clock moved back past 24 hours, or jumped ahead / the server was down for more than 24 hours. Check the host clock and time service; for a forward jump or long downtime, run `erase go-on`.
 - `erase_late`: at least one due chat is more than 60 hours past its permanent end. Run `erase check` and inspect logs/database load.
-- `erase_failed`: a step failed and that pair moved to the end of the queue.
+- `erase_failed`: a step failed and that pair moved to the end of the queue, or the job could not read the erase line or check for late or due chats. If the warning persists, check the database.
 
 Operator command (run beside the server with the same environment; prints counts and timestamps only, never names, text or ids):
 `node dist/safety/erase/main.js check` (prints database clock, line, how far `go-on` would move it, due, late, sign-in hashes older than 25 h, and oldest age; exits 1 if any chat is late, any old hash remains, or the line row is missing), `dry-run` (counts due chats and messages, changes nothing), `go-on` (previews clock, line, and move; does nothing without `--yes`), `go-on --yes` (allows a forward jump past 24 hours; **compare `clock=` with a second clock first** — if the database clock is wrong and too far ahead, moving the line makes every chat that ended for good, even an hour ago, due at once, so `ERASING=chats` erases it for good within minutes and reports about it are refused; afterwards the line **never moves back**, so erasing stalls and ended-chat reports are refused until the real clock catches up).

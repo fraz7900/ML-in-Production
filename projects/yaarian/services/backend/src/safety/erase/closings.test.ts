@@ -1,5 +1,5 @@
 // T-052 F6 closings: failing-pair reordering & rate limit, concurrent loops + stop/restart on 1,200 messages,
-// `off` mode over 10 injected minutes, and real CLI subprocesses from dist/safety/erase/main.js.
+// `off` mode over 10 injected minutes, and real CLI subprocesses from src/safety/erase/main.ts.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
@@ -13,7 +13,7 @@ import { callPeople, type Person } from "../../test-call-ends.js";
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 import { createEraseLoop, type EraseLogWord } from "./loop.js";
 
-const CLI_PATH = fileURLToPath(new URL("../../../dist/safety/erase/main.js", import.meta.url));
+const CLI_PATH = fileURLToPath(new URL("./main.ts", import.meta.url));
 
 async function getFriendshipId(pool: { query: <T>(sql: string, args?: unknown[]) => Promise<{ rows: T[] }> }, a: Person, b: Person) {
   const [lo, hi] = orderedPair(a.accountId, b.accountId);
@@ -147,14 +147,14 @@ describe.skipIf(skipDbTests)("F6 closings", { timeout: 60_000 }, () => {
     }
   });
 
-  it("runs dist/safety/erase/main.js as a real process for check, dry-run, go-on, wrong arg and missing db", async () => {
+  it("runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db", async () => {
     vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
     const suite = await isolatedDatabase();
     const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia });
     const people = callPeople(app, suite.pool);
     const run = (args: string | string[], dbUrl = suite.config.DATABASE_URL) => spawnSync(
       process.execPath,
-      [CLI_PATH, ...(Array.isArray(args) ? args : [args])],
+      ["--import", "tsx", CLI_PATH, ...(Array.isArray(args) ? args : [args])],
       { env: { ...process.env, DEPLOY_ENV: "test", DATABASE_URL: dbUrl }, encoding: "utf8", timeout: 10_000 },
     );
     try {

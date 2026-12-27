@@ -14,7 +14,7 @@ import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 import { createEraseLoop } from "./loop.js";
 import { runEraseCommand } from "./main.js";
 
-const CLI_PATH = fileURLToPath(new URL("../../../dist/safety/erase/main.js", import.meta.url));
+const CLI_PATH = fileURLToPath(new URL("./main.ts", import.meta.url));
 
 async function getFriendshipId(pool: { query: <T>(sql: string, args?: unknown[]) => Promise<{ rows: T[] }> }, a: Person, b: Person) {
   const [lo, hi] = orderedPair(a.accountId, b.accountId);
@@ -533,7 +533,7 @@ describe.skipIf(skipDbTests)("F6d: mark, COMMIT timeout, check/dry-run due filte
   });
 
   it("751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing", () => {
-    const res = spawnSync(process.execPath, [CLI_PATH, "check"], {
+    const res = spawnSync(process.execPath, ["--import", "tsx", CLI_PATH, "check"], {
       env: {
         PATH: process.env.PATH,
         DEPLOY_ENV: "staging",

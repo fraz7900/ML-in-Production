@@ -20,7 +20,7 @@ import { createEraseLoop } from "./loop.js";
 import { runEraseCommand } from "./main.js";
 
 const BACKEND_DIR = fileURLToPath(new URL("../../..", import.meta.url));
-const CLI_PATH = join(BACKEND_DIR, "dist/safety/erase/main.js");
+const CLI_PATH = join(BACKEND_DIR, "src/safety/erase/main.ts");
 const MIGRATIONS_DIR = new URL("../../../migrations/", import.meta.url);
 
 const deployed = (DEPLOY_ENV: string) => ({
@@ -192,7 +192,7 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
 
   it("refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604)", () => {
     // Surplus arg refused even with bogus DATABASE_URL (no connection opened).
-    const help = spawnSync(process.execPath, [CLI_PATH, "go-on", "--help"], {
+    const help = spawnSync(process.execPath, ["--import", "tsx", CLI_PATH, "go-on", "--help"], {
       env: { PATH: process.env.PATH, DEPLOY_ENV: "test", DATABASE_URL: "not-a-url" },
       encoding: "utf8",
       timeout: 10_000,
@@ -201,7 +201,7 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
     expect(help.stdout).toMatch(/usage:/);
 
     // Invalid settings: fixed word, no stack trace.
-    const badCfg = spawnSync(process.execPath, [CLI_PATH, "check"], {
+    const badCfg = spawnSync(process.execPath, ["--import", "tsx", CLI_PATH, "check"], {
       env: { PATH: process.env.PATH, DEPLOY_ENV: "test", ERASING: "all" },
       encoding: "utf8",
       timeout: 10_000,
@@ -213,9 +213,9 @@ describe.skipIf(skipDbTests)("F6b loop, logger, CLI and 042 rollback (586/599, 5
     // Through a symlink: must NOT silently exit 0!
     const dir = mkdtempSync(join(tmpdir(), "yaarian-erase-link-"));
     try {
-      const link = join(dir, "main.js");
+      const link = join(dir, "main.ts");
       symlinkSync(CLI_PATH, link);
-      const viaLink = spawnSync(process.execPath, [link, "bogus"], {
+      const viaLink = spawnSync(process.execPath, ["--import", "tsx", link, "bogus"], {
         env: { PATH: process.env.PATH, DEPLOY_ENV: "test" },
         encoding: "utf8",
         timeout: 10_000,
