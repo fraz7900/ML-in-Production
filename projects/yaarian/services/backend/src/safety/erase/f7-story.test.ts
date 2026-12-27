@@ -1,10 +1,11 @@
-// Age only the recorded ends in an isolated database so the real HTTP handlers and job round share the real clock.
+// Age the recorded history and its end together in the isolated database, using the real clock for HTTP and job rounds.
 import { randomUUID } from "node:crypto";
 
 import type { HTTPMethods } from "fastify";
 import { expect, it } from "vitest";
 
 import { buildApp } from "../../app.js";
+import { transact } from "../../db.js";
 import { idleMedia } from "../../pair-lock-harness.js";
 import { decisionsOn } from "../../staff/decisions.js";
 import { callPeople, type Person } from "../../test-call-ends.js";
@@ -15,7 +16,12 @@ const missing = [404, '{"error":"not_found"}'];
 const suspended = [403, '{"error":"suspended"}'];
 const empty = [200, '{"items":[]}'];
 const accepted = [204, ""];
-const wire = (reply: { statusCode: number; body: string }) => [reply.statusCode, reply.body];
+const wire = (reply: { statusCode: number; body: string }): [number, string] => [reply.statusCode, reply.body];
+const agedView = (view: ReturnType<typeof wire>[], hours: number) => view.map(([status, body]) => [
+  status,
+  body.replace(/("(?:sentAt|since)":")([^"]+)/g, (_, prefix: string, value: string) =>
+    prefix + new Date(Date.parse(value) - hours * 3_600_000).toISOString()),
+]);
 const chatText = "A message worth keeping with a report";
 const ends = ["L blocks", "D blocks", "D deletes", "staff close", "same phone",
   "D deletes while suspended", "D is suspended"] as const;
@@ -105,34 +111,45 @@ async function startStory() {
         if (reason !== "D is suspended") expect((await send("DELETE", "/v1/account", d)).statusCode).toBe(200);
       }
     }
-    async function age(reason: End, hours: number) {
-      const stamp = "clock_timestamp() - $2 * interval '1 hour'";
-      if (reason === "L blocks" || reason === "D blocks") {
-        expect((await pool.query(`UPDATE friendships SET removed_at = ${stamp} WHERE id = $1 AND removed_at IS NOT NULL`,
-          [id, hours])).rowCount).toBe(1);
-      } else if (reason === "D is suspended") {
-        // The trigger normally keeps barred_at fixed. Bypass it only to age the timestamp it has already written.
-        const db = await pool.connect();
-        try {
-          await db.query("BEGIN");
+    async function ageBy(reason: End, hours: number) {
+      const step = "$2::int * interval '1 hour'";
+      const accounts = [l.accountId, d.accountId];
+      const blocked = reason === "L blocks" || reason === "D blocks";
+      const barred = reason === "D is suspended" || reason === "D deletes while suspended";
+      const asked = reason === "D deletes" || reason === "staff close" || reason === "D deletes while suspended";
+      // staff_log_no_change keeps the staff audit timestamps immutable.
+      await transact(pool, async (db) => {
+        expect((await db.query(`UPDATE friendships SET since = since - ${step}, warmed_up_at = warmed_up_at - ${step},
+          removed_at = removed_at - ${step}, chat_erased_at = chat_erased_at - ${step}
+          WHERE id = $1 AND (removed_at IS NOT NULL) = $3`, [id, hours, blocked])).rowCount).toBe(1);
+        if (barred) {
+          // The trigger keeps barred_at fixed. Bypass it only to age the timestamp it has already written.
           await db.query("ALTER TABLE accounts DISABLE TRIGGER accounts_set_barred_at");
-          expect((await db.query(`UPDATE accounts SET barred_at = ${stamp} WHERE id = $1 AND barred_at IS NOT NULL`,
+          expect((await db.query(`UPDATE accounts SET barred_at = barred_at - ${step}
+            WHERE id = $1 AND barred_at IS NOT NULL AND closed_at IS NULL`,
             [d.accountId, hours])).rowCount).toBe(1);
           await db.query("ALTER TABLE accounts ENABLE TRIGGER accounts_set_barred_at");
-          await db.query("COMMIT");
-        } finally {
-          await db.query("ROLLBACK");
-          db.release();
         }
-      } else if (reason === "D deletes while suspended") {
-        expect((await pool.query(`UPDATE account_erasures SET asked_at = ${stamp} WHERE account_id = $1`,
-          [d.accountId, hours])).rowCount).toBe(1);
-      } else {
-        expect((await pool.query(`UPDATE accounts SET closed_at = ${stamp} WHERE id = $1 AND closed_at IS NOT NULL`,
-          [d.accountId, hours])).rowCount).toBe(1);
-      }
+        if (!blocked && !barred) {
+          expect((await db.query(`UPDATE accounts SET closed_at = closed_at - ${step}
+            WHERE id = $1 AND closed_at IS NOT NULL`, [d.accountId, hours])).rowCount).toBe(1);
+        }
+        expect((await db.query(`UPDATE account_erasures SET asked_at = asked_at - ${step}, due_at = due_at - ${step},
+          sign_in_kept_until = sign_in_kept_until - ${step} WHERE account_id = $1`,
+        [d.accountId, hours])).rowCount).toBe(asked ? 1 : 0);
+        expect((await db.query(`UPDATE accounts SET created_at = created_at - ${step}
+          WHERE id = ANY($1)`, [accounts, hours])).rowCount).toBe(2);
+        await db.query(`UPDATE sessions SET expires_at = expires_at - ${step} WHERE account_id = ANY($1)`, [accounts, hours]);
+        expect((await db.query(`UPDATE friend_requests SET created_at = created_at - ${step},
+          expires_at = expires_at - ${step} WHERE id = $1`, [requestId, hours])).rowCount).toBe(1);
+        await db.query(`UPDATE messages SET sent_at = sent_at - ${step} WHERE friendship_id = $1`, [id, hours]);
+        expect((await db.query(`UPDATE calls SET created_at = created_at - ${step}, ring_expires_at = ring_expires_at - ${step},
+          accepted_at = accepted_at - ${step}, ended_at = ended_at - ${step} WHERE id = $1`, [callId, hours])).rowCount).toBe(1);
+        await db.query(`UPDATE reports SET created_at = created_at - ${step}, retain_until = retain_until - ${step},
+          evidence_sent_at = evidence_sent_at - ${step} WHERE reporter = ANY($1) AND target = ANY($1)`, [accounts, hours]);
+      });
     }
-    return { l, d, id, messages, consent, requestId, callId, messageId, end, age, rows, view, report };
+    return { l, d, id, messages, consent, requestId, callId, messageId, end, ageBy, rows, view, report };
   }
   const round = async (mode: "off" | "chats" = "chats") => {
     const warnings: EraseLogWord[] = [];
@@ -151,9 +168,8 @@ it.skipIf(skipDbTests).each(ends)("F7 case 1: %s has the same answers at 47, 49 
       texts: ["Can I ask a question?", chatText] });
     const fromD = await chat.view(chat.d);
     await chat.end(reason);
-    for (const hours of [47, 49, 73]) {
-      if (reason === "D deletes while suspended") await chat.age("D is suspended", hours);
-      await chat.age(reason, hours);
+    for (const [hours, step] of [[47, 47], [49, 2], [73, 24]] as const) {
+      await chat.ageBy(reason, step);
       const warnings = await round();
       expect(warnings).not.toContain("erase_failed");
       const reportAnswer = hours < 48 ? accepted : missing;
@@ -173,7 +189,7 @@ it.skipIf(skipDbTests).each(ends)("F7 case 1: %s has the same answers at 47, 49 
     }
     if (reason === "D is suspended") {
       expect(await staff.lift(chat.d.accountId)).toEqual({ answer: "done" });
-      expect(await chat.view(chat.d)).toEqual(fromD);
+      expect(await chat.view(chat.d)).toEqual(agedView(fromD, 73));
     }
   });
 });
@@ -188,31 +204,31 @@ it.skipIf(skipDbTests)("F7 case 2: lift restores everything, a second suspension
       expect(wire(await chat.report("call"))).toEqual(expected);
     };
     await chat.end("D is suspended");
-    await chat.age("D is suspended", 96);
+    await chat.ageBy("D is suspended", 96);
     await round();
     await reporting(missing);
     expect(await chat.rows()).toEqual(stored);
     expect(await staff.lift(chat.d.accountId)).toEqual({ answer: "done" });
-    expect(await chat.view()).toEqual(open);
+    expect(await chat.view()).toEqual(agedView(open, 96));
     await reporting(accepted);
     await chat.end("D is suspended");
     await reporting(accepted); // Old barred_at would still refuse both reports.
-    await chat.age("D is suspended", 47);
+    await chat.ageBy("D is suspended", 47);
     await round();
     await reporting(accepted);
-    await chat.age("D is suspended", 49);
+    await chat.ageBy("D is suspended", 2);
     await round();
     await reporting(missing);
     expect((await send("DELETE", "/v1/account", chat.d)).statusCode).toBe(200);
-    await chat.age("D deletes while suspended", 47);
+    await chat.ageBy("D deletes while suspended", 47);
     await round();
     expect(await chat.rows()).toEqual(stored);
-    await chat.age("D deletes while suspended", 49);
+    await chat.ageBy("D deletes while suspended", 2);
     await round();
     expect(await chat.rows()).toMatchObject({ erased: true, texts: [] });
     const banned = await pair();
     await banned.end("D is suspended");
-    await banned.age("D is suspended", 96);
+    await banned.ageBy("D is suspended", 96);
     expect(await staff.ban(banned.d.accountId, "rules")).toEqual({ answer: "done" });
     await round();
     expect(wire(await banned.report("chat"))).toEqual(missing);
@@ -225,17 +241,17 @@ it.skipIf(skipDbTests)("F7 case 3: a block outlasts a suspension and starts its 
   await withStory(async ({ pair, round, staff }) => {
     const chat = await pair();
     await chat.end("D is suspended");
-    await chat.age("D is suspended", 96);
+    await chat.ageBy("D is suspended", 96);
     await round();
     await chat.end("L blocks");
     expect(wire(await chat.report("chat"))).toEqual(missing);
     expect(await staff.lift(chat.d.accountId)).toEqual({ answer: "done" });
-    await chat.age("L blocks", 47);
+    await chat.ageBy("L blocks", 47);
     await round();
     expect(await chat.view()).toEqual([missing, empty]);
     expect(wire(await chat.report("chat"))).toEqual(accepted);
     expect(wire(await chat.report("call"))).toEqual(accepted);
-    await chat.age("L blocks", 49);
+    await chat.ageBy("L blocks", 2);
     await round();
     expect(await chat.view()).toEqual([missing, empty]);
     expect(wire(await chat.report("chat"))).toEqual(missing);
@@ -258,7 +274,7 @@ it.skipIf(skipDbTests)("F7 case 9: two rounds preserve an unrelated chat byte fo
     const before = await snapshot();
     expect(before.rows).toHaveLength(2);
     await due.end("D deletes");
-    await due.age("D deletes", 73);
+    await due.ageBy("D deletes", 73);
     const warnings = await Promise.all([round(), round()]);
     expect(warnings.flat()).not.toContain("erase_failed");
     expect(await due.rows()).toMatchObject({ erased: true, texts: [] });
@@ -316,7 +332,8 @@ it.skipIf(skipDbTests)("F7 case 8: no pair writes before or after erasure", asyn
       (await pool.query(`SELECT row_to_json(t)::text AS row FROM ${table} t ORDER BY 1`)).rows));
     for (const erased of [false, true]) {
       if (erased) {
-        await chat.age("L blocks", 49);
+        // talk_requests_guard forbids changing the now-terminal practice request's timestamps.
+        await chat.ageBy("L blocks", 49);
         await round();
       }
       expect(await chat.rows()).toMatchObject({ erased });
@@ -336,7 +353,7 @@ it.skipIf(skipDbTests)("F7 case 10: off moves the line without erasing messages 
     const chat = await pair();
     const stored = await chat.rows();
     await chat.end("L blocks");
-    await chat.age("L blocks", 49);
+    await chat.ageBy("L blocks", 49);
     await pool.query("UPDATE erase_line SET line = clock_timestamp() - interval '50 hours'");
     expect(wire(await chat.report("chat"))).toEqual(accepted);
     expect(wire(await chat.report("call"))).toEqual(accepted);

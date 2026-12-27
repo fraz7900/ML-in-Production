@@ -1,10 +1,11 @@
-// Age recorded ends and seed prior cutoff values in the isolated database, so real rounds sample the real database clock.
+// Age the chat and its end together and seed prior cutoff values, so real rounds sample the real database clock.
 import { setTimeout as delay } from "node:timers/promises";
 
 import type { Pool } from "pg";
 import { expect, it } from "vitest";
 
 import { buildApp } from "../../app.js";
+import { transact } from "../../db.js";
 import { idleMedia } from "../../pair-lock-harness.js";
 import { readReport } from "../../staff/report.js";
 import { reportScreen } from "../../staff/screens.js";
@@ -34,17 +35,39 @@ async function startClock() {
   const suite = await isolatedDatabase();
   const { pool, config, redisPrefix } = suite;
   const app = buildApp({ config, pool, redisPrefix, media: idleMedia });
-  const { send, person, enabled, block } = callPeople(app, pool);
+  const { send, person, askFriend, block } = callPeople(app, pool);
   async function chat(hours: number) {
     const l = await person();
     const d = await person();
-    const id = await enabled(l, d);
-    const sent = await send("POST", `/v1/friendships/${id}/messages`, d, { friendshipId: id, text: evidence });
+    const { id: requestId } = await askFriend(l, d);
+    const answer = await send("POST", `/v1/friend-requests/${requestId}/actions`, d, { requestId, action: "accept" });
+    expect(answer.statusCode).toBe(200);
+    const { friendship: { id } } = answer.json<{ friendship: { id: string } }>();
+    const message = (by: typeof d, text: string) =>
+      send("POST", `/v1/friendships/${id}/messages`, by, { friendshipId: id, text });
+    expect((await message(l, "hello")).statusCode).toBe(201);
+    expect((await message(d, "hello")).statusCode).toBe(201);
+    const sent = await message(d, evidence);
     expect(sent.statusCode).toBe(201);
     const messageId = sent.json<{ id: string }>().id;
     expect((await send("DELETE", "/v1/account", d)).statusCode).toBe(200);
-    expect((await pool.query(`UPDATE accounts SET closed_at = clock_timestamp() - $2 * interval '1 hour'
-      WHERE id = $1 AND closed_at IS NOT NULL`, [d.accountId, hours])).rowCount).toBe(1);
+    const step = "$2::int * interval '1 hour'";
+    const accounts = [l.accountId, d.accountId];
+    await transact(pool, async (db) => {
+      expect((await db.query(`UPDATE accounts SET closed_at = closed_at - ${step}
+        WHERE id = $1 AND closed_at IS NOT NULL`, [d.accountId, hours])).rowCount).toBe(1);
+      expect((await db.query(`UPDATE account_erasures SET asked_at = asked_at - ${step}, due_at = due_at - ${step},
+        sign_in_kept_until = sign_in_kept_until - ${step} WHERE account_id = $1`, [d.accountId, hours])).rowCount).toBe(1);
+      expect((await db.query(`UPDATE accounts SET created_at = created_at - ${step}
+        WHERE id = ANY($1)`, [accounts, hours])).rowCount).toBe(2);
+      await db.query(`UPDATE sessions SET expires_at = expires_at - ${step} WHERE account_id = ANY($1)`, [accounts, hours]);
+      expect((await db.query(`UPDATE friend_requests SET created_at = created_at - ${step},
+        expires_at = expires_at - ${step} WHERE id = $1`, [requestId, hours])).rowCount).toBe(1);
+      expect((await db.query(`UPDATE friendships SET since = since - ${step}, warmed_up_at = warmed_up_at - ${step}
+        WHERE id = $1`, [id, hours])).rowCount).toBe(1);
+      expect((await db.query(`UPDATE messages SET sent_at = sent_at - ${step}
+        WHERE friendship_id = $1`, [id, hours])).rowCount).toBe(3);
+    });
     const report = async () => {
       const reply = await send("POST", "/v1/reports", l,
         { targetAccountId: d.accountId, messageId, category: "other", context: "chat" });
