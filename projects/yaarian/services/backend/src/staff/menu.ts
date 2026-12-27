@@ -59,10 +59,11 @@ const inviteOutcome = (answer: keyof typeof INVITE_ERRORS, prefix = ""): Decisio
 const CLOSED_RETRY = "Look the handle up again in Somebody lost their phone.";
 const stillHere = (session: Session) => () => !session.isInterrupted?.();
 
-async function askConfirmedWord(session: Session, lines: string[], word: string): Promise<"ok" | "narrow" | "cancelled"> {
+async function askConfirmedWord(session: Session, lines: string[], word: string, notice: string): Promise<"ok" | "narrow" | "cancelled"> {
   const { terminal } = session;
   if (tooNarrow(terminal.width())) return "narrow";
-  terminal.print(["", ...lines]);
+  if (notice) terminal.clear();
+  terminal.print([...notice ? [notice] : [], "", ...lines]);
   const typed = await terminal.ask(`Type ${word} to do it, or anything else to go back: `, true);
   if (tooNarrow(terminal.width())) return "narrow";
   return typed === word ? "ok" : "cancelled";
@@ -80,7 +81,7 @@ async function inviteCode(state: MenuState): Promise<DecisionOutcome> {
   }
   const confirmed = await askConfirmedWord(session, [
     "A plain code brings no blocks along. If they had an account before, go back and answer yes.",
-  ], "new");
+  ], "new", state.sticky);
   if (confirmed === "narrow") return happenedOnly(TOO_NARROW);
   if (confirmed !== "ok") return happenedOnly("Nothing was done.");
   const result = await track(session, "done", () => session.act.invite("nobody", INVITE_DAYS, { stillHere: stillHere(session) }));
@@ -145,6 +146,7 @@ async function lostPhone(state: MenuState): Promise<DecisionOutcome> {
     return shownKept(notice, kept);
   }
   if (found.answer !== "shown") return wordOutcome(found.answer);
+  const notice = state.sticky;
   state.sticky = "";
   const person = found.view;
   if (person.own) return shownKept("That is your own account. No decision about it is made here.", "No decision about it is made here.");
@@ -165,7 +167,7 @@ async function lostPhone(state: MenuState): Promise<DecisionOutcome> {
       `Closed: ${day(person.closedAt)}${person.closedByStaff ? " (by us)" : person.deletedByPerson ? " (by the person)" : ""}.`,
       "Only go on if you know this person and they asked you themselves.",
       "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
-    ], "code");
+    ], "code", notice);
     if (confirmed === "narrow") return shownOnly(TOO_NARROW);
     return confirmed === "ok" ? issueLinkedCode(state, person.accountId, false) : happenedOnly("Nothing was done.");
   }
@@ -176,7 +178,7 @@ async function lostPhone(state: MenuState): Promise<DecisionOutcome> {
     `Last used on this phone: about ${day(person.lastSignIn)}.`,
     "Only go on if you know this person and they asked you themselves.",
     "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
-  ], "close");
+  ], "close", notice);
   if (confirmed === "narrow") return shownOnly(TOO_NARROW);
   if (confirmed !== "ok") return happenedOnly("Nothing was done.");
   // Re-check before closing without writing a second list line (F-T-053-677).
