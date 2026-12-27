@@ -76,7 +76,10 @@ describe.skipIf(skipDbTests)("staff command K3s menu and decision notices", () =
     expect.soft(pages[2]).toContain("Look up this person's newest handle instead.");
     expect(pages[2]).not.toContain("Type code");
     expect(pages[2]).not.toContain(newest.handle);
-    expect((await play(["4", newest.handle, "cancel", "q"]))[2]).toContain("Type code");
+    const issued = await play(["4", newest.handle, "code", "", "q"]);
+    expect(issued[2]).toContain("Type code");
+    expect(issued[3]).toContain("Invitation code (valid 14 days):");
+    expect(await t.sql("SELECT after_account_id FROM invitations")).toEqual([{ after_account_id: newest.id }]);
   });
 
   it("767: shows the read failure once when both the report and its list fail", async () => {
@@ -99,14 +102,15 @@ describe.skipIf(skipDbTests)("staff command K3s menu and decision notices", () =
   it("783: withdraws the restart advice after a linked successor arrives", async () => {
     const line = randomUUID();
     const reader = await t.account(line, "closed");
-    const pages = await play(["1", async () => {
+    const pages = await play(["1", "", async () => {
       await t.account(line);
       return "";
     }, "1", "b", "q"], { account: reader.id });
     const warning = "Your account is gone. Nothing could be read. Start the command again.";
     expect(pages[1]).toContain(warning);
-    expect(pages[3]).toContain("Open reports:");
-    expect(pages[2]).not.toContain(warning);
+    expect(pages[2]).toContain(warning);
+    expect(pages[3]).not.toContain(warning);
+    expect(pages[4]).toContain("Open reports:");
   });
 
   it("784: drops the narrow-window warning on the next Enter", async () => {
@@ -114,6 +118,17 @@ describe.skipIf(skipDbTests)("staff command K3s menu and decision notices", () =
     const pages = await play(["3", () => { columns = 120; return ""; }, "q"], { width: () => columns });
     expect(count(pages[1]!, "Window is too narrow")).toBe(1);
     expect(pages[2]).not.toContain("Window is too narrow");
+  });
+
+  it("784: drops the warning when the window narrowed during confirmation", async () => {
+    let columns = 120;
+    const pages = await play(["3", "no", () => { columns = 18; return "new"; }, () => {
+      columns = 120;
+      return "";
+    }, "q"], { width: () => columns });
+    expect(count(pages[3]!, "Window is too narrow")).toBe(1);
+    expect(pages[4]).not.toContain("Window is too narrow");
+    expect(await t.sql("SELECT 1 FROM invitations")).toEqual([]);
   });
 
   it.each([false, true])("820: a missing handle keeps the decision through confirmation (clear=%s)", async (wipe) => {
@@ -145,5 +160,92 @@ describe.skipIf(skipDbTests)("staff command K3s menu and decision notices", () =
     } } });
     expect(pages[5]).toContain("Now: active");
     expect(pages[5]).toContain("The person was banned at that moment. Nothing was done.");
+  });
+
+  it("822: consumes the receipt after showing a found account and cancelling", async () => {
+    const person = await t.account();
+    const pages = await play([...makeCode, "4", person.handle, "cancel", "q"]);
+    expect(pages[6]).toContain("Type close");
+    expect(count(pages[6]!, CODE_MADE)).toBe(1);
+    expect(pages[7]).toContain(MENU);
+    expect(pages[7]).not.toContain(CODE_MADE);
+  });
+
+  it("822: keeps the receipt after cancelling a plain code", async () => {
+    const pages = await play([...makeCode, "3", "no", "cancel", "q"]);
+    expect(pages[6]).toContain("Type new");
+    expect(count(pages[6]!, CODE_MADE)).toBe(1);
+    expect(pages[7]).toContain(MENU);
+    expect(count(pages[7]!, CODE_MADE)).toBe(1);
+  });
+
+  it.each([
+    { finding: "823", subject: "account", inputs: ["s", "1", "suspend"] },
+    { finding: "445", subject: "bio", inputs: ["e", "empty"] },
+  ])("$finding: shows the warning if reading the $subject after an uncertain decision fails", async ({ inputs }) => {
+    const person = await t.account();
+    await t.sql("UPDATE accounts SET bio = 'Before' WHERE id = $1", [person.id]);
+    await t.report(await t.account(), person);
+    let armed = false;
+    let failedReads = 0;
+    const pool = { connect: async () => {
+      if (armed) {
+        armed = false;
+        failedReads++;
+        throw new Error("Read failed");
+      }
+      return t.pool.connect();
+    } } as unknown as Pool;
+    const unsure = async () => { armed = true; return { answer: "unsure" as const }; };
+    const pages = await play(["1", "1", ...inputs, "", "b", "b", "q"], {
+      pool, act: { suspend: unsure, emptyBio: unsure },
+    });
+    const warning = "What was true then could not be read. Look again before doing anything.";
+    const [fresh, refreshed] = pages.slice(2 + inputs.length);
+    expect(failedReads).toBe(1);
+    expect(fresh).toContain("Now: active");
+    expect(count(fresh!, warning)).toBe(1);
+    expect(refreshed).not.toContain(warning);
+    expect(refreshed).toContain("It is not known whether it was done.");
+  });
+
+  it("845: shows each part of the lost closing notice once on Type code", async () => {
+    const person = await t.account();
+    const pages = await play(["4", person.handle, "close", "4", person.handle, "cancel", "q"], {
+      act: { closeAccount: async () => {
+        expect((await colleague().closeAccount(person.id)).answer).toBe("done");
+        return { answer: "unsure" };
+      } },
+    });
+    expect(pages[5]).toContain("Type code");
+    for (const sentence of [
+      "It is not known whether it was closed.", "Look again in a minute.", "No code was made.",
+      "Look the handle up again in Somebody lost their phone.",
+    ]) {
+      expect([pages[3]!, pages[5]!, pages[6]!].map((page) => count(page, sentence)), sentence).toEqual([1, 1, 0]);
+    }
+  });
+
+  it("768(a): shows a prior staff closing in the report's decision history", async () => {
+    const line = randomUUID();
+    const old = await t.account(line);
+    expect((await colleague().closeAccount(old.id)).answer).toBe("done");
+    const current = await t.account(line);
+    await t.report(await t.account(), current);
+    const pages = await play(["1", "1", "b", "b", "q"]);
+    expect(pages[2]).toMatch(/Earlier decisions: 1\n +[^\n]+: close_account\n/);
+  });
+
+  it("768(b): a refused first invitation write is reported as definite", async () => {
+    await t.sql("ALTER TABLE invitations ADD CONSTRAINT reject_k3s_invitation CHECK (false)");
+    try {
+      const pages = await play(["3", "no", "new", "q"]);
+      expect(pages[3]).toContain("No code was made.");
+      expect(pages[3]).not.toContain("not known");
+      expect(await t.sql("SELECT 1 FROM invitations")).toEqual([]);
+      expect((await t.lines()).some((row) => row.action === "invite")).toBe(false);
+    } finally {
+      await t.sql("ALTER TABLE invitations DROP CONSTRAINT reject_k3s_invitation");
+    }
   });
 });

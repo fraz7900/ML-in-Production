@@ -33,7 +33,7 @@ describe.skipIf(skipDbTests)("Staff command K3m shown vs kept sorting", { timeou
     return [...pages, lines.join("\n")];
   }
 
-  it("(a) ban lifted before Enter: drops 'The person is banned.' and keeps 'Nothing was done.'", async () => {
+  it("(a) ban lifted before Enter: drops 'The person was banned at that moment.' and keeps 'Nothing was done.'", async () => {
     const reporter = await t.account();
     const target = await t.account();
     await t.report(reporter, target);
@@ -46,9 +46,9 @@ describe.skipIf(skipDbTests)("Staff command K3m shown vs kept sorting", { timeou
     });
     const reportScreens = pages.filter((page) => page.includes("Now:"));
     expect(reportScreens).toHaveLength(3);
-    expect(reportScreens[1]).toContain("The person is banned. Nothing was done.");
+    expect(reportScreens[1]).toContain("The person was banned at that moment. Nothing was done.");
     expect(reportScreens[2]).toContain("Nothing was done.");
-    expect(reportScreens[2]).not.toContain("The person is banned.");
+    expect(reportScreens[2]).not.toContain("The person was banned at that moment.");
   });
 
   it("(b) already-closed report: drops 'The report is closed already.' on Enter and keeps 'Nothing was done.'", async () => {

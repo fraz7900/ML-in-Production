@@ -259,7 +259,8 @@ export function readReportConfirm(pool: Pool, reader: Reader, reportId: string):
 // Parsed by a strict shape, handle wrapped as Theirs, and writes a list log line unless log: false (F-T-053-677, 684).
 const FoundByHandle = z.strictObject({
   accountId: z.string(), handle: theirs, status: z.string(), createdAt: until, closedAt: until,
-  lastSignIn: until, own: z.boolean(), newerStatus: z.string().nullable(), deletedByPerson: z.boolean(), closedByStaff: z.boolean(),
+  lastSignIn: until, own: z.boolean(), newerStatus: z.string().nullable(), hasNewerClosed: z.boolean(),
+  deletedByPerson: z.boolean(), closedByStaff: z.boolean(),
 });
 export type FoundByHandle = z.infer<typeof FoundByHandle>;
 export function findByHandle(pool: Pool, reader: Reader, handle: string, { log = true } = {}):
@@ -269,11 +270,13 @@ export function findByHandle(pool: Pool, reader: Reader, handle: string, { log =
     if (log) await writeStaffLog(db, { staff: reader.staff, action: "list" });
     const row = await one<{
       accountId: string; handle: string; status: string; createdAt: Date | null; closedAt: Date | null;
-      lastSignIn: Date | null; newerStatus: string | null; deletedByPerson: boolean; closedByStaff: boolean;
+      lastSignIn: Date | null; newerStatus: string | null; hasNewerClosed: boolean; deletedByPerson: boolean; closedByStaff: boolean;
     }>(db, `SELECT a.id AS "accountId", a.handle, a.status, a.created_at AS "createdAt", a.closed_at AS "closedAt",
         (SELECT max(s.expires_at) - make_interval(secs => $2) FROM sessions s WHERE s.account_id = a.id) AS "lastSignIn",
         CASE WHEN a.line_id IS NOT NULL THEN (SELECT b.status FROM accounts b
           WHERE b.line_id = a.line_id AND b.status <> 'closed' ORDER BY b.lock_seq DESC LIMIT 1) END AS "newerStatus",
+        EXISTS (SELECT 1 FROM accounts b WHERE a.status = 'closed' AND b.line_id = a.line_id
+          AND b.status = 'closed' AND b.lock_seq > a.lock_seq) AS "hasNewerClosed",
         EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson",
         ${CLOSED_BY_STAFF} AS "closedByStaff"
       FROM accounts a WHERE lower(a.handle) = lower($1)

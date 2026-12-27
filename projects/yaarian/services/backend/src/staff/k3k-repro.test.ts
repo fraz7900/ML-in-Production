@@ -402,7 +402,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
     await close(person);
     await close(await t.account(line));
     const out = (await play(["4", person.handle, "no", "q"])).join("\n");
-    expect(out).toContain("This account is already closed. Make a linked invitation code for it.");
+    expect(out).toContain("This person has had another account since. No code was made. Look up this person's newest handle instead.");
     expect(out).not.toContain("newer living account");
   });
 
