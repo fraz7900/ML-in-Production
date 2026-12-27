@@ -1,0 +1,134 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/k3s-menu.test.ts
+K3S_LOADED firstReadDecides menu.ts
+
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: keeps the restart advice once when the refresh is busy
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the warning when the window narrowed during confirmation
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (live)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (busy)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (hung)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 856: keeps restart advice beside the receipt until recovery (no typo)
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened 365ms
+   → expected 'Report: other, from a profile, 2026-1…' not to contain 'No other open report.'
+   → expected 'Report: other, from a profile, 2026-1…' to contain 'Arrived report'
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 852: a failed pair read does not open the closed sibling from the old list
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 857: after two refusals the next m still opens the sibling
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 858: the list shows a single failure after both refusal reads fail
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling closed)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling refused)
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 newestByTime: linked invitations follow account order despite reversed closing times
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 emptyPairOpens: both reports close and m stays without opening either again
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 dropsAllKept: reader recovery keeps the refused decision's answer
+ ↓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 keepsFirstOnly: the menu keeps the decision and both different read failures
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 30 skipped (31)
+   Start at  06:39:27
+   Duration  2.47s (tests 56%, transform 26%, import 17%)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'No other open report.'
+
+- Expected
++ Received
+
++ Report: other, from a profile, 2026-12-27 11:39 UTC (2 of 2)
++ Words of the reporter:
++ │ First report
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h2_8xvLuD
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 2, by 0 other people; 2 by this reporter.
++ Of the other reports, closed as no breach: 1, as false: 0.
++   other: 2 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_ODSFR3
++ Reports by this person: 3 about 1 person; closed as no breach: 1, as false: 0.
++
+  No other open report.
++ p preserve, s suspend, x ban, c close, m more reports (1), b back: 
+
+ ❯ src/staff/k3s-menu.test.ts:329:31
+    327|     const pages = await play(["1", "1", async () => { await closeRepor…
+    328|     expect(arrived).toBeDefined();
+    329|     expect.soft(pages[3]).not.toContain(NO_OTHER);
+       |                               ^
+    330|     expect(pages[3]).toContain("Arrived report");
+    331|     expect(await openedReports()).toEqual([first, arrived]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'Arrived report'
+
+- Expected
++ Received
+
+- Arrived report
++ Report: other, from a profile, 2026-12-27 11:39 UTC (2 of 2)
++ Words of the reporter:
++ │ First report
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h2_8xvLuD
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 2, by 0 other people; 2 by this reporter.
++ Of the other reports, closed as no breach: 1, as false: 0.
++   other: 2 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_ODSFR3
++ Reports by this person: 3 about 1 person; closed as no breach: 1, as false: 0.
++
++ No other open report.
++ p preserve, s suspend, x ban, c close, m more reports (1), b back: 
+
+ ❯ src/staff/k3s-menu.test.ts:330:22
+    328|     expect(arrived).toBeDefined();
+    329|     expect.soft(pages[3]).not.toContain(NO_OTHER);
+    330|     expect(pages[3]).toContain("Arrived report");
+       |                      ^
+    331|     expect(await openedReports()).toEqual([first, arrived]);
+    332|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
