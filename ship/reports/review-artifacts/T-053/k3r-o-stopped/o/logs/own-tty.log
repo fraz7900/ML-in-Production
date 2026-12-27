@@ -1,0 +1,214 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+CODE UNSEEN, LINKED {
+ "how": "Ctrl-C",
+ "end": [
+  "The last decision was done.",
+  "code 130",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 1
+}
+CODE UNSEEN, PLAIN {
+ "how": "Ctrl-C",
+ "end": [
+  "The last decision was done.",
+  "code 130",
+  "shell$"
+ ],
+ "codes": 1
+}
+WHILE CLOSING {
+ "how": "Ctrl-C",
+ "end": [
+  "The old account is closed. No code was made. Make one from Somebody lost their phone with the same h",
+  "andle.",
+  "code 130",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 0
+}
+CODE UNSEEN, LINKED {
+ "how": "SIGTERM",
+ "end": [
+  "The last decision was done.",
+  "code 1",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 1
+}
+CODE UNSEEN, PLAIN {
+ "how": "SIGTERM",
+ "end": [
+  "The last decision was done.",
+  "code 1",
+  "shell$"
+ ],
+ "codes": 1
+}
+WHILE CLOSING {
+ "how": "SIGTERM",
+ "end": [
+  "The old account is closed. No code was made. Make one from Somebody lost their phone with the same h",
+  "andle.",
+  "code 1",
+  "shell$"
+ ],
+ "account": "closed",
+ "codes": 0
+}
+REFUSED, THEN DONE [
+ "The last decision was done.",
+ "code 130",
+ "shell$"
+]
+SUSPEND CUT {
+ "end": [
+  "The last decision was done.",
+  "code 130",
+  "shell$"
+ ],
+ "account": "suspended"
+}
+DONE, THEN CUT AT THE NEXT QUESTION {
+ "end": [
+  "code 1",
+  "shell$"
+ ],
+ "account": "suspended"
+}
+CODE LEFT BEHIND {
+ "stopped": false,
+ "back": true,
+ "entered": false,
+ "cutOff": false,
+ "ended": false
+}
+AFTER FG [
+ "Close this account because the person lost their phone.",
+ "│ end_12",
+ "Account since: 2026-12-26 UTC.",
+ "Last used on this phone: about 2026-12-26 UTC.",
+ "Only go on if you know this person and they asked you themselves.",
+ "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+ "Type close to do it, or anything else to go back:"
+]
+PASTED {
+ "end": [
+  "Only go on if you know this person and they asked you themselves.",
+  "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+  "Type close to do it, or anything else to go back:"
+ ],
+ "account": "active"
+}
+NARROW {
+ "screen": [
+  "Protection off: ST",
+  "AFF_ACCOUNT is not",
+  " set, so reports a",
+  "bout you are not h",
+  "idden.",
+  "Window is too narr",
+  "ow (under 24 colum",
+  "ns). Make it wider",
+  " to read reports.",
+  "1 open reports   2",
+  " in force now   3",
+  "Make an invitation",
+  " code   4 Somebody",
+  " lost their phone",
+  "  q leave",
+  ">"
+ ],
+ "account": "active"
+}
+FG WHILE NARROW AT THE CODE {
+ "narrow": [
+  "Invitation code (v",
+  "alid 14 days):",
+  "PYPX D38W K1XF 5T6",
+  "B",
+  "Write it down or s",
+  "end it now. It is",
+  "not shown again.",
+  "Press Enter when y",
+  "ou have written it",
+  " down:"
+ ],
+ "wideAgain": [
+  "Invitation code (valid 14 days):",
+  "PYPX D38W K1XF 5T6B",
+  "Write it down or send it now. It is not shown again.",
+  "Press Enter when you have written it down:"
+ ],
+ "codeThere": true
+}
+CLOSED TERMINAL {
+ "step": "closing",
+ "alive": false,
+ "account": "closed",
+ "codes": 0
+}
+CLOSED TERMINAL {
+ "step": "code",
+ "alive": false,
+ "account": "closed",
+ "codes": 1
+}
+no server running on /tmp/tmux-1000/yaarian_k3so_O
+ ❯ ../../../../data/k3stack-o/own/tty.probe.test.ts (12 tests | 2 failed) 38394ms
+   × A Ctrl-C while the linked code is being made, after a closing 1420ms
+   × A SIGTERM while the linked code is being made, after a closing 1282ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3stack-o/own/tty.probe.test.ts > A Ctrl-C while the linked code is being made, after a closing
+AssertionError: expected 'The last decision was done. code 130 …' to match /nobody|not known|closed/i
+
+- Expected:
+/nobody|not known|closed/i
+
++ Received:
+"The last decision was done. code 130 shell$"
+
+ ❯ ../../../../data/k3stack-o/own/tty.probe.test.ts:85:71
+     83|     say("CODE UNSEEN, LINKED", { how, end, account: await k.status(per…
+     84|     expect.soft(end.some((line) => CODE.test(line))).toBe(false);
+     85|     if (await codes(person.accountId) > 0) expect.soft(end.join(" ")).…
+       |                                                                       ^
+     86|   });
+     87|   it(`B ${how} while a plain code is being made`, async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3stack-o/own/tty.probe.test.ts > A SIGTERM while the linked code is being made, after a closing
+AssertionError: expected 'The last decision was done. code 1 sh…' to match /nobody|not known|closed/i
+
+- Expected:
+/nobody|not known|closed/i
+
++ Received:
+"The last decision was done. code 1 shell$"
+
+ ❯ ../../../../data/k3stack-o/own/tty.probe.test.ts:85:71
+     83|     say("CODE UNSEEN, LINKED", { how, end, account: await k.status(per…
+     84|     expect.soft(end.some((line) => CODE.test(line))).toBe(false);
+     85|     if (await codes(person.accountId) > 0) expect.soft(end.join(" ")).…
+       |                                                                       ^
+     86|   });
+     87|   it(`B ${how} while a plain code is being made`, async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  07:44:00
+   Duration  39.21s (tests 98%, transform 1%, import 1%)
+
+
+exit 1

@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+ × src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, Ctrl-C 1016ms
+   → expected 'It is not known whether the last deci…' to contain 'No code was made.'
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > linked code, Ctrl-C
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, SIGTERM
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > linked code, SIGTERM
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, terminal closed
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 692: a plain code committed after Ctrl-C is never displayed
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 692: a linked code committed after Ctrl-C is never displayed
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (gate off)
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (normal exit)
+ · src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (uncertain linked code)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, Ctrl-C
+AssertionError: expected 'It is not known whether the last deci…' to contain 'No code was made.'
+
+- Expected
++ Received
+
+- No code was made.
++ It is not known whether the last decision was done. Look again in a minute.
++ staff-exit=130
++ K3K$
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+
+ ❯ src/staff/k3k-terminal.test.ts:65:29
+     63|       if (terminalExists) {
+     64|         await waitFor(departure === "Ctrl-C" ? "staff-exit=130" : "sta…
+     65|         expect.soft(pane()).toContain("No code was made.");
+       |                             ^
+     66|         if (linked) expect.soft(pane()).toContain("The old account is …
+     67|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (3)
+      Tests  1 failed (10)
+   Start at  11:55:49
+   Duration  2.31s (tests 77%, transform 14%, import 9%)
+
+
+exit 1

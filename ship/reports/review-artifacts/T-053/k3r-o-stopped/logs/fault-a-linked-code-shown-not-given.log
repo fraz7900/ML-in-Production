@@ -1,0 +1,155 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio 343ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending 245ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 258ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account 609ms
+ × src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed 417ms
+   → expected [ Array(1) ] to have a length of +0 but got 1
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' not to contain 'Invitation code (valid'
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'This person has had another account s…'
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed
+AssertionError: expected [ Array(1) ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/staff/k3k-repro.test.ts:170:76
+    168|       }];
+    169|       const output = (await play(words)).join("\n");
+    170|       expect.soft(await t.sql("SELECT after_account_id FROM invitation…
+       |                                                                            ^
+    171|       expect.soft(output).not.toContain("Invitation code (valid");
+    172|       expect(output).toContain("This person has had another account si…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' not to contain 'Invitation code (valid'
+
+- Expected
++ Received
+
+- Invitation code (valid
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ This account is already closed. Make a linked invitation code for it.
++ │ h6_TQjBHU
++ Account since: 2026-12-26 UTC.
++ Closed: 2026-12-26 UTC (by us).
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Invitation code (valid 14 days):
++ Y25Q ADP0 4SQQ BYWD
++ Write it down or send it now. It is not shown again.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A linked code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3k-repro.test.ts:171:31
+    169|       const output = (await play(words)).join("\n");
+    170|       expect.soft(await t.sql("SELECT after_account_id FROM invitation…
+    171|       expect.soft(output).not.toContain("Invitation code (valid");
+       |                               ^
+    172|       expect(output).toContain("This person has had another account si…
+    173|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'This person has had another account s…'
+
+- Expected
++ Received
+
+- This person has had another account since. Nothing was done. Look the handle up again.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ This account is already closed. Make a linked invitation code for it.
++ │ h6_TQjBHU
++ Account since: 2026-12-26 UTC.
++ Closed: 2026-12-26 UTC (by us).
++ Only go on if you know this person and they asked you themselves.
++ Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
++ Invitation code (valid 14 days):
++ Y25Q ADP0 4SQQ BYWD
++ Write it down or send it now. It is not shown again.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A linked code was made.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3k-repro.test.ts:172:22
+    170|       expect.soft(await t.sql("SELECT after_account_id FROM invitation…
+    171|       expect.soft(output).not.toContain("Invitation code (valid");
+    172|       expect(output).toContain("This person has had another account si…
+       |                      ^
+    173|     } finally {
+    174|       await app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (6)
+      Tests  1 failed | 4 passed (49)
+   Start at  11:49:30
+   Duration  3.43s (tests 82%, transform 11%, import 7%)
+
+
+exit 1

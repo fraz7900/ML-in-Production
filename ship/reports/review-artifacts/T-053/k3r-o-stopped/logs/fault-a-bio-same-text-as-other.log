@@ -1,0 +1,153 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 181: deletion between standing and bio query must not print present bio 243ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 181: deletion before pressing e does not reprint cached present bio 260ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 182: replacement account with identical bio after confirmation is refused 295ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 172: confirmation names the newer account when person registered anew before e 255ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 171: suspended then deleted while confirmation is open says no account, not other text 247ms
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 550: empty bio after a done preserve resets onDecision to idle before asking 264ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio 307ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending 210ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 275ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account 365ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed 253ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu 206ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first 398ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred) 243ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living) 251ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found) 369ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing 384ms
+ × src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed 324ms
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Now the bio has the same text.'
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling)
+ · src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Now the bio has the same text.'
+
+- Expected
++ Received
+
+- Now the bio has the same text.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, not opened
++ Report: other, from a profile, 2026-12-26 15:46 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h16_LHeZrO
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now:
++ │ Same words
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h15_asjbOp
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ Empty the bio of this person. It is not brought back. The person can write a new one.
++ A copy kept with a report stays with the report.
++ About:
++ │ h16_LHeZrO
++ The bio that is emptied:
++ │ Same words
++ Report: other, from a profile, 2026-12-26 15:46 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h17_0DOe7r
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now:
++ │ Same words
++ Reported account made: 0 h ago
++ Now: active
++ This person has a newer account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: 1
++   2026-12-26 16:46 UTC: close_account
++
++ Reporter:
++ │ h15_asjbOp
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ It changed meanwhile. Nothing was done.
++ Now the bio has other text.
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, opened
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3k-repro.test.ts:234:20
+    232|     }, "b", "b", "q"])).join("\n");
+    233|     expect(output).toContain("It changed meanwhile. Nothing was done."…
+    234|     expect(output).toContain("Now the bio has the same text.");
+       |                    ^
+    235|     expect(output).not.toContain("The decision is about the newer acco…
+    236|     expect((await t.lines()).map((entry) => entry.action)).not.toConta…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (6)
+      Tests  1 failed | 17 passed (55)
+   Start at  11:46:51
+   Duration  7.67s (tests 88%, transform 6%, import 6%)
+
+
+exit 1

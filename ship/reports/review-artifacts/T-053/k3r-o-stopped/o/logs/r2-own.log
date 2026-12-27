@@ -1,0 +1,37 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+548 preserve, closed meanwhile ["Closed by s2 on 2026-12-26 12:37 UTC: passed on","It changed meanwhile. Nothing was done.","Now the report is not preserved. It is closed."]
+548 ban, other reason meanwhile ["Now: suspended until lifted, reason: spam","It changed meanwhile. Nothing was done.","Now the person is suspended. Reason: spam."]
+548 lift, a new ban meanwhile ["It changed meanwhile. Nothing was done.","Now the person is banned. Reason: rules."]
+550 state while `empty` is asked {"atEmpty":"idle","states":["idle","running","done","idle"]}
+576 LIFTS [["Done.","Done."],["Done.","Done."],["Done.","Done."]]
+576 ROWS [{"status":"active","reason":null,"until":null},{"status":"active","reason":null,"until":null}]
+574 ROWS {"total":4,"rows":[{"reports":2,"blocked":true,"alone":true,"deleted":false},{"reports":1,"blocked":true,"alone":true,"deleted":false},{"reports":0,"blocked":null,"alone":null,"deleted":true},{"reports":2,"blocked":false,"alone":false,"deleted":false}]}
+574 OWN [[true,null,null],[false,1,true],[false,0,null],[false,2,false]]
+574 EMPTY PAGE {"hits":1,"total":0,"list":0,"screen":["In force now: 0. Page 1."]}
+574 NOISE {"seen":["0","1"],"wrong":0,"active":0,"empty":0}
+556 TWELVE {"missing":[8,10],"positions":["1 of 12","2 of 12","2 of 11","3 of 11","4 of 10","5 of 11","6 of 10","7 of 10","8 of 10","9 of 10","10 of 10","1 of 10","2 of 10","3 of 10","4 of 10","5 of 10","6 of 10","7 of 10","8 of 10"]}
+465 NARROW AT THE WORD {"status":"active","last":["","Nothing was done.","b back: ","Open reports: 1 in 1 lines. Page 1.","1. other, profile, 0 h old, opened","Number to open, n next, p previous, b back: ","Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.","1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> "]}
+B2 DONE ["Bio kept with this report:","Bio now: none.","The bio now is not the one that was reported.","  2026-12-26 12:38 UTC: empty bio","Done."]
+B2 CHANGED ["another text",["Bio now:","It changed meanwhile. Nothing was done.","Now the bio has other text."],{"logged":0,"bio":"Something else now"}]
+B2 CHANGED ["emptied by the person",["Bio now: none.","Already so. Nothing was done."],{"logged":0,"bio":""}]
+B2 CHANGED ["deleted",["Bio now: not shown.","The person no longer has an account. Nothing was done."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["suspended",["Bio now: none.","Done."],{"logged":1,"bio":""}]
+B2 CHANGED ["banned",["Bio now: none.","Done."],{"logged":1,"bio":""}]
+B2 CHANGED ["suspended, then deleted",["Bio now: not shown.","It changed meanwhile. Nothing was done.","The person no longer has an account. Nothing was done."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["registered anew, same text",["Bio now:","This person has a newer account.","It changed meanwhile. Nothing was done.","The decision is about the newer account of the person.","Now the bio has other text."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["registered anew, no text",["Bio now: none.","This person has a newer account.","It changed meanwhile. Nothing was done.","The decision is about the newer account of the person.","Now the bio is empty."],{"logged":0,"bio":"Unmistakable words of mine"}]
+B2 CHANGED ["another reader",["Bio now: none.","Already so. Nothing was done."],{"logged":0,"bio":""}]
+B2 TWO ["15x already+done/1; changed -> A later text"]
+B2 EVIL ["Bio kept with this report:","│ a[2Jb<U+202E>c","│ Done.","│ Now: active1;1Hd","Bio now:","│ a[2Jb<U+202E>c","│ Done.","│ Now: active1;1Hd","The bio now is the one that was reported."]
+B2 FRIEND DECLINED {"shown":false,"last":["1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave","> [q]"]}
+B2 DELETED ["Bio kept with this report:","Bio now: not shown."]
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  07:37:55
+   Duration  5.76s (tests 89%, transform 8%, import 4%)
+
+
+exit 0

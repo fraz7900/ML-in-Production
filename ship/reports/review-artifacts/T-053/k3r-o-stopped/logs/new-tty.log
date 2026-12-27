@@ -1,0 +1,156 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+T1 {
+ "width": 18,
+ "how": "typed",
+ "status": "closed",
+ "screen": [
+  "Write it down or s",
+  "end it now. It is",
+  "not shown again.",
+  "Press Enter when y",
+  "ou have written it",
+  " down:"
+ ]
+}
+ × ../../../../data/k3r-o/new/tty.probe.test.ts > T1 stopped, window 18, fg and the word at once (typed) 2495ms
+   → expected 'closed' to be 'active' // Object.is equality
+T1 {
+ "width": 60,
+ "how": "typed",
+ "status": "closed",
+ "screen": [
+  "Invitation code (valid 14 days):",
+  "0K02 HTVK YD09 PN4X",
+  "Write it down or send it now. It is not shown again.",
+  "Press Enter when you have written it down:"
+ ]
+}
+ × ../../../../data/k3r-o/new/tty.probe.test.ts > T1 stopped, window 60, fg and the word at once (typed) 2529ms
+   → expected 'closed' to be 'active' // Object.is equality
+T1 {
+ "width": 18,
+ "how": "pasted",
+ "status": "closed",
+ "screen": [
+  "Write it down or s",
+  "end it now. It is",
+  "not shown again.",
+  "Press Enter when y",
+  "ou have written it",
+  " down:"
+ ]
+}
+ × ../../../../data/k3r-o/new/tty.probe.test.ts > T1 stopped, window 18, fg and the word at once (pasted) 2537ms
+   → expected 'closed' to be 'active' // Object.is equality
+T1 {
+ "width": 100,
+ "how": "typed",
+ "status": "closed",
+ "screen": [
+  "Invitation code (valid 14 days):",
+  "ZN1A 55ZV DNR1 EBGN",
+  "Write it down or send it now. It is not shown again.",
+  "Press Enter when you have written it down:"
+ ]
+}
+ ✓ ../../../../data/k3r-o/new/tty.probe.test.ts > T1 stopped, window 100, fg and the word at once (typed) 2333ms
+T2 {
+ "back": [
+  "Press Enter to go back because the window width changed."
+ ],
+ "codeThere": false,
+ "menu": [
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "The old account is closed. A linked code was made.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone",
+  "  q leave",
+  ">"
+ ]
+}
+ × ../../../../data/k3r-o/new/tty.probe.test.ts > T2 the code is on the screen, Ctrl-Z, another width, fg, Enter 2050ms
+   → expected false to be true // Object.is equality
+T3 waiting [
+ "Close this account because",
+ " the person lost their pho",
+ "ne.",
+ "│ end_6",
+ "Account since: 2026-12-26",
+ "UTC.",
+ "Last used on this phone: a",
+ "bout 2026-12-26 UTC.",
+ "Only go on if you know thi",
+ "s person and they asked yo",
+ "u themselves.",
+ "Friends and chats do not c",
+ "ome back. Blocks and call",
+ "restrictions carry over wi",
+ "th the linked code."
+]
+T3 after {
+ "screen": [
+  "Invitation code (valid 14",
+  "days):",
+  "8EPP 3QNB 4RW2 T09S",
+  "Write it down or send it n",
+  "ow. It is not shown again.",
+  "Press Enter when you have",
+  "written it down:"
+ ],
+ "status": "closed"
+}
+ ✓ ../../../../data/k3r-o/new/tty.probe.test.ts > T3 stopped while the closing waits, narrower window, fg: are the old lines drawn again 3173ms
+T4 {
+ "stored": 0
+}
+no server running on /tmp/tmux-1000/k3ro
+ ✓ ../../../../data/k3r-o/new/tty.probe.test.ts > T4 stopped while the code is written, the terminal closed: is a code stored 2971ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3r-o/new/tty.probe.test.ts > T1 stopped, window 18, fg and the word at once (typed)
+ FAIL  ../../../../data/k3r-o/new/tty.probe.test.ts > T1 stopped, window 60, fg and the word at once (typed)
+ FAIL  ../../../../data/k3r-o/new/tty.probe.test.ts > T1 stopped, window 18, fg and the word at once (pasted)
+AssertionError: expected 'closed' to be 'active' // Object.is equality
+
+Expected: "active"
+Received: "closed"
+
+ ❯ ../../../../data/k3r-o/new/tty.probe.test.ts:51:39
+     49|     const status = await k.status(person.accountId);
+     50|     say("T1", { width, how, status, screen: screen().slice(-6) });
+     51|     if (width !== 100) expect(status).toBe("active");
+       |                                       ^
+     52|   });
+     53| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3r-o/new/tty.probe.test.ts > T2 the code is on the screen, Ctrl-Z, another width, fg, Enter
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/k3r-o/new/tty.probe.test.ts:65:130
+     63|   key("Enter"); await until("q leave");
+     64|   say("T2", { back, codeThere: back.join("\n").includes(code), menu: s…
+     65|   expect.soft(back.join("\n").includes(code) || /not (shown|seen)|nobo…
+       |                                                                                                                                  ^
+     66| });
+     67|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  11:40:07
+   Duration  19.63s (tests 96%, transform 2%, import 1%)
+
+
+exit 1

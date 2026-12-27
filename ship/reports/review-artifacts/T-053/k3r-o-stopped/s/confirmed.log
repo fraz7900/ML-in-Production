@@ -1,0 +1,133 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ × ../../../../data/k3stack-s/c/resume.probe.test.ts > 18 columns while stopped at new lost-phone prompt 3562ms
+   → expected 'closed' to be 'active' // Object.is equality
+ × ../../../../data/k3stack-s/c/resume.probe.test.ts > closed terminal during invitation write 16ms
+[tmux startup command omitted]
+server exited unexpectedly
+
+stdout | ../../../../data/k3stack-s/confirm.probe.test.ts > lose real COMMIT reply empty
+{
+  which: 'empty',
+  lost: true,
+  rows: [ 's1 empty_bio' ],
+  notices: [
+    'It is not known whether it was done.',
+    'The person no longer has an account. Nothing was done. Look again in a minute.'
+  ]
+}
+
+ × ../../../../data/k3stack-s/confirm.probe.test.ts > lose real COMMIT reply empty 1010ms
+   → expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain 'Nothing was done.'
+ × ../../../../data/k3stack-s/confirm.probe.test.ts > lose real COMMIT reply invite 120003ms
+   → Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+stdout | ../../../../data/k3stack-s/confirm.probe.test.ts > handle re-used on same line and closed again before code
+{
+  linked: [ { newer: true } ],
+  issued: true,
+  logs: [ 'close_account', 'invite', 'list', 'close_account', 'invite' ]
+}
+
+ × ../../../../data/k3stack-s/confirm.probe.test.ts > handle re-used on same line and closed again before code 869ms
+   → expected [ { newer: true } ] to have a length of +0 but got 1
+
+ Test Files  2 failed (2)
+      Tests  5 failed (5)
+   Start at  09:56:11
+   Duration  128.25s (tests 99%, transform 1%, import 1%)
+
+18 fg {
+ "back": "\nClose this account\n because the perso\nn lost their phone\n.\n│ abcdefghijklmnop\nDone\nAccount since: 202\n6-12-26 UTC.\nLast used on this\nphone: about 2026-\n12-26 UTC.\nOnly go on if you\nknow this person a\nnd they asked you\nthemselves.\nFriends and chats\ndo not come back.\nBlocks and call re\nstrictions carry o\nver with the linke\nd code.\nType close to do i\nt, or anything els\ne to go back:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "status": "closed"
+}
+server exited unexpectedly
+no server running on /tmp/tmux-1000/yaarian_k3ss
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3stack-s/confirm.probe.test.ts > lose real COMMIT reply empty
+AssertionError: expected '<clear> Protection off: STAFF_ACCOUNT…' not to contain 'Nothing was done.'
+
+Expected: "Nothing was done."
+Received: "<clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [1] <clear> Open reports: 1 in 1 lines. Page 1. 1. other, profile, 0 h old, not opened Number to open, n next, p previous, b back: [1] <clear> Report: other, from a profile, 2026-12-26 14:56 UTC Words of the reporter: (no text) No friendship between the two is stored. The reporter has blocked the reported person: no.  Reported person: │ end_2 Interests and languages of the reported account: │  │ en Bio kept with this report: │ test text Bio now: │ test text The bio now is the one that was reported. Reported account made: 0 h ago Now: active Other reports about this person: 0, by 0 other people; 0 by this reporter. Of the other reports, closed as no breach: 0, as false: 0. Earlier decisions: none  Reporter: │ end_1 Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0. p preserve, s suspend, x ban, e empty bio, c close, b back: [e]  Empty the bio of this person. It is not brought back. The person can write a new one. A copy kept with a report stays with the report. About: │ end_2 The bio that is emptied: │ test text Type empty to do it, or anything else to go back: [empty] <clear> Report: other, from a profile, 2026-12-26 14:56 UTC Words of the reporter: (no text) No friendship between the two is stored. The reporter has blocked the reported person: no.  Reported person: This account is closed. If the person has registered again, that is not seen here. Interests and languages of the reported account: │  │ en Bio kept with this report: │ test text Bio now: not shown. Reported account made: 0 h ago Now: closed The person has deleted this account. Other reports about this person: 0, by 0 other people; 0 by this reporter. Of the other reports, closed as no breach: 0, as false: 0. Earlier decisions: 1   2026-12-26 14:56 UTC: empty bio  Reporter: │ end_1 Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.  It is not known whether it was done. The person no longer has an account. Nothing was done. Look again in a minute. p preserve, c close, b back: [b] <clear> Open reports: 1 in 1 lines. Page 1. 1. other, profile, 0 h old, opened Number to open, n next, p previous, b back: [b] <clear> Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden. 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave > [q]"
+
+ ❯ ../../../../data/k3stack-s/confirm.probe.test.ts:32:47
+     30|  expect(lost).toBe(true)
+     31|  expect(rows).toContain(which==="empty"?"s1 empty_bio":"s1 invite")
+     32|  if(which==="empty")expect(out.join(" ")).not.toContain("Nothing was d…
+       |                                               ^
+     33|  else expect(out.slice(-4).join(" ")).toContain("not known")
+     34|  }finally{await k.close()}
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  ../../../../data/k3stack-s/confirm.probe.test.ts > lose real COMMIT reply invite
+TestTimeoutError: Test timed out in 120000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ ../../../../data/k3stack-s/confirm.probe.test.ts:5:28
+      3| import {decisionsOn} from "@src/staff/decisions.js"
+      4| import {kit as codes} from "./c/kit.js"
+      5| it.each(["empty","invite"])("lose real COMMIT reply %s",async which=>{
+       |                            ^
+      6|  const k=await kit()
+      7|  try{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  ../../../../data/k3stack-s/confirm.probe.test.ts > handle re-used on same line and closed again before code
+AssertionError: expected [ { newer: true } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ ../../../../data/k3stack-s/confirm.probe.test.ts:52:17
+     50|  const linked=await k.sql("SELECT after_account_id=$1 AS newer FROM in…
+     51|  console.log({linked,issued:!!k.codeOf(out),logs: (await k.lines()).ma…
+     52|  expect(linked).toHaveLength(0)
+       |                 ^
+     53|  }finally{await k.close()}
+     54| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  ../../../../data/k3stack-s/c/resume.probe.test.ts > 18 columns while stopped at new lost-phone prompt
+AssertionError: expected 'closed' to be 'active' // Object.is equality
+
+Expected: "active"
+Received: "closed"
+
+ ❯ ../../../../data/k3stack-s/c/resume.probe.test.ts:59:17
+     57|  const status=await k.status(p.accountId)
+     58|  say("18 fg",{back,status})
+     59|  expect(status).toBe("active")
+       |                 ^
+     60|  expect(back).not.toContain("abcdefghijklmnop")
+     61| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  ../../../../data/k3stack-s/c/resume.probe.test.ts > closed terminal during invitation write
+[tmux startup command omitted]
+server exited unexpectedly
+
+ ❯ tmux ../../../../data/k3stack-s/c/resume.probe.test.ts:11:37
+      9|
+     10| const BACKEND = new URL("../../../projects/yaarian/services/backend", …
+     11| const tmux = (...args: string[]) => execFileSync("tmux", ["-L", "yaari…
+       |                                     ^
+     12| let k: Kit;
+     13| beforeAll(async () => { k = await kit(); });
+ ❯ start ../../../../data/k3stack-s/c/resume.probe.test.ts:33:3
+ ❯ ../../../../data/k3stack-s/c/resume.probe.test.ts:63:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { status: 1, signal: null, output: [ null, '', 'server exited unexpectedly
+' ], pid: 3971264, stdout: '', stderr: 'server exited unexpectedly
+' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+

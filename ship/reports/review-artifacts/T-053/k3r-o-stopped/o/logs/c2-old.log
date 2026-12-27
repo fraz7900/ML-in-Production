@@ -1,0 +1,616 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/services/backend
+
+WAY SCREENS [
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [4]",
+ "Type the exact handle: [END_1]",
+ "",
+ "Close this account because the person lost their phone.",
+ "│ end_1",
+ "Account since: 2026-12-26 UTC.",
+ "Last used on this phone: about 2026-12-26 UTC.",
+ "Only go on if you know this person and they asked you themselves.",
+ "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+ "Type close to do it, or anything else to go back: [close]",
+ "<clear>",
+ "Invitation code (valid 14 days):",
+ "<code>",
+ "Write it down or send it now. It is not shown again.",
+ "Press Enter when you have written it down: []",
+ "<clear>",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+WAY CODE {
+ "good": {
+  "days": 14
+ },
+ "linked": true,
+ "form": "xxxx xxxx xxxx xxxx"
+}
+WAY FACTS {
+ "withBlanksInTheHeader": 403,
+ "sameHandleAgain": "end_1",
+ "usedTwice": 403,
+ "blocks": [
+  true,
+  false
+ ],
+ "restriction": [
+  {
+   "kind": "practice",
+   "kept": true
+  }
+ ],
+ "friendships": 0,
+ "blockerLooks": 404,
+ "blockedLooks": 404,
+ "strangerLooks": 200,
+ "anewLooksAtBlocker": 404,
+ "anewAsksBlocker": 404,
+ "anewAsksStranger": 201,
+ "friendSees": false,
+ "oldSignIn": 401
+}
+WAY LOG [
+ "list ",
+ "close_account account",
+ "invite "
+]
+NO SCREENS [
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [3]",
+ "Did this person have an account before? (yes/no) [no]",
+ "",
+ "A plain code brings no blocks along. If they had an account before, go back and answer yes.",
+ "Type new to do it, or anything else to go back: []",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "Nothing was done.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+BARRED NEWER [
+ "> [4]",
+ "Type the exact handle: [end_11]",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "That account is closed, and this person has a newer account that is banned.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+CLOSED ACCOUNT [
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [4]",
+ "Type the exact handle: [end_13]",
+ "",
+ "This account is already closed. Make a linked invitation code for it.",
+ "│ end_13",
+ "Account since: 2026-12-26 UTC.",
+ "Closed: 2026-12-26 UTC (by the person).",
+ "Only go on if you know this person and they asked you themselves.",
+ "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+ "Type code to do it, or anything else to go back: [yes]",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "Nothing was done.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> []",
+ "<clear>",
+ "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+LOOKUP LOG {
+ "lines": 2,
+ "shown": [
+  "│ end_14",
+  "Account since: 2026-12-26 UTC.",
+  "Last used on this phone: about 2026-12-26 UTC."
+ ]
+}
+RACE {
+ "what": "suspended",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is suspended or banned. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> []",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "suspended",
+   "handle": "end_15"
+  }
+ ]
+}
+RACE {
+ "what": "deleted",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is already closed. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> []",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed",
+   "handle": "end_16"
+  }
+ ]
+}
+RACE {
+ "what": "replaced",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is already closed. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> []",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed",
+   "handle": "closed.acct_lyJBCnLgLy7-7Yyo4qa05EqY"
+  },
+  {
+   "status": "active",
+   "handle": "end_17"
+  }
+ ]
+}
+RACE {
+ "what": "renewed",
+ "said": [
+  "<clear>",
+  "Invitation code (valid 14 days):",
+  "<code>",
+  "Write it down or send it now. It is not shown again.",
+  "Press Enter when you have written it down: []",
+  "<clear>",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed",
+   "handle": "end_18"
+  }
+ ]
+}
+RACE {
+ "what": "own word",
+ "said": [
+  "<clear>",
+  "Invitation code (valid 14 days):",
+  "<code>",
+  "Write it down or send it now. It is not shown again.",
+  "Press Enter when you have written it down: []",
+  "<clear>",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed",
+   "handle": "end_19"
+  }
+ ]
+}
+RACE EARLY {
+ "what": "deleted",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "The person has deleted this account. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed"
+  }
+ ]
+}
+RACE EARLY {
+ "what": "replaced",
+ "said": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account changed meanwhile. Nothing was done.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ],
+ "now": [
+  {
+   "status": "closed"
+  },
+  {
+   "status": "active"
+  }
+ ]
+}
+REGISTERED BETWEEN [
+ "The old account is closed. That person still has a living account. No code was made.",
+ "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+ "> [q]"
+]
+PROGRESS [
+ "idle",
+ "running",
+ "done",
+ "running",
+ "done",
+ "idle"
+]
+ ❯ ../../../../data/k3stack-o/c2/way.probe.test.ts (14 tests | 2 failed) 1267ms
+   × WRONG FIRST ANSWER: 'no' for somebody who had an account 55ms
+   × CLOSED ACCOUNT: what the reader sees before a linked code is made 17ms
+ ❯ ../../../../data/k3stack-o/c2/terminal.probe.test.ts (6 tests | 6 failed) 55538ms
+   × LAST DECISION: Ctrl-C at the code screen after a closing that was done, with a refused decision before 9656ms
+   × CTRL-C WHILE CLOSING: the key of the account is held for a moment 9038ms
+   × CODE LEFT BEHIND: after Enter, Ctrl-C, SIGTERM, Ctrl-Z and fg 9062ms
+   × TYPED AHEAD: the word pasted with the handle, and in the pause after it 9040ms
+   × NARROW: the window shrinks before the word, and at the code 9020ms
+   × CLOSED TERMINAL while closing 9030ms
+CUT close | drop before | pg_advisory_xact_lock | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | pg_advisory_xact_lock | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | DELETE FROM sessions | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | DELETE FROM sessions | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | UPDATE accounts SET status | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | UPDATE accounts SET status | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | INSERT INTO account_erasures | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | INSERT INTO account_erasures | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | INSERT INTO staff_log | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | INSERT INTO staff_log | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | pg_notify | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop after | pg_notify | hit true | closed false code 0 | It did not work. Nothing was done.
+CUT close | drop before | COMMIT | hit true | closed false code 0 | It is not known whether it was closed. Now the person is active. Look again in a minute.
+CUT close | drop after | COMMIT | hit true | closed true code 0 | It is not known whether it was closed. Now the person is closed; no code was made. Make one from Somebody lost their phone with the same handle.
+CUT code | drop before | INSERT INTO invitations | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop after | INSERT INTO invitations | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop before | INSERT INTO staff_log | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop after | INSERT INTO staff_log | hit true | closed true code 0 | The old account is closed. No code could be made now. You can make a linked code again from Somebody lost their phone.
+CUT code | drop before | COMMIT | hit true | closed true code 0 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT code | drop after | COMMIT | hit true | closed true code 1 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT close | answer never | COMMIT | hit true | closed true code 0 | It is not known whether it was closed. Now the person is closed; no code was made. Make one from Somebody lost their phone with the same handle.
+CUT code | answer never | COMMIT | hit true | closed true code 1 | The old account is closed. It is not known whether a code was made; nobody can see it. Make a new one from Somebody lost their phone.
+CUT plain | drop before | COMMIT | hit false | code 0 | A plain code brings no blocks along. If they had an account before, go back and answer yes.
+CUT plain | drop after | COMMIT | hit false | code 0 | A plain code brings no blocks along. If they had an account before, go back and answer yes.
+CUT second look | hit true | active | It could not be read. Nothing is shown. / 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave / > [q]
+ ❯ ../../../../data/k3stack-o/c2/cuts.probe.test.ts (24 tests | 9 failed) 26323ms
+   × closing: drop after at COMMIT 554ms
+   × code: drop before at INSERT INTO invitations 344ms
+   × code: drop after at INSERT INTO invitations 545ms
+   × code: drop before at INSERT INTO staff_log 349ms
+   × code: drop after at INSERT INTO staff_log 543ms
+   × code: drop before at COMMIT 344ms
+   × code: drop after at COMMIT 544ms
+   × closing: no answer to COMMIT 12862ms
+   × code: no answer to COMMIT 2858ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > closing: drop after at COMMIT
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > code: drop before at INSERT INTO invitations
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > code: drop after at INSERT INTO invitations
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > code: drop before at INSERT INTO staff_log
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > code: drop after at INSERT INTO staff_log
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > code: drop before at COMMIT
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > code: drop after at COMMIT
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > closing: no answer to COMMIT
+ FAIL  ../../../../data/k3stack-o/c2/cuts.probe.test.ts > code: no answer to COMMIT
+AssertionError: expected undefined to be defined
+ ❯ lost ../../../../data/k3stack-o/c2/cuts.probe.test.ts:37:26
+     35|   // The way on: the same handle again, with a database that answers.
+     36|   const next = await k.stand(["4", person.handle, closed ? "yes" : "cl…
+     37|   expect(k.codeOf(next)).toBeDefined();
+       |                          ^
+     38| }
+     39| it.each(cases(CLOSE, ["drop before", "drop after"]))("closing: %s at %…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/terminal.probe.test.ts > LAST DECISION: Ctrl-C at the code screen after a closing that was done, with a refused decision before
+Error: never shown: Type the exact handle
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+INVITATION_REQUIRED is off, so linked codes are not read and blocks would not carry over. Nothing wa
+s done.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ❯ until ../../../../data/k3stack-o/c2/terminal.probe.test.ts:30:9
+     28|     await delay(100);
+     29|   }
+     30|   throw new Error(`never shown: ${what}\n${from()}`);
+       |         ^
+     31| }
+     32| async function start(columns = 100, rows = 30) {
+ ❯ lose ../../../../data/k3stack-o/c2/terminal.probe.test.ts:41:14
+ ❯ ../../../../data/k3stack-o/c2/terminal.probe.test.ts:67:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/terminal.probe.test.ts > CTRL-C WHILE CLOSING: the key of the account is held for a moment
+Error: never shown: Type the exact handle
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+INVITATION_REQUIRED is off, so linked codes are not read and blocks would not carry over. Nothing wa
+s done.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ❯ until ../../../../data/k3stack-o/c2/terminal.probe.test.ts:30:9
+     28|     await delay(100);
+     29|   }
+     30|   throw new Error(`never shown: ${what}\n${from()}`);
+       |         ^
+     31| }
+     32| async function start(columns = 100, rows = 30) {
+ ❯ lose ../../../../data/k3stack-o/c2/terminal.probe.test.ts:41:14
+ ❯ ../../../../data/k3stack-o/c2/terminal.probe.test.ts:79:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/terminal.probe.test.ts > CODE LEFT BEHIND: after Enter, Ctrl-C, SIGTERM, Ctrl-Z and fg
+Error: never shown: /\b[0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4} [0-9A-Z]{4}\b/
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+> 3
+Did this person have an account before? (yes/no) no
+
+A plain code brings no blocks along. If they had an account before, go back and answer yes.
+Type new to do it, or anything else to go back:
+
+
+
+
+
+
+ ❯ until ../../../../data/k3stack-o/c2/terminal.probe.test.ts:30:9
+     28|     await delay(100);
+     29|   }
+     30|   throw new Error(`never shown: ${what}\n${from()}`);
+       |         ^
+     31| }
+     32| async function start(columns = 100, rows = 30) {
+ ❯ ../../../../data/k3stack-o/c2/terminal.probe.test.ts:102:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/terminal.probe.test.ts > TYPED AHEAD: the word pasted with the handle, and in the pause after it
+Error: never shown: Type the exact handle
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+INVITATION_REQUIRED is off, so linked codes are not read and blocks would not carry over. Nothing wa
+s done.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ❯ until ../../../../data/k3stack-o/c2/terminal.probe.test.ts:30:9
+     28|     await delay(100);
+     29|   }
+     30|   throw new Error(`never shown: ${what}\n${from()}`);
+       |         ^
+     31| }
+     32| async function start(columns = 100, rows = 30) {
+ ❯ ../../../../data/k3stack-o/c2/terminal.probe.test.ts:129:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/terminal.probe.test.ts > NARROW: the window shrinks before the word, and at the code
+Error: never shown: Type the exact handle
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+INVITATION_REQUIRED is off, so linked codes are not read and blocks would not ca
+rry over. Nothing was done.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost th
+eir phone   q leave
+>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ❯ until ../../../../data/k3stack-o/c2/terminal.probe.test.ts:30:9
+     28|     await delay(100);
+     29|   }
+     30|   throw new Error(`never shown: ${what}\n${from()}`);
+       |         ^
+     31| }
+     32| async function start(columns = 100, rows = 30) {
+ ❯ lose ../../../../data/k3stack-o/c2/terminal.probe.test.ts:41:14
+ ❯ ../../../../data/k3stack-o/c2/terminal.probe.test.ts:146:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/terminal.probe.test.ts > CLOSED TERMINAL while closing
+Error: never shown: Type the exact handle
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+INVITATION_REQUIRED is off, so linked codes are not read and blocks would not carry over. Nothing wa
+s done.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ❯ until ../../../../data/k3stack-o/c2/terminal.probe.test.ts:30:9
+     28|     await delay(100);
+     29|   }
+     30|   throw new Error(`never shown: ${what}\n${from()}`);
+       |         ^
+     31| }
+     32| async function start(columns = 100, rows = 30) {
+ ❯ lose ../../../../data/k3stack-o/c2/terminal.probe.test.ts:41:14
+ ❯ ../../../../data/k3stack-o/c2/terminal.probe.test.ts:155:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/way.probe.test.ts > WRONG FIRST ANSWER: 'no' for somebody who had an account
+TypeError: Cannot read properties of undefined (reading 'replace')
+ ❯ ../../../../data/k3stack-o/c2/way.probe.test.ts:69:31
+     67|   const printed = await k.stand(["3", "no", "", "q"]);
+     68|   say("NO SCREENS", printed.map((line) => /^([A-Z0-9]{4} ?){4}$/.test(…
+     69|   const anew = await k.joined(readInvitationCode(k.codeOf(printed)!)!);
+       |                               ^
+     70|   await k.profile(anew);
+     71|   say("NO FACTS", {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  ../../../../data/k3stack-o/c2/way.probe.test.ts > CLOSED ACCOUNT: what the reader sees before a linked code is made
+TypeError: Cannot read properties of undefined (reading 'replace')
+ ❯ ../../../../data/k3stack-o/c2/way.probe.test.ts:98:32
+     96|   say("CLOSED ACCOUNT", printed.map((line) => /^([A-Z0-9]{4} ?){4}$/.t…
+     97|   // Whoever holds that code is the person from now on; the real one c…
+     98|   const other = await k.joined(readInvitationCode(k.codeOf(printed)!)!…
+       |                                ^
+     99|   say("CLOSED ACCOUNT AFTER", (await k.stand(["4", gone.handle, "q"]))…
+    100|   expect(await k.status(other.accountId)).toBe("active");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  17 failed | 27 passed (44)
+   Start at  07:28:25
+   Duration  84.50s (tests 99%, import 1%, transform 1%)
+
+
+exit 1

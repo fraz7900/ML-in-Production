@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-194-review-opus/projects/yaarian/services/backend
+
+N6 {
+ "way": "us",
+ "lines": [
+  "This account is closed. If the person has registered again, that is not seen here.",
+  "Bio now: not shown.",
+  "Now: closed",
+  "We closed this account.",
+  "Of the other reports, closed as no breach: 0, as false: 0.",
+  "Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.",
+  "This account is already closed. Make a linked invitation code for it.",
+  "Closed: 2026-12-26 UTC (by us)."
+ ]
+}
+N6 {
+ "way": "person",
+ "lines": [
+  "This account is closed. If the person has registered again, that is not seen here.",
+  "Bio now: not shown.",
+  "Now: closed",
+  "The person has deleted this account.",
+  "Of the other reports, closed as no breach: 0, as false: 0.",
+  "Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.",
+  "This account is already closed. Make a linked invitation code for it.",
+  "Closed: 2026-12-26 UTC (by the person)."
+ ]
+}
+ ↓ ../../../../data/k3r-o/new/menu.probe.test.ts > N1 a code was made, a second one is begun and cancelled
+ ↓ ../../../../data/k3r-o/new/menu.probe.test.ts > N2 a ban with a lost answer, two failed readings, a code begun and cancelled
+ ↓ ../../../../data/k3r-o/new/menu.probe.test.ts > N3 a closing with an unknown answer that landed a moment later, tried again by the same staff member
+ ↓ ../../../../data/k3r-o/new/menu.probe.test.ts > N4 the answer of the COMMIT of a plain code is lost: one row, no code on any screen, no code in the log
+ ↓ ../../../../data/k3r-o/new/menu.probe.test.ts > N5 a code is shown once: not on any later screen
+ ✓ ../../../../data/k3r-o/new/menu.probe.test.ts > N6 the bio of a person whose account we closed, and of one who deleted it, on every screen 195ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  11:41:18
+   Duration  2.39s (tests 50%, transform 38%, import 12%)
+
+
+exit 0
