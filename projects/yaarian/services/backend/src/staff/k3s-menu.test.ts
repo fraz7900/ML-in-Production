@@ -365,20 +365,21 @@ describe.skipIf(skipDbTests)("staff command K3s menu and decision notices", () =
     expect(count(pages[5]!, UNREAD)).toBe(1);
   });
 
-  it.each(["sibling closed", "sibling refused"])("859: keeps the decision on the report, list and menu when m stays (%s)", async (mode) => {
+  it.each(["sibling closed", "sibling refused"])("859: keeps the decision on the report through Enter when m stays (%s)", async (mode) => {
     const { reporter, other } = await pair();
     const refuse = mode === "sibling refused";
     const pages = await play(["1", "1", ...(refuse ? ["yes"] : []), "p", "preserve", async () => {
       if (!refuse) await closeReport(other);
       return "m";
-    }, ...(refuse ? ["no"] : []), "b", "b", "q"], {
+    }, ...(refuse ? ["no"] : []), "", "b", "b", "q"], {
       ...(refuse ? { account: reporter.id } : {}), act: { preserve: async () => ({ answer: "unsure" }) },
     });
-    expect(pages.at(-3)).toContain(refuse ? "Not read." : NO_OTHER);
+    expect(pages.at(-4)).toContain(refuse ? "Not read." : NO_OTHER);
+    expect(pages.at(-3)).toContain("First report");
     expect(pages.at(-2)).toContain("Open reports:");
     expect(pages.at(-1)).toContain(MENU);
-    expect(pages.slice(-3).map((page) => count(page, "It is not known whether it was done. Look again in a minute.")))
-      .toEqual([1, 1, 1]);
+    expect(pages.slice(-4).map((page) => count(page, "It is not known whether it was done. Look again in a minute.")))
+      .toEqual([1, 1, 0, 0]);
   });
 
   it("855 newestByTime: linked invitations follow account order despite reversed closing times", async () => {
