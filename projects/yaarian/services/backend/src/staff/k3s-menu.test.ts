@@ -16,10 +16,30 @@ const CODE_MADE = "A code was made.";
 const READER_GONE = "Your account is gone. Nothing could be read. Start the command again.";
 const makeCode = ["3", "no", "new", ""];
 const count = (page: string, sentence: string) => page.split(sentence).length - 1;
+const UNREAD = "It could not be read. Nothing is shown.";
+const NO_OTHER = "No other open report.";
 
 describe.skipIf(skipDbTests)("staff command K3s menu and decision notices", () => {
   const t = readFixtures();
   const colleague = () => decisionsOn(t.pool, "s2");
+
+  async function pair() {
+    const reporter = await t.account();
+    const target = await t.account();
+    const first = await t.report(reporter, target, { created_at: new Date(Date.now() - 20_000), text: "First report" });
+    const other = await t.report(reporter, target, { created_at: new Date(Date.now() - 10_000), text: "Other report" });
+    return { reporter, target, first, other };
+  }
+
+  async function closeReport(id: string) {
+    expect((await readReport(t.pool, { staff: "s2" }, id, { confirmed: true })).answer).toBe("shown");
+    expect((await colleague().close(id, "no_breach", "Checked.")).answer).toBe("closed");
+  }
+
+  async function openedReports() {
+    return (await t.sql("SELECT report_id FROM staff_log WHERE staff = 's1' AND action = 'open_report' ORDER BY n"))
+      .map((row) => row.report_id);
+  }
 
   async function play(inputs: Input[], { pool = t.pool, account, width = () => 120, act }: {
     pool?: Pool; account?: string; width?: () => number; act?: Partial<Decisions>;
@@ -264,6 +284,152 @@ describe.skipIf(skipDbTests)("staff command K3s menu and decision notices", () =
       expect((await t.lines()).some((row) => row.action === "invite")).toBe(false);
     } finally {
       await t.sql("ALTER TABLE invitations DROP CONSTRAINT reject_k3s_invitation");
+    }
+  });
+
+  it.each([
+    { finding: 850, mode: "live" }, { finding: 850, mode: "busy" }, { finding: 850, mode: "hung" },
+    { finding: 856, mode: "no typo" },
+  ])("$finding: keeps restart advice beside the receipt until recovery ($mode)", async ({ mode }) => {
+    const line = randomUUID();
+    const reader = await t.account(line);
+    let refresh = false;
+    let hits = 0;
+    const pool = { connect: async () => {
+      if (refresh) {
+        refresh = false;
+        hits++;
+        if (mode === "busy") throw new HttpError(503, "internal");
+        if (mode === "hung") return new Promise<never>(() => {});
+      }
+      return t.pool.connect();
+    } } as unknown as Pool;
+    const pages = await play([...makeCode, ...(mode === "no typo" ? [] : ["4", "no_such_handle"]), async () => {
+      expect((await colleague().closeAccount(reader.id)).answer).toBe("done");
+      return "1";
+    }, () => { refresh = true; return ""; }, "1", "", async () => { await t.account(line); return ""; }, "", "q"],
+    { account: reader.id, pool });
+    const menus = pages.slice(-6);
+    expect(hits).toBe(1);
+    expect(menus.map((page) => count(page, CODE_MADE))).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(menus.map((page) => count(page, READER_GONE))).toEqual([1, 1, 1, 1, 0, 0]);
+  });
+
+  it("851: a sibling that arrives before the second read is opened", async () => {
+    const { reporter, target, first, other } = await pair();
+    let reads = 0;
+    let armed = false;
+    let arrived: string | undefined;
+    const pool = { connect: async () => {
+      if (armed && ++reads === 2) arrived = await t.report(reporter, target, { text: "Arrived report" });
+      return t.pool.connect();
+    } } as unknown as Pool;
+    const pages = await play(["1", "1", async () => { await closeReport(other); armed = true; return "m"; }, "b", "b", "q"], { pool });
+    expect(arrived).toBeDefined();
+    expect.soft(pages[3]).not.toContain(NO_OTHER);
+    expect(pages[3]).toContain("Arrived report");
+    expect(await openedReports()).toEqual([first, arrived]);
+  });
+
+  it("852: a failed pair read does not open the closed sibling from the old list", async () => {
+    const { first, other } = await pair();
+    let fail = false;
+    let hits = 0;
+    const pool = { connect: async () => {
+      if (fail) { fail = false; hits++; throw Error("Pair lookup failed"); }
+      return t.pool.connect();
+    } } as unknown as Pool;
+    const pages = await play(["1", "1", async () => { await closeReport(other); fail = true; return "m"; }, "b", "b", "q"], { pool });
+    expect(hits).toBe(1);
+    expect.soft(await openedReports()).toEqual([first]);
+    expect(pages[3]).toContain(NO_OTHER);
+  });
+
+  it("857: after two refusals the next m still opens the sibling", async () => {
+    const { reporter, first, other } = await pair();
+    await play(["1", "1", "yes", "m", "no", "m", "no", "m", "yes", "b", "b", "q"], { account: reporter.id });
+    expect(await openedReports()).toEqual([first, other]);
+  });
+
+  it("858: the list shows a single failure after both refusal reads fail", async () => {
+    const { reporter } = await pair();
+    let failures = 0;
+    const pool = { connect: async () => {
+      if (failures > 0) { failures--; throw Error("Read failed"); }
+      return t.pool.connect();
+    } } as unknown as Pool;
+    const pages = await play(["1", "1", "yes", "m", () => { failures = 2; return "no"; }, "b", "q"],
+      { account: reporter.id, pool });
+    expect(failures).toBe(0);
+    expect(pages[5]).toContain("Open reports:");
+    expect(count(pages[5]!, UNREAD)).toBe(1);
+  });
+
+  it.each(["sibling closed", "sibling refused"])("859: keeps the decision on the report, list and menu when m stays (%s)", async (mode) => {
+    const { reporter, other } = await pair();
+    const refuse = mode === "sibling refused";
+    const pages = await play(["1", "1", ...(refuse ? ["yes"] : []), "p", "preserve", async () => {
+      if (!refuse) await closeReport(other);
+      return "m";
+    }, ...(refuse ? ["no"] : []), "b", "b", "q"], {
+      ...(refuse ? { account: reporter.id } : {}), act: { preserve: async () => ({ answer: "unsure" }) },
+    });
+    expect(pages.at(-3)).toContain(refuse ? "Not read." : NO_OTHER);
+    expect(pages.at(-2)).toContain("Open reports:");
+    expect(pages.at(-1)).toContain(MENU);
+    expect(pages.slice(-3).map((page) => count(page, "It is not known whether it was done. Look again in a minute.")))
+      .toEqual([1, 1, 1]);
+  });
+
+  it("855 newestByTime: linked invitations follow account order despite reversed closing times", async () => {
+    const line = randomUUID();
+    const old = await t.account(line, "closed");
+    const newest = await t.account(line, "closed");
+    await t.sql("UPDATE accounts SET closed_at = now() - interval '1 day' WHERE id = $1", [newest.id]);
+    const inputs: Input[] = ["4", old.handle, (prompt) => {
+      if (!prompt.startsWith("Type code")) return "q";
+      inputs.push("q");
+      return "cancel";
+    }];
+    expect((await play(inputs))[2]).toContain("Look up this person's newest handle instead.");
+    expect((await play(["4", newest.handle, "code", "", "q"]))[3]).toContain("Invitation code (valid 14 days):");
+    expect(await t.sql("SELECT after_account_id FROM invitations")).toEqual([{ after_account_id: newest.id }]);
+  });
+
+  it("855 emptyPairOpens: both reports close and m stays without opening either again", async () => {
+    const { first, other } = await pair();
+    const pages = await play(["1", "1", async () => { await closeReport(first); await closeReport(other); return "m"; }, "b", "b", "q"]);
+    expect.soft(await openedReports()).toEqual([first]);
+    expect(pages[3]).toContain(NO_OTHER);
+  });
+
+  it("855 dropsAllKept: reader recovery keeps the refused decision's answer", async () => {
+    const line = randomUUID();
+    const reader = await t.account(line);
+    await pair();
+    const pages = await play(["1", "1", "p", async () => {
+      expect((await colleague().closeAccount(reader.id)).answer).toBe("done");
+      return "no";
+    }, "", async () => { await t.account(line); return ""; }, "", "q"], { account: reader.id });
+    const menus = pages.slice(-4);
+    expect(menus.map((page) => count(page, "Nothing was done."))).toEqual([1, 1, 1, 1]);
+    expect(menus.map((page) => count(page, READER_GONE))).toEqual([1, 1, 0, 0]);
+  });
+
+  it("855 keepsFirstOnly: the menu keeps the decision and both different read failures", async () => {
+    await pair();
+    const errors: Error[] = [];
+    const pool = { connect: async () => {
+      const error = errors.shift();
+      if (error) throw error;
+      return t.pool.connect();
+    } } as unknown as Pool;
+    const pages = await play(["1", "1", "p", () => {
+      errors.push(Error("Read failed"), new HttpError(503, "internal"));
+      return "no";
+    }, "", "q"], { pool });
+    for (const page of pages.slice(-2)) {
+      expect(page).toContain(`Nothing was done. ${UNREAD} Busy. Try again.`);
     }
   });
 });
