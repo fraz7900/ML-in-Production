@@ -153,7 +153,8 @@ describe.skipIf(skipDbTests)("T-053 K3e: red reproductions", { timeout: 60_000 }
         await t.friends(me, a);
         return "m";
       },
-      "no", "b", "q",
+      // F-T-053-623 keeps the reader on the current report after declining m, so leave twice.
+      "no", "b", "b", "q",
     ], { reader: { staff: "s1", account: me.id } });
     expect(out).toContain("Read it anyway?");
     expect(out).not.toContain("second");

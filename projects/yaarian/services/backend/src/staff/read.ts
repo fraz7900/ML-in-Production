@@ -5,6 +5,7 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 
+import { SESSION_TTL_SECONDS } from "../auth/replace.js";
 import { transactWithin } from "../budget.js";
 import { one } from "../db.js";
 import { HttpError } from "../http.js";
@@ -66,13 +67,18 @@ export async function lineOf(db: PoolClient, id: string): Promise<string[]> {
 // person no longer has an account. Every screen asks here, so that no two say different things about one person.
 export interface Standing {
   id: string; handle: string | null; status: string; until: Date | null; reason: string | null;
-  deletedByPerson: boolean; barLogN: string | null;
+  deletedByPerson: boolean; closedByStaff: boolean; barLogN: string | null; bio: string;
 }
+const CLOSED_BY_STAFF = `a.status = 'closed' AND EXISTS (SELECT 1 FROM staff_log l
+  WHERE l.account_id = a.id AND l.action = 'close_account')`;
 export async function standing(db: PoolClient, id: string): Promise<Standing> {
   return (await one<Standing>(db, `SELECT a.id, CASE WHEN a.status <> 'closed' THEN a.handle END AS handle, a.status,
       a.suspended_until AS until,
       CASE WHEN a.status IN ('suspended', 'banned') THEN COALESCE(a.status_reason, 'rules') END AS reason,
       EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson",
+      ${CLOSED_BY_STAFF} AS "closedByStaff",
+      CASE WHEN a.status <> 'closed' AND NOT EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id)
+        THEN a.bio ELSE '' END AS bio,
       CASE WHEN a.status IN ('suspended', 'banned') THEN (SELECT l.n::text FROM staff_log l
         WHERE l.account_id = a.id AND l.action IN ('suspend', 'ban') ORDER BY l.n DESC LIMIT 1) END AS "barLogN"
     FROM accounts a WHERE a.id = ANY($1) ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`,
@@ -172,9 +178,19 @@ export function listReports(pool: Pool, reader: Reader, page = 0): Promise<Shown
   });
 }
 
-const Now = z.union([z.strictObject({ status: z.string() }), z.strictObject({ preserved: z.boolean(), closed: z.boolean() }),
-  z.strictObject({ bioEmpty: z.boolean() }), z.strictObject({ gone: z.literal(true) })]);
+const Now = z.union([
+  z.strictObject({ status: z.string() }),
+  z.strictObject({ preserved: z.boolean(), closed: z.boolean() }),
+  z.strictObject({ bioEmpty: z.boolean() }),
+  z.strictObject({ gone: z.literal(true) }),
+]);
 export type Now = z.infer<typeof Now>;
+
+const AccountNow = z.union([
+  z.strictObject({ status: z.string(), reason: reason.optional(), until: until.optional() }),
+  z.strictObject({ gone: z.literal(true) }),
+]);
+export type AccountNow = z.infer<typeof AccountNow>;
 
 // What is true now, for after a decision whose outcome is not known or changed: of a person by any account, or of a report.
 // Writes no log line (T-053 K3d2 / 483): nothing is shown that the reader did not already have on screen.
@@ -182,11 +198,20 @@ export function stateNow(pool: Pool, reader: Reader,
   about: { accountId: string } | { bioOf: string } | { reportId: string }): Promise<Shown<Now>> {
   return logged(pool, async (db) => {
     await ownIds(db, reader);
-    const found = "accountId" in about ? { status: (await standing(db, about.accountId)).status }
+    const found = "accountId" in about ? await standing(db, about.accountId).then((s) => ({ status: s.status }))
       : "bioOf" in about ? await one(db, "SELECT bio = '' AS \"bioEmpty\" FROM accounts WHERE id = $1",
         [(await standing(db, about.bioOf)).id])
       : await one(db, "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [about.reportId]);
     return { answer: "shown" as const, view: Now.parse(found ?? { gone: true }) };
+  });
+}
+
+// Account standing with reason and end for the changed/unsure notice (F-T-053-548).
+export function accountStateNow(pool: Pool, reader: Reader, accountId: string): Promise<Shown<AccountNow>> {
+  return logged(pool, async (db) => {
+    await ownIds(db, reader);
+    const s = await standing(db, accountId);
+    return { answer: "shown" as const, view: AccountNow.parse(s ? { status: s.status, reason: s.reason, until: s.until } : { gone: true }) };
   });
 }
 
@@ -204,7 +229,7 @@ async function reportsAbout(db: PoolClient, about: string[]) {
 // Pre-confirmation re-reads: read the current state without writing a list or open_report log line (T-053 K3d1 / 476).
 export interface AccountConfirm {
   accountId: string; handle: { unframed: string } | null; status: string; until: Date | null; reason: string | null;
-  deletedByPerson: boolean; newerAccount: boolean; reporterBlocked: boolean | null; barLogN: string | null;
+  deletedByPerson: boolean; newerAccount: boolean; reporterBlocked: boolean | null; barLogN: string | null; bio: string;
 }
 export function readAccountConfirm(pool: Pool, reader: Reader, accountId: string): Promise<Shown<AccountConfirm>> {
   return logged(pool, async (db) => {
@@ -214,7 +239,7 @@ export function readAccountConfirm(pool: Pool, reader: Reader, accountId: string
     return { answer: "shown" as const, view: {
       accountId: person.id, handle: wrap(person.handle), status: person.status, until: person.until, reason: person.reason,
       deletedByPerson: person.deletedByPerson, newerAccount: person.id !== accountId && person.status !== "closed",
-      reporterBlocked: extra?.reporterBlocked ?? null, barLogN: person.barLogN,
+      reporterBlocked: extra?.reporterBlocked ?? null, barLogN: person.barLogN, bio: person.bio,
     } };
   });
 }
@@ -227,6 +252,36 @@ export function readReportConfirm(pool: Pool, reader: Reader, reportId: string):
     const row = await one<ReportConfirm>(db,
       "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [reportId]);
     return row ? { answer: "shown" as const, view: row } : { answer: "not_found" as const };
+  });
+}
+
+// Exact handle lookup for "Somebody lost their phone" (no search, no list of similar names; T-053 K3c2).
+// Parsed by a strict shape, handle wrapped as Theirs, and writes a list log line unless log: false (F-T-053-677, 684).
+const FoundByHandle = z.strictObject({
+  accountId: z.string(), handle: theirs, status: z.string(), createdAt: until, closedAt: until,
+  lastSignIn: until, own: z.boolean(), newerStatus: z.string().nullable(), deletedByPerson: z.boolean(), closedByStaff: z.boolean(),
+});
+export type FoundByHandle = z.infer<typeof FoundByHandle>;
+export function findByHandle(pool: Pool, reader: Reader, handle: string, { log = true } = {}):
+  Promise<Shown<FoundByHandle> | { answer: "not_found" }> {
+  return logged(pool, async (db) => {
+    const mine = await ownIds(db, reader);
+    if (log) await writeStaffLog(db, { staff: reader.staff, action: "list" });
+    const row = await one<{
+      accountId: string; handle: string; status: string; createdAt: Date | null; closedAt: Date | null;
+      lastSignIn: Date | null; newerStatus: string | null; deletedByPerson: boolean; closedByStaff: boolean;
+    }>(db, `SELECT a.id AS "accountId", a.handle, a.status, a.created_at AS "createdAt", a.closed_at AS "closedAt",
+        (SELECT max(s.expires_at) - make_interval(secs => $2) FROM sessions s WHERE s.account_id = a.id) AS "lastSignIn",
+        CASE WHEN a.line_id IS NOT NULL THEN (SELECT b.status FROM accounts b
+          WHERE b.line_id = a.line_id AND b.status <> 'closed' ORDER BY b.lock_seq DESC LIMIT 1) END AS "newerStatus",
+        EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = a.id) AS "deletedByPerson",
+        ${CLOSED_BY_STAFF} AS "closedByStaff"
+      FROM accounts a WHERE lower(a.handle) = lower($1)
+      ORDER BY a.status <> 'closed' DESC, a.lock_seq DESC LIMIT 1`, [handle, SESSION_TTL_SECONDS]);
+    if (!row) return { answer: "not_found" as const };
+    return { answer: "shown" as const, view: FoundByHandle.parse({
+      ...row, handle: wrap(row.handle), own: mine.includes(row.accountId),
+    }) };
   });
 }
 
@@ -253,11 +308,11 @@ export function inForce(pool: Pool, reader: Reader, page = 0): Promise<Shown<InF
         COALESCE(c.status_reason, 'rules') AS reason,
         (c.id = ANY($3)) AS own,
         EXISTS (SELECT 1 FROM account_erasures e WHERE e.account_id = c.id) AS "deletedByPerson",
-        CASE WHEN NOT (c.id = ANY($3)) THEN (
+        CASE WHEN c.id IS NOT NULL AND NOT (c.id = ANY($3)) THEN (
           SELECT count(*)::int FROM reports r JOIN accounts t ON t.id = r.target
           WHERE t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id)
         ) END AS reports,
-        CASE WHEN NOT (c.id = ANY($3)) THEN (
+        CASE WHEN c.id IS NOT NULL AND NOT (c.id = ANY($3)) THEN (
           WITH sent AS (
             SELECT r.reporter FROM reports r JOIN accounts t ON t.id = r.target
             WHERE t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id)),
@@ -269,12 +324,11 @@ export function inForce(pool: Pool, reader: Reader, page = 0): Promise<Shown<InF
             WHERE bl.blocker IN (SELECT id FROM senders)
               AND (t.id = c.id OR (c.line_id IS NOT NULL AND t.line_id = c.line_id))) END
         ) END AS "reporterBlocked",
-        (SELECT total FROM tot) AS total
-      FROM chosen c ORDER BY lower(c.handle), c.id`,
+        tot.total
+      FROM tot LEFT JOIN chosen c ON true ORDER BY lower(c.handle), c.id`,
     [PAGE_SIZE, page * PAGE_SIZE, mine])).rows;
-    const total = rows.length > 0 ? rows[0]!.total
-      : (await one<{ total: number }>(db, "SELECT count(*)::int AS total FROM accounts WHERE status IN ('suspended', 'banned')"))!.total;
-    const list = rows.map((r) => ({
+    const total = rows[0]?.total ?? 0;
+    const list = rows.filter((r) => r.accountId !== null).map((r) => ({
       accountId: r.accountId, handle: wrap(r.handle), status: r.status, until: r.until, reason: r.reason,
       own: r.own, deletedByPerson: r.deletedByPerson, reports: r.reports, reporterBlocked: r.reporterBlocked,
     }));

@@ -23,7 +23,7 @@ const ReportView = z.strictObject({
   keptBio: theirs.nullable(),
   reported: z.strictObject({ bio: theirs.nullable(), accountId: z.string(), handle: theirs.nullable(), interests: z.array(theirs),
     languages: z.array(theirs),createdAt: z.date().nullable(), status: z.string(), until, reason,
-    newerAccount: z.boolean(), deletedByPerson: z.boolean() }),
+    newerAccount: z.boolean(), deletedByPerson: z.boolean(), closedByStaff: z.literal(true).optional() }),
   // The other reports about the reported person that are still kept.
   others: z.strictObject({ reports: count, otherPeople: count, byThisReporter: count, noBreach: count, falseReports: count,
     categories: z.array(z.strictObject({ category: z.string(), reports: count, people: count })) }),
@@ -53,8 +53,8 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
   const blocked = await one(db, "SELECT 1 FROM blocks WHERE blocker = ANY($1) AND target = ANY($2)", [by, about]);
   const profile = (await one<{ interests: string[]; languages: string[]; createdAt: Date | null }>(db,
     `SELECT interests, languages, created_at AS "createdAt" FROM accounts WHERE id = $1`, [found.target]))!;
-  const bio = person.handle === null || person.deletedByPerson ? ""
-    : (await one<{ bio: string }>(db, "SELECT bio FROM accounts WHERE id = $1", [person.id]))!.bio;
+  // Bio, status and deletion all come from the single standing() statement (F-T-055-181).
+  const bio = person.bio;
   const others = `FROM reports r JOIN accounts a ON a.id = r.reporter WHERE r.target = ANY($1) AND r.id <> $2`;
   return {
     words: wrap(found.words),
@@ -67,7 +67,7 @@ async function viewOf(db: PoolClient, found: Found, mine: string[]) {
     reported: { bio: wrap(bio || null), createdAt: profile.createdAt, interests: profile.interests.map(wrap), languages: profile.languages.map(wrap),
       accountId: found.target, handle: wrap(person.handle), status: person.status, until: person.until,
       reason: person.reason, newerAccount: person.id !== found.target && person.status !== "closed",
-      deletedByPerson: person.deletedByPerson },
+      deletedByPerson: person.deletedByPerson, ...person.closedByStaff && { closedByStaff: true } },
     others: {
       ...await one(db, `SELECT count(*)::int AS reports,
           count(DISTINCT ${PERSON("a")}) FILTER (WHERE a.id <> ALL($3))::int AS "otherPeople",
@@ -132,6 +132,21 @@ export function readReport(pool: Pool, reader: Reader, id: string, { confirmed =
 }
 
 type DeclineAnswer = { answer: "noted" | "not_found" | "about_you" | "not_asked" | "busy" | "not_shown" | "reader_gone" };
+
+// Live open reports of the same pair in time order, without writing a log line (F-T-053-556).
+export function livePairOf(pool: Pool, reader: Reader, id: string): Promise<Shown<string[]>> {
+  return logged(pool, async (db) => {
+    const mine = await ownIds(db, reader);
+    const seen = await one<{ reporter: string; target: string }>(db,
+      "SELECT reporter, target FROM reports WHERE id = $1", [id]);
+    if (!seen || mine.includes(seen.target)) return { answer: "shown" as const, view: [] };
+    const [by, about] = [await lineOf(db, seen.reporter), await lineOf(db, seen.target)];
+    const ids = (await db.query<{ id: string }>(`SELECT id FROM reports
+      WHERE closed_at IS NULL AND reporter = ANY($1) AND target = ANY($2)
+      ORDER BY created_at, id`, [by, about])).rows.map((row) => row.id);
+    return { answer: "shown" as const, view: ids };
+  });
+}
 
 // The reader said no to the question. A line is written only for a report that is there and raises it: the log cannot be
 // changed, and nothing is written for what did not happen.

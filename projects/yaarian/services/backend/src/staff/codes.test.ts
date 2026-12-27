@@ -264,15 +264,17 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
         await blockClient.query("BEGIN");
         const blockWaiting = lockMembership(blockClient, blocker.id, closed.id);
         // Wait until Postgres shows blockClient is genuinely blocked on a lock (no fixed sleep).
+        let waited = false;
         for (let i = 0; i < 200; i += 1) {
           const w = await one<{ waiting: boolean }>(
             suite.pool,
             "SELECT wait_event_type = 'Lock' AS waiting FROM pg_stat_activity WHERE pid = $1",
             [bPid!.pid],
           );
-          if (w?.waiting) break;
+          if (w?.waiting) { waited = true; break; }
           await new Promise((r) => setImmediate(r));
         }
+        if (!waited) throw new Error("expected blockClient to wait on lock");
         await regClient.query("COMMIT");
         await blockWaiting;
         await blockClient.query("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [blocker.id, closed.id]);
@@ -314,14 +316,16 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
           closeAccount: undefined,
           invitation: invited.code,
         }, controller());
+        let waited = false;
         for (let i = 0; i < 200; i += 1) {
           const w = await one<{ c: string }>(
             suite.pool,
             "SELECT count(*)::text AS c FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()",
           );
-          if (Number(w?.c) > 0) break;
+          if (Number(w?.c) > 0) { waited = true; break; }
           await new Promise((r) => setImmediate(r));
         }
+        if (!waited) throw new Error("expected waiter on lock");
         await blockClient.query("COMMIT");
 
         const out = await regPromise;
@@ -358,14 +362,16 @@ describe.skipIf(skipDbTests)("T-053 K3c1: linked invitations and closeForPerson"
         await lockMembership(blockClient, blocker.id, owner.id);
         await blockClient.query("INSERT INTO blocks (blocker, target) VALUES ($1, $2)", [blocker.id, owner.id]);
         const closing = closeForPerson(services, STAFF, owner.id);
+        let waited = false;
         for (let i = 0; i < 200; i += 1) {
           const w = await one<{ c: string }>(
             suite.pool,
             "SELECT count(*)::text AS c FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()",
           );
-          if (Number(w?.c) > 0) break;
+          if (Number(w?.c) > 0) { waited = true; break; }
           await new Promise((r) => setImmediate(r));
         }
+        if (!waited) throw new Error("expected waiter on lock");
         await blockClient.query("COMMIT");
         expect(await closing).toEqual({ answer: "done" });
         expect(await one(suite.pool, "SELECT 1 FROM blocks WHERE blocker = $1 AND target = $2", [blocker.id, owner.id])).toBeDefined();

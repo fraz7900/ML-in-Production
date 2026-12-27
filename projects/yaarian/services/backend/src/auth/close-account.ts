@@ -6,7 +6,7 @@
 //   Registration that replaces (auth/replace.ts)        yes                 "skip"
 //   Recovery, for the account on this phone (later)     yes                 "skip"
 //   Deletion by the person (auth/delete-account.ts)     no                  "within-budget"
-//   Staff command (later)                               no                  "wait"
+//   Staff command (staff/codes.ts)                      no                  "leave"
 //   End of a suspension of a deleted person (later)     no                  "skip", onlyIf "suspension-over"
 //   Lift of a deleted account (staff/decide.ts)         no                  none: closeRow alone
 //
@@ -45,7 +45,9 @@ export interface Closing {
   // A live call whose row another holds: left to the must-end loop and the ring sweep, or waited for. "wait" gives 503
   // after CALL_WAIT_MS. Under a lock budget it is refused on entry: budget.ts sets its own limits before every statement.
   // "within-budget" is for a caller with a lock budget, which alone bounds the wait; without one it is refused.
-  heldCall: "skip" | "wait" | "within-budget";
+  // "leave" does not touch the call: for a command beside the server, whose events nobody hears. The must-end loop of the
+  // running server ends it and tells the other person as after a block, so the command must say that it decided (tell.ts).
+  heldCall: "skip" | "wait" | "within-budget" | "leave";
   // There is no table for marks and nothing erases contents yet: the slices that add them widen these two types.
   mark: "none";
   erase: "nothing";
@@ -135,6 +137,7 @@ export async function closeRow(db: PoolClient, key: AccountKey,
 // expired.
 async function endCallOf({ db, deliver, services }: ClosingTransaction, accountId: string,
   heldCall: Closing["heldCall"]): Promise<void> {
+  if (heldCall === "leave") return;
   const select = `SELECT * FROM calls WHERE state IN ('ringing', 'accepted') AND (caller = $1 OR callee = $1) FOR UPDATE`;
   const call = heldCall === "skip" ? await one<CallRow>(db, `${select} SKIP LOCKED`, [accountId])
     : heldCall === "wait" ? await withinCallWait(db, () => one<CallRow>(db, select, [accountId]))

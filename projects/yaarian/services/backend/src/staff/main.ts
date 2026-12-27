@@ -12,6 +12,22 @@ const PROBLEMS = {
   account_gone: "STAFF_ACCOUNT has no living account on its phone. Set it to the account you use now.",
   failed: "The command failed.",
 };
+const UNSEEN_CODE = "A code was stored that nobody saw. Nobody can use it.";
+const LINKED_AGAIN = "Look the handle up again in Somebody lost their phone.";
+const FINAL_DECISION: Partial<Record<import("./decisions.js").DecisionProgress, string>> = {
+  done: "The last decision was done.",
+  not_done: "The last decision was not done.",
+  code_not_made: "No code was made.",
+  already_closed: `That account was closed already. Nothing was done. ${LINKED_AGAIN}`,
+  closed_no_code: `The old account is closed. No code was made. ${LINKED_AGAIN}`,
+  closed_code_unavailable: "The old account is closed. No code was made.",
+  closed_code_lookup: "The old account is closed. No code was made. Look the handle up again.",
+  closed_code_unknown: "The old account is closed. It is not known whether a code was made; nobody can see it. "
+    + LINKED_AGAIN,
+  code_unseen: `${UNSEEN_CODE} Make a new one from Make an invitation code.`,
+  linked_code_unseen: `${UNSEEN_CODE} ${LINKED_AGAIN}`,
+  closed_code_unseen: `The old account is closed. ${UNSEEN_CODE} ${LINKED_AGAIN}`,
+};
 class Refused extends Error {
   constructor(readonly problem: keyof typeof PROBLEMS) { super(problem); }
 }
@@ -54,11 +70,13 @@ async function staffCommand(): Promise<number> {
     if (known !== "ok") throw new Refused(known === "no_account" ? "unknown_account" : "account_gone");
 
     const terminal = terminals.openTerminal(process.stdin, process.stdout);
-    let decisionState: "idle" | "running" | "done" | "not_done" | "not_known" = "idle";
+    let decisionState: import("./decisions.js").DecisionProgress = "idle";
     let endedBySignal = false;
     try {
       await runMenu({ terminal, pool, reader: { staff: staff!, ...account && { account } },
-        retentionDays: config.REPORT_RETENTION_DAYS, adultsOnly: adults === "on", act: decisionsOn(pool, staff!),
+        retentionDays: config.REPORT_RETENTION_DAYS, adultsOnly: adults === "on",
+        invitationRequired: config.INVITATION_REQUIRED, isInterrupted: () => terminal.gone(),
+        act: decisionsOn(pool, staff!),
         onDecision: (state) => { decisionState = state; } });
       return 0;
     } catch (error) {
@@ -71,9 +89,7 @@ async function staffCommand(): Promise<number> {
     } finally {
       terminal.clear();
       if (endedBySignal && decisionState !== "idle") {
-        const line = decisionState === "done" ? "The last decision was done."
-          : decisionState === "not_done" ? "The last decision was not done."
-            : "It is not known whether the last decision was done. Look again in a minute.";
+        const line = FINAL_DECISION[decisionState] ?? "It is not known whether the last decision was done. Look again in a minute.";
         terminal.print([line]);
       }
       terminal.close();

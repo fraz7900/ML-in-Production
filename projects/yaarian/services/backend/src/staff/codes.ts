@@ -15,8 +15,10 @@ import { sayEnded } from "./tell.js";
 const ERASE_WITHIN_SECONDS = 30 * (DAY_MS / 1000);
 const DAY_SECONDS = DAY_MS / 1000;
 
-export type InviteAnswer = "done" | "barred" | "still_living" | "not_found" | "busy" | "not_stored" | "unsure";
+export type InviteAnswer = "done" | "barred" | "still_living" | "not_found" | "busy" | "not_stored" | "unsure" | "left" | "changed";
 export type InviteResult = { answer: "done"; code: InvitationCode } | { answer: Exclude<InviteAnswer, "done"> };
+export interface InviteConfirmation { stillHere?: () => boolean; shownAccountId?: string }
+class InvitationAbandoned extends Error {}
 
 export type CloseAnswer = "done" | "already" | "barred" | "not_found" | "busy" | "not_stored" | "unsure";
 export interface CloseResult { answer: CloseAnswer; successor?: string }
@@ -29,7 +31,7 @@ export interface CloseResult { answer: CloseAnswer; successor?: string }
 export async function makeInvitation(
   services: DecisionServices,
   staff: string,
-  { days, after }: { days: number; after: string | "nobody" },
+  { days, after, stillHere, shownAccountId }: { days: number; after: string | "nobody" } & InviteConfirmation,
 ): Promise<InviteResult> {
   if (!Number.isFinite(days) || days <= 0) return { answer: "not_stored" };
   let wrote = false;
@@ -45,22 +47,26 @@ export async function makeInvitation(
         if (row.status === "suspended" || row.status === "banned") return { answer: "barred" };
         if (row.status !== "closed") return { answer: "still_living" };
         if (row.line_id !== null) {
-          if (await one(db, "SELECT 1 FROM accounts WHERE line_id = $1 AND status <> 'closed'", [row.line_id])) {
-            return { answer: "still_living" };
-          }
+          // Whichever account of the line was named: what the living one is, is what staff are told (F-T-053-534).
+          const living = await one<{ status: string }>(db,
+            "SELECT status FROM accounts WHERE line_id = $1 AND status <> 'closed'", [row.line_id]);
+          if (living) return { answer: living.status === "active" ? "still_living" : "barred" };
           target = (await one<{ id: string }>(db,
-            "SELECT id FROM accounts WHERE line_id = $1 AND status = 'closed' ORDER BY closed_at DESC NULLS LAST, id DESC LIMIT 1",
+            "SELECT id FROM accounts WHERE line_id = $1 AND status = 'closed' ORDER BY lock_seq DESC LIMIT 1",
             [row.line_id]))!.id;
         } else {
           target = after;
         }
+        if (shownAccountId !== undefined && target !== shownAccountId) return { answer: "changed" };
       }
       const code = await createInvitation(db, days * DAY_SECONDS, target);
       await writeStaffLog(db, { staff, action: "invite" });
+      if (stillHere?.() === false) throw new InvitationAbandoned();
       wrote = true;
       return { answer: "done", code };
     }, DECISION_BUDGET_MS);
   } catch (error) {
+    if (error instanceof InvitationAbandoned) return { answer: "left" };
     if (wrote) return { answer: "unsure" };
     return { answer: error instanceof HttpError && error.status === 503 ? "busy" : "not_stored" };
   }
@@ -88,7 +94,8 @@ export async function closeForPerson(services: Services, staff: string, accountI
       const SILENT: Deliver = Object.assign(() => undefined, { required: () => undefined });
       const closed = await closeAccount({ db, deliver: SILENT, services }, key, {
         onlyIf: "not-closed",
-        heldCall: "wait",
+        // As for a suspension: the running server ends the call and tells, woken by what `sayEnded` says (F-T-053-532).
+        heldCall: "leave",
         mark: "none",
         erase: "nothing",
         between: async () => {

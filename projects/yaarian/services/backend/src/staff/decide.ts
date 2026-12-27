@@ -33,7 +33,7 @@ export interface ExpectedAccount {
   reason: string | null;
   until: Date | null;
   deletedByPerson: boolean;
-  barLogN?: string | null | undefined;
+  barLogN: string | null;
 }
 // `successor`: the account meant was closed meanwhile, and the decision concerns the living one of its line.
 export interface Decision { answer: DecisionAnswer; successor?: string }
@@ -99,7 +99,7 @@ async function matchesExpected(db: PoolClient, id: string, status: Living["statu
        CASE WHEN status IN ('suspended', 'banned') THEN (SELECT l.n::text FROM staff_log l
          WHERE l.account_id = $1 AND l.action IN ('suspend', 'ban') ORDER BY l.n DESC LIMIT 1) END AS "barLogN"
      FROM accounts WHERE id = $1`, [id]))!;
-  if (expected.barLogN !== undefined && row.barLogN !== expected.barLogN) return false;
+  if (row.barLogN !== expected.barLogN) return false;
   return row.reason === expected.reason
     && (row.until?.getTime() ?? null) === (expected.until?.getTime() ?? null)
     && row.deleted === expected.deletedByPerson;
@@ -205,13 +205,15 @@ export function lift(services: DecisionServices, staff: string, accountId: strin
 }
 
 // T-055: `seen` is the text that was on the screen, and only that text is emptied; one statement compares and empties, so a
-// bio written meanwhile stays. The person may write a new one. No event: nothing the app holds says whether a bio is there.
-export function emptyBio(services: DecisionServices, staff: string, accountId: string, seen: string): Promise<Decision> {
+// bio written meanwhile stays. When `expectedAccountId` is given, another account of the same phone is refused (F-T-055-182).
+export function emptyBio(services: DecisionServices, staff: string, accountId: string, seen: string,
+  expectedAccountId?: string): Promise<Decision> {
   return decide(services, async (db) => {
     const found = await lockLiving(db, accountId);
     if (typeof found === "string") return { answer: found };
     const successor = found.successor !== undefined ? { successor: found.successor } : {};
     const id = found.key.accountId;
+    if (expectedAccountId !== undefined && id !== expectedAccountId) return { answer: "changed", ...successor };
     // A bio of a person who deleted the account is not shown, so none was on the screen.
     const emptied = await one(db, `UPDATE accounts SET bio = '' WHERE id = $1 AND bio = $2 AND bio <> ''
       AND NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) RETURNING id`, [id, seen]);
@@ -225,30 +227,17 @@ export function emptyBio(services: DecisionServices, staff: string, accountId: s
 }
 
 export function preserve(services: DecisionServices, staff: string, reportId: string,
-  expected?: { preserved: boolean; closed?: boolean }): Promise<Decision> {
+  expected?: { preserved: boolean; closed: boolean }): Promise<Decision> {
   return decide(services, async (db) => {
     if (!ReportId.safeParse(reportId).success) return { answer: "not_found" };
     if (expected?.preserved) {
       const row = await one<{ preserved: boolean; closed: boolean }>(db,
         "SELECT preserved, closed_at IS NOT NULL AS closed FROM reports WHERE id = $1", [reportId]);
       if (!row) return { answer: "not_found" };
-      if (expected.closed !== undefined && row.closed !== expected.closed) return { answer: "changed" };
+      if (row.closed !== expected.closed) return { answer: "changed" };
       return { answer: row.preserved ? "already" : "changed" };
     }
-    if (expected && expected.closed !== undefined) {
-      const result = await db.query(`
-        UPDATE reports SET preserved = true, preserved_at = statement_timestamp(),
-          retain_until = GREATEST(retain_until, statement_timestamp() + interval '8760 hours')
-        WHERE id = $1 AND NOT preserved AND (closed_at IS NOT NULL) = $2
-      `, [reportId, expected.closed]);
-      if (result.rowCount !== 1) {
-        const exists = Boolean(await one(db, "SELECT 1 FROM reports WHERE id = $1", [reportId]));
-        return { answer: !exists ? "not_found" : "changed" };
-      }
-      await writeStaffLog(db, { staff, action: "preserve", reportId });
-      return { answer: "done" };
-    }
-    if (!await preserveReport(db, reportId)) {
+    if (!await preserveReport(db, reportId, expected?.closed)) {
       const exists = Boolean(await one(db, "SELECT 1 FROM reports WHERE id = $1", [reportId]));
       return { answer: !exists ? "not_found" : expected ? "changed" : "already" };
     }
