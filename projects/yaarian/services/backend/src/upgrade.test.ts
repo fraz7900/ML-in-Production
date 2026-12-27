@@ -19,14 +19,18 @@ const upgradeRequest = (path: string, method = "GET") => [`${method} ${path} HTT
   "Upgrade: websocket", "Sec-WebSocket-Version: 13", `Sec-WebSocket-Key: ${Buffer.alloc(16).toString("base64")}`, "", ""].join("\r\n");
 const held = (app: FastifyInstance) => new Promise<number>((resolve) => app.server.getConnections((_error, count) => resolve(count)));
 const acceptedConnections = new WeakMap<FastifyInstance, number>();
-async function within<T>(app: FastifyInstance, ms: number, read: () => T | Promise<T>,
-  ready: (value: T) => boolean = () => false, expectedConnections = 1): Promise<T> {
-  const turnMs = 10;
+async function waitForAcceptance(app: FastifyInstance, expectedConnections = 1) {
   const acceptBy = performance.now() + 5_000;
   while ((acceptedConnections.get(app) ?? 0) < expectedConnections) {
     if (performance.now() >= acceptBy) throw new Error(`Server did not accept ${expectedConnections} connection(s)`);
-    await pause(turnMs);
+    await pause(10);
   }
+}
+
+async function within<T>(app: FastifyInstance, ms: number, read: () => T | Promise<T>,
+  ready: (value: T) => boolean = () => false, expectedConnections = 1): Promise<T> {
+  await waitForAcceptance(app, expectedConnections);
+  const turnMs = 10;
   // Count turns so a stalled worker still gets to observe the server after it resumes.
   // The limit is counted in turns, so it may take a little longer on the clock.
   for (let turn = 0; turn < ms / turnMs; turn++) {
@@ -148,11 +152,13 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
   ])("lets go after the time limit where the answer never goes out: %s", { timeout: 100_000 }, async (_name, body) => {
     const app = build();
     app.get("/v1/test-stuck", async () => body ?? new Promise(() => undefined));
+    const acceptedAt = new Promise<number>((resolve) => app.server.once("connection", () => resolve(performance.now())));
     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck"), false);
+    await waitForAcceptance(app);
     await pause(500);
     expect(await held(app)).toBe(1);
-    const after = await letGo(app, 3 * TEST_UPGRADE_LIMIT_MS);
-    expect(after).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 1_000);
+    expect(await letGo(app, 3 * TEST_UPGRADE_LIMIT_MS)).not.toBeNull();
+    expect(performance.now() - await acceptedAt).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 500);
   });
 
   it("keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer", async () => {
@@ -237,11 +243,11 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     }
   });
 
-  it("answers an ordinary refused request and leaves its kept-alive connection usable", async () => {
+  it.each([0, 300])("answers an ordinary refused request and leaves its kept-alive connection usable with a %i ms reuse delay", async (delay) => {
     const app = build("2.0.0");
     const one = client(await startServer(app, 0), "GET /v1/discovery HTTP/1.1\r\nHost: x\r\n\r\n");
     await expectStatus(app, 300, one.status, "HTTP/1.1 403 Forbidden");
-    await pause(300);
+    if (delay > 0) await pause(delay);
     one.socket.write("GET /v1/catalog HTTP/1.1\r\nHost: x\r\nClient-Version: 2.0.0\r\n\r\n");
     const answered = () => one.answer().includes("HTTP/1.1 200 OK");
     expect(await within(app, 300, answered, (value) => value)).toBe(true);
@@ -284,15 +290,16 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     await expectStatus(app, 300, one.status, "HTTP/1.1 503 Service Unavailable");
   });
 
-  it("opens a real WebSocket on a connection whose earlier request is answered", async () => {
+  it.each([0, 300])("opens a real WebSocket on a connection whose earlier request is answered with a %i ms reuse delay", async (delay) => {
     const app = build();
     const port = await startServer(app, 0);
     const made = await app.inject({ method: "POST", url: "/v1/accounts", payload: { installId: randomUUID(),
-      handle: "upgrade_used", clientVersion: "2.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true } });
+      handle: delay === 0 ? "upgrade_immediate" : "upgrade_delayed",
+      clientVersion: "2.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true } });
     const { sessionToken } = RegisterResponse.parse(made.json());
     const one = client(port, plain);
     await expectStatus(app, 300, one.status, "HTTP/1.1 200 OK");
-    await pause(300);
+    if (delay > 0) await pause(delay);
     one.socket.write(upgradeRequest("/v1/events").replace("\r\n\r\n",
       `\r\nSec-WebSocket-Protocol: yaarian.v1, ${sessionToken}\r\n\r\n`));
     const switched = () => one.answer().includes("HTTP/1.1 101 ");

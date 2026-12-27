@@ -281,7 +281,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
       const id = await stored(a!, b!);
       const closes = [await closing(a!, "one"), await closing(b!, "two"), await closing(c!, "three")];
       const key = await holdKey();
-      const saying = await park("slow_yes", yes(b!, id));
+      const saying = await park("slow_yes", yes(b!, id), "advisory", true);
       const first = await park("one", closes[0]!).catch(async (error: unknown) => {
         if (saying.done() && String(await answered(saying.promise)).startsWith("503")) return undefined;
         throw error;
