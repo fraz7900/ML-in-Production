@@ -473,7 +473,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
         expect((await people.send("DELETE", "/v1/account", person)).statusCode).toBe(200);
         return "e";
       }, "b", "b", "q"])).join("\n");
-      expect(out).toContain("The person no longer has an account. Nothing was done.");
+      expect(out).toContain("That account was closed or deleted. Nothing was done.");
       expect(out).not.toContain("When it was read, the bio was empty.");
       expect(out).not.toContain("The bio that is emptied:");
     } finally {

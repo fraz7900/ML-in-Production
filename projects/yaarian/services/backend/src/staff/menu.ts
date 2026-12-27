@@ -145,7 +145,6 @@ async function lostPhone(state: MenuState): Promise<DecisionOutcome> {
     return shownKept(notice, kept);
   }
   if (found.answer !== "shown") return wordOutcome(found.answer);
-  if (state.sticky) terminal.print([state.sticky]);
   state.sticky = "";
   const person = found.view;
   if (person.own) return shownKept("That is your own account. No decision about it is made here.", "No decision about it is made here.");

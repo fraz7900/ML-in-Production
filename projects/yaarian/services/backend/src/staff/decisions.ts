@@ -88,7 +88,7 @@ const REASONS: Record<AccountStatusReason, string> = {
 const ANSWERS: Record<Decision["answer"], string> = {
   done: "Done.",
   not_found: "That is not there any more. Nothing was done.",
-  no_living_account: "The person no longer has an account. Nothing was done.",
+  no_living_account: "That account was closed or deleted. Nothing was done.",
   already: "Already so. Nothing was done.",
   banned: "The person is banned. Nothing was done.",
   bad_end: "That end is not possible. Nothing was done.",
@@ -169,7 +169,7 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
   const hint = retryHint ? " Look again in a minute." : "";
   if ("accountId" in about) {
     const now = await accountStateNow(pool, reader, about.accountId);
-    if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
+    if (now.answer !== "shown") return `What was true then could not be read. Look again before doing anything.${hint}`;
     if ("gone" in now.view) return `Right after that, it was not there any more.${hint}`;
     const detail = [
       ...now.view.reason ? [`Reason: ${said(now.view.reason)}.`] : [],
@@ -179,15 +179,15 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
   }
   if ("bioOf" in about) {
     const fresh = await readAccountConfirm(pool, reader, about.bioOf);
-    if (fresh.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
+    if (fresh.answer !== "shown") return `What was true then could not be read. Look again before doing anything.${hint}`;
     if (fresh.view.deletedByPerson || fresh.view.status === "closed") {
-      return `The person no longer has an account.${hint}`;
+      return `That account was closed or deleted.${hint}`;
     }
     const state = fresh.view.bio === "" ? "was empty" : fresh.view.bio === about.seenBio ? "had the same text" : "had other text";
     return `Right after that, the bio ${state}.${hint}`;
   }
   const now = await stateNow(pool, reader, { reportId: about.reportId });
-  if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
+  if (now.answer !== "shown") return `What was true then could not be read. Look again before doing anything.${hint}`;
   const { view } = now;
   if ("gone" in view) return `Right after that, it was not there any more.${hint}`;
   if ("bioEmpty" in view) return `Right after that, the bio ${view.bioEmpty ? "was empty" : "had other text"}.${hint}`;

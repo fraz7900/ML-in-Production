@@ -264,7 +264,7 @@ describe.skipIf(skipDbTests)("Staff command K3l reproductions", { timeout: 60_00
       const output = (await play(["1", "1", "e", "empty", "b", "b", "q"], pool)).join("\n");
       expect(lost).toBe(true);
       expect(output).toContain("not known");
-      expect(output).toContain("The person no longer has an account.");
+      expect(output).toContain("That account was closed or deleted.");
       expect(output).not.toContain("Nothing was done.");
     } finally {
       await app.close();

@@ -145,7 +145,7 @@ describe.skipIf(skipDbTests)("T-053 K3b2: the decisions of the command", { timeo
   it.each<[Decision["answer"], string]>([["busy", "Busy. Nothing was done. Try again."],
     ["not_stored", "It did not work. Nothing was done."], ["already", "Already so. Nothing was done."],
     ["banned", "The person is banned. Nothing was done."],
-    ["no_living_account", "The person no longer has an account. Nothing was done."],
+    ["no_living_account", "That account was closed or deleted. Nothing was done."],
     ["not_found", "That is not there any more. Nothing was done."],
     ["bad_end", "That end is not possible. Nothing was done."],
     ["call_ending", "A call of this person is just being ended. Nothing was done. Try again in a few seconds. "

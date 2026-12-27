@@ -144,7 +144,7 @@ describe.skipIf(skipDbTests)("T-053 K3j (T-055 b2): red reproductions", { timeou
       "b", "b", "q",
     ]);
     expect(out).not.toContain("Right after that, the bio had other text.");
-    expect(out).toContain("no longer has an account");
+    expect(out).toContain("That account was closed or deleted.");
   });
 
   it("550: empty bio after a done preserve resets onDecision to idle before asking", async () => {

@@ -89,9 +89,9 @@ describe.skipIf(skipDbTests)("Staff command K3m shown vs kept sorting", { timeou
     {
       name: "no_living_account",
       answer: { answer: "no_living_account" as const },
-      shown: "The person no longer has an account. Nothing was done.",
+      shown: "That account was closed or deleted. Nothing was done.",
       kept: "Nothing was done.",
-      dropped: "The person no longer has an account.",
+      dropped: "That account was closed or deleted.",
     },
     {
       name: "already",
