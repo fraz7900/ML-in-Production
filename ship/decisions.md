@@ -6922,3 +6922,10 @@ six are the recommended options"). The operator's message, quoted:
 
 - Use of D-269 (orchestrator, 2026-12-26 21:40 EST): T-053 K3o is FAIL in round 2 (T-053.64) on one regression, F-T-053-840: after Ctrl-Z and fg at one of two moments the notice of the last decision is missing on the confirmation page. One narrow pass K3p follows, one place in `menu.ts` plus tests. If it fails again on a MAJOR, it goes to the user as a numbered question.
 - Builder choice (D-237, D-281; orchestrator, same time): K3p goes to Sol on codex-academic, not to Gemini Helium: Gemini has about 12 % of its week left and the stop is at 10 %.
+
+### State, 2026-12-26 22:05 EST (orchestrator)
+- Erasing job with F6f at `b5934c493ae7d73b30f855bf5b09ca47450214b9`: Opus PASS (T-052.68, no finding) and Astra PASS (T-052.69; MINOR F-T-052-816: a fault only in the built `dry-run` is no longer noticed; 817: the README should say "read or advance the erase line"; both backlog). My own full server run on a clean copy: 3,251 passed, 10 skipped. Erasing stays off until the independent test F7 has passed.
+- Staff command K3p at `aff002ca572fce5f6dc29f2fa9e55d3982492585` (repair of F-T-053-840 and 841, narrow pass under D-269): my own run of the staff tests and the lock scan on a clean copy: 964 passed, typecheck and lint clean. Fresh Astra and fresh Opus are reading it.
+- App F5g at `d8b6aeadc626bc7d3624d8e2e000c987ff70729b` (repair of F-T-048-795 and 796): my own run of the whole app suite: 4,143 passed, 10 todo, typecheck and lint clean. One argument of the older test 701 was changed with my approval (`T-048/f5g-brief.md` says why; no assertion changed). Fresh Astra and fresh Opus are reading it.
+- Next: J5a joins the server (`e13b55f1`) and the erasing job (brief `T-051/j5a-brief.md`); F7 is then written on the joined tree instead of on `b5934c49`.
+- Builder choice (D-237, D-281): J5a goes to Sol on codex-academic, thinking medium, not to Gemini Helium: Gemini had 12 % of its week left at 21:22 and the stop is at 10 %.

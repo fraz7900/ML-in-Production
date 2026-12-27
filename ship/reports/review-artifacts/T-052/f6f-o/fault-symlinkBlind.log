@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6f-o/c/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed
+ ↓ src/safety/erase/closings.test.ts > F6 closings > handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING and with ERASING=all (588)
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING and with ERASING=all (588)
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594)
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 244ms
+ ↓ src/build.test.ts > the built server > holds no test, test helper or seed file
+ ✓ src/build.test.ts > the built server > prints usage and exits 1 when the built erase command gets a wrong word 96ms
+ ↓ src/build.test.ts > the built server > starts with node alone in an empty folder, applies every migration and closes on SIGTERM
+ ↓ src/build.test.ts > the built server > still answers a request that is open at the SIGTERM
+ ↓ src/build.test.ts > the built server > ends soon on SIGTERM while it starts
+ ↓ src/build.test.ts > the built server > ends soon on SIGTERM while it starts, also as process 1
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 5000ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 6191ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 2079ms
+ × src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 567ms
+   → expected +0 to be 1 // Object.is equality
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605) 1566ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 1702ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 2261ms
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 8 passed | 15 skipped (24)
+   Start at  21:58:15
+   Duration  14.65s (tests 91%, transform 6%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/safety/erase/f6b.test.ts:223:30
+    221|         timeout: 10_000,
+    222|       });
+    223|       expect(viaLink.status).toBe(1);
+       |                              ^
+    224|       expect(viaLink.stdout).toMatch(/usage:/);
+    225|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

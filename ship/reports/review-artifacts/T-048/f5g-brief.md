@@ -18,3 +18,5 @@ Run the app's whole suite in two shards side by side, typecheck and lint. Older 
 
 **Settled after the second read-back:** two real 204s are two accepted reports. If the first answer comes under a cover, two thanks are allowed (as since F-T-048-760); one test pins it down. Never two for one accepted report, never none.
 **And:** half 1 holds only while the form itself is drawn, not while its Block confirmation stands in its place: then the app queues the thanks as today and says it once afterwards (one test, both systems). The same order with words, or with a failed line, is older: backlog, unchanged here. An order that the start commit also does wrong is noted, not repaired.
+
+**Settled after the stop on test 701 (`t033-s3f-two-lines.test.ts`):** the repair stays; the test's hand-made receipt gets `unseen = true`, as `api.lateSuccess` gives it in the app; no assertion changes, its own commit, shown green on the start code and with the repair. Reason: a report receipt with `unseen = false` is always the sender's own answer or an inherited one, and only one report is on its way at a time (D-466). Reviewers: check this reason.

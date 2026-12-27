@@ -1,0 +1,203 @@
+prior without build backend/dist exists=false run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/review.config.mjs --reporter=verbose src/safety/erase/f6b.test.ts src/safety/erase/f6d.test.ts src/safety/erase/closings.test.ts -t refuses extra args|751: CLI|as a real process
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/clean/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late
+ ↓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+ × src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 58ms
+   → expected 'node:internal/modules/cjs/loader:1568…' to be 'erasing_setting_required' // Object.is equality
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING and with ERASING=all (588)
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING and with ERASING=all (588)
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594)
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600)
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592)
+ × src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 59ms
+   → expected '' to match /usage:/
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605)
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594)
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548)
+ ↓ src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed
+ ↓ src/safety/erase/closings.test.ts > F6 closings > handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes
+ × src/safety/erase/closings.test.ts > F6 closings > runs dist/safety/erase/main.js as a real process for check, dry-run, go-on, wrong arg and missing db 1204ms
+   → expected 1 to be +0 // Object.is equality
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 15 skipped (18)
+   Start at  21:59:58
+   Duration  3.81s (tests 38%, transform 35%, import 27%, worker 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/closings.test.ts > F6 closings > runs dist/safety/erase/main.js as a real process for check, dry-run, go-on, wrong arg and missing db
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/closings.test.ts:172:26
+    170|
+    171|       const dry = run("dry-run");
+    172|       expect(dry.status).toBe(0);
+       |                          ^
+    173|       expect(dry.stdout.trim()).toBe("due_chats=1 due_messages=1");
+    174|       expect(dry.stdout).not.toContain("TOP_SECRET_CLI");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604)
+AssertionError: expected '' to match /usage:/
+
+- Expected:
+/usage:/
+
++ Received:
+""
+
+ ❯ src/safety/erase/f6b.test.ts:201:25
+    199|     });
+    200|     expect(help.status).toBe(1);
+    201|     expect(help.stdout).toMatch(/usage:/);
+       |                         ^
+    202|
+    203|     // Invalid settings: fixed word, no stack trace.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing
+AssertionError: expected 'node:internal/modules/cjs/loader:1568…' to be 'erasing_setting_required' // Object.is equality
+
+- Expected
++ Received
+
+- erasing_setting_required
++ node:internal/modules/cjs/loader:1568
++   throw err;
++   ^
++
++ Error: Cannot find module '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/clean/projects/yaarian/services/backend/dist/safety/erase/main.js'
++     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
++     at Module._load (node:internal/modules/cjs/loader:1341:5)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
++     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
++     at node:internal/main/run_main_module:33:47 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++
++ Node.js v24.21.0
+
+ ❯ src/safety/erase/f6d.test.ts:557:31
+    555|     });
+    556|     expect(res.status).toBe(1);
+    557|     expect(res.stderr.trim()).toBe("erasing_setting_required");
+       |                               ^
+    558|   });
+    559| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+prior without build exit=1  Test Files  3 failed (3)       Tests  3 failed | 15 skipped (18)    Duration  3.81s (tests 38%, transform 35%, import 27%, worker 1%)
+literal backend/dist exists=false run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/review.config.mjs --reporter=verbose src/safety/erase/f6b.test.ts -t refuses extra args
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/clean/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING and with ERASING=all (588)
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING and with ERASING=all (588)
+ ↓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594)
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600)
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592)
+ × src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 1044ms
+   → expected +0 to be 1 // Object.is equality
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605)
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594)
+ ↓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548)
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  22:00:02
+   Duration  2.37s (tests 46%, transform 39%, import 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/safety/erase/f6b.test.ts:223:30
+    221|         timeout: 10_000,
+    222|       });
+    223|       expect(viaLink.status).toBe(1);
+       |                              ^
+    224|       expect(viaLink.stdout).toMatch(/usage:/);
+    225|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+literal exit=1  Test Files  1 failed (1)       Tests  1 failed | 8 skipped (9)    Duration  2.37s (tests 46%, transform 39%, import 14%)
+listFailureSilent backend/dist exists=false run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/review.config.mjs --reporter=verbose src/safety/erase/f6f.test.ts
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/clean/projects/yaarian/services/backend
+
+ × src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails 1052ms
+   → expected [] to deeply equal [ 'erase_failed' ]
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  22:00:05
+   Duration  2.64s (tests 42%, transform 41%, import 17%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails
+AssertionError: expected [] to deeply equal [ 'erase_failed' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_failed",
+- ]
++ []
+
+ ❯ src/safety/erase/f6f.test.ts:28:19
+     26|
+     27|     expect(listFailures).toBe(1);
+     28|     expect(words).toEqual(["erase_failed"]);
+       |                   ^
+     29|   } finally {
+     30|     await suite.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+listFailureSilent exit=1  Test Files  1 failed (1)       Tests  1 failed (1)    Duration  2.64s (tests 42%, transform 41%, import 17%)
+trace backend/dist exists=false run --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/review.config.mjs --reporter=verbose src/safety/erase/f6f.test.ts
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f-s/clean/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails 1177ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  22:00:08
+   Duration  2.43s (tests 51%, transform 31%, import 18%)
+
+trace exit=0  Test Files  1 passed (1)       Tests  1 passed (1)    Duration  2.43s (tests 51%, transform 31%, import 18%)
+backend/dist still absent
+dropped yaarian_f6fs_test

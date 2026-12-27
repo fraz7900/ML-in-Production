@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "b5934c493ae7d73b30f855bf5b09ca47450214b9",
+  "base": "1155aa46e205ff3db74ffcea33e21226bc8bf068",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "4b98449b-6649-4699-a30a-e5b76e06dc67"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/invitations.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/app-wiring.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/chat-step.ts",
+    "projects/yaarian/services/backend/src/safety/erase/closings.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/ended.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b-hold.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6b.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c-ab.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c-d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6c.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d-guards.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6e.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/f6f.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/line.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.test.ts",
+    "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+    "projects/yaarian/services/backend/src/safety/erase/main.ts"
+  ],
+  "written_at": "2026-12-27T03:02:24.757904+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "b5934c493ae7d73b30f855bf5b09ca47450214b9",
+    "base": "1155aa46e205ff3db74ffcea33e21226bc8bf068",
+    "delta_base": "10feaa11241e65f13742db62d14a9427874803a7",
+    "verdict": "PASS",
+    "summary": "PASS for 1155aa46..b5934c49, carrying forward the F6e reviews through 10feaa11 and reviewing the six-file F6f delta. No product changes or open new or regressed gating finding. All 63 erase tests passed without backend dist and all six build tests passed with a stale command planted before the build. Two MINOR findings. GitHub CI not verified.",
+    "previous": [
+      {
+        "id": "F-T-052-730",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] clean.log shows no backend dist or previous Vitest cache at start, 63/63 passing, still no dist. All three prior CLI cases failed without dist in faults.log. Each original assertion remains, including output checks alongside status 1. Literal path comparison broke the real main.ts symlink case at viaLink.status. build.log shows a stale exit-42 executable replaced by build:server, then the new exact usage and status check passed. See 816 for narrower coverage of compiled behavior."
+      },
+      {
+        "id": "F-T-052-731",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] marks.log records SELECT 1 for lateness then SELECT f.id, to_char(...) for the unmarked due list. Only the latter matches. Removing only the warning in its catch reached the mark, passed listFailures === 1 and failed on [] versus [erase_failed]. The clean and traced controls passed."
+      },
+      {
+        "id": "F-T-052-732",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] README now names the three requested read failures and directs the operator to the database, consistent with loop.ts and the F6e hear-result cases. See 817 for a separate failure after the line was read."
+      }
+    ],
+    "findings": [
+      {
+        "id": "F-T-052-816",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/build.test.ts",
+        "line": 89,
+        "title": "The built command can fail on valid input while the CLI tests pass",
+        "evidence": "[ordinary mistake] A scratch fault made only the emitted .js exit 42 on dry-run. The built bogus case and all three source CLI tests passed. The prior closings test failed at line 172 on that same executable. The wrong-word branch exits before settings and database work. The brief explicitly accepts source coverage there, and the fault is synthetic. One built dry-run against a migrated fixture would cover a valid invocation.",
+        "test": "data/f6f-s/faults.mjs compiled mode, compiled.log and marks.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-052-817",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 447,
+        "title": "The erase line can be read successfully and still produce erase_failed",
+        "evidence": "[ordinary mistake] loop.ts:98–108 catches the entire advanceLine transaction. A deferred trigger in an isolated fixture rejected COMMIT after the statement returned the line. With erasing off there was no late check, list or pair step, yet the loop emitted erase_failed. The database advice still applies. Say 'read or advance the erase line' to cover a failed write or commit.",
+        "test": "data/f6f-s/line.mts and line.log",
+        "decision": null
+      }
+    ],
+    "checks": {
+      "scope": "git diff --check clean. Only backend README.md, src/build.test.ts and src/safety/erase/{closings,f6b,f6d,f6f}.test.ts changed. No prior product findings reopened.",
+      "order": "yaarian.yml and test:m1 build shared before backend tests. Backend typecheck emits nothing. Only build.test.ts uses backend dist in server tests and builds it in beforeAll. staff/main.ts has a comment. scripts/e2e-built.ts runs under test:built after an explicit build. check-image.ts checks image paths. e2e-media-tcp.test.ts loads tsx's own dist.",
+      "cleanup": "Dropped yaarian_f6fs_test by full name after each batch. Tracked tree unchanged. Evidence retained under data/f6f-s/."
+    },
+    "not_verified": "GitHub CI not verified. No independent full suite, lint, typecheck, fresh dependency install, concurrent CI workers or repeat of earlier product rounds. Existing local packages linked into an archive with fresh shared output."
+  }
+}
