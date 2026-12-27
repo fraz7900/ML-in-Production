@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6b.test.ts (9 tests | 1 failed) 5592ms
+   ❯ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     × writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 2308ms
+
+ Test Files  1 failed | 5 passed (15)
+      Tests  1 failed | 21 passed | 5 skipped (32)
+   Start at  21:15:48
+   Duration  16.05s (tests 94%, import 3%, transform 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600)
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/safety/erase/f6b.test.ts:122:80
+    120|       // Check also sees late=1, oldest_hours ~ 100, clock/line/would_…
+    121|       const out: string[] = [];
+    122|       expect(await runEraseCommand(suite.pool, ["check"], (s) => out.p…
+       |                                                                                ^
+    123|       const text = out.join("\n");
+    124|       expect(text).toMatch(/late=1/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

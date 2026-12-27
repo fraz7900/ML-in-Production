@@ -1,0 +1,90 @@
+{
+  "summary": "FAIL at 10feaa11, for one finding in the tests: F-T-052-730 (MAJOR). Three command tests, two of them new, need a server build that nothing makes first, so the required yaarian check cannot be green on a clean checkout. No defect found in the product code: nothing erased too early or that must stay, the row is free at about one second with its old value, the mark holds for every DateStyle and time zone tried. Two MINOR findings (731 a missing test, 732 a README line). The repair of 730 touches tests only and was tried: green.",
+  "verdict": "FAIL",
+  "head": "10feaa11241e65f13742db62d14a9427874803a7",
+  "base": "1155aa46e205ff3db74ffcea33e21226bc8bf068",
+  "findings": [
+    {
+      "id": "F-T-052-730",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f6d.test.ts",
+      "line": 17,
+      "title": "Command tests start dist/safety/erase/main.js, but nothing builds it first: red on a clean checkout, and an old dist is tested without a word",
+      "evidence": "[ordinary mistake] Broken rule: PROJECT.md, a change lands only when its required checks pass, yaarian among them. f6b.test.ts:23 and f6d.test.ts:17 (new in this diff) and closings.test.ts:16 (already so at 1155aa46, pre-existing) start the built command. The yaarian workflow runs npm ci, typecheck, lint, test:m1 and builds only packages/shared; the orchestrator confirmed this. Only src/build.test.ts builds the server, and without a cache Vitest starts the largest files first: f6d 19th, f6b 50th, closings 85th, build.test 115th of 236. Reproduced on a clean copy of the head (git archive, no dist): 3 failed, 18 passed, 2 skipped, 'Cannot find module .../dist/safety/erase/main.js'. With the build present: 62 of 62. Second effect: with an old dist these tests judge old code. Not run: the workflow itself and the whole suite on a clean copy.",
+      "test": "data/f6e-o/clean.mjs with clean.log (red); data/f6e-o/plant-none.log (green with a build); data/f6e-o/repair.mjs with repair.log (green with the repair)",
+      "decision": "Smallest repair I accept: (1) the three tests start src/safety/erase/main.ts with node --import tsx, the symlink case too, with a link named main.ts; tried on the clean copy, 71 of 71 in six files. (2) One assertion in build.test.ts, after its build: node dist/safety/erase/main.js with a wrong word prints the usage and exits 1. Without (2) something is lost: build.test.ts starts only dist/index.js, so nothing would prove that the built command, the form the operator uses, loads and runs at all. With (2) what is lost is small: settings, symlink and database cases run on the source only. Change the title and the head comment of closings.test.ts, which name dist. (2) itself was not tried."
+    },
+    {
+      "id": "F-T-052-731",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/loop.ts",
+      "line": 124,
+      "title": "No test asks that a failing list of due chats is said (erase_failed)",
+      "evidence": "[ordinary mistake] Planted fault listFailureSilent: the emit(\"erase_failed\") after a failed dueCandidates() left out. Proven loaded 14 times, all 62 tests of src/safety/erase and src/db stay green. The product itself is right: hear.mts, first case, says erase_failed and erase_late, and check exits 1.",
+      "test": "listFailureSilent in data/f6e-o/faults.mjs, run by data/f6e-o/plant.mjs, output data/f6e-o/plant-listFailureSilent.log",
+      "decision": "One test in which only the list query fails and erase_failed is expected. Does not fail the gate."
+    },
+    {
+      "id": "F-T-052-732",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 447,
+      "title": "README explains erase_failed only as a failed step of one pair",
+      "evidence": "[ordinary mistake] The line says a step failed and that pair moved to the end of the queue. loop.ts says the same word when the line cannot be moved (107), when the question for late chats fails (103, 116) and when the list fails (124); then no pair moved and nothing at all may be erased. An operator who reads the line would take a standstill for one unlucky pair. The line itself is not changed by this diff.",
+      "test": "data/f6e-o/hear.mts, first case (list always fails); by reading for the other places",
+      "decision": "One more half sentence: or the line, the question for late chats or the list could not be read; if it stays, look at the database. Does not fail the gate."
+    }
+  ],
+  "previous": [
+    { "id": "F-T-052-578", "status": "fixed", "evidence": "holds.mts: free at 1,023 ms (1,556 before), old value, waiter really blocked; traced.mts; defer.mts, 7 kinds of put-off work; fail.mts, 24 failures" },
+    { "id": "F-T-052-780", "status": "fixed", "evidence": "bonly.mts; mark.mts: 9 DateStyles x 10 time zones x 15 moments, 0 of 2,700 wrong" },
+    { "id": "F-T-052-781", "status": "fixed", "evidence": "by reading: both waiting tests demand pg_blocking_pids, under 1,350 ms and the old value. Without the repair the trigger alone takes 1,500 ms, so they cannot be green by luck. 350 ms of room on a slow computer. The older test now proves a real wait, which it did not before, but no longer asserts the timeout value before COMMIT nor how soon the caller hears the error. The second loss I saw only in the comparison afterwards (Astra's 810)" },
+    { "id": "F-T-052-782", "status": "fixed", "evidence": "test green, demands ROLLBACK and no COMMIT; own fault rollbackFailHealthy red" },
+    { "id": "F-T-052-753", "status": "fixed", "evidence": "own fault hourEarly red; tests for the marked and the first list are there" },
+    { "id": "F-T-052-570", "status": "fixed", "evidence": "test with an exact line green; f1.mts and agedroute.mts: equality gives not_due" },
+    { "id": "F-T-052-579", "status": "fixed", "evidence": "own fault noRecount red" },
+    { "id": "F-T-052-598", "status": "fixed", "evidence": "clock.mts" },
+    { "id": "F-T-052-546", "status": "fixed", "evidence": "f1.mts: .123987 kept, exactly 24 hours twice allowed" },
+    { "id": "F-T-052-602/590", "status": "fixed", "evidence": "full.mts, small.mts: healthy pair reached behind 5,500 failing ones; own faults markStaysOnError and markOnTimeUp red" },
+    { "id": "F-T-052-591/608", "status": "fixed", "evidence": "one list a minute (loop.ts:122); plan.mts: 0.8 s with 100,000 friendships; loop.mts: p95 of live reads 1.4 ms beside a full round" },
+    { "id": "F-T-052-586/599", "status": "fixed", "evidence": "loop.mts: all three words come out of the real logger" },
+    { "id": "F-T-052-587/600", "status": "fixed", "evidence": "loop.mts: late chat behind a standing line, check exit 1; own faults checkLateGreen and lateSilentWhileWaiting red" },
+    { "id": "F-T-052-601", "status": "fixed", "evidence": "loop.mts: a hash of 26 hours, old_hashes=1, exit 1" },
+    { "id": "F-T-052-588", "status": "fixed", "evidence": "repair.log: calls-off, calls-must-end-app and invitations green on the clean copy, with the tests for a missing ERASING in staging and production" },
+    { "id": "F-T-052-589/606", "status": "fixed", "evidence": "own faults offErases, appNeverStarts and appNeverCloses red" },
+    { "id": "F-T-052-592", "status": "fixed", "evidence": "queue.mts and check output: clock, line and move are shown, go-on moves only with --yes; README true" },
+    { "id": "F-T-052-593/604", "status": "fixed", "evidence": "more.mts, repair.log: fixed words, exit 1, works through a symlink" },
+    { "id": "F-T-052-594", "status": "fixed", "evidence": "performance.now() in loop.ts and logging.ts; its test green" },
+    { "id": "F-T-052-595/752", "status": "fixed", "evidence": "README list compared with index.ts and config.ts: the new words and redis_unreachable are there" },
+    { "id": "F-T-052-603", "status": "fixed", "evidence": "queue.mts: go-on --help prints the usage, exit 1, line unchanged" },
+    { "id": "F-T-052-605", "status": "fixed", "evidence": "loop.mts: a close asked for after the list starts no step" },
+    { "id": "F-T-052-607", "status": "fixed", "evidence": "README says what is erased and what still has to be done by hand; true at this head, F4 is not in it" },
+    { "id": "F-T-052-537/547/548", "status": "fixed", "evidence": "f1.mts: 40P01 with a live server, nothing changed, second try good; fresh database without samples; README says both" },
+    { "id": "F-T-052-538", "status": "fixed", "evidence": "own faults closedBForgotten, askedAForgotten and barredErased red" },
+    { "id": "F-T-052-750", "status": "fixed", "evidence": "pairs.mts, stay.mts: check and dry-run count what the job erases" },
+    { "id": "F-T-052-751", "status": "fixed", "evidence": "more.mts: erasing_setting_required, exit 1, line unchanged" },
+    { "id": "F-T-052-536/539/550", "status": "open, MINOR, backlog", "evidence": "staff/read.ts:94 still has its own form of the permanent end. It only reads for staff and is in no goal table of F6b to F6e; it erases nothing" },
+    { "id": "F-T-052-549", "status": "not verified", "evidence": "about the order of older commits; no effect on this head seen" }
+  ],
+  "answers": {
+    "1 old points": "all goals of F6b to F6e repaired; 536/539/550 stay in the backlog",
+    "2 too early or must stay": "no: 108 random worlds, 1,100 erased, 1,492 stayed, 0 wrong; clock back and forward, two loops, bans, closed accounts; a report under way through the real route is stored with its text",
+    "3 stand still unheard": "partly verified: standing line with a late chat, failing list, missing row and database away and back are heard; the later cases of hear.mts are not verified",
+    "4 transact": "without the option 0 of 42 cases differ from the base; with it free at about 1 s, COMMIT never after a failure, released exactly once and never healthy when broken in my 24 cases. One exception I missed, from the comparison afterwards (Astra's 814, pre-existing, MINOR), true by reading db.ts:169: beforeCommit throws and its ROLLBACK is refused in the ordinary way; then the client goes back as healthy. The erasing step has no such hook",
+    "5 line": "never goes back, never jumps more than allowed, also with races beside go-on --yes",
+    "6 operator and README": "commands and words right, no name, text or id printed; README true but for 732",
+    "7 own faults": "19, one by one, each proven loaded: 18 red, 1 green (731)"
+  },
+  "notVerified": [
+    "hear.mts, every case after the first (late question fails, every step fails, line fails, database away, line waits, list takes the whole budget): that run had nothing left to erase. The repair of the probe was blocked by dcg (code 737799); the user's answer is awaited. Database away and a waiting line were seen in other probes (more.mts, loop.mts); a list that takes the whole 10 s, and steps that fail for ever until erase_late, were not.",
+    "trip.mts: in the first, very slow run 2 of 34 rounds did not finish in my bound. 189 and 149 later rounds and a repeat of the same worlds were clean. Cause not proven.",
+    "The yaarian workflow itself, the whole suite on a clean copy, typecheck and lint (the orchestrator ran the last two).",
+    "Whether the waiting tests stay green on a very slow CI computer (350 ms of room, by reading only)."
+  ]
+}

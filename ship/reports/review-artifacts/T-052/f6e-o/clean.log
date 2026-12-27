@@ -1,0 +1,95 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 1 failed) 10342ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 44ms
+ ❯ src/safety/erase/f6b.test.ts (9 tests | 1 failed) 11707ms
+   ❯ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     × refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 30ms
+ ❯ src/safety/erase/closings.test.ts (3 tests | 1 failed | 2 skipped) 1627ms
+   ❯ F6 closings (3)
+     × runs dist/safety/erase/main.js as a real process for check, dry-run, go-on, wrong arg and missing db 1626ms
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  3 failed | 18 passed | 2 skipped (23)
+   Start at  21:06:51
+   Duration  48.39s (tests 94%, import 3%, transform 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/closings.test.ts > F6 closings > runs dist/safety/erase/main.js as a real process for check, dry-run, go-on, wrong arg and missing db
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/safety/erase/closings.test.ts:172:26
+    170|
+    171|       const dry = run("dry-run");
+    172|       expect(dry.status).toBe(0);
+       |                          ^
+    173|       expect(dry.stdout.trim()).toBe("due_chats=1 due_messages=1");
+    174|       expect(dry.stdout).not.toContain("TOP_SECRET_CLI");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604)
+AssertionError: expected '' to match /usage:/
+
+- Expected:
+/usage:/
+
++ Received:
+""
+
+ ❯ src/safety/erase/f6b.test.ts:201:25
+    199|     });
+    200|     expect(help.status).toBe(1);
+    201|     expect(help.stdout).toMatch(/usage:/);
+       |                         ^
+    202|
+    203|     // Invalid settings: fixed word, no stack trace.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing
+AssertionError: expected 'node:internal/modules/cjs/loader:1568…' to be 'erasing_setting_required' // Object.is equality
+
+- Expected
++ Received
+
+- erasing_setting_required
++ node:internal/modules/cjs/loader:1568
++   throw err;
++   ^
++
++ Error: Cannot find module '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend/dist/safety/erase/main.js'
++     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
++     at Module._load (node:internal/modules/cjs/loader:1341:5)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
++     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
++     at node:internal/main/run_main_module:33:47 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++
++ Node.js v24.21.0
+
+ ❯ src/safety/erase/f6d.test.ts:557:31
+    555|     });
+    556|     expect(res.status).toBe(1);
+    557|     expect(res.stderr.trim()).toBe("erasing_setting_required");
+       |                               ^
+    558|   });
+    559| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

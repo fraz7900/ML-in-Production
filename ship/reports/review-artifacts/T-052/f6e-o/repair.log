@@ -1,0 +1,80 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > is off when unsaid in development 13ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > is off when unsaid in test 9ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > is shut and marked missing when unsaid in staging 6ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > is shut and marked missing when unsaid in production 4ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of staging with a fixed code when unsaid 1088ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > stops the start of production with a fixed code when unsaid 1083ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > refuses a new call with one answer and the same statements for every id, before anything about a pair 941ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: the invitation setting > keeps the table to its own file and takes a code before the account's insert 8ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > refuses to accept a ring from before the switch, and to repeat an accept, and makes no room 194ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > gives no token, asks LiveKit nothing for it, and refuses the join 121ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > makes no room for an accepted call whose room is still missing 118ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > opens no room for an accepted practice call while practice is switched off 40ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > still lets a ringing call be left by decline 145ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > still lets a ringing call be left by cancel 114ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > still lets a accepted call be left by end 134ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > makes a code of the contract's form and keeps only its hash, good for the time it was given 45ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets one phone in with a code, and no second one with the same code 28ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > gives every bad code the same reply, before anything about the handle 65ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 3131ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > does not use up a code when the handle is taken 28ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > lets a ring run out with no missed-call push 140ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > asks no code of a phone with a living account, and leaves a code it sends unused 102ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers a suspended phone without looking at its good code 32ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers a banned phone without looking at its good code 28ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > ends friend calls in the loop when they are off, and leaves practice, which is on 214ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > ends practice calls in the loop when practice is off, and leaves friend calls, which are on 118ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 850ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > refuses a code that runs out while its row is waited for 2016ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 1804ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > judges a code's time at the claim, not at the start of the transaction (F-T-051-84) 513ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > asks a code of a phone whose accounts are all closed 29ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > looks at no code where the server asks for none 22ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > checks form, name and rate limits before the code, as before 21ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > logs a fixed code only, and sends neither code nor anything but its hash to the database 17ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets the same registration, sent twice at once, go the way of a phone with an account 135ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > lets exactly one of two phones in with one code 79ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > does not use up its code when the phone gets an account meanwhile 155ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > has a script that reaches a room, a token and a ring while calls are on 2843ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > never commits the removal of a code it refused, also when the phone has an account by then 159ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 958ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 793ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > counts a new code's time from the moment it is made, inside a long transaction too 1211ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 204ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers 503 when there is no connection, and logs database_pool_full 238ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > answers 503 when there is no connection, and logs database_no_answer 223ms
+ ✓ src/auth/invitations.test.ts > T-051 H10: a new phone registers only with a code > counts the wait for a code's row in the time of the registration 318ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > leads from no route to a room, a token or a ring with both kinds off 2379ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > gives a practice call its room, its token and its join while friend calls are off 130ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING and with ERASING=all (588) 1553ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 1412ms
+ ✓ src/calls-off.test.ts > T-051 J2a friend calls switched off (requires compose) > accepts a request on every writing route with both kinds off, and none leads to a room, a token or a ring 1434ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 887ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING and with ERASING=all (588) 1602ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594) 2ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 1344ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > is on when unsaid in development 6ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > is on when unsaid in test 3ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > is off and marked missing when unsaid in staging 5ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > is off and marked missing when unsaid in production 4ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > stops the start of staging with a fixed code when unsaid 2184ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 853ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > runs dist/safety/erase/main.js as a real process for check, dry-run, go-on, wrong arg and missing db 2686ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 810ms
+ ✓ src/calls-off.test.ts > T-051 J2a: the friend-calls setting > stops the start of production with a fixed code when unsaid 2683ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605) 1790ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 1041ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 1216ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > the app's own loop ends a call, and logs failing passes without an id, at most once a minute 12255ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > no pass at start; a tick asks, and after a close no tick asks, also while a hanging connection holds the close 170ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > a close of the app waits for the loop's pass that is under way 1101ms
+ ✓ src/calls-must-end-app.test.ts > T-041 S5c1 the loop in the app (requires compose) > with Redis not answering, a close before the answer leaves the loop unstarted 132ms
+
+ Test Files  6 passed (6)
+      Tests  71 passed (71)
+   Start at  21:18:01
+   Duration  30.34s (tests 96%, import 2%, transform 2%)
+

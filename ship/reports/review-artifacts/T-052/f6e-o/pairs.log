@@ -1,0 +1,26 @@
+due_chats=3 due_messages=1603
+clock=2026-12-27T01:59:54.927Z line=2026-12-26T00:59:54.839Z would_move_hours=0.0 due=3 late=1 old_hashes=0 waiting_for_clock=false oldest_hours=99.0
+erase_late
+erase_late
+[
+  { id: 'f2', stamped: true, messages: '0' },
+  { id: 'f3', stamped: false, messages: '1' },
+  { id: 'f4', stamped: false, messages: '1' },
+  { id: 'f5', stamped: false, messages: '1' },
+  { id: 'f6', stamped: false, messages: '1' },
+  { id: 'f7', stamped: false, messages: '1' },
+  { id: 'f8', stamped: false, messages: '1' },
+  { id: 'f9', stamped: true, messages: '0' },
+  { id: 'old', stamped: true, messages: '0' }
+]
+due_chats=0 due_messages=0
+clock=2026-12-27T01:59:55.123Z line=2026-12-26T00:59:54.839Z would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+30h actual { status: 'not_due', deleted: 0, remaining: 0 }
+status=erase_waits_for_clock reason=missing_line due=0 late=0 old_hashes=0 oldest_hours=none
+[ 'check' ] 1
+status=erase_waits_for_clock reason=missing_line
+[ 'go-on' ] 1
+status=erase_waits_for_clock reason=missing_line
+[ 'go-on', '--yes' ] 1
+due_chats=0 due_messages=0
+[ 'dry-run' ] 0

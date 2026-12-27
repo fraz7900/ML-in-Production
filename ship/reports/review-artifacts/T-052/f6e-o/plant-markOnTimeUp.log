@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 1 failed) 7652ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 2560ms
+
+ Test Files  1 failed | 2 passed (15)
+      Tests  1 failed | 7 passed | 3 skipped (15)
+   Start at  21:13:20
+   Duration  8.33s (tests 93%, transform 5%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair
+AssertionError: expected 'fshp_R45gKKXxzU2vi4dNqqFB76dG' to be 'fshp_3SN-XxfNTtuxSUve5uEVsBfm' // Object.is equality
+
+Expected: "fshp_3SN-XxfNTtuxSUve5uEVsBfm"
+Received: "fshp_R45gKKXxzU2vi4dNqqFB76dG"
+
+ ❯ src/safety/erase/f6d.test.ts:250:31
+    248|       await midLoop.close();
+    249|       expect(midAttempted[0]).toBe(fr1);
+    250|       expect(midAttempted[1]).toBe(fr1);
+       |                               ^
+    251|     } finally {
+    252|       await app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

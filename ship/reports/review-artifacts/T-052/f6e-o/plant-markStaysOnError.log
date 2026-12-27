@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 1 failed) 4470ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 4465ms
+
+ Test Files  1 failed | 2 passed (15)
+      Tests  1 failed | 2 passed | 7 skipped (15)
+   Start at  21:13:29
+   Duration  5.19s (tests 88%, transform 7%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+AssertionError: expected 2 to be 6 // Object.is equality
+
+- Expected
++ Received
+
+- 6
++ 2
+
+ ❯ src/safety/erase/f6d.test.ts:106:44
+    104|         await loop.close();
+    105|         expect(attemptedIds).toHaveLength(6);
+    106|         expect(new Set(attemptedIds).size).toBe(6);
+       |                                            ^
+    107|         expect(attemptedIds.sort()).toEqual([...frs].sort());
+    108|       } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

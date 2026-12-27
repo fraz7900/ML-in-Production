@@ -1,0 +1,42 @@
+[
+  {
+    indexdef: 'CREATE UNIQUE INDEX messages_pkey ON sstats.messages USING btree (id)'
+  },
+  {
+    indexdef: 'CREATE INDEX messages_by_friendship ON sstats.messages USING btree (friendship_id, sent_at, id)'
+  }
+]
+keys that point at messages []
+never analyzed {
+  messages: 219900,
+  ms: [
+    22, 16, 11, 11,
+    12, 15, 11, 14
+  ],
+  failed: ''
+}
+analyzed while empty {
+  messages: 219900,
+  ms: [
+    17, 16, 12, 15,
+    15, 16, 14, 11
+  ],
+  failed: ''
+}
+analyzed with ten rows, then filled {
+  messages: 219900,
+  ms: [
+    116, 121, 118,
+    114, 116, 126,
+    101, 130
+  ],
+  failed: ''
+}
+analyzed after filling {
+  messages: 219900,
+  ms: [
+    10, 8, 9, 7,
+     7, 8, 8, 8
+  ],
+  failed: ''
+}

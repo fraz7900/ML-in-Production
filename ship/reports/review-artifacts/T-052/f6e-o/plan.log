@@ -1,0 +1,31 @@
+erase_late
+erase_failed
+[
+  '        ->  Sort  (cost=7320145.00..7320172.78 rows=11111 width=56) (actual time=224.306..224.330 rows=500 loops=1)',
+  '              Sort Method: top-N heapsort  Memory: 157kB',
+  '              ->  Seq Scan on friendships f  (cost=0.00..7319591.35 rows=11111 width=56) (actual time=0.215..222.913 rows=3000 loops=1)',
+  'Execution Time: 809.699 ms'
+]
+page [ '1', '2' ]
+remaining [ { count: '701' } ]
+page [ '1', '2' ]
+remaining [ { count: '201' } ]
+page [ '1', '2' ]
+remaining [ { count: '0' } ]
+page [ '1', '2' ]
+remaining [ { count: '0' } ]
+page [ '5', '6' ]
+page [ '7', '4' ]
+pending []
+page [ '1', '2' ]
+page [ '4', '3' ]
+page [ '3', '5' ]
+page [ '6', '7' ]
+page [ '6', '7' ]
+page []
+page []
+page []
+page []
+page []
+page []
+restart pending []

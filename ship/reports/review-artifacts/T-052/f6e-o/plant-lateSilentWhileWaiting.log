@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6b.test.ts (9 tests | 1 failed) 5262ms
+   ❯ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     × writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 1827ms
+
+ Test Files  1 failed | 6 passed (15)
+      Tests  1 failed | 23 passed | 8 skipped (37)
+   Start at  21:13:34
+   Duration  15.48s (tests 94%, import 3%, transform 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600)
+AssertionError: expected [ Array(1) ] to include '{"error":"erase_late"}\n'
+ ❯ src/safety/erase/f6b.test.ts:118:21
+    116|       await loop.close();
+    117|       expect(lines).toContain('{"error":"erase_waits_for_clock"}\n');
+    118|       expect(lines).toContain('{"error":"erase_late"}\n');
+       |                     ^
+    119|
+    120|       // Check also sees late=1, oldest_hours ~ 100, clock/line/would_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

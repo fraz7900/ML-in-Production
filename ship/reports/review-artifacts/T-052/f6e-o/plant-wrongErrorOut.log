@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 1 failed) 12207ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 1242ms
+
+ Test Files  1 failed | 4 passed (15)
+      Tests  1 failed | 15 passed | 9 skipped (27)
+   Start at  21:14:38
+   Duration  14.65s (tests 93%, transform 4%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late
+AssertionError: expected [Function] to throw error including 'boom before commit' but got 'Query read timeout'
+
+Expected: "boom before commit"
+Received: "Query read timeout"
+
+ ❯ src/safety/erase/f6d.test.ts:397:8
+    395|       await expect(
+    396|         transact(pool1, async (db) => { await db.query("SELECT 1"); },…
+    397|       ).rejects.toThrow("boom before commit");
+       |        ^
+    398|       expect(released1).toHaveLength(1);
+    399|       expect(sentSql1).toContain("ROLLBACK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

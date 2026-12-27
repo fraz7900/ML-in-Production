@@ -1,0 +1,91 @@
+{"error":"erase_late"}
+1 remembered [] page 00001 00500
+{"error":"erase_failed"}
+2 remembered [ '2026-12-24T08:59:54.779255Z', '00500' ] page 00501 01000
+3 remembered [ '2026-12-24T08:59:54.779255Z', '01000' ] page 01001 01500
+4 remembered [ '2026-12-24T08:59:54.779255Z', '01500' ] page 01501 02000
+5 remembered [ '2026-12-24T08:59:54.779255Z', '02000' ] page 02001 02500
+6 remembered [ '2026-12-24T08:59:54.779255Z', '02500' ] page 02501 03000
+7 remembered [ '2026-12-24T08:59:54.779255Z', '03000' ] page 03001 03500
+8 remembered [ '2026-12-24T08:59:54.779255Z', '03500' ] page 03501 04000
+9 remembered [ '2026-12-24T08:59:54.779255Z', '04000' ] page 04001 04500
+10 remembered [ '2026-12-24T08:59:54.779255Z', '04500' ] page 04501 05000
+11 remembered [ '2026-12-24T08:59:54.779255Z', '05000' ] page 05001 05500
+12 remembered [ '2026-12-24T08:59:54.779255Z', '05500' ] page 05501 00499
+failed IDs so far 5500 [ { stamped: true } ]
+13 remembered [ '2026-12-24T08:59:54.779255Z', '00499' ] page 00500 00999
+14 remembered [ '2026-12-24T08:59:54.779255Z', '00999' ] page 01000 01499
+15 remembered [ '2026-12-24T08:59:54.779255Z', '01499' ] page 01500 01999
+16 remembered [ '2026-12-24T08:59:54.779255Z', '01999' ] page 02000 02499
+17 remembered [ '2026-12-24T08:59:54.779255Z', '02499' ] page 02500 02999
+18 remembered [ '2026-12-24T08:59:54.779255Z', '02999' ] page 03000 03499
+19 remembered [ '2026-12-24T08:59:54.779255Z', '03499' ] page 03500 03999
+20 remembered [ '2026-12-24T08:59:54.779255Z', '03999' ] page 04000 04499
+21 remembered [ '2026-12-24T08:59:54.779255Z', '04499' ] page 04500 04999
+22 remembered [ '2026-12-24T08:59:54.779255Z', '04999' ] page 05000 05499
+23 remembered [ '2026-12-24T08:59:54.779255Z', '05499' ] page 05500 00499
+same ordered memory at rounds 12 and 23 false
+unique failures 5500 healthy pending [ { pending: false } ]
+clock=2026-12-27T02:00:00.630Z line=2026-12-25T01:59:59.161Z would_move_hours=0.0 due=5500 late=5500 old_hashes=0 waiting_for_clock=false oldest_hours=65.0
+check exit 1
+healthy control stamped [ { stamped: true } ]
+[
+  {
+    version: 'PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit'
+  }
+]
+7 BEGIN 999
+7 SET LOCAL statement_timeout = 1000 999
+7 SET LOCAL lock_timeout = 250 999
+7 SET LOCAL statement_timeout = 999 1499
+8 WITH victim AS ( 1499
+13 SET LOCAL statement_timeout = 993 1493
+13 SET CONSTRAINTS ALL IMMEDIATE 1493
+14 COMMIT 993
+release undefined
+14 BEGIN 999
+14 SET LOCAL statement_timeout = 1000 999
+15 SET LOCAL lock_timeout = 250 999
+15 SET LOCAL statement_timeout = 999 1499
+15 UPDATE friendships f 1498
+actual wait [ { blockers: 1 } ]
+740 SET LOCAL statement_timeout = 273 773
+741 SET CONSTRAINTS ALL IMMEDIATE 773
+deferred cap 273ms
+deferred cap 273ms
+1015 ROLLBACK 500
+release undefined
+error 1015 canceling statement due to statement timeout
+lock free 1017 [ { stamped: false } ]
+/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg/lib/client.js:694
+          Error.captureStackTrace(err)
+                ^
+
+error: canceling statement due to statement timeout
+    at /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async query (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/db.ts:145:13)
+    at async commit (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/db.ts:180:9)
+    at async transact (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/db.ts:211:5)
+    at async <anonymous> (/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/traced.mts:31:21) {
+  length: 196,
+  severity: 'ERROR',
+  code: '57014',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'SQL statement "SELECT pg_sleep(0.81)"\n' +
+    'PL/pgSQL function at_commit() line 1 at PERFORM',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'postgres.c',
+  line: '3394',
+  routine: 'ProcessInterrupts'
+}
+
+Node.js v24.21.0

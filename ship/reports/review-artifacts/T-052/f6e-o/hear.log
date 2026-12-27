@@ -1,0 +1,7 @@
+list always fails | 5 minutes, said: { erase_late: 1, erase_failed: 1 } | check exit 1 would_move_hours=0.0 due=40 late=40 old_hashes=0 waiting_for_clock=false oldest_hours=61.0 | erased 0
+late question always fails | 5 minutes, said: { erase_failed: 1 } | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
+every step fails | 5 minutes, said: {} | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
+line fails | 5 minutes, said: { erase_failed: 1 } | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
+database away | 5 minutes, said: { erase_failed: 1 } | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
+line waits for the clock | 5 minutes, said: { erase_waits_for_clock: 1 } | check exit 0 would_move_hours=27.0 due=0 late=0 old_hashes=0 waiting_for_clock=true oldest_hours=none | erased 40
+list takes the whole budget | 5 minutes, said: {} | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40

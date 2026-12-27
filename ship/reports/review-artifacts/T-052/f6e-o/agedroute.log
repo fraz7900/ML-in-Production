@@ -1,0 +1,11 @@
+blocked 204
+equality { status: 'not_due', deleted: 0, remaining: 0 }
+real insert waiting true
+during { status: 'deleted_batch', deleted: 2, remaining: 0 } { status: 'erased', deleted: 0, remaining: 0 }
+report 204 retry 404 [
+  {
+    same: true,
+    copy: true,
+    evidence_sent_at: '2026-01-01 00:00:00.654321+00'
+  }
+]

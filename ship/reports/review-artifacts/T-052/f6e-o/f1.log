@@ -1,0 +1,16 @@
+before [
+  { tablename: 'accounts_handle', attname: 'lower' },
+  { tablename: 'messages', attname: 'text' },
+  { tablename: 'accounts', attname: 'handle' }
+]
+migration waiting on friendships
+[ 'chat ok', 'migration 40P01' ]
+post vacuum analyze [
+  { tablename: 'accounts_handle', attname: 'lower' },
+  { tablename: 'messages', attname: 'text' },
+  { tablename: 'accounts', attname: 'handle' }
+]
+{ status: 'ok', line: 2026-05-30T12:00:00.123Z }
+[ { line: '2026-05-30 12:00:00.123987+00', due: true } ]
+exactly 24 hours later { status: 'ok', line: 2026-05-31T12:00:00.123Z }
+fresh stats []

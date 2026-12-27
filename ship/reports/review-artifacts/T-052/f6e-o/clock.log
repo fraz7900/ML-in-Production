@@ -1,0 +1,32 @@
+A erase_late
+clock back {
+  status: 'erase_waits_for_clock',
+  line: 2026-12-27T02:59:58.800Z,
+  reason: 'clock_behind'
+}
+B erase_waits_for_clock
+B erase_late
+before A resumes [ { id: 'second' } ]
+{ injected: 1, paused: 1 } [
+  {
+    id: 'first',
+    elapsed: PostgresInterval { days: 2, hours: 17, milliseconds: 31.259 },
+    present: false
+  },
+  { id: 'second', elapsed: null, present: true }
+]
+[
+  {
+    schemaname: 'sground',
+    last_autoanalyze: null,
+    autoanalyze_count: '0',
+    n_mod_since_analyze: '0'
+  },
+  {
+    schemaname: 'sfresh',
+    last_autoanalyze: null,
+    autoanalyze_count: '0',
+    n_mod_since_analyze: '0'
+  }
+]
+[ { schemaname: 'sground', tablename: 'messages', attname: 'text' } ]

@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 1 failed) 11970ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     × 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 990ms
+
+ Test Files  1 failed | 4 passed (15)
+      Tests  1 failed | 15 passed | 9 skipped (27)
+   Start at  21:14:53
+   Duration  14.53s (tests 94%, transform 4%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late
+AssertionError: expected undefined to be an instance of Error
+ ❯ src/safety/erase/f6d.test.ts:494:28
+    492|       ).rejects.toThrow("set failed before commit");
+    493|       expect(released3).toHaveLength(1);
+    494|       expect(released3[0]).toBeInstanceOf(Error);
+       |                            ^
+    495|       perfSpy.mockRestore();
+    496|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/ended.test.ts (2 tests | 1 failed) 2724ms
+   ❯ ended and endedForGood (real routes & staff functions) (1)
+     × handles all 7 end reasons and bar transitions 2715ms
+
+ Test Files  1 failed | 10 passed (15)
+      Tests  1 failed | 44 passed | 4 skipped (50)
+   Start at  21:11:38
+   Duration  45.03s (tests 96%, import 3%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+AssertionError: expected 2026-12-27T02:12:23.361Z to be null
+
+- Expected:
+null
+
++ Received:
+2026-12-27T02:12:23.361Z
+
+ ❯ src/safety/erase/ended.test.ts:134:28
+    132|       const r1 = await readEnded(suite.pool, l.accountId, dSusp.accoun…
+    133|       expect(r1?.ended).toBeInstanceOf(Date);
+    134|       expect(r1?.for_good).toBeNull();
+       |                            ^
+    135|       // L's own suspension must NOT count for L.
+    136|       const selfView = await readEnded(suite.pool, dSusp.accountId, l.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

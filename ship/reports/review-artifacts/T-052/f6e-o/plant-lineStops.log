@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6b.test.ts (9 tests | 1 failed) 8135ms
+   ❯ F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) (6)
+     × counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 2396ms
+
+ Test Files  1 failed | 6 passed (15)
+      Tests  1 failed | 24 passed | 8 skipped (37)
+   Start at  21:17:07
+   Duration  17.55s (tests 94%, import 3%, transform 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592)
+AssertionError: expected 1798075044678 to be greater than 1798161439678
+ ❯ src/safety/erase/f6b.test.ts:186:34
+    184|       expect(moved.join("\n")).toMatch(/^status=ok /);
+    185|       const afterYes = (await one<{ line: Date }>(suite.pool, "SELECT …
+    186|       expect(afterYes.getTime()).toBeGreaterThan(before.getTime() + 24…
+       |                                  ^
+    187|     } finally {
+    188|       await app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

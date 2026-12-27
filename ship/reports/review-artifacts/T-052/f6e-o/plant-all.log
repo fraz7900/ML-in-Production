@@ -1,0 +1,29 @@
+barredErased RED loaded 11 45s  Tests  1 failed | 44 passed | 4 skipped (50)
+     src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions
+closedBForgotten RED loaded 3 8s  Tests  1 failed | 2 passed | 10 skipped (15)
+     src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at
+askedAForgotten RED loaded 3 5s  Tests  1 failed | 4 passed | 8 skipped (15)
+     src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at
+lineBack RED loaded 13 40s  Tests  1 failed | 52 passed | 2 skipped (58)
+     src/safety/erase/line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok
+lineStops RED loaded 3 3s  Tests  1 failed | 11 skipped (15)
+     src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch
+markOnTimeUp RED loaded 3 9s  Tests  1 failed | 7 passed | 3 skipped (15)
+     src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it
+markStaysOnError RED loaded 3 6s  Tests  1 failed | 2 passed | 7 skipped (15)
+     src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, wit
+lateSilentWhileWaiting RED loaded 7 16s  Tests  1 failed | 23 passed | 8 skipped (37)
+     src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed 
+listFailureSilent GREEN loaded 14 48s  Tests  62 passed (62)
+wrongErrorOut RED loaded 5 15s  Tests  1 failed | 15 passed | 9 skipped (27)
+     src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL befor
+rollbackFailHealthy RED loaded 5 15s  Tests  1 failed | 15 passed | 9 skipped (27)
+     src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL befor
+noRecount RED loaded 7 19s  Tests  1 failed | 28 passed | 7 skipped (37)
+     src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > refuses to mark chat_erased_at when a message appears before the final UPDATE 
+openerLeft RED loaded 3 4s  Tests  1 failed | 1 passed | 9 skipped (15)
+     src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never
+checkMissingGreen RED loaded 2 17s  Tests  1 failed | 22 passed | 4 skipped (37)
+     src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed 
+checkLateGreen RED loaded 2 16s  Tests  1 failed | 21 passed | 5 skipped (32)
+     src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed 

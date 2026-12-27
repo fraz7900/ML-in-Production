@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/line.test.ts (7 tests | 1 failed) 5528ms
+   ❯ erase_line (7)
+     × clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 1421ms
+
+ Test Files  1 failed | 12 passed (15)
+      Tests  1 failed | 52 passed | 2 skipped (58)
+   Start at  21:12:36
+   Duration  39.74s (tests 97%, import 2%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok
+AssertionError: expected 1798164796466 to be 1798247596463 // Object.is equality
+
+- Expected
++ Received
+
+- 1798247596463
++ 1798164796466
+
+ ❯ src/safety/erase/line.test.ts:65:34
+     63|       const r23 = await advanceLine(db.pool);
+     64|       expect(r23.status).toBe("ok");
+     65|       expect(r23.line.getTime()).toBe(b23.getTime());
+       |                                  ^
+     66|
+     67|       // Back 25h: line is now - 23h (> now - 24h).
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

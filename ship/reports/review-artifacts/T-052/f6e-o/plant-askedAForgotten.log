@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f6e-o/clean/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6d-guards.test.ts (4 tests | 1 failed) 4508ms
+   ❯ F6d guards: 753, 538, 564, 570 (4)
+     × 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 1883ms
+
+ Test Files  1 failed | 2 passed (15)
+      Tests  1 failed | 4 passed | 8 skipped (15)
+   Start at  21:12:31
+   Duration  5.13s (tests 89%, transform 6%, import 4%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at
+AssertionError: expected null to be an instance of Date
+ ❯ src/safety/erase/f6d-guards.test.ts:193:38
+    191|       const p4 = await makePair();
+    192|       await suite.pool.query("INSERT INTO account_erasures (account_id…
+    193|       expect(await readEnded(p4.fr)).toBeInstanceOf(Date);
+       |                                      ^
+    194|
+    195|       // 5. account_b account_erasures.asked_at
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

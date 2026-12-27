@@ -1,0 +1,42 @@
+Asia/Shanghai SQL, MDY [
+  {
+    removed_at: '03/04/2025 09:00:00.123456 CST',
+    diff: PostgresInterval { hours: 14 }
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+mark [ '2025-03-04T01:00:00.123456Z', '4', 2 ] page [ '5', '6' ]
+mark [ '2025-03-04T01:00:00.123456Z', '6', 2 ] page [ '1', '2' ]
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+healthy [ { stamped: true } ]
+Asia/Kolkata Postgres, DMY [
+  {
+    removed_at: 'Tue 04 Mar 06:30:00.123456 2025 IST',
+    diff: PostgresInterval { hours: 3, minutes: 30 }
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+mark [ '2025-03-04T01:00:00.123456Z', '4', 2 ] page [ '5', '6' ]
+mark [ '2025-03-04T01:00:00.123456Z', '6', 2 ] page [ '1', '2' ]
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+healthy [ { stamped: true } ]
+Asia/Shanghai ISO, MDY [
+  {
+    removed_at: '2025-03-04 09:00:00.123456+08',
+    diff: PostgresInterval {}
+  }
+]
+erase_late
+mark [ 2 ] page [ '1', '2' ]
+erase_failed
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+mark [ '2025-03-04T01:00:00.123456Z', '4', 2 ] page [ '5', '6' ]
+mark [ '2025-03-04T01:00:00.123456Z', '6', 2 ] page [ '1', '2' ]
+mark [ '2025-03-04T01:00:00.123456Z', '2', 2 ] page [ '3', '4' ]
+healthy [ { stamped: true } ]
