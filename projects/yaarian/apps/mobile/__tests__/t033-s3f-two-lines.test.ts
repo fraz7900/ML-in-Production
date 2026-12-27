@@ -123,7 +123,7 @@ describe("601 and 701 an equal report that arrived meanwhile", () => {
     screen.sendReport();
     await w.fail(0);
     screen.sendReport();
-    w.outbox.sent({ kind: "report", report: w.sent[0]!.input as never }); // the first had arrived after all
+    w.outbox.sent({ kind: "report", report: w.sent[0]!.input as never }, true); // as api.lateSuccess does
     await w.fail(1);
     expect(screen.lines()).toEqual([null, REPORTED]);
     expect(formOpen(screen)).toBe(false);
