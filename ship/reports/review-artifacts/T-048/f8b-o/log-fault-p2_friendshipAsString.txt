@@ -1,0 +1,46 @@
+
+FAIL __tests__/f9ProfileLines.test.ts
+  ● 220: ending a friendship clears its line (started with incoming request: false)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "You're already connected, or a request is open. Look under Requests and Chats."
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestYou're already connected, or a request is open. Look under Requests and Chats.Choose other wordsAsk a questionReportBlock"
+
+      73 |   await screen.refresh();
+      74 |   expect(screen.offered()).toBe(true);
+    > 75 |   expect(screen.app.text()).not.toContain(neutral);
+         |                                 ^
+      76 | });
+      77 |
+      78 | test("220: a neutral reply to a refused send survives an empty list", async () => {
+
+      at toContain (__tests__/f9ProfileLines.test.ts:75:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 220: ending a friendship clears its line (started with incoming request: true)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "You're already connected, or a request is open. Look under Requests and Chats."
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestYou're already connected, or a request is open. Look under Requests and Chats.Choose other wordsAsk a questionReportBlock"
+
+      73 |   await screen.refresh();
+      74 |   expect(screen.offered()).toBe(true);
+    > 75 |   expect(screen.app.text()).not.toContain(neutral);
+         |                                 ^
+      76 | });
+      77 |
+      78 | test("220: a neutral reply to a refused send survives an empty list", async () => {
+
+      at toContain (__tests__/f9ProfileLines.test.ts:75:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 10 passed, 11 total
+Tests:       2 failed, 122 passed, 124 total
+Snapshots:   0 total
+Time:        11.035 s
+Ran all test suites matching __tests__/(f9ProfileLines|f5App|f5bApp|f5cApp|a7uRound2|l6AskedAlready|a7uLastSmall|a7rSearchProfile|b9Fixes|b9bFaults|questionGuards)[.]test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,42 @@
+  console.log
+    P2 after the friendship ended {"offered":true,"neutral":false,"failure":false,"sent":false}
+
+      at Object.log (../../../../data/f8b-o/prof.test.ts:88:11)
+
+  console.log
+    P6 pending A, whose own list said it {"offered":false,"neutral":false,"failure":false,"sent":true}
+
+      at log (../../../../data/f8b-o/prof.test.ts:129:11)
+
+  console.log
+    P6 accepted A, whose own list said it {"offered":false,"neutral":true,"failure":false,"sent":false}
+
+      at log (../../../../data/f8b-o/prof.test.ts:129:11)
+
+  console.log
+    P7 pending {"a":{"offered":false,"neutral":false,"failure":false,"sent":true},"b":{"offered":false,"neutral":false,"failure":false,"sent":true}}
+
+      at log (../../../../data/f8b-o/prof.test.ts:137:11)
+
+  console.log
+    P7 accepted {"a":{"offered":false,"neutral":true,"failure":false,"sent":false},"b":{"offered":false,"neutral":true,"failure":false,"sent":false}}
+
+      at log (../../../../data/f8b-o/prof.test.ts:137:11)
+
+  console.log
+    P8 {"a":{"offered":false,"neutral":false,"failure":true,"sent":false},"b":{"offered":false,"neutral":true,"failure":false,"sent":false}}
+
+      at Object.log (../../../../data/f8b-o/prof.test.ts:146:11)
+
+  console.log
+    P9 newer empty {"a":{"offered":true,"neutral":false,"failure":false,"sent":false},"b":{"offered":false,"neutral":false,"failure":false,"sent":true}}
+
+      at Object.log (../../../../data/f8b-o/prof.test.ts:158:11)
+
+
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        4.778 s
+Ran all test suites matching /prof.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

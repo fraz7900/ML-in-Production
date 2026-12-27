@@ -1,0 +1,217 @@
+  console.log
+    P2 after the friendship ended {"offered":true,"neutral":true,"failure":false,"sent":false}
+
+      at Object.log (../../../../data/f8b-o/prof.test.ts:88:11)
+
+  console.log
+    P6 pending A, whose own list said it {"offered":false,"neutral":false,"failure":false,"sent":true}
+
+      at log (../../../../data/f8b-o/prof.test.ts:129:11)
+
+  console.log
+    P7 pending {"a":{"offered":false,"neutral":false,"failure":false,"sent":true},"b":{"offered":false,"neutral":false,"failure":false,"sent":true}}
+
+      at log (../../../../data/f8b-o/prof.test.ts:137:11)
+
+  console.log
+    P7 accepted {"a":{"offered":false,"neutral":true,"failure":false,"sent":false},"b":{"offered":false,"neutral":true,"failure":false,"sent":false}}
+
+      at log (../../../../data/f8b-o/prof.test.ts:137:11)
+
+  console.log
+    P8 {"a":{"offered":false,"neutral":false,"failure":true,"sent":false},"b":{"offered":false,"neutral":true,"failure":false,"sent":false}}
+
+      at Object.log (../../../../data/f8b-o/prof.test.ts:146:11)
+
+  console.log
+    P9 newer empty {"a":{"offered":true,"neutral":false,"failure":false,"sent":false},"b":{"offered":false,"neutral":false,"failure":false,"sent":true}}
+
+      at Object.log (../../../../data/f8b-o/prof.test.ts:158:11)
+
+
+FAIL ../../../../data/f8b-o/prof.test.ts
+  ● P1 theirs: friendship said, then ended: line goes, offer back; made again: line back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "failure": false,
+    -   "neutral": false,
+    +   "neutral": true,
+        "offered": true,
+        "sent": false,
+      }
+
+      70 |   expect(state(a)).toEqual({ offered: false, neutral: true, failure: false, sent: false });
+      71 |   await t.list(await a.refresh());
+    > 72 |   expect(state(a)).toEqual({ offered: true, neutral: false, failure: false, sent: false });
+         |                    ^
+      73 |   await t.list(await a.refresh(), accepted);
+      74 |   expect(state(a)).toEqual({ offered: false, neutral: true, failure: false, sent: false });
+      75 | });
+
+      at toEqual (../../../../data/f8b-o/prof.test.ts:72:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P1 mine: friendship said, then ended: line goes, offer back; made again: line back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "failure": false,
+    -   "neutral": false,
+    +   "neutral": true,
+        "offered": true,
+        "sent": false,
+      }
+
+      70 |   expect(state(a)).toEqual({ offered: false, neutral: true, failure: false, sent: false });
+      71 |   await t.list(await a.refresh());
+    > 72 |   expect(state(a)).toEqual({ offered: true, neutral: false, failure: false, sent: false });
+         |                    ^
+      73 |   await t.list(await a.refresh(), accepted);
+      74 |   expect(state(a)).toEqual({ offered: false, neutral: true, failure: false, sent: false });
+      75 | });
+
+      at toEqual (../../../../data/f8b-o/prof.test.ts:72:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P3: failed hello, then friends: neutral line; then ended: neither line, offer back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "failure": false,
+    -   "neutral": true,
+    +   "failure": true,
+    +   "neutral": false,
+        "offered": false,
+        "sent": false,
+      }
+
+       95 |   expect(state(a)).toMatchObject({ offered: true, failure: true });
+       96 |   await t.list(await a.refresh(), mine);
+    >  97 |   expect(state(a)).toEqual({ offered: false, neutral: true, failure: false, sent: false });
+          |                    ^
+       98 |   await t.list(await a.refresh());
+       99 |   expect(state(a)).toEqual({ offered: true, neutral: false, failure: false, sent: false });
+      100 | });
+
+      at Object.toEqual (../../../../data/f8b-o/prof.test.ts:97:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P4: the failure of a report and of a Block stay beside the friendship's line
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "failure": true,
+    -   "neutral": false,
+    +   "neutral": true,
+        "offered": true,
+      }
+
+      110 |   expect(state(a)).toMatchObject({ neutral: true, failure: true });
+      111 |   await t.list(await a.refresh());
+    > 112 |   expect(state(a)).toMatchObject({ offered: true, neutral: false, failure: true });
+          |                    ^
+      113 | });
+      114 |
+      115 | test.each([["pending", outgoing], ["accepted", theirs]] as const)("P5 %s: confirmation by B, then A's older empty list: B's word stands; A's newer one undoes it", async (_n, found) => {
+
+      at Object.toMatchObject (../../../../data/f8b-o/prof.test.ts:112:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P5 pending: confirmation by B, then A's older empty list: B's word stands; A's newer one undoes it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   false,
+    +   true,
+        false,
+      ]
+
+      117 |   await t.list(1, found);
+      118 |   await t.list(0);
+    > 119 |   expect([a.offered(), b.offered()]).toEqual([false, false]);
+          |                                      ^
+      120 |   await t.list(await a.refresh());
+      121 |   expect(a.offered()).toBe(true);
+      122 | });
+
+      at toEqual (../../../../data/f8b-o/prof.test.ts:119:38)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P6 accepted: A's older list brings the confirmation late, B's newer empty one comes after it
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      126 |   await t.list(0, found);
+      127 |   await t.list(1);
+    > 128 |   expect(b.offered()).toBe(true);
+          |                       ^
+      129 |   console.log("P6", _n, "A, whose own list said it", JSON.stringify(state(a)));
+      130 | });
+      131 |
+
+      at toBe (../../../../data/f8b-o/prof.test.ts:128:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P8: A says a failed hello, B learns that they are friends (measured)
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "failure": false,
+    -   "neutral": true,
+    +   "failure": true,
+    +   "neutral": false,
+        "offered": false,
+      }
+
+      146 |   console.log("P8", JSON.stringify({ a: state(a), b: state(b) }));
+      147 |   await t.list(await a.refresh(), theirs);
+    > 148 |   expect(state(a)).toMatchObject({ offered: false, neutral: true, failure: false });
+          |                    ^
+      149 | });
+      150 |
+      151 | test("P9: the pending request found after a refusal is numbered: an older empty list of another profile does not undo it", async () => {
+
+      at Object.toMatchObject (../../../../data/f8b-o/prof.test.ts:148:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 8 passed, 15 total
+Snapshots:   0 total
+Time:        4.211 s
+Ran all test suites matching /prof.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

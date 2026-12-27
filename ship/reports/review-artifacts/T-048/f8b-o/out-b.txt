@@ -1,0 +1,148 @@
+FAIL ../../../../data/f8b-o/astra/F-T-048-830.test.ts (7.69 s)
+  ● same message retyped before Close ios
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+  ● same message retyped after Close ios
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+  ● same message retyped retry with Close ios
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+  ● same message retyped before Close android
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+  ● same message retyped after Close android
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+  ● same message retyped retry with Close android
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+FAIL ../../../../data/f8b-o/astra/F-T-048-831.test.ts
+  ● inherited submission ios late=false replacement=true
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 3
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+  ● inherited submission ios late=true replacement=true
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 3
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+  ● inherited submission android late=false replacement=true
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 3
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+  ● inherited submission android late=true replacement=true
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 3
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+Test Suites: 2 failed, 2 total
+Tests:       10 failed, 18 passed, 28 total
+Snapshots:   0 total
+Time:        8.841 s
+Ran all test suites matching F-T-048-83[01].test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

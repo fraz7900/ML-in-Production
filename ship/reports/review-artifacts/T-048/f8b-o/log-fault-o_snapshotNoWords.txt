@@ -1,0 +1,27 @@
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 838 L4: after a late receipt, retyping the sent words does not enable another send
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      240 |   expect(form.button("Send report")?.disabled).toBe(false);
+      241 |   form.type(WORDS);
+    > 242 |   expect(form.button("Send report")?.disabled).toBe(true);
+          |                                                ^
+      243 |   form.press("Send report");
+      244 |   expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+      245 | });
+
+      at Object.toBe (__tests__/f8bReportWords.test.ts:242:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        1.976 s
+Ran all test suites matching __tests__/f8b?ReportWords.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

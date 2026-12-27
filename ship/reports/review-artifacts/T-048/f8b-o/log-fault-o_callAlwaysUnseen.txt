@@ -1,0 +1,29 @@
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 838 X1: an on-time call report is thanked by its open form exactly once
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: called with 0 arguments
+
+      228 |   await t.answer(0);
+      229 |   expect(form.tree().filter(({ props }) => props.text === REPORT_THANKS_TEXT)).toHaveLength(1);
+    > 230 |   expect(queueThanks).not.toHaveBeenCalled();
+          |                           ^
+      231 |   expect(t.box.getWaitingThanks()).toBeNull();
+      232 | });
+      233 |
+
+      at Object.toHaveBeenCalled (__tests__/f8bReportWords.test.ts:230:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 36 passed, 37 total
+Snapshots:   0 total
+Time:        2.287 s
+Ran all test suites matching __tests__/f8b?ReportWords.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

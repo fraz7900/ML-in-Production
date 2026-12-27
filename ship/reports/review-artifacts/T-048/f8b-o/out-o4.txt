@@ -1,0 +1,15 @@
+    N1 {"m1":"He wrote this to me.","sendable":true}
+    S2 broken []
+    S2 refused []
+    S2 none []
+FAIL ../../../../data/f8b-o/order.test.ts
+  ● N1: inherited words sent; the other form holds other words at the 204 and the same ones after it
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        4.82 s
+Ran all test suites matching /order.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

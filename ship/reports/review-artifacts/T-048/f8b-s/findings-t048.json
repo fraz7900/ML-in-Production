@@ -1,0 +1,89 @@
+{
+  "summary": "PASS at dbf1cbef99539490449b8861148be4484bffe643. T-048 round 2, 31510086 to df9cfd01. All six IDs fixed. On main and head a failed second attempt can still erase retyped words. The separate retry cleanup after sign-out also predates the delta. Only the four obsolete R4a expectations failed among the 85 original Opus cases. All 28 Astra cases passed. All six F8b faults executed and were caught.",
+  "findings": [
+    {
+      "id": "F-T-048-830",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 280,
+      "title": "A late 204 clears matching words after Close",
+      "evidence": "[ordinary mistake] All 20 app cases passed, including retyping before and after Close and during retry on both platforms. Suppressing clearing when the submitted draft is absent fails 11 tests.",
+      "test": "data/f8b-s/F-T-048-830.test.ts, 830.log, fault-absent.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-831",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 283,
+      "title": "An inherited submission no longer returns after an equal replacement",
+      "evidence": "[ordinary mistake] All eight app cases passed, including timely and late 204s. The sending form reopens blank and the source keeps its draft.",
+      "test": "data/f8b-s/F-T-048-831.test.ts, 831.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-835",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 280,
+      "title": "Equal words clear after Close or the first receipt",
+      "evidence": "[ordinary mistake] R1, R2, R3 and R4b passed in all four places. R4a keeps a space edit without a receipt as decided. The identity fault fails all four updated R4a tests.",
+      "test": "data/f8b-s/w.test.ts, opus.log, fault-identity.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-836",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 283,
+      "title": "The sending form gets an empty entry for an inherited equal fallback",
+      "evidence": "[missing context] I2 passed. The source keeps its words. The 579 guard still protects the fallback while the other message is open.",
+      "test": "data/f8b-s/w.test.ts, opus.log, report.ts, guards.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-837",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 291,
+      "title": "failed() stops writing after sign-out",
+      "evidence": "[missing context] S1 passes and removing the guard fails S1. Separate pre-existing behavior outside this delta persists at sendAgain lines 528–529. Time out, leave, retry, close the outbox and answer the retry with 500. The old written and refused maps regain the report key including text on main, 31510086 and head. The visible outbox stays empty.",
+      "test": "data/f8b-s/w.test.ts S1, fault-closed.log, report.ts (Astra retry after sign-out), extra-*.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-838",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f8bReportWords.test.ts",
+      "line": 210,
+      "title": "I1, X1 and L4 detect their respective faults",
+      "evidence": "[ordinary mistake] All three tests pass clean. Removing inheritance, passing an open call report as unseen and dropping the late snapshot text each fail the relevant assertion. Execution marks are in trace.log.",
+      "test": "data/f8b-s/faults.py, plants.js, fault-I1.log, fault-X1.log, fault-L4.log, trace.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-840",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 280,
+      "title": "A second attempt's failure erases identical text typed after the only 204",
+      "evidence": "[ordinary mistake] Send a message report, time out, send again in the form or via Try again. Let the first POST succeed, reopen the form, type the same text without sending, then return 500 on the second POST. Both field and fallback become empty. An already delivered failure calls sent again and runs the content comparison. Both AppRoot orders fail on main 964d5afd and head, and pass on 31510086. The delta restores main's behavior here. Different unsent words survive.",
+      "test": "data/f8b-s/flows.test.ts, flows-clean.log, flows-964d5afd.log, flows-31510086.log",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+FAIL __tests__/f8bReportWords.test.ts
+  ● 830: same message retyped before Close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "fallback": "",
+    +   "fallback": "The first report.",
+        "field": "",
+        "posts": 1,
+        "words": "",
+      }
+
+      123 |   if (words === WORDS) reopened.press("Send report");
+      124 |   expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    > 125 |     .toEqual({ field: "", fallback: "", words: "", posts: count });
+          |      ^
+      126 | });
+      127 |
+      128 | test.each([
+
+      at toEqual (__tests__/f8bReportWords.test.ts:125:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4a chat: Close alone preserves the changed draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report. "
+    Received: ""
+
+      183 |   const t = await closeAfterSpace(at);
+      184 |   // Close is no receipt, so it leaves the replacement draft in place.
+    > 185 |   expect(t.draft(at)).toBe(`${WORDS} `);
+          |                       ^
+      186 | });
+      187 |
+      188 | test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:185:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4a profile: Close alone preserves the changed draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report. "
+    Received: ""
+
+      183 |   const t = await closeAfterSpace(at);
+      184 |   // Close is no receipt, so it leaves the replacement draft in place.
+    > 185 |   expect(t.draft(at)).toBe(`${WORDS} `);
+          |                       ^
+      186 | });
+      187 |
+      188 | test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:185:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4a m1: Close alone preserves the changed draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report. "
+    Received: ""
+
+      183 |   const t = await closeAfterSpace(at);
+      184 |   // Close is no receipt, so it leaves the replacement draft in place.
+    > 185 |   expect(t.draft(at)).toBe(`${WORDS} `);
+          |                       ^
+      186 | });
+      187 |
+      188 | test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:185:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4a call: Close alone preserves the changed draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report. "
+    Received: ""
+
+      183 |   const t = await closeAfterSpace(at);
+      184 |   // Close is no receipt, so it leaves the replacement draft in place.
+    > 185 |   expect(t.draft(at)).toBe(`${WORDS} `);
+          |                       ^
+      186 | });
+      187 |
+      188 | test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:185:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 19 passed, 24 total
+Snapshots:   0 total
+Time:        1.962 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

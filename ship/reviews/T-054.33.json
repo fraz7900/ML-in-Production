@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-054",
+  "verdict": "PASS",
+  "reviewed_head": "dbf1cbef99539490449b8861148be4484bffe643",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "ef65eaa0-9ae6-4b55-901d-bfae685219cf"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T11:02:56.678584+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at dbf1cbef99539490449b8861148be4484bffe643. T-054 round 1, 964d5afd to 031918e8. 200, 220 and 221 fixed in their reported orders. Each list confirmation passes its initiating read sequence. Only a7uRound2.test.ts uses the zero default. All eight F9 tests and four original probes passed. Report and Block errors survived acceptance. Four planted faults were caught. Two pre-existing gaps remain with simultaneous profiles.",
+    "findings": [
+      {
+        "id": "F-T-054-230",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/askedRequests.ts",
+        "line": 41,
+        "title": "An older positive reply can restore a request after a newer empty reply",
+        "evidence": "[ordinary mistake] Open profiles A then B for the same person. Answer B empty first, then A pending or accepted. Both profiles hide the offer again and the shared confirmation returns. Empty reads record no sequence for a later positive reply to check. Identical on main and head. The original 200 case, an older empty reply after a newer confirmation, is fixed.",
+        "test": "data/f8b-s/profile.ts (newer empty, olderFirst=false), extra-clean.log, extra-964d5afd.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-054-231",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+        "line": 96,
+        "title": "The first profile keeps its local notice and hides the offer after another profile clears the confirmation",
+        "evidence": "[ordinary mistake] Open A then B for the same person. Answer A outgoing pending, then B empty. Shared confirmation clears and B offers a hello. A still hides it because its own listBlocked remains true. Same on main. At head the accepted case also leaves A blocked after B clears shared friendship. These probes mount two profiles independently, without establishing an ordinary navigation path to both.",
+        "test": "data/f8b-s/profile.ts (newer empty, olderFirst=true), extra-clean.log, extra-964d5afd.log",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+FAIL __tests__/f9ProfileLines.test.ts (6.307 s)
+  ● 220: ending a friendship clears its line (started with incoming request: false)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      72 |   list = { items: [] };
+      73 |   await screen.refresh();
+    > 74 |   expect(screen.offered()).toBe(true);
+         |                            ^
+      75 |   expect(screen.app.text()).not.toContain(neutral);
+      76 | });
+      77 |
+
+      at toBe (__tests__/f9ProfileLines.test.ts:74:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 220: ending a friendship clears its line (started with incoming request: true)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      72 |   list = { items: [] };
+      73 |   await screen.refresh();
+    > 74 |   expect(screen.offered()).toBe(true);
+         |                            ^
+      75 |   expect(screen.app.text()).not.toContain(neutral);
+      76 | });
+      77 |
+
+      at toBe (__tests__/f9ProfileLines.test.ts:74:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 200: a newer empty read can undo a accepted confirmation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      150 |   empty.resolve({ items: [] });
+      151 |   await second.app.pass(50);
+    > 152 |   expect(second.offered()).toBe(true);
+          |                            ^
+      153 | });
+      154 |
+      155 | test("200: a late older confirmation cannot lower the recorded read number", async () => {
+
+      at toBe (__tests__/f9ProfileLines.test.ts:152:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 5 passed, 8 total
+Snapshots:   0 total
+Time:        6.433 s
+Ran all test suites within paths "__tests__/f9ProfileLines.test.ts".

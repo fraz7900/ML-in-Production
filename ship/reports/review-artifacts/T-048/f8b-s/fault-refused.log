@@ -1,0 +1,25 @@
+FAIL __tests__/f9ProfileLines.test.ts (5.234 s)
+  ● 220: a neutral reply to a refused send survives an empty list
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "You're already connected, or a request is open. Look under Requests and Chats."
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestChoose other wordsAsk a questionReportBlock"
+
+      86 |   expect(list).toHaveBeenCalledTimes(3);
+      87 |   expect(screen.offered()).toBe(true);
+    > 88 |   expect(screen.app.text()).toContain(neutral);
+         |                             ^
+      89 | });
+      90 |
+      91 | test("221: an accepted request replaces the failure line of a hello", async () => {
+
+      at Object.toContain (__tests__/f9ProfileLines.test.ts:88:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 7 passed, 8 total
+Snapshots:   0 total
+Time:        5.39 s
+Ran all test suites within paths "__tests__/f9ProfileLines.test.ts".

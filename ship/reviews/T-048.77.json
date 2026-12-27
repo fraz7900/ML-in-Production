@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "dbf1cbef99539490449b8861148be4484bffe643",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "98fe7d07-4488-448f-ab0e-fc0d04da979c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T11:10:00.646319+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "dbf1cbef99539490449b8861148be4484bffe643",
+    "verdict": "PASS",
+    "summary": "PASS. Opus O, round 2, delta 31510086..df9cfd01 (F8b), run on the joined head. 830 = 835 and 831 = 836 fixed: Astra's two reproductions 28 of 28 at the head (10 red at F8), my R1 to R4b and I2 green, R4a as decided. 837 fixed for failed(). 838 fixed: the three faults each turn the new tests red. The two rules 'typed and unsent words never go by themselves' and 'right after a 204 the sending form does not show the sent words' held in 5,500 random orders with up to two forms at once, but for one order in which equal words of an accepted report went, as at the base. 3,500 further orders compared with the base: no unsent words lost; in one (seed 50332) a form that had sent inherited words no longer inherits new words of another form, which keeps them: that is the empty entry the rule asks for. The merge tree equals git's own merge of the two parents. Three MINOR: two pre-existing, one on missing tests. Simulated app only.",
+    "previous": {
+      "F-T-048-830": "fixed",
+      "F-T-048-831": "fixed",
+      "F-T-048-835": "fixed",
+      "F-T-048-836": "fixed",
+      "F-T-048-837": "fixed",
+      "F-T-048-838": "fixed"
+    },
+    "findings": [
+      {
+        "id": "F-T-048-845",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 280,
+        "title": "Inherited words that were accepted come back in the sending form if the other form held different words at the 204 and gets the same ones again later",
+        "evidence": "[missing context] Order N1: type W on the profile, send it from a message's form that inherited it, 30 s, leave; change the profile's words to V; the late 204 comes; change the profile's words back to W. The message's form shows W with 'Send report' on, so a second equal report can go out. At the 204 the form inherits V, which must stay visible (N6), so no empty entry is made, and nothing remembers that W was accepted there. Same at the base 964d5afd and at F8. Not in the brief's rule for forgetDraftOf, which looks only at the moment of the 204. Rare, and it needs a new press on 'Send report'. For the backlog.",
+        "test": "data/f8b-o/order.test.ts N1, N6; log-ord-head.txt, log-ord-base.txt, log-ord-f8.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-846",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 528,
+        "title": "'Try again' that is under way at the sign-out still puts the report's words back into the closed outbox",
+        "evidence": "[missing context] The sibling of 837, by another way than failed(). Order S2: send, 30 s, leave, 'Try again', sign out, then the retry gets 500, 400 or no answer. sendAgain() goes on after the close and writes the old marks to `written` and `refused` under the report's key, which holds the words. 3 of 3 at the head, the same at the base and at F8. The early return in failed() does not reach these two lines. Memory only: nothing reads it, shows it or gives it to the next account. Advice, tried in memory (adviceClosedRetry): `if (this.closed) return;` after `this.settled(since)` in sendAgain(); then S2 is green 3 of 3 and my other orders are unchanged.",
+        "test": "data/f8b-o/order.test.ts S2; log-ord-head.txt, log-ord-base.txt, log-ord-advice.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-847",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/f8bReportWords.test.ts",
+        "line": 127,
+        "title": "No test notices two faults against the written rule for the empty entry",
+        "evidence": "[ordinary mistake] The code is right in both. Each fault was proven loaded and stayed green in the 37 tests of F8 and F8b and in all 47 suites that name the outbox or the panel (902 tests). (1) p1_clearWhateverIsInherited: a form without an entry gets the empty one also when the other form holds different, unsent words, so they are no longer offered there; my N6 turns red. (2) p1_guardAlsoScoped: the guard of 579 protects the empty entry too, although the brief says 'That guard protects only the fallback, not the empty entry'; the sender then keeps its sent words while another message's form is open; my N3 turns red. N3 and N6 can be taken over.",
+        "test": "data/f8b-o/order.test.ts N3, N6; faults.js; log-ord-m1.txt, log-ord-m2.txt, log-fault-p1_clearWhateverIsInherited.txt, log-fault-p1_guardAlsoScoped.txt, marks.txt",
+        "decision": null
+      }
+    ]
+  }
+}

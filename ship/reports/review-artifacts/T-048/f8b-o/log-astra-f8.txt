@@ -1,0 +1,309 @@
+
+FAIL ../../../../data/f8b-o/astra/F-T-048-830.test.ts (7.69 s)
+  ● same message retyped before Close ios
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |         await press(app,"Send report");
+      226 |       }
+    > 227 |       expect({...state, reopened, extraPosts:posts.length-count}).toEqual({field:"",fallback:"",reopened:"",extraPosts:0});
+          |                                                                   ^
+      228 |     });
+      229 |   }
+      230 |   for(const words of ["", "call details"]) for(const path of ["dismiss","suspend","present"]) {
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-830.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped after Close ios
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |         await press(app,"Send report");
+      226 |       }
+    > 227 |       expect({...state, reopened, extraPosts:posts.length-count}).toEqual({field:"",fallback:"",reopened:"",extraPosts:0});
+          |                                                                   ^
+      228 |     });
+      229 |   }
+      230 |   for(const words of ["", "call details"]) for(const path of ["dismiss","suspend","present"]) {
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-830.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped retry with Close ios
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |         await press(app,"Send report");
+      226 |       }
+    > 227 |       expect({...state, reopened, extraPosts:posts.length-count}).toEqual({field:"",fallback:"",reopened:"",extraPosts:0});
+          |                                                                   ^
+      228 |     });
+      229 |   }
+      230 |   for(const words of ["", "call details"]) for(const path of ["dismiss","suspend","present"]) {
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-830.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped before Close android
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |         await press(app,"Send report");
+      226 |       }
+    > 227 |       expect({...state, reopened, extraPosts:posts.length-count}).toEqual({field:"",fallback:"",reopened:"",extraPosts:0});
+          |                                                                   ^
+      228 |     });
+      229 |   }
+      230 |   for(const words of ["", "call details"]) for(const path of ["dismiss","suspend","present"]) {
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-830.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped after Close android
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |         await press(app,"Send report");
+      226 |       }
+    > 227 |       expect({...state, reopened, extraPosts:posts.length-count}).toEqual({field:"",fallback:"",reopened:"",extraPosts:0});
+          |                                                                   ^
+      228 |     });
+      229 |   }
+      230 |   for(const words of ["", "call details"]) for(const path of ["dismiss","suspend","present"]) {
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-830.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped retry with Close android
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |         await press(app,"Send report");
+      226 |       }
+    > 227 |       expect({...state, reopened, extraPosts:posts.length-count}).toEqual({field:"",fallback:"",reopened:"",extraPosts:0});
+          |                                                                   ^
+      228 |     });
+      229 |   }
+      230 |   for(const words of ["", "call details"]) for(const path of ["dismiss","suspend","present"]) {
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-830.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/f8b-o/astra/F-T-048-831.test.ts
+  ● inherited submission ios late=false replacement=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+
+      225 |     await message(app,0);
+      226 |     expect(field(app).value).toBe(words);
+    > 227 |     expect({reopened, count:posts.length, bodies:posts.map(p=>p.body)}).toEqual({reopened:"",count:1,bodies:[posts[0]!.body]});
+          |                                                                         ^
+      228 |   });
+      229 | }
+      230 |
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-831.test.ts:227:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● inherited submission ios late=true replacement=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+
+      225 |     await message(app,0);
+      226 |     expect(field(app).value).toBe(words);
+    > 227 |     expect({reopened, count:posts.length, bodies:posts.map(p=>p.body)}).toEqual({reopened:"",count:1,bodies:[posts[0]!.body]});
+          |                                                                         ^
+      228 |   });
+      229 | }
+      230 |
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-831.test.ts:227:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● inherited submission android late=false replacement=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+
+      225 |     await message(app,0);
+      226 |     expect(field(app).value).toBe(words);
+    > 227 |     expect({reopened, count:posts.length, bodies:posts.map(p=>p.body)}).toEqual({reopened:"",count:1,bodies:[posts[0]!.body]});
+          |                                                                         ^
+      228 |   });
+      229 | }
+      230 |
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-831.test.ts:227:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● inherited submission android late=true replacement=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+
+      225 |     await message(app,0);
+      226 |     expect(field(app).value).toBe(words);
+    > 227 |     expect({reopened, count:posts.length, bodies:posts.map(p=>p.body)}).toEqual({reopened:"",count:1,bodies:[posts[0]!.body]});
+          |                                                                         ^
+      228 |   });
+      229 | }
+      230 |
+
+      at Object.toEqual (../../../../data/f8b-o/astra/F-T-048-831.test.ts:227:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       10 failed, 18 passed, 28 total
+Snapshots:   0 total
+Time:        8.841 s
+Ran all test suites matching F-T-048-83[01].test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

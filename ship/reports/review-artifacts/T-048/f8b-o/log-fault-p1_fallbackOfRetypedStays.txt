@@ -1,0 +1,136 @@
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 743: a late success clears identical words retyped in its own form and prevents resending
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      188 |   form.press("Send report");
+      189 |   expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+    > 190 |   expect(t.box.draft(FRIEND)).toBe("");
+          |                               ^
+      191 | });
+      192 |
+      193 | test("743: Try again clears the refused report's draft and keeps another form's equal words", async () => {
+
+      at Object.toBe (__tests__/f8ReportWords.test.ts:190:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 830: same message retyped before Close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "fallback": "",
+    +   "fallback": "The first report.",
+        "field": "",
+        "posts": 1,
+        "words": "",
+      }
+
+      123 |   if (words === WORDS) reopened.press("Send report");
+      124 |   expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    > 125 |     .toEqual({ field: "", fallback: "", words: "", posts: count });
+          |      ^
+      126 | });
+      127 |
+      128 | test.each([
+
+      at toEqual (__tests__/f8bReportWords.test.ts:125:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 830: same message retyped after Close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "fallback": "",
+    +   "fallback": "The first report.",
+        "field": "",
+        "posts": 1,
+        "words": "",
+      }
+
+      123 |   if (words === WORDS) reopened.press("Send report");
+      124 |   expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    > 125 |     .toEqual({ field: "", fallback: "", words: "", posts: count });
+          |      ^
+      126 | });
+      127 |
+      128 | test.each([
+
+      at toEqual (__tests__/f8bReportWords.test.ts:125:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 830: same message retyped during retry
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "fallback": "",
+    +   "fallback": "The first report.",
+        "field": "",
+        "posts": 2,
+        "words": "",
+      }
+
+      123 |   if (words === WORDS) reopened.press("Send report");
+      124 |   expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    > 125 |     .toEqual({ field: "", fallback: "", words: "", posts: count });
+          |      ^
+      126 | });
+      127 |
+      128 | test.each([
+
+      at toEqual (__tests__/f8bReportWords.test.ts:125:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 830: same message retyped retry without Close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "fallback": "",
+    +   "fallback": "The first report.",
+        "field": "",
+        "posts": 2,
+        "words": "",
+      }
+
+      123 |   if (words === WORDS) reopened.press("Send report");
+      124 |   expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    > 125 |     .toEqual({ field: "", fallback: "", words: "", posts: count });
+          |      ^
+      126 | });
+      127 |
+      128 | test.each([
+
+      at toEqual (__tests__/f8bReportWords.test.ts:125:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       5 failed, 32 passed, 37 total
+Snapshots:   0 total
+Time:        2.378 s
+Ran all test suites matching __tests__/f8b?ReportWords.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

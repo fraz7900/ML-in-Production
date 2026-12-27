@@ -1,0 +1,25 @@
+FAIL __tests__/f9ProfileLines.test.ts (5.446 s)
+  ● 200: a late older confirmation cannot lower the recorded read number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      177 |   empty.resolve({ items: [] });
+      178 |   await second.app.pass(50);
+    > 179 |   expect(confirmedAsked(api, FRIEND)).toBe(true);
+          |                                       ^
+      180 |   expect(second.offered()).toBe(false);
+      181 | });
+      182 |
+
+      at Object.toBe (__tests__/f9ProfileLines.test.ts:179:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 7 passed, 8 total
+Snapshots:   0 total
+Time:        5.558 s
+Ran all test suites within paths "__tests__/f9ProfileLines.test.ts".

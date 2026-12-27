@@ -1,0 +1,112 @@
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● R4b chat: a late 204 clears the draft with the added space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+
+      192 |   const words = reopened.words();
+      193 |   if (words !== "") reopened.press("Send report");
+    > 194 |   expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+          |                                                  ^
+      195 | });
+      196 |
+      197 | test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+
+      at toEqual (__tests__/f8bReportWords.test.ts:194:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4b profile: a late 204 clears the draft with the added space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+
+      192 |   const words = reopened.words();
+      193 |   if (words !== "") reopened.press("Send report");
+    > 194 |   expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+          |                                                  ^
+      195 | });
+      196 |
+      197 | test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+
+      at toEqual (__tests__/f8bReportWords.test.ts:194:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4b m1: a late 204 clears the draft with the added space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+
+      192 |   const words = reopened.words();
+      193 |   if (words !== "") reopened.press("Send report");
+    > 194 |   expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+          |                                                  ^
+      195 | });
+      196 |
+      197 | test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+
+      at toEqual (__tests__/f8bReportWords.test.ts:194:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4b call: a late 204 clears the draft with the added space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+
+      192 |   const words = reopened.words();
+      193 |   if (words !== "") reopened.press("Send report");
+    > 194 |   expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+          |                                                  ^
+      195 | });
+      196 |
+      197 | test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+
+      at toEqual (__tests__/f8bReportWords.test.ts:194:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       4 failed, 33 passed, 37 total
+Snapshots:   0 total
+Time:        2.281 s
+Ran all test suites matching __tests__/f8b?ReportWords.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

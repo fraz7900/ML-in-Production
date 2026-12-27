@@ -1,0 +1,174 @@
+  console.log
+    R1 chat {"shown":"","sendable":true}
+
+      at log (../../../../data/f8b-o/w.test.ts:38:13)
+
+  console.log
+    R1 profile {"shown":"","sendable":true}
+
+      at log (../../../../data/f8b-o/w.test.ts:38:13)
+
+  console.log
+    R1 m1 {"shown":"","sendable":true}
+
+      at log (../../../../data/f8b-o/w.test.ts:38:13)
+
+  console.log
+    R1 call1 {"shown":"","sendable":true}
+
+      at log (../../../../data/f8b-o/w.test.ts:38:13)
+
+  console.log
+    R4b chat {"shown":"","sendable":true}
+
+      at log (../../../../data/f8b-o/w.test.ts:89:13)
+
+  console.log
+    R4b profile {"shown":"","sendable":true}
+
+      at log (../../../../data/f8b-o/w.test.ts:89:13)
+
+  console.log
+    R4b m1 {"shown":"","sendable":true}
+
+      at log (../../../../data/f8b-o/w.test.ts:89:13)
+
+  console.log
+    R4b call1 {"shown":"","sendable":true}
+
+      at log (../../../../data/f8b-o/w.test.ts:89:13)
+
+  console.log
+    I1 {"m1":"","profile":"He wrote this to me.","person":""}
+
+      at Object.log (../../../../data/f8b-o/w.test.ts:106:13)
+
+  console.log
+    I2 {"m1":"","sendable":true,"profile":"He wrote this to me."}
+
+      at Object.log (../../../../data/f8b-o/w.test.ts:123:13)
+
+  console.log
+    T3 call1 {"form":true,"waiting":0}
+
+      at log (../../../../data/f8b-o/w.test.ts:201:13)
+
+  console.log
+    T3 chat {"form":true,"waiting":0}
+
+      at log (../../../../data/f8b-o/w.test.ts:201:13)
+
+  console.log
+    T5 call1 2
+
+      at log (../../../../data/f8b-o/w.test.ts:222:13)
+
+  console.log
+    T5 chat 2
+
+      at log (../../../../data/f8b-o/w.test.ts:222:13)
+
+  console.log
+    S1 late false
+
+      at Object.log (../../../../data/f8b-o/w.test.ts:247:13)
+
+  console.log
+    S1 close false
+
+      at Object.log (../../../../data/f8b-o/w.test.ts:247:13)
+
+  console.log
+    S1 retry false
+
+      at Object.log (../../../../data/f8b-o/w.test.ts:247:13)
+
+  console.log
+    S1 call false
+
+      at Object.log (../../../../data/f8b-o/w.test.ts:247:13)
+
+
+FAIL ../../../../data/f8b-o/w.test.ts
+  ● a space added, nothing typed again › R4a chat: out of time, a space added, left, 'Close' in the box
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me. "
+
+      80 |   test.each(PLACES)("R4a %s: out of time, a space added, left, 'Close' in the box", async (at) => {
+      81 |     const t = await touched(at);
+    > 82 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      83 |   });
+      84 |   test.each(PLACES)("R4b %s: as R4a, then the late 204: the accepted words cannot be sent again", async (at) => {
+      85 |     const t = await touched(at);
+
+      at toBe (../../../../data/f8b-o/w.test.ts:82:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4a profile: out of time, a space added, left, 'Close' in the box
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me. "
+
+      80 |   test.each(PLACES)("R4a %s: out of time, a space added, left, 'Close' in the box", async (at) => {
+      81 |     const t = await touched(at);
+    > 82 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      83 |   });
+      84 |   test.each(PLACES)("R4b %s: as R4a, then the late 204: the accepted words cannot be sent again", async (at) => {
+      85 |     const t = await touched(at);
+
+      at toBe (../../../../data/f8b-o/w.test.ts:82:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4a m1: out of time, a space added, left, 'Close' in the box
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me. "
+
+      80 |   test.each(PLACES)("R4a %s: out of time, a space added, left, 'Close' in the box", async (at) => {
+      81 |     const t = await touched(at);
+    > 82 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      83 |   });
+      84 |   test.each(PLACES)("R4b %s: as R4a, then the late 204: the accepted words cannot be sent again", async (at) => {
+      85 |     const t = await touched(at);
+
+      at toBe (../../../../data/f8b-o/w.test.ts:82:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4a call1: out of time, a space added, left, 'Close' in the box
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me. "
+
+      80 |   test.each(PLACES)("R4a %s: out of time, a space added, left, 'Close' in the box", async (at) => {
+      81 |     const t = await touched(at);
+    > 82 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      83 |   });
+      84 |   test.each(PLACES)("R4b %s: as R4a, then the late 204: the accepted words cannot be sent again", async (at) => {
+      85 |     const t = await touched(at);
+
+      at toBe (../../../../data/f8b-o/w.test.ts:82:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       4 failed, 56 passed, 60 total
+Snapshots:   0 total
+Time:        3.248 s
+Ran all test suites matching w.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

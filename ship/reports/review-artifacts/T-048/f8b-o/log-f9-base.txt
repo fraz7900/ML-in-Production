@@ -1,0 +1,122 @@
+
+FAIL __tests__/f9ProfileLines.test.ts (5.659 s)
+  ● 220: ending a friendship clears its line (started with incoming request: false)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "You're already connected, or a request is open. Look under Requests and Chats."
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestYou're already connected, or a request is open. Look under Requests and Chats.Choose other wordsAsk a questionReportBlock"
+
+      73 |   await screen.refresh();
+      74 |   expect(screen.offered()).toBe(true);
+    > 75 |   expect(screen.app.text()).not.toContain(neutral);
+         |                                 ^
+      76 | });
+      77 |
+      78 | test("220: a neutral reply to a refused send survives an empty list", async () => {
+
+      at toContain (__tests__/f9ProfileLines.test.ts:75:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 220: ending a friendship clears its line (started with incoming request: true)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "You're already connected, or a request is open. Look under Requests and Chats."
+    Received string:        "Backcalm_foxYou both like music and speak EnglishEnglishMusicYou will send:Hi! I'd like to connectSend friend requestYou're already connected, or a request is open. Look under Requests and Chats.Choose other wordsAsk a questionReportBlock"
+
+      73 |   await screen.refresh();
+      74 |   expect(screen.offered()).toBe(true);
+    > 75 |   expect(screen.app.text()).not.toContain(neutral);
+         |                                 ^
+      76 | });
+      77 |
+      78 | test("220: a neutral reply to a refused send survives an empty list", async () => {
+
+      at toContain (__tests__/f9ProfileLines.test.ts:75:33)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 221: an accepted request replaces the failure line of a hello
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "You're already connected, or a request is open. Look under Requests and Chats."
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicSomething went wrong. Please try again.ReportBlock"
+
+      100 |   await screen.refresh();
+      101 |   expect(screen.offered()).toBe(false);
+    > 102 |   expect(screen.app.text()).toContain(neutral);
+          |                             ^
+      103 |   expect(screen.app.text()).not.toContain(failure);
+      104 | });
+      105 |
+
+      at Object.toContain (__tests__/f9ProfileLines.test.ts:102:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 200: an older empty read cannot undo another profile's pending confirmation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      127 |   older.resolve({ items: [] });
+      128 |   await first.app.pass(50);
+    > 129 |   expect(first.offered()).toBe(false);
+          |                           ^
+      130 |   expect(second.offered()).toBe(false);
+      131 | });
+      132 |
+
+      at Object.toBe (__tests__/f9ProfileLines.test.ts:129:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 200: a newer empty read can undo a accepted confirmation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      150 |   empty.resolve({ items: [] });
+      151 |   await second.app.pass(50);
+    > 152 |   expect(second.offered()).toBe(true);
+          |                            ^
+      153 | });
+      154 |
+      155 | test("200: a late older confirmation cannot lower the recorded read number", async () => {
+
+      at toBe (__tests__/f9ProfileLines.test.ts:152:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 200: a late older confirmation cannot lower the recorded read number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      177 |   empty.resolve({ items: [] });
+      178 |   await second.app.pass(50);
+    > 179 |   expect(confirmedAsked(api, FRIEND)).toBe(true);
+          |                                       ^
+      180 |   expect(second.offered()).toBe(false);
+      181 | });
+      182 |
+
+      at Object.toBe (__tests__/f9ProfileLines.test.ts:179:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 2 passed, 8 total
+Snapshots:   0 total
+Time:        5.781 s
+Ran all test suites matching f9ProfileLines.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

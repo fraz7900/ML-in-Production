@@ -1,0 +1,110 @@
+  console.log
+    N1 {"m1":"","sendable":true}
+
+      at Object.log (../../../../data/f8b-o/order.test.ts:25:11)
+
+  console.log
+    S2 broken [["written",[["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",1]]],["refused",[["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",false]]]]
+
+      at log (../../../../data/f8b-o/order.test.ts:75:11)
+
+  console.log
+    S2 refused [["written",[["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",1]]],["refused",[["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",false]]]]
+
+      at log (../../../../data/f8b-o/order.test.ts:75:11)
+
+  console.log
+    S2 none [["written",[["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",1]]],["refused",[["report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",false]]]]
+
+      at log (../../../../data/f8b-o/order.test.ts:75:11)
+
+
+FAIL ../../../../data/f8b-o/order.test.ts
+  ● S2: 'Try again' is under way at the sign-out, then broken: nothing of the words is left
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "[[\"written\",[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",1]]],[\"refused\",[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",false]]]]"
+
+      74 |   await t.flush();
+      75 |   console.log("S2", how, held(t.box));
+    > 76 |   expect(held(t.box)).not.toContain(W);
+         |                           ^
+      77 | });
+      78 |
+      79 | test("N6: inherited words sent; the other form holds other, unsent words at the 204: they stay to be seen", async () => {
+
+      at toContain (../../../../data/f8b-o/order.test.ts:76:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S2: 'Try again' is under way at the sign-out, then refused: nothing of the words is left
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "[[\"written\",[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",1]]],[\"refused\",[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",false]]]]"
+
+      74 |   await t.flush();
+      75 |   console.log("S2", how, held(t.box));
+    > 76 |   expect(held(t.box)).not.toContain(W);
+         |                           ^
+      77 | });
+      78 |
+      79 | test("N6: inherited words sent; the other form holds other, unsent words at the 204: they stay to be seen", async () => {
+
+      at toContain (../../../../data/f8b-o/order.test.ts:76:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S2: 'Try again' is under way at the sign-out, then none: nothing of the words is left
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "[[\"written\",[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",1]]],[\"refused\",[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",false]]]]"
+
+      74 |   await t.flush();
+      75 |   console.log("S2", how, held(t.box));
+    > 76 |   expect(held(t.box)).not.toContain(W);
+         |                           ^
+      77 | });
+      78 |
+      79 | test("N6: inherited words sent; the other form holds other, unsent words at the 204: they stay to be seen", async () => {
+
+      at toContain (../../../../data/f8b-o/order.test.ts:76:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● N6: inherited words sent; the other form holds other, unsent words at the 204: they stay to be seen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Something quite different.",
+    +   "",
+        "Something quite different.",
+        "Something quite different.",
+      ]
+
+      84 |   expect(t.draft("m1")).toBe(V);
+      85 |   await t.answer(0, "ok");
+    > 86 |   expect([t.draft("m1"), t.draft("profile"), t.box.draft(t.person)]).toEqual([V, V, V]);
+         |                                                                      ^
+      87 | });
+      88 |
+
+      at Object.toEqual (../../../../data/f8b-o/order.test.ts:86:70)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 5 passed, 9 total
+Snapshots:   0 total
+Time:        3.085 s
+Ran all test suites matching /order.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

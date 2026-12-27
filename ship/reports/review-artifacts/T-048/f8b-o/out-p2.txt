@@ -1,0 +1,81 @@
+    P2 after the friendship ended {"offered":true,"neutral":true,"failure":false,"sent":false}
+    P6 pending A, whose own list said it {"offered":false,"neutral":false,"failure":false,"sent":true}
+    P7 pending {"a":{"offered":false,"neutral":false,"failure":false,"sent":true},"b":{"offered":false,"neutral":false,"failure":false,"sent":true}}
+    P7 accepted {"a":{"offered":false,"neutral":true,"failure":false,"sent":false},"b":{"offered":false,"neutral":true,"failure":false,"sent":false}}
+    P8 {"a":{"offered":false,"neutral":false,"failure":true,"sent":false},"b":{"offered":false,"neutral":true,"failure":false,"sent":false}}
+    P9 newer empty {"a":{"offered":true,"neutral":false,"failure":false,"sent":false},"b":{"offered":false,"neutral":false,"failure":false,"sent":true}}
+FAIL ../../../../data/f8b-o/prof.test.ts
+  ● P1 theirs: friendship said, then ended: line goes, offer back; made again: line back
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Object {
+        "failure": false,
+    -   "neutral": false,
+    +   "neutral": true,
+        "offered": true,
+        "sent": false,
+      }
+  ● P1 mine: friendship said, then ended: line goes, offer back; made again: line back
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Object {
+        "failure": false,
+    -   "neutral": false,
+    +   "neutral": true,
+        "offered": true,
+        "sent": false,
+      }
+  ● P3: failed hello, then friends: neutral line; then ended: neither line, offer back
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Object {
+    -   "failure": false,
+    -   "neutral": true,
+    +   "failure": true,
+    +   "neutral": false,
+        "offered": false,
+        "sent": false,
+      }
+  ● P4: the failure of a report and of a Block stay beside the friendship's line
+    expect(received).toMatchObject(expected)
+    - Expected  - 1
+    + Received  + 1
+      Object {
+        "failure": true,
+    -   "neutral": false,
+    +   "neutral": true,
+        "offered": true,
+      }
+  ● P5 pending: confirmation by B, then A's older empty list: B's word stands; A's newer one undoes it
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+    -   false,
+    +   true,
+        false,
+      ]
+  ● P6 accepted: A's older list brings the confirmation late, B's newer empty one comes after it
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+  ● P8: A says a failed hello, B learns that they are friends (measured)
+    expect(received).toMatchObject(expected)
+    - Expected  - 2
+    + Received  + 2
+      Object {
+    -   "failure": false,
+    -   "neutral": true,
+    +   "failure": true,
+    +   "neutral": false,
+        "offered": false,
+      }
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 8 passed, 15 total
+Snapshots:   0 total
+Time:        4.211 s
+Ran all test suites matching /prof.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

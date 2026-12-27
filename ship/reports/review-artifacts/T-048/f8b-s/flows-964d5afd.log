@@ -1,0 +1,58 @@
+FAIL ../../../../data/f8b-s/flows.test.ts (5.286 s)
+  ● retype after first 204 then second fails via Try again
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "sent once",
+    -   "sent once",
+    +   "",
+    +   "",
+      ]
+
+      38 |  expect(field(app).value).toBe(words);
+      39 |  posts[1].resolve(error());await app.pass(700);
+    > 40 |  expect([field(app).value,box.draft(FRIEND)]).toEqual([words,words]);
+         |                                               ^
+      41 |  }finally{app.unmount()}
+      42 | });
+      43 |
+
+      at Object.toEqual (../../../../data/f8b-s/flows.test.ts:40:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● retype after first 204 then second fails via Send report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "sent once",
+    -   "sent once",
+    +   "",
+    +   "",
+      ]
+
+      38 |  expect(field(app).value).toBe(words);
+      39 |  posts[1].resolve(error());await app.pass(700);
+    > 40 |  expect([field(app).value,box.draft(FRIEND)]).toEqual([words,words]);
+         |                                               ^
+      41 |  }finally{app.unmount()}
+      42 | });
+      43 |
+
+      at Object.toEqual (../../../../data/f8b-s/flows.test.ts:40:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        5.351 s
+Ran all test suites within paths "/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f8b-s/flows.test.ts".

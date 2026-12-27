@@ -1,0 +1,172 @@
+FAIL __tests__/f8bReportWords.test.ts
+  ● Astra retry after sign-out cannot restore report text
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "written",
+    +   "refused",
+    + ]
+
+
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:257:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Astra second attempt ends after retype, accepted=false
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report."
+    Received: ""
+
+
+
+      at toBe (__tests__/f8bReportWords.test.ts:270:24)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL __tests__/f9ProfileLines.test.ts
+  ● Astra newer empty vs older accepted olderFirst=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "friend": false,
+    -   "offerA": true,
+    -   "offerB": true,
+    +   "friend": true,
+    +   "offerA": false,
+    +   "offerB": false,
+        "shared": false,
+      }
+
+
+
+      at Object.toEqual (__tests__/f9ProfileLines.test.ts:193:119)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Astra newer empty vs older accepted olderFirst=false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "friend": false,
+    -   "offerA": true,
+    -   "offerB": true,
+    -   "shared": false,
+    +   "friend": true,
+    +   "offerA": false,
+    +   "offerB": false,
+    +   "shared": true,
+      }
+
+
+
+      at Object.toEqual (__tests__/f9ProfileLines.test.ts:193:119)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Astra older empty vs newer accepted olderFirst=false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   true,
+    +   false,
+        true,
+        false,
+        false,
+      ]
+
+
+
+      at Object.toEqual (__tests__/f9ProfileLines.test.ts:204:91)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Astra newer empty vs older pending olderFirst=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "friend": false,
+    -   "offerA": true,
+    +   "offerA": false,
+        "offerB": true,
+        "shared": false,
+      }
+
+
+
+      at Object.toEqual (__tests__/f9ProfileLines.test.ts:193:119)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Astra newer empty vs older pending olderFirst=false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+        "friend": false,
+    -   "offerA": true,
+    -   "offerB": true,
+    -   "shared": false,
+    +   "offerA": false,
+    +   "offerB": false,
+    +   "shared": true,
+      }
+
+
+
+      at Object.toEqual (__tests__/f9ProfileLines.test.ts:193:119)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Astra older empty vs newer pending olderFirst=false
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   true,
+        false,
+        false,
+    +   true,
+        false,
+      ]
+
+
+
+      at Object.toEqual (__tests__/f9ProfileLines.test.ts:204:91)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       8 failed, 32 skipped, 11 passed, 51 total
+Snapshots:   0 total
+Time:        3.847 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts", "__tests__/f9ProfileLines.test.ts".

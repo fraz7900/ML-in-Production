@@ -1,0 +1,129 @@
+FAIL __tests__/f8bReportWords.test.ts
+  ● 830: same message retyped before Close
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "fallback": "",
+    -   "field": "",
+    -   "posts": 1,
+    -   "words": "",
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "posts": 2,
+    +   "words": "The first report.",
+      }
+  ● 830: same message retyped after Close
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "fallback": "",
+    -   "field": "",
+    -   "posts": 1,
+    -   "words": "",
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "posts": 2,
+    +   "words": "The first report.",
+      }
+  ● 830: same message retyped during retry
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+    -   "fallback": "",
+    -   "field": "",
+    -   "posts": 2,
+    -   "words": "",
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "posts": 3,
+    +   "words": "The first report.",
+      }
+  ● 831: inherited report (late: false, replacement: true)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Object {
+    -   "posts": 1,
+    -   "words": "",
+    +   "posts": 2,
+    +   "words": "The first report.",
+      }
+  ● 831: inherited report (late: true, replacement: true)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Object {
+    -   "posts": 1,
+    -   "words": "",
+    +   "posts": 2,
+    +   "words": "The first report.",
+      }
+  ● R3 chat: second 204 clears identical words typed after the first receipt
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "The first report."
+  ● R3 profile: second 204 clears identical words typed after the first receipt
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "The first report."
+  ● R3 m1: second 204 clears identical words typed after the first receipt
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "The first report."
+  ● R3 call: second 204 clears identical words typed after the first receipt
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "The first report."
+  ● R4b chat: a late 204 clears the draft with the added space
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+  ● R4b profile: a late 204 clears the draft with the added space
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+  ● R4b m1: a late 204 clears the draft with the added space
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+  ● R4b call: a late 204 clears the draft with the added space
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+  ● 837 S1: a report that times out after sign-out leaves no text in the closed outbox
+    expect(received).not.toContain(expected) // indexOf
+    Expected substring: not "The first report."
+    Received string:        "[[],[],[],[],[],[],[],[],[],[],[],[],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"The first report.\\\"}\",false]],[],[],[]]"
+Test Suites: 1 failed, 1 total
+Tests:       14 failed, 10 passed, 24 total
+Snapshots:   0 total
+Time:        3.525 s
+Ran all test suites matching f8bReportWords.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

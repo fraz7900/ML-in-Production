@@ -1,0 +1,273 @@
+FAIL __tests__/f8bReportWords.test.ts
+  ● 830: same message retyped before Close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+        "fallback": "",
+    -   "field": "",
+    -   "posts": 1,
+    -   "words": "",
+    +   "field": "The first report.",
+    +   "posts": 2,
+    +   "words": "The first report.",
+      }
+
+      123 |   if (words === WORDS) reopened.press("Send report");
+      124 |   expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    > 125 |     .toEqual({ field: "", fallback: "", words: "", posts: count });
+          |      ^
+      126 | });
+      127 |
+      128 | test.each([
+
+      at toEqual (__tests__/f8bReportWords.test.ts:125:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 830: same message retyped after Close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+        "fallback": "",
+    -   "field": "",
+    -   "posts": 1,
+    -   "words": "",
+    +   "field": "The first report.",
+    +   "posts": 2,
+    +   "words": "The first report.",
+      }
+
+      123 |   if (words === WORDS) reopened.press("Send report");
+      124 |   expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    > 125 |     .toEqual({ field: "", fallback: "", words: "", posts: count });
+          |      ^
+      126 | });
+      127 |
+      128 | test.each([
+
+      at toEqual (__tests__/f8bReportWords.test.ts:125:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 830: same message retyped during retry
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+        "fallback": "",
+    -   "field": "",
+    -   "posts": 2,
+    -   "words": "",
+    +   "field": "The first report.",
+    +   "posts": 3,
+    +   "words": "The first report.",
+      }
+
+      123 |   if (words === WORDS) reopened.press("Send report");
+      124 |   expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    > 125 |     .toEqual({ field: "", fallback: "", words: "", posts: count });
+          |      ^
+      126 | });
+      127 |
+      128 | test.each([
+
+      at toEqual (__tests__/f8bReportWords.test.ts:125:6)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R3 chat: second 204 clears identical words typed after the first receipt
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      166 |   expect(next.words()).toBe(WORDS);
+      167 |   await t.answer(1);
+    > 168 |   expect(t.draft(at)).toBe("");
+          |                       ^
+      169 | });
+      170 |
+      171 | async function closeAfterSpace(at: Place) {
+
+      at toBe (__tests__/f8bReportWords.test.ts:168:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R3 profile: second 204 clears identical words typed after the first receipt
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      166 |   expect(next.words()).toBe(WORDS);
+      167 |   await t.answer(1);
+    > 168 |   expect(t.draft(at)).toBe("");
+          |                       ^
+      169 | });
+      170 |
+      171 | async function closeAfterSpace(at: Place) {
+
+      at toBe (__tests__/f8bReportWords.test.ts:168:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R3 m1: second 204 clears identical words typed after the first receipt
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      166 |   expect(next.words()).toBe(WORDS);
+      167 |   await t.answer(1);
+    > 168 |   expect(t.draft(at)).toBe("");
+          |                       ^
+      169 | });
+      170 |
+      171 | async function closeAfterSpace(at: Place) {
+
+      at toBe (__tests__/f8bReportWords.test.ts:168:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R3 call: second 204 clears identical words typed after the first receipt
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      166 |   expect(next.words()).toBe(WORDS);
+      167 |   await t.answer(1);
+    > 168 |   expect(t.draft(at)).toBe("");
+          |                       ^
+      169 | });
+      170 |
+      171 | async function closeAfterSpace(at: Place) {
+
+      at toBe (__tests__/f8bReportWords.test.ts:168:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4b chat: a late 204 clears the draft with the added space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+
+      192 |   const words = reopened.words();
+      193 |   if (words !== "") reopened.press("Send report");
+    > 194 |   expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+          |                                                  ^
+      195 | });
+      196 |
+      197 | test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+
+      at toEqual (__tests__/f8bReportWords.test.ts:194:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4b profile: a late 204 clears the draft with the added space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+
+      192 |   const words = reopened.words();
+      193 |   if (words !== "") reopened.press("Send report");
+    > 194 |   expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+          |                                                  ^
+      195 | });
+      196 |
+      197 | test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+
+      at toEqual (__tests__/f8bReportWords.test.ts:194:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4b m1: a late 204 clears the draft with the added space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+
+      192 |   const words = reopened.words();
+      193 |   if (words !== "") reopened.press("Send report");
+    > 194 |   expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+          |                                                  ^
+      195 | });
+      196 |
+      197 | test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+
+      at toEqual (__tests__/f8bReportWords.test.ts:194:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4b call: a late 204 clears the draft with the added space
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   1,
+    +   "The first report. ",
+    +   2,
+      ]
+
+      192 |   const words = reopened.words();
+      193 |   if (words !== "") reopened.press("Send report");
+    > 194 |   expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+          |                                                  ^
+      195 | });
+      196 |
+      197 | test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+
+      at toEqual (__tests__/f8bReportWords.test.ts:194:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       11 failed, 13 passed, 24 total
+Snapshots:   0 total
+Time:        2.14 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

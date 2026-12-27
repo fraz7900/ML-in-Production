@@ -1,0 +1,48 @@
+{
+  "head": "dbf1cbef99539490449b8861148be4484bffe643",
+  "verdict": "PASS",
+  "summary": "PASS. Opus O, round 1, whole, 964d5afd..031918e8 (F9), run on the joined head. 220, 221 and 200 do what the brief asks: my 15 orders on the real profile screen are green at the head, 7 are red at the base. A confirmation carries the number of the read that brought it; all four calls in ProfileScreen pass it, and a finished send takes a new number. No product path uses the default readSeq = 0 of rememberAsked: the only call without a number is in a7uRound2.test.ts. The failure lines of a report and of a Block live in the safety panel and are untouched (report measured, Block read). Three MINOR: two pre-existing between two profiles that are mounted at once, which the app's navigation does not allow (one ProfileScreen, in DiscoveryScreen, keyed by visit), and one on a missing test. Simulated app only.",
+  "previous": {
+    "F-T-054-200": "fixed",
+    "F-T-054-220": "fixed",
+    "F-T-054-221": "fixed"
+  },
+  "findings": [
+    {
+      "id": "F-T-054-235",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 283,
+      "title": "With two profiles of one person mounted, the failure line of a hello stays in one while the other's list shows the friendship",
+      "evidence": "[missing context] Order P8: the hello fails in A; B opens and its list shows an accepted request. A loses its offer through the shared store, but its own notice stays, so it says 'Something went wrong. Please try again.' with nothing to try again until A reads the list itself. This is 221 across two profiles. Same at the base. Not reachable in ordinary navigation: only one ProfileScreen is mounted at a time. For the backlog, only if two profiles can ever stand at once.",
+      "test": "data/f8b-o/prof.test.ts P8; log-prof-head.txt, log-prof-base.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-236",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/askedRequests.ts",
+      "line": 40,
+      "title": "An older list that confirms a request or a friendship still wins over a newer empty one that was answered first",
+      "evidence": "[missing context] Order P7: A asks for the list, then B; B's newer list is empty and is answered first, so B offers the hello; then A's older list arrives with a pending or accepted request. Both profiles take the offer away until the next read. rememberAsked and rememberFriend note the number of the read, but never compare it with a newer read that found nothing, because an empty read leaves no number behind. Same at the base. It is the other direction of 200, which asks only that an older read does not undo a confirmation. One profile alone is safe: outgoingReads drops the overtaken answer. Not reachable in ordinary navigation, see 235.",
+      "test": "data/f8b-o/prof.test.ts P7; log-prof-head.txt, log-prof-base.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-237",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/__tests__/f9ProfileLines.test.ts",
+      "line": 78,
+      "title": "No test notices when the line of a refused hello is turned into the friendship's own line",
+      "evidence": "[ordinary mistake] The code follows the brief: the line that answers the person's own refused tap stays, also when a list shows the friendship and a later one shows its end (P2: offer and line both there, as at the base). Fault p2_refusedBecomesFriendship replaces the condition at ProfileScreen.tsx:153 by FRIENDSHIP_NOTICE alone; the line then goes. Proven loaded, 124 of 124 tests green in the new file and ten near suites. The test for the refused send tries only empty lists. P2 can be taken over with an assertion after its last list.",
+      "test": "data/f8b-o/prof.test.ts P2; faults.js; log-prof-head.txt, log-prof-m1.txt, log-fault-p2_refusedBecomesFriendship.txt, marks.txt",
+      "decision": null
+    }
+  ]
+}

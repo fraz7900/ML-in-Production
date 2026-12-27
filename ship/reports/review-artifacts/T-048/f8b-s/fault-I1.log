@@ -1,0 +1,70 @@
+FAIL __tests__/f8bReportWords.test.ts
+  ● 831: inherited report (late: false, replacement: false)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      152 |   expect(t.draft("m1")).toBe(WORDS);
+      153 |   expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+    > 154 |   expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+          |                               ^
+      155 | });
+      156 |
+      157 | test.each(PLACES)("R3 %s: second 204 clears identical words typed after the first receipt", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:154:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 831: inherited report (late: true, replacement: false)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "The first report."
+
+      152 |   expect(t.draft("m1")).toBe(WORDS);
+      153 |   expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+    > 154 |   expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+          |                               ^
+      155 | });
+      156 |
+      157 | test.each(PLACES)("R3 %s: second 204 clears identical words typed after the first receipt", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:154:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 838 I1: a receipt clears the fallback that the sending form inherited
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "",
+    -   "",
+    +   "The first report.",
+        "The first report.",
+      ]
+
+      220 |   await t.timeout();
+      221 |   await t.answer(0);
+    > 222 |   expect([t.draft("m1"), t.box.draft(FRIEND), t.draft("profile")]).toEqual(["", "", WORDS]);
+          |                                                                    ^
+      223 | });
+      224 |
+      225 | test("838 X1: an on-time call report is thanked by its open form exactly once", async () => {
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:222:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 21 passed, 24 total
+Snapshots:   0 total
+Time:        2.059 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".
