@@ -152,13 +152,15 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
   ])("lets go after the time limit where the answer never goes out: %s", { timeout: 100_000 }, async (_name, body) => {
     const app = build();
     app.get("/v1/test-stuck", async () => body ?? new Promise(() => undefined));
-    const acceptedAt = new Promise<number>((resolve) => app.server.once("connection", () => resolve(performance.now())));
+    let upgradedAt: number | undefined;
+    app.server.once("upgrade", () => { upgradedAt = performance.now(); });
     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck"), false);
     await waitForAcceptance(app);
     await pause(500);
     expect(await held(app)).toBe(1);
     expect(await letGo(app, 3 * TEST_UPGRADE_LIMIT_MS)).not.toBeNull();
-    expect(performance.now() - await acceptedAt).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 500);
+    if (upgradedAt === undefined) throw new Error("Server did not see the upgrade request");
+    expect(performance.now() - upgradedAt).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 500);
   });
 
   it("keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer", async () => {
