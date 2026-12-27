@@ -155,14 +155,26 @@ describe("framed", () => {
     }
   });
 
-  it("takes 100,000 characters of the worst kinds quickly", () => {
-    const signs = ["a", "\n", "\u0301", "\u200d", "\u202e", "\ud800", "\u1100", "\u{1f1f5}"];
-    const started = performance.now();
-    for (const sign of signs) {
-      const text = sign.repeat(100_000 / sign.length);
-      expect(framed(text, 80).length).toBeGreaterThan(0);
-    }
-    expect(performance.now() - started).toBeLessThan(10_000);
+  it("takes the worst kinds in time that grows with their length, not with its square", () => {
+    // The long text of each sign: the cheaper the sign, the longer, so that a square would show.
+    const worst: [string, number][] = [["a", 20_000], ["\n", 60_000], ["\u0301", 100_000], ["\u200d", 200_000],
+      ["\u202e", 1_000], ["\ud800", 1_000], ["\u1100", 200_000], ["\u{1f1f5}", 60_000]];
+    const texts = (part: number): string[] => worst.map(([sign, length]) => sign.repeat(length / part / sign.length));
+    // The program's own CPU time: waiting for a busy machine does not count. All signs together, for one is too quick.
+    const cpu = (shown: string[], rounds: number): number => {
+      const before = process.cpuUsage();
+      for (let round = 0; round < rounds; round += 1) {
+        for (const text of shown) expect(framed(text, 80).length).toBeGreaterThan(0);
+      }
+      const { user, system } = process.cpuUsage(before);
+      return user + system;
+    };
+    const short = texts(10);
+    const long = texts(1);
+    cpu(short, 1); // so that compiling is not measured
+    const tenShort = cpu(short, 10);
+    // A long text is ten times a short one: in step with the length it takes 10 times as long, as a square 100 times.
+    expect((10 * cpu(long, 1)) / tenShort).toBeLessThan(20);
   });
 
   it("holds its statements for 2,000 random strings", () => {
