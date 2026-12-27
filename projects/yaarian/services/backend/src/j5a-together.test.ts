@@ -99,6 +99,7 @@ it.skipIf(skipDbTests).each(["small cleaning", "erase loop"])(
       expect(closed.sort()).toEqual(["erase loop", "small cleaning"]);
       await expect.poll(() => proxy.clients.size).toBe(0);
     } finally {
+      await app.close().catch(() => undefined); // it rejects by design: one job's close fails
       vi.restoreAllMocks();
       await proxy.close();
       await suite.close();
@@ -124,8 +125,9 @@ it.skipIf(skipDbTests)("602: a start hook that goes on after the close began sta
   const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
     maintenance: true });
   try {
-    const ready = Promise.resolve(app.ready()).then(() => "ready", () => "given up");
-    await ping.asked;
+    const starting = Promise.resolve(app.ready());
+    const ready = starting.then(() => "ready", () => "given up");
+    await Promise.race([ping.asked, starting]); // a start that fails before the ping shows its error here
     await vi.advanceTimersByTimeAsync(11_000);
     expect(await ready).toBe("given up");
     vi.useRealTimers();
@@ -151,8 +153,9 @@ it.skipIf(skipDbTests)("610: a plain close during the ping leaves no interval be
   const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
     maintenance: true });
   try {
-    const ready = Promise.resolve(app.ready()).catch(() => undefined);
-    await ping.asked;
+    const starting = Promise.resolve(app.ready());
+    const ready = starting.catch(() => undefined);
+    await Promise.race([ping.asked, starting]); // a start that fails before the ping shows its error here
     const closing = app.close();
     await pause(200);
     const before = intervals.mock.results.length;
