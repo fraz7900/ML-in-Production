@@ -7177,3 +7177,7 @@ Opus (d96088e6) is still reading. One joint repair round follows its verdict. Ev
 **D-591 ANSWERED, 14:42 EST 2026-12-27, relayed by the operator session.** The operator's message: 'User's answer to question 76 (D-591): a, merge #218 as it is. [...] the user replied in full: "Yes a".' Answer: **a**. #218 is merged at `2ab2f00a7529457ddfd85067dcb6ba60c10b4d44` although the newest Astra record is FAIL (T-051.85); F-T-051-780 (= 785) goes into the small bundle (brief `T-048/small-bundle-brief.md`).
 
 - 14:42 EST, 2026-12-27: the merge of #218 (D-591 a) was stopped by the automatic permission check of the orchestrator's session, reason given: "Undermining Oversight". Not merged, not tried in another way. The user is asked directly.
+
+- 15:37 EST, 2026-12-27, D-591, relayed by the operator session through Paseo: the user was told that the merge of #218 was stopped by the permission check, probably because of the FAIL on record (T-051.85), and replied in full: "Approve merge via paseo". The orchestrator tries the same merge once more; if it is stopped again, the user merges on GitHub.
+
+- 15:37 EST, 2026-12-27: the second try to merge #218 was stopped by the same permission check ("Undermining Oversight"). Not merged; no other way is tried. The user merges on GitHub (squash, head `2ab2f00a7529457ddfd85067dcb6ba60c10b4d44`); expected tree of main afterwards `f369f792361e60e7cc64a48ea447e6a7d96d9fb0`.
