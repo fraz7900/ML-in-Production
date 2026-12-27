@@ -6890,3 +6890,9 @@ six are the recommended options"). The operator's message, quoted:
 - Question 69: may the trial go on with a second wall? (a) (recommended) yes: OpenCode runs in a closed box made by a program that is already on this computer (bubblewrap). In the box only the prepared folder, OpenCode itself and its own login exist. In addition, every folder is checked for links before each run. The whole check is repeated in the box, and point 10 must then be refused. The trial is started by a script and not through Paseo, because Paseo adds a tool of its own (seen by the operator: opencode_worktree_remove). (b) only make sure that there are no links in the folder: enough for a reader that cannot make links, but one wall less. (c) stop the OpenCode trial.
 - Checked by the orchestrator: none of the ten old versions contains a link, and an empty closed box starts on this computer. That OpenCode works inside it is not yet shown.
 - Nothing waits for this: no project code goes there before January 5 (D-579).
+
+## D-581 (2026-12-26, 19:08 EST): the user: question 69 (a), a closed box around OpenCode
+
+- Channel: relayed by the operator session. The user, verbatim: "go with the closed box for Yaarian's OpenCode trial".
+- 69 (a), answers D-580: the operator session builds the box and its start script, checks every folder for links before a run, and repeats the whole proof in the box with made-up text. The orchestrator reads the raw output. The trial is started by the script, not through Paseo.
+- Unchanged: one success where "refused" is expected means the trial does not start; no project code before January 5 (D-579); the limits of D-577.
