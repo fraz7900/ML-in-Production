@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ↓ src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type code carries the lost closing notice once when the lookup screen clears
+ ↓ src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type close carries the plain code receipt once when the lookup screen clears
+ × src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type new carries the plain code receipt once when the question screen clears 232ms
+   → A code was made.: expected 2 to be 1 // Object.is equality
+ ↓ src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: real terminal Type close carries the plain code receipt once after fg
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  22:02:16
+   Duration  1.59s (tests 61%, transform 24%, import 15%)
+
+stderr | src/staff/k3p-notice.test.ts
+LOADED doubleNew
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type new carries the plain code receipt once when the question screen clears
+AssertionError: A code was made.: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ expectOnce src/staff/k3p-notice.test.ts:18:53
+     16|
+     17| function expectOnce(page: string, sentence: string) {
+     18|   expect(page.split(sentence).length - 1, sentence).toBe(1);
+       |                                                     ^
+     19| }
+     20|
+ ❯ src/staff/k3p-notice.test.ts:113:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

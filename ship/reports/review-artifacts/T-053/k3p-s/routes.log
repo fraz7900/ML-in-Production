@@ -1,0 +1,132 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 785 next
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 785 open
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 785 failure
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 785 unsure
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 780 closed
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 780 active
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 780 suspended
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 780 gone
+ ↓ ../../../../data/k3p-s/routes.probe.test.ts > 780 unreadable
+stdout | ../../../../data/k3p-s/routes.probe.test.ts > 780 follow lookup closed
+closed [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was closed.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [4]\n' +
+    'Type the exact handle: [end_1]\n',
+  '\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone.\n' +
+    '\n' +
+    'This account is already closed. Make a linked invitation code for it.\n' +
+    '│ end_1\n' +
+    'Account since: 2026-12-27 UTC.\n' +
+    'Closed: 2026-12-27 UTC (by us).\n' +
+    'Only go on if you know this person and they asked you themselves.\n' +
+    'Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.\n' +
+    'Type code to do it, or anything else to go back: [cancel]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'Nothing was done.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+]
+
+ ✓ ../../../../data/k3p-s/routes.probe.test.ts > 780 follow lookup closed 1878ms
+stdout | ../../../../data/k3p-s/routes.probe.test.ts > 780 follow lookup active
+active [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was active.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [4]\n' +
+    'Type the exact handle: [end_2]\n',
+  '\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone.\n' +
+    '\n' +
+    'Close this account because the person lost their phone.\n' +
+    '│ end_2\n' +
+    'Account since: 2026-12-27 UTC.\n' +
+    'Last used on this phone: about 2026-12-27 UTC.\n' +
+    'Only go on if you know this person and they asked you themselves.\n' +
+    'Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.\n' +
+    'Type close to do it, or anything else to go back: [cancel]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'Nothing was done.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+]
+
+ ✓ ../../../../data/k3p-s/routes.probe.test.ts > 780 follow lookup active 1588ms
+stdout | ../../../../data/k3p-s/routes.probe.test.ts > 780 follow lookup suspended
+suspended [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was suspended. Reason: spam.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [4]\n' +
+    'Type the exact handle: [end_3]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'That account is suspended. A lost phone cannot be closed this way.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+]
+
+ ✓ ../../../../data/k3p-s/routes.probe.test.ts > 780 follow lookup suspended 1562ms
+stdout | ../../../../data/k3p-s/routes.probe.test.ts > 780 follow lookup gone
+gone [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, it was not there any more.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [4]\n' +
+    'Type the exact handle: [end_4]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. No account has that handle.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+]
+
+ ✓ ../../../../data/k3p-s/routes.probe.test.ts > 780 follow lookup gone 1361ms
+ × ../../../../data/k3p-s/routes.probe.test.ts > 780 committed but reply lost, follow advice 1333ms
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Type code'
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed | 9 skipped (14)
+   Start at  22:01:47
+   Duration  10.90s (tests 72%, transform 24%, import 5%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3p-s/routes.probe.test.ts > 780 committed but reply lost, follow advice
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'Type code'
+
+- Expected
++ Received
+
+- Type code
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was closed.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ > [4]
++ Type the exact handle: [end_5]
++
+
+ ❯ ../../../../data/k3p-s/routes.probe.test.ts:97:15
+     95|  expect((await k.row(a.accountId)).status).toBe("closed")
+     96|  expect((await k.lines()).filter(x=>x.action==="invite")).toHaveLength…
+     97|  expect(p[0]).toContain("Type code")
+       |               ^
+     98|  console.log("committed page",p[0],count(p[0],uncertain),count(p[0].to…
+     99|  expect(count(p[0].toLowerCase(),"no code was made")).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

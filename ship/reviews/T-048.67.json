@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "d8b6aeadc626bc7d3624d8e2e000c987ff70729b",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "be4afbba-bd59-4174-92f1-1b2ba75e2d4b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T03:12:02.712436+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "d8b6aeadc626bc7d3624d8e2e000c987ff70729b",
+    "verdict": "PASS",
+    "summary": "PASS. Opus O, 637021c2..d8b6aead (F5g). 795 is repaired by the saved reproduction unchanged (12 of 12, iOS and Android, with and without words, 500 and timeout), 796 is held by a test that fails with the fault. One new MINOR, 807: in one narrow order with a suspension that is lifted, the thanks that the start commit still gave is missing; same root as the known 797. The reason for the changed test 701 is true for every caller of sent. In 98 own cases the other orders thank once, apart from the known Block confirmation with words on Android. Own 204s and Blocks are unchanged. Simulated app only: no device, no real speech output, no live service, no full suite, no GitHub run (no PR).",
+    "findings": [
+      {
+        "id": "F-T-048-807",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 306,
+        "title": "An accepted report gets no thanks when its first answer comes during a suspension and the second attempt fails after the lift",
+        "evidence": "[missing context] Order: report timed out, sent again from its form, account suspended, first request's 204, suspension lifted, second attempt gets 500. Thanks: 0 here, 1 at 637021c2, in all 8 cases (iOS and Android, message and profile form, with and without words). Line 306 assumes that whoever took the earlier answer says the thanks, but while the suspended notice stands no app screen listens, so nobody took it. It is the hole of the known 797, which the failed second attempt used to cover by chance. If the second attempt fails before the lift it is 0 at both commits. Rated MINOR as an unlikely edge case: suspension, late answer and lift must all fall inside the second attempt's 30 s, and only the word of thanks is lost (the report is accepted and nothing stands as unsent). By the letter of 'never not at all' in the brief a reader could rate it higher. Advice: repair it together with 797, by letting the outbox keep a report receipt that no listener claimed.",
+        "test": "data/f5g-o/g.test.ts (G1 'barred, 204, lifted, 500')",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-795",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 399,
+        "title": "One accepted report is thanked twice when it was sent again from its own open form and the second attempt fails",
+        "evidence": "[ordinary mistake] Saved reproduction unchanged: 12 of 12, said when the first answer comes. The new tests fail 31 of 53 against the start version and pass here. Sixty random orders with the old allowance for 795 switched off pass, seed 6029 among them.",
+        "test": "data/f5g-o/e.test.ts, g.test.ts, c.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-796",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 95,
+        "title": "No test notices when a thanks that was said is spoken again on iOS after a cover came and went",
+        "evidence": "[ordinary mistake] Fault spokenOnlyFree, proven loaded, is now killed by exactly the new 796 test.",
+        "test": "projects/yaarian/apps/mobile/__tests__/f5gApp.test.ts, data/f5g-o/sweep-f5g-0.txt",
+        "decision": null
+      }
+    ]
+  }
+}

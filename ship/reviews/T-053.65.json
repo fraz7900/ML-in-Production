@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "aff002ca572fce5f6dc29f2fa9e55d3982492585",
+  "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "0eb67889-3a38-4735-8109-1a7c24e0467b"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-27T03:05:58.981054+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "aff002ca572fce5f6dc29f2fa9e55d3982492585",
+    "deltaBase": "ad5d066c6e5ae9a8a99b914309f7c7745e78e4fe",
+    "verdict": "PASS",
+    "decision": null,
+    "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+    "summary": "PASS for the K3p delta. All three confirmations carry the kept notice once. The framed handle, relevant dates and warnings remain on both account pages. The new-code warning repeats the significance of the previous answer. The cleared protection banner concerns report visibility. The old scratch routes probe assumes the menu and confirmation share a page. The separate page check and saved terminal cases pass. One new MINOR test gap. See data/k3p-s/REPLAY.md. GitHub CI not verified (no PR). Full staff suite, lock scan, typecheck and lint left to the orchestrator.",
+    "findings": [
+      {
+        "id": "F-T-053-845",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3p-notice.test.ts",
+        "line": 94,
+        "title": "The Type code test misses duplicate retry advice",
+        "evidence": "[ordinary mistake] K3p asks for each sentence once. The new 840 test counts three of the four kept sentences. With repeatMinute loaded only the Type code page repeats \"Look again in a minute.\" The test passes. The independent probe counts 1, 2, 0 across menu, confirmation and cancellation instead of 1, 1, 0. The clean command is correct. Add expectOnce(page, \"Look again in a minute.\").",
+        "test": "data/k3p-s/REPLAY.md, new.mjs, split.probe.test.ts, split.log, minute.log, counted.log, marks.txt",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-053-840",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] All seven saved TTY cases pass. A separate real terminal probe counts all four sentences once on close, code and new. The delta base loses all four on new after resume. Across 26 exits the receipt was visible before lookup, ended after a shown account and survived cancelled plain-code confirmation in the terminal probe.",
+        "test": "data/k3p-s/{terminal,clean,comparison,fresh,exits,split}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-841",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] 792 passes clean and fails at line 156 with the marked swallowFailed fault, zero copies instead of one.",
+        "test": "data/k3p-s/{old,swallow}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-790",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] Both original tests pass. Acknowledged and uncertain invitation outcomes appear once on the confirmation. The old fixed page index is obsolete after the intentional clear.",
+        "test": "data/k3p-s/{old,code,routes,split}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-793",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] The unchanged 780 and 781 cases retain the lookup advice and drop the barred observation as required. Both 785 cases also pass.",
+        "test": "data/k3p-s/kept.log",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+  console.log
+    A4 ios {"during":[0,"null"],"after":[0,false],"unsent":0}
+
+      at log (../../../../data/f5f-o/a.test.ts:99:11)
+
+  console.log
+    A4 android {"during":[0,"null"],"after":[0,false],"unsent":0}
+
+      at log (../../../../data/f5f-o/a.test.ts:99:11)
+
+  console.log
+    A5 ios {"beside":[0,false],"barred":[0,0,false],"lifted":[0,false],"again":[0,false]}
+
+      at log (../../../../data/f5f-o/a.test.ts:118:11)
+
+  console.log
+    A5 android {"beside":[0,false],"barred":[0,0,false],"lifted":[0,false],"again":[0,false]}
+
+      at log (../../../../data/f5f-o/a.test.ts:118:11)
+
+  console.log
+    A7 ios [["waiting",1,1],["setup",true,1,1],["tabs",true,1,2],["over",0],["chat",true,1,3],["over",0]] []
+
+      at log (../../../../data/f5f-o/a.test.ts:189:11)
+
+  console.log
+    A7 android [["waiting",1,1],["setup",true,1,1],["tabs",true,1,2],["over",0],["chat",true,1,3],["over",0]] []
+
+      at log (../../../../data/f5f-o/a.test.ts:189:11)
+
+
+FAIL ../../../../data/f5f-o/a.test.ts (6.489 s)
+  ● A5 ios: waits beside a form, suspended, lifted, suspended again at once after it was said
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+    @@ -7,13 +7,13 @@
+          0,
+          0,
+          false,
+        ],
+        Array [
+    -     1,
+    -     true,
+    +     0,
+    +     false,
+        ],
+        Array [
+    -     1,
+    +     0,
+          false,
+        ],
+      ]
+
+      117 |   const again = [ears.said(), seenNow(q.app)];
+      118 |   console.log("A5", os, JSON.stringify({ beside, barred, lifted, again }));
+    > 119 |   expect([beside, barred, lifted, again]).toEqual([[0, false], [0, 0, false], [1, true], [1, false]]);
+          |                                           ^
+      120 |   q.app.unmount();
+      121 | });
+      122 |
+
+      at toEqual (../../../../data/f5f-o/a.test.ts:119:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A5 android: waits beside a form, suspended, lifted, suspended again at once after it was said
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+    @@ -7,13 +7,13 @@
+          0,
+          0,
+          false,
+        ],
+        Array [
+    -     1,
+    -     true,
+    +     0,
+    +     false,
+        ],
+        Array [
+    -     1,
+    +     0,
+          false,
+        ],
+      ]
+
+      117 |   const again = [ears.said(), seenNow(q.app)];
+      118 |   console.log("A5", os, JSON.stringify({ beside, barred, lifted, again }));
+    > 119 |   expect([beside, barred, lifted, again]).toEqual([[0, false], [0, 0, false], [1, true], [1, false]]);
+          |                                           ^
+      120 |   q.app.unmount();
+      121 | });
+      122 |
+
+      at toEqual (../../../../data/f5f-o/a.test.ts:119:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 20 skipped, 4 passed, 26 total
+Snapshots:   0 total
+Time:        6.57 s
+Ran all test suites matching f5f-o/a\.test with tests matching "A4|A5|A7".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

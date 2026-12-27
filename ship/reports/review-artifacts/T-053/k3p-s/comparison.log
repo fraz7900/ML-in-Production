@@ -1,0 +1,114 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ↓ ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing head
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta menu [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta Type new to do it, or anything else to go back:  [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta menu [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta Type new to do it, or anything else to go back:  [ 0, 0, 0, 0 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta menu [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta Type code to do it, or anything else to go back:  [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta menu [ 0, 0, 0, 0 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta menu [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta Type new to do it, or anything else to go back:  [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta menu [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta Type new to do it, or anything else to go back:  [ 0, 0, 0, 0 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta menu [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta Type close to do it, or anything else to go back:  [ 1, 1, 1, 1 ]
+
+stdout | ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+delta menu [ 0, 0, 0, 0 ]
+
+ × ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta 2000ms
+   → expected [ +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1 ]
+   → expected [ +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1 ]
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  22:03:58
+   Duration  3.66s (tests 78%, transform 15%, import 7%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   1,
+-   1,
+-   1,
++   0,
++   0,
++   0,
++   0,
+  ]
+
+ ❯ check ../../../../data/k3p-s/fresh.probe.test.ts:54:22
+     52|  const counts=parts.map(s=>p.split(s).length-1)
+     53|  console.log(version,p.split("\n").find(s=>s.includes("to do it"))??"m…
+     54|  expect.soft(counts).toEqual(parts.map(()=>expected))
+       |                      ^
+     55|  }
+     56|  for(const word of ["code","close"]){
+ ❯ ../../../../data/k3p-s/fresh.probe.test.ts:66:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3p-s/fresh.probe.test.ts > all three after a lost closing delta
+AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   1,
+-   1,
+-   1,
++   0,
++   0,
++   0,
++   0,
+  ]
+
+ ❯ check ../../../../data/k3p-s/fresh.probe.test.ts:54:22
+     52|  const counts=parts.map(s=>p.split(s).length-1)
+     53|  console.log(version,p.split("\n").find(s=>s.includes("to do it"))??"m…
+     54|  expect.soft(counts).toEqual(parts.map(()=>expected))
+       |                      ^
+     55|  }
+     56|  for(const word of ["code","close"]){
+ ❯ ../../../../data/k3p-s/fresh.probe.test.ts:66:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

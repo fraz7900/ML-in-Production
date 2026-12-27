@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "task": "T-052",
+  "verdict": "PASS",
+  "reviewed_head": "d8b6aeadc626bc7d3624d8e2e000c987ff70729b",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "be4afbba-bd59-4174-92f1-1b2ba75e2d4b"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T03:12:02.855358+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "d8b6aeadc626bc7d3624d8e2e000c987ff70729b",
+    "verdict": "PASS",
+    "summary": "PASS. Opus O, 637021c2..d8b6aead. No finding. This delta touches T-052 only through the shared report form. After an inherited success the message still counts as reported, so the Block question does not ask for the report first, and the words are gone (g.test.ts, G4). Blocks keep their own line. Simulated app only.",
+    "findings": []
+  }
+}

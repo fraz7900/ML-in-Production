@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "d8b6aeadc626bc7d3624d8e2e000c987ff70729b",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "bbbeff1c-adb8-4a86-b797-f89062a2e8af"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T03:11:13.382517+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "head": "d8b6aeadc626bc7d3624d8e2e000c987ff70729b",
+    "verdict": "FAIL",
+    "summary": "FAIL. Astra S, 637021c2..d8b6aead. 795 and 796 fixed. 802 breaks the one-thanks rule when a suspension ends before a failed retry. 8 failures on head, all 8 green on base. Test 701 now models the actual late receipt. Both changed suites pass (67 tests). Simulated app only. GitHub checks not verified.",
+    "findings": [
+      {
+        "id": "F-T-048-795",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 252,
+        "title": "One accepted report was thanked twice after a failed form retry",
+        "evidence": "[ordinary mistake] Unchanged E1 passes 12/12. On both platforms, with and without words, the first 204 gives one thanks and the failed retry adds none (500 or timeout). The four wordless failures double on base.",
+        "test": "data/f5g-s/e.test.ts, saved.log, base.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-796",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 95,
+        "title": "Tests now detect an iOS announcement repeated after a cover",
+        "evidence": "[ordinary mistake] Saved A3 passes 6/6. The new 796 test passes clean and fails with two announcements when spokenOnlyFree is loaded.",
+        "test": "data/f5g-s/a.test.ts, saved.log, repeat.log, marks.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-802",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 306,
+        "title": "No thanks after suspension lifts before the retry fails",
+        "evidence": "[ordinary mistake] F5g requires one thanks for one accepted report. Time out a message report and send it again from the open form. A suspended 403 removes SignedInApp. Deliver the first 204 now. The outbox records delivery but has no listener to queue thanks. Check again returns active in the same session while the retry is still pending. Let the retry fail. Line 306 suppresses thanks unconditionally for an inherited report and line 280 emits unseen=false even though the old panel is gone. No announcement on iOS, no Android live update and no waiting receipt. On 637021c2 the failed retry after restoration gives one thanks in all eight cases (both platforms, with and without words, 500 or timeout). This recovery distinguishes the regression from 797. Keep a receipt available if no listener took it. A 204 before suspension must still give only one thanks.",
+        "test": "data/f5g-s/orders.test.ts (bar and bar-timeout), head.log, base.log, REPLAY.md",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+  console.log
+    Q4a ios late, failed line up {"covered":true,"under":[0,0,0],"after":[0,0,0],"left":[1,1,1]}
+
+      at Object.log (../../../../data/f5f-o/saved/q4.test.ts:20:11)
+
+  console.log
+    Q4a ios late, form opened again {"covered":true,"under":[0,0,0],"after":[0,0,0],"left":[1,1,1]}
+
+      at Object.log (../../../../data/f5f-o/saved/q4.test.ts:20:11)
+
+  console.log
+    Q4a ios in time {"covered":true,"under":[0,0,1],"after":[0,1,1],"left":[0,0,0]}
+
+      at Object.log (../../../../data/f5f-o/saved/q4.test.ts:20:11)
+
+  console.log
+    Q4a android late, failed line up {"covered":true,"under":[0,0,0],"after":[0,0,0],"left":[0,1,1]}
+
+      at Object.log (../../../../data/f5f-o/saved/q4.test.ts:20:11)
+
+  console.log
+    Q4a android late, form opened again {"covered":true,"under":[0,0,0],"after":[0,0,0],"left":[0,1,1]}
+
+      at Object.log (../../../../data/f5f-o/saved/q4.test.ts:20:11)
+
+  console.log
+    Q4a android in time {"covered":true,"under":[0,0,1],"after":[0,1,1],"left":[0,0,0]}
+
+      at Object.log (../../../../data/f5f-o/saved/q4.test.ts:20:11)
+
+  console.log
+    Q4b {"friend":[true,false,"already connected"],"otherSlow":[false,true,"-"],"friendSlow":[true,false,"already connected"],"friendEnded":[true,false,"already connected"],"otherFriend":[true,false,"already connected"],"failed":[true,false,"already connected"]}
+
+      at Object.log (../../../../data/f5f-o/saved/q4.test.ts:29:123)
+
+  console.log
+    Q4c {"sent":"You've sent a request. You'll be friends when they accept.","sentAccepted":"You're already connected, or a request is open. Look under Requests and Chats.","failed":"Something went wrong. Please try again.","failedAccepted":"Something went wrong. Please try again.","asks":"They've already asked you. Answer under Requests.","withdrawn":["",true]}
+
+      at Object.log (../../../../data/f5f-o/saved/q4.test.ts:37:11)
+
+  console.log
+    Android empty-to-full transitions failed 1
+
+      at log (../../../../data/f5f-o/saved/live.test.ts:25:49)
+
+  console.log
+    Android empty-to-full transitions ok 2
+
+      at log (../../../../data/f5f-o/saved/live.test.ts:25:49)
+
+  console.log
+    profile true words true 0
+
+      at Object.log (../../../../data/f5f-o/saved/profile.test.ts:15:11)
+
+  console.log
+    profile true reason true 0
+
+      at Object.log (../../../../data/f5f-o/saved/profile.test.ts:15:11)
+
+  console.log
+    profile true none false 1
+
+      at Object.log (../../../../data/f5f-o/saved/profile.test.ts:15:11)
+
+  console.log
+    profile false words true 1
+
+      at Object.log (../../../../data/f5f-o/saved/profile.test.ts:15:11)
+
+  console.log
+    profile false reason true 1
+
+      at Object.log (../../../../data/f5f-o/saved/profile.test.ts:15:11)
+
+  console.log
+    profile false none false 1
+
+      at Object.log (../../../../data/f5f-o/saved/profile.test.ts:15:11)
+
+
+Test Suites: 3 passed, 3 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        15.017 s
+Ran all test suites matching f5f-o/saved/(q4|live|profile)\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

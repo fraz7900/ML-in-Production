@@ -1,0 +1,6 @@
+killed   g_wordlessClaimsUnderCover put+1 ran+10 Tests:       9 failed, 275 passed, 284 total :: one covered receipt waits until it can be said (ios, message, words '', retry 500) | one covered receipt waits until it can be said (ios, message, words '', retry timeout)
+killed   g_inheritedUnseen put+1 ran+10 Tests:       2 failed, 282 passed, 284 total :: a failed retry after leaving the form adds no second receipt (ios) | a failed retry after leaving the form adds no second receipt (android)
+killed   g_inheritedBlockQuiet put+1 ran+10 Tests:       1 failed, 283 passed, 284 total :: 561 the block and the report each have a line of their own › starting a report or a block leaves the other line, and e
+killed   g_inheritedSkipsRest put+1 ran+10 Tests:       1 failed, 283 passed, 284 total :: an inherited success closes a profile form reopened while the retry is pending
+SURVIVES g_pendingNeverCleared put+1 ran+10 Tests:       284 passed, 284 total
+killed   spokenOnlyFree put+1 ran+10 Tests:       1 failed, 283 passed, 284 total :: F-T-048-796: iOS does not repeat thanks after a cover comes and goes

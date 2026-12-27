@@ -1,0 +1,10 @@
+killed   keySetup put+1 ran+7 Tests:       2 failed, 215 passed, 217 total :: F-T-048-790: thanks said on waiting screen stays across setup (404) and saved profile (ios) | F-T-048-790: thanks said on waiting screen stays across setup (404) and saved profile (android)
+killed   condition put+1 ran+7 Tests:       12 failed, 205 passed, 217 total :: F-T-048-790: thanks is said on waiting screen (ios, rebuild, profile=500) and stays once loaded | F-T-048-790: thanks is said on waiting screen (ios, rebuild, profile=held) and stays once loaded
+SURVIVES keyWithoutBox put+1 ran+7 Tests:       217 passed, 217 total
+killed   tabNoClear put+1 ran+7 Tests:       2 failed, 215 passed, 217 total :: F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change | F-T-048-790: after thanks is said, tab clears it without repeating
+killed   seenToo put+1 ran+7 Tests:       16 failed, 201 passed, 217 total :: F-T-048-760: failed Try again (ios, words=, 500) does not replay thanks | F-T-048-760: failed Try again (ios, words=, timeout) does not replay thanks
+killed   noClaim1 put+1 ran+8 Tests:       1 failed, 216 passed, 217 total :: F-T-048-741: late thanks after 30 s timeout is spoken once, not again after Back
+killed   shownUnderCover put+1 ran+8 Tests:       6 failed, 211 passed, 217 total :: F-T-048-730: late thanks waits silently under a cover and speaks once uncovered | F-T-048-753: thanks waiting under a cover survives the chat closing beneath it
+killed   filledFromStart put+1 ran+8 Tests:       26 failed, 191 passed, 217 total :: 710: Android fills the mounted late-thanks live line | F-T-048-760: failed Try again (android, words=, 500) does not replay thanks
+killed   clearSilent put+1 ran+9 Tests:       4 failed, 213 passed, 217 total :: F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change | F-T-048-790: after thanks is said, tab clears it without repeating
+killed   closeKeeps put+1 ran+9 Tests:       1 failed, 216 passed, 217 total :: F-T-048-780: sign-out clears waiting thanks and new sign-in says its own first thanks

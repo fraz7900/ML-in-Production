@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 785 next
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 785 open
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 785 failure
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 785 unsure
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 closed
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 active
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 suspended
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 gone
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 unreadable
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 follow lookup closed
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 follow lookup active
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 follow lookup suspended
+ ↓ ../../../../data/k3p-s/split.probe.test.ts > 780 follow lookup gone
+ × ../../../../data/k3p-s/split.probe.test.ts > 780 committed but reply lost, follow advice 1018ms
+   → expected [ 1, 2, +0 ] to deeply equal [ 1, 1, +0 ]
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 skipped (14)
+   Start at  22:04:50
+   Duration  1.74s (tests 61%, transform 25%, import 14%)
+
+stderr | ../../../../data/k3p-s/split.probe.test.ts
+LOADED repeatMinute
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3p-s/split.probe.test.ts > 780 committed but reply lost, follow advice
+AssertionError: expected [ 1, 2, +0 ] to deeply equal [ 1, 1, +0 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   1,
++   2,
+    0,
+  ]
+
+ ❯ ../../../../data/k3p-s/split.probe.test.ts:98:102
+     96|  expect((await k.lines()).filter(x=>x.action==="invite")).toHaveLength…
+     97|  expect(p[1]).toContain("Type code")
+     98|  for(const part of [uncertain,none,lookup,"Look again in a minute."])e…
+       |                                                                                                      ^
+     99|  console.log("committed page",p[0],count(p[0],uncertain),count(p[0].to…
+    100|  expect(count(p[0].toLowerCase(),"no code was made")).toBe(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

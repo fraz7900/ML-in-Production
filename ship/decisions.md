@@ -6929,3 +6929,10 @@ six are the recommended options"). The operator's message, quoted:
 - App F5g at `d8b6aeadc626bc7d3624d8e2e000c987ff70729b` (repair of F-T-048-795 and 796): my own run of the whole app suite: 4,143 passed, 10 todo, typecheck and lint clean. One argument of the older test 701 was changed with my approval (`T-048/f5g-brief.md` says why; no assertion changed). Fresh Astra and fresh Opus are reading it.
 - Next: J5a joins the server (`e13b55f1`) and the erasing job (brief `T-051/j5a-brief.md`); F7 is then written on the joined tree instead of on `b5934c49`.
 - Builder choice (D-237, D-281): J5a goes to Sol on codex-academic, thinking medium, not to Gemini Helium: Gemini had 12 % of its week left at 21:22 and the stop is at 10 %.
+
+### State, 2026-12-26 22:12 EST (orchestrator)
+- Staff command K3p at `aff002ca572fce5f6dc29f2fa9e55d3982492585`: Astra PASS for T-053 (T-053.65) and T-055 (T-055.45); one MINOR, F-T-053-845 (a test does not notice a doubled sentence; the product is right), backlog. The fresh Opus is still reading.
+- App F5g at `d8b6aeadc626bc7d3624d8e2e000c987ff70729b`: Opus PASS for T-048, T-052, T-054, T-055 (T-048.67, T-052.71, T-054.26, T-055.47); Astra T-048 FAIL (T-048.66), T-052, T-054, T-055 PASS (T-052.70, T-054.25, T-055.46). Both found the same order: a report is sent twice, the first answer comes during a suspension, the second attempt fails after the lift, and nobody says thanks. Astra calls it MAJOR (F-T-048-802), Opus MINOR (F-T-048-807). It counts as MAJOR. F-T-048-795 and 796 are fixed.
+- Fix pass F5h (brief `T-048/f5h-brief.md`): the outbox itself keeps a thanks that nobody took; it also closes the older F-T-048-797. The delta review after it is round 2 for this slice; a MAJOR left then goes to the user as a numbered question.
+- Builder choice (D-237, D-281): F5h goes to Sol on codex-academic, thinking medium, not to Gemini Helium: Gemini had 12 % of its week left at 21:22 and the stop is at 10 %.
+- J5a (server and erasing job): the three text conflicts are settled by the builder; its first tests run.

@@ -1,0 +1,10 @@
+killed   keyTabs put+1 ran+7 Tests:       24 failed, 193 passed, 217 total :: F-T-048-790: thanks is said on waiting screen (ios, rebuild, profile=500) and stays once loaded | F-T-048-790: thanks is said on waiting screen (ios, rebuild, profile=held) and stays once loaded
+SURVIVES shownForAnyBox put+1 ran+7 Tests:       217 passed, 217 total
+SURVIVES formNoClear put+1 ran+7 Tests:       217 passed, 217 total
+killed   noClaim put+1 ran+7 Tests:       2 failed, 215 passed, 217 total :: F-T-048-741: late thanks after 30 s timeout is spoken once, not again after Back | F-T-048-741: late thanks when same message form is reopened is spoken once, not again after Back
+killed   coverClaims2 put+1 ran+8 Tests:       3 failed, 214 passed, 217 total :: F-T-048-750: late thanks under cover (ios, form opened again) is silent while covered and said once both are gone | F-T-048-750: late thanks under cover (android, form opened again) is silent while covered and said once both are gone
+killed   quietNoClose put+1 ran+8 Tests:       2 failed, 215 passed, 217 total :: F-T-048-750: covered profile form clears its old failure line and closes silently when late answer arrives | F-T-048-762: covered profile late receipt respects edit=none and keeps sent snapshot
+killed   notTold put+1 ran+8 Tests:       17 failed, 200 passed, 217 total :: F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change | 710: late thanks appears and is spoken once (arrives with a form open: false)
+SURVIVES markAnyId put+1 ran+9 Tests:       217 passed, 217 total
+killed   sameNumber put+1 ran+9 Tests:       4 failed, 213 passed, 217 total :: F-T-048-742: two late receipts in a row are both announced | F-T-048-753: second late thanks replacing a shown thanks under cover survives chat closing (ios)
+killed   retryNever put+1 ran+9 Tests:       2 failed, 215 passed, 217 total :: F-T-048-760: two real report acceptances still say thanks twice | F-T-048-780: two real acceptances produce two thanks
