@@ -1,0 +1,122 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio 345ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending 283ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 283ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account 425ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed 289ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu 296ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first 359ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred) 293ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living) 268ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found) 279ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing 332ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed 340ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens 325ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend) 295ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban) 303ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance 269ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance 293ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance 273ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer 319ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer 332ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer 291ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer 286ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer 340ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer 313ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed 260ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence 258ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred) 275ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living) 273ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found) 287ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain 267ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction 336ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report 313ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page 266ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation 313ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself 329ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates 291ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account 275ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired 289ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt 277ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made 288ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list 310ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads 297ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread 373ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted 288ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted 280ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer 307ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag 329ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling) 341ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account) 337ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (closed) 322ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (active) 300ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (unreadable) 298ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 781: after close and refused code (living), each sentence appears once on the first page 453ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 781: after close and refused code (barred), each sentence appears once on the first page 414ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 761: after a lift that was done, choosing one's own line says each sentence once 427ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 435: bio changed between refusal and first report redraw does not contradict Bio now: none. 470ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 760: a person's standing beside a fresh report page does not contradict Now: active 369ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 785: decision stays beside could not be shown across Enters (fail once) 359ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 785: decision stays beside could not be shown across Enters (unsure) 1005ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 782: after declining another report, the screen identifies the original report by text 1220ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > lostRetry and openOnEnter: Enter keeps retry guidance on unsure and logs no extra open_report 472ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (a): close_account appears in Earlier decisions on a report 322ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (b): a refused or failed invitation code before writing is not told as not known 311ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter drops the found bio state while keeping what happened 491ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter after a lost empty-bio reply keeps not known and drops stale found bio 492ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter in bars list drops the found standing sentence while keeping what happened 399ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: declining another report re-reads the first without a second open_report and keeps Not read. 576ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: failed re-read after declining another report shows no old data and keeps Not read. 444ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 750: closedMeanwhile never promises type code when a newer closed account exists on another handle 468ms
+ ✓ src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 753: the actual invitation code appears exactly once across ALL pages, with or without spaces 437ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 479 quoted app texts and 491 end check order > quotes suspendedTexts.ts verbatim for every reason 2ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 479 quoted app texts and 491 end check order > 491: judges suspension end again after writeStaffLog in decide.ts 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 465: refuses to print people's words below 24 columns 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for closed account 1ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for reported account details 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for reported account age 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for no underscore in reason 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular other person 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular category person 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular reporter person 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for newer account line 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for deleted line 1ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for preserved tag 0ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 468, 484: listScreen and reportChoices hold key invariants 1ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 462: stops at the last page for open reports and in force 655ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 463: opens both reports of a flood line without closing the first 488ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 464: says reader's account is gone and to start the command again 485ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 479: ban does not offer review 449ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 483: one act writes only open_report and the act, no extra list or second open_report 500ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 484: stateNow reports the standing of the living account of the phone 428ms
+ ✓ src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 441ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 3 reports: m visits all in time order with X of Y 614ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 5 reports: m visits all in time order with X of Y 595ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 12 reports: m visits all in time order with X of Y 753ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line still visits all remaining when one is closed and a new one arrives 545ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m 526ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 558: m with no other report asks again instead of leaving 463ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 559: closing the only line on the last page moves back to the last page that exists 551ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: under 24 columns offers no decisions and prints no names on confirmation 508ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: if window narrows before confirmation, confirmation shows no handle 517ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads 426ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps unsure notice across failed report and list reads 352ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 577: m asks you_know_them when a new friendship appears after the first report opened 436ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps done outcome 666ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps unsure outcome 344ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 556: arrival while on last report is shown before wrapping to first 430ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 621/574: empty first page of in force keeps total in one statement 381ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: close while report on screen before p does not preserve 637ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: preserve while sentence typed before confirmation does not close 476ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: shrinking while confirmation word is asked refuses the decision 453ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: narrow in force screen does not offer lift 427ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 623: declining one report with m does not block reaching the later one 563ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 548: changed notice names both preserved and closed 512ms
+
+ Test Files  6 passed (6)
+      Tests  113 passed (113)
+   Start at  06:56:06
+   Duration  51.78s (tests 96%, import 3%, transform 1%)
+

@@ -1,0 +1,10 @@
+{
+  "head": "fd3493495c6481e33e7a0bd126aed035b207a4c0",
+  "deltaBase": "9d9016706dd0b33fe2c4f5d2b329000d98ed780f",
+  "summary": "PASS. No finding. Point 445 still holds: its test is green at the head and red when the warning after a failed reading of the bio is swallowed. The delta touches neither decisions.ts nor the test of 445. Not run: the whole staff suite, lock scan, typecheck, lint and end-to-end scripts (the orchestrator runs them).",
+  "verdict": "PASS",
+  "findings": [],
+  "previous": [
+    { "id": "F-T-055-445", "status": "fixed", "evidence": "[missing context] Test 445 in k3s-menu.test.ts green at the head, red with swallowBio (loaded, the only red one of 31).", "test": "data/k3s2-o/logs/{clean,f-bio}.log", "decision": null }
+  ]
+}

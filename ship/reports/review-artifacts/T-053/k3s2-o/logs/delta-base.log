@@ -1,0 +1,1184 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stderr | ../../../../data/k3s2-o/delta.probe.test.ts
+LOADED at-964d5afd read.ts
+
+stderr | ../../../../data/k3s2-o/delta.probe.test.ts
+LOADED at-964d5afd decisions.ts
+
+stderr | ../../../../data/k3s2-o/delta.probe.test.ts
+LOADED at-964d5afd menu.ts
+
+SAY ODD | ok/ok, sibling closed, then nothing
+SAY ODD | ok/ok, sibling closed, then one arrives
+SAY ODD | ok/ok, sibling deleted, then nothing
+SAY ODD | ok/ok, sibling deleted, then one arrives
+SAY m mixes | {"n":189,"table":{"goes to Text 1 p pres":42,"stays, NO sentence p pres":4,"out: That report is not there any more. Number":17,"out: It could not be read. Nothing is shown. Number":63,"out: Busy. Try again. Number":63}}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > m: every mix of the two reads 8189ms
+   → opened: ok/ok, sibling closed, then nothing: expected [ +0, +0 ] to deeply equal [ +0 ]
+   → opened: ok/ok, sibling closed, then one arrives: expected [ +0, +0 ] to deeply equal [ +0 ]
+   → opened: ok/ok, sibling deleted, then nothing: expected [ +0, +0 ] to deeply equal [ +0 ]
+   → opened: ok/ok, sibling deleted, then one arrives: expected [ +0, +0 ] to deeply equal [ +0 ]
+SAY decision, other page | ["Text 0 1","Text 1 0","Text 1 0","Text 1 0","- 0","- 0"]
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: never on the page of another report 439ms
+   → expected 'Report: other, from a profile, 2026-1…' to contain 'No other open report.'
+SAY decision, refused on the other page | ["Text 0 1 0","Text 0 1 0","Text 1 0 0","Text 1 0 0","Text 1 0 1","Text 1 0 1","- 0 0","- 0 0"]
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: never on another page after a refusal there 431ms
+SAY decision, refusals | [[0,0],[1,0],[0,1],[0,1],[0,1],[0,1]]
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: stays through two refusals in a row, Enter between them, once each 537ms
+   → expected [ [ +0, +0 ], [ 1, +0 ], …(4) ] to deeply equal [ [ +0, +0 ], [ 1, +0 ], …(4) ]
+SAY decision, second | [[1,0,0],[0,1,0],[0,0,0],[0,0,0]]
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: a second one on the same page replaces the first 481ms
+   → expected [ [ 1, +0, +0 ], [ +0, 1, +0 ], …(2) ] to deeply equal [ [ 1, +0, +0 ], [ +0, 1, +0 ], …(2) ]
+SAY decision done, Enter | Done. It could not be read. Nothing is shown.
+SAY decision done, m, second read | It could not be read. Nothing is shown.
+SAY decision done, m, sibling's read | It could not be read. Nothing is shown.
+SAY decision done, m, refused, re-read | Not read. It could not be read. Nothing is shown.
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision done: m, but then nothing can be read (observed only) 545ms
+SAY decision unsure, Enter | It is not known whether it was done. Look again in a minute. It could not be read. Nothing is shown.
+SAY decision unsure, m, second read | It could not be read. Nothing is shown.
+SAY decision unsure, m, sibling's read | It could not be read. Nothing is shown.
+SAY decision unsure, m, refused, re-read | Not read. It could not be read. Nothing is shown.
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision unsure: m, but then nothing can be read (observed only) 674ms
+SAY seen 2 | {"steps":61,"visits":[29,31],"longest":1,"current":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 2 reports with refusals 2084ms
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+SAY seen 3 | {"steps":61,"visits":[19,20,21],"longest":3,"current":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 3 reports with refusals 1673ms
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected 2 not to be 2 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 1: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+SAY seen 4 | {"steps":61,"visits":[14,15,16,15],"longest":4,"current":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 4 reports with refusals 1567ms
+   → asked about the own page after 0: expected 2 not to be 2 // Object.is equality
+   → asked about the own page after 1: expected 2 not to be 2 // Object.is equality
+   → asked about the own page after 0: expected 3 not to be 3 // Object.is equality
+   → asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+SAY advice 1 | {"menus":71,"enters":38,"kept":2,"went":0,"beside":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 1 409ms
+   → 39 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 2 | {"menus":71,"enters":27,"kept":2,"went":0,"beside":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 2 480ms
+   → 41 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 3 | {"menus":71,"enters":40,"kept":5,"went":0,"beside":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 3 568ms
+   → 34 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 4 | {"menus":71,"enters":38,"kept":1,"went":0,"beside":0}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 4 673ms
+SAY advice 5 | {"menus":71,"enters":32,"kept":4,"went":0,"beside":4}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 5 482ms
+   → 1 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 7 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 15 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 63 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 6 | {"menus":71,"enters":28,"kept":1,"went":0,"beside":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 6 480ms
+   → 21 Enter:error:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 7 | {"menus":71,"enters":26,"kept":1,"went":0,"beside":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 7 411ms
+   → 33 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 8 | {"menus":71,"enters":32,"kept":5,"went":0,"beside":2}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 8 419ms
+   → 19 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 34 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 9 | {"menus":71,"enters":33,"kept":3,"went":0,"beside":3}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 9 449ms
+   → 10 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 46 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 49 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 10 | {"menus":71,"enters":33,"kept":2,"went":0,"beside":2}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 10 361ms
+   → 8 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 48 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 11 | {"menus":71,"enters":30,"kept":1,"went":1,"beside":2}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 11 404ms
+   → 2 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 12 | {"menus":71,"enters":27,"kept":4,"went":0,"beside":4}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 12 356ms
+   → 2 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 19 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 35 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 65 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 13 | {"menus":71,"enters":28,"kept":2,"went":0,"beside":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 13 332ms
+   → 9 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 14 | {"menus":71,"enters":30,"kept":3,"went":0,"beside":3}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 14 480ms
+   → 1 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 5 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 9 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 15 | {"menus":71,"enters":28,"kept":3,"went":0,"beside":3}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 15 548ms
+   → 1 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 55 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 59 Enter:error:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 16 | {"menus":71,"enters":32,"kept":7,"went":2,"beside":4}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 16 578ms
+   → 51 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 58 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 17 | {"menus":71,"enters":33,"kept":1,"went":0,"beside":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 17 406ms
+   → 45 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 18 | {"menus":71,"enters":31,"kept":1,"went":0,"beside":1}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 18 406ms
+   → 50 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 19 | {"menus":71,"enters":29,"kept":2,"went":0,"beside":2}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 19 584ms
+   → 10 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 44 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 20 | {"menus":71,"enters":30,"kept":2,"went":2,"beside":2}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 20 759ms
+SAY advice 21 | {"menus":71,"enters":28,"kept":7,"went":0,"beside":2}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 21 519ms
+   → 2 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 63 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 22 | {"menus":71,"enters":31,"kept":3,"went":0,"beside":3}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 22 463ms
+   → 11 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 31 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+   → 47 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+SAY advice 23 | {"menus":71,"enters":31,"kept":3,"went":1,"beside":0}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 23 509ms
+   → 55 Enter:ok:living after Your account is gone. Nothing could be read. Start the command again. came Your account is gone. Nothing could be read. Start the command again.: expected 1 to be +0 // Object.is equality
+SAY advice 24 | {"menus":71,"enters":39,"kept":1,"went":2,"beside":0}
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 24 433ms
+   → 40 Enter:ok:living after Your account is gone. Nothing could be read. Start the command again. came Your account is gone. Nothing could be read. Start the command again.: expected 1 to be +0 // Object.is equality
+   → 41 Enter:ok:living after Your account is gone. Nothing could be read. Start the command again. came Your account is gone. Nothing could be read. Start the command again.: expected 1 to be +0 // Object.is equality
+SAY advice, list | [1,1,1]
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: on the list and on the report, though that page was read (observed only) 627ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 29 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > m: every mix of the two reads
+AssertionError: opened: ok/ok, sibling closed, then nothing: expected [ +0, +0 ] to deeply equal [ +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
++   0,
+  ]
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:77:46
+     75|       expect.soft(landed.includes(NO_OTHER) && landed.includes("m more…
+     76|       // One line for the first; one more exactly when another report …
+     77|       expect.soft(opened, `opened: ${name}`).toEqual(page === "-" || p…
+       |                                              ^
+     78|       // The sentence only when nobody else is open now.
+     79|       const openNow = (await t.sql("SELECT id FROM reports WHERE close…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > m: every mix of the two reads
+AssertionError: opened: ok/ok, sibling closed, then one arrives: expected [ +0, +0 ] to deeply equal [ +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
++   0,
+  ]
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:77:46
+     75|       expect.soft(landed.includes(NO_OTHER) && landed.includes("m more…
+     76|       // One line for the first; one more exactly when another report …
+     77|       expect.soft(opened, `opened: ${name}`).toEqual(page === "-" || p…
+       |                                              ^
+     78|       // The sentence only when nobody else is open now.
+     79|       const openNow = (await t.sql("SELECT id FROM reports WHERE close…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > m: every mix of the two reads
+AssertionError: opened: ok/ok, sibling deleted, then nothing: expected [ +0, +0 ] to deeply equal [ +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
++   0,
+  ]
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:77:46
+     75|       expect.soft(landed.includes(NO_OTHER) && landed.includes("m more…
+     76|       // One line for the first; one more exactly when another report …
+     77|       expect.soft(opened, `opened: ${name}`).toEqual(page === "-" || p…
+       |                                              ^
+     78|       // The sentence only when nobody else is open now.
+     79|       const openNow = (await t.sql("SELECT id FROM reports WHERE close…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > m: every mix of the two reads
+AssertionError: opened: ok/ok, sibling deleted, then one arrives: expected [ +0, +0 ] to deeply equal [ +0 ]
+
+- Expected
++ Received
+
+  [
+    0,
++   0,
+  ]
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:77:46
+     75|       expect.soft(landed.includes(NO_OTHER) && landed.includes("m more…
+     76|       // One line for the first; one more exactly when another report …
+     77|       expect.soft(opened, `opened: ${name}`).toEqual(page === "-" || p…
+       |                                              ^
+     78|       // The sentence only when nobody else is open now.
+     79|       const openNow = (await t.sql("SELECT id FROM reports WHERE close…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: never on the page of another report
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'No other open report.'
+
+- Expected
++ Received
+
+- No other open report.
++ Report: other, from a profile, 2026-12-27 11:51 UTC
++ Words of the reporter:
++ │ Text 1
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h380_u3fPSk
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 1, by 0 other people; 1 by this reporter.
++ Of the other reports, closed as no breach: 1, as false: 0.
++   other: 1 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h379_cTIEi1
++ Reports by this person: 2 about 1 person; closed as no breach: 1, as false: 0.
++ p preserve, s suspend, x ban, c close, b back: 
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:95:22
+     93|     say("decision, other page", pages.slice(4).map((p) => `${textOf(p)…
+     94|     expect(pages.slice(4, 8).map((p) => [textOf(p), count(p, UNSURE)])…
+     95|     expect(pages[6]).toContain(NO_OTHER);
+       |                      ^
+     96|   });
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: stays through two refusals in a row, Enter between them, once each
+AssertionError: expected [ [ +0, +0 ], [ 1, +0 ], …(4) ] to deeply equal [ [ +0, +0 ], [ 1, +0 ], …(4) ]
+
+- Expected
++ Received
+
+@@ -6,21 +6,21 @@
+    [
+      1,
+      0,
+    ],
+    [
+-     1,
++     0,
+      1,
+    ],
+    [
+-     1,
++     0,
+      1,
+    ],
+    [
++     0,
+      1,
+-     1,
+    ],
+    [
+-     1,
++     0,
+      1,
+    ],
+  ]
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:112:71
+    110|     const own = pages.filter((p) => p.includes("b back: ") && textOf(p…
+    111|     say("decision, refusals", own.map((p) => [count(p, UNSURE), count(…
+    112|     expect(own.map((p) => [count(p, UNSURE), count(p, "Not read.")])).…
+       |                                                                       ^
+    113|   });
+    114|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: a second one on the same page replaces the first
+AssertionError: expected [ [ 1, +0, +0 ], [ +0, 1, +0 ], …(2) ] to deeply equal [ [ 1, +0, +0 ], [ +0, 1, +0 ], …(2) ]
+
+- Expected
++ Received
+
+@@ -9,14 +9,14 @@
+      1,
+      0,
+    ],
+    [
+      0,
+-     1,
+-     1,
++     0,
++     0,
+    ],
+    [
+      0,
+-     1,
++     0,
+      0,
+    ],
+  ]
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:120:99
+    118|     const own = pages.slice(4).filter((p) => p.includes("b back: ") &&…
+    119|     say("decision, second", own.map((p) => [count(p, UNSURE), count(p,…
+    120|     expect(own.map((p) => [count(p, UNSURE), count(p, "Nothing was don…
+       |                                                                                                   ^
+    121|   });
+    122|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 2 reports with refusals (5 times)
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 3 reports with refusals (6 times)
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 4 reports with refusals
+AssertionError: asked about the own page after 0: expected 1 not to be 1 // Object.is equality
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:167:72
+    165|     const visits = new Array(n).fill(0);
+    166|     for (const [action, id] of trail.slice(1)) {
+    167|       expect.soft(id, `asked about the own page after ${presses}`).not…
+       |                                                                        ^
+    168|       visits[id]++;
+    169|       run.add(id); presses++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 2 reports with refusals (13 times)
+AssertionError: asked about the own page after 0: expected +0 not to be +0 // Object.is equality
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:167:72
+    165|     const visits = new Array(n).fill(0);
+    166|     for (const [action, id] of trail.slice(1)) {
+    167|       expect.soft(id, `asked about the own page after ${presses}`).not…
+       |                                                                        ^
+    168|       visits[id]++;
+    169|       run.add(id); presses++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 3 reports with refusals
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 4 reports with refusals
+AssertionError: asked about the own page after 0: expected 2 not to be 2 // Object.is equality
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:167:72
+    165|     const visits = new Array(n).fill(0);
+    166|     for (const [action, id] of trail.slice(1)) {
+    167|       expect.soft(id, `asked about the own page after ${presses}`).not…
+       |                                                                        ^
+    168|       visits[id]++;
+    169|       run.add(id); presses++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 3 reports with refusals
+AssertionError: asked about the own page after 1: expected 1 not to be 1 // Object.is equality
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:167:72
+    165|     const visits = new Array(n).fill(0);
+    166|     for (const [action, id] of trail.slice(1)) {
+    167|       expect.soft(id, `asked about the own page after ${presses}`).not…
+       |                                                                        ^
+    168|       visits[id]++;
+    169|       run.add(id); presses++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 4 reports with refusals
+AssertionError: asked about the own page after 1: expected 2 not to be 2 // Object.is equality
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:167:72
+    165|     const visits = new Array(n).fill(0);
+    166|     for (const [action, id] of trail.slice(1)) {
+    167|       expect.soft(id, `asked about the own page after ${presses}`).not…
+       |                                                                        ^
+    168|       visits[id]++;
+    169|       run.add(id); presses++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 4 reports with refusals
+AssertionError: asked about the own page after 0: expected 3 not to be 3 // Object.is equality
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:167:72
+    165|     const visits = new Array(n).fill(0);
+    166|     for (const [action, id] of trail.slice(1)) {
+    167|       expect.soft(id, `asked about the own page after ${presses}`).not…
+       |                                                                        ^
+    168|       visits[id]++;
+    169|       run.add(id); presses++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 1
+AssertionError: 39 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 2
+AssertionError: 41 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 3
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 8
+AssertionError: 34 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 5
+AssertionError: 1 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 5
+AssertionError: 7 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 5
+AssertionError: 15 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 5
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 21
+AssertionError: 63 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 6
+AssertionError: 21 Enter:error:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 7
+AssertionError: 33 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 8
+AssertionError: 19 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 9
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 19
+AssertionError: 10 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 9
+AssertionError: 46 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 9
+AssertionError: 49 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 10
+AssertionError: 8 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 10
+AssertionError: 48 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 11
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 21
+AssertionError: 2 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 12
+AssertionError: 2 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 12
+AssertionError: 19 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 12
+AssertionError: 35 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 12
+AssertionError: 65 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 13
+AssertionError: 9 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 14
+AssertionError: 1 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 14
+AssertionError: 5 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 14
+AssertionError: 9 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 15
+AssertionError: 1 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 15
+AssertionError: 55 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 15
+AssertionError: 59 Enter:error:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 16
+AssertionError: 51 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 16
+AssertionError: 58 Enter:busy:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 17
+AssertionError: 45 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 18
+AssertionError: 50 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 19
+AssertionError: 44 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 22
+AssertionError: 11 Enter:busy:living after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 22
+AssertionError: 31 Enter:error:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 22
+AssertionError: 47 Enter:ok:gone after A code was made. Your account is gone. Nothing could be read. Start the command again. came A code was made.: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 23
+AssertionError: 55 Enter:ok:living after Your account is gone. Nothing could be read. Start the command again. came Your account is gone. Nothing could be read. Start the command again.: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 24
+AssertionError: 40 Enter:ok:living after Your account is gone. Nothing could be read. Start the command again. came Your account is gone. Nothing could be read. Start the command again.: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/51]⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 24
+AssertionError: 41 Enter:ok:living after Your account is gone. Nothing could be read. Start the command again. came Your account is gone. Nothing could be read. Start the command again.: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:236:92
+    234|       if (want) kept++; else if (count(a, GONE)) went++;
+    235|       if (count(a, GONE) && count(a, MADE)) beside++;
+    236|       expect.soft(count(b, GONE), `${i} ${trail[i]} after ${notice(a)}…
+       |                                                                                            ^
+    237|       expect.soft(count(b, MADE), `${i} ${trail[i]} receipt`).toBe(cou…
+    238|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/51]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  29 failed | 6 passed (35)
+   Start at  06:52:17
+   Duration  30.44s (tests 98%, transform 2%, import 1%)
+

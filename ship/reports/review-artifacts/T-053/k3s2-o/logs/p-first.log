@@ -1,0 +1,127 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stderr | ../../../../data/k3s2-o/delta.probe.test.ts
+LOADED firstDecisionOnly
+
+SAY m mixes | {"n":189,"table":{"goes to Text 1 p pres":12,"stays, sentence p pres":9,"goes to Text 2 p pres":11,"out: That report is not there any more. Number":31,"out: It could not be read. Nothing is shown. Number":63,"out: Busy. Try again. Number":63}}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > m: every mix of the two reads 6942ms
+SAY decision, other page | ["Text 0 1","Text 1 0","Text 1 0 none","Text 1 0","- 0","- 0"]
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: never on the page of another report 458ms
+SAY decision, refused on the other page | ["Text 0 1 0","Text 0 1 0","Text 1 0 0","Text 1 0 0","Text 1 0 1","Text 1 0 1","- 0 0","- 0 0"]
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: never on another page after a refusal there 454ms
+SAY decision, refusals | [[0,0],[1,0],[1,1],[1,1],[1,1],[1,1]]
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: stays through two refusals in a row, Enter between them, once each 505ms
+SAY decision, second | [[1,0,0],[0,1,0],[1,0,1],[1,0,0]]
+ × ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: a second one on the same page replaces the first 341ms
+   → expected [ [ 1, +0, +0 ], [ +0, 1, +0 ], …(2) ] to deeply equal [ [ 1, +0, +0 ], [ +0, 1, +0 ], …(2) ]
+SAY decision done, Enter | Done. It could not be read. Nothing is shown.
+SAY decision done, m, second read | It could not be read. Nothing is shown.
+SAY decision done, m, sibling's read | It could not be read. Nothing is shown.
+SAY decision done, m, refused, re-read | Done. Not read. It could not be read. Nothing is shown.
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision done: m, but then nothing can be read (observed only) 531ms
+SAY decision unsure, Enter | It is not known whether it was done. Look again in a minute. It could not be read. Nothing is shown.
+SAY decision unsure, m, second read | It could not be read. Nothing is shown.
+SAY decision unsure, m, sibling's read | It could not be read. Nothing is shown.
+SAY decision unsure, m, refused, re-read | It is not known whether it was done. Look again in a minute. Not read. It could not be read. Nothing is shown.
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision unsure: m, but then nothing can be read (observed only) 515ms
+SAY seen 2 | {"steps":61,"visits":[31,29],"longest":1,"current":1}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 2 reports with refusals 1643ms
+SAY seen 3 | {"steps":61,"visits":[17,19,24],"longest":3,"current":1}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 3 reports with refusals 1597ms
+SAY seen 4 | {"steps":61,"visits":[17,11,16,16],"longest":5,"current":1}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > seen: a walk through 4 reports with refusals 1680ms
+SAY advice 1 | {"menus":71,"enters":38,"kept":3,"went":0,"beside":2}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 1 390ms
+SAY advice 2 | {"menus":71,"enters":27,"kept":4,"went":0,"beside":3}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 2 374ms
+SAY advice 3 | {"menus":71,"enters":40,"kept":8,"went":0,"beside":4}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 3 379ms
+SAY advice 4 | {"menus":71,"enters":38,"kept":1,"went":0,"beside":0}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 4 435ms
+SAY advice 5 | {"menus":71,"enters":32,"kept":4,"went":2,"beside":6}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 5 347ms
+SAY advice 6 | {"menus":71,"enters":28,"kept":3,"went":0,"beside":3}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 6 411ms
+SAY advice 7 | {"menus":71,"enters":26,"kept":1,"went":0,"beside":1}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 7 622ms
+SAY advice 8 | {"menus":71,"enters":32,"kept":6,"went":0,"beside":4}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 8 644ms
+SAY advice 9 | {"menus":71,"enters":33,"kept":6,"went":1,"beside":7}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 9 580ms
+SAY advice 10 | {"menus":71,"enters":33,"kept":2,"went":0,"beside":2}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 10 733ms
+SAY advice 11 | {"menus":71,"enters":30,"kept":2,"went":1,"beside":3}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 11 369ms
+SAY advice 12 | {"menus":71,"enters":27,"kept":6,"went":0,"beside":6}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 12 453ms
+SAY advice 13 | {"menus":71,"enters":28,"kept":4,"went":0,"beside":3}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 13 341ms
+SAY advice 14 | {"menus":71,"enters":30,"kept":4,"went":0,"beside":4}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 14 388ms
+SAY advice 15 | {"menus":71,"enters":28,"kept":6,"went":1,"beside":7}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 15 367ms
+SAY advice 16 | {"menus":71,"enters":32,"kept":7,"went":2,"beside":4}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 16 406ms
+SAY advice 17 | {"menus":71,"enters":33,"kept":1,"went":0,"beside":1}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 17 355ms
+SAY advice 18 | {"menus":71,"enters":31,"kept":1,"went":0,"beside":1}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 18 571ms
+SAY advice 19 | {"menus":71,"enters":29,"kept":2,"went":1,"beside":3}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 19 366ms
+SAY advice 20 | {"menus":71,"enters":30,"kept":2,"went":2,"beside":2}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 20 408ms
+SAY advice 21 | {"menus":71,"enters":28,"kept":7,"went":0,"beside":2}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 21 374ms
+SAY advice 22 | {"menus":71,"enters":31,"kept":7,"went":0,"beside":7}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 22 337ms
+SAY advice 23 | {"menus":71,"enters":31,"kept":3,"went":1,"beside":0}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 23 376ms
+SAY advice 24 | {"menus":71,"enters":39,"kept":1,"went":1,"beside":0}
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: a walk through the menu, 24 374ms
+SAY advice, list | [1,1,1]
+ ✓ ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > advice: on the list and on the report, though that page was read (observed only) 281ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3s2-o/delta.probe.test.ts > K3s2 delta > decision: a second one on the same page replaces the first
+AssertionError: expected [ [ 1, +0, +0 ], [ +0, 1, +0 ], …(2) ] to deeply equal [ [ 1, +0, +0 ], [ +0, 1, +0 ], …(2) ]
+
+- Expected
++ Received
+
+@@ -8,15 +8,15 @@
+      0,
+      1,
+      0,
+    ],
+    [
+-     0,
+      1,
++     0,
+      1,
+    ],
+    [
++     1,
+      0,
+-     1,
+      0,
+    ],
+  ]
+
+ ❯ ../../../../data/k3s2-o/delta.probe.test.ts:120:99
+    118|     const own = pages.slice(4).filter((p) => p.includes("b back: ") &&…
+    119|     say("decision, second", own.map((p) => [count(p, UNSURE), count(p,…
+    120|     expect(own.map((p) => [count(p, UNSURE), count(p, "Nothing was don…
+       |                                                                                                   ^
+    121|   });
+    122|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 passed (35)
+   Start at  06:54:36
+   Duration  27.40s (tests 97%, transform 2%, import 1%)
+

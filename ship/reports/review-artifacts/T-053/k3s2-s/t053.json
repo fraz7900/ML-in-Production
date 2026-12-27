@@ -1,0 +1,130 @@
+{
+  "head": "fd3493495c6481e33e7a0bd126aed035b207a4c0",
+  "deltaBase": "9d9016706dd0b33fe2c4f5d2b329000d98ed780f",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "decision": null,
+  "verdict": "PASS",
+  "summary": "All eight round-one findings fixed. Two MINOR findings remain. No open gating finding. Only menu.ts and k3s-menu.test.ts changed. Focused tests 31/31, saved probes 67/67, additional probes 32/34 with both failures reproduced on the PR base and round one. See REPLAY.md.",
+  "findings": [
+    {
+      "id": "F-T-053-850",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 237,
+      "title": "Enter hides restart advice after a mistyped handle while the reader is still gone",
+      "evidence": "[ordinary mistake] Restart advice survives alongside a code receipt through live, busy and hung Enter refreshes after a typo. Only the advice disappears on recovery. All three saved cases failed at round one.",
+      "test": "data/k3s2-s/verify.probe.test.ts:50, verify.log, logs/round1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-851",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 435,
+      "title": "The report can say there are no others while offering one more",
+      "evidence": "[ordinary mistake] A report arriving before the second read is opened. The saved probe sees no contradictory prompt. Test 851 also checks the new text and both opening IDs.",
+      "test": "data/k3s2-s/verify.probe.test.ts:74, verify.log, clean.log, logs/tests1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-852",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 435,
+      "title": "A failed pair read can open a sibling that was just closed",
+      "evidence": "[ordinary mistake] With a failed pair read and a closed sibling only the original opening is logged. With another open report on reread, navigation proceeds as directed.",
+      "test": "data/k3s2-s/verify.probe.test.ts:74, verify.log, logs/round1.log, previous.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-855",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/k3s-menu.test.ts",
+      "line": 385,
+      "title": "Four faults in the repaired lines that no test notices",
+      "evidence": "[ordinary mistake] Each loaded fault now fails its own 855 case alone. The empty-pair fault uses the equivalent stale fallback at the new reread. No product fault on the clean head.",
+      "test": "data/k3s2-s/faults.mjs, marks.txt, logs/{newest,empty,dropped,first}.log, clean.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-856",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 237,
+      "title": "Beside a decision, the restart advice goes at the first Enter although the account is still gone",
+      "evidence": "[missing context] Without the typo the saved receipt and advice each appear once on successive refreshes while the account remains gone.",
+      "test": "data/k3s2-s/notice.probe.test.ts:95, logs/notice.log, verify.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-857",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 375,
+      "title": "After two declined siblings, m asks about the report on the screen and opens it a second time",
+      "evidence": "[missing context] The observed audit order was open A, refuse B twice, open B. The current report was never offered again in place of B.",
+      "test": "data/k3s2-s/people.probe.test.ts:143, logs/people.log, clean.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-858",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 402,
+      "title": "On the list of reports 'It could not be read. Nothing is shown.' can still stand twice",
+      "evidence": "[missing context] After refusal logging and the reread both failed, the reports list showed the read failure once. The committed 858 case fails against round one.",
+      "test": "data/k3s2-s/notice.probe.test.ts:156, logs/notice.log, logs/tests1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-859",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 446,
+      "title": "m with no other open report left takes the answer of the last decision off the page that stays",
+      "evidence": "[missing context] The previous decision survives m staying on the same report after closure or refusal and survives Enter. Plain b clears it as directed. The saved observation was 1 before, 1 after, 0 list, 0 menu.",
+      "test": "data/k3s2-s/people.probe.test.ts:154, logs/people.log, clean.log, logs/tests1.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-860",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 446,
+      "title": "Restart advice persists on a successfully reread report or list after a refusal",
+      "evidence": "[missing context] Close the reader account at the sibling question, decline, then create a linked successor before the report reread or before the list read. ownIds succeeds, but the page and its Enter refresh still say the account is gone. The refusal warning is kept without checking the successful read. HEAD shows it once in both cases. Round one and the PR base show it once on the report and twice on the list. Deduplication works. The stale warning predates the repair.",
+      "test": "data/k3s2-s/delta.probe.test.ts:99, logs/{delta,delta1,deltaBase}.log, SAY recovered report/list",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-861",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/k3s-menu.test.ts",
+      "line": 368,
+      "title": "The 859 tests miss a decision resurfacing after a switch and another refusal",
+      "evidence": "[ordinary mistake] Removing the new decision reset at menu.ts:452 leaves all 31 focused cases green with the fault proven loaded. After an uncertain decision on A, decline B and C, accept B, then decline C. My probe detects the answer from A on B after that refusal and Enter. The unmodified head passes. This is a coverage gap only.",
+      "test": "data/k3s2-s/faults.mjs:5, delta.probe.test.ts:64, logs/{leak,mutant,delta}.log, marks.txt",
+      "decision": null
+    }
+  ]
+}

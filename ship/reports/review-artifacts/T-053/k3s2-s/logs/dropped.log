@@ -1,0 +1,72 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED dropsAllKept
+
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes 519ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word 398ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail 456ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives 565ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: keeps the restart advice once when the refresh is busy 356ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter 355ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the warning when the window narrowed during confirmation 565ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false) 754ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true) 735ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status 688ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling 549ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code 500ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails 782ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails 1031ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code 507ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history 579ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite 527ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (live) 553ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (busy) 368ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (hung) 2375ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 856: keeps restart advice beside the receipt until recovery (no typo) 341ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened 447ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 852: a failed pair read does not open the closed sibling from the old list 424ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 857: after two refusals the next m still opens the sibling 504ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 858: the list shows a single failure after both refusal reads fail 368ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling closed) 395ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling refused) 404ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 newestByTime: linked invitations follow account order despite reversed closing times 314ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 emptyPairOpens: both reports close and m stays without opening either again 430ms
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 dropsAllKept: reader recovery keeps the refused decision's answer 311ms
+   → expected [ 1, 1, +0, +0 ] to deeply equal [ 1, 1, 1, 1 ]
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 keepsFirstOnly: the menu keeps the decision and both different read failures 379ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 dropsAllKept: reader recovery keeps the refused decision's answer
+AssertionError: expected [ 1, 1, +0, +0 ] to deeply equal [ 1, 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+    1,
+    1,
+-   1,
+-   1,
++   0,
++   0,
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:416:67
+    414|     }, "", async () => { await t.account(line); return ""; }, "", "q"]…
+    415|     const menus = pages.slice(-4);
+    416|     expect(menus.map((page) => count(page, "Nothing was done."))).toEq…
+       |                                                                   ^
+    417|     expect(menus.map((page) => count(page, READER_GONE))).toEqual([1, …
+    418|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 30 passed (31)
+   Start at  06:52:05
+   Duration  19.25s (tests 96%, transform 3%, import 1%)
+

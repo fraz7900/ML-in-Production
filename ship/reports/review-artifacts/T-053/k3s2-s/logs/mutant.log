@@ -1,0 +1,70 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stderr | ../../../../data/k3s2-s/delta.probe.test.ts
+LOADED leakDecision
+
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=other next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=other next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=other next=failed
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=none next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=none next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=none next=failed
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=failed next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=failed next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=failed next=failed
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=other next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=other next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=other next=failed
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=none next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=none next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=none next=failed
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=failed next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=failed next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=failed next=failed
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=other next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=other next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=other next=failed
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=none next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=none next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=none next=failed
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=failed next=other
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=failed next=none
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=failed next=failed
+SAY cross | {"shown":[[null,0,0],[null,0,0],[null,0,0],["Item0",0,0],["Item0",0,0],["Item0",1,0],["Item0",1,0],["Item0",1,1],["Item0",1,1],["Item0",1,1],["Item0",1,1],["Item0",1,1],["Item0",1,1],["Item1",0,0],["Item1",0,0],["Item1",1,1],["Item1",1,1],[null,0,0],[null,0,0]],"actions":["O0","R1","R2","O1","R2"]}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > decision after consecutive refusals and then on a different report 522ms
+   → expected false to be true // Object.is equality
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > second decision replaces the first even after m
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > three reports, repeated refusals then accept for two cycles
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > reader failure and recovery in 1 beside code
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > reader failure and recovery in 2 beside code
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > recovery during refusal before report
+ ↓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > recovery during refusal before list
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > decision after consecutive refusals and then on a different report
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:71:47
+     69|    expect(await log()).toEqual(["O0","R1","R2","O1","R2"])
+     70|    expect([5,7,8,10,11].map(i=>shown[i][1])).toEqual([1,1,1,1,1])
+     71|    expect(shown.slice(13).every(x=>x[1]===0)).toBe(true)
+       |                                               ^
+     72|    expect([7,10,15].map(i=>shown[i][2])).toEqual([1,1,1])
+     73|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 33 skipped (34)
+   Start at  06:53:48
+   Duration  2.81s (tests 73%, transform 19%, import 8%)
+

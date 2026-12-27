@@ -1,0 +1,340 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stderr | ../../../../data/k3s2-s/delta.probe.test.ts
+LOADED at-9d901670 read.ts
+
+stderr | ../../../../data/k3s2-s/delta.probe.test.ts
+LOADED at-9d901670 decisions.ts
+
+stderr | ../../../../data/k3s2-s/delta.probe.test.ts
+LOADED at-9d901670 menu.ts
+
+SAY open/other/other | {"actual":"Item1","expected":"Item1","actions":["O0","O1"],"n":2}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=other next=other 327ms
+SAY open/other/none | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=other next=none 304ms
+SAY open/other/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=other next=failed 362ms
+SAY open/none/other | {"actual":"Item0","expected":"Item2","actions":["O0"],"n":2}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=none next=other 361ms
+   → expected true to be false // Object.is equality
+SAY open/none/none | {"actual":"Item0","expected":"Item0","actions":["O0"],"n":2}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=none next=none 410ms
+SAY open/none/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=none next=failed 371ms
+SAY open/failed/other | {"actual":"Item1","expected":"Item2","actions":["O0","O1"],"n":2}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=failed next=other 356ms
+   → expected 'Item1' to be 'Item2' // Object.is equality
+SAY open/failed/none | {"actual":"Item1","expected":"Item0","actions":["O0","O1"],"n":2}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=failed next=none 407ms
+   → expected 'Item1' to be 'Item0' // Object.is equality
+SAY open/failed/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=failed next=failed 455ms
+SAY closed/other/other | {"actual":"Item1","expected":"Item1","actions":["O0","O1"],"n":2}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=other next=other 438ms
+SAY closed/other/none | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=other next=none 432ms
+SAY closed/other/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=other next=failed 429ms
+SAY closed/none/other | {"actual":"Item0","expected":"Item2","actions":["O0"],"n":2}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=none next=other 405ms
+   → expected true to be false // Object.is equality
+SAY closed/none/none | {"actual":"Item0","expected":"Item0","actions":["O0"],"n":2}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=none next=none 494ms
+SAY closed/none/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=none next=failed 400ms
+SAY closed/failed/other | {"actual":"Item1","expected":"Item2","actions":["O0","O1"],"n":2}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=failed next=other 373ms
+   → expected 'Item1' to be 'Item2' // Object.is equality
+SAY closed/failed/none | {"actual":"Item1","expected":"Item0","actions":["O0","O1"],"n":2}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=failed next=none 343ms
+   → expected 'Item1' to be 'Item0' // Object.is equality
+SAY closed/failed/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=failed next=failed 479ms
+SAY deleted/other/other | {"actual":"Item1","expected":"Item1","actions":["O0","O1"],"n":2}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=other next=other 443ms
+SAY deleted/other/none | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=other next=none 387ms
+SAY deleted/other/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=other next=failed 439ms
+SAY deleted/none/other | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=none next=other 412ms
+SAY deleted/none/none | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=none next=none 437ms
+SAY deleted/none/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=none next=failed 403ms
+SAY deleted/failed/other | {"actual":"Item1","expected":"list","actions":["O0","O1"],"n":2}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=failed next=other 361ms
+   → expected 'Item1' to be 'list' // Object.is equality
+SAY deleted/failed/none | {"actual":"Item1","expected":"list","actions":["O0","O1"],"n":2}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=failed next=none 381ms
+   → expected 'Item1' to be 'list' // Object.is equality
+SAY deleted/failed/failed | {"actual":"list","expected":"list","actions":["O0"],"n":3}
+ ✓ ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=failed next=failed 414ms
+SAY cross | {"shown":[[null,0,0],[null,0,0],[null,0,0],["Item0",0,0],["Item0",0,0],["Item0",1,0],["Item0",1,0],["Item0",0,1],["Item0",0,1],["Item0",0,1],["Item0",0,1],["Item0",0,1],["Item0",0,1],["Item1",0,0],["Item1",0,0],["Item1",0,1],["Item1",0,1],[null,0,0],[null,0,0]],"actions":["O0","R1","R2","O1","R2"]}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > decision after consecutive refusals and then on a different report 801ms
+   → expected [ 1, +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1, 1 ]
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > second decision replaces the first even after m 785ms
+   → expected [ 1, +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, +0, +0 ]
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > three reports, repeated refusals then accept for two cycles 778ms
+   → expected [ 'O0', 'R1', 'R2', 'R1', 'R2', …(6) ] to deeply equal [ 'O0', 'R1', 'R2', 'R1', 'R2', …(6) ]
+SAY recovery 1 | [[1,1],[0,1],[0,1],[1,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0]]
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > reader failure and recovery in 1 beside code 530ms
+   → expected [ 1, +0, +0, 1, +0, +0, +0, +0, …(3) ] to deeply equal [ 1, 1, 1, 1, 1, +0, +0, +0, +0, …(2) ]
+SAY recovery 2 | [[1,1],[0,1],[0,1],[1,1],[0,1],[0,1],[0,1],[0,1],[0,0],[0,0],[0,0]]
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > reader failure and recovery in 2 beside code 532ms
+   → expected [ 1, +0, +0, 1, +0, +0, +0, +0, …(3) ] to deeply equal [ 1, 1, 1, 1, 1, +0, +0, +0, +0, …(2) ]
+SAY recovered report | {"n":4,"log":["O0"],"shown":[[1,0],[1,0],[0,0],[0,0]]}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > recovery during refusal before report 524ms
+   → expected [ 1, 1, +0, +0 ] to deeply equal [ +0, +0, +0, +0 ]
+SAY recovered list | {"n":4,"log":["O0"],"shown":[[2,0],[2,0],[0,0]]}
+ × ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > recovery during refusal before list 590ms
+   → expected [ 2, 2, +0 ] to deeply equal [ +0, +0, +0 ]
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=none next=other
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=none next=other
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:58:78
+     56|    say([current,first,second].join("/"),{actual,expected,actions,n})
+     57|    expect(n).toBeGreaterThanOrEqual(2)
+     58|    expect(s.includes("No other open report.")&&s.includes("m more repo…
+       |                                                                              ^
+     59|    expect(actual).toBe(expected)
+     60|    expect(actions).toEqual(["O0",...expected==="Item1"?["O1"]:expected…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=failed next=other
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=failed next=other
+AssertionError: expected 'Item1' to be 'Item2' // Object.is equality
+
+Expected: "Item2"
+Received: "Item1"
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:59:19
+     57|    expect(n).toBeGreaterThanOrEqual(2)
+     58|    expect(s.includes("No other open report.")&&s.includes("m more repo…
+     59|    expect(actual).toBe(expected)
+       |                   ^
+     60|    expect(actions).toEqual(["O0",...expected==="Item1"?["O1"]:expected…
+     61|    expect(count(s,"No other open report.")).toBe(expected==="Item0"?1:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=open pair=failed next=none
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=closed pair=failed next=none
+AssertionError: expected 'Item1' to be 'Item0' // Object.is equality
+
+Expected: "Item0"
+Received: "Item1"
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:59:19
+     57|    expect(n).toBeGreaterThanOrEqual(2)
+     58|    expect(s.includes("No other open report.")&&s.includes("m more repo…
+     59|    expect(actual).toBe(expected)
+       |                   ^
+     60|    expect(actions).toEqual(["O0",...expected==="Item1"?["O1"]:expected…
+     61|    expect(count(s,"No other open report.")).toBe(expected==="Item0"?1:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=failed next=other
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > current=deleted pair=failed next=none
+AssertionError: expected 'Item1' to be 'list' // Object.is equality
+
+Expected: "list"
+Received: "Item1"
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:59:19
+     57|    expect(n).toBeGreaterThanOrEqual(2)
+     58|    expect(s.includes("No other open report.")&&s.includes("m more repo…
+     59|    expect(actual).toBe(expected)
+       |                   ^
+     60|    expect(actions).toEqual(["O0",...expected==="Item1"?["O1"]:expected…
+     61|    expect(count(s,"No other open report.")).toBe(expected==="Item0"?1:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > decision after consecutive refusals and then on a different report
+AssertionError: expected [ 1, +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   1,
+-   1,
+-   1,
+-   1,
++   0,
++   0,
++   0,
++   0,
+  ]
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:70:46
+     68|    say("cross", {shown,actions:await log()})
+     69|    expect(await log()).toEqual(["O0","R1","R2","O1","R2"])
+     70|    expect([5,7,8,10,11].map(i=>shown[i][1])).toEqual([1,1,1,1,1])
+       |                                              ^
+     71|    expect(shown.slice(13).every(x=>x[1]===0)).toBe(true)
+     72|    expect([7,10,15].map(i=>shown[i][2])).toEqual([1,1,1])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > second decision replaces the first even after m
+AssertionError: expected [ 1, +0, +0, +0, +0 ] to deeply equal [ 1, 1, 1, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   1,
+-   1,
++   0,
++   0,
+    0,
+    0,
+  ]
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:79:72
+     77|    expect(pages[5]).toContain(unsure)
+     78|    expect(pages.slice(9).join("")).not.toContain(unsure)
+     79|    expect([9,11,12,13,14].map(i=>count(pages[i],"Nothing was done.")))…
+       |                                                                        ^
+     80|    expect(await log()).toEqual(["O0","R1","R1"])
+     81|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > three reports, repeated refusals then accept for two cycles
+AssertionError: expected [ 'O0', 'R1', 'R2', 'R1', 'R2', …(6) ] to deeply equal [ 'O0', 'R1', 'R2', 'R1', 'R2', …(6) ]
+
+- Expected
++ Received
+
+@@ -2,12 +2,12 @@
+    "O0",
+    "R1",
+    "R2",
+    "R1",
+    "R2",
++   "O0",
+    "O1",
+    "O2",
+    "O0",
+    "O1",
+    "O2",
+-   "O0",
+  ]
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:86:24
+     84|    const moves=["no","no","no","no","yes","yes","yes","yes","yes","yes…
+     85|    await play(t,["1","1","yes",...moves.flatMap(x=>["m",x]),"b","b","q…
+     86|    expect(await log()).toEqual(["O0","R1","R2","R1","R2","O1","O2","O0…
+       |                        ^
+     87|  })
+     88|  it.each(["1","2"])("reader failure and recovery in %s beside code",as…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > reader failure and recovery in 1 beside code
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > reader failure and recovery in 2 beside code
+AssertionError: expected [ 1, +0, +0, 1, +0, +0, +0, +0, …(3) ] to deeply equal [ 1, 1, 1, 1, 1, +0, +0, +0, +0, …(2) ]
+
+- Expected
++ Received
+
+@@ -1,11 +1,11 @@
+  [
+    1,
+-   1,
+-   1,
+-   1,
++   0,
++   0,
+    1,
++   0,
+    0,
+    0,
+    0,
+    0,
+    0,
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:96:39
+     94|    say("recovery "+choice,last.map(s=>[count(s,gone),count(s,"A code w…
+     95|    expect(hits).toBe(1)
+     96|    expect(last.map(s=>count(s,gone))).toEqual([1,1,1,1,1,0,0,0,0,0,0])
+       |                                       ^
+     97|    expect(last.map(s=>count(s,"A code was made."))).toEqual([1,1,1,1,1…
+     98|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > recovery during refusal before report
+AssertionError: expected [ 1, 1, +0, +0 ] to deeply equal [ +0, +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
++   1,
++   1,
+    0,
+    0,
+  ]
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:110:49
+    108|    expect(n).toBeGreaterThanOrEqual(3)
+    109|    expect(pages[7]).toContain(where==="report"?"Item0":"Open reports:")
+    110|    expect(pages.slice(7).map(s=>count(s,gone))).toEqual(pages.slice(7)…
+       |                                                 ^
+    111|  })
+    112| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  ../../../../data/k3s2-s/delta.probe.test.ts > Astra K3s2 > recovery during refusal before list
+AssertionError: expected [ 2, 2, +0 ] to deeply equal [ +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
++   2,
++   2,
+    0,
+  ]
+
+ ❯ ../../../../data/k3s2-s/delta.probe.test.ts:110:49
+    108|    expect(n).toBeGreaterThanOrEqual(3)
+    109|    expect(pages[7]).toContain(where==="report"?"Item0":"Open reports:")
+    110|    expect(pages.slice(7).map(s=>count(s,gone))).toEqual(pages.slice(7)…
+       |                                                 ^
+    111|  })
+    112| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 19 passed (34)
+   Start at  06:53:30
+   Duration  17.51s (tests 96%, transform 3%, import 1%)
+

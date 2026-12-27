@@ -1,0 +1,311 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED at-9d901670 read.ts
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED at-9d901670 decisions.ts
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED at-9d901670 menu.ts
+
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes 330ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word 256ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail 282ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives 321ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: keeps the restart advice once when the refresh is busy 328ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter 274ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the warning when the window narrowed during confirmation 269ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false) 290ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true) 359ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status 422ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling 260ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code 210ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails 295ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails 269ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code 300ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history 307ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite 250ms
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (live) 344ms
+   → expected [ 1, +0, 1, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1, +0, +0 ]
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (busy) 343ms
+   → expected [ 1, +0, 1, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1, +0, +0 ]
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (hung) 2314ms
+   → expected [ 1, +0, 1, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1, +0, +0 ]
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 856: keeps restart advice beside the receipt until recovery (no typo) 384ms
+   → expected [ 1, +0, 1, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1, +0, +0 ]
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened 439ms
+   → expected 'Report: other, from a profile, 2026-1…' not to contain 'No other open report.'
+   → expected 'Report: other, from a profile, 2026-1…' to contain 'Arrived report'
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 852: a failed pair read does not open the closed sibling from the old list 442ms
+   → expected [ Array(2) ] to deeply equal [ 'rpt_tt6wC4cf9mdReJ8QcqcgHExU' ]
+   → expected 'Report: other, from a profile, 2026-1…' to contain 'No other open report.'
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 857: after two refusals the next m still opens the sibling 466ms
+   → expected [ Array(2) ] to deeply equal [ Array(2) ]
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 858: the list shows a single failure after both refusal reads fail 466ms
+   → expected 2 to be 1 // Object.is equality
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling closed) 470ms
+   → expected [ +0, +0, +0, +0 ] to deeply equal [ 1, 1, +0, +0 ]
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling refused) 473ms
+   → expected [ +0, +0, +0, +0 ] to deeply equal [ 1, 1, +0, +0 ]
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 newestByTime: linked invitations follow account order despite reversed closing times 239ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 emptyPairOpens: both reports close and m stays without opening either again 298ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 dropsAllKept: reader recovery keeps the refused decision's answer 277ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 keepsFirstOnly: the menu keeps the decision and both different read failures 280ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (live)
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (busy)
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (hung)
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 856: keeps restart advice beside the receipt until recovery (no typo)
+AssertionError: expected [ 1, +0, 1, +0, +0, +0 ] to deeply equal [ 1, 1, 1, 1, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+    1,
+-   1,
+-   1,
++   0,
+    1,
++   0,
+    0,
+    0,
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:315:59
+    313|     expect(hits).toBe(1);
+    314|     expect(menus.map((page) => count(page, CODE_MADE))).toEqual([1, 1,…
+    315|     expect(menus.map((page) => count(page, READER_GONE))).toEqual([1, …
+       |                                                           ^
+    316|   });
+    317|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'No other open report.'
+
+- Expected
++ Received
+
++ Report: other, from a profile, 2026-12-27 11:51 UTC (2 of 2)
++ Words of the reporter:
++ │ First report
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h32_B6OAbJ
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 2, by 0 other people; 2 by this reporter.
++ Of the other reports, closed as no breach: 1, as false: 0.
++   other: 2 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h31_Zrl3jA
++ Reports by this person: 3 about 1 person; closed as no breach: 1, as false: 0.
++
+  No other open report.
++ p preserve, s suspend, x ban, c close, m more reports (1), b back: 
+
+ ❯ src/staff/k3s-menu.test.ts:329:31
+    327|     const pages = await play(["1", "1", async () => { await closeRepor…
+    328|     expect(arrived).toBeDefined();
+    329|     expect.soft(pages[3]).not.toContain(NO_OTHER);
+       |                               ^
+    330|     expect(pages[3]).toContain("Arrived report");
+    331|     expect(await openedReports()).toEqual([first, arrived]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'Arrived report'
+
+- Expected
++ Received
+
+- Arrived report
++ Report: other, from a profile, 2026-12-27 11:51 UTC (2 of 2)
++ Words of the reporter:
++ │ First report
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h32_B6OAbJ
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 2, by 0 other people; 2 by this reporter.
++ Of the other reports, closed as no breach: 1, as false: 0.
++   other: 2 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h31_Zrl3jA
++ Reports by this person: 3 about 1 person; closed as no breach: 1, as false: 0.
++
++ No other open report.
++ p preserve, s suspend, x ban, c close, m more reports (1), b back: 
+
+ ❯ src/staff/k3s-menu.test.ts:330:22
+    328|     expect(arrived).toBeDefined();
+    329|     expect.soft(pages[3]).not.toContain(NO_OTHER);
+    330|     expect(pages[3]).toContain("Arrived report");
+       |                      ^
+    331|     expect(await openedReports()).toEqual([first, arrived]);
+    332|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 852: a failed pair read does not open the closed sibling from the old list
+AssertionError: expected [ Array(2) ] to deeply equal [ 'rpt_tt6wC4cf9mdReJ8QcqcgHExU' ]
+
+- Expected
++ Received
+
+  [
+    "rpt_tt6wC4cf9mdReJ8QcqcgHExU",
++   "rpt_dcKRSJH4BV5ARo1EzZ3adK08",
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:344:40
+    342|     const pages = await play(["1", "1", async () => { await closeRepor…
+    343|     expect(hits).toBe(1);
+    344|     expect.soft(await openedReports()).toEqual([first]);
+       |                                        ^
+    345|     expect(pages[3]).toContain(NO_OTHER);
+    346|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 852: a failed pair read does not open the closed sibling from the old list
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to contain 'No other open report.'
+
+- Expected
++ Received
+
+- No other open report.
++ Report: other, from a profile, 2026-12-27 11:51 UTC
++ Closed by s2 on 2026-12-27 11:51 UTC: no breach
++ Note on the result:
++ │ Checked.
++ Words of the reporter:
++ │ Other report
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h34_IBp8RR
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 1, by 0 other people; 1 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++   other: 1 by 1 person
++ Earlier decisions: none
++
++ Reporter:
++ │ h33_bTMKts
++ Reports by this person: 2 about 1 person; closed as no breach: 1, as false: 0.
++ p preserve, s suspend, x ban, m more reports (1), b back: 
+
+ ❯ src/staff/k3s-menu.test.ts:345:22
+    343|     expect(hits).toBe(1);
+    344|     expect.soft(await openedReports()).toEqual([first]);
+    345|     expect(pages[3]).toContain(NO_OTHER);
+       |                      ^
+    346|   });
+    347|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 857: after two refusals the next m still opens the sibling
+AssertionError: expected [ Array(2) ] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+  [
+    "rpt_MeWCYl74W6RsoCdMeouON4im",
+-   "rpt_h_O6Ib67jsupZMRpaxe01-Kd",
++   "rpt_MeWCYl74W6RsoCdMeouON4im",
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:351:35
+    349|     const { reporter, first, other } = await pair();
+    350|     await play(["1", "1", "yes", "m", "no", "m", "no", "m", "yes", "b"…
+    351|     expect(await openedReports()).toEqual([first, other]);
+       |                                   ^
+    352|   });
+    353|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 858: the list shows a single failure after both refusal reads fail
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/staff/k3s-menu.test.ts:365:38
+    363|     expect(failures).toBe(0);
+    364|     expect(pages[5]).toContain("Open reports:");
+    365|     expect(count(pages[5]!, UNREAD)).toBe(1);
+       |                                      ^
+    366|   });
+    367|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling closed)
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling refused)
+AssertionError: expected [ +0, +0, +0, +0 ] to deeply equal [ 1, 1, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   1,
++   0,
++   0,
+    0,
+    0,
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:382:8
+    380|     expect(pages.at(-1)).toContain(MENU);
+    381|     expect(pages.slice(-4).map((page) => count(page, "It is not known …
+    382|       .toEqual([1, 1, 0, 0]);
+       |        ^
+    383|   });
+    384|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 21 passed (31)
+   Start at  06:51:33
+   Duration  14.01s (tests 94%, transform 5%, import 2%)
+

@@ -1,0 +1,141 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED secondReadLogs
+
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes 395ms
+   → expected [ …(2) ] to deeply equal [ { action: 'open_report', …(1) } ]
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word 296ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail 330ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives 329ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: keeps the restart advice once when the refresh is busy 253ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter 278ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the warning when the window narrowed during confirmation 261ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false) 259ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true) 286ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status 397ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling 346ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code 310ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails 373ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails 351ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code 314ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history 305ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite 325ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (live) 378ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (busy) 348ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 850: keeps restart advice beside the receipt until recovery (hung) 2322ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 856: keeps restart advice beside the receipt until recovery (no typo) 348ms
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened 464ms
+   → expected [ Array(3) ] to deeply equal [ Array(2) ]
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 852: a failed pair read does not open the closed sibling from the old list 398ms
+   → expected [ Array(2) ] to deeply equal [ 'rpt_VZTg0KEi1_L6XTuEXfUMTeGI' ]
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 857: after two refusals the next m still opens the sibling 441ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 858: the list shows a single failure after both refusal reads fail 365ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling closed) 552ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 859: keeps the decision on the report through Enter when m stays (sibling refused) 517ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 newestByTime: linked invitations follow account order despite reversed closing times 412ms
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 emptyPairOpens: both reports close and m stays without opening either again 485ms
+   → expected [ Array(2) ] to deeply equal [ 'rpt_7X-GP5sMjhp-XwtmqS3lhITx' ]
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 dropsAllKept: reader recovery keeps the refused decision's answer 414ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 keepsFirstOnly: the menu keeps the decision and both different read failures 481ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes
+AssertionError: expected [ …(2) ] to deeply equal [ { action: 'open_report', …(1) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "action": "open_report",
+      "report_id": "rpt_APDvO9mf6xxdusXERAakXMS0",
+    },
++   {
++     "action": "open_report",
++     "report_id": "rpt_APDvO9mf6xxdusXERAakXMS0",
++   },
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:82:106
+     80|     expect(pages[3]).toContain("First report");
+     81|     expect.soft(pages[3]).toContain("No other open report.");
+     82|     expect((await t.lines()).filter((row) => row.action === "open_repo…
+       |                                                                                                          ^
+     83|       { action: "open_report", report_id: current },
+     84|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 851: a sibling that arrives before the second read is opened
+AssertionError: expected [ Array(3) ] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+  [
+    "rpt_WJnlY7xkOfjtpd4ySmfRZS0Y",
++   "rpt_WJnlY7xkOfjtpd4ySmfRZS0Y",
+    "rpt_1BixgN1vAeX49JebXqVlte-V",
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:331:35
+    329|     expect.soft(pages[3]).not.toContain(NO_OTHER);
+    330|     expect(pages[3]).toContain("Arrived report");
+    331|     expect(await openedReports()).toEqual([first, arrived]);
+       |                                   ^
+    332|   });
+    333|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 852: a failed pair read does not open the closed sibling from the old list
+AssertionError: expected [ Array(2) ] to deeply equal [ 'rpt_VZTg0KEi1_L6XTuEXfUMTeGI' ]
+
+- Expected
++ Received
+
+  [
+    "rpt_VZTg0KEi1_L6XTuEXfUMTeGI",
++   "rpt_VZTg0KEi1_L6XTuEXfUMTeGI",
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:344:40
+    342|     const pages = await play(["1", "1", async () => { await closeRepor…
+    343|     expect(hits).toBe(1);
+    344|     expect.soft(await openedReports()).toEqual([first]);
+       |                                        ^
+    345|     expect(pages[3]).toContain(NO_OTHER);
+    346|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 855 emptyPairOpens: both reports close and m stays without opening either again
+AssertionError: expected [ Array(2) ] to deeply equal [ 'rpt_7X-GP5sMjhp-XwtmqS3lhITx' ]
+
+- Expected
++ Received
+
+  [
+    "rpt_7X-GP5sMjhp-XwtmqS3lhITx",
++   "rpt_7X-GP5sMjhp-XwtmqS3lhITx",
+  ]
+
+ ❯ src/staff/k3s-menu.test.ts:403:40
+    401|     const { first, other } = await pair();
+    402|     const pages = await play(["1", "1", async () => { await closeRepor…
+    403|     expect.soft(await openedReports()).toEqual([first]);
+       |                                        ^
+    404|     expect(pages[3]).toContain(NO_OTHER);
+    405|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 27 passed (31)
+   Start at  06:53:22
+   Duration  15.65s (tests 96%, transform 3%, import 1%)
+

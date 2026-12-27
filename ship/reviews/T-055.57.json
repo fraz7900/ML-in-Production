@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "fd3493495c6481e33e7a0bd126aed035b207a4c0",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "cf65869b-4170-4404-9353-f35a26948284"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T11:55:29.577100+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "fd3493495c6481e33e7a0bd126aed035b207a4c0",
+    "deltaBase": "9d9016706dd0b33fe2c4f5d2b329000d98ed780f",
+    "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+    "decision": null,
+    "verdict": "PASS",
+    "summary": "Point 445 only. The clean case passes. The loaded repeatBio fault fails only 445 at the warning count. No new finding.",
+    "findings": [
+      {
+        "id": "F-T-055-445",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/staff/k3s-menu.test.ts",
+        "line": 245,
+        "title": "Verify the warning after a failed bio read",
+        "evidence": "[missing context] One failed read, one warning on the fresh report, no warning after Enter, and the uncertain decision retained. With repeatBio loaded the count is two and the assertion fails.",
+        "test": "data/k3s2-s/clean.log, bio.log, marks.txt, vitest.config.mjs",
+        "decision": null
+      }
+    ]
+  }
+}
