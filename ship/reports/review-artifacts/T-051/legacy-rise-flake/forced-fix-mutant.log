@@ -1,0 +1,47 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/fraz79/projects/paseo-trial-repo/data/orch-f8/fresh/projects/yaarian/services/backend[39m
+
+[90mstderr[2m | src/consent-legacy-rise-stamps.test.ts[2m > [22m[2mF-T-030-1941 legacy mutual-rise stamps[2m > [22m[2mlegacy rise authorizer reads both toggles and both stamps in one statement
+[22m[39mPROBE settings held
+
+[90mstderr[2m | src/consent-legacy-rise-stamps.test.ts[2m > [22m[2mF-T-030-1941 legacy mutual-rise stamps[2m > [22m[2mlegacy rise authorizer reads both toggles and both stamps in one statement
+[22m[39mPROBE seen ["SELECT write_stamp FROM consent_owners WHERE friendship_id = $1"," SELECT f.*, a.status AS status_a, b.status AS status_b, EXISTS (SELEC","COMMIT"," SELECT clock_timestamp() FROM friendships f JOIN accounts a ON a.id ="]
+
+[90mstderr[2m | src/consent-legacy-rise-stamps.test.ts
+[22m[39mMUTANT LOADED
+
+[90mstderr[2m | src/consent-legacy-rise-stamps.test.ts
+[22m[39mTEST LOADED forced-fix-mutant
+
+ [31m❯[39m src/consent-legacy-rise-stamps.test.ts [2m([22m[2m30 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m29 skipped[39m[2m)[22m[33m 3514[2mms[22m[39m
+   [31m❯[39m F-T-030-1941 legacy mutual-rise stamps [2m(30)[22m
+[31m     [31m×[31m legacy rise authorizer reads both toggles and both stamps in one statement[39m[33m 2306[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/consent-legacy-rise-stamps.test.ts[2m > [22mF-T-030-1941 legacy mutual-rise stamps[2m > [22mlegacy rise authorizer reads both toggles and both stamps in one statement
+[31m[1mAssertionError[22m: expected [ …(4) ] to have a length of 1 but got 4[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 4[39m
+
+[36m [2m❯[22m src/consent-legacy-rise-stamps.test.ts:[2m363:23[22m[39m
+    [90m361|[39m       [34mexpect[39m(paused)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m362|[39m       [34mexpect[39m(sqlSeen[[34m0[39m])[33m.[39m[34mtoMatch[39m([36m/write_stamp/[39m)[33m;[39m
+    [90m363|[39m       [34mexpect[39m(sqlSeen[[34m0[39m])[33m.[39m[34mtoMatch[39m([36m/consents/[39m)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m364|[39m       expect(rawSent.map(raw => decode("yaarian.v2", id, v.accountId, …
+    [90m365|[39m         { protocol: "yaarian.v2", mine: true, mutual: true, warmedUp: …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m29 skipped[39m[90m (30)[39m
+[2m   Start at [22m 17:31:44
+[2m   Duration [22m 4.64s[2m (tests 77%, transform 17%, import 6%)[22m
+
+exit 1
