@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (closed)
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (active)
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (unreadable)
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 781: after close and refused code (living), each sentence appears once on the first page
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 781: after close and refused code (barred), each sentence appears once on the first page
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 761: after a lift that was done, choosing one's own line says each sentence once
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 435: bio changed between refusal and first report redraw does not contradict Bio now: none.
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 760: a person's standing beside a fresh report page does not contradict Now: active
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 785: decision stays beside could not be shown across Enters (fail once)
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 785: decision stays beside could not be shown across Enters (unsure)
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 782: after declining another report, the screen identifies the original report by text
+ ↓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > lostRetry and openOnEnter: Enter keeps retry guidance on unsure and logs no extra open_report
+ × src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (a): close_account appears in Earlier decisions on a report 360ms
+   → expected 'Earlier decisions: none\n\n' to contain 'close'
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (b): a refused or failed invitation code before writing is not told as not known 213ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 12 skipped (14)
+   Start at  21:17:02
+   Duration  2.40s (tests 64%, transform 23%, import 13%)
+
+stderr | src/staff/k3n-repro.test.ts
+LOADED old768a
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (a): close_account appears in Earlier decisions on a report
+AssertionError: expected 'Earlier decisions: none\n\n' to contain 'close'
+
+- Expected
++ Received
+
+- close
++ Earlier decisions: none
++
++
+
+ ❯ src/staff/k3n-repro.test.ts:271:21
+    269|     expect(screen).toBeDefined();
+    270|     const section = screen!.slice(screen!.indexOf("Earlier decisions:"…
+    271|     expect(section).toContain("close");
+       |                     ^
+    272|   });
+    273|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

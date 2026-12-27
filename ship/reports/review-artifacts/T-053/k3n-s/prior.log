@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3n-s/loops.probe.test.ts > after close living
+living [
+  [
+    'The old account is closed. No code was made. That person still has a living account.'
+  ],
+  [ 'The old account is closed. No code was made.' ],
+  [ 'The old account is closed. No code was made.' ]
+]
+
+ ✓ ../../../../data/k3n-s/loops.probe.test.ts > after close living 2200ms
+stdout | ../../../../data/k3n-s/loops.probe.test.ts > after close barred
+barred [
+  [
+    'The old account is closed. No code was made. That account is suspended or banned.'
+  ],
+  [ 'The old account is closed. No code was made.' ],
+  [ 'The old account is closed. No code was made.' ]
+]
+
+ ✓ ../../../../data/k3n-s/loops.probe.test.ts > after close barred 1989ms
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > reader returns
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > bio changes between refusal and first report redraw
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > lost closing reply then failed reads
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > preserve ok
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > preserve fail once
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > preserve always fail
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > preserve fail on Enter
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > preserve unsure
+stdout | ../../../../data/k3n-s/loops.probe.test.ts > decline enter twice then open next and back
+decline [
+  [],
+  [],
+  [],
+  [ 'Not read.' ],
+  [ 'Not read.' ],
+  [ 'Not read.' ],
+  [],
+  [],
+  [],
+  []
+]
+
+ ✓ ../../../../data/k3n-s/loops.probe.test.ts > decline enter twice then open next and back 1144ms
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > missing declined report while original stays
+ ↓ ../../../../data/k3n-s/loops.probe.test.ts > lift twice Enter then back, plain code survives failed list and bars
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 10 skipped (13)
+   Start at  21:16:06
+   Duration  6.22s (tests 87%, transform 8%, import 4%)
+

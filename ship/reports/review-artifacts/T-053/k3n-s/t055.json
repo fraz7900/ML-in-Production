@@ -1,0 +1,29 @@
+{
+  "head": "1cc7b6c8716e29d4b235f00ee957aa18c46bd1b8",
+  "deltaBase": "27db3829ac580eaf7a052962ecf2da227924b48d",
+  "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+  "summary": "PASS for the bio delta. The original 435 race is fixed. A separate linked-successor contradiction predates this delta and uses wording the brief expressly permits. Restoring present tense makes 435 red. The changed negative assertions caught the corresponding stale or false descriptions. Replay in data/k3n-s/REPLAY.md. Not verified here: full staff suite, lock scan, typecheck, lint, CI, other terminals or all interleavings. yaarian_k3ns_test dropped.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-055-450",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+      "line": 355,
+      "title": "A linked successor can appear beside The person no longer has an account",
+      "evidence": "[missing context] K3n expressly allows the sentence on the assumption that it stays true. Close the reported account before e. Between the refusal read and redraw, issue a linked code and register the successor. The same report now says Now: active, This person has a newer account, and The person no longer has an account. Nothing was done. The original account stays closed, but the person has an active account. Both heads exhibit this. Qualify the observation by time or identify the old account.",
+      "test": "data/k3n-s/more.probe.test.ts 435 successor, more.log and moreBase.log",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {
+      "id": "F-T-055-435",
+      "status": "fixed",
+      "evidence": "The earlier read is qualified in the past tense when a second staff member empties the changed bio before redraw.",
+      "test": "past.log, clean.log"
+    }
+  ]
+}

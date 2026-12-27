@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "1cc7b6c8716e29d4b235f00ee957aa18c46bd1b8",
+  "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "76bd7251-f43b-443b-9686-8c09d5e05760"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-27T02:19:58.496018+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "head": "1cc7b6c8716e29d4b235f00ee957aa18c46bd1b8",
+    "deltaBase": "27db3829ac580eaf7a052962ecf2da227924b48d",
+    "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+    "summary": "FAIL. 790 duplicates the no-code receipt during the recommended lookup. 791 misses the exact required 768(b) fault. All 14 new tests pass on the clean head and with that fault. Eight independent marked faults, six detected by the targeted files. The original lostRetry and openOnEnter faults are detected. The 17 older assertion changes are wording only and all five changed negative checks detect the corresponding wrong output. Replay in data/k3n-s/REPLAY.md. Not verified here: full staff suite, lock scan, typecheck, lint, CI, other terminals or all interleavings. yaarian_k3ns_test dropped.",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "id": "F-T-053-790",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 221,
+        "title": "Following the lost-phone advice repeats the no-code receipt on the same page",
+        "evidence": "[ordinary mistake] K3n 780 explicitly requires one copy per page. Lose the acknowledgement after the real closure COMMIT, select 4 and enter the same handle. runMenu already printed the receipt. Without clearing, menu.ts:148 appends sticky again before Type code. The new kept sentence makes No code was made appear twice vs once on 27db3829. The uncertainty heading already appeared twice on the base. No invitation was issued. Count between terminal clears, as in the K3n tests. Keep one copy visible through the lookup without reprinting it on the same screen.",
+        "test": "data/k3n-s/routes.probe.test.ts (780 committed but reply lost, follow advice), routes.log vs lookupBase.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-791",
+        "severity": "MAJOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3n-repro.test.ts",
+        "line": 277,
+        "title": "The new 768(b) test misses the original early wrote fault",
+        "evidence": "[ordinary mistake] K3n 768(b) explicitly requires a red test for refused issuance reported as unknown. Plant the exact Opus change immediately before createInvitation in codes.ts. Both 768 tests pass. still_living returns before that point and the offline pool fails on connect. In the independent command probe a CHECK rejects the INSERT, leaving zero invitations and zero invite log rows. The head says No code was made. With this fault it says It is not known whether a code was made. Fail the first INSERT inside the transaction to exercise that distinction. This is a gap in the required test, not an incorrect answer from the clean command.",
+        "test": "data/k3n-s/new.mjs old768b, old768b.log, refusal.probe.test.ts, refusal.log, refusedFault.log, marks.txt, full768b.log (14/14 green)",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-792",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 190,
+        "title": "Failed state check is still described as current after a successful redraw",
+        "evidence": "[ordinary mistake] Preserve, report an uncertain answer and fail only the immediate state read. The fresh report is marked preserved but the notice says What is true now cannot be read. The uncertainty about who succeeded is correct. The failed check belongs in the past. Identical at the delta base.",
+        "test": "data/k3n-s/more.probe.test.ts 760, more.log and moreBase.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-793",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3n-repro.test.ts",
+        "line": 88,
+        "title": "780 and 781 tests miss lost lookup guidance and retained barred status",
+        "evidence": "[ordinary mistake] The three 780 cases stay green if the lookup sentence is removed. The independent active-case probe detects it. The two 781 cases stay green if barred status is retained after Enter. They count the closing and no-code receipts alone. These are gaps in the selected tests. The clean command supplied the advice and dropped the status.",
+        "test": "data/k3n-s/new.mjs ownHint and ownBan, ownHint.log, hintProof.log, ownBan.log, prior.log, marks.txt",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-053-780",
+        "status": "not-fixed",
+        "evidence": "All five readings preserve both facts through Enter, failed lists and the first working list. Following the suggested lookup reproduces 790.",
+        "test": "priority.log, routes.log, lookupBase.log"
+      },
+      {
+        "id": "F-T-053-785",
+        "status": "fixed",
+        "evidence": "Done and unknown each stay once beside the failure through two Enters. Another read failure preserves the pair. Paging and opening another report clear it.",
+        "test": "priority.log, routes.log"
+      },
+      {
+        "id": "F-T-053-781",
+        "status": "fixed",
+        "evidence": "The old living and barred probes now count 1,1,1. Both revised tests fail at 27db3829 with 2,1,1. The valid fixed handle gets registration to the intended check.",
+        "test": "prior.log, base.log, clean.log, more.log (simulated not_found)"
+      },
+      {
+        "id": "F-T-053-761",
+        "status": "fixed",
+        "evidence": "The notice appears once above the repeated Enters. The fixed row label is separate. The revised assertion counts two notices on 27db3829. Done was displayed before the own selection reset the last state to idle, including when the next read failed.",
+        "test": "lift.log, base.log, clean.log, tty.log (Ctrl-C exit 130 before and after own selection)"
+      },
+      {
+        "id": "F-T-053-760",
+        "status": "fixed",
+        "evidence": "The changed standing and report observations are time-qualified. Right after that follows the attempted action, including a refused change. When it was read follows pre-confirmation checks. Neither claims the action succeeded.",
+        "test": "past.log, clean.log"
+      },
+      {
+        "id": "F-T-053-782",
+        "status": "fixed",
+        "evidence": "The original text marker is present after declining the other report. Substituting the declined id turns the test red.",
+        "test": "prior.log, wrongPage.log"
+      },
+      {
+        "id": "F-T-053-768",
+        "status": "not-fixed",
+        "evidence": "Part (a) fixed. Removing close_account fails on Earlier decisions: none. Part (b) still misses the original fault, see 791. Part (c) excluded.",
+        "test": "old768a.log, old768b.log, refusedFault.log"
+      }
+    ]
+  }
+}

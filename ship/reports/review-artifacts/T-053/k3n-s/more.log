@@ -1,0 +1,167 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3n-s/more.probe.test.ts > 760 state read failed but report read works
+
+Report: other, from a profile, 2026-12-27 02:18 UTC, preserved
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ end_5
+Interests and languages of the reported account:
+│ 
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ end_3
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+It is not known whether it was done. Look again in a minute.
+What is true now cannot be read. Look again before doing anything.
+s suspend, x ban, c close, b back: [b]
+
+
+stdout | ../../../../data/k3n-s/more.probe.test.ts > 760 state read failed but report read works
+
+Report: other, from a profile, 2026-12-27 02:18 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ anew_a1
+Interests and languages of the reported account:
+│ 
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+This person has a newer account.
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: 1
+  2026-12-27 02:18 UTC: close_account
+
+Reporter:
+│ end_2
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+
+The person no longer has an account. Nothing was done.
+p preserve, s suspend, x ban, c close, b back: [b]
+
+
+ ✓ ../../../../data/k3n-s/more.probe.test.ts > 781 missing 2689ms
+ × ../../../../data/k3n-s/more.probe.test.ts > 760 state read failed but report read works 2792ms
+   → expected '\nReport: other, from a profile, 2026…' not to contain 'What is true now cannot be read.'
+ × ../../../../data/k3n-s/more.probe.test.ts > 435 successor before first redraw 2800ms
+   → expected '\nReport: other, from a profile, 2026…' not to contain 'The person no longer has an account.'
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  21:18:38
+   Duration  3.72s (tests 77%, transform 15%, import 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3n-s/more.probe.test.ts > 435 successor before first redraw
+AssertionError: expected '\nReport: other, from a profile, 2026…' not to contain 'The person no longer has an account.'
+
+- Expected
++ Received
+
+- The person no longer has an account.
++
++ Report: other, from a profile, 2026-12-27 02:18 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ anew_a1
++ Interests and languages of the reported account:
++ │ 
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ This person has a newer account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: 1
++   2026-12-27 02:18 UTC: close_account
++
++ Reporter:
++ │ end_2
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ The person no longer has an account. Nothing was done.
++ p preserve, s suspend, x ban, c close, b back: [b]
++
+
+ ❯ ../../../../data/k3n-s/more.probe.test.ts:37:16
+     35|  expect(p).toContain("Now: active")
+     36|  expect(p).toContain("This person has a newer account.")
+     37|  expect(p).not.toContain("The person no longer has an account.")
+       |                ^
+     38|  }finally{await k.close()}
+     39| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3n-s/more.probe.test.ts > 760 state read failed but report read works
+AssertionError: expected '\nReport: other, from a profile, 2026…' not to contain 'What is true now cannot be read.'
+
+- Expected
++ Received
+
+- What is true now cannot be read.
++
++ Report: other, from a profile, 2026-12-27 02:18 UTC, preserved
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ end_5
++ Interests and languages of the reported account:
++ │ 
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ end_3
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ It is not known whether it was done. Look again in a minute.
++ What is true now cannot be read. Look again before doing anything.
++ s suspend, x ban, c close, b back: [b]
++
+
+ ❯ ../../../../data/k3n-s/more.probe.test.ts:53:16
+     51|  console.log(p)
+     52|  expect(p).toContain(", preserved")
+     53|  expect(p).not.toContain("What is true now cannot be read.")
+       |                ^
+     54|  }finally{await k.close()}
+     55| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

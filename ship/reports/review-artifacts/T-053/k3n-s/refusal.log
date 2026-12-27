@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3n-s/refusal.probe.test.ts > 768b reject invitation on first write
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+> [3]
+Did this person have an account before? (yes/no) [no]
+
+A plain code brings no blocks along. If they had an account before, go back and answer yes.
+Type new to do it, or anything else to go back: [new]
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+It did not work. No code was made.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+> []
+<clear>
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+It did not work. No code was made.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+> [q]
+
+ ✓ ../../../../data/k3n-s/refusal.probe.test.ts > 768b reject invitation on first write 974ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  21:17:07
+   Duration  1.65s (tests 62%, transform 24%, import 14%)
+
