@@ -8,6 +8,14 @@ stop. The orchestrator says go.
   `98d8d645d16f5a96a8be3174c958bcfcddb59010`: one commit, 6 files, +168 -8, tests, comments, one README sentence, one note text.
 - **Head since 02:14 EST: `618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6`**: one more commit, one line in `src/staff/test-read-fixtures.ts`
   (F-T-051-670: random test handles that a registration refuses in 10 to 14 % of the cases). Review `118a42a4` to this head; the verdict names it.
+- **FINAL HEAD, pull request #213: `a047413ee6df01e18464124d84fb4ae6797edd95`**, base `main` `964d5afd8f69f2d0c2f48efc17614e93af018846`. On top of
+  `618fed9a`: two merges of the orchestrator (the test repairs `495b8c44` of #212, then `main`, whose tree is the tree of `495b8c44`, with the
+  `ours` strategy) and one commit that repairs F-T-051-650 and 640. For this head:
+  - **Opus:** `618fed9a` has an Opus PASS (evidence `srv4b-o/`). Check that the merges change nothing by themselves (the difference to `main`
+    is only this slice) and read the last commit; repeat of the older proofs is not needed. Ids `F-T-051-655` to `659`.
+  - **Astra:** `118a42a4` has an Astra PASS (evidence `srv4-s/`). Read everything after it, also `618fed9a` and the last commit, and check the
+    merges in the same way. Ids `F-T-051-660` to `669`.
+  - The evidence of the builder for 640, 650 and 670 is at the end of `srv4b-build/pr-body.md`. GitHub runs the whole suites at this head.
 - Task: `T-051/srv4b-brief.md`. Builder's table: `T-051/srv4b-build/pr-body.md`. Both under
   `/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/`.
 

@@ -1,0 +1,13 @@
+{
+  "start-throws": {
+    "file": "j5a-together.test.ts", "tests": ["src/j5a-together.test"],
+    "edits": [
+      ["  vi.useFakeTimers({ toFake: [\"setTimeout\", \"clearTimeout\", \"setInterval\", \"clearInterval\"] });\n  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,\n    maintenance: true });\n", "  vi.useFakeTimers({ toFake: [\"setTimeout\", \"clearTimeout\", \"setInterval\", \"clearInterval\"] });\n  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,\n    maintenance: true });\n  app.register(async () => { throw new Error(\"planted: start fails\"); });\n"],
+      ["  const intervals = vi.spyOn(globalThis, \"setInterval\");\n  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,\n    maintenance: true });\n", "  const intervals = vi.spyOn(globalThis, \"setInterval\");\n  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,\n    maintenance: true });\n  app.register(async () => { throw new Error(\"planted: start fails\"); });\n"]
+    ]
+  },
+  "601-throws-after-ready": {
+    "file": "j5a-together.test.ts", "tests": ["src/j5a-together.test"],
+    "edits": [["      await app.ready();\n      expect(proxy.clients.size).toBeGreaterThan(0);\n      await expect(app.close())", "      await app.ready();\n      if (failing === \"small cleaning\") throw new Error(\"planted half-way\");\n      expect(proxy.clients.size).toBeGreaterThan(0);\n      await expect(app.close())"]]
+  }
+}

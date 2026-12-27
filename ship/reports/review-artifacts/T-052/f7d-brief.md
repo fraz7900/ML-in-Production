@@ -1,5 +1,9 @@
 # F7d: the fixtures move back, two tests get sharper (T-052), tests only
 
+**Start since 02:24 EST: `62ca80393860767afb280dc6f32636f7fe97068c`** (local in your worktree, not pushed yet): `ebaf8a83` below plus two merges of the
+orchestrator that bring the branch onto the new `main` `964d5afd` (#212). The diff to `origin/main` is only the F7 files. Your one push at the
+end carries these merges too; that is right.
+
 Branch `agent/T-052-f7-independent`, start `ebaf8a8379ad046a6f879818a087c012a7f0b7dd`. The fresh Opus found no fault in the product and all six older findings closed, but says FAIL for one reason (`f7c-o/t052.json` beside this file, with `f7c-o/REPLAY.md`). No product code, no older test changes.
 
 | Finding | What must be true afterwards |

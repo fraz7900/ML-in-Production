@@ -7050,3 +7050,14 @@ Correction, 2026-12-27 01:35 EST: the entry just above is wrong. At that moment 
 - Question as asked: "May I merge pull request #212 into the main line?" Asked by the orchestrator with the state of checks and reviews at 495b8c44cc688b9a0f67636b52e8d73a5855b4a6.
 - Answer of the human, verbatim, direct in Paseo: "Yes and a". The "Yes" is this question.
 - Done: squash merge at 02:22 EST by the orchestrator on this word, with the head pinned: main is now 964d5afd8f69f2d0c2f48efc17614e93af018846, its tree is the tree of 495b8c44 (0df76d0433d7dad7fd2ea8bf4f69a7315a55a364). Nothing is deployed. ERASING, practice calls and the Call button stay off. D-491 (no suspension before the staff command and its fixes are in) and D-509 (INVITATION_REQUIRED stays on) are unchanged by this entry.
+
+### State, 2026-12-27 02:23 EST (orchestrator)
+- After #212: both follow-up branches are on the new main 964d5afd (a merge of 495b8c44, then main with the ours strategy, because main's tree is the tree of 495b8c44; checked: the difference to main is only their own files). agent/T-051-srv4-small: e2068090, 8 files. agent/T-052-f7-independent: 62ca8039, 4 files.
+- srv4: F-T-051-650 and F-T-051-640 are repaired now as well (00e7e345, Sonnet, claude5), because the final head needs a fresh small Opus and the Astra anyway. Then its own pull request.
+- F7d: Sol on codex-academic (49aa7adc). Exception to D-237: the Gemini week stands at 12.9 % left and stops at 10 %. Then a small Opus, then the one Astra run of D-584, then its own pull request.
+
+### State, 2026-12-27 02:27 EST (orchestrator)
+- Pull request #213 is open: agent/T-051-srv4-small at a047413ee6df01e18464124d84fb4ae6797edd95, base main 964d5afd, 9 files, +343 -37 (650 and 640 repaired in the last commit; evidence T-051/srv4b-build). Own run at this head: the touched server tests 95 passed, phone-test-gaps 13 passed, typecheck and lint exit 0. NOT ready: fresh small Opus and fresh Astra at this head (T-051/srv4b-review-brief.md, part FINAL HEAD) and GitHub's checks are open.
+- F7d (49aa7adc): removed its two superseded, tracked and pushed test files with git rm (D-525), allowed by the orchestrator after a look at both.
+
+**State 02:28 EST 2026-12-27.** #213: both read-backs of the last two reviews (Opus bc5fb1f1, Astra efe83b8d, head a047413e) were right and both have the go. F7d (49aa7adc): the orchestrator read the uncommitted change before the commit: the pair tests of case 8 and the story helper moved into f7-story.test.ts, one older chat added to the clock test, two files removed with git rm on the agent's own branch (D-525).

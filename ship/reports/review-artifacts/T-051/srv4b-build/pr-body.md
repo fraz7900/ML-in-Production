@@ -51,3 +51,15 @@ Tests, comments, one scan note and one README sentence. No behaviour of the serv
 `index-shutdown.test.ts` and `j5a-together.test.ts` 12/12, `lock-sites.test.ts` 70/70, typecheck, lint, `git diff --check`. The whole suite was not run.
 
 176 changed lines (brief: about 150).
+
+## F-T-051-640, 650 (third commit)
+
+| Finding | Proof | Result |
+|---|---|---|
+| 650: 602 and 610 also wait on the start itself | planted start that throws before the ping, old code | RED: both time out at 15 s, the error appears nowhere, the J5a case after them fails too |
+| | the same, new code | both fail in about 1 s with that error; the cases after them are green |
+| 650: 601 closes the app in `finally` | planted throw after `ready()` | the case fails with that error; the others are green (the close itself is not observed) |
+| 640: `Object.hasOwn(savedEnv, key)` | a case adds `constructor`, the next one looks, old line | RED: the variable is still there |
+| | the same, new line | GREEN, 13/13 |
+
+`j5a-together.test.ts` 5/5, `phone-test-gaps.test.ts` 13/13, typecheck (also `scripts/tsconfig.json`), lint, `git diff --check`.

@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+SRV4B-FAULT-start-throws loaded
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1239ms
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 1101ms
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 15013ms
+   → Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 15012ms
+   → Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool 862ms
+   → Maximum call stack size exceeded
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed (5)
+   Start at  02:23:41
+   Duration  34.19s (tests 98%, transform 1%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:108:23
+    106|   });
+    107|
+    108| it.skipIf(skipDbTests)("602: a start hook that goes on after the close…
+       |                       ^
+    109|   const suite = await isolatedDatabase();
+    110|   const ping = heldPing();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:148:23
+    146| });
+    147|
+    148| it.skipIf(skipDbTests)("610: a plain close during the ping leaves no i…
+       |                       ^
+    149|   const suite = await isolatedDatabase();
+    150|   const ping = heldPing();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+RangeError: Maximum call stack size exceeded
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:192:18
+    190|   const createEraseLoop = erasing.createEraseLoop;
+    191|   const eraseCreate = vi.spyOn(erasing, "createEraseLoop").mockImpleme…
+    192|     const loop = createEraseLoop(options);
+       |                  ^
+    193|     return { ...loop, start() {
+    194|       eraseStartIndex = intervals.mock.calls.length;
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:192:18
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:192:18
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:192:18
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:192:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
