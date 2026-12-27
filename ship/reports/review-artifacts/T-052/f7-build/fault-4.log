@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-clock.test.ts (10 tests | 1 failed | 9 skipped) 1503ms
+   × F7 case 4: the last update checks again for messages 1502ms
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 21 skipped (22)
+   Start at  00:09:21
+   Duration  3.11s (tests 52%, import 24%, transform 24%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/safety/erase/f7-clock.test.ts:291:24
+    289|       }
+    290|     })).toEqual([]);
+    291|     expect(sawRecount).toBe(true);
+       |                        ^
+    292|     expect(await due.kept()).toEqual(erased);
+    293|   });
+ ❯ withClock src/safety/erase/f7-clock.test.ts:23:12
+ ❯ src/safety/erase/f7-clock.test.ts:269:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-story.test.ts (12 tests | 1 failed | 11 skipped) 1414ms
+   × F7 case 10: off moves the line without erasing messages or opener 1412ms
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 21 skipped (22)
+   Start at  00:09:43
+   Duration  2.92s (tests 52%, transform 24%, import 24%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener
+AssertionError: expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": false,
++   "erased": true,
+    "opener": [
+-     "acct_c_dEg-aN2gEPbeN2eVe-MSxe",
+-     "ask_song",
+      null,
+      null,
+-   ],
+-   "texts": [
+-     "Can I ask a question?",
+-     "A message worth keeping with a report",
++     null,
++     null,
+    ],
++   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:346:31
+    344|     expect(wire(await chat.report("chat"))).toEqual(missing);
+    345|     expect(wire(await chat.report("call"))).toEqual(missing);
+    346|     expect(await chat.rows()).toEqual(stored);
+       |                               ^
+    347|     await round();
+    348|     expect(await chat.rows()).toMatchObject({ erased: true, texts: [] …
+ ❯ withStory src/safety/erase/f7-story.test.ts:28:5
+ ❯ src/safety/erase/f7-story.test.ts:335:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

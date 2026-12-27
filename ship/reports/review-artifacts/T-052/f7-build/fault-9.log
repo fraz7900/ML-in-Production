@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-story.test.ts (12 tests | 1 failed | 11 skipped) 1378ms
+   × F7 case 9: two rounds preserve an unrelated chat byte for byte 1377ms
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 21 skipped (22)
+   Start at  00:09:39
+   Duration  3.05s (tests 48%, import 26%, transform 25%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte
+AssertionError: expected { wire: [ 200, '{"items":[]}' ], …(2) } to deeply equal { wire: [ 200, …(1) ], …(2) }
+
+- Expected
++ Received
+
+@@ -2,18 +2,11 @@
+    "friendship": [
+      {
+        "row": "{\"id\":\"fshp_AnIEJwFxzEmUcFpE9O6cAckY\",\"account_a\":\"acct_IUhBy-xBMuE-L46hLWaR6sQs\",\"account_b\":\"acct_NBDq66U4x0C5eI7UyRaoZ-ad\",\"since\":\"2026-12-27T05:09:42.197+00:00\",\"warmed_up_at\":\"2026-12-27T05:09:42.214+00:00\",\"removed_at\":null,\"consent_confirmed_revision_a\":null,\"consent_confirmed_revision_b\":null,\"consent_confirmed_value_a\":null,\"consent_confirmed_value_b\":null,\"consent_generation_a\":0,\"consent_generation_b\":0,\"consent_write_stamp_a\":1,\"consent_write_stamp_b\":1,\"opener_asked_by\":\"acct_NBDq66U4x0C5eI7UyRaoZ-ad\",\"opener_prompt_id\":\"ask_song\",\"opener_language\":null,\"opener_interest\":null,\"chat_erased_at\":null}",
+      },
+    ],
+-   "rows": [
+-     {
+-       "row": "{\"id\":\"msg_ZW9sOgfR-wlseY9AcjB586TQ\",\"friendship_id\":\"fshp_AnIEJwFxzEmUcFpE9O6cAckY\",\"sender\":\"acct_NBDq66U4x0C5eI7UyRaoZ-ad\",\"text\":\"Can I ask a question?\",\"sent_at\":\"2026-12-27T05:09:42.204+00:00\"}",
+-     },
+-     {
+-       "row": "{\"id\":\"msg_oM0ffQkSu_m9ZAMYf2VeGFNO\",\"friendship_id\":\"fshp_AnIEJwFxzEmUcFpE9O6cAckY\",\"sender\":\"acct_IUhBy-xBMuE-L46hLWaR6sQs\",\"text\":\"A message worth keeping with a report\",\"sent_at\":\"2026-12-27T05:09:42.214+00:00\"}",
+-     },
+-   ],
++   "rows": [],
+    "wire": [
+      200,
+-     "{\"items\":[{\"id\":\"msg_ZW9sOgfR-wlseY9AcjB586TQ\",\"friendshipId\":\"fshp_AnIEJwFxzEmUcFpE9O6cAckY\",\"from\":\"acct_NBDq66U4x0C5eI7UyRaoZ-ad\",\"text\":\"Can I ask a question?\",\"sentAt\":\"2026-12-27T05:09:42.204Z\"},{\"id\":\"msg_oM0ffQkSu_m9ZAMYf2VeGFNO\",\"friendshipId\":\"fshp_AnIEJwFxzEmUcFpE9O6cAckY\",\"from\":\"acct_IUhBy-xBMuE-L46hLWaR6sQs\",\"text\":\"A message worth keeping with a report\",\"sentAt\":\"2026-12-27T05:09:42.214Z\"}]}",
++     "{\"items\":[]}",
+    ],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:265:30
+    263|     expect(warnings.flat()).not.toContain("erase_failed");
+    264|     expect(await due.rows()).toMatchObject({ erased: true, texts: [] }…
+    265|     expect(await snapshot()).toEqual(before);
+       |                              ^
+    266|   });
+    267| });
+ ❯ withStory src/safety/erase/f7-story.test.ts:28:5
+ ❯ src/safety/erase/f7-story.test.ts:249:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

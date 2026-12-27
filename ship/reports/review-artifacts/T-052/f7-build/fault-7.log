@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-clock.test.ts (10 tests | 1 failed | 9 skipped) 1574ms
+   × F7 case 7: after three days idle, go-on erases only the due chats 1573ms
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 21 skipped (22)
+   Start at  00:09:31
+   Duration  3.06s (tests 54%, transform 23%, import 22%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+AssertionError: expected { unmarked: true, messages: 3 } to deeply equal { unmarked: false, messages: +0 }
+
+- Expected
++ Received
+
+  {
+-   "messages": 0,
+-   "unmarked": false,
++   "messages": 3,
++   "unmarked": true,
+  }
+
+ ❯ src/safety/erase/f7-clock.test.ts:127:33
+    125|     await round();
+    126|     for (const pair of due) {
+    127|       expect(await pair.kept()).toEqual(erased);
+       |                                 ^
+    128|       expect(await pair.report()).toEqual(missing);
+    129|     }
+ ❯ withClock src/safety/erase/f7-clock.test.ts:23:12
+ ❯ src/safety/erase/f7-clock.test.ts:114:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

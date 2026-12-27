@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-story.test.ts (12 tests | 1 failed | 11 skipped) 3535ms
+   × F7 case 8: no pair writes before or after erasure 3534ms
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 21 skipped (22)
+   Start at  00:09:34
+   Duration  5.13s (tests 72%, transform 14%, import 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure
+AssertionError: POST /v1/friendships/fshp_r0HtrNU94hPxNb-u1w0ywuHY/messages changed pair data: expected [ …(10) ] to deeply equal [ …(10) ]
+
+- Expected
++ Received
+
+@@ -9,10 +9,13 @@
+        "row": "{\"id\":\"msg_2ufRa4ryHy4qB6nVQ2i4zcQr\",\"friendship_id\":\"fshp_r0HtrNU94hPxNb-u1w0ywuHY\",\"sender\":\"acct_lXgZcM10OTn9B2fsmliCVm5t\",\"text\":\"A message worth keeping with a report\",\"sent_at\":\"2026-12-27T05:09:36.417+00:00\"}",
+      },
+      {
+        "row": "{\"id\":\"msg_JuWVs4bQJqOYpnZYTsKsFbv-\",\"friendship_id\":\"fshp_r0HtrNU94hPxNb-u1w0ywuHY\",\"sender\":\"acct_uhQCV0ebCiiRvsZLzN0BFJdF\",\"text\":\"Can I ask a question?\",\"sent_at\":\"2026-12-27T05:09:36.387+00:00\"}",
+      },
++     {
++       "row": "{\"id\":\"msg_i_NVLvLEzGucmDzWAngEGdIs\",\"friendship_id\":\"fshp_r0HtrNU94hPxNb-u1w0ywuHY\",\"sender\":\"acct_uhQCV0ebCiiRvsZLzN0BFJdF\",\"text\":\"new message\",\"sent_at\":\"2026-12-27T05:09:38.668+00:00\"}",
++     },
+    ],
+    [
+      {
+        "row": "{\"id\":\"freq_aQbJFsUEJHAXaKgRyKxe7r-J\",\"sender\":\"acct_uhQCV0ebCiiRvsZLzN0BFJdF\",\"recipient\":\"acct_lXgZcM10OTn9B2fsmliCVm5t\",\"intro_prompt_id\":\"ask_song\",\"intro_language\":null,\"intro_interest\":null,\"status\":\"accepted\",\"created_at\":\"2026-12-27T05:09:36.356+00:00\",\"expires_at\":\"2027-01-10T05:09:36.356+00:00\",\"held\":false}",
+      },
+
+ ❯ src/safety/erase/f7-story.test.ts:328:70
+    326|         expect(reply.statusCode, `${method} ${path} returned ${reply.b…
+    327|         expect(reply.statusCode, `${method} ${path} rejected the test …
+    328|         expect(await state(), `${method} ${path} changed pair data`).t…
+       |                                                                      ^
+    329|       }
+    330|     }
+ ❯ withStory src/safety/erase/f7-story.test.ts:28:5
+ ❯ src/safety/erase/f7-story.test.ts:270:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

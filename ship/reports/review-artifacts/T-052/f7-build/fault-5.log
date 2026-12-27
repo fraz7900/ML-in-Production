@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-clock.test.ts (10 tests | 1 failed | 9 skipped) 1535ms
+   × F7 case 5: report wins the race with complete evidence or refusal 1534ms
+
+ Test Files  1 failed | 1 skipped (2)
+      Tests  1 failed | 21 skipped (22)
+   Start at  00:09:24
+   Duration  2.63s (tests 62%, transform 19%, import 19%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+AssertionError: expected [ 500, '{"error":"internal"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   500,
++   "{\"error\":\"internal\"}",
+  ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:251:27
+    249|       await started;
+    250|     }
+    251|     expect(await started).toEqual(first === "report" ? accepted : []);
+       |                           ^
+    252|     expect(await due.kept()).toEqual(erased);
+    253|     const stored = (await pool.query<{ id: string; evidence_text: stri…
+ ❯ withClock src/safety/erase/f7-clock.test.ts:23:12
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:181:9
+ ❯ src/safety/erase/f7-clock.test.ts:229:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
