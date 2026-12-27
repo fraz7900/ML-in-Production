@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stderr | src/staff/k3s-menu.test.ts
+LOADED b_closeNotInDecisions
+
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 762: keeps the current report without opening it twice when the sibling closes 345ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 763: tells staff to look up the newest handle before asking for the word 281ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 767: shows the read failure once when both the report and its list fail 273ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: withdraws the restart advice after a linked successor arrives 254ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 783: keeps the restart advice once when the refresh is busy 238ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the narrow-window warning on the next Enter 237ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 784: drops the warning when the window narrowed during confirmation 250ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=false) 314ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 820: a missing handle keeps the decision through confirmation (clear=true) 305ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 821: describes the ban at refusal time alongside the current active status 302ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: consumes the receipt after showing a found account and cancelling 285ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 822: keeps the receipt after cancelling a plain code 270ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 823: shows the warning if reading the account after an uncertain decision fails 311ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 445: shows the warning if reading the bio after an uncertain decision fails 313ms
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 845: shows each part of the lost closing notice once on Type code 289ms
+ × src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history 358ms
+   → expected 'Report: other, from a profile, 2026-1…' to match /Earlier decisions: 1\n +[^\n]+: close…/
+ ✓ src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(b): a refused first invitation write is reported as definite 280ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3s-menu.test.ts > staff command K3s menu and decision notices > 768(a): shows a prior staff closing in the report's decision history
+AssertionError: expected 'Report: other, from a profile, 2026-1…' to match /Earlier decisions: 1\n +[^\n]+: close…/
+
+- Expected:
+/Earlier decisions: 1\n +[^\n]+: close_account\n/
+
++ Received:
+"Report: other, from a profile, 2026-12-27 10:25 UTC
+Words of the reporter:
+(no text)
+No friendship between the two is stored.
+The reporter has blocked the reported person: no.
+
+Reported person:
+│ h21_dkozZA
+Interests and languages of the reported account:
+│ music
+│ en
+Bio now: none.
+Reported account made: 0 h ago
+Now: active
+Other reports about this person: 0, by 0 other people; 0 by this reporter.
+Of the other reports, closed as no breach: 0, as false: 0.
+Earlier decisions: none
+
+Reporter:
+│ h22_-7_Sdm
+Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
+p preserve, s suspend, x ban, c close, b back: "
+
+ ❯ src/staff/k3s-menu.test.ts:254:22
+    252|     await t.report(await t.account(), current);
+    253|     const pages = await play(["1", "1", "b", "b", "q"]);
+    254|     expect(pages[2]).toMatch(/Earlier decisions: 1\n +[^\n]+: close_ac…
+       |                      ^
+    255|   });
+    256|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  06:25:24
+   Duration  6.72s (tests 89%, transform 8%, import 3%)
+

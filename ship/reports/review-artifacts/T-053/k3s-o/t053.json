@@ -1,0 +1,81 @@
+{
+  "head": "9d9016706dd0b33fe2c4f5d2b329000d98ed780f",
+  "deltaBase": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "summary": "PASS. No open BLOCKER or MAJOR of class new or regression. All seven repairs hold, and the test-only points turn red with their faults. 763: the look-up asks for the word exactly where codes.ts makes a code (60 look-ups over lines of one to three accounts, the last one closed, active, suspended or banned, with an erasure row or not, closed_at with and against lock_seq); the newest closed handle always leads on, and no other handle is named. 820: sixteen ways out, the decision once on each screen until its notice ends. 783: one extra read per Enter only while the line is kept, no log line, at most 2 s when the database hangs, kept after a failed, busy or hung read. Older tests: only the approved places changed. Five MINOR findings: one test gap (new), four pre-existing. Observation, no finding because 763 is decided to be like its neighbours: a decision made just before is no longer repeated after the look-up of an outdated handle, where the base said it once more on the Type code page. Not verified: the whole staff suite, lock scan, typecheck, lint and end-to-end scripts (the orchestrator runs them); a real terminal (all shown with a stand-in terminal); the tests that start a child process with my surviving faults; the saved probes of k3m and k3p were read, not replayed.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-053-855",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/k3s-menu.test.ts",
+      "line": 49,
+      "title": "Four faults in the repaired lines that no test notices",
+      "evidence": "[ordinary mistake] Tests only; the product is right in all four. Each fault was planted alone and k3s-menu stayed green (17 of 17); all four together also leave 275 tests of the 23 other staff files that reach the menu or the look-up in the same process green. (a) newestByTime: 763 decides by closed_at instead of lock_seq, which codes.ts uses. The tests never let the two orders differ. This is the one worth a test, because with it a person's newest handle can be refused with no way on. (b) emptyPairOpens: 762 without the case that the report on the screen is closed too; a closed report is then opened with an open_report line. (c) dropsAllKept: 783 drops 'Nothing was done.' together with the advice. (d) keepsFirstOnly: 767 loses a kept sentence when the two reads fail in different ways (not read, then busy). My probes turn red with each.",
+      "test": "data/k3s-o/faults.mjs; logs/k3s.log, k3s-drops.log, k3s-empty.log, k3s-first.log, seen-a.log, seen-b.log (green); logs/p-time.log, p-drops.log, p-empty.log, p-first.log (red)",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-856",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 252,
+      "title": "Beside a decision, the restart advice goes at the first Enter although the account is still gone",
+      "evidence": "[missing context] A code is made, the reader's own account is closed, 1: 'A code was made. Your account is gone. Nothing could be read. Start the command again.' Enter: only 'A code was made.' No successor lives. afterEnter shows no kept line while state.sticky is set, so the advice goes for another reason than the one 783 names. Pressing 1 again brings it back, so nobody is led astray for long. The same on the base.",
+      "test": "data/k3s-o/notice.probe.test.ts ('783: a decision before it, the account still gone'), logs/notice.log, logs/notice-base.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-857",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 373,
+      "title": "After two declined siblings, m asks about the report on the screen and opens it a second time",
+      "evidence": "[missing context] What is left of 762 on a rarer path. The reader knows the reported person; two open reports A and B. A is opened with yes; m, B declined; m, B declined again; m now asks 'You know one of these two people' about A itself, and yes writes a second open_report line for A. Log: open_report A, refused B, refused B, open_report A. Cause: nextInPair empties `seen` when all were seen, and after a refusal the report on the screen is not put back into it, so the next step may return the current id. The same log on the base. Not within the words of the 762 row, since another open report is still left.",
+      "test": "data/k3s-o/people.probe.test.ts ('762: a sibling that is declined again and again'), logs/people.log, logs/people-base.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-858",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 399,
+      "title": "On the list of reports 'It could not be read. Nothing is shown.' can still stand twice",
+      "evidence": "[missing context] The row of 767 names the menu, and there it stands once. report() still joins without looking for doubles: m, the sibling is declined, the note of the refusal and the re-read both fail, the list works. The list then begins with the sentence twice. The same on the base. failedRead's way of joining in report() would settle it.",
+      "test": "data/k3s-o/notice.probe.test.ts ('767: declined with m'), logs/notice.log, logs/notice-base.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-859",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 426,
+      "title": "m with no other open report left takes the answer of the last decision off the page that stays",
+      "evidence": "[missing context] Preserve ends as not known: the page says 'It is not known whether it was done. Look again in a minute.' A colleague closes the sibling, m: the same report stays with 'No other open report.', and the sentence about the decision is gone there, on the list and on the menu. It was on the screen once, and Enter would have kept it. The line that empties the notice was written for going to another report; since 762 the page can stay. The base lost it in the same way when it opened the same report again, so it is not a regression.",
+      "test": "data/k3s-o/people.probe.test.ts ('762: a decision on the report, then m'), the line 'SAY 762 decision then m' in logs/people.log and logs/people-base.log",
+      "decision": null
+    }
+  ],
+  "previous": [
+    { "id": "F-T-053-762", "status": "fixed", "evidence": "[ordinary mistake] Sibling closed, or both closed: the report stays, 'No other open report.' once and gone after Enter, one open_report line (base: two, or the closed sibling opened). A new sibling is opened. Pair read fails: the sibling is really opened, one line for it, as on the base.", "test": "data/k3s-o/logs/{people,people-base,k3s-second}.log", "decision": null },
+    { "id": "F-T-053-763", "status": "fixed", "evidence": "[missing context] Same rule as codes.ts, see the summary. A newer account between look-up and word: the old refusal, and the next look-up says the new sentence.", "test": "data/k3s-o/logs/{rule,people,people-base,p-time}.log", "decision": null },
+    { "id": "F-T-053-767", "status": "fixed", "evidence": "[ordinary mistake] Each pair of failures: each sentence once, none lost, order as before. See 858 for the list.", "test": "data/k3s-o/logs/{notice,notice-base,p-first}.log", "decision": null },
+    { "id": "F-T-053-783", "status": "fixed", "evidence": "[ordinary mistake] Goes once a linked successor lives; other kept sentences stay. See 856 for the opposite case.", "test": "data/k3s-o/logs/{notice,notice-base,p-drops}.log", "decision": null },
+    { "id": "F-T-053-784", "status": "fixed", "evidence": "[ordinary mistake] Shown once, gone at the next Enter, the decision beside it stays.", "test": "data/k3s-o/logs/{notice,notice-base}.log", "decision": null },
+    { "id": "F-T-053-820", "status": "fixed", "evidence": "[missing context] Sixteen ways out and the unknown closing of a lost phone; 13 of the 16 and the closing are red on the base.", "test": "data/k3s-o/logs/{notice,notice-base}.log", "decision": null },
+    { "id": "F-T-053-821", "status": "fixed", "evidence": "[missing context] Read in the code and in the test; the sentence is in one place only.", "test": "projects/yaarian/services/backend/src/staff/k3s-menu.test.ts:166", "decision": null },
+    { "id": "F-T-053-822", "status": "fixed", "evidence": "[ordinary mistake] Red with neverForgotten and with newForgets, planted again by me.", "test": "data/k3s-o/logs/{b1,b2}.log", "decision": null },
+    { "id": "F-T-053-823", "status": "fixed", "evidence": "[missing context] Red with swallowAccount, planted again by me.", "test": "data/k3s-o/logs/b3.log", "decision": null },
+    { "id": "F-T-053-845", "status": "fixed", "evidence": "[ordinary mistake] Red with repeatMinute, planted again by me.", "test": "data/k3s-o/logs/b4.log", "decision": null },
+    { "id": "F-T-053-768", "status": "open", "evidence": "[ordinary mistake] (a) and (b) are fixed: red with closeNotInDecisions and refusedCodeIsUnsure, planted again by me. (c) is not in this slice.", "test": "data/k3s-o/logs/{b5,b6}.log", "decision": null }
+  ]
+}

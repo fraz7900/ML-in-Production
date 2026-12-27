@@ -1,0 +1,125 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+SAY 820 Enter twice | ["1 A code was made. No account has that handle.","1 A code was made.","1 A code was made."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: Enter twice 322ms
+SAY 820 another unknown handle | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Type the exact handle: ","1 A code was made. No account has that handle."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: another unknown handle 277ms
+SAY 820 empty handle | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Type the exact handle: ","1 A code was made."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: empty handle 241ms
+SAY 820 3, back | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Did this person have an account before? (yes/no) ","1 [Type new to do it, or anything else to go back: ]","1 A code was made. Nothing was done."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: 3, back 234ms
+SAY 820 3 yes, unknown handle | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Did this person have an account before? (yes/no) ","1 A code was made. No account has that handle. / Type the exact handle: ","1 A code was made. No account has that handle."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: 3 yes, unknown handle 254ms
+SAY 820 3 yes, handle | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Did this person have an account before? (yes/no) ","1 A code was made. No account has that handle. / Type the exact handle: ","1 [Type close to do it, or anything else to go back: ]","0 Nothing was done."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: 3 yes, handle 256ms
+SAY 820 list and back | ["1 A code was made. No account has that handle.","1 [Number to open, n next, p previous, b back: ]","0 -"]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: list and back 281ms
+SAY 820 bars and back | ["1 A code was made. No account has that handle.","1 [n next, p previous, b back: ]","0 -"]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: bars and back 265ms
+SAY 820 list cannot be read, Enter | ["1 A code was made. No account has that handle.","1 A code was made. It could not be read. Nothing is shown.","1 A code was made."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: list cannot be read, Enter 254ms
+SAY 820 bars busy, Enter | ["1 A code was made. No account has that handle.","1 A code was made. Busy. Try again.","1 A code was made."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: bars busy, Enter 265ms
+SAY 820 look-up cannot be read, then handle | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Type the exact handle: ","1 A code was made. It could not be read. Nothing is shown.","1 A code was made. It could not be read. Nothing is shown. / Type the exact handle: ","1 [Type close to do it, or anything else to go back: ]","0 Nothing was done."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: look-up cannot be read, then handle 235ms
+SAY 820 look-up, screen cleared | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Type the exact handle: ","1 [Type close to do it, or anything else to go back: ]","0 Nothing was done."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: look-up, screen cleared 247ms
+SAY 820 unknown, screen cleared | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Type the exact handle: ","1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Type the exact handle: ","1 [Type close to do it, or anything else to go back: ]","0 Nothing was done."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: unknown, screen cleared 267ms
+SAY 820 narrow at 4, wide again, handle | ["1 A code was made. No account has that handle.","1 A code was made. Window is too narrow (under 24 columns). Make it wider to read reports.","1 A code was made. Window is too narrow (under 24 columns). Make it wider to read reports. / Type the exact handle: ","1 [Type close to do it, or anything else to go back: ]","0 Nothing was done."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: narrow at 4, wide again, handle 262ms
+SAY 820 narrow at 3, wide again, Enter | ["1 A code was made. No account has that handle.","1 A code was made. Window is too narrow (under 24 columns). Make it wider to read reports.","1 A code was made."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: narrow at 3, wide again, Enter 241ms
+SAY 820 new decision | ["1 A code was made. No account has that handle.","1 A code was made. No account has that handle. / Did this person have an account before? (yes/no) ","1 [Type new to do it, or anything else to go back: ]","0 [Press Enter when you have written it down: ]","1 A code was made."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820 after an unknown handle: new decision 258ms
+SAY 820 unsure | ["-","Type the exact handle: "," / Close this account because the person lost their phone. / │ h17_wwF5Xl / Account since: 2026-12-27 UTC. / Last used on this phone: about not known. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type close to do it, or anything else to go back: ","It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was active.","It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was active. / Type the exact handle: ","It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. No account has that handle.","It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. No account has that handle. / Type the exact handle: ","[Type close to do it, or anything else to go back: ]","Nothing was done."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 820: an unknown closing stays through a mistyped handle and is said once 263ms
+SAY 783 error | {"pages":["-","-","-","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again."],"marks":[0,0,0,0,1,0,2,0,3,0,4,0]}
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 783: a gone reader, the refresh is error 253ms
+SAY 783 busy | {"pages":["-","-","-","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again."],"marks":[0,0,0,0,1,0,2,0,3,0,4,0]}
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 783: a gone reader, the refresh is busy 195ms
+SAY 783 ok | {"pages":["-","-","-","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again."],"marks":[0,0,0,0,1,0,2,0,3,0,4,0]}
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 783: a gone reader, the refresh is ok 193ms
+SAY 783 hung | {"took":2002,"pages":["-","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again.","Your account is gone. Nothing could be read. Start the command again."]}
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 783: a hung database at Enter 2214ms
+SAY 783 with a decision | ["A code was made.","A code was made. Your account is gone. Nothing could be read. Start the command again.","A code was made.","A code was made."]
+ × ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 783: a decision before it, the account still gone: does the advice stay? 261ms
+   → expected [ [ 1, 1 ], [ 1, +0 ], [ 1, +0 ] ] to deeply equal [ [ 1, 1 ], [ 1, 1 ], [ 1, 1 ] ]
+SAY 783 beside | ["-","[Number to open, n next, p previous, b back: ]","[p preserve, s suspend, x ban, c close, b back: ]","[Type preserve to do it, or anything else to go back: ]","Nothing was done. Your account is gone. Nothing could be read. Start the command again.","Nothing was done. Your account is gone. Nothing could be read. Start the command again.","Nothing was done.","Nothing was done.","[Number to open, n next, p previous, b back: ]","-"]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 783: kept sentences beside the advice stay when it goes 326ms
+SAY 767 error/error | ["Nothing was done. It could not be read. Nothing is shown.","Nothing was done. It could not be read. Nothing is shown."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 767: report error, list error 287ms
+SAY 767 busy/busy | ["Nothing was done. Busy. Try again.","Nothing was done. Busy. Try again."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 767: report busy, list busy 265ms
+SAY 767 error/busy | ["Nothing was done. It could not be read. Nothing is shown. Busy. Try again.","Nothing was done. It could not be read. Nothing is shown. Busy. Try again."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 767: report error, list busy 263ms
+SAY 767 busy/error | ["Nothing was done. Busy. Try again. It could not be read. Nothing is shown.","Nothing was done. Busy. Try again. It could not be read. Nothing is shown."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 767: report busy, list error 261ms
+SAY 767 done | ["Done. It could not be read. Nothing is shown.","Done."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 767: done, then both reads fail, then Enter 246ms
+SAY 767 bars | ["-","[n next, p previous, b back: ]","[Type lift to do it, or anything else to go back: ]","Nothing was done. It could not be read. Nothing is shown.","Nothing was done. It could not be read. Nothing is shown."]
+ ✓ ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 767: the same on the bars page 244ms
+SAY 767 declined, on the list | {"first":"It could not be read. Nothing is shown. It could not be read. Nothing is shown.","times":2}
+ × ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 767: declined with m, the note and the re-read fail, the list works 293ms
+   → expected 2 to be 1 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 783: a decision before it, the account still gone: does the advice stay?
+AssertionError: expected [ [ 1, 1 ], [ 1, +0 ], [ 1, +0 ] ] to deeply equal [ [ 1, 1 ], [ 1, 1 ], [ 1, 1 ] ]
+
+- Expected
++ Received
+
+@@ -3,12 +3,12 @@
+      1,
+      1,
+    ],
+    [
+      1,
+-     1,
++     0,
+    ],
+    [
+-     1,
+      1,
++     0,
+    ],
+  ]
+
+ ❯ ../../../../data/k3s-o/notice.probe.test.ts:103:82
+    101|     }, "", "", "q"], { account: reader.id });
+    102|     say("783 with a decision", pages.slice(4).map(notice));
+    103|     expect(pages.slice(5).map((page) => [count(page, MADE), count(page…
+       |                                                                                  ^
+    104|   });
+    105|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3s-o/notice.probe.test.ts > K3s notices > 767: declined with m, the note and the re-read fail, the list works
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ ../../../../data/k3s-o/notice.probe.test.ts:164:38
+    162|     const pages = await play(t, ["1", "1", "yes", "m", () => { plan.pu…
+    163|     say("767 declined, on the list", { first: pages[5]!.split("\n")[0]…
+    164|     expect(count(pages[5]!, UNREAD)).toBe(1);
+       |                                      ^
+    165|   });
+    166| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  06:25:54
+   Duration  11.65s (tests 93%, transform 5%, import 2%)
+

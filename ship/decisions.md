@@ -7105,3 +7105,5 @@ Findings: F-T-053-850 MAJOR regression (the restart advice disappears behind a k
 F-T-053-851 MAJOR new ("No other open report." above an offer of one more); F-T-053-852 MINOR pre-existing (a failed pair read can open a closed sibling).
 Opus (d96088e6) is still reading. One joint repair round follows its verdict. Evidence: ship/reports/review-artifacts/T-053/k3s-s/.
 #213 waits for the human (D-587 PENDING). #214 waits for GitHub's long check.
+
+**State 06:28 EST 2026-12-27.** K3s at 9d9016706dd0b33fe2c4f5d2b329000d98ed780f: Opus d96088e6 PASS for T-053 (T-053.72) and T-055 (T-055.56), MINOR F-T-053-855 to 859 (856 is the no-typo half of Astra's 850). Astra's T-053.71 FAIL stands, so one repair round K3s2 goes to Sol 7530a44f (brief T-053/k3s2-brief.md) for 850, 851, 852 and 855 to 859. The orchestrator's own run at that head: 513 of 514 staff tests, 505 lock tests, typecheck and lint 0. The one red (k3k-repro.test.ts "714: refuses a linked code", 400 instead of 201) comes from the test's random handle, which can hold a "-" or too many digits; the line that makes it is on main too and is already repaired in #213 (test-read-fixtures.ts:25).

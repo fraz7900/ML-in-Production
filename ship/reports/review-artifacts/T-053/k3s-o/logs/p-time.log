@@ -1,0 +1,239 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+stderr | ../../../../data/k3s-o/people.probe.test.ts
+LOADED newestByTime
+
+SAY 763 rule | {"asked":12,"refused":48}
+ × ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code 677ms
+   → 2 closed 0 changed  / This account is already closed. Make a linked invitation code for it. / │ h9_liSc01 / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: : expected true to be false // Object.is equality
+   → 2 closed 0 changed: expected false to be true // Object.is equality
+   → 2 closed 1 done This person has had another account since. No code was made. Look up this person's newest handle instead.: expected false to be true // Object.is equality
+   → 2 closed 1 done: expected true to be false // Object.is equality
+   → 2 closed 0 changed  / This account is already closed. Make a linked invitation code for it. / │ h11_8RSmCl / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: : expected true to be false // Object.is equality
+   → 2 closed 0 changed: expected false to be true // Object.is equality
+   → 2 closed 1 done This person has had another account since. No code was made. Look up this person's newest handle instead.: expected false to be true // Object.is equality
+   → 2 closed 1 done: expected true to be false // Object.is equality
+   → 3 closed 0 changed  / This account is already closed. Make a linked invitation code for it. / │ h19_ocMDJA / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: : expected true to be false // Object.is equality
+   → 3 closed 0 changed: expected false to be true // Object.is equality
+   → 3 closed 2 done This person has had another account since. No code was made. Look up this person's newest handle instead.: expected false to be true // Object.is equality
+   → 3 closed 2 done: expected true to be false // Object.is equality
+   → 3 closed 0 changed  / This account is already closed. Make a linked invitation code for it. / │ h22_wjCplu / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: : expected true to be false // Object.is equality
+   → 3 closed 0 changed: expected false to be true // Object.is equality
+   → 3 closed 2 done This person has had another account since. No code was made. Look up this person's newest handle instead.: expected false to be true // Object.is equality
+   → 3 closed 2 done: expected true to be false // Object.is equality
+SAY 763 staff | {"old":"This person has had another account since. No code was made. Look up this person's newest handle instead.","newest":["-","Type the exact handle: "," / This account is already closed. Make a linked invitation code for it. / │ h98_nLchE7 / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC (by us). / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: ","[Press Enter when you have written it down: ]","A linked code was made."]}
+ ✓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: closed by staff, then closed again: the newest handle leads to a code 204ms
+SAY 763 between | ["-","Type the exact handle: "," / This account is already closed. Make a linked invitation code for it. / │ h99_hNvFu4 / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: ","This person has had another account since. No code was made. Look the handle up again.","This person has had another account since. No code was made. Look the handle up again. / Type the exact handle: ","This person has had another account since. No code was made. Look up this person's newest handle instead."]
+ ✓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: a newer account that comes and goes between the look-up and the word 175ms
+SAY 763 decision before | ["A code was made.","A code was made. / Type the exact handle: ","This person has had another account since. No code was made. Look up this person's newest handle instead.","-"]
+SAY 763 decision before | ["A code was made.","A code was made. / Type the exact handle: ","That account is suspended. A lost phone cannot be closed this way.","-"]
+ ✓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: what becomes of a decision made just before 182ms
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: closed meanwhile: sibling
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: closed meanwhile: both
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: closed meanwhile: the one on the screen
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: the sibling closes and a new one arrives
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: the read of the pair fails
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: the pair is read, the report on the screen cannot be read again
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: m through three reports, round and round
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: a sibling that is declined again and again: m never opens the report on the screen
+ ↓ ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 762: a decision on the report, then m with no other left
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code
+AssertionError: 2 closed 0 changed  / This account is already closed. Make a linked invitation code for it. / │ h9_liSc01 / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: : expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:46:87
+     44|         const found = await lookUp(person.handle);
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+       |                                                                                       ^
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+     48|         if (found.asked) asked++; else refused++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code (2 times)
+AssertionError: 2 closed 0 changed: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:47:89
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+       |                                                                                         ^
+     48|         if (found.asked) asked++; else refused++;
+     49|         for (const other of people) if (other !== person) expect(found…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code (2 times)
+AssertionError: 2 closed 1 done This person has had another account since. No code was made. Look up this person's newest handle instead.: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:46:87
+     44|         const found = await lookUp(person.handle);
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+       |                                                                                       ^
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+     48|         if (found.asked) asked++; else refused++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code (2 times)
+AssertionError: 2 closed 1 done: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:47:89
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+       |                                                                                         ^
+     48|         if (found.asked) asked++; else refused++;
+     49|         for (const other of people) if (other !== person) expect(found…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code
+AssertionError: 2 closed 0 changed  / This account is already closed. Make a linked invitation code for it. / │ h11_8RSmCl / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: : expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:46:87
+     44|         const found = await lookUp(person.handle);
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+       |                                                                                       ^
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+     48|         if (found.asked) asked++; else refused++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code
+AssertionError: 3 closed 0 changed  / This account is already closed. Make a linked invitation code for it. / │ h19_ocMDJA / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: : expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:46:87
+     44|         const found = await lookUp(person.handle);
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+       |                                                                                       ^
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+     48|         if (found.asked) asked++; else refused++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code (2 times)
+AssertionError: 3 closed 0 changed: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:47:89
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+       |                                                                                         ^
+     48|         if (found.asked) asked++; else refused++;
+     49|         for (const other of people) if (other !== person) expect(found…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code (2 times)
+AssertionError: 3 closed 2 done This person has had another account since. No code was made. Look up this person's newest handle instead.: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:46:87
+     44|         const found = await lookUp(person.handle);
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+       |                                                                                       ^
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+     48|         if (found.asked) asked++; else refused++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code (2 times)
+AssertionError: 3 closed 2 done: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:47:89
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+       |                                                                                         ^
+     48|         if (found.asked) asked++; else refused++;
+     49|         for (const other of people) if (other !== person) expect(found…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  ../../../../data/k3s-o/people.probe.test.ts > K3s look-up and pair > 763: the look-up asks for the word exactly where codes.ts makes a code
+AssertionError: 3 closed 0 changed  / This account is already closed. Make a linked invitation code for it. / │ h22_wjCplu / Account since: 2026-12-27 UTC. / Closed: 2026-12-27 UTC. / Only go on if you know this person and they asked you themselves. / Friends and chats do not come back. Blocks and call restrictions carry over with the linked code. / Type code to do it, or anything else to go back: : expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3s-o/people.probe.test.ts:46:87
+     44|         const found = await lookUp(person.handle);
+     45|         const made = await makeInvitation({ pool: t.pool } as never, "…
+     46|         expect.soft(found.asked, `${size} ${last} ${i} ${made.answer} …
+       |                                                                                       ^
+     47|         expect.soft(found.menu.includes(NEWEST), `${size} ${last} ${i}…
+     48|         if (found.asked) asked++; else refused++;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 9 skipped (13)
+   Start at  06:23:15
+   Duration  2.47s (tests 76%, transform 15%, import 9%)
+
