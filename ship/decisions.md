@@ -6975,3 +6975,7 @@ six are the recommended options"). The operator's message, quoted:
 - Not a waiver: until it is answered and passed, the erasing job stays off.
 - What the orchestrator changed meanwhile, by its own decision: F7 leaves the big joined pull request. That one is reviewed at `b7ad045f`, where Astra has already passed all six tasks; F7 follows as its own small change.
 - Before it stopped, the reviewer had named one weakness: the tests move only one of two stored end times, and the messages stay newer than the end of their chat. The orchestrator confirmed the first in the code; the author corrects both now.
+
+### State, 2026-12-27 00:57 EST (orchestrator)
+- F7 is corrected at `b73733e8533d249c0caef0c2df633a5a543c33b6`: the tests now move a chat's whole stored history back together with every stored end (deletion writes two of them), so each state is one the product can have. Expected answers are unchanged. Green three times for the author, once in the orchestrator's own run; six planted faults caught, two of them new. Evidence: `T-052/f7b-build/`.
+- Its Opus review starts after 01:00 on claude5, beside the Opus review of the joined tree at `b7ad045f`. Its Astra review waits for the answer to D-584.
