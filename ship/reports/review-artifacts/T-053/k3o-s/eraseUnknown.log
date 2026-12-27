@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3o-s/code.probe.test.ts > made and unknown invitation COMMIT, then valid handle
+A code was made. 1
+
+stdout | ../../../../data/k3o-s/code.probe.test.ts > made and unknown invitation COMMIT, then valid handle
+It is not known whether a code was made; nobody can see it. 0
+
+ × ../../../../data/k3o-s/code.probe.test.ts > made and unknown invitation COMMIT, then valid handle 1994ms
+   → expected [ Array(1) ] to have a length of 2 but got 1
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:37:01
+   Duration  3.78s (tests 55%, transform 33%, import 12%)
+
+stderr | ../../../../data/k3o-s/code.probe.test.ts
+LOADED eraseUnknown
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3o-s/code.probe.test.ts > made and unknown invitation COMMIT, then valid handle
+AssertionError: expected [ Array(1) ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ ../../../../data/k3o-s/code.probe.test.ts:25:28
+     23|  for(const sentence of lose?["It is not known whether a code was made;…
+     24|  console.log(sentence,p.split(sentence).length-1)
+     25|  expect(p.split(sentence)).toHaveLength(2)
+       |                            ^
+     26|  expect(pages.at(-1)).not.toContain(sentence)
+     27|  }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

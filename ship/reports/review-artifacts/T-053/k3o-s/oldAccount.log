@@ -1,0 +1,64 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: lost closing reply followed by lookup prints each notice sentence once per screen
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: plain code receipt followed by lost-phone lookup prints once per screen
+ × src/staff/k3o-once.test.ts > Staff command K3o reproductions > 450: successor registered before first redraw never says the person no longer has an account 349ms
+   → expected 'Report: other, from a profile, 2026-1…' not to contain 'The person no longer has an account.'
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 792: failed state read after unsure preserve is described in the past tense
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 791: invitation rejected by database CHECK on first INSERT says No code was made., never not known
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  21:36:32
+   Duration  1.87s (tests 57%, transform 29%, import 14%)
+
+stderr | src/staff/k3o-once.test.ts
+LOADED oldAccount
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3o-once.test.ts > Staff command K3o reproductions > 450: successor registered before first redraw never says the person no longer has an account
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'The person no longer has an account.'
+
+- Expected
++ Received
+
+- The person no longer has an account.
++ Report: other, from a profile, 2026-12-27 01:36 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ successor1
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ This person has a newer account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: 1
++   2026-12-27 02:36 UTC: close_account
++
++ Reporter:
++ │ h1_NX8Ip3
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ The person no longer has an account. Nothing was done.
+
+ ❯ src/staff/k3o-once.test.ts:126:26
+    124|       expect(screen).toBeDefined();
+    125|       expect(screen).toContain("This person has a newer account.");
+    126|       expect(screen).not.toContain("The person no longer has an accoun…
+       |                          ^
+    127|     } finally {
+    128|       await app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

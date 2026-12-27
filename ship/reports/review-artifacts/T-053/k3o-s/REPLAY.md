@@ -1,0 +1,14 @@
+# K3o Astra S at ad5d066c6e5ae9a8a99b914309f7c7745e78e4fe
+
+Run from the detached worktree root with the existing Node 24 dependencies, shared build, tmux and local services. Start with yaarian_k3os_test absent. Each command creates it on 127.0.0.1 and drops it by full name in finally. Each job writes its own log. The runner reports each child status and continues after failed assertions. Vitest uses one worker, fsModuleCache false. TSX caching is off. The in-memory faults mark module execution in marks.txt and the corresponding logs.
+
+```sh
+TSX_DISABLE_CACHE=1 node --import ./projects/yaarian/node_modules/tsx/dist/loader.mjs data/k3o-s/runner.mjs entry:entry terminal:tty 'routes:routes:780 follow|780 committed' code:code
+TSX_DISABLE_CACHE=1 node --import ./projects/yaarian/node_modules/tsx/dist/loader.mjs data/k3o-s/runner.mjs state:state 'more:more:435|760' refusal:refusal clean::::k3o-once 'added::780|781' old768b::791:old768b:k3o-once ownHint::780:ownHint ownBan::781:ownBan oldLine::790:oldLine:k3o-once oldReport::792:oldReport:k3o-once oldAccount::450:oldAccount:k3o-once oldBio::171:oldBio:k3j-repro 'sort::table check on report decision::k3m-sorting' 'retainGone::table check on report decision:retainGone:k3m-sorting' 'deleted::barred person::k3k-repro' 'late::391::k3l-fresh' 'earlier::171::k3j-repro' 'word::no_living_account::decisions' eraseUnknown:code::eraseUnknown swallowFailed::792:swallowFailed:k3o-once swallowed:state:report:swallowFailed
+```
+
+routes, refusal and more are unchanged copies of K3n S probes. Only the database guard changed in the kits. The saved routes probe covers the lost closing. code separately tests acknowledged and unacknowledged invitation commits. entry covers 8 cases through each menu path. state checks the three failed reads and a suspended person who deleted their account.
+
+For 840 run just the first command with terminal:tty as its only job. terminal.log supersedes tty.log and resume.log, which had line-wrap and shell-prompt harness errors. session.mts loses the answer after a real closing COMMIT. The mid cases hold the second connection after the lost reply until SIGCONT. The yes cases need no delay. before.mts is the base menu with local imports redirected and an execution mark. The confirmation after fg shows counts 1/1/1 on the base and 0/0/0 at the head for both paths. Handle-prompt and narrow controls pass. The seventh case runs main.ts directly and loses the plain receipt. Expect three failures and four passes.
+
+All faults load separately. old768b, ownHint, ownBan, oldLine, oldReport, oldAccount and oldBio fail on the intended assertions. Independent faults retainGone and eraseUnknown fail in the sorting and invitation probes respectively. swallowFailed passes 792 and fails the independent report probe (841). The builder's table and marks disagree, so use these logs. All three batches dropped yaarian_k3os_test.

@@ -1,0 +1,52 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × ../../../../data/k3o-s/tty.probe.test.ts > lookup head-handle 1422ms
+   → expected [ 1, 1, +0 ] to deeply equal [ 1, 1, 1 ]
+ × ../../../../data/k3o-s/tty.probe.test.ts > lookup head-width 1164ms
+   → expected [ 1, 1, +0 ] to deeply equal [ 1, 1, 1 ]
+ × ../../../../data/k3o-s/tty.probe.test.ts > lookup head-mid 1428ms
+   → expected [ 1, 1, +0 ] to deeply equal [ 1, 1, 1 ]
+ × ../../../../data/k3o-s/tty.probe.test.ts > lookup base-mid 1546ms
+   → expected [ 1, 1, +0 ] to deeply equal [ 1, 1, 1 ]
+ × ../../../../data/k3o-s/tty.probe.test.ts > lookup head-yes 1392ms
+   → expected [ 1, 1, +0 ] to deeply equal [ 1, 1, 1 ]
+ × ../../../../data/k3o-s/tty.probe.test.ts > lookup base-yes 1160ms
+   → expected [ 1, 1, +0 ] to deeply equal [ 1, 1, 1 ]
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  21:32:25
+   Duration  10.55s (tests 88%, transform 9%, import 3%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > lookup head-handle
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > lookup head-width
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > lookup head-mid
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > lookup base-mid
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > lookup head-yes
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > lookup base-yes
+AssertionError: expected [ 1, 1, +0 ] to deeply equal [ 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+    1,
+    1,
+-   1,
++   0,
+  ]
+
+ ❯ ../../../../data/k3o-s/tty.probe.test.ts:51:26
+     49|  expect((await k.row(a.accountId)).status).toBe("closed")
+     50|  const counts=s=>["It is not known whether it was closed.","No code wa…
+     51|  expect(counts(shown())).toEqual([1,1,1])
+       |                          ^
+     52|  const yes=test.endsWith("yes"), mid=test.endsWith("mid"), narrow=test…
+     53|  type(yes?"3":"4");await until(yes?"account before":"exact handle")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

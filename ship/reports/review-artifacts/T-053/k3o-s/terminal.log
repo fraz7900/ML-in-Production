@@ -1,0 +1,147 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3o-s/tty.probe.test.ts > lookup head-handle
+head-handle [ 1, 1, 1 ] It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+> 4
+Type the exact handle: end_2
+
+This account is already closed. Make a linked invitation code for it.
+│ end_2
+Account since: 2026-12-27 UTC.
+Closed: 2026-12-27 UTC (by us).
+Only go on if you know this person and they asked you themselves.
+Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
+Type code to do it, or anything else to go back:
+
+ ✓ ../../../../data/k3o-s/tty.probe.test.ts > lookup head-handle 1902ms
+ ✓ ../../../../data/k3o-s/tty.probe.test.ts > lookup head-width 1636ms
+stdout | ../../../../data/k3o-s/tty.probe.test.ts > lookup head-mid
+head-mid [ 0, 0, 0 ] Press Enter to read the page again.
+
+This account is already closed. Make a linked invitation code for it.
+│ end_6
+Account since: 2026-12-27 UTC.
+Closed: 2026-12-27 UTC (by us).
+Only go on if you know this person and they asked you themselves.
+Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
+Type code to do it, or anything else to go back:
+
+ × ../../../../data/k3o-s/tty.probe.test.ts > lookup head-mid 1987ms
+   → expected [ +0, +0, +0 ] to deeply equal [ 1, 1, 1 ]
+stdout | ../../../../data/k3o-s/tty.probe.test.ts > lookup base-mid
+base-mid [ 1, 1, 1 ] Press Enter to read the page again.
+It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone.
+
+This account is already closed. Make a linked invitation code for it.
+│ end_8
+Account since: 2026-12-27 UTC.
+Closed: 2026-12-27 UTC (by us).
+Only go on if you know this person and they asked you themselves.
+Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
+Type code to do it, or anything else to go back:
+
+ ✓ ../../../../data/k3o-s/tty.probe.test.ts > lookup base-mid 1975ms
+stdout | ../../../../data/k3o-s/tty.probe.test.ts > lookup head-yes
+head-yes [ 0, 0, 0 ] Press Enter to read the page again.
+
+Did this person have an account before? (yes/no) yes
+Type the exact handle: end_10
+
+This account is already closed. Make a linked invitation code for it.
+│ end_10
+Account since: 2026-12-27 UTC.
+Closed: 2026-12-27 UTC (by us).
+Only go on if you know this person and they asked you themselves.
+Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
+Type code to do it, or anything else to go back:
+
+ × ../../../../data/k3o-s/tty.probe.test.ts > lookup head-yes 1740ms
+   → expected [ +0, +0, +0 ] to deeply equal [ 1, 1, 1 ]
+stdout | ../../../../data/k3o-s/tty.probe.test.ts > lookup base-yes
+base-yes [ 1, 1, 1 ] Press Enter to read the page again.
+
+Did this person have an account before? (yes/no) yes
+Type the exact handle: end_12
+It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone.
+
+This account is already closed. Make a linked invitation code for it.
+│ end_12
+Account since: 2026-12-27 UTC.
+Closed: 2026-12-27 UTC (by us).
+Only go on if you know this person and they asked you themselves.
+Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
+Type code to do it, or anything else to go back:
+
+ ✓ ../../../../data/k3o-s/tty.probe.test.ts > lookup base-yes 1729ms
+stdout | ../../../../data/k3o-s/tty.probe.test.ts > unmodified main, plain code then 3 Ctrl-Z fg Enter yes
+main Press Enter to read the page again.
+
+Did this person have an account before? (yes/no) yes
+Type the exact handle: end_14
+
+Close this account because the person lost their phone.
+│ end_14
+Account since: 2026-12-27 UTC.
+Last used on this phone: about 2026-12-27 UTC.
+Only go on if you know this person and they asked you themselves.
+Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
+Type close to do it, or anything else to go back:
+
+ × ../../../../data/k3o-s/tty.probe.test.ts > unmodified main, plain code then 3 Ctrl-Z fg Enter yes 1863ms
+   → expected [ Array(1) ] to have a length of 2 but got 1
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  21:37:38
+   Duration  15.64s (tests 89%, transform 9%, import 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > lookup head-mid
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > lookup head-yes
+AssertionError: expected [ +0, +0, +0 ] to deeply equal [ 1, 1, 1 ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   1,
+-   1,
++   0,
++   0,
++   0,
+  ]
+
+ ❯ ../../../../data/k3o-s/tty.probe.test.ts:78:25
+     76|  type("q");await until("shell$")
+     77|  expect((await k.lines()).filter(x=>x.action==="invite")).toHaveLength…
+     78|  expect(counts(screen)).toEqual([1,1,1])
+       |                         ^
+     79| })
+     80| it("unmodified main, plain code then 3 Ctrl-Z fg Enter yes",async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3o-s/tty.probe.test.ts > unmodified main, plain code then 3 Ctrl-Z fg Enter yes
+AssertionError: expected [ Array(1) ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ ../../../../data/k3o-s/tty.probe.test.ts:100:38
+     98|  type("q");await until("shell$")
+     99|  expect((await k.row(a.accountId)).status).toBe("active")
+    100|  expect(p.split("A code was made.")).toHaveLength(2)
+       |                                      ^
+    101| })
+    102|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

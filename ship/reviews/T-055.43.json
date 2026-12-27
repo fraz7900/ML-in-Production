@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "ad5d066c6e5ae9a8a99b914309f7c7745e78e4fe",
+  "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3d15ee79-c7bc-4280-888b-07caea03b640"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T02:39:37.595989+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "ad5d066c6e5ae9a8a99b914309f7c7745e78e4fe",
+    "deltaBase": "1cc7b6c8716e29d4b235f00ee957aa18c46bd1b8",
+    "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+    "summary": "PASS for the T-055 delta. The message describes the affected account even when its owner has a newer active account or deleted it while suspended. Restoring the old wording at either site failed a targeted test. The changed negative check still detects a stale notice after Enter. See data/k3o-s/REPLAY.md. Not verified here were the full suite, lock scan, typecheck, lint, CI or all interleavings.",
+    "verdict": "PASS",
+    "findings": [],
+    "previous": [
+      {
+        "id": "F-T-055-450",
+        "status": "fixed",
+        "evidence": "[missing context] The successor registration probe now shows a newer active account beside a past event about the prior account. The suspended deletion probe confirms the deletion and suspension coexist. Both uses are guarded by closure or erasure. Reverting the refusal or the bio observation separately fails the relevant test.",
+        "test": "data/k3o-s/{more,state,clean,deleted,earlier,late,oldAccount,oldBio,retainGone}.log",
+        "decision": null
+      }
+    ]
+  }
+}

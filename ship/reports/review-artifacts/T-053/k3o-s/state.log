@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stdout | ../../../../data/k3o-s/state.probe.test.ts > reading account
+account [
+  'Now: active',
+  'It is not known whether it was done. Look again in a minute.',
+  'What was true then could not be read. Look again before doing anything.'
+]
+
+ ✓ ../../../../data/k3o-s/state.probe.test.ts > reading account 1704ms
+stdout | ../../../../data/k3o-s/state.probe.test.ts > reading bio
+bio [
+  'Now: active',
+  'It is not known whether it was done. Look again in a minute.',
+  'What was true then could not be read. Look again before doing anything.'
+]
+
+ ✓ ../../../../data/k3o-s/state.probe.test.ts > reading bio 1455ms
+stdout | ../../../../data/k3o-s/state.probe.test.ts > reading report
+report [
+  'Now: active',
+  'It is not known whether it was done. Look again in a minute.',
+  'What was true then could not be read. Look again before doing anything.'
+]
+
+ ✓ ../../../../data/k3o-s/state.probe.test.ts > reading report 1546ms
+stdout | ../../../../data/k3o-s/state.probe.test.ts > reading deleted
+deleted [
+  'Now: suspended until lifted, reason: rules',
+  'The person has deleted this account.',
+  'It is not known whether it was done. Look again in a minute.',
+  'That account was closed or deleted.'
+]
+
+ ✓ ../../../../data/k3o-s/state.probe.test.ts > reading deleted 1596ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:35:59
+   Duration  7.87s (tests 81%, transform 13%, import 5%)
+

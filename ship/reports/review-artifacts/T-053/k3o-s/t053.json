@@ -1,0 +1,63 @@
+{
+  "head": "ad5d066c6e5ae9a8a99b914309f7c7745e78e4fe",
+  "deltaBase": "1cc7b6c8716e29d4b235f00ee957aa18c46bd1b8",
+  "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+  "summary": "FAIL. F-T-053-840 is a new regression against K3o 790 on terminal resume. Ordinary retries show the notice once, but two resume paths lose it on the confirmation screen. The required 791 and 793 faults fail on their intended assertions. The six older wording changes match the brief and retainGone proves the changed negative check still works. See data/k3o-s/REPLAY.md. Not verified here were the full suite, lock scan, typecheck, lint, CI, other terminals or all interleavings.",
+  "verdict": "FAIL",
+  "findings": [
+    {
+      "id": "F-T-053-840",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+      "line": 148,
+      "title": "Resuming a lost-phone lookup can erase the only notice on the confirmation screen",
+      "evidence": "[ordinary mistake] K3o 790 requires one copy between clears. After a real close COMMIT loses its answer, the main menu prints the notice once. Choose 4, enter the same handle and suspend with Ctrl-Z while findByHandle is pending. Resume with fg. terminal.ts:60 clears the screen independently of runMenu. The fresh Type code confirmation follows without another menu print. The head clears state.sticky at menu.ts:148 with zero copies of the uncertainty, no-code fact or lookup advice on that screen. The base shows each once. This also occurs without timing a read. Choose 3, suspend at the prior-account question, fg, Enter, yes and the same handle. The loop at menu.ts:76 stays inside inviteCode. The notice was visible before suspension, and cancellation creates no invitation. Reprint the kept facts only if a clear intervened, or restart at a freshly rendered menu after resume. The unmodified main.ts also loses \"A code was made.\" on the latter path.",
+      "test": "data/k3o-s/tty.probe.test.ts, session.mts, before.mts, terminal.log (head-mid/base-mid and head-yes/base-yes screen captures)",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-841",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/k3o-once.test.ts",
+      "line": 155,
+      "title": "The 792 test accepts a missing failed-read warning",
+      "evidence": "[ordinary mistake] The assertion rejects the former wording but does not require any warning or advice. The marked swallowFailed fault replaces the report branch message with an empty string. Test 792 passes and the independent report probe fails. The clean command is correct. Assert one past-tense warning and its advice on the first redraw.",
+      "test": "data/k3o-s/faults.mjs, swallowFailed.log, swallowed.log, state.probe.test.ts, state.log, marks.txt",
+      "decision": null
+    }
+  ],
+  "previous": [
+    {
+      "id": "F-T-053-790",
+      "status": "not-fixed",
+      "evidence": "[ordinary mistake] The ordinary duplicate is gone. Five unchanged lookup cases and both invitation outcomes pass. Restoring the removed print fails both new 790 tests. A terminal clear during the lookup now loses the notice on the confirmation screen, tracked separately as 840.",
+      "test": "data/k3o-s/{routes,entry,code,oldLine,terminal}.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-791",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] CHECK (false) rejects the first invitation INSERT. Zero invitations, zero invite log lines, a definite no-code answer. The original old768b fault fails the new test on 'not known'.",
+      "test": "data/k3o-s/{refusal,clean,old768b}.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-793",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] All three 780 cases count the advice on every tested page. Both Enters drop the barred wording. ownHint fails all three cases and ownBan fails on the first Enter.",
+      "test": "data/k3o-s/{added,ownHint,ownBan}.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-053-792",
+      "status": "fixed",
+      "evidence": "[ordinary mistake] The account, report and bio branches describe the failed read in the past on the first redraw and drop it after Enter. Restoring the old report text fails 792. The omission gap is tracked separately.",
+      "test": "data/k3o-s/{more,state,clean,oldReport}.log",
+      "decision": null
+    }
+  ]
+}

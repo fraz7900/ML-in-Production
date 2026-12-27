@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 181: deletion between standing and bio query must not print present bio
+ ↓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 181: deletion before pressing e does not reprint cached present bio
+ ↓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 182: replacement account with identical bio after confirmation is refused
+ ↓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 172: confirmation names the newer account when person registered anew before e
+ ✓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 171: suspended then deleted while confirmation is open says no account, not other text 587ms
+ ↓ src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 550: empty bio after a done preserve resets onDecision to idle before asking
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  21:36:53
+   Duration  3.56s (tests 59%, transform 28%, import 13%)
+

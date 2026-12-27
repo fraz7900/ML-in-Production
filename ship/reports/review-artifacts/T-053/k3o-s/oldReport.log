@@ -1,0 +1,63 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: lost closing reply followed by lookup prints each notice sentence once per screen
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: plain code receipt followed by lost-phone lookup prints once per screen
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 450: successor registered before first redraw never says the person no longer has an account
+ × src/staff/k3o-once.test.ts > Staff command K3o reproductions > 792: failed state read after unsure preserve is described in the past tense 321ms
+   → expected 'Report: other, from a profile, 2026-1…' not to contain 'What is true now cannot be read.'
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 791: invitation rejected by database CHECK on first INSERT says No code was made., never not known
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  21:36:30
+   Duration  1.79s (tests 63%, transform 24%, import 13%)
+
+stderr | src/staff/k3o-once.test.ts
+LOADED oldReport
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3o-once.test.ts > Staff command K3o reproductions > 792: failed state read after unsure preserve is described in the past tense
+AssertionError: expected 'Report: other, from a profile, 2026-1…' not to contain 'What is true now cannot be read.'
+
+- Expected
++ Received
+
+- What is true now cannot be read.
++ Report: other, from a profile, 2026-12-27 01:36 UTC, preserved
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h2_ubINS3
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h1_h065ee
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ It is not known whether it was done. Look again in a minute.
++ What is true now cannot be read. Look again before doing anything.
+
+ ❯ src/staff/k3o-once.test.ts:155:24
+    153|     const screen = pagesOf(out).find((page) => page.includes(", preser…
+    154|     expect(screen).toBeDefined();
+    155|     expect(screen).not.toContain("What is true now cannot be read.");
+       |                        ^
+    156|   });
+    157|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

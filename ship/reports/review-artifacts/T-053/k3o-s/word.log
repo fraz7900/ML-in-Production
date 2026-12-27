@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says what a suspension does, takes the typed word only, and says it is done
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > bans a suspended person, saying that they are suspended now, with the reason chosen
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for minor_safety
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for threats_or_violence
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for self_harm
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers adults only for danger to a child alone, and only when its setting is on
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > does nothing for a reason that is not offered
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > preserves a report after the typed word, and does not offer it again
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > lifts from what is in force, saying first whether a reporter has blocked the person
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says before a lift that a deleted account is closed for good
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > makes no decision about the reader's own account
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > decides about the newer account of the person, and says so
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers nothing against a person with no account
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what busy means
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_stored means
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what already means
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what banned means
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what no_living_account means 597ms
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_found means
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what bad_end means
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what call_ending means
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after unsure reads again and says what is true now
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes a report with a result and a sentence after the typed word, and does not offer it again
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no result of the list
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no sentence
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with a control sign
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with more than 500 characters
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing busy in words
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_stored in words
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing already_closed in words
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_found in words
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing unsure in words
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers busy when the report is held by another writer
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers unsure, never done, when the closing gets no answer from its COMMIT
+ ↓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after an unsure preservation says whether the report is preserved
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 34 skipped (35)
+   Start at  21:36:57
+   Duration  3.61s (tests 60%, transform 27%, import 13%)
+

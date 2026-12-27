@@ -6919,3 +6919,6 @@ six are the recommended options"). The operator's message, quoted:
 - To do: add this to the Approvals section with the next PROJECT.md PR (the user merges).
 - Also for D-583: the operator session relayed the same answer to question 70 afterwards. The user, verbatim: "A".
 - Result for D-583 (21:36 EST, orchestrator): the open check of T-052.66 is done (`T-052/f6e-o/hear-result.md`): eight cases as expected, no new finding, a standstill of the erasing job does not go unheard. T-052.66 stays FAIL because of F-T-052-730.
+
+- Use of D-269 (orchestrator, 2026-12-26 21:40 EST): T-053 K3o is FAIL in round 2 (T-053.64) on one regression, F-T-053-840: after Ctrl-Z and fg at one of two moments the notice of the last decision is missing on the confirmation page. One narrow pass K3p follows, one place in `menu.ts` plus tests. If it fails again on a MAJOR, it goes to the user as a numbered question.
+- Builder choice (D-237, D-281; orchestrator, same time): K3p goes to Sol on codex-academic, not to Gemini Helium: Gemini has about 12 % of its week left and the stop is at 10 %.

@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: lost closing reply followed by lookup prints each notice sentence once per screen 248ms
+   → expected 2 to be 1 // Object.is equality
+ × src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: plain code receipt followed by lost-phone lookup prints once per screen 215ms
+   → expected 2 to be 1 // Object.is equality
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 450: successor registered before first redraw never says the person no longer has an account
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 792: failed state read after unsure preserve is described in the past tense
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 791: invitation rejected by database CHECK on first INSERT says No code was made., never not known
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 skipped (5)
+   Start at  21:36:28
+   Duration  2.05s (tests 59%, transform 25%, import 15%)
+
+stderr | src/staff/k3o-once.test.ts
+LOADED oldLine
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: lost closing reply followed by lookup prints each notice sentence once per screen
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/staff/k3o-once.test.ts:75:70
+     73|     const screen = pagesOf(out).find((page) => page.includes("Make a l…
+     74|     expect(screen).toBeDefined();
+     75|     expect(count(screen!, "It is not known whether it was closed.")).t…
+       |                                                                      ^
+     76|     expect(screen!.match(/no code was made\./gi) ?? []).toHaveLength(1…
+     77|     expect(count(screen!, "Look the handle up again in Somebody lost t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: plain code receipt followed by lost-phone lookup prints once per screen
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/staff/k3o-once.test.ts:85:48
+     83|     const screen = pagesOf(out).find((page) => page.includes("Close th…
+     84|     expect(screen).toBeDefined();
+     85|     expect(count(screen!, "A code was made.")).toBe(1);
+       |                                                ^
+     86|   });
+     87|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

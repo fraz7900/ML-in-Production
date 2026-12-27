@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: lost closing reply followed by lookup prints each notice sentence once per screen
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: plain code receipt followed by lost-phone lookup prints once per screen
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 450: successor registered before first redraw never says the person no longer has an account
+ ↓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 792: failed state read after unsure preserve is described in the past tense
+ × src/staff/k3o-once.test.ts > Staff command K3o reproductions > 791: invitation rejected by database CHECK on first INSERT says No code was made., never not known 271ms
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' not to contain 'not known'
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  21:36:20
+   Duration  2.04s (tests 62%, transform 24%, import 14%)
+
+stderr | src/staff/k3o-once.test.ts
+LOADED old768b
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3o-once.test.ts > Staff command K3o reproductions > 791: invitation rejected by database CHECK on first INSERT says No code was made., never not known
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' not to contain 'not known'
+
+- Expected
++ Received
+
+- not known
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++
++ A plain code brings no blocks along. If they had an account before, go back and answer yes.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It is not known whether a code was made; nobody can see it. Make a new one.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ It is not known whether a code was made; nobody can see it. Make a new one.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3o-once.test.ts:165:23
+    163|       expect(await t.sql("SELECT count(*)::int AS n FROM invitations")…
+    164|       expect((await t.lines()).filter((row) => row.action === "invite"…
+    165|       expect(out).not.toContain("not known");
+       |                       ^
+    166|       expect(out).toContain("No code was made.");
+    167|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

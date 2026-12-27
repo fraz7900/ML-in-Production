@@ -1,0 +1,116 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 785 next
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 785 open
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 785 failure
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 785 unsure
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 780 closed
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 780 active
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 780 suspended
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 780 gone
+ ↓ ../../../../data/k3o-s/routes.probe.test.ts > 780 unreadable
+stdout | ../../../../data/k3o-s/routes.probe.test.ts > 780 follow lookup gone
+active [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was active.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [4]\n' +
+    'Type the exact handle: [end_1]\n' +
+    '\n' +
+    'Close this account because the person lost their phone.\n' +
+    '│ end_1\n' +
+    'Account since: 2026-12-27 UTC.\n' +
+    'Last used on this phone: about 2026-12-27 UTC.\n' +
+    'Only go on if you know this person and they asked you themselves.\n' +
+    'Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.\n' +
+    'Type close to do it, or anything else to go back: [cancel]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'Nothing was done.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+]
+
+stdout | ../../../../data/k3o-s/routes.probe.test.ts > 780 follow lookup gone
+gone [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, it was not there any more.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [4]\n' +
+    'Type the exact handle: [end_2]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. No account has that handle.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+]
+
+stdout | ../../../../data/k3o-s/routes.probe.test.ts > 780 follow lookup gone
+closed [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was closed.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [4]\n' +
+    'Type the exact handle: [end_3]\n' +
+    '\n' +
+    'This account is already closed. Make a linked invitation code for it.\n' +
+    '│ end_3\n' +
+    'Account since: 2026-12-27 UTC.\n' +
+    'Closed: 2026-12-27 UTC (by us).\n' +
+    'Only go on if you know this person and they asked you themselves.\n' +
+    'Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.\n' +
+    'Type code to do it, or anything else to go back: [cancel]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'Nothing was done.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+]
+
+stdout | ../../../../data/k3o-s/routes.probe.test.ts > 780 follow lookup gone
+suspended [
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was suspended. Reason: spam.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [4]\n' +
+    'Type the exact handle: [end_4]\n',
+  '\n' +
+    'Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\n' +
+    'That account is suspended. A lost phone cannot be closed this way.\n' +
+    '1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n' +
+    '> [q]'
+]
+
+ ✓ ../../../../data/k3o-s/routes.probe.test.ts > 780 follow lookup closed 3168ms
+ ✓ ../../../../data/k3o-s/routes.probe.test.ts > 780 follow lookup gone 3150ms
+ ✓ ../../../../data/k3o-s/routes.probe.test.ts > 780 follow lookup active 3173ms
+ ✓ ../../../../data/k3o-s/routes.probe.test.ts > 780 follow lookup suspended 3238ms
+stdout | ../../../../data/k3o-s/routes.probe.test.ts > 780 committed but reply lost, follow advice
+committed page 
+Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+It is not known whether it was closed. Look again in a minute. No code was made. Look the handle up again in Somebody lost their phone. Right after that, the person was closed.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+> [4]
+Type the exact handle: [end_5]
+
+This account is already closed. Make a linked invitation code for it.
+│ end_5
+Account since: 2026-12-27 UTC.
+Closed: 2026-12-27 UTC (by us).
+Only go on if you know this person and they asked you themselves.
+Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.
+Type code to do it, or anything else to go back: [cancel]
+ 1 1
+
+ ✓ ../../../../data/k3o-s/routes.probe.test.ts > 780 committed but reply lost, follow advice 781ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 9 skipped (14)
+   Start at  21:32:36
+   Duration  5.21s (tests 78%, transform 16%, import 6%)
+
