@@ -228,7 +228,11 @@ describe("F-T-051-359: a word counts only with a status that the server sends it
   const sent: (readonly [string, number])[] = [...written, ...eligibility, ...talk, ...fallback];
 
   it("the server's source has no other place that picks a word while it runs", () => {
-    expect([...source.matchAll(/new HttpError\((?!\d{3}, ")[^;\n]*/g)].map(([line]) => line)).toHaveLength(7);
+    const sites = [...source.matchAll(/new HttpError\((?!\d{3}, ")[^;\n]*/g)].map(([line]) => line);
+    // This passes on an error made elsewhere, so it picks no word.
+    const forwarding = "new HttpError(error.status, error.code, false, error.logCode)";
+    expect(sites.filter((site) => site === forwarding)).toHaveLength(1);
+    expect(sites.filter((site) => site !== forwarding)).toHaveLength(7);
     expect(written.length).toBeGreaterThan(150);
   });
 
