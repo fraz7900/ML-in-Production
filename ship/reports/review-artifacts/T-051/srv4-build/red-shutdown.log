@@ -1,0 +1,85 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+ ❯ src/index-shutdown.test.ts (6 tests | 4 failed | 2 skipped) 28884ms
+   ❯ T-051 J3g index.ts shutdown exit (F-T-051-490) (6)
+     × exits 0 about 2 s after close when the DB falls silent and a handle stays open 3186ms
+     × 571: bounds a stalled registration and includes the child output 12014ms
+     × 571: bounds a stalled WebSocket and includes the child output 12015ms
+     × 582: attempts proxy cleanup after a kill error and reports both errors in order 809ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/index-shutdown.test.ts:221:27
+    219|     const res = await runChild("silent");
+    220|     expect(res.heldBack).toBeGreaterThan(0);
+    221|     expect(res.heldReply).toBe(true);
+       |                           ^
+    222|     expect(res.code).toBe(0);
+    223|     expect(res.signal).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+AssertionError: expected null to be an instance of Error
+ ❯ src/index-shutdown.test.ts:250:21
+    248|     try {
+    249|       const error = await Promise.race([run, pause(12_000, null, { ref…
+    250|       expect(error).toBeInstanceOf(Error);
+       |                     ^
+    251|       expect(String(error)).toContain(`${step} timed out`);
+    252|       expect(String(error)).toContain('{"commit":');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+AssertionError: expected AggregateError: shutdown test and/or clea… { errors: [ …(2) ] } to match object { errors: [ …(3) ] }
+
+- Expected
++ Received
+
+- {
++ AggregateError {
++   "message": "shutdown test and/or cleanup failed",
++   "cause": Error {
++     "message": "registration failed",
++   },
+    "errors": [
+      Error {
+        "message": "registration failed",
+      },
+      Error {
+        "message": "kill failed",
+-     },
+-     Error {
+-       "message": "proxy close failed",
+      },
+    ],
+  }
+
+ ❯ src/index-shutdown.test.ts:276:21
+    274|         vi.spyOn(proxy, "end").mockImplementationOnce(() => { closePro…
+    275|       }).catch((error: unknown) => error);
+    276|       expect(error).toMatchObject({ errors: [setupError, killError, pr…
+       |                     ^
+    277|     } finally {
+    278|       closeProxy?.();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 skipped (6)
+   Start at  01:11:40
+   Duration  29.64s (tests 98%, transform 2%, import 1%)
+

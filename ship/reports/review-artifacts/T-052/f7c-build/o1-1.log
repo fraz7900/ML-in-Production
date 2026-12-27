@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-clock.test.ts (12 tests | 1 failed | 11 skipped) 1563ms
+   × F7 case 6: a 23-hour rollback protects a 30-hour-old chat 1561ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  01:26:11
+   Duration  2.58s (tests 63%, transform 25%, import 12%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat
+AssertionError: expected { unmarked: false, messages: +0 } to deeply equal { unmarked: true, messages: 3 }
+
+- Expected
++ Received
+
+  {
+-   "messages": 3,
+-   "unmarked": true,
++   "messages": 0,
++   "unmarked": false,
+  }
+
+ ❯ src/safety/erase/f7-clock.test.ts:120:32
+    118|     expect(await round()).toEqual([]);
+    119|     expect(await line()).toBe(before);
+    120|     expect(await young.kept()).toEqual(intact);
+       |                                ^
+    121|     expect(await due.kept()).toEqual(erased);
+    122|   });
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:114:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,107 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.test.ts (69 tests | 3 failed | 66 skipped) 17ms
+   ❯ T-029 S0a static lock-site scan (P-static) (69)
+     × 570/580: explains a comment-sensitive violation in calls/routes.ts 12ms
+     × 570/580: explains a comment-sensitive violation in staff/read.ts 2ms
+     × 570/580: explains a comment-sensitive violation in auth/small-clean.ts 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in calls/routes.ts
+AssertionError: expected [ { …(5) } ] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "file": "calls/routes.ts",
+  "note": StringContaining "//",
+}
+
++ Received:
+[
+  {
+    "file": "calls/routes.ts",
+    "line": 0,
+    "note": "",
+    "rule": "T-051 the invitations table outside auth/invitations.ts and the registration",
+    "text": "calls/routes.ts",
+  },
+]
+
+ ❯ src/lock-sites.test.ts:257:31
+    255|   ])("570/580: explains a comment-sensitive violation in %s", (file, c…
+    256|     const scan = (sql: string) => s0Violations(fenced({ [file]: `await…
+    257|     expect(scan(commentOnly)).toContainEqual(expect.objectContaining({…
+       |                               ^
+    258|     expect(scan(both)).toContainEqual(expect.objectContaining({ file }…
+    259|     expect(scan(both).find((hit) => hit.file === file)).not.toHaveProp…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in staff/read.ts
+AssertionError: expected [ { …(5) } ] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "file": "staff/read.ts",
+  "note": StringContaining "//",
+}
+
++ Received:
+[
+  {
+    "file": "staff/read.ts",
+    "line": 0,
+    "note": "",
+    "rule": "T-052 account_erasures mutated outside auth/small-clean.ts",
+    "text": "staff/read.ts",
+  },
+]
+
+ ❯ src/lock-sites.test.ts:257:31
+    255|   ])("570/580: explains a comment-sensitive violation in %s", (file, c…
+    256|     const scan = (sql: string) => s0Violations(fenced({ [file]: `await…
+    257|     expect(scan(commentOnly)).toContainEqual(expect.objectContaining({…
+       |                               ^
+    258|     expect(scan(both)).toContainEqual(expect.objectContaining({ file }…
+    259|     expect(scan(both).find((hit) => hit.file === file)).not.toHaveProp…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in auth/small-clean.ts
+AssertionError: expected [ { …(5) } ] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "file": "auth/small-clean.ts",
+  "note": StringContaining "//",
+}
+
++ Received:
+[
+  {
+    "file": "auth/small-clean.ts",
+    "line": 0,
+    "note": "",
+    "rule": "T-052 account_erasures update without FOR UPDATE SKIP LOCKED",
+    "text": "auth/small-clean.ts",
+  },
+]
+
+ ❯ src/lock-sites.test.ts:257:31
+    255|   ])("570/580: explains a comment-sensitive violation in %s", (file, c…
+    256|     const scan = (sql: string) => s0Violations(fenced({ [file]: `await…
+    257|     expect(scan(commentOnly)).toContainEqual(expect.objectContaining({…
+       |                               ^
+    258|     expect(scan(both)).toContainEqual(expect.objectContaining({ file }…
+    259|     expect(scan(both).find((hit) => hit.file === file)).not.toHaveProp…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 66 skipped (69)
+   Start at  01:20:31
+   Duration  1.03s (transform 59%, import 39%, tests 2%)
+

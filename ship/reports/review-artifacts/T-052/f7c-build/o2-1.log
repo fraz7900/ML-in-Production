@@ -1,0 +1,42 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-clock.test.ts (12 tests | 1 failed | 11 skipped) 1558ms
+   × F7 case 7: a chat that cannot be erased does not stop the next due chat 1557ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  01:26:14
+   Duration  2.25s (tests 72%, transform 18%, import 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+AssertionError: expected { unmarked: true, messages: 3 } to deeply equal { unmarked: false, messages: +0 }
+
+- Expected
++ Received
+
+  {
+-   "messages": 0,
+-   "unmarked": false,
++   "messages": 3,
++   "unmarked": true,
+  }
+
+ ❯ src/safety/erase/f7-clock.test.ts:179:33
+    177|       // Its messages can be removed without the row lock, but the job…
+    178|       expect(await stuck.kept()).toEqual({ unmarked: true, messages: 0…
+    179|       expect(await next.kept()).toEqual(erased);
+       |                                 ^
+    180|     });
+    181|     await round();
+ ❯ whileRunning src/db.ts:81:12
+ ❯ transact src/db.ts:196:16
+ ❯ src/safety/erase/f7-clock.test.ts:174:5
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:171:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
