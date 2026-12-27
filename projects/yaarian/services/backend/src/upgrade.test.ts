@@ -19,6 +19,27 @@ const upgradeRequest = (path: string, method = "GET") => [`${method} ${path} HTT
   "Upgrade: websocket", "Sec-WebSocket-Version: 13", `Sec-WebSocket-Key: ${Buffer.alloc(16).toString("base64")}`, "", ""].join("\r\n");
 const held = (app: FastifyInstance) => new Promise<number>((resolve) => app.server.getConnections((_error, count) => resolve(count)));
 const acceptedConnections = new WeakMap<FastifyInstance, number>();
+async function within<T>(app: FastifyInstance, ms: number, read: () => T | Promise<T>,
+  ready: (value: T) => boolean = () => false, expectedConnections = 1): Promise<T> {
+  const turnMs = 10;
+  const acceptBy = performance.now() + 5_000;
+  while ((acceptedConnections.get(app) ?? 0) < expectedConnections) {
+    if (performance.now() >= acceptBy) throw new Error(`Server did not accept ${expectedConnections} connection(s)`);
+    await pause(turnMs);
+  }
+  // Count turns so a stalled worker still gets to observe the server after it resumes.
+  for (let turn = 0; turn < ms / turnMs; turn++) {
+    const value = await read();
+    if (ready(value)) return value;
+    await pause(turnMs);
+  }
+  return read();
+}
+
+async function expectStatus(app: FastifyInstance, ms: number, status: () => string | undefined, expected: string) {
+  expect(await within(app, ms, status, (value) => value === expected)).toBe(expected);
+}
+
 /** The time until the server has accepted the expected connections and holds none, or null on timeout. */
 async function letGo(app: FastifyInstance, limit: number, expectedConnections = 1): Promise<number | null> {
   const start = performance.now();
@@ -65,8 +86,8 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
   }
   const refusedAndLetGo = async (app: FastifyInstance, port: number, path: string, status: string, method?: string) => {
     const one = client(port, upgradeRequest(path, method));
+    await expectStatus(app, 300, one.status, status);
     expect(await letGo(app, 2_000)).not.toBeNull();
-    await expect.poll(one.status).toBe(status);
   };
 
   // The first three failed before the one place in app.ts; the last with the setting only.
@@ -88,7 +109,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     await pause(200);
     one.socket.write(upgradeRequest("/v1/discovery"));
     expect(await Promise.race([closed, pause(5_000).then(() => "still open")])).toBe("stopped");
-    await expect.poll(one.status).toBe("HTTP/1.1 503 Service Unavailable");
+    await expectStatus(app, 300, one.status, "HTTP/1.1 503 Service Unavailable");
   });
 
   it.each([
@@ -127,8 +148,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const app = build();
     app.get("/v1/test-stuck", async () => body ?? new Promise(() => undefined));
     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck"), false);
-    await pause(500);
-    await expect.poll(() => held(app)).toBe(1);
+    expect(await within(app, 500, () => held(app))).toBe(1);
     const after = await letGo(app, 3 * TEST_UPGRADE_LIMIT_MS);
     expect(after).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 1_000);
   });
@@ -218,9 +238,11 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
   it("answers an ordinary refused request and leaves its kept-alive connection usable", async () => {
     const app = build("2.0.0");
     const one = client(await startServer(app, 0), "GET /v1/discovery HTTP/1.1\r\nHost: x\r\n\r\n");
-    await expect.poll(one.status).toBe("HTTP/1.1 403 Forbidden");
+    await expectStatus(app, 300, one.status, "HTTP/1.1 403 Forbidden");
     one.socket.write("GET /v1/catalog HTTP/1.1\r\nHost: x\r\nClient-Version: 2.0.0\r\n\r\n");
-    await expect.poll(() => one.answer()).toContain("HTTP/1.1 200 OK");
+    const answered = () => one.answer().includes("HTTP/1.1 200 OK");
+    expect(await within(app, 300, answered, (value) => value)).toBe(true);
+    await pause(300);
     expect(await held(app)).toBe(1);
   });
 
@@ -241,8 +263,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const routed: string[] = [];
     app.addHook("onRequest", async (request) => { routed.push(request.url); });
     client(await startServer(app, 0), packet);
-    await pause(500);
-    expect(routed).toEqual(reached);
+    expect(await within(app, 500, () => routed)).toEqual(reached);
     expect(await letGo(app, TEST_UPGRADE_LIMIT_MS + 5_000)).not.toBeNull();
     const closed = app.close().then(() => "stopped");
     expect(await Promise.race([closed, pause(3_000).then(() => "still open")])).toBe("stopped");
@@ -257,7 +278,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     await pause(200);
     one.socket.write(plain + wants);
     expect(await Promise.race([closed, pause(5_000).then(() => "still open")])).toBe("stopped");
-    await expect.poll(one.status).toBe("HTTP/1.1 503 Service Unavailable");
+    await expectStatus(app, 300, one.status, "HTTP/1.1 503 Service Unavailable");
   });
 
   it("opens a real WebSocket on a connection whose earlier request is answered", async () => {
@@ -267,10 +288,12 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
       handle: "upgrade_used", clientVersion: "2.0.0", acceptedTermsVersion: "2026-12-16", declaredAdult: true } });
     const { sessionToken } = RegisterResponse.parse(made.json());
     const one = client(port, plain);
-    await expect.poll(one.status).toBe("HTTP/1.1 200 OK");
+    await expectStatus(app, 300, one.status, "HTTP/1.1 200 OK");
     one.socket.write(upgradeRequest("/v1/events").replace("\r\n\r\n",
       `\r\nSec-WebSocket-Protocol: yaarian.v1, ${sessionToken}\r\n\r\n`));
-    await expect.poll(() => one.answer()).toContain("HTTP/1.1 101 ");
+    const switched = () => one.answer().includes("HTTP/1.1 101 ");
+    expect(await within(app, 1_000, switched, (value) => value)).toBe(true);
+    await pause(1_000);
     expect(await held(app)).toBe(1);
   });
 
@@ -304,7 +327,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const one = client(await startServer(app, 0), partial);
     await pause(300);
     expect(await letGo(app, 4_000)).not.toBeNull();
-    await expect.poll(one.status, { timeout: 4_000 }).toBe("HTTP/1.1 408 Request Timeout");
+    await expectStatus(app, 300, one.status, "HTTP/1.1 408 Request Timeout");
   });
 
   it("does not let that limit touch an answer under way", async () => {
@@ -312,7 +335,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     app.server.requestTimeout = app.server.headersTimeout = 1_000;
     app.get("/v1/test-slow", async () => { await pause(3_000); return "done"; });
     const one = client(await startServer(app, 0), "GET /v1/test-slow HTTP/1.1\r\nHost: x\r\n\r\n");
-    await expect.poll(one.status, { timeout: 3_500 }).toBe("HTTP/1.1 200 OK");
+    await expectStatus(app, 3_500, one.status, "HTTP/1.1 200 OK");
   });
 
   it("stops although a request never ends, for Node's own check stops at the close (F-T-051-135)", async () => {
@@ -349,7 +372,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const one = client(await startServer(app, 0), "GET /v1/test-slow HTTP/1.1\r\nHost: x\r\n\r\n");
     await received;
     expect(await stops(app, 5_000)).toBe("stopped");
-    await expect.poll(one.status).toBe("HTTP/1.1 200 OK");
+    await expectStatus(app, 300, one.status, "HTTP/1.1 200 OK");
   });
 
   const unknownExpect = "GET /v1/catalog HTTP/1.1\r\nHost: x\r\nExpect: foo\r\n\r\n";
@@ -372,7 +395,9 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const port = await startServer(app, 0);
     const known = client(port, "POST /v1/blocks HTTP/1.1\r\nHost: x\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\n");
     const unknown = client(port, unknownExpect);
-    await expect.poll(() => [known.status(), unknown.status()]).toEqual(["HTTP/1.1 100 Continue", "HTTP/1.1 417 Expectation Failed"]);
+    const statuses = () => [known.status(), unknown.status()];
+    const expected = ["HTTP/1.1 100 Continue", "HTTP/1.1 417 Expectation Failed"];
+    expect(await within(app, 300, statuses, ([first, second]) => first === expected[0] && second === expected[1], 2)).toEqual(expected);
   });
 
   it("forgets an answered request (F-T-051-133)", async () => {
@@ -382,7 +407,8 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const deleted = vi.spyOn(WeakMap.prototype, "delete");
     try {
       client(await startServer(app, 0), plain);
-      await expect.poll(() => sockets[0] !== undefined && deleted.mock.calls.some(([key]) => key === sockets[0])).toBe(true);
+      const forgot = () => sockets[0] !== undefined && deleted.mock.calls.some(([key]) => key === sockets[0]);
+      expect(await within(app, 300, forgot, (value) => value)).toBe(true);
     } finally {
       deleted.mockRestore();
     }
@@ -409,8 +435,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
       return routing.call(this, request, response);
     } as typeof app.routing;
     client(await startServer(app, 0), upgradeRequest("/v1/discovery"));
-    await pause(300);
-    expect(seen, "@fastify/websocket no longer sends upgrade requests through app.routing: look at limitConnections in "
+    expect(await within(app, 300, () => seen), "@fastify/websocket no longer sends upgrade requests through app.routing: look at limitConnections in "
       + "app.ts, and at how the plugin's onUpgrade dispatches (F-T-051-71, 111)").toEqual(["/v1/discovery"]);
   });
 });
