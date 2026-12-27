@@ -1,0 +1,21 @@
+clean-lock-sites.safety-s5a exit=0 reached=0 3.36s load 35.44 -> 35.44 Tests  11 passed (11)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > the real sources pass, and the judged route exists 601ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects the restored legacy helper (lockAccounts, the account FOR UPDATE helper) 228ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects the restored account key share (shareAccountRows, S5d-2) 277ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that adds an account FOR UPDATE statement after the keys 200ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route without the pair keys 261ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that takes P exclusive 239ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that reads the accounts before the keys 194ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK TABLE calls IN ROW SHARE MODE after the keys 230ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK calls IN ACCESS SHARE MODE (no TABLE keyword) after the keys 169ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK TABLE ONLY calls IN SHARE MODE after the keys 162ms
+ ✓ services/backend/src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a multi-line LOCK TABLE after the keys 180ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  03:32:45
+   Duration  3.05s (tests 95%, transform 4%)
+

@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-clock.test.ts (12 tests | 1 failed | 11 skipped) 1023ms
+   × F7 case 5: report wins the race with complete evidence or refusal 1022ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  03:26:03
+   Duration  1.85s (tests 58%, transform 28%, import 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+AssertionError: expected [] to deeply equal [ { id: Any<String>, …(3) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "evidence_text": "A kept sentence from the old chat",
+-     "id": Any<String>,
+-     "message_id": "msg__85jMLeWdsnwnOBpHphxFB20",
+-     "sent": "2026-12-25 07:26:05.607+00",
+-   },
+- ]
++ []
+
+ ❯ src/safety/erase/f7-clock.test.ts:330:22
+    328|     if (first === "report") {
+    329|       const stored = await storedEvidence();
+    330|       expect(stored).toEqual([{ id: expect.any(String), message_id: du…
+       |                      ^
+    331|       const shown = await readReport(pool, { staff: "s7" }, stored[0]!…
+    332|       expect(shown.answer).toBe("shown");
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+ ❯ src/safety/erase/f7-clock.test.ts:288:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

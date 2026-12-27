@@ -1,0 +1,47 @@
+655-601-start-hangs: exit=1 17 s
+  × 601: a failing 15009ms
+  × 601: a failing 607ms
+  TestTimeoutError: Test timed out in 15000ms.
+  RangeError: Maximum call stack size exceeded
+655-602-start-hangs: exit=1 16 s
+  × 602: a start 15007ms
+  TestTimeoutError: Test timed out in 15000ms.
+655-610-start-hangs: exit=1 16 s
+  × 610: a plain 15013ms
+  TestTimeoutError: Test timed out in 15000ms.
+655-601-close-hangs: exit=1 17 s
+  × 601: a failing 15011ms
+  × 601: a failing 799ms
+  TestTimeoutError: Test timed out in 15000ms.
+  RangeError: Maximum call stack size exceeded
+655-601-throws-close-hangs: exit=1 20 s
+  × 601: a failing 15006ms
+  × 601: a failing 862ms
+  × 602: a start 863ms
+  × 610: a plain 779ms
+  × J5a starts, recovers, 806ms
+  TestTimeoutError: Test timed out in 15000ms.
+  RangeError: Maximum call stack size exceeded
+660-sync-601: exit=1 3 s
+  × 601: a failing 883ms
+  × 601: a failing 696ms
+  × srv5 observer: nothing 6ms
+  Error: planted: buildApp
+  AssertionError: expected { fakeTimers: false, …(4) } to deeply equal { fakeTimers: false, …(4) }
+660-sync-602: exit=1 2 s
+  × 602: a start 814ms
+  × srv5 observer: nothing 6ms
+  Error: planted: buildApp
+  AssertionError: expected { fakeTimers: true, …(4) } to deeply equal { fakeTimers: false, …(4) }
+660-sync-610: exit=1 2 s
+  × 610: a plain 852ms
+  × srv5 observer: nothing 6ms
+  Error: planted: buildApp
+  AssertionError: expected { fakeTimers: false, …(4) } to deeply equal { fakeTimers: false, …(4) }
+661-unused-pool: exit=0 3 s
+  ✓ 601: a failing 1176ms
+  ✓ 601: a failing 1107ms
+  
+662-late-throw: exit=0 3 s
+  ✓ 610: a plain 1421ms
+  

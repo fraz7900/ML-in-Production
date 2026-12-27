@@ -1,0 +1,49 @@
+clean-lock-sites.talk exit=0 reached=0 13.11s load 34.20 -> 28.77 Tests  39 passed (39)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts the create: pair keys, talk keys, then the rows 635ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a row lock 240ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a write 231ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys before the pair keys 177ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys without the pair keys 159ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for one person only, twice named 190ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for one person only 200ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys twice 173ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys beside the call key 160ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: other pair keys 159ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: an exclusive pair key 143ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: an account key 157ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: a notice key 159ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: the call and its keys 163ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys for others than the pair keys 154ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after the pair keys of one 180ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: a shared account key written out 241ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys behind them: a shared pair key written out 219ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a table lock 156ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a merge 167ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after an insert 174ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a delete 157ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses the talk keys after a row lock with a comment in it 164ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as members 168ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as elements 172ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as marked as there 165ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > accepts two people named as on lines of their own 218ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > reads a statement kept in a constant, and follows calls and other names 1511ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > keeps them out of a notice job and out of the path that ends a call 383ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper with a second, shared call beside the right one 185ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > follows the callers of a function that takes them 472ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses them outside talk/, and the key shape outside its helper 469ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them descending 153ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them descending, spaced out 157ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them for the first key only 141ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them reversed 183ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > talk keys in the lock-site scan (S0-13) > refuses a helper that takes them shared 155ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > lockTalkKeys in the database (requires compose) > takes (lock_seq, 0) exclusive for each of the two, and nothing for an id with no account 18ms
+ ✓ services/backend/src/lock-sites.talk.test.ts > lockTalkKeys in the database (requires compose) > asks for the lower key first, whichever person is named first 80ms
+
+ Test Files  1 passed (1)
+      Tests  39 passed (39)
+   Start at  03:32:54
+   Duration  12.80s (tests 86%, import 9%, transform 5%)
+

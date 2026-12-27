@@ -1,0 +1,21 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 2787ms
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 11 skipped (12)
+   Start at  03:14:10
+   Duration  3.90s (tests 73%, transform 18%, import 10%)
+

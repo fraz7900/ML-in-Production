@@ -1,0 +1,78 @@
+clean-lock-sites.one-live-call exit=0 reached=0 10.61s load 69.80 -> 60.76 Tests  55 passed (55)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > accepts the real sources 406ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects INSERT INTO calls without ON CONFLICT DO NOTHING 224ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects INSERT INTO calls outside POST /V1/CALLS 239ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects UPDATE calls SET state outside calls/ 199ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects a new UPDATE calls SET state in calls/ whose WHERE does not name a state 206ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > rejects dropping state predicate from finishCall UPDATE 170ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects safety/routes.ts (UPDATE calls AS c SET state = 'ended' WHERE c.id = $1) 201ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects safety/routes.ts (UPDATE calls c SET state = 'ended' WHERE c.id = $1) 178ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING state) 172ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects calls/routes.ts (UPDATE calls SET state = 'ended' WHERE id = $1 /* state = 'accepted' */) 214ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-405: rejects DO NOTHING only inside an SQL comment in POST /V1/CALLS 173ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > F-T-041-406: allows a room write in rooms/ that names state only in WHERE 153ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: calls INSERT and state UPDATE sites > ignores missing known S3b UPDATEs when the source set does not contain calls/routes.ts 125ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 167ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls c SET state = 'ended' FROM due WHERE c.id = due.id 264ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: WITH t AS (SELECT id FROM calls WHERE id = $1) UPDATE calls SET state = 'ended' FROM t WHERE calls.id = t.id 155ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 196ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE state = 'accepted') UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) 205ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 185ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 204ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 197ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: WITH a AS (UPDATE calls SET room_ready_at = NULL WHERE id = $1 RETURNING id) UPDATE calls SET state = 'ended' WHERE id = $2 187ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL, state = 'ended' WHERE id = $1 209ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET state = CASE WHEN state = 'accepted' THEN 'ended' END WHERE id = $1 181ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: -- end on block
+UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' 174ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports safety/routes.ts: -- old /*
+UPDATE calls SET state = 'ended' WHERE id = $1
+-- */ 160ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' -- AND state = 'accepted'
+ WHERE id = $1 184ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\t state = 'ended' WHERE id = $1 172ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\r state = 'ended' WHERE id = $1 169ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL,\
+  state = 'ended' WHERE id = $1 159ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted' 150ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1) UPDATE room_cleanup SET retry_at = now() WHERE state = 'x' 170ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: ${x ? "UPDATE calls SET state = 'ended' WHERE id = $1" : "UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing'"} RETURNING * 163ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $$)$$), state = 'ended' WHERE id = $1 147ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULLIF(room_ready_at, $x$)$x$), state = 'ended' WHERE id = $1 159ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended', end_kind = $$it's$$ WHERE id = $1) SELECT id FROM calls WHERE state = 'accepted' 163ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = \'ended\' WHERE id = $1) SELECT id FROM calls WHERE state = \'accepted\' 161ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $${n}) SELECT id FROM calls WHERE id = $${m} AND state = 'accepted' 151ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: -- old room \\
+UPDATE calls SET state = 'ended' WHERE id = $1 199ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: -- old room \\
+INSERT INTO calls SELECT * FROM pending_calls 213ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports rooms/media.ts: UPDATE calls SET room_ready_at = NULL -- path \\
+ , state = 'ended' WHERE id = $1 154ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- x \\\
+ AND state = 'ringing' 156ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND room_sid <> '$$') SELECT * FROM calls WHERE room_sid <> '$$' AND state = 'accepted' 144ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > reports calls/routes.ts: UPDATE calls SET state = 'ended' WHERE id = $1 -- a \\n AND state = 'ringing' 168ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH due AS (SELECT id FROM calls WHERE caller = $1) UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM due) AND state = 'accepted' 159ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id = $1 AND state = 'accepted' RETURNING id) UPDATE calls SET state = 'expired' WHERE id = $2 AND state = 'ringing' 174ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: UPDATE calls SET room_ready_at = CASE WHEN state = 'accepted' THEN clock_timestamp() END WHERE id = $1 155ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: -- never: UPDATE calls SET state = 'ended'
+UPDATE calls SET room_ready_at = NULL WHERE id = $1 163ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only
+ WHERE id = $1 AND state = 'ringing' 180ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'expired' -- old calls only\n WHERE id = $1 AND state = 'ringing' 153ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'ended' -- one; call
+ WHERE id = $1 AND state = 'accepted' 140ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes rooms/media.ts: UPDATE calls SET room_ready_at = CASE\t WHEN\
+ state = 'accepted' THEN clock_timestamp() END WHERE id = $1 138ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: WITH a AS (UPDATE calls SET state = 'ended' WHERE id IN (SELECT id FROM calls WHERE id = $1) AND state = 'accepted') SELECT 1 171ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > passes calls/routes.ts: UPDATE calls SET state = 'ended', end_kind = ')' WHERE id = $1 AND state = 'accepted' 169ms
+ ✓ services/backend/src/lock-sites.one-live-call.test.ts > S0-12: forms the reviewers found (F-T-041-601, 602, 621, 622) > allows a line comment before ON CONFLICT DO NOTHING in POST /V1/CALLS (621) 160ms
+
+ Test Files  1 passed (1)
+      Tests  55 passed (55)
+   Start at  03:31:55
+   Duration  10.26s (tests 98%, transform 1%)
+

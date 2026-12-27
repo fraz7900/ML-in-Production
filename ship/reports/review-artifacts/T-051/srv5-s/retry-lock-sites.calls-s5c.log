@@ -1,0 +1,44 @@
+retry-lock-sites.calls-s5c exit=0 reached=0 5.32s load 11.68 -> 11.07 Tests  34 passed (34)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > the real sources pass, and the judged route and function exist 417ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with the account key share restored (shareAccountRows) 162ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with lockAccounts (account FOR UPDATE) 150ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with lockMembership (account key share) 136ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR KEY SHARE 139ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR SHARE 131ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR NO KEY UPDATE 183ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a raw FOR UPDATE split over lines 121ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a join that locks OF the account alias 133ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with an UPDATE of accounts (an implicit row lock) 126ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a table lock on accounts 129ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST with a quoted accounts name 141ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with the account key share restored (shareAccountRows) 136ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with lockAccounts (account FOR UPDATE) 112ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with lockMembership (account key share) 134ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR KEY SHARE 102ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR SHARE 104ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR NO KEY UPDATE 137ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a raw FOR UPDATE split over lines 126ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a join that locks OF the account alias 138ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with an UPDATE of accounts (an implicit row lock) 124ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a table lock on accounts 106ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall with a quoted accounts name 104ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects POST reaching an account lock through a callee 139ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S0-9: POST /v1/calls and lockCall take no account row lock > rejects lockCall reaching an account lock through a callee 116ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/routes.ts 134ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/terminal.ts 138ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a new function with an account row lock in calls/accept-session.ts 137ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/routes.ts 130ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/terminal.ts 154ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a module-level statement that locks accounts in calls/accept-session.ts 136ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects an aliased import of an account-lock helper 144ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > rejects a lock reached through a callee outside calls/** 133ms
+ ✓ services/backend/src/lock-sites.calls-s5c.test.ts > S5c-1 (P-static): no account row lock anywhere in calls/** > does not reject a lock on calls or a plain read of accounts 144ms
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  03:34:37
+   Duration  5.05s (tests 98%, transform 2%)
+

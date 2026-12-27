@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 14116ms
+   → fastify-plugin: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You may have forgotten to call 'done' function or to resolve a Promise
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  03:15:21
+   Duration  15.19s (tests 94%, transform 4%, import 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+FastifyError: fastify-plugin: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You may have forgotten to call 'done' function or to resolve a Promise
+ ❯ manageErr projects/yaarian/node_modules/fastify/fastify.js:596:33
+ ❯ projects/yaarian/node_modules/fastify/fastify.js:582:11
+ ❯ Object._encapsulateThreeParam projects/yaarian/node_modules/avvio/index.js:623:7
+ ❯ Boot.timeoutCall projects/yaarian/node_modules/avvio/index.js:514:5
+ ❯ Boot.callWithCbOrNextTick projects/yaarian/node_modules/avvio/index.js:496:19
+ ❯ release projects/yaarian/node_modules/fastq/queue.js:173:16
+ ❯ Object.resume projects/yaarian/node_modules/fastq/queue.js:102:7
+ ❯ projects/yaarian/node_modules/avvio/index.js:117:18
+ ❯ projects/yaarian/node_modules/avvio/index.js:452:7
+ ❯ done projects/yaarian/node_modules/avvio/lib/plugin.js:241:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'FST_ERR_PLUGIN_TIMEOUT', statusCode: 500 }
+Caused by: FastifyError: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You may have forgotten to call 'done' function or to resolve a Promise
+ ❯ Timeout._onTimeout projects/yaarian/node_modules/avvio/lib/plugin.js:127:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'AVV_ERR_PLUGIN_EXEC_TIMEOUT', statusCode: 500, fn: 'Function<anonymous>' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

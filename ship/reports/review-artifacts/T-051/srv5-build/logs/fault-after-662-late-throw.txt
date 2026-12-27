@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1433ms
+   → planted after the ping
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  03:16:36
+   Duration  2.50s (tests 60%, transform 24%, import 15%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+Error: planted after the ping
+ ❯ Object.<anonymous> projects/yaarian/services/backend/src/app.ts:434:31
+    432|       noticeTimer = setInterval(() => { notice.sweep().catch(() => log…
+    433|       noticeTimer.unref();
+    434|       if (options.pool) throw new Error("planted after the ping");
+       |                               ^
+    435|       if (config.LIVEKIT_SWEEP_ENABLED) {
+    436|         sweep = startSweep(maintenanceServices, { retain: removals.ret…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

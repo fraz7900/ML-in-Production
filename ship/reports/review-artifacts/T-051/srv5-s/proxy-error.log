@@ -1,0 +1,38 @@
+proxy-error exit=1 reached=1 2.16s load 4.46 -> 4.46 STATE {"pool":[true],"listening":[false],"fake":false,"spies":[false,false,false,false]} | Error: proxy cleanup error | Tests  1 failed | 1 passed | 4 skipped (6)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+stdout | services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+REACHED proxy-error
+
+stdout | services/backend/src/j5a-together.test.ts > observer after teardown
+STATE {"pool":[true],"listening":[false],"fake":false,"spies":[false,false,false,false]}
+
+ × services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1081ms
+   → proxy cleanup error
+ ↓ services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+ ↓ services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ ↓ services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+ ↓ services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+ ✓ services/backend/src/j5a-together.test.ts > observer after teardown 77ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+Error: proxy cleanup error
+ ❯ Object.close services/backend/src/j5a-together.test.ts:58:77
+     61| }
+     62|
+     63| // 601, 602 and 610 register each clean-up as they take its thing, so …
+       |                            ^
+     64| // leaves nothing to the next case (F-T-051-655, 660). Vitest runs the…
+     65| async function takeDatabase() {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 4 skipped (6)
+   Start at  03:24:11
+   Duration  1.94s (tests 62%, transform 24%, import 13%)
+

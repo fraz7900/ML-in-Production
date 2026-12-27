@@ -1,0 +1,18 @@
+clean-lock-sites.c-key exit=0 reached=0 4.78s load 9.50 -> 9.79 Tests  8 passed (8)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ✓ services/backend/src/lock-sites.c-key.test.ts > C key space (requires compose) > takes (lo, -hi) in the two-int space, and never blocks or is blocked by A or P for the same pair 23ms
+ ✓ services/backend/src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > accepts the real sources and a keyed caller 599ms
+ ✓ services/backend/src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects F-T-030-1204 only exclusive C collides with P 190ms
+ ✓ services/backend/src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects a C key whose object is not negated (collides with P) 391ms
+ ✓ services/backend/src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects a negated key outside lockCallKey 180ms
+ ✓ services/backend/src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey taking the A key too 166ms
+ ✓ services/backend/src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey called before the pair keys 194ms
+ ✓ services/backend/src/lock-sites.c-key.test.ts > C key in the lock-site scan (D-182) > rejects lockCallKey called with no pair keys 205ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  03:28:30
+   Duration  4.55s (tests 79%, transform 11%, import 10%)
+

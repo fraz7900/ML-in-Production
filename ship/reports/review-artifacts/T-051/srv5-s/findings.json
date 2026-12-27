@@ -1,0 +1,41 @@
+{
+  "summary": "T-051 srv5 Astra PASS at 69288bf9b08b52171e3814ee2a37273ca238247b. No open gating findings. One MINOR regression in cleanup error reporting and two pre-existing MINOR limits on cleanup when a job or startup stalls.",
+  "findings": [
+    {
+      "id": "F-T-051-685",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 84,
+      "title": "602 and 610 swallow an unexpected second close failure",
+      "evidence": "[ordinary mistake] The teardown catch accepts every rejection or timeout, including in 602 and 610. I made only the second app.close() reject. Both tests failed at a047413e, both passed here and both logged the fault marker. The primary close still succeeds in this probe. Skip the redundant close after a successful one or surface unexpected cleanup errors outside 601's deliberate rejection.",
+      "test": "data/srv5-s/extra.py with extra.config.mjs and run.py (repeat-base.log, repeat-head.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-686",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 84,
+      "title": "A hung 601 job close leaves the app's Redis client usable after teardown",
+      "evidence": "[ordinary mistake] I made the small cleaning job finish its real close but never resolve its wrapper. 601 reported the close error and 602, 610 and J5a passed. An observer after them still got PONG from 601's Redis client. All five app pools were unended with zero connections. The control closed Redis and ended all five pools. The observer disconnected Redis and ended the pools. Both revisions depend on app.ts:460 finishing before disconnection at line 463. The new time limit releases the waiter but cannot cancel the job. Consider isolating the hanging job probe or using a releasable barrier for failure tests.",
+      "test": "data/srv5-s/extra.py with extra.config.mjs and run.py (normal-head.log, hang-head.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-687",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 67,
+      "title": "A stalled startup holding a client can outlive the suite cleanup hook",
+      "evidence": "[ordinary mistake] I paused 602's startup after it checked out a real client. The named start error appeared, then the suite close hook timed out. The next case found the pool ending but not ended, with one client. It released the pause and awaited cleanup successfully. Mocks and timers were restored. Both revisions rely on the same shared pool and test-db.ts:63 waits for pool.end() before dropping the schema. A start that never returns the client can strand that schema. A releasable start barrier would let a test unwind before pool shutdown.",
+      "test": "data/srv5-s/extra.py with extra.config.mjs and run.py (leased-head.log)",
+      "decision": null
+    }
+  ]
+}

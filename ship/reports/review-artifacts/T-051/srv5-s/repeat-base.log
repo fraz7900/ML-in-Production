@@ -1,0 +1,52 @@
+repeat-base exit=1 reached=2 3.41s load 4.65 -> 5.00 Error: second close failed | Error: second close failed | Tests  2 failed | 3 skipped (5)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ↓ services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ ↓ services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+stdout | services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+REACHED repeat
+
+ × services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 982ms
+   → second close failed
+stdout | services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+REACHED repeat
+
+ × services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 959ms
+   → second close failed
+ ↓ services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+Error: second close failed
+ ❯ app.close services/backend/src/app.ts:472:77
+    473| }
+    474|
+    475| export async function startServer(app: FastifyInstance, port: number):…
+       |                                                            ^
+    476|   await app.listen({ host: "127.0.0.1", port });
+    477|   const address = app.server.address();
+ ❯ services/backend/src/j5a-together.test.ts:144:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+Error: second close failed
+ ❯ app.close services/backend/src/app.ts:472:77
+    473| }
+    474|
+    475| export async function startServer(app: FastifyInstance, port: number):…
+       |                                                            ^
+    476|   await app.listen({ host: "127.0.0.1", port });
+    477|   const address = app.server.address();
+ ❯ services/backend/src/j5a-together.test.ts:170:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 skipped (5)
+   Start at  03:25:49
+   Duration  3.09s (tests 74%, transform 17%, import 9%)
+

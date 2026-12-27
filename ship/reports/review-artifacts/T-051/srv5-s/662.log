@@ -1,0 +1,34 @@
+662 exit=1 reached=1 2.33s load 4.73 -> 4.73 Error: startup after held ping | Tests  1 failed | 4 skipped (5)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ↓ services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ ↓ services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+ ↓ services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+stdout | services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+REACHED 662
+
+ × services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1161ms
+   → startup after held ping
+ ↓ services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+Error: startup after held ping
+ ❯ Object.<anonymous> services/backend/src/app.ts:433:62
+    432|       noticeTimer = setInterval(() => { notice.sweep().catch(() => log…
+    433|       noticeTimer.unref();
+    434|       if (config.LIVEKIT_SWEEP_ENABLED) {
+       |                                   ^
+    435|         sweep = startSweep(maintenanceServices, { retain: removals.ret…
+    436|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  03:24:00
+   Duration  2.06s (tests 59%, transform 27%, import 14%)
+

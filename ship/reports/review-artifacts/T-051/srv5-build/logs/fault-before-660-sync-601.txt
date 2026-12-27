@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 883ms
+   → planted: buildApp
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 696ms
+   → planted: buildApp
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > srv5 observer: nothing is left behind 6ms
+   → expected { fakeTimers: false, …(4) } to deeply equal { fakeTimers: false, …(4) }
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 skipped (6)
+   Start at  03:13:19
+   Duration  2.34s (tests 70%, transform 20%, import 10%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+Error: planted: buildApp
+ ❯ buildApp projects/yaarian/services/backend/src/app.ts:196:22
+    194|
+    195| export function buildApp(options: Options = {}) {
+    196|   if (options) throw new Error("planted: buildApp");
+       |                      ^
+    197|   const config = options.config ?? readConfig();
+    198|   const shared = options.pool;
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:94:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > srv5 observer: nothing is left behind
+AssertionError: expected { fakeTimers: false, …(4) } to deeply equal { fakeTimers: false, …(4) }
+
+- Expected
++ Received
+
+  {
+    "fakeTimers": false,
+    "intervalSpy": false,
+-   "jobSpy": false,
++   "jobSpy": true,
+    "pingSpy": false,
+-   "poolOpen": false,
++   "poolOpen": true,
+  }
+
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:299:6
+    297|     jobSpy: vi.isMockFunction(smallClean.startSmallClean), intervalSpy…
+    298|     poolOpen: !(globalThis as any).srv5Pool.ended })
+    299|     .toEqual({ fakeTimers: false, pingSpy: false, jobSpy: false, inter…
+       |      ^
+    300| });
+    301|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

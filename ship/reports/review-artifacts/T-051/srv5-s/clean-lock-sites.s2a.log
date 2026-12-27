@@ -1,0 +1,13 @@
+clean-lock-sites.s2a exit=0 reached=0 1.36s load 37.83 -> 35.44 Tests  3 passed (3)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ✓ services/backend/src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > accepts the real sources 343ms
+ ✓ services/backend/src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > rejects the own row taken FOR UPDATE 270ms
+ ✓ services/backend/src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > rejects the own row locked before the keys 203ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  03:32:44
+   Duration  1.08s (tests 86%, transform 12%, import 2%)
+

@@ -1,0 +1,23 @@
+clean-lock-sites.notice exit=0 reached=0 4.06s load 74.92 -> 69.80 Tests  13 passed (13)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian
+
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > accepts the real sources and a job that takes only R 883ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a shared R 225ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects an R whose first int is not negated (collides with P) 199ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey taking the A key too 206ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking A and P (lockPairKeys) 208ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking C (lockCallKey) 200ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking an old account helper (lockAccounts) 160ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects R taken outside lockNoticeKey 158ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes the pair keys 169ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes the pair keys and the call key 176ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that takes the call key alone 161ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects R written with swapped placeholders (-$2, $1) outside lockNoticeKey 283ms
+ ✓ services/backend/src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes an old account helper 200ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  03:31:51
+   Duration  3.71s (tests 91%, import 5%, transform 4%)
+
