@@ -28,6 +28,7 @@ async function within<T>(app: FastifyInstance, ms: number, read: () => T | Promi
     await pause(turnMs);
   }
   // Count turns so a stalled worker still gets to observe the server after it resumes.
+  // The limit is counted in turns, so it may take a little longer on the clock.
   for (let turn = 0; turn < ms / turnMs; turn++) {
     const value = await read();
     if (ready(value)) return value;
@@ -148,7 +149,8 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const app = build();
     app.get("/v1/test-stuck", async () => body ?? new Promise(() => undefined));
     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck"), false);
-    expect(await within(app, 500, () => held(app))).toBe(1);
+    await pause(500);
+    expect(await held(app)).toBe(1);
     const after = await letGo(app, 3 * TEST_UPGRADE_LIMIT_MS);
     expect(after).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 1_000);
   });
@@ -239,6 +241,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const app = build("2.0.0");
     const one = client(await startServer(app, 0), "GET /v1/discovery HTTP/1.1\r\nHost: x\r\n\r\n");
     await expectStatus(app, 300, one.status, "HTTP/1.1 403 Forbidden");
+    await pause(300);
     one.socket.write("GET /v1/catalog HTTP/1.1\r\nHost: x\r\nClient-Version: 2.0.0\r\n\r\n");
     const answered = () => one.answer().includes("HTTP/1.1 200 OK");
     expect(await within(app, 300, answered, (value) => value)).toBe(true);
@@ -289,6 +292,7 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
     const { sessionToken } = RegisterResponse.parse(made.json());
     const one = client(port, plain);
     await expectStatus(app, 300, one.status, "HTTP/1.1 200 OK");
+    await pause(300);
     one.socket.write(upgradeRequest("/v1/events").replace("\r\n\r\n",
       `\r\nSec-WebSocket-Protocol: yaarian.v1, ${sessionToken}\r\n\r\n`));
     const switched = () => one.answer().includes("HTTP/1.1 101 ");

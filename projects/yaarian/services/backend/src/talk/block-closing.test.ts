@@ -370,7 +370,7 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     const holder = await holdRow(old);
     const [asks, ends] = [role("ask"), role(by)];
     const ender = await end(by, b!, a!, ends);
-    const creating = await park(asks, () => ask(asks, a!, b!));
+    const creating = await park(asks, () => ask(asks, a!, b!), "transactionid");
     const ending = await park(ends, ender.start, "advisory");
     await holder.release();
     const made = await creating.promise;

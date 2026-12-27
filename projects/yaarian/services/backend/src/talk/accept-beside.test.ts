@@ -20,6 +20,12 @@ import { sweepTalkRequests } from "./end.js";
 vi.mock("../auth/deadline.js", async (original) => (await import("../test-create-budget.js")).longerCreate(original));
 
 type Reply = { statusCode: number; json(): { error?: string; id?: string } };
+
+class ParkWaitError extends Error {
+  constructor(name: string, expected: string, readonly waits: string[], cause: unknown) {
+    super(`${name} expected ${expected}; last saw ${JSON.stringify(waits)}`, { cause });
+  }
+}
 type Act = (as: Role) => PromiseLike<Reply>;
 
 describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", { timeout: 120_000 }, () => {
@@ -108,12 +114,14 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const got = await reply;
     return got.statusCode < 300 ? got.statusCode : `${got.statusCode} ${got.json().error}`;
   };
-  const waitingFor = async (as: Role) => (await run(`SELECT l.locktype FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+  const waitingFor = async (as: Role) => (await run(`SELECT l.locktype,
+    (l.classid = 777 AND l.objid::int = hashtext(current_schema()) AND l.objsubid = 2) AS test_gate
+    FROM pg_locks l JOIN pg_stat_activity a USING (pid)
     WHERE NOT l.granted AND a.application_name = $1
-      AND NOT (l.locktype = 'advisory' AND l.classid = 0 AND l.objid = 0)`, as.appName)).rows
-    .map((row) => row.locktype as string);
+      AND NOT (l.locktype = 'advisory' AND l.classid = 0 AND l.objid = 0)`, as.appName)).rows as
+      Array<{ locktype: string; test_gate: boolean }>;
   // Starts it and waits until it waits for something of this test; a closing also queues for the key (0, 0).
-  async function park(name: string, request: Act, kind?: string) {
+  async function park(name: string, request: Act, kind?: string, atTestGate = false) {
     const as = role(name);
     const handle = s.start(async () => await request(as));
     let waits: string[] = [];
@@ -121,12 +129,13 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
       await s.until(`${name} waits`, async () => {
         if (handle.done) throw new Error(`${name} finished before it waited: ${JSON.stringify(await answered(handle.promise))}`);
         const current = await waitingFor(as);
-        if (current.length > 0) waits = current;
-        return kind === undefined ? current.length > 0 : current.length === 1 && current[0] === kind;
+        if (current.length > 0) waits = current.map((wait) => wait.locktype);
+        return kind === undefined ? current.length > 0 : current.length === 1 && current[0]?.locktype === kind &&
+          (!atTestGate || current[0].test_gate);
       }, 10_000);
     } catch (cause) {
       if (kind === undefined) throw cause;
-      throw new Error(`${name} expected ${kind}; last saw ${JSON.stringify(waits)}`, { cause });
+      throw new ParkWaitError(name, atTestGate ? `${kind} key 777` : kind, waits, cause);
     }
     return { waits, promise: handle.promise, done: () => handle.done };
   }
@@ -134,12 +143,13 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
   const holdRow = (id: string) =>
     s.hold(role("holder"), [["SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE", [id]]]);
   // `first` stops before its write, with everything it locks before that; `second` then waits behind it.
-  async function behind(first: Act, second: Act, kind: string, name = "slow_first") {
+  async function behind(first: Act, second: Act, kind: string, name = "slow_first", secondIsClosing = false) {
     const key = await holdKey();
-    const one = await park(name, first);
+    const one = await park(name, first, "advisory", true);
     const two = await park("second", second, kind).catch(async (error: unknown) => {
       // A closing may wait for its key past the yes's 3 s: the yes has then given up, and nothing waited behind it.
-      if (one.done() && String(await answered(one.promise)).startsWith("503")) return undefined;
+      if (secondIsClosing && error instanceof ParkWaitError && error.waits.length === 0 &&
+        one.done() && String(await answered(one.promise)).startsWith("503")) return undefined;
       throw error;
     });
     const waits = two?.waits ?? [];
@@ -253,7 +263,8 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
       const first = await unlessGivenUp(async () => {
         const [a, b] = await people(2);
         const ab = await stored(a!, b!);
-        return { ...await behind(yes(b!, ab), await closing(gone(a!, b!), "second"), "advisory"), a: a!, b: b!, ab };
+        const result = await behind(yes(b!, ab), await closing(gone(a!, b!), "second"), "advisory", "slow_first", true);
+        return { ...result, a: a!, b: b!, ab };
       });
       expect([first.waits, first.replies]).toEqual([["advisory"], [200, 201]]);
       expect([await callsOf(first.ab), await live(first.a), await live(first.b)]).toEqual([["ended"], 0, 0]);
@@ -309,7 +320,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const [e, f, g] = await people(3);
     const ef = await stored(e!, f!);
     const writing = await holdKey();
-    const creating = await park("slow_write", ask(f!, g!));
+    const creating = await park("slow_write", ask(f!, g!), "advisory", true);
     expect(await answered(yes(f!, ef)(role("yes")))).toBe(200);
     await writing.release();
     const late = await creating.promise;

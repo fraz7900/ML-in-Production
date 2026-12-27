@@ -246,7 +246,8 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     for (let i = 0; i < 19; i += 1) await stored(a!, d!, { status: "cancelled", age: "1 hour" });
     const gate = await holder(["SELECT pg_advisory_xact_lock(777)"]);
     const [slow, quick] = [s.role("slow"), s.role("quick")];
-    const first = await s.park(slow, () => ask(a!, c!, undefined, slow));
+    const first = s.start(() => ask(a!, c!, undefined, slow));
+    await waitFor(slow, first, { locktype: "advisory", first: 0, second: 777 });
     // The keys it holds here: both account keys and the pair key shared, both talk keys exclusive.
     const [low, high] = [await seq(a!), await seq(c!)].sort((x, y) => x - y);
     const held = (await run(`SELECT l.classid::int AS first, l.objid::int AS second, l.mode FROM pg_locks l
