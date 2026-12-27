@@ -1,0 +1,171 @@
+FAIL __tests__/unknownFields.test.ts
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/node_modules/@yaarian/shared/dist/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+      1 | // T-042 (D-260): the app drops unknown keys in server replies and events, at every depth, before the strict check.
+      2 | // The tables below cover every ApiClient method, call adapter method, REST path and event type; a new one fails here.
+    > 3 | import { SERVER_EVENT_TYPES, ServerEvent, ServerEventV2 } from "@yaarian/shared";
+        | ^
+      4 | import { readdirSync, readFileSync, statSync } from "node:fs";
+      5 | import { join, relative } from "node:path";
+      6 | import ts from "typescript";
+
+      at createRequireEsmError (../../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (__tests__/unknownFields.test.ts:3:1)
+
+FAIL __tests__/a7dFixes.test.ts
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/node_modules/@yaarian/shared/dist/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+       6 | import { join } from "node:path";
+       7 |
+    >  8 | import { CallIneligibleReason } from "@yaarian/shared";
+         | ^
+       9 | import { AccessibilityInfo, AppState, Platform } from "react-native";
+      10 |
+      11 | import { AppRoot } from "../App";
+
+      at createRequireEsmError (../../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (__tests__/a7dFixes.test.ts:8:1)
+
+FAIL __tests__/invitationCode.test.ts
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/node_modules/@yaarian/shared/dist/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+    > 1 | import {
+        | ^
+      2 |   CallId,
+      3 |   CallRequest,
+      4 |   CallView as CallViewContract,
+
+      at createRequireEsmError (../../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (src/calls/callApi.ts:1:1)
+      at Object.require (src/calls/callScope.ts:7:1)
+      at Object.require (App.tsx:5:1)
+      at Object.require (__tests__/invitationCode.test.ts:4:1)
+
+FAIL __tests__/practiceRequestsSwitch.test.ts
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/node_modules/@yaarian/shared/dist/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+    > 1 | import {
+        | ^
+      2 |   AccountId as AccountIdSchema,
+      3 |   type AccountId,
+      4 |   AccountDeleted,
+
+      at createRequireEsmError (../../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (src/api/client.ts:1:1)
+      at Object.require (__tests__/practiceRequestsSwitch.test.ts:4:1)
+
+FAIL __tests__/bio.test.ts
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/node_modules/@yaarian/shared/dist/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+    > 1 | import { BIO_MAX_LENGTH } from "@yaarian/shared";
+        | ^
+      2 |
+      3 | import { ApiClient } from "../src/api/client";
+      4 | import type { Catalog } from "../src/catalog";
+
+      at createRequireEsmError (../../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (__tests__/bio.test.ts:1:1)
+
+FAIL __tests__/a7p2AcceptedQuestion.test.ts
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/node_modules/@yaarian/shared/dist/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+    > 1 | import {
+        | ^
+      2 |   AccountId as AccountIdSchema,
+      3 |   type AccountId,
+      4 |   AccountDeleted,
+
+      at createRequireEsmError (../../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (src/api/client.ts:1:1)
+      at Object.require (__tests__/a7p2AcceptedQuestion.test.ts:4:1)
+
+FAIL __tests__/signedInAppPractice.test.ts
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/node_modules/@yaarian/shared/dist/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+    > 1 | import {
+        | ^
+      2 |   CallId,
+      3 |   CallRequest,
+      4 |   CallView as CallViewContract,
+
+      at createRequireEsmError (../../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (src/calls/callApi.ts:1:1)
+      at Object.require (src/practice/practiceScope.ts:8:1)
+      at Object.require (__tests__/signedInAppPractice.test.ts:5:1)
+
+FAIL __tests__/lookWalkDark.test.ts
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/node_modules/@yaarian/shared/dist/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+      1 | // T-048 A7e: a walk through every screen with the real React, from the app's own root. A step is red when what it
+      2 | // expects is not there, and when React or the app has said that something is wrong.
+    > 3 | import { renderIntro } from "@yaarian/shared";
+        | ^
+      4 | import { readdirSync } from "fs";
+      5 | import { join } from "path";
+      6 |
+
+      at createRequireEsmError (../../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (__tests__/walk.test.ts:3:1)
+      at Object.require (__tests__/lookWalkDark.test.ts:6:1)
+
+Test Suites: 8 failed, 8 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        2.584 s
+Ran all test suites within paths "__tests__/a7dFixes.test.ts", "__tests__/unknownFields.test.ts", "__tests__/lookWalkDark.test.ts", "__tests__/practiceRequestsSwitch.test.ts", "__tests__/signedInAppPractice.test.ts", "__tests__/bio.test.ts", "__tests__/invitationCode.test.ts", "__tests__/a7p2AcceptedQuestion.test.ts".

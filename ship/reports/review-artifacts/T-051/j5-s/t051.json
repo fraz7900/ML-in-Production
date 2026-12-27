@@ -1,0 +1,31 @@
+{
+  "head": "b7ad045f8461a63cf2d5a1bc76cc241a73854a31",
+  "verdict": "PASS",
+  "summary": "PASS. J5 S vs 5327c9ca7263bcb29bbaa4c9c1f5277793e410fe. All six joins accounted for. b7ad045f correctly distinguishes one forwarding site from seven code selectors. The status table checks remain intact. Three independent faults were detected. Two non-gating observations below. See REPLAY.md.",
+  "findings": [
+    {
+      "id": "F-T-051-590",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 664,
+      "title": "Both new read-only erase files inherit permission to insert tombstones",
+      "evidence": "[ordinary mistake] Appending a plain INSERT INTO account_erasures to either safety/erase/ended.ts or safety/erase/main.ts gives one violation on e13b55f1 and none on J5. Both files currently only read the table. The J3g 522 mutation list covers updates, deletes, merges, truncates and upserts, all still rejected. This is a future guard gap beyond those named operations. Limit plain inserts to the actual writers and add a negative case for each erase file.",
+      "test": "data/j5-s/scan.mjs and scan.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-591",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 404,
+      "title": "A late Redis ping schedules three older intervals after shutdown",
+      "evidence": "[ordinary mistake] Hold Redis.ping past the ready timeout, await app.close(), then release ping. Both e13b55f1 and b7ad045f install maintenance, ring/talk and notice intervals at 1000, 1000 and 60000 ms after close. Neither joined cleaner starts. The executable exits on failed startup, limiting impact. Check closing immediately after ping before scheduling any interval.",
+      "test": "data/j5-s/HEAD/projects/yaarian/services/backend/src/review-s.test.ts and old/src/late.test.ts, data/j5-s/timing.log",
+      "decision": null
+    }
+  ]
+}

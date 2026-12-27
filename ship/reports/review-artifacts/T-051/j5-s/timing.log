@@ -1,0 +1,127 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/services/backend
+
+ ✓ src/review-s.test.ts > empty and main through 028 to 042 twice 1444ms
+ ✓ src/review-s.test.ts > staff and report across erase, one maintenance slot, deleted and replaced accounts 1652ms
+ ✓ src/review-s.test.ts > rejected small close still drains both and ends owned pool 943ms
+ ✓ src/review-s.test.ts > rejected erase close still drains both and ends owned pool 1157ms
+stdout | src/review-s.test.ts > late redis after timed out startup and close
+late timers after completed close [
+  [
+    1000,
+    '() => {\n\t\t\t\tif (maintenance) return;\n\t\t\t\tmaintenance = (asyn'
+  ],
+  [
+    1000,
+    '() => {\n\t\t\t\tif (ringSweep) return;\n\t\t\t\t// Practice requests '
+  ],
+  [
+    60000,
+    '() => {\n\t\t\t\tnotice.sweep().catch(() => logging.warnNotice("n'
+  ]
+]
+
+ × src/review-s.test.ts > late redis after timed out startup and close 1169ms
+   → expected [ [ [Function], 1000 ], …(2) ] to have a length of +0 but got 3
+ ✓ src/review-s.test.ts > notice inventory, unknown dropped and wall clock independent 1ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 461 terminal clear order > clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback 3ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: closed account in friendship is shown as ended with closing day 352ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account deleted by the person counts as closed with asked_at day 333ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account not deleted keeps friendship and warns that the friend cannot see them 311ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(a): pre-confirmation re-read shows the ban that happened after the list was printed 376ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing 341ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): preserve and close refuse with changed when the report changed after confirmation 422ms
+ ✓ src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 477, 478, 480, 482: ban deleted, lift wording, done-then-busy, and unsure retry hint 372ms
+ ✓ old/src/staff/k3d1-repro.test.ts > T-053 K3d1: 461 terminal clear order > clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback 6ms
+ ✓ old/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: closed account in friendship is shown as ended with closing day 336ms
+ ✓ old/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account deleted by the person counts as closed with asked_at day 294ms
+ ✓ old/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account not deleted keeps friendship and warns that the friend cannot see them 269ms
+ ✓ old/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(a): pre-confirmation re-read shows the ban that happened after the list was printed 326ms
+ ✓ old/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing 334ms
+ ✓ old/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): preserve and close refuse with changed when the report changed after confirmation 275ms
+ ✓ old/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 477, 478, 480, 482: ban deleted, lift wording, done-then-busy, and unsure retry hint 436ms
+ ✓ src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (new_here): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 293ms
+ ✓ src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 127ms
+ ✓ src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > with 201 older friendships, the capped list omits the new one while accept still returns it 930ms
+ ✓ src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > decline and cancel carry no friendship key at all 126ms
+ ✓ src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accepting twice stays 409 conflict with no friendship 98ms
+ ✓ src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > a rolled-back accept answers with no friendship and persists nothing 94ms
+ ✓ src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > 280/290: accept answer since equals the friendships.since column stored in the database 79ms
+ ✓ old/src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (new_here): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 352ms
+ ✓ old/src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accept (ask_tea): returns friendship equal field-by-field to GET /v1/friendships with no extra keys 138ms
+ ✓ old/src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > with 201 older friendships, the capped list omits the new one while accept still returns it 926ms
+ ✓ old/src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > decline and cancel carry no friendship key at all 78ms
+ ✓ old/src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > accepting twice stays 409 conflict with no friendship 72ms
+ ✓ old/src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > a rolled-back accept answers with no friendship and persists nothing 71ms
+ ✓ old/src/friend-request-answer.test.ts > T-055 P1 accept answer carries friendship (requires compose; YAARIAN_DB_TESTS=0 skips) > 280/290: accept answer since equals the friendships.since column stored in the database 66ms
+ ✓ src/notice-log.test.ts > notice job warnings (requires compose; YAARIAN_DB_TESTS=0 skips) > logs one notice_dropped warning, with no identifiers, when pairs overflow the pending cap 5ms
+ ✓ src/notice-log.test.ts > notice job warnings (requires compose; YAARIAN_DB_TESTS=0 skips) > logs one notice_job_failed warning, with no identifiers, when jobs fail 353ms
+ ✓ src/notice-log.test.ts > notice sweep failure warning (requires compose; YAARIAN_DB_TESTS=0 skips) > logs one notice_sweep_failed warning, with no identifiers, when the sweep throws 951ms
+ ✓ old/src/notice-log.test.ts > notice job warnings (requires compose; YAARIAN_DB_TESTS=0 skips) > logs one notice_dropped warning, with no identifiers, when pairs overflow the pending cap 5ms
+ ✓ old/src/notice-log.test.ts > notice job warnings (requires compose; YAARIAN_DB_TESTS=0 skips) > logs one notice_job_failed warning, with no identifiers, when jobs fail 405ms
+ ✓ old/src/notice-log.test.ts > notice sweep failure warning (requires compose; YAARIAN_DB_TESTS=0 skips) > logs one notice_sweep_failed warning, with no identifiers, when the sweep throws 866ms
+stdout | old/src/late.test.ts > late redis after timed out startup and close
+late timers after completed close [
+  [
+    1000,
+    '() => {\n\t\t\t\tif (maintenance) return;\n\t\t\t\tmaintenance = (asyn'
+  ],
+  [
+    1000,
+    '() => {\n\t\t\t\tif (ringSweep) return;\n\t\t\t\t// Practice requests '
+  ],
+  [
+    60000,
+    '() => {\n\t\t\t\tnotice.sweep().catch(() => logging.warnNotice("n'
+  ]
+]
+
+ × old/src/late.test.ts > late redis after timed out startup and close 912ms
+   → expected [ [ [Function], 1000 ], …(2) ] to have a length of +0 but got 3
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/review-s.test.ts > late redis after timed out startup and close
+AssertionError: expected [ [ [Function], 1000 ], …(2) ] to have a length of +0 but got 3
+
+- Expected
++ Received
+
+- 0
++ 3
+
+ ❯ src/review-s.test.ts:146:28
+    144|  expect(start).not.toHaveBeenCalled();expect(called).not.toHaveBeenCal…
+    145|  console.log("late timers after completed close",timers.mock.calls.map…
+    146|  expect(timers.mock.calls).toHaveLength(0);
+       |                            ^
+    147|  }finally{vi.useRealTimers();vi.restoreAllMocks();await suite.close()}
+    148| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  old/src/late.test.ts > late redis after timed out startup and close
+AssertionError: expected [ [ [Function], 1000 ], …(2) ] to have a length of +0 but got 3
+
+- Expected
++ Received
+
+- 0
++ 3
+
+ ❯ old/src/late.test.ts:24:28
+     22|  expect(start).not.toHaveBeenCalled();
+     23|  console.log("late timers after completed close",timers.mock.calls.map…
+     24|  expect(timers.mock.calls).toHaveLength(0);
+       |                            ^
+     25|  }finally{vi.useRealTimers();vi.restoreAllMocks();await suite.close()}
+     26| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 41 passed (43)
+   Start at  23:11:19
+   Duration  27.34s (tests 89%, import 7%, transform 4%)
+

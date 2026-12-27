@@ -6953,3 +6953,7 @@ six are the recommended options"). The operator's message, quoted:
 - One older app test changed with the orchestrator's approval (`a7dFixes.test.ts`, F-T-051-359): the joined server has an eighth place that makes an HttpError while it runs, `auth/close-account.ts:90`; it only passes on an existing error. The test accepts that exact text once and still counts seven others; three planted faults were caught.
 - Builder's runs: server 3,525 passed at `701b94a2` (server and shared code identical at the head), app 4,195 passed at the head, typecheck, lint, builds and the offline check green. The orchestrator's own full run is under way.
 - Next: one review of the joined head by a fresh Astra (started) and a fresh Opus (after 01:00), brief `T-051/j5-review-brief.md`; then the independent test F7; then one pull request for the human.
+
+### State, 2026-12-26 23:13 EST (orchestrator)
+- Joined tree J5 at `b7ad045f8461a63cf2d5a1bc76cc241a73854a31`: fresh Astra PASS for T-048, T-051, T-052, T-053, T-054, T-055 (base `5327c9ca`). Two MINOR: F-T-051-590 (new: the lock scan lets a plain INSERT into `account_erasures` pass in `safety/erase/ended.ts` and `main.ts`, which only read today) and F-T-051-591 (pre-existing: after a start that timed out on Redis and a close, a late answer still schedules three older intervals). Both go to the next small server slice.
+- The fresh Opus review of the same head follows after 01:00 (seat window), then F7. The erasing job stays off until F7 has passed.

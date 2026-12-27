@@ -1,0 +1,242 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/j5-s/HEAD/projects/yaarian/services/backend
+
+ ❯ src/j5a-together.test.ts (1 test | 1 failed) 1994ms
+   × J5a starts, recovers, and closes both maintenance jobs on one pool 1992ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+AssertionError: expected "clearInterval" to be called with arguments: [ …(1) ]
+
+Received:
+
+  1st clearInterval call:
+
+  [
+    Timeout {
+-     "_destroyed": false,
+-     "_idleNext": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idlePrev": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idleStart": 2388,
+-     "_idleTimeout": 300000,
+-     "_onTimeout": [Function trigger],
+-     "_repeat": 300000,
++     "_destroyed": true,
++     "_idleNext": null,
++     "_idlePrev": null,
++     "_idleStart": 2386,
++     "_idleTimeout": -1,
++     "_onTimeout": undefined,
++     "_repeat": 3000,
+      "_timerArgs": undefined,
+      Symbol(refed): false,
+      Symbol(kHasPrimitive): false,
+-     Symbol(asyncId): 3320,
++     Symbol(asyncId): 3308,
+      Symbol(triggerId): 0,
+      Symbol(kAsyncContextFrame): undefined,
+    },
+  ]
+
+  2nd clearInterval call:
+
+  [
+    Timeout {
+-     "_destroyed": false,
+-     "_idleNext": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idlePrev": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idleStart": 2388,
+-     "_idleTimeout": 300000,
+-     "_onTimeout": [Function trigger],
+-     "_repeat": 300000,
++     "_destroyed": true,
++     "_idleNext": null,
++     "_idlePrev": null,
++     "_idleStart": 2386,
++     "_idleTimeout": -1,
++     "_onTimeout": undefined,
++     "_repeat": 1000,
+      "_timerArgs": undefined,
+      Symbol(refed): false,
+      Symbol(kHasPrimitive): false,
+-     Symbol(asyncId): 3320,
++     Symbol(asyncId): 3305,
+      Symbol(triggerId): 0,
+      Symbol(kAsyncContextFrame): undefined,
+    },
+  ]
+
+  3rd clearInterval call:
+
+  [
+    Timeout {
+-     "_destroyed": false,
+-     "_idleNext": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idlePrev": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idleStart": 2388,
+-     "_idleTimeout": 300000,
+-     "_onTimeout": [Function trigger],
+-     "_repeat": 300000,
++     "_destroyed": true,
++     "_idleNext": null,
++     "_idlePrev": null,
++     "_idleStart": 2386,
++     "_idleTimeout": -1,
++     "_onTimeout": undefined,
++     "_repeat": 60000,
+      "_timerArgs": undefined,
+      Symbol(refed): false,
+      Symbol(kHasPrimitive): false,
+-     Symbol(asyncId): 3320,
++     Symbol(asyncId): 3307,
+      Symbol(triggerId): 0,
+      Symbol(kAsyncContextFrame): undefined,
+    },
+  ]
+
+  4th clearInterval call:
+
+  [
+    Timeout {
+-     "_destroyed": false,
+-     "_idleNext": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idlePrev": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idleStart": 2388,
+-     "_idleTimeout": 300000,
+-     "_onTimeout": [Function trigger],
+-     "_repeat": 300000,
++     "_destroyed": true,
++     "_idleNext": null,
++     "_idlePrev": null,
++     "_idleStart": 2386,
++     "_idleTimeout": -1,
++     "_onTimeout": undefined,
++     "_repeat": 1000,
+      "_timerArgs": undefined,
+      Symbol(refed): false,
+      Symbol(kHasPrimitive): false,
+-     Symbol(asyncId): 3320,
++     Symbol(asyncId): 3306,
+      Symbol(triggerId): 0,
+      Symbol(kAsyncContextFrame): undefined,
+    },
+  ]
+
+  5th clearInterval call:
+
+  [
+    Timeout {
+-     "_destroyed": false,
+-     "_idleNext": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idlePrev": TimersList {
+-       "_idleNext": [Circular],
+-       "_idlePrev": [Circular],
+-       "expiry": 302388,
+-       "id": -9007199254740213,
+-       "msecs": 300000,
+-       "priorityQueuePosition": 8,
+-     },
+-     "_idleStart": 2388,
+-     "_idleTimeout": 300000,
+-     "_onTimeout": [Function trigger],
+-     "_repeat": 300000,
++     "_destroyed": true,
++     "_idleNext": null,
++     "_idlePrev": null,
++     "_idleStart": 2386,
++     "_idleTimeout": -1,
++     "_onTimeout": undefined,
++     "_repeat": 60000,
+      "_timerArgs": undefined,
+      Symbol(refed): false,
+      Symbol(kHasPrimitive): false,
+-     Symbol(asyncId): 3320,
++     Symbol(asyncId): 3310,
+      Symbol(triggerId): 0,
+      Symbol(kAsyncContextFrame): undefined,
+    },
+  ]
+
+
+Number of calls: 5
+
+ ❯ src/j5a-together.test.ts:164:19
+    162|     await app.close();
+    163|     expect(performance.now() - beforeClose).toBeLessThan(4_000);
+    164|     expect(clear).toHaveBeenCalledWith(cleanTimer);
+       |                   ^
+    165|     expect(clear).toHaveBeenCalledWith(eraseTimer);
+    166|     await expect.poll(() => proxy.clients.size).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  23:06:31
+   Duration  2.98s (tests 69%, transform 20%, import 11%)
+

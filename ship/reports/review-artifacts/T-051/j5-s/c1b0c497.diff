@@ -1,0 +1,204 @@
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+index 3a9bcae2..dc31d60b 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -79,11 +79,9 @@ While off: `POST /v1/calls` answers 409 `conflict` for every id, accepting answe
+ 
+ `DELETE /v1/account` (`src/auth/delete-account.ts`; the promise is in `packages/shared/src/deletion.ts`) closes an active account at once, as a replacement does. A suspended or banned account keeps its row, so that its phone stays refused; its sign-ins, requests and call end. A lift closes such an account and does not make it active: **never lift one by SQL** (below) while `account_erasures` has a row for it. Ten tries an hour for one account.
+ 
+-<<<<<<< e13b55f13e7c6f463c14c1dc8ea54c8fbceec7b0
+-**What is cleaned automatically and what is not erased yet.** The running server cleans two things by itself (`src/auth/small-clean.ts`, every 5 minutes after a 60-second initial delay): (1) it empties `sign_in_hash` and `sign_in_kept_until` on `account_erasures` rows once their 24-hour window has passed (keeping the row), and (2) it deletes expired invitation codes a full day after `expires_at` (including linked codes). If a pass logs `{"error":"small_clean_failed"}`, either a step failed (for example a transient DB error or lock timeout) or no connection was free and neither ran; if it repeats, check database health, locks, and pool saturation. The next pass retries automatically. **The 30-day account erasing itself is not run yet:** `account_erasures` (migration 038) says by when the contents must be gone (30 days); until the erasing job (T-052 E6) runs, somebody must keep that promise by hand. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
+-=======
+-**What is erased and what is not (T-052).** `account_erasures` (migration 038) says by when the contents must be gone (30 days). With `ERASING=chats` (switched on only after F2, F6c and F7 are green, per design section 8), chats and `opener_*` columns that ended for good are erased 48 to 72 hours after the end. Everything else of a deleted account (profile, consents, calls, requests, bare friendship rows, and the `sign_in_hash` after 24 hours until F4 lands) is **not erased yet** (part 2) and must still be handled by hand until part 2 runs. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
+->>>>>>> b5934c493ae7d73b30f855bf5b09ca47450214b9
++**What is cleaned automatically (T-052 F4).** The running server cleans two things by itself (`src/auth/small-clean.ts`, every 5 minutes after a 60-second initial delay): (1) it empties `sign_in_hash` and `sign_in_kept_until` on `account_erasures` rows once their 24-hour window has passed (keeping the row), and (2) it deletes expired invitation codes a full day after `expires_at` (including linked codes). If a pass logs `{"error":"small_clean_failed"}`, either a step failed (for example a transient DB error or lock timeout) or no connection was free and neither ran; if it repeats, check database health, locks, and pool saturation. The next pass retries automatically. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
++
++**What is erased and what is not (T-052).** `account_erasures` (migration 038) says by when the contents must be gone (30 days). With `ERASING=chats` (switched on only after F2, F6c and F7 are green, per design section 8), chats and `opener_*` columns that ended for good are erased 48 to 72 hours after the end. The remaining account contents (profile, consents, calls, requests and bare friendship rows) must still be handled by hand until part 2 runs.
+ 
+ For whoever builds that job or erases by hand: only the account that asked has a row; earlier accounts of the same phone that a new one replaced (same `line_id`, `closed`) have none, so their profiles and chats must be found by the line.
+ 
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+index 1063f9ef..89459454 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -35,11 +35,8 @@ import { liveKitMedia, retryRoomCleanup } from "./rooms/media.js";
+ import { createOccupancy, startOccupancy } from "./rooms/occupancy.js";
+ import { registerRooms } from "./rooms/routes.js";
+ import { startSweep } from "./rooms/sweep.js";
+-<<<<<<< e13b55f13e7c6f463c14c1dc8ea54c8fbceec7b0
+ import { startSmallClean } from "./auth/small-clean.js";
+-=======
+ import { createEraseLoop } from "./safety/erase/loop.js";
+->>>>>>> b5934c493ae7d73b30f855bf5b09ca47450214b9
+ import { buildWebhookApp } from "./rooms/webhook.js";
+ import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
+ import type { Services } from "./services.js";
+@@ -395,13 +392,10 @@ export function buildApp(options: Options = {}) {
+   let noticeTimer: NodeJS.Timeout | undefined;
+   let ringTimer: NodeJS.Timeout | undefined;
+   let ringSweep: Promise<void> | undefined;
+-<<<<<<< e13b55f13e7c6f463c14c1dc8ea54c8fbceec7b0
+   let smallClean: ReturnType<typeof startSmallClean> | undefined;
+-=======
+   const eraseLoop = options.maintenance && config.ERASING !== "all"
+     ? createEraseLoop({ pool: maintenancePool, mode: config.ERASING, warn: logging.warnNotice })
+     : undefined;
+->>>>>>> b5934c493ae7d73b30f855bf5b09ca47450214b9
+   if (options.maintenance) {
+     app.addHook("onReady", async () => {
+       await redis.ping().catch(() => {
+@@ -444,11 +438,8 @@ export function buildApp(options: Options = {}) {
+       // A late onReady hook can run after the close began (F-T-041-1082).
+       if (!closeRequested) {
+         mustEnd = startMustEnd(maintenanceServices, () => logging.warnNotice("call_must_end_failed"));
+-<<<<<<< e13b55f13e7c6f463c14c1dc8ea54c8fbceec7b0
+         smallClean = startSmallClean(maintenancePool, logging.warnNotice);
+-=======
+         eraseLoop?.start();
+->>>>>>> b5934c493ae7d73b30f855bf5b09ca47450214b9
+       }
+     });
+   }
+@@ -464,17 +455,16 @@ export function buildApp(options: Options = {}) {
+     await sweep?.close();
+     await occupancyClosed;
+     await mustEndClosed;
+-<<<<<<< e13b55f13e7c6f463c14c1dc8ea54c8fbceec7b0
+-    await smallClean?.close();
+-=======
+-    await eraseLoop?.close();
+->>>>>>> b5934c493ae7d73b30f855bf5b09ca47450214b9
++    const closedJobs = await Promise.allSettled([smallClean?.close(), eraseLoop?.close()]);
+     await webhook?.close();
+     await removals.close();
+     redis.disconnect();
+     await closeRevocations();
+     await readyPool.end();
+     if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
++    for (const job of closedJobs) {
++      if (job.status === "rejected") throw job.reason;
++    }
+   });
+ 
+   return app;
+diff --git a/projects/yaarian/services/backend/src/lock-sites.test.ts b/projects/yaarian/services/backend/src/lock-sites.test.ts
+index f1edf21f..7e135885 100644
+--- a/projects/yaarian/services/backend/src/lock-sites.test.ts
++++ b/projects/yaarian/services/backend/src/lock-sites.test.ts
+@@ -194,6 +194,40 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
+     expect(s0Violations(mutated).some((v) => v.rule.includes("account_erasures"))).toBe(true);
+   });
+ 
++  const bioQuery = "UPDATE accounts SET bio = '' WHERE id = $1 AND bio = $2 AND bio <> ''\n"
++    + "      AND NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) RETURNING id";
++  const erasureRead = "EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1)";
++
++  it("522: accepts the staff bio update's exact tombstone read", () => {
++    const staff = productionSources().get("staff/decide.ts")!;
++    expect(staff).toContain(bioQuery);
++    for (const sql of [bioQuery, bioQuery.replace(erasureRead,
++      "exists(\nselect 1\tFROM account_erasures\nwhere account_id=$12 )")]) {
++      const source = fenced({ "staff/decide.ts": `await db.query(${JSON.stringify(sql)});` });
++      expect(s0Violations(source).filter(({ rule }) => rule.includes("account_erasures"))).toEqual([]);
++    }
++  });
++
++  it.each([
++    ["bio update with a deleting CTE", "staff/decide.ts",
++      `WITH erased AS (DELETE FROM account_erasures RETURNING account_id) ${bioQuery}`],
++    ["bio update with a second statement", "staff/decide.ts",
++      `${bioQuery}; UPDATE account_erasures SET sign_in_hash = NULL`],
++    ["bio update with another subquery", "staff/decide.ts",
++      `UPDATE accounts SET bio = '' WHERE id IN (SELECT account_id FROM account_erasures FOR UPDATE)`],
++    ["bio update outside the file list", "profiles.ts", bioQuery],
++    ["deletion with the exact predicate", "staff/decide.ts",
++      `DELETE FROM account_erasures WHERE ${erasureRead}`],
++    ["bio update in the small cleaner", "auth/small-clean.ts", bioQuery],
++    ["update in the erase eligibility helper", "safety/erase/ended.ts", "UPDATE account_erasures SET sign_in_hash = NULL"],
++    ["delete in the erase CLI", "safety/erase/main.ts", "DELETE FROM account_erasures"],
++  ])("522: refuses %s", (_name, file, sql) => {
++    const source = fenced({ [file]: `await db.query(${JSON.stringify(sql)});` });
++    expect(s0Violations(source)).toContainEqual(expect.objectContaining({
++      file, rule: expect.stringContaining("account_erasures"),
++    }));
++  });
++
+   describe.each([
+     ["invitations", "calls/routes.ts", "T-051 the invitations table outside auth/invitations.ts and the registration"],
+     ["account_erasures", "auth/small-clean.ts", "T-052 account_erasures update without FOR UPDATE SKIP LOCKED"],
+diff --git a/projects/yaarian/services/backend/src/lock-sites.ts b/projects/yaarian/services/backend/src/lock-sites.ts
+index 965a6010..a08cb266 100644
+--- a/projects/yaarian/services/backend/src/lock-sites.ts
++++ b/projects/yaarian/services/backend/src/lock-sites.ts
+@@ -659,8 +659,13 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
+     // SQL comment markers in quoted values can hide statements from the stripped reading.
+     [...sqlStatements(code, unescaped), ...sqlStatements(code, (sql) => unescaped(stripSqlComments(sql)))]
+       .filter(({ text }) => new RegExp(`\\b${table}\\b`, "i").test(text) && !/^\.{1,2}\/[\w./-]+$/.test(text));
+-  const ERASURE_READ_INSERT_FILES = new Set(["auth/delete-account.ts", "staff/codes.ts", "staff/read.ts", "staff/decide.ts"]);
++  const ERASURE_READ_INSERT_FILES = new Set([
++    "auth/delete-account.ts", "staff/codes.ts", "staff/read.ts", "staff/decide.ts",
++    "safety/erase/ended.ts", "safety/erase/main.ts",
++  ]);
+   const ERASURE_WRITE_SQL = /\b(?:UPDATE|DELETE|TRUNCATE|MERGE)\b|\bON\s+CONFLICT\b[\s\S]*\bDO\s+UPDATE\b/i;
++  // The staff bio update reads the tombstone through this exact predicate.
++  const ERASURE_EXISTS_READ = /\bEXISTS\s*\(\s*SELECT\s+1\s+FROM\s+account_erasures\s+WHERE\s+account_id\s*=\s*\$\d+\s*\)/gi;
+ 
+   // T-051 H10: a code's row is taken only by claimInvitation, in a registration and before the insert of its account.
+   for (const [file, source] of sources) {
+@@ -677,7 +682,10 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
+       }
+     } else if (!ERASURE_READ_INSERT_FILES.has(file)) {
+       out.push({ rule: "T-052 account_erasures outside allowed files", file, line: 0, text: file });
+-    } else if (erasureHits.some(({ text }) => ERASURE_WRITE_SQL.test(text))) {
++    } else if (erasureHits.some(({ text }) => {
++      const remaining = text.replace(ERASURE_EXISTS_READ, "");
++      return /\baccount_erasures\b/i.test(remaining) && ERASURE_WRITE_SQL.test(remaining);
++    })) {
+       out.push({ rule: "T-052 account_erasures mutated outside auth/small-clean.ts", file, line: 0, text: file });
+     }
+   }
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+index db1f3079..59529179 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -19,6 +19,8 @@ export const NOTICE_CODES = [
+   "talk_event_failed", "talk_delete_failed",
+   // A friend request that ended without its event (F-T-053-288).
+   "friend_event_failed",
++  // Small cleaning of expired erasure hashes and invitation codes (T-052 F4).
++  "small_clean_failed",
+   // Erasing loop fixed words (T-052 F6/F6b).
+   ...ERASE_LOG_WORDS,
+ ] as const;
+@@ -30,32 +32,12 @@ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options
+   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over",
+   "join_refused", "attendance_unwritten",
+   "not_ready", "ready_again", "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed",
+-<<<<<<< e13b55f13e7c6f463c14c1dc8ea54c8fbceec7b0
+-  ...TalkRefusalCode.options, "talk_insert_met_row", "ring_sweep_failed", "talk_sweep_failed", "talk_event_failed",
+-  "talk_delete_failed", "friend_event_failed", "small_clean_failed", "database_pool_full", "database_no_answer"]);
+-=======
+   ...TalkRefusalCode.options, "talk_insert_met_row", "database_pool_full", "database_no_answer"]);
+->>>>>>> b5934c493ae7d73b30f855bf5b09ca47450214b9
+ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+   | "livekit_event_ignored" | "livekit_check_failed";
+ 
+ export type OccupancyCode = "call_occupancy_failed" | "call_occupancy_recovered"
+   | "call_occupancy_slow" | "call_occupancy_slow_over";
+-<<<<<<< e13b55f13e7c6f463c14c1dc8ea54c8fbceec7b0
+-
+-// `call_must_end_failed` is the loop of calls/must-end.ts, which would otherwise log every 3 s while the database is away.
+-export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_failed" | "call_must_end_failed"
+-  | "block_room_close_failed"
+-  // The two sweeps of each second (T-041 S6b1).
+-  | "ring_sweep_failed" | "talk_sweep_failed"
+-  // A talk request that ended without its event (F-T-041-2027, 2041).
+-  | "talk_event_failed" | "talk_delete_failed"
+-  // A friend request that ended without its event (F-T-053-288).
+-  | "friend_event_failed"
+-  // Small cleaning of expired erasure hashes and invitation codes (T-052 F4).
+-  | "small_clean_failed";
+-=======
+->>>>>>> b5934c493ae7d73b30f855bf5b09ca47450214b9
+ // A flood of drops or job failures logs once per interval per code (F-T-029-1591).
+ export const NOTICE_WARN_INTERVAL_MS = 60_000;

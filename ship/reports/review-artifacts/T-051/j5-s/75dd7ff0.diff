@@ -1,0 +1,1017 @@
+diff --git a/projects/yaarian/apps/mobile/__tests__/signedInAppCallLayer.test.ts b/projects/yaarian/apps/mobile/__tests__/signedInAppCallLayer.test.ts
+index 7de07141..852990b2 100644
+--- a/projects/yaarian/apps/mobile/__tests__/signedInAppCallLayer.test.ts
++++ b/projects/yaarian/apps/mobile/__tests__/signedInAppCallLayer.test.ts
+@@ -76,11 +76,7 @@ function findByType<P>(node: unknown, target: unknown): React.ReactElement<P> |
+ const sam = { id: FRIENDSHIP, friend: FRIEND, friendHandle: "sam", createdAt: "2026-12-01T00:00:00.000Z" };
+ const ali = { id: OTHER_FRIENDSHIP, friend: OTHER, friendHandle: "ali", createdAt: "2026-12-01T00:00:00.000Z" };
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ function mountApp(initialFriends: (typeof sam)[], extra: { callsOut?: boolean } = {}) {
+-=======
+-function mountApp(initialFriends: (typeof sam)[]) {
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   const clock = new FakeClock();
+   const server = { friends: initialFriends };
+   const friendsLoader: LoaderBox = {
+@@ -111,11 +107,7 @@ function mountApp(initialFriends: (typeof sam)[]) {
+   const scope = new SessionScope({ api: api as never, bus: new EventBus() });
+   const options = { selfId: ME, environment: "test" as const, now: clock.now, setTimer: clock.setTimer };
+   const controller = callRuntimeFor(scope, options)!.controller;
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   const app = mountShimmed(SignedInApp, { api, session: { ...sessionOf("A"), accountId: ME }, wsOrigin: "wss://x.example.test", onSignOut: jest.fn(), scope, environment: "test", ...extra } as never);
+-=======
+-  const app = mountShimmed(SignedInApp, { api, session: { ...sessionOf("A"), accountId: ME }, wsOrigin: "wss://x.example.test", onSignOut: jest.fn(), scope, environment: "test" } as never);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ 
+   let layerPath: Segment[] | null = null;
+   let layerProps: CallLayerProps | null = null;
+@@ -221,11 +213,7 @@ describe("SignedInApp keeps the CallLayer instance across chat open and close (F
+     expect(t.title()).toBe("sam");
+   });
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   test("B2: ali blocked in chat (chat closes and the list is already new in the same drawing) keeps sam", () => {
+-=======
+-  test("B2: ali blocked in chat (chat closes before reload) keeps sam", () => {
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     const t = mountApp([sam, ali]);
+     t.openAli();
+     t.event(ring());
+@@ -260,7 +248,6 @@ describe("SignedInApp onEvent reloads neither friends nor profile on call end (F
+     expect(t.friendsLoader.reload.mock.calls.length).toBe(before + 2);
+   });
+ });
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ 
+ test.each([true, false])("the call's screen is told whether it is out of reach (F-T-052-135): %s", (callsOut) => {
+   const t = mountApp([sam], { callsOut });
+@@ -277,5 +264,3 @@ describe("SignedInApp draws the call before the profile is there (F-T-048-411)",
+     expect(t.title()).toBe("sam");
+   });
+ });
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+diff --git a/projects/yaarian/apps/mobile/src/SignedInApp.tsx b/projects/yaarian/apps/mobile/src/SignedInApp.tsx
+index 2ab6dca8..f1116416 100644
+--- a/projects/yaarian/apps/mobile/src/SignedInApp.tsx
++++ b/projects/yaarian/apps/mobile/src/SignedInApp.tsx
+@@ -116,7 +116,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
+   const onRefusedRef = useRef(onRefused);
+   onRefusedRef.current = onRefused;
+   const blockPeer = runtime === null ? undefined : (accountId: AccountId) => runtime.controller.blockPeer(accountId);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   const calls = runtime?.controller ?? null;
+   // "Please update": after a question of the person's own, and only when no call or practice screen is up.
+   const due = update === "shown" && cover === null;
+@@ -153,11 +152,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
+         };
+   // Under the call's screen, which is drawn after it. Nothing while switched off.
+   const practiceLayer = <PracticeLayer key="practice" practice={practice} calls={calls} reporting={reporting} silenced={covered} />;
+-=======
+-  // Fixed key keeps CallLayer mounted across chat/tabs branches so kept peer labels survive (F-T-041-1001).
+-  const callLayer =
+-    scope === undefined ? null : <CallLayer key="calls" scope={scope} api={api} friends={friends.data?.items ?? []} {...callOptions} />;
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ 
+   useEffect(
+     () => {
+diff --git a/projects/yaarian/apps/mobile/src/ui/CallLayer.tsx b/projects/yaarian/apps/mobile/src/ui/CallLayer.tsx
+index 7535eec7..f8578b61 100644
+--- a/projects/yaarian/apps/mobile/src/ui/CallLayer.tsx
++++ b/projects/yaarian/apps/mobile/src/ui/CallLayer.tsx
+@@ -1,10 +1,5 @@
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ import type { AccountId, CallId, Friendship } from "@yaarian/shared";
+ import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+-=======
+-import type { CallId, Friendship } from "@yaarian/shared";
+-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ import { AppState } from "react-native";
+ 
+ import { callRuntimeFor, type CallScopeOptions } from "../calls/callScope";
+@@ -13,13 +8,9 @@ import { createSnapshotStore } from "../calls/snapshotStore";
+ import type { ApiClient } from "../api/client";
+ import type { SessionScope } from "../sync/sessionScope";
+ import { callOverlayModel, runCallAction } from "../viewmodel/callUi";
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ import { UNKNOWN_FRIEND, UNKNOWN_PERSON } from "../viewmodel/peerLabel";
+ import { CONNECTING_TEXT } from "../viewmodel/practiceTexts";
+ import { callPlace, safetyOutboxFor } from "../viewmodel/safetyOutbox";
+-=======
+-import { nextPeerLabel, UNKNOWN_FRIEND, type PeerLabel } from "../viewmodel/peerLabel";
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ import { CallOverlay } from "./CallOverlay";
+ import { SafetyPanel } from "./ReportPanel";
+ import { useCallArrival } from "./useCallArrival";
+@@ -47,7 +38,6 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices =
+   const store = useMemo(() => (runtime === null ? null : createSnapshotStore(runtime.controller)), [runtime]);
+   useEffect(() => (runtime === null ? undefined : watchForeground(appState, () => runtime.controller.refresh())), [runtime, appState]);
+   const snapshot = useSyncExternalStore(store?.subscribe ?? (() => noop), store?.getSnapshot ?? (() => null));
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   /**
+    * F-T-015-710: a failed Block ends the call locally and unmounts the panel, so the ended call says it. It is kept with
+    * the session, fenced to that ended slot, so that a screen built again still says it (F-T-033-582).
+@@ -68,21 +58,6 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices =
+   const ready = useCallArrival(runtime?.controller ?? null, options.now ?? Date.now, runtime?.acceptEnabled);
+   if (runtime === null || snapshot === null) return null;
+   if (model === null) return notices;
+-=======
+-  /** F-T-015-710: a failed Block ends the call locally and unmounts the panel, so its notice lives here, fenced to that ended slot. */
+-  const [blockFailure, setBlockFailure] = useState<{ runtime: CallRuntime; gen: number } | null>(null);
+-  /** F-T-041-822: keep the shown peer handle until the call screen closes so a block removal never falls back. */
+-  const keptPeer = useRef<PeerLabel | null>(null);
+-  const shown = runtime !== null && snapshot !== null && snapshot.phase !== "idle" && snapshot.overlay;
+-  const found = shown ? friends.find((friend) => friend.friend === snapshot.peerId)?.friendHandle : undefined;
+-  keptPeer.current = nextPeerLabel(keptPeer.current, shown ? snapshot.peerId : null, found, shown);
+-  if (!shown) return null;
+-
+-  const peerLabel = keptPeer.current?.name ?? UNKNOWN_FRIEND;
+-  const blockFailed = blockFailure !== null && blockFailure.runtime === runtime && blockFailure.gen === snapshot.gen && snapshot.phase === "ended";
+-  const model = callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
+-  if (model === null) return null;
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ 
+   /** The Block control belongs to the displayed call: once another call replaced it, a retained press touches nothing (F-T-015-711). */
+   const blockFromView = async (peerId: string): Promise<"ok" | "failed"> => {
+diff --git a/projects/yaarian/apps/mobile/src/viewmodel/peerLabel.ts b/projects/yaarian/apps/mobile/src/viewmodel/peerLabel.ts
+index 89a04ce2..89905ba0 100644
+--- a/projects/yaarian/apps/mobile/src/viewmodel/peerLabel.ts
++++ b/projects/yaarian/apps/mobile/src/viewmodel/peerLabel.ts
+@@ -1,14 +1,9 @@
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ import { UNKNOWN_HANDLE } from "./handleBook";
+ 
+ /** Neutral fallback when the peer's handle is not in the friend list yet. */
+ export const UNKNOWN_FRIEND = "Your friend";
+ /** The same for a practice call, whose other person need not be a friend. */
+ export const UNKNOWN_PERSON = UNKNOWN_HANDLE;
+-=======
+-/** Neutral fallback when the peer's handle is not in the friend list yet. */
+-export const UNKNOWN_FRIEND = "Your friend";
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ 
+ export interface PeerLabel {
+   readonly peerId: string;
+diff --git a/projects/yaarian/packages/shared/src/safety.ts b/projects/yaarian/packages/shared/src/safety.ts
+index 073c955b..198b59cb 100644
+--- a/projects/yaarian/packages/shared/src/safety.ts
++++ b/projects/yaarian/packages/shared/src/safety.ts
+@@ -8,15 +8,6 @@ import { AccountId, CallId, MessageId } from "./common.js";
+  * Block (`POST /v1/blocks`): the server removes the friendship and both sides' call consent, ends any
+  * ringing or active call between the two, cancels pending friend requests, and refuses any new friend
+  * request, message or call between them. Only the blocker's sessions get `block.applied`.
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+-=======
+- *
+- * The blocked account is not told, and a call must not show it (D-345): the call ends exactly as if the blocker had
+- * ended it themselves. An accepted call ends as `call.ended` with reason `hangup`; a ringing call ends as
+- * `call.cancelled` if the blocker is the caller and `call.declined` if the blocker is the callee. The call's state and
+- * every later answer about it are the same as after that act. What the blocked account can see is that the friendship is
+- * gone. The call ends in the same request, or some seconds later while the server is still clearing up its room.
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+  *
+  * The blocked account is not told, and a call must not show it (D-345): the call ends exactly as if the blocker had
+  * ended it themselves. An accepted call ends as `call.ended` with reason `hangup`; a ringing call ends as
+diff --git a/projects/yaarian/packages/shared/src/talk.ts b/projects/yaarian/packages/shared/src/talk.ts
+index b5583812..c1e445e5 100644
+--- a/projects/yaarian/packages/shared/src/talk.ts
++++ b/projects/yaarian/packages/shared/src/talk.ts
+@@ -416,14 +416,10 @@ function friendDecision(stage: CallStage, input: unknown): CallDecision {
+  * the database that this version does not know is refused, never treated as a friend call. Wrong or missing facts throw.
+  *
+  * It decides on facts only. The server's own duties (PROJECT.md, D-250):
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+  * - read all facts in one statement, after its last lock wait; the one exception is the INSERT of a call, which can still wait.
+  *   For a practice call the server then reads once more what may have changed meanwhile (the two people, the recipient's
+  *   sign-in, the switch, other calls) and rolls everything back if one of them no longer holds. A friend's call is checked
+  *   again before the ring's event and its VoIP push (see `friendDecision`);
+-=======
+- * - read all facts in one statement, after its last lock wait;
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+  * - END a live call on a block, a suspension, a closed account, a missing adult declaration, a restriction, switching the
+  *   kind off, its `endsAt`, and when its kind is one this version does not know. Refusing the next token or join is not
+  *   enough, because LiveKit keeps connected people connected (D-004). An email that is no longer confirmed refuses the next
+diff --git a/projects/yaarian/services/backend/README.md b/projects/yaarian/services/backend/README.md
+index e1e1b559..373c3f5b 100644
+--- a/projects/yaarian/services/backend/README.md
++++ b/projects/yaarian/services/backend/README.md
+@@ -258,13 +258,9 @@ Staging and production refuse to start with the flag on until a logged test with
+ 
+ ### A call that may not go on ends
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, a practice call while the practice switch is off, or a friend call while friend calls are off. So after an operator writes such a change by SQL, the calls end within about 3 seconds, plus the time to work through the list (51 calls took 0.3 s of that on a developer machine); the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass; while a stale room of it is being repaired that can take about 20 seconds. A room repair or clean-up of a live call starts no new request to LiveKit later than about 4 seconds after it took the call's row, and then pauses. A block does not wait for the repair itself and is then stored at once; it does wait when another request for the call, such as a token request or a hang-up, already waits for its row (about 6 seconds, and rarely up to about 10 seconds behind the clean-up of an earlier call of the same two people). Measured with a token request waiting while each LiveKit answer took 1.6 s: the block was stored after about 4.8 s and answered after about 9.6 s, because it then ends the call itself and waits for the room to close; with 1.9 s answers, after about 3.8 s and 9.5 s (the repair then pauses one request earlier). If the block skipped the row, this loop ends the call. While passes fail, `call_must_end_failed` is logged at most once a minute.
+ 
+ A held call row costs the pass that meets it the whole wait for its lock: each adds about 0.25 s, and the calls behind it in the list wait that long too.
+-=======
+-Every 3 seconds the backend also ends each live call that may no longer go on: a block, an account that is not active or not declared adult, a restriction, or a practice call while the practice switch is off. So after an operator writes such a change by SQL, the calls end within about 3 seconds, plus the time to work through the list (51 calls took 0.3 s of that on a developer machine); the other person sees an ordinary end. The phone of a suspended person gets no event and is removed by the room clean-up. A call whose row is held is tried again at the next pass; while a stale room of it is being repaired that can take about 20 seconds. A room repair or clean-up of a live call starts no new request to LiveKit later than about 4 seconds after it took the call's row, and then pauses. A block does not wait for the repair itself and is then stored at once; it does wait when another request for the call already waits for its row (about 6 seconds, and rarely up to about 10 seconds behind the clean-up of an earlier call of the same two people). The call then ends by this loop. While passes fail, `call_must_end_failed` is logged at most once a minute.
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ 
+ ### What token expiry does not guarantee
+ 
+diff --git a/projects/yaarian/services/backend/docs/finish-on-ineligibility.md b/projects/yaarian/services/backend/docs/finish-on-ineligibility.md
+index eaf25ac3..5ec377c4 100644
+--- a/projects/yaarian/services/backend/docs/finish-on-ineligibility.md
++++ b/projects/yaarian/services/backend/docs/finish-on-ineligibility.md
+@@ -345,7 +345,6 @@ response resolves (only the request's own post-commit can have run `close()`). N
+   deadline, run `expireRingingCalls`: it skips the row; release: the helper expires it (step 2), one `call.expired`,
+   one missed-call push, no decline or cancel. (2) Pause the worker after its UPDATE, before commit; start the
+   withdrawal; release the worker: the consent delete commits, one expiry, one `room_cleanup` row, no decline or cancel.
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ - A3 Admin route `suspended` and separately `banned`, in two set-ups: B in an accepted call with A, and B rung by C.
+   The call ends as B's act (D-379): with A `ended`, and A gets `call.ended`; C's ring `declined`, and C gets
+   `call.declined`. B's sockets close without them (§4); the other person's token → `not_accepted`. Reactivation
+@@ -354,16 +353,6 @@ response resolves (only the request's own post-commit can have run `close()`). N
+   one accepted call: it is `ended` and its room is in `roomsDeleted` when the route returns 204; no scan pass ran. With
+   the test `Media` delaying `close()` by 1.8 s, the 204 arrives within 1.8 s + 1 s = 2.8 s. Wrong, missing or duplicated
+   Authorization → 401, no change; unknown account → 404.
+-=======
+-- A3 Admin route `suspended` and separately `banned`, B in an accepted call with A and rung by C: both calls end as
+-  B's act (D-379), the call with A `ended` and C's ring `declined`; A gets `call.ended`, C `call.declined`; B's sockets
+-  close without them (§4); A's and C's tokens → `not_accepted`. Reactivation (`active`) ends nothing.
+-- A3b The shipped entry point (the admin route on its listener, with the bearer token), maintenance and scan off, N = 6
+-  (B in five accepted calls and rung by a sixth friend): all six calls are `ended` and all six rooms, the last
+-  included, are in `roomsDeleted` when it returns 204; no scan pass ran. With the test `Media` delaying `close()` by
+-  1.8 s per call, the 204 arrives within ⌈6/4⌉ × 1.8 s + 1 s = 4.6 s (serial cleanup would need 10.8 s). Wrong,
+-  missing or duplicated Authorization → 401, no change; unknown account → 404.
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ - A3d Admin trust boundary (T-025.3b, F-T-025-103; §1.4 list): the public app answers 404 to
+   `POST /internal/admin/account-status` even with a valid token; staging and production without the admin config
+   fail startup, a token under 32 characters fails config; two Authorization headers (checked on `rawHeaders`) → 401;
+diff --git a/projects/yaarian/services/backend/src/app.ts b/projects/yaarian/services/backend/src/app.ts
+index 99bc65b5..89459454 100644
+--- a/projects/yaarian/services/backend/src/app.ts
++++ b/projects/yaarian/services/backend/src/app.ts
+@@ -317,11 +317,7 @@ export function buildApp(options: Options = {}) {
+     occupancyClosed = occupancyLoop?.close();
+   });
+   // The loop that ends what may not go on (T-041 S5c1). Stopping it is the first thing a close does, so this hook stays
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // above registerEvents, whose preClose starts releasing the listening connection without waiting (waiting is in onClose).
+-=======
+-  // above registerEvents: its preClose can wait on a hanging connection (F-T-041-862).
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   let closeRequested = false;
+   let mustEnd: ReturnType<typeof startMustEnd> | undefined;
+   let mustEndClosed: Promise<void> | undefined;
+@@ -329,17 +325,12 @@ export function buildApp(options: Options = {}) {
+     closeRequested = true;
+     mustEndClosed = mustEnd?.close();
+   });
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // What a staff command ended is read and told on the maintenance pool: it costs no request.
+   const closeRevocations = registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined,
+     { channel: ENDED_CHANNEL, heard: endedListener(pools.maintenance, services.delivery, () => mustEnd?.now()) });
+   registerAuth(app, services);
+   registerAccountStatus(app, services);
+   registerAccountDeletion(app, services, pools.preAuth);
+-=======
+-  registerEvents(app, pools, services.delivery, services.rate, admit, config.CONSENT_V3_ENABLED ? orderedDelivery(services) : undefined);
+-  registerAuth(app, pool, services.rate);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   registerProfiles(app, services);
+   registerFriends(app, services);
+   registerChat(app, services);
+@@ -445,15 +436,11 @@ export function buildApp(options: Options = {}) {
+         occupancyLoop = startOccupancy(maintenanceServices, maintenanceServices.occupancy);
+       }
+       // A late onReady hook can run after the close began (F-T-041-1082).
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       if (!closeRequested) {
+         mustEnd = startMustEnd(maintenanceServices, () => logging.warnNotice("call_must_end_failed"));
+         smallClean = startSmallClean(maintenancePool, logging.warnNotice);
+         eraseLoop?.start();
+       }
+-=======
+-      if (!closeRequested) mustEnd = startMustEnd(maintenanceServices, () => logging.warnNotice("call_must_end_failed"));
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     });
+   }
+   app.addHook("onClose", async () => {
+@@ -468,10 +455,7 @@ export function buildApp(options: Options = {}) {
+     await sweep?.close();
+     await occupancyClosed;
+     await mustEndClosed;
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+     const closedJobs = await Promise.allSettled([smallClean?.close(), eraseLoop?.close()]);
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     await webhook?.close();
+     await removals.close();
+     redis.disconnect();
+diff --git a/projects/yaarian/services/backend/src/calls-end-neutral.test.ts b/projects/yaarian/services/backend/src/calls-end-neutral.test.ts
+index 60986334..b527f419 100644
+--- a/projects/yaarian/services/backend/src/calls-end-neutral.test.ts
++++ b/projects/yaarian/services/backend/src/calls-end-neutral.test.ts
+@@ -127,13 +127,8 @@ describe.skipIf(skipDbTests)("T-041 S5b: a token and an accept say no more than
+         const reply = await moments[moment]!(() => suspend(suspended), () => token(call.callee, call));
+         expect([reply.statusCode, reply.json()]).toEqual([403, { error: word }]);
+         expect(await logged.refusals()).toEqual(["suspended"]);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+         // A suspended requester's next request is 403 at the sign-in, as everywhere.
+         expect((await token(call.callee, call)).statusCode).toBe(403);
+-=======
+-        // The requester's own ended sign-in is 401 from the next request on, as everywhere.
+-        expect((await token(call.callee, call)).statusCode).toBe(whose === "own" ? 401 : 403);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+       });
+ 
+     // The event types a person gets from now on.
+diff --git a/projects/yaarian/services/backend/src/calls-end-races.test.ts b/projects/yaarian/services/backend/src/calls-end-races.test.ts
+index b2e4ca97..c5847c41 100644
+--- a/projects/yaarian/services/backend/src/calls-end-races.test.ts
++++ b/projects/yaarian/services/backend/src/calls-end-races.test.ts
+@@ -1,10 +1,5 @@
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ // T-041 S5a, S5c1 and S5c3, design test 10: a block, then the loop of S5c1, then the closing of an account, each beside
+ // every other writer of a call, 20 rounds each: one end, one event for each person, no deadlock.
+-=======
+-// T-041 S5a and S5c1, design test 10: a block, and then the loop of S5c1, beside each other writer of a call, 20 rounds each:
+-// one end, one event for each person, no deadlock. The closing of an account joins with S5c3.
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ import type { Pool } from "pg";
+ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ 
+@@ -17,11 +12,7 @@ import { idleMedia } from "./pair-lock-harness.js";
+ import { retryRoomCleanup } from "./rooms/media.js";
+ import { createOccupancy } from "./rooms/occupancy.js";
+ import type { Services } from "./services.js";
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ import { againOn503, callPeople, type Person, type TestCall } from "./test-call-ends.js";
+-=======
+-import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ import { isolatedDatabase, skipDbTests } from "./test-db.js";
+ 
+ const ROUNDS = 20;
+@@ -79,7 +70,6 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     }
+   });
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // A practice call whose room is due to be closed. Older clean-ups go first, so that a pass takes this one.
+   const cleanupDue = async () => {
+     const call = await people.practiceCall();
+@@ -87,8 +77,6 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     await pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
+     return call;
+   };
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   // `other` runs beside the caller's block, or beside the loop; `replies` are the statuses it may have.
+   type Racing = TestCall & { third?: { by: Person; friendshipId: string } };
+   type Writer = { name: string; setup: () => Promise<Racing>; replies: number[]; other: (call: Racing) => Promise<number> };
+@@ -101,15 +89,7 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     { name: "the ring sweep", setup: async () => { const call = await people.friendCall("ringing"); await people.ringOut(pool, call.id); return call; },
+       replies: [0], other: async () => { await expireRingingCalls(services); return 0; } },
+     { name: "the clean-up pass", replies: [0],
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       setup: cleanupDue,
+-=======
+-      setup: async () => {
+-        const call = await people.practiceCall();
+-        await pool.query("INSERT INTO room_cleanup (call_id) VALUES ($1)", [call.id]);
+-        return call;
+-      },
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+       // A close that takes a moment, so that the row is held when some blocks come to read it.
+       other: async () => {
+         const close = () => new Promise<void>((resolve) => setTimeout(resolve, 20));
+@@ -150,22 +130,14 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     expect(deadlocks).toBe(0);
+   }
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // A hang-up may answer 503: it is stored and another request or pass is still closing the room. A block answers 204 (D-472).
+-=======
+-  // 503 (also for a hang-up): the act is stored and another request or pass is still closing the room.
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   // In every second round the other writer gets a few milliseconds' start. A row it holds is skipped (S5c2), and the loop
+   // then ends that call: one pass of it after each round.
+   const pass = () => mustEndPasses(services, new AbortController().signal)();
+   it.each(writers)("a block beside $name: one end, one event for each person, no deadlock", async (writer) => {
+     await rounds(writer, async (call, round) => {
+       if (round % 2) await new Promise((resolve) => setTimeout(resolve, round));
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       expect(await status(people.block(call.caller, call.callee))).toBe(204);
+-=======
+-      expect([204, 503]).toContain(await status(people.block(call.caller, call.callee)));
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     }, pass);
+   });
+ 
+@@ -175,11 +147,7 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+   let occupancy = createOccupancy();
+   const look = (seconds: number) => occupancy.pass({ ...services, media: emptyRooms, occupancy }, () => seconds * 1000);
+   const besideLoop: Writer[] = [...writers,
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+     { name: "a block", setup: () => people.practiceCall(), replies: [204],
+-=======
+-    { name: "a block", setup: () => people.practiceCall(), replies: [204, 503],
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+       other: (call) => status(people.block(call.callee, call.caller)) },
+     { name: "the 30-second loop", replies: [0],
+       setup: async () => {
+@@ -210,7 +178,6 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     }, pass);
+   });
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // S5c3: the closing of the caller's account beside each writer. In a third of the rounds the writer starts first, in a
+   // third the closing, and in a third both at once. A row the writer holds is left to the loop.
+   let close: () => Promise<number> = async () => 0;
+@@ -310,8 +277,6 @@ describe.skipIf(skipDbTests)("T-041 S5 a block and the loop beside the other wri
+     await toldOnce(call);
+   });
+ 
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   // Until `count` sessions wait for `pid`, directly or behind one another.
+   const queued = (pid: number, count: number) => expect.poll(async () => (await pool.query<{ n: number }>(`WITH RECURSIVE queue(pid)
+     AS (VALUES ($1::int) UNION SELECT a.pid FROM pg_stat_activity a, queue q WHERE q.pid = ANY(pg_blocking_pids(a.pid)))
+diff --git a/projects/yaarian/services/backend/src/calls-end-twin.test.ts b/projects/yaarian/services/backend/src/calls-end-twin.test.ts
+index 5aa3340a..7a658535 100644
+--- a/projects/yaarian/services/backend/src/calls-end-twin.test.ts
++++ b/projects/yaarian/services/backend/src/calls-end-twin.test.ts
+@@ -3,20 +3,12 @@
+ // block. Everything the other person gets is compared as a whole: events and pushes in their order, then GET, each of the four
+ // actions, a room token and a report.
+ import type { FriendRequest } from "@yaarian/shared";
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+ 
+ import { buildApp, startServer } from "./app.js";
+ import { RateLimiter } from "./limits.js";
+ import { idleMedia } from "./pair-lock-harness.js";
+ import { againOn503, callPeople, type Person, type TestCall } from "./test-call-ends.js";
+-=======
+-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+-
+-import { buildApp, startServer } from "./app.js";
+-import { idleMedia } from "./pair-lock-harness.js";
+-import { callPeople, type Person, type TestCall } from "./test-call-ends.js";
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ import { isolatedDatabase, skipDbTests } from "./test-db.js";
+ 
+ type Act = (actor: Person, them: Person, call: TestCall) => Promise<unknown>;
+@@ -37,16 +29,12 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
+   beforeAll(async () => { suite = await isolatedDatabase(); }, 20_000);
+   // Each test closes its app: a ring sweep left running would take the next test's ring and send its events elsewhere.
+   afterEach(async () => { for (const close of open.splice(0).reverse()) await close(); }, 20_000);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // The closings make more accounts than the registration limit for everybody allows. Every other limit stays (F-T-041-1462).
+   const check = RateLimiter.prototype.check;
+   const limit = vi.spyOn(RateLimiter.prototype, "check").mockImplementation(async function (this: RateLimiter, operation, subject) {
+     if (operation !== "registerGlobal") await check.call(this, operation, subject);
+   });
+   afterAll(async () => { limit.mockRestore(); await suite?.close(); }, 20_000);
+-=======
+-  afterAll(async () => { await suite?.close(); }, 20_000);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ 
+   // `maintenance` starts the ring sweep: only the ring that runs out by itself needs it.
+   async function start(maintenance = false) {
+@@ -103,11 +91,7 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
+     const labels = new Map([[them.accountId, "<them>"], [actor.accountId, "<actor>"], [them.handle, "<their handle>"],
+       [actor.handle, "<actor's handle>"], [call.id, "<call>"], [call.friendshipId ?? "", "<friendship>"], [request?.id ?? "", "<request>"], [call.requestId ?? "", "<talk request>"]]);
+     return plain({ ...await stretch(), looks, request }, labels) as
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       { events: Array<{ type: string }>; pushes: unknown[]; looks: Array<{ name: string; body: { state?: string } }>; request?: object };
+-=======
+-      { events: Array<{ type: string }>; pushes: unknown[]; looks: Array<{ body: { state?: string } }>; request?: object };
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   }
+ 
+   const succeeds = async (reply: PromiseLike<{ statusCode: number }>) => expect([200, 204]).toContain((await reply).statusCode);
+@@ -130,7 +114,6 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
+     expect(await record(app, setup, byCaller, blocks(app))).toStrictEqual(ordinary);
+   });
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // S5c3 (design section 6): the closing of an account, by a replacement or by a deletion, is compared the same way. It
+   // records the room and closes nothing behind the commit; a hang-up that meets such a record tries the close itself, so it
+   // answers as after a block (F-T-052-162). No maintenance pass runs here. The closing is asked again after a slow 503.
+@@ -155,8 +138,6 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
+     expect(await record(app, setup, byCaller, deletes(app))).toStrictEqual(ordinary);
+   });
+ 
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   // The one wanted difference (design section 3, row 23; D-363): an open friend request between the two ends with the block.
+   it.each([["the blocker's", "cancelled", true], ["the other person's", "declined", false]] as const)(
+     "practice call with %s open friend request: the block also shows it as %s", async (_whose, status, actorAsked) => {
+@@ -179,7 +160,6 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
+       });
+       expect(itself.events.map((event) => event.type)).toEqual(["call.expired"]);
+       expect(itself.pushes).toEqual(byCaller ? [{ kind: "call.missed", friendshipId: "<friendship>" }] : []);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       // The ring runs out uncommitted and the block is answered before the commit: it sees a ring that is still on and skips
+       // its held row (S5c2). The order needs no loop and no timer (F-T-041-1742, 1761); the ring sweep or the loop then ends it.
+       const blocked = await record(app, setup, byCaller, async (actor, them, call) => {
+@@ -213,11 +193,4 @@ describe.skipIf(skipDbTests)("T-041 S5a twin: a block reads like an ordinary end
+       expect(close).toHaveBeenCalledTimes(1);
+     }
+   });
+-=======
+-      // The row is held until the block waits for it, so the ring sweep cannot take it first.
+-      const blocked = await record(app, setup, byCaller, (actor, them, call) => succeeds(
+-        app.people.whileHeld((db) => app.people.ringOut(db, call.id), () => app.people.block(actor, them))));
+-      expect(blocked).toStrictEqual(itself);
+-    });
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ });
+diff --git a/projects/yaarian/services/backend/src/calls-end.test.ts b/projects/yaarian/services/backend/src/calls-end.test.ts
+index 9e387fba..6a4d442d 100644
+--- a/projects/yaarian/services/backend/src/calls-end.test.ts
++++ b/projects/yaarian/services/backend/src/calls-end.test.ts
+@@ -144,12 +144,8 @@ describe.skipIf(skipDbTests)("T-041 S5a one way to end a call (requires compose)
+ 
+   it("a block leaves the pair's closed talk request and both people's requests with third people as they were", async () => {
+     const [a, b, c, d] = [await people.person(), await people.person(), await people.person(), await people.person()];
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+     const e = await people.person(); // A person has one open request at a time (migration 031).
+     const others = [await talkRequest(a, c), await talkRequest(d, a), await talkRequest(b, c), await talkRequest(e, b),
+-=======
+-    const others = [await talkRequest(a, c), await talkRequest(d, a), await talkRequest(b, c), await talkRequest(d, b),
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+       await talkRequest(b, a, 1, "declined")];
+     const before = await stored(others);
+     expect((await people.block(a, b)).statusCode).toBe(204);
+diff --git a/projects/yaarian/services/backend/src/calls-held-row.test.ts b/projects/yaarian/services/backend/src/calls-held-row.test.ts
+index 0dde41e0..c9df3082 100644
+--- a/projects/yaarian/services/backend/src/calls-held-row.test.ts
++++ b/projects/yaarian/services/backend/src/calls-held-row.test.ts
+@@ -158,7 +158,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     await expect.poll(() => sent(call, seen).slice(1).sort()).toEqual(both(call).map((id) => [type, id]));
+   });
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // S5b (the token and the accept refuse a blocked pair without the loop) is merged in.
+   const S5B_MERGED = true;
+   it.skipIf(!S5B_MERGED)("[needs S5b] after the block the token is refused while the row is held, and so is the accept", async () => {
+@@ -169,12 +168,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     expect((await people.action(live.callee, live.id, "accept")).statusCode).toBe(200);
+     await expect.poll(() => events.mock.calls.some(([, body]) => body.type === "call.accepted" && body.callId === live.id))
+       .toBe(true);
+-=======
+-  // S5b (the token and the accept refuse a blocked pair without the loop) is in this branch.
+-  const S5B_MERGED = true;
+-  it.skipIf(!S5B_MERGED)("[needs S5b] after the block the token is refused while the row is held, and so is the accept", async () => {
+-    const [live, ring] = [await people.friendCall("accepted"), await people.friendCall("ringing")];
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     const holder = await suite.pool.connect();
+     try {
+       await holder.query("BEGIN");
+@@ -188,11 +181,7 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     }
+     const accept = await people.action(ring.callee, ring.id, "accept");
+     expect([accept.statusCode, accept.json()]).toEqual([409, { error: "not_accepted" }]);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   }, 10_000); // under the 12 s that a block waits behind a ring's push that was not waited for
+-=======
+-  });
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ 
+   // A LiveKit with one room, which answers after `ms` and notes what it was asked. `gone`: DeleteRoom answers not_found.
+   const liveKit = async (name: string, sid: string, ms: number, gone = false) => {
+@@ -294,7 +283,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     }
+   });
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   it.each(["a stale room", "a whole close", "a create not yet seen", "a ringing call"])("no time left (%s): nothing asked, no attempt, a pause", async (kind) => {
+     const ringing = async () => {
+       const made = await people.friendCall("ringing");
+@@ -302,10 +290,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+       return { ...made, sid: "RM_ring" };
+     };
+     const call = kind === "a ringing call" ? await ringing() : await seeded();
+-=======
+-  it.each(["a stale room", "a whole close", "a create not yet seen"])("no time left (%s): nothing asked, no attempt, a pause", async (kind) => {
+-    const call = await seeded();
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     await due(call, kind === "a stale room" ? call.sid : null);
+     if (kind === "a create not yet seen") {
+       await suite.pool.query("INSERT INTO room_provisioning (call_id, nonce, kind, state) VALUES ($1,'room_x','repair','sending')", [call.id]);
+@@ -317,7 +301,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     expect(livekit.asked).toEqual([]);
+   });
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // F-T-041-1343: a pass that had to wait for the row still has its whole time once it holds it.
+   it("counts the 4 s from the moment the row is taken, not from the wait for it", async () => {
+     const call = await seeded();
+@@ -343,8 +326,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     expect(await record(call.id)).toBeUndefined();
+   });
+ 
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   // A pool whose reply "the row is yours" arrives 600 ms late: the row is held, and the server does not know it yet.
+   const slow = () => new Promise<void>((resolve) => setTimeout(resolve, 600));
+   const lateReply = () => ({ query: suite.pool.query.bind(suite.pool), connect: async () => {
+@@ -356,11 +337,7 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     } };
+   } }) as unknown as Services["pool"];
+   // Runs `work` with `wait` before each request is signed, which learns what LiveKit is allowed by it.
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   const signing = async (wait: (grant: { roomCreate?: boolean; roomAdmin?: boolean }) =>Promise<void> | void, work: () => Promise<unknown>) => {
+-=======
+-  const signing = async (wait: (grant: { roomCreate?: boolean }) => Promise<void> | void, work: () => Promise<unknown>) => {
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     const sign = RoomServiceClient.prototype.authHeader;
+     const spy = vi.spyOn(RoomServiceClient.prototype, "authHeader").mockImplementation(
+       async function (this: RoomServiceClient, ...args) {
+@@ -370,7 +347,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     try { await work(); } finally { spy.mockRestore(); }
+   };
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // F-T-041-1361, 1362: DeleteRoom comes up three answers after the reply, and with 600 ms more it would go out later than
+   // 4 s after the row was taken. With the reply late, answers of 1.2 s. With the signing late, 1.1 s: without the delay
+   // DeleteRoom would then still go out, so the delay is what stops it (F-T-041-1641).
+@@ -379,15 +355,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     await due(call, call.sid);
+     const reply = what !== "the signing";
+     const livekit = await liveKit(call.id, call.sid, reply ? 1_200 : 1_100);
+-=======
+-  // F-T-041-1361, 1362: LiveKit answers after 1.2 s, so DeleteRoom comes up 3.6 s after the reply. With 600 ms more it
+-  // would go out later than 4 s after the row was taken.
+-  it.each(["the database's reply", "the signing"])("does not ask for DeleteRoom when %s is 600 ms late", async (what) => {
+-    const call = await seeded();
+-    await due(call, call.sid);
+-    const livekit = await liveKit(call.id, call.sid, 1_200);
+-    const reply = what !== "the signing";
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     await signing(async (grant) => { if (!reply && grant.roomCreate) await slow(); },
+       () => clean(livekit.media, reply ? { pool: lateReply() } : {}));
+     expect(livekit.asked).not.toContain("DeleteRoom");
+@@ -417,7 +384,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     expect(livekit.asked.length).toBeGreaterThan(0);
+   });
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // F-T-041-1661: the removals are signed too late, and the request after them could not even be signed.
+   it.each(["a stale room", "a whole close"])("%s: removals out of time pause, also when the next signing fails", async (kind) => {
+     const call = await seeded();
+@@ -437,8 +403,6 @@ describe.skipIf(skipDbTests)("T-041 S5c2 a block and a held call row (requires c
+     expect(await record(call.id)).toEqual({ attempts: 0, paused: true });
+   });
+ 
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   it("a pause raises the alert by age as any pass does, and by attempts only when LiveKit itself fails", async () => {
+     let warned = 0;
+     const more = { config: { ...services.config, ROOM_CLEANUP_ALERT_ATTEMPTS: 1 }, warnRoomCleanup: () => { warned++; } };
+diff --git a/projects/yaarian/services/backend/src/calls-must-end-app.test.ts b/projects/yaarian/services/backend/src/calls-must-end-app.test.ts
+index 18e5c48d..b1d436af 100644
+--- a/projects/yaarian/services/backend/src/calls-must-end-app.test.ts
++++ b/projects/yaarian/services/backend/src/calls-must-end-app.test.ts
+@@ -51,12 +51,8 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop in the app (requires compose)"
+       // With the third failure, two passes have failed to their end: one line for both.
+       await expect.poll(failed, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
+       expect(warnings()).toBe(1);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       const realNow = performance.now.bind(performance);
+       vi.spyOn(performance, "now").mockImplementation(() => realNow() + 61_000);
+-=======
+-      vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 61_000 });
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+       await expect.poll(warnings, { timeout: 30_000 }).toBe(2);
+       expect(lines.filter((line) => line.includes(bad.id) || line.includes(good.id))).toEqual([]);
+     } finally {
+diff --git a/projects/yaarian/services/backend/src/calls-must-end.test.ts b/projects/yaarian/services/backend/src/calls-must-end.test.ts
+index 2b5f6e3c..1de32ffd 100644
+--- a/projects/yaarian/services/backend/src/calls-must-end.test.ts
++++ b/projects/yaarian/services/backend/src/calls-must-end.test.ts
+@@ -21,11 +21,6 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
+     limit = vi.spyOn(RateLimiter.prototype, "check").mockResolvedValue();
+     app = buildApp({ config: { ...suite.config, CALL_RING_TIMEOUT_SECONDS: 60 }, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia });
+     people = callPeople(app, suite.pool);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+-=======
+-    // `closed` comes with T-048 (S3a). Until then this test's own database drops the check, so that the word can be stored.
+-    await suite.pool.query("ALTER TABLE accounts DROP CONSTRAINT accounts_status_check");
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     await practiceSwitch(true);
+   }, 20_000);
+   afterEach(async () => { await practiceSwitch(true); });
+@@ -45,15 +40,11 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
+     "SELECT state, end_kind FROM calls WHERE id = $1", [call.id])).rows[0]!;
+   const told = (call: TestCall) => sent.filter((event) => event.callId === call.id)
+     .map(({ to, type, reason }) => `${to === call.caller.accountId ? "caller" : "callee"} ${type}${reason ? ` ${reason}` : ""}`).sort();
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // A closed account also has its time and line, and no install id (migration 029).
+   const status = (who: Person, word: string) => suite.pool.query(`UPDATE accounts SET status = $2::text,
+     closed_at = CASE WHEN $2::text = 'closed' THEN clock_timestamp() END,
+     line_id = CASE WHEN $2::text = 'closed' THEN gen_random_uuid() ELSE line_id END,
+     install_hash = CASE WHEN $2::text = 'closed' THEN NULL ELSE install_hash END WHERE id = $1`, [who.accountId, word]);
+-=======
+-  const status = (who: Person, word: string) => suite.pool.query("UPDATE accounts SET status = $2 WHERE id = $1", [who.accountId, word]);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   const child = (who: Person) => suite.pool.query("UPDATE accounts SET declared_adult = false WHERE id = $1", [who.accountId]);
+   // The rows only: the block route would end the call itself.
+   const blocked = (by: Person, other: Person) => suite.pool.query("INSERT INTO blocks VALUES ($1, $2)", [by.accountId, other.accountId]);
+@@ -188,7 +179,6 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
+     for (const call of calls) await status(call.caller, "suspended");
+     return calls as [TestCall, TestCall];
+   };
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ 
+   // F-T-041-1343: the second look is at its own call only, also when another one still has to end.
+   it("a cause that is gone under the locks ends nothing, beside a call that must end", async () => {
+@@ -196,8 +186,6 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop ends what may not go on (requi
+     await pass(hooked("FOR UPDATE", () => status(spared.caller, "active")));
+     expect([(await row(spared)).state, (await row(due)).state]).toEqual(["accepted", "ended"]);
+   });
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   // Every write to these calls fails.
+   const failing = async (ids: string[]) => {
+     await suite.pool.query(`CREATE TABLE failing AS SELECT unnest($1::text[]) AS id`, [ids]);
+diff --git a/projects/yaarian/services/backend/src/calls/must-end.ts b/projects/yaarian/services/backend/src/calls/must-end.ts
+index 73b2ffaa..f229f760 100644
+--- a/projects/yaarian/services/backend/src/calls/must-end.ts
++++ b/projects/yaarian/services/backend/src/calls/must-end.ts
+@@ -12,17 +12,11 @@ const LOCK_TIMEOUT_MS = 250;
+ const LOCK_NOT_AVAILABLE = "55P03";
+ 
+ // One row for each live call that must end. Causes in the order block, account, restriction, switch; `by` is the person
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ // concerned, the caller if both fit, and null for a switch. A closing ends its account's call itself (T-041 S5c3), so
+ // `closed` is seen here for a call whose row it could not take, because another writer held it. An open or unknown kind has
+ // no deadline, so the usual expiry ends it. Email, consent and friendship are not looked at.
+ // Each switch ends its own kind only: practice has a row in the database, friend calls a setting of the server.
+ // $1: the list goes on after this id. $2: this one call, or null. $3: whether friend calls are on.
+-=======
+-// concerned, the caller if both fit, and null for a switch. `closed` comes with T-048: only the word is compared. An open
+-// or unknown kind has no deadline, so the usual expiry ends it. Email, consent and friendship are not looked at.
+-// $1: the list goes on after this id. $2: this one call, or null.
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ // The live calls are read first, from their own index, so that the ended ones cost nothing (F-T-041-1221).
+ const MUST_END = `WITH c AS MATERIALIZED (SELECT id, caller, callee, kind FROM calls
+     WHERE state IN ('ringing','accepted') AND id > $1 AND ($2::text IS NULL OR id = $2))
+@@ -36,10 +30,7 @@ const MUST_END = `WITH c AS MATERIALIZED (SELECT id, caller, callee, kind FROM c
+         AND kind = c.kind AND (restricted_until IS NULL OR restricted_until > clock_timestamp())
+       UNION ALL SELECT 4, 'staff', NULL WHERE c.kind = 'practice'
+         AND NOT EXISTS (SELECT 1 FROM call_kind_switches WHERE kind = c.kind AND enabled)
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       UNION ALL SELECT 4, 'staff', NULL WHERE c.kind = 'friend' AND NOT $3::boolean
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     ) x ORDER BY x.rank, x.who = c.caller DESC LIMIT 1) f
+   ORDER BY c.id LIMIT ${BATCH}`;
+ 
+@@ -52,11 +43,7 @@ const endOne = (services: Services, id: string): Promise<void> => change(service
+   await db.query(`SET LOCAL lock_timeout = ${LOCK_TIMEOUT_MS}`);
+   const locked = await lockCall(db, id, undefined, true);
+   if (!locked) return;
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   const { rows } = await db.query<MustEnd>(MUST_END, ["", id, services.config.FRIEND_CALLS_ENABLED]);
+-=======
+-  const { rows } = await db.query<MustEnd>(MUST_END, ["", id]);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   const found = rows[0];
+   if (!found) return;
+   // `later`: no wait for LiveKit; the clean-up closes the room.
+@@ -72,11 +59,7 @@ export function mustEndPasses(services: Services, stop: AbortSignal): () => Prom
+     let listed = BATCH;
+     let failure: unknown;
+     while (listed === BATCH && !stop.aborted) {
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       const { rows } = await services.pool.query<MustEnd>(MUST_END, [after, null, services.config.FRIEND_CALLS_ENABLED]);
+-=======
+-      const { rows } = await services.pool.query<MustEnd>(MUST_END, [after, null]);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+       listed = rows.length;
+       for (const { id } of rows) {
+         if (stop.aborted) break;
+@@ -92,7 +75,6 @@ export function mustEndPasses(services: Services, stop: AbortSignal): () => Prom
+   };
+ }
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ // Its own timer, never two passes at once, and no pass at startup. `now` is for a staff decision the server has just heard
+ // of (F-T-053-237): a pass at once, or one more after the running one, whose list may be past the decision's call. A database that stops answering in the middle of a
+ // page keeps the pass going for the rest of it: each call left waits 2.5 s for a connection (POOL_CHECKOUT_TIMEOUT_MS),
+@@ -121,17 +103,4 @@ export function startMustEnd(services: Services, onFailure: () => void): { now()
+     // No new call is begun; only what is on its way is awaited.
+     async close() { closing.abort(); clearInterval(timer); await running; },
+   };
+-=======
+-// Its own timer, never two passes at once, and no pass at startup.
+-export function startMustEnd(services: Services, onFailure: () => void): { close(): Promise<void> } {
+-  const closing = new AbortController();
+-  const pass = mustEndPasses(services, closing.signal);
+-  let running: Promise<void> | undefined;
+-  const timer = setInterval(() => {
+-    running ??= pass().catch(onFailure).finally(() => { running = undefined; });
+-  }, MUST_END_INTERVAL_MS);
+-  timer.unref();
+-  // No new call is begun; only what is on its way is awaited.
+-  return { async close() { closing.abort(); clearInterval(timer); await running; } };
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ }
+diff --git a/projects/yaarian/services/backend/src/calls/routes.ts b/projects/yaarian/services/backend/src/calls/routes.ts
+index 66ae00f5..b1e783fc 100644
+--- a/projects/yaarian/services/backend/src/calls/routes.ts
++++ b/projects/yaarian/services/backend/src/calls/routes.ts
+@@ -172,13 +172,9 @@ function acceptRefusal(reason: CallIneligibleReason): HttpError {
+     ? new HttpError(409, reason, true) : new HttpError(409, "not_accepted", true, reason);
+ }
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ function expired(services: Services, deliver: Deliver, row: FriendCallRow): void {
+   const { delivery } = services;
+   const pool = pushPool(services.pool);
+-=======
+-function expired(delivery: Delivery, deliver: Deliver, row: FriendCallRow): void {
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   deliver([row.caller, row.callee], (account) => delivery.event([account], { type: "call.expired", callId: row.id }));
+   // Never to a closed account: its phone has the new account by then (T-041 S5c3). Asked when the push goes out, so a
+   // closing after the expiry counts too.
+@@ -233,11 +229,7 @@ export async function expireCall(db: PoolClient, services: Services, deliver: De
+   const updated = await one<CallRow>(db, "UPDATE calls SET state = 'expired' WHERE id = $1 AND state = 'ringing' RETURNING *", [call.id]);
+   if (!updated) throw new Error(`expireCall updated no row for ${call.id}`);
+   await closeCallRoom(db, deliver, services, call.id, closeRoom);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   expired(services, deliver, call);
+-=======
+-  expired(services.delivery, deliver, call);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+   return updated;
+ }
+ 
+diff --git a/projects/yaarian/services/backend/src/logging.ts b/projects/yaarian/services/backend/src/logging.ts
+index 3296b17d..59529179 100644
+--- a/projects/yaarian/services/backend/src/logging.ts
++++ b/projects/yaarian/services/backend/src/logging.ts
+@@ -27,29 +27,17 @@ export const NOTICE_CODES = [
+ export type NoticeCode = (typeof NOTICE_CODES)[number];
+ 
+ const methods = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, ...NOTICE_CODES,
+   "room_cleanup_stuck", "delivery_dropped",
+   "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over",
+   "join_refused", "attendance_unwritten",
+   "not_ready", "ready_again", "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed",
+   ...TalkRefusalCode.options, "talk_insert_met_row", "database_pool_full", "database_no_answer"]);
+-=======
+-const errorCodes = new Set<string>([...ERROR_CODES, ...CallRefusalReason.options, "room_cleanup_stuck", "delivery_dropped",
+-  "call_occupancy_failed", "call_occupancy_recovered", "call_occupancy_slow", "call_occupancy_slow_over", "notice_dropped", "notice_job_failed", "notice_sweep_failed", "join_refused", "attendance_unwritten", "call_must_end_failed",
+-  "livekit_removal_unpersisted", "livekit_event_stale", "livekit_event_malformed", "livekit_inbox_unavailable", "livekit_event_ignored", "livekit_check_failed"]);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ export type WebhookCount = "livekit_event_stale" | "livekit_event_malformed" | "livekit_inbox_unavailable"
+   | "livekit_event_ignored" | "livekit_check_failed";
+ 
+ export type OccupancyCode = "call_occupancy_failed" | "call_occupancy_recovered"
+   | "call_occupancy_slow" | "call_occupancy_slow_over";
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+-=======
+-
+-// The last one is the loop of calls/must-end.ts, which would otherwise log every 3 s while the database is away.
+-export type NoticeCode ="notice_dropped" | "notice_job_failed" | "notice_sweep_failed" | "call_must_end_failed";
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ // A flood of drops or job failures logs once per interval per code (F-T-029-1591).
+ export const NOTICE_WARN_INTERVAL_MS = 60_000;
+ 
+diff --git a/projects/yaarian/services/backend/src/rooms/eligibility.ts b/projects/yaarian/services/backend/src/rooms/eligibility.ts
+index f866e077..06d8e900 100644
+--- a/projects/yaarian/services/backend/src/rooms/eligibility.ts
++++ b/projects/yaarian/services/backend/src/rooms/eligibility.ts
+@@ -133,13 +133,9 @@ export function roomRefusal(kind: CallRow["kind"], reason: CallRefusalReason, re
+ /**
+  * A call that is over is refused before anything about the two people is read, whatever ended it: the same words, the same
+  * statements and no waiting for the clean-up of its room (F-T-041-701, 821). A friend call's ring that ran out says so to
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+  * both, whatever happened between them afterwards. A block within the ring's time ends the call in another state, except
+  * when it skipped a held row and the ring ran out before the loop got to it: that call is stored and answered as a ring
+  * that ran out, which gives nothing away (F-T-041-1743).
+-=======
+- * both, whatever happened between them afterwards; a block within the ring's time leaves the call in another state.
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+  */
+ export function refuseEndedCall(call: CallRow): void {
+   if (call.state === "ringing" || call.state === "accepted") return;
+diff --git a/projects/yaarian/services/backend/src/rooms/media.ts b/projects/yaarian/services/backend/src/rooms/media.ts
+index c62ed4f9..712f41cc 100644
+--- a/projects/yaarian/services/backend/src/rooms/media.ts
++++ b/projects/yaarian/services/backend/src/rooms/media.ts
+@@ -135,7 +135,6 @@ export function liveKitMedia(config: Config): Media {
+       }
+     },
+     async close(callId, identities, onlySid, mayAsk) {
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       const removals = await Promise.allSettled(identities.map((identity) =>
+         rpc("RemoveParticipant", { roomAdmin: true, room: callId }, { room: callId, identity }, mayAsk)));
+       // A removal that ran out of the time ends the pass here. Signing the next request could fail, and the pass would
+@@ -143,10 +142,6 @@ export function liveKitMedia(config: Config): Media {
+       if (removals.some((removal) => removal.status === "rejected" && removal.reason instanceof HeldTooLong)) {
+         throw new HeldTooLong();
+       }
+-=======
+-      await Promise.allSettled(identities.map((identity) =>
+-        rpc("RemoveParticipant", { roomAdmin: true, room: callId }, { room: callId, identity }, mayAsk)));
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+       if (onlySid !== undefined) {
+         const current = await probe(callId, mayAsk);
+         if (!current) return;
+diff --git a/projects/yaarian/services/backend/src/safety/routes.ts b/projects/yaarian/services/backend/src/safety/routes.ts
+index 38e39010..a6fec5dd 100644
+--- a/projects/yaarian/services/backend/src/safety/routes.ts
++++ b/projects/yaarian/services/backend/src/safety/routes.ts
+@@ -58,17 +58,8 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
+         WHERE account_a = $1 AND account_b = $2 AND removed_at IS NULL RETURNING id
+       `, orderedPair(me, other));
+       await db.query("DELETE FROM consents WHERE friendship_id = ANY($1)", [removed.rows.map((row) => row.id)]);
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+       // Open talk requests of the pair end before its calls, by id (T-041 S6b2).
+       await endTalkRequestsBetween(db, deliver, delivery, me, other);
+-=======
+-      // Open talk requests of the pair end before its calls; closed_at may not lie before created_at.
+-      await db.query(`
+-        UPDATE talk_requests SET status = CASE WHEN expires_at <= clock_timestamp() THEN 'expired' ELSE 'withdrawn_block' END,
+-          closed_at = GREATEST(clock_timestamp(), created_at)
+-        WHERE status = 'pending' AND ((requester = $1 AND recipient = $2) OR (requester = $2 AND recipient = $1))
+-      `, [me, other]);
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+       // A held row is skipped (T-041 S5c2): its holder, a room repair for one, may keep it long. The block is stored all the
+       // same, and the loop of calls/must-end.ts ends the call.
+       const calls = await db.query<CallRow>(`
+diff --git a/projects/yaarian/services/backend/src/test-call-ends.ts b/projects/yaarian/services/backend/src/test-call-ends.ts
+index 784e28fe..f47b160e 100644
+--- a/projects/yaarian/services/backend/src/test-call-ends.ts
++++ b/projects/yaarian/services/backend/src/test-call-ends.ts
+@@ -1,28 +1,18 @@
+ // T-041 S5a: people and calls for the ending tests. Friend calls go through the real routes; a practice call is seeded.
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ import { createHash, randomUUID } from "node:crypto";
+ 
+ import { CLOSE_ACCOUNT_HEADER, EXISTING_ACCOUNT_HEADER, FriendRequest, RegisterResponse } from "@yaarian/shared";
+-=======
+-import { randomUUID } from "node:crypto";
+-
+-import { FriendRequest, RegisterResponse } from "@yaarian/shared";
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ import type { HTTPMethods } from "fastify";
+ import type { Pool } from "pg";
+ 
+ import type { buildApp } from "./app.js";
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ import { REGISTRATION_BUDGET_MS } from "./auth/replace.js";
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ import { seedPracticeCall } from "./test-practice-call.js";
+ 
+ export type Person = RegisterResponse;
+ export interface TestCall { id: string; caller: Person; callee: Person; friendshipId?: string; requestId?: string }
+ let counter = 0;
+ 
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+ // A closing waits for the key (0, 0), which belongs to the database and so to every suite of the test database: it can
+ // answer 503 for what another test file holds (F-T-041-1422). A test then asks again, as a person would who taps again:
+ // the app does not ask by itself. Only after a 503 that took that wait, which uses up a registration's whole budget: the
+@@ -45,8 +35,6 @@ export async function againOn503<T extends { statusCode: number }>(ask: () => Pr
+   }
+ }
+ 
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
+   const send = (method: HTTPMethods, url: string, by?: Person, payload?: object) => app.inject({ method, url,
+     ...(payload ? { payload } : {}), ...(by ? { headers: { authorization: `Bearer ${by.sessionToken}` } } : {}) });
+@@ -113,7 +101,6 @@ export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
+       client.release();
+     }
+   };
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+   // The closing of an account (T-048): its phone registers again and, if the account was used, names it. Returns the act,
+   // to be run when the test wants it.
+   const closing = async (who: Person, handle = `end_${++counter}`) => {
+@@ -129,7 +116,4 @@ export function callPeople(app: ReturnType<typeof buildApp>, pool: Pool) {
+     };
+   };
+   return { send, person, askFriend, action, block, enabled, friendCall, practiceCall, ringOut, whileHeld, closing };
+-=======
+-  return { send, person, askFriend, action, block, enabled, friendCall, practiceCall, ringOut, whileHeld };
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+ }
+diff --git a/projects/yaarian/services/backend/src/test-log-lines.ts b/projects/yaarian/services/backend/src/test-log-lines.ts
+index ea46b988..ba7bb3b0 100644
+--- a/projects/yaarian/services/backend/src/test-log-lines.ts
++++ b/projects/yaarian/services/backend/src/test-log-lines.ts
+@@ -18,11 +18,8 @@ export function capturedLog() {
+       seen = lines.length;
+       return codes;
+     },
+-<<<<<<< 7963f572c2165734cfdd70675660bb6998a18693
+     /** Everything logged, to look for what must not be there. */
+     text: () => lines.join("\n"),
+-=======
+->>>>>>> fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19
+     /** Forget what was logged so far. */
+     skip() { seen = lines.length; },
+   };

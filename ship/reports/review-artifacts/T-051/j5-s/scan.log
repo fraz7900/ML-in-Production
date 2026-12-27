@@ -1,0 +1,52 @@
+baseline 0 0
+safety/erase/ended.ts
+INSERT INTO account_erasures (account_id,asked_at,due_at) VALUES ($1,now(),now()+interval '30 days') server 1 J5 []
+INSERT INTO account_erasures (account_id,asked_at,due_at) VALUES ($1,now(),now()+interval '30 days') ON CONFLICT (account_id) DO UPDATE SET due_at=now() server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+DELETE FROM account_erasures WHERE EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+WITH d AS (DELETE FROM ONLY public.account_erasures RETURNING *) SELECT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+UPDATE account_erasures SET due_at=now() WHERE EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+TRUNCATE account_erasures server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+SELECT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1); DELETE FROM -- note
+ account_erasures server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+UPDATE accounts SET bio = '' WHERE NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 []
+UPDATE accounts SET bio = '' WHERE NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1 FOR UPDATE) server 2 J5 [
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'T-052 account_erasures mutated outside auth/small-clean.ts'
+]
+safety/erase/main.ts
+INSERT INTO account_erasures (account_id,asked_at,due_at) VALUES ($1,now(),now()+interval '30 days') server 1 J5 []
+INSERT INTO account_erasures (account_id,asked_at,due_at) VALUES ($1,now(),now()+interval '30 days') ON CONFLICT (account_id) DO UPDATE SET due_at=now() server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+DELETE FROM account_erasures WHERE EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+WITH d AS (DELETE FROM ONLY public.account_erasures RETURNING *) SELECT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+UPDATE account_erasures SET due_at=now() WHERE EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+TRUNCATE account_erasures server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+SELECT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1); DELETE FROM -- note
+ account_erasures server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+UPDATE accounts SET bio = '' WHERE NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 []
+UPDATE accounts SET bio = '' WHERE NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1 FOR UPDATE) server 2 J5 [
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'T-052 account_erasures mutated outside auth/small-clean.ts'
+]
+staff/decide.ts
+INSERT INTO account_erasures (account_id,asked_at,due_at) VALUES ($1,now(),now()+interval '30 days') server 0 J5 []
+INSERT INTO account_erasures (account_id,asked_at,due_at) VALUES ($1,now(),now()+interval '30 days') ON CONFLICT (account_id) DO UPDATE SET due_at=now() server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+DELETE FROM account_erasures WHERE EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+WITH d AS (DELETE FROM ONLY public.account_erasures RETURNING *) SELECT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+UPDATE account_erasures SET due_at=now() WHERE EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+TRUNCATE account_erasures server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+SELECT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1); DELETE FROM -- note
+ account_erasures server 1 J5 [ 'T-052 account_erasures mutated outside auth/small-clean.ts' ]
+UPDATE accounts SET bio = '' WHERE NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) server 1 J5 []
+UPDATE accounts SET bio = '' WHERE NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1 FOR UPDATE) server 7 J5 [
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'S5d-2 backend code takes no explicit account row lock (except S0-1 own-row NKU), DELETE, LOCK, upsert or deleted helper',
+  'T-052 account_erasures mutated outside auth/small-clean.ts',
+  'T-053 staff/decide.ts takes a lock besides the account key'
+]
