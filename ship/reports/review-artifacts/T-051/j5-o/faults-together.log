@@ -1,0 +1,29 @@
+== none | loaded: 0 -> 0 |      Tests  1 passed (1)
+== small-not-started | loaded: 0 -> 1 |      Tests  1 failed (1)
+   × J5a starts, recovers, and closes both maintenance jobs on one pool 1059ms
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+AssertionError: expected "startSmallClean" to be called 1 times, but got 0 times
+== erase-not-started | loaded: 0 -> 1 |      Tests  1 failed (1)
+   × J5a starts, recovers, and closes both maintenance jobs on one pool 1658ms
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+AssertionError: erase interval scheduled: expected undefined to be 60000 // Object.is equality
+== erase-not-closed | loaded: 0 -> 1 |      Tests  1 failed (1)
+   × J5a starts, recovers, and closes both maintenance jobs on one pool 1505ms
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+AssertionError: expected "clearInterval" to be called with arguments: [ …(1) ]
+== small-not-closed | loaded: 0 -> 1 |      Tests  1 failed (1)
+   × J5a starts, recovers, and closes both maintenance jobs on one pool 1975ms
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+AssertionError: expected "clearInterval" to be called with arguments: [ …(1) ]
+== one-after-the-other | loaded: 0 -> 1 |      Tests  1 passed (1)
+== close-error-swallowed | loaded: 0 -> 1 |      Tests  1 passed (1)
+== late-start | loaded: 0 -> 1 |      Tests  1 passed (1)
+== erase-word-missing | loaded: 0 -> 1 |      Tests  1 failed (1)
+   × J5a starts, recovers, and closes both maintenance jobs on one pool 5640ms
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+AssertionError: expected [ '{"error":"internal"}\n', …(14) ] to include '{"error":"erase_failed"}\n'
+== small-word-missing | loaded: 0 -> 1 |      Tests  1 failed (1)
+   × J5a starts, recovers, and closes both maintenance jobs on one pool 5701ms
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+AssertionError: expected [ '{"error":"internal"}\n', …(14) ] to include '{"error":"small_clean_failed"}\n'
+== wall-clock | loaded: 0 -> 1 |      Tests  1 passed (1)

@@ -1,0 +1,38 @@
+E staff beside a held step: {"suspend":"done 6 ms","ban":"done 6 ms","lift":"done 6 ms","emptyBio":"done 8 ms","read":"shown 16 ms","inForce":"shown 6 ms","preserve":"done 4 ms","find":"not_found 4 ms","closeAccount":"done 6 ms","invite":"done 6 ms","inviteDeleted":"done 7 ms"}
+E erase beside a held decision: 36 ms, words []; small 1 ms
+G ban to call end beside held erasing: 2563 ms; log lines: ["{\"error\":\"erase_failed\"}"]
+E staff beside a held step: {"suspend":"done 10 ms","ban":"done 9 ms","lift":"done 9 ms","emptyBio":"done 8 ms","read":"shown 27 ms","inForce":"shown 14 ms","preserve":"done 6 ms","find":"not_found 6 ms","closeAccount":"done 8 ms","invite":"done 8 ms","inviteDeleted":"done 8 ms"}
+E erase beside a held decision: 42 ms, words []; small 2 ms
+G ban to call end, erasing free: 1862, 2980, 3003, 3015 ms; held: 2687, 3003, 3005, 2985 ms; log lines: ["{\"error\":\"erase_failed\"}"]
+G stop with held erasing: 1 ms
+migrations: 41, objects made 91, twice: ["INDEX pending_talk_request_pair"]
+stop: a turn after the stop was asked, while a request is open, erased the due chat: true
+stop: the open request ended with 200
+scan: writes that pass: ["staff/decide.ts: joined string","staff/decide.ts: name in a constant","safety/erase/main.ts: joined string","safety/erase/main.ts: name in a constant","safety/erase/ended.ts: joined string","safety/erase/ended.ts: name in a constant"]
+stop: a turn after the stop was asked, while a request is open, erased the due chat: true
+stop: the open request ended with 200
+stop: a turn after the stop was asked, while a request is open, erased the due chat: true
+stop: the open request ended with 200
+stop: a turn after the stop was asked, while a request is open, erased the due chat: true
+stop: the open request ended with 200
+scan: writes that pass: ["staff/decide.ts: row lock inside EXISTS","staff/decide.ts: read glued to more","staff/decide.ts: joined string","staff/decide.ts: name in a constant","safety/erase/main.ts: row lock inside EXISTS","safety/erase/main.ts: read glued to more","safety/erase/main.ts: joined string","safety/erase/main.ts: name in a constant","safety/erase/ended.ts: row lock inside EXISTS","safety/erase/ended.ts: read glued to more","safety/erase/ended.ts: joined string","safety/erase/ended.ts: name in a constant"]
+insert: staff/decide.ts | plain insert | joined passes | server's own caught
+insert: staff/decide.ts | joined string | joined passes | server's own caught
+insert: staff/decide.ts | name in a constant | joined passes | server's own caught
+insert: safety/erase/main.ts | plain insert | joined passes | server's own caught
+insert: safety/erase/main.ts | joined string | joined passes | server's own caught
+insert: safety/erase/main.ts | name in a constant | joined passes | server's own caught
+insert: safety/erase/ended.ts | plain insert | joined passes | server's own caught
+insert: safety/erase/ended.ts | joined string | joined passes | server's own caught
+insert: safety/erase/ended.ts | name in a constant | joined passes | server's own caught
+scan: writes that pass: ["staff/decide.ts: joined string","staff/decide.ts: name in a constant","safety/erase/main.ts: joined string","safety/erase/main.ts: name in a constant","safety/erase/ended.ts: joined string","safety/erase/ended.ts: name in a constant"]
+insert2: staff/read.ts | untouched | joined passes | server's own passes
+insert2: staff/read.ts | plain insert | joined passes | server's own passes
+insert2: staff/read.ts | joined string | joined passes | server's own passes
+insert2: staff/read.ts | name in a constant | joined passes | server's own passes
+insert2: staff/decide.ts | untouched | joined passes | server's own caught
+insert2: staff/decide.ts | plain insert | joined passes | server's own caught
+insert2: safety/erase/main.ts | untouched | joined passes | server's own caught
+insert2: safety/erase/main.ts | plain insert | joined passes | server's own caught
+insert2: safety/erase/ended.ts | untouched | joined passes | server's own caught
+insert2: safety/erase/ended.ts | plain insert | joined passes | server's own caught

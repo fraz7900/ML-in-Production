@@ -1,0 +1,9 @@
+== none | loaded: 0 -> 0 |      Tests  1 failed | 105 passed (106)
+     × refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 29ms
+ FAIL  projects/yaarian/services/backend/src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604)
+AssertionError: expected '' to match /usage:/
+== wall-clock | loaded: 1 -> 2 |      Tests  2 failed | 104 passed (106)
+     × warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594) 7ms
+     × refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 27ms
+ FAIL  projects/yaarian/services/backend/src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594)
+AssertionError: expected [ Array(1) ] to deeply equal [ …(2) ]

@@ -1,0 +1,4 @@
+[["console.log(", "say("],
+["const reader = { staff: \"s1\" };", "const reader = { staff: \"s1\" };\nconst say = (...words: string[]) => appendFileSync(\"data/j5-o/measured.log\", `${words.join(\" \")}\\n`);"],
+["import { createHash } from \"node:crypto\";", "import { createHash } from \"node:crypto\";\nimport { appendFileSync } from \"node:fs\";"],
+["    expect(tick.length).toBe(1);\n    tick[0]![0]();", "    expect(tick.length).toBe(2); // the erasing loop and the notice sweep, both at once\n    for (const [run] of tick) run();"]]

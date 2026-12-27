@@ -1,0 +1,14 @@
+== one-after-the-other | loaded: 2 -> 3 |      Tests  3 failed | 1 passed (4)
+   × a close of the small job that fails keeps neither the other nor the pools from closing, and is told 239ms
+   × a close of the erase job that fails keeps neither the other nor the pools from closing, and is told 3100ms
+   × measures: while a stop waits for an open request, does a new erasing turn still begin? 5394ms
+ FAIL  data/j5-o/stop.probe.test.ts > a close of the small job that fails keeps neither the other nor the pools from closing, and is told
+== close-error-swallowed | loaded: 2 -> 3 |      Tests  2 failed | 2 passed (4)
+   × a close of the small job that fails keeps neither the other nor the pools from closing, and is told 226ms
+   × a close of the erase job that fails keeps neither the other nor the pools from closing, and is told 114ms
+ FAIL  data/j5-o/stop.probe.test.ts > a close of the small job that fails keeps neither the other nor the pools from closing, and is told
+ FAIL  data/j5-o/stop.probe.test.ts > a close of the erase job that fails keeps neither the other nor the pools from closing, and is told
+== late-start | loaded: 2 -> 3 |      Tests  1 failed | 3 passed (4)
+   × a late onReady hook, after the close began, starts neither job 157ms
+ FAIL  data/j5-o/stop.probe.test.ts > a late onReady hook, after the close began, starts neither job
+AssertionError: expected [ 'small', 'erase' ] to deeply equal []

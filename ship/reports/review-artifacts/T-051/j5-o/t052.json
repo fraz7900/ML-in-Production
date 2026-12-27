@@ -1,0 +1,66 @@
+{
+  "summary": "PASS. T-052 in the joined tree J5 at b7ad045f8461a63cf2d5a1bc76cc241a73854a31 against main 5327c9ca, fresh Opus, the joining only. No BLOCKER, no MAJOR, 5 MINOR (F-T-051-600 to 604; 601 and 604 new, the others pre-existing). Erasing and the small cleaning beside the server and the staff command: evidence of a report outlives its erased chat and can be read, kept and decided on; a banned account's chat is not erased, a lift makes it readable again; an account deleted while suspended, and a replaced account, come out right. With an erase step and a cleaning held open every staff act took 4 to 16 ms and none was refused as busy; with a staff decision held, an erase turn took 36 to 42 ms. ERASING off moves the line and erases nothing. On a maintenance pool of 3 with 30 held chats a ban ended the call after 1.9 to 3.0 s, the same with erasing held and free (the 3 s turn of the ending loop). Migrations: empty database and main's last (028) with data give the same schema, no message lost. No log line held an id, handle, text or code. Ten faults of my own in the hand-made places, each proven loaded: j5a-together notices six (a job not started, not closed, or silent), an older test the clock, and three are noticed by no test I ran (601, 602). Not verified: a stop that lands in the middle of an erase turn that is held; the whole suites; a container. The erasing job stays off until F7.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-051-600",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 458,
+      "title": "An erase turn can still begin after the stop was asked",
+      "evidence": "[ordinary mistake] Both jobs are closed only in onClose, which waits for open requests. Measured: while a stop waited for one open request, an erase turn whose timer came due began and erased a due chat. The request ended 200 and the stop was clean, so nothing is lost: the chat was due. By reading, both parts close their job at the same place (e13b55f1 app.ts:453, b5934c49 app.ts:445). The ending loop and the abandoned-call loop are told in preClose; these two could be too.",
+      "test": "data/j5-o/stop.probe.test.ts, 'measures: while a stop waits for an open request, does a new erasing turn still begin?'",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-601",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 458,
+      "title": "No test holds the joined close of the two jobs",
+      "evidence": "[ordinary mistake] The code is right: when either job's close fails, the other job and the pools still close and app.close() rejects with that error. This was written by hand in the joining (Promise.allSettled, and the throw after the pools). Two faults, each proven loaded, stay green in j5a-together and in app-wiring, small-clean, calls-must-end-app, and the shutdown tests I ran beside them (22 of 22): closing one after the other without allSettled, and swallowing the error. My probe turns red on both and can be taken over.",
+      "test": "data/j5-o/stop.probe.test.ts, the two cases 'a close of the ... job that fails keeps neither the other nor the pools from closing, and is told'; bash data/j5-o/faults.sh data/j5-o/stop.probe.test.ts one-after-the-other close-error-swallowed",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-602",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 439,
+      "title": "No test holds that a late start hook starts neither job",
+      "evidence": "[ordinary mistake] The code is right: both jobs start only inside if (!closeRequested). With the two starts moved outside it (proven loaded) j5a-together and the same older tests stay green; my probe turns red. Both parts already had their start inside this guard, and their own tests, which are among those I ran, do not notice it, so the gap is older than the joining.",
+      "test": "data/j5-o/stop.probe.test.ts, 'a late onReady hook, after the close began, starts neither job'; bash data/j5-o/faults.sh data/j5-o/stop.probe.test.ts late-start",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-603",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 70,
+      "title": "The list of who uses the maintenance pool leaves out both new jobs",
+      "evidence": "[missing context] The comment counts who draws on the pool of 3 (the first five can want 6) for the measurement of D-422. The small cleaning and the erase loop draw on it too and are not named; each part already left out its own. I measured no starvation. In the same way README.md line 86 says the chats of replaced accounts must be found by the line, for whoever erases by hand, while line 84 says ERASING=chats erases chats that ended for good, and my probe shows that it does so for a replaced account. That sentence stands in both parts too.",
+      "test": "By reading; for the behaviour data/j5-o/together.probe.test.ts, cases D and G",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-604",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 664,
+      "title": "The lock scan lets two files that only read add erasure rows",
+      "evidence": "[ordinary mistake] The joining put safety/erase/ended.ts and safety/erase/main.ts on the list of files that may read and insert. Both only read (they hold no write statement). A plain INSERT INTO account_erasures put into either passes the joined scan; before, any mention there was refused. Nothing is wrong in the tree today. The new exception for the exact EXISTS read lets none of my 12 other direct forms through, and widening it turns lock-sites.test.ts red. Two forms pass (a table name joined from two strings, or held in a constant), but in staff/read.ts they pass the server's own checker at e13b55f1 as well, so that limit is old. Independence: I tried the plain insert after the memory hook had shown me a title about a stricter insert check in another slice (srv4), so this may overlap with that work.",
+      "test": "data/j5-o/scan.probe.test.ts, 'a plain insert and the two string forms: joined checker and the server's own'; lines insert2 in data/j5-o/measured.log",
+      "decision": null
+    }
+  ]
+}

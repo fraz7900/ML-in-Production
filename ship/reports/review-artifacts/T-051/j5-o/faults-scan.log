@@ -1,0 +1,4 @@
+== wide-exists | loaded: 0 -> 1 |      Tests  1 failed | 64 passed (65)
+     × 522: refuses bio update with another subquery 4ms
+ FAIL  projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update with another subquery
+AssertionError: expected [ { …(4) } ] to deep equally contain ObjectContaining{…}
