@@ -1,0 +1,127 @@
+
+Preflight
+$ git ls-tree -r --name-only c137fb0e867eb73ab593b3354cd0a8880493c350 -- projects/yaarian/apps/mobile/a7c-check.tmp projects/yaarian/apps/mobile/src/screens/EraseFailedScreen.tsx
+[exit 0]
+$ git hash-object projects/yaarian/apps/mobile/a7c-check.tmp projects/yaarian/apps/mobile/src/screens/EraseFailedScreen.tsx
+f1fc745d18e56ae21b7a247cd26e30e03401ccc4
+85b8bea0cc74a3b87cd933b5f00d16043103f36e
+[exit 0]
+
+Step 1
+$ git show -s --format=%h %P %s HEAD
+7963f572 701b94a2ecae9412877f8cf6619a88fe14efc231 acbbdab66f15dfff667bc1e72ee9d4fcc45173af Merge the reviewed P2 main join into J5c
+[exit 0]
+$ git diff HEAD^1 HEAD
+[exit 0]
+
+Step 2 precondition
+$ git diff --quiet acbbdab6 fdbfc5f8
+[exit 0]
+
+Step 2
+$ git show -s --format=%h %P %s HEAD
+75dd7ff0 7963f572c2165734cfdd70675660bb6998a18693 fdbfc5f8f8b932ff25aacb9483e3e4f9235eda19 Record the P2 squash on main without changing the joined tree
+[exit 0]
+$ git diff HEAD^1 HEAD
+[exit 0]
+
+Step 3 conflict resolution
+$ git diff fdbfc5f8 -- PROJECT.md
+diff --git a/PROJECT.md b/PROJECT.md
+index f9cb2c2d..8f0ea059 100644
+--- a/PROJECT.md
++++ b/PROJECT.md
+@@ -158,7 +158,7 @@ Rules:
+   F-T-028-2044, F-T-028-2081) MUST be merged before the consent toggle is mounted or the Call button is switched on.
+   Until then a friend's concurrent write can change a viewer's request outcome or timing; both switches stay off.
+ - Interface lock: `packages/shared/**` changes only through the orchestrator, plus an Astra reviewer review (and an Opus second reviewer review, since the area is critical). Implementers who need a contract change stop and ask; they do not edit it.
+-- Privacy: no email, phone, real name, IP, device or location data in any client-visible payload, token, participant identity, display name, metadata or log line. All contract objects are strict, so unknown keys are rejected: the server checks every request and every reply it sends strictly, and its tests stay strict. One exception, on the app side only (D-260): the app may ignore unknown keys in server replies and events, so that an installed app keeps working when the server adds a field. It drops them, and never stores, shows or logs them. The backend logger must not record the request IP.
+-- Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety}/**`.
++- Privacy: no email, phone, real name, IP, device or location data in any client-visible payload, token, participant identity, display name, metadata or log line. All contract objects are strict, so unknown keys are rejected: the server checks every request and every reply it sends strictly, and its tests stay strict. One exception, on the app side only (D-260): the app may ignore unknown keys in server replies and events, so that an installed app keeps working when the server adds a field. It drops them, and never stores, shows or logs them. The backend logger must not record the request IP. One exception (D-544): the bio, at most 160 letters on the profile card, is the person's own words, and what they write about themselves there is shown as they wrote it. The app asks them to leave out their full name and where they live; app and server refuse links, addresses and phone numbers in it; it can be reported and staff can empty it; and it stands in no log line, push or token.
++- Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety,talk}/**`.
+ - Checks, run from `projects/yaarian/` after `npm ci`: `npm run typecheck`, `npm run lint`, `npm run test:m1`. Bring the stack up with `docker compose -f infra/docker-compose.yml up -d`. The repo-wide gate `bash scripts/check.sh` must still pass; it skips `projects/` for pytest, coverage and mypy, and skips `node_modules/` and `package-lock.json` for ruff and pre-commit.
+ - Task ids stay `T-NNN` with branches `agent/T-NNN-<slug>`. Milestone labels (e.g. `M1-A`) go in the task title.
+[exit 0]
+$ git diff 5327c9ca7263bcb29bbaa4c9c1f5277793e410fe -- PROJECT.md
+diff --git a/PROJECT.md b/PROJECT.md
+index bd293bf8..8f0ea059 100644
+--- a/PROJECT.md
++++ b/PROJECT.md
+@@ -159,6 +159,6 @@ Rules:
+   Until then a friend's concurrent write can change a viewer's request outcome or timing; both switches stay off.
+ - Interface lock: `packages/shared/**` changes only through the orchestrator, plus an Astra reviewer review (and an Opus second reviewer review, since the area is critical). Implementers who need a contract change stop and ask; they do not edit it.
+ - Privacy: no email, phone, real name, IP, device or location data in any client-visible payload, token, participant identity, display name, metadata or log line. All contract objects are strict, so unknown keys are rejected: the server checks every request and every reply it sends strictly, and its tests stay strict. One exception, on the app side only (D-260): the app may ignore unknown keys in server replies and events, so that an installed app keeps working when the server adds a field. It drops them, and never stores, shows or logs them. The backend logger must not record the request IP. One exception (D-544): the bio, at most 160 letters on the profile card, is the person's own words, and what they write about themselves there is shown as they wrote it. The app asks them to leave out their full name and where they live; app and server refuse links, addresses and phone numbers in it; it can be reported and staff can empty it; and it stands in no log line, push or token.
+-- Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety}/**`.
++- Critical paths (in `ship/critical_paths.txt`): `packages/shared/**`, plus `services/backend/src/{auth,rooms,calls,consent,safety,talk}/**`.
+ - Checks, run from `projects/yaarian/` after `npm ci`: `npm run typecheck`, `npm run lint`, `npm run test:m1`. Bring the stack up with `docker compose -f infra/docker-compose.yml up -d`. The repo-wide gate `bash scripts/check.sh` must still pass; it skips `projects/` for pytest, coverage and mypy, and skips `node_modules/` and `package-lock.json` for ruff and pre-commit.
+ - Task ids stay `T-NNN` with branches `agent/T-NNN-<slug>`. Milestone labels (e.g. `M1-A`) go in the task title.
+[exit 0]
+$ git diff --exit-code 5327c9ca7263bcb29bbaa4c9c1f5277793e410fe -- docs/threat-model.md projects/yaarian/infra/docker-compose.yml
+[exit 0]
+$ git diff --check HEAD
+[exit 0]
+Checked tracked files for conflict markers. None remain.
+
+Step 3
+$ git show -s --format=%h %P %s HEAD
+51428ddf 75dd7ff0b04d4a1d66dcb80303d3b9c0b8ec2228 5327c9ca7263bcb29bbaa4c9c1f5277793e410fe Merge the three main updates into J5c
+[exit 0]
+$ git diff --name-status HEAD^1 HEAD
+M	PROJECT.md
+M	docs/threat-model.md
+M	projects/yaarian/infra/docker-compose.yml
+[exit 0]
+$ git diff --name-status fdbfc5f8 origin/main
+M	PROJECT.md
+M	docs/threat-model.md
+M	projects/yaarian/infra/docker-compose.yml
+[exit 0]
+$ git diff --exit-code 5327c9ca7263bcb29bbaa4c9c1f5277793e410fe HEAD -- docs/threat-model.md projects/yaarian/infra/docker-compose.yml
+[exit 0]
+$ git diff --numstat 5327c9ca7263bcb29bbaa4c9c1f5277793e410fe HEAD -- PROJECT.md
+1	1	PROJECT.md
+[exit 0]
+
+Step 4
+$ git show -s --format=%h %P %s HEAD
+e01c88f9 51428ddfeda33b662c11ca730eb922dd4ef4d172 c137fb0e867eb73ab593b3354cd0a8880493c350 Merge the reviewed Yaarian app into J5c
+[exit 0]
+$ git diff --name-status c137fb0e867eb73ab593b3354cd0a8880493c350 HEAD -- projects/yaarian/apps/mobile
+[exit 0]
+$ git diff --name-status 701b94a2 HEAD -- projects/yaarian/services/backend
+[exit 0]
+$ git diff --name-status 701b94a2 HEAD -- projects/yaarian/packages/shared
+[exit 0]
+$ git diff --name-status 4967cfd0 HEAD -- projects/yaarian/packages/shared
+[exit 0]
+$ git status --short
+?? projects/yaarian/apps/mobile/a7c-check.tmp
+?? projects/yaarian/apps/mobile/src/screens/EraseFailedScreen.tsx
+[exit 0]
+$ git hash-object projects/yaarian/apps/mobile/a7c-check.tmp projects/yaarian/apps/mobile/src/screens/EraseFailedScreen.tsx
+f1fc745d18e56ae21b7a247cd26e30e03401ccc4
+85b8bea0cc74a3b87cd933b5f00d16043103f36e
+[exit 0]
+
+Clean mobile verification at e01c88f9
+Shard 1: 144 suites passed, 1 failed. 2,047 tests passed, 1 failed, 10 todo.
+Shard 2: 144 suites passed. 2,147 tests passed.
+Red: a7dFixes.test.ts, F-T-051-359, "the server's source has no other place that picks a word while it runs".
+The scanner counts seven dynamic HttpError expressions on c137fb0e and eight on the merge. The only added expression is auth/close-account.ts:90, which forwards error.status and error.code.
+
+Final verification at b7ad045f8461a63cf2d5a1bc76cc241a73854a31
+Only a7dFixes.test.ts differs from the reviewed app head under apps/mobile.
+$ git diff --exit-code 701b94a2 HEAD -- projects/yaarian/services/backend
+[exit 0, empty]
+$ git diff --exit-code 701b94a2 HEAD -- projects/yaarian/packages/shared
+[exit 0, empty]
+The server suite was carried over from J5b.
+
+The F-T-051-359 baseline passed in scratch with Jest's cache disabled.
+Duplicate forwarding saw 2 exact sites (expected 1). Changing the forwarded status saw 0 exact sites (expected 1). The added word-producing site saw 8 other sites (expected 7). All three faults failed the intended test. Logs hold the SHA-256 of each loaded source; the original archive files were restored and match the e01c88f9 blobs.
+
+Fresh git archive: clean2. Both untracked mobile paths were absent.
+App shard 1: 145 suites passed. 2,048 tests passed, 10 todo.
+App shard 2: 144 suites passed. 2,147 tests passed.
+Typecheck, lint, backend build, and offline Android and iOS Expo exports passed. Both Expo exports emitted Hermes bundles.
+The root check passed offline using Git metadata local to clean2: 69 passed in restack verification, then 83 passed and 1 skipped. The initial archive harness passed Git environment variables to temporary Git fixtures and failed during setup; its log is separate.

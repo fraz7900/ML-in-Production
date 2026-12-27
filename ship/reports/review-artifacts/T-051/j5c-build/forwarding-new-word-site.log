@@ -1,0 +1,37 @@
+services/backend/src/auth/close-account.ts SHA-256 a5e11d79a2b6714e1bbedc9b7c2fff8f830917d5c3ac211d7f70e5b09e120dfe
+exit 1
+
+> test
+> jest --passWithNoTests --runInBand --no-cache __tests__/a7dFixes.test.ts -t the server's source has no other place that picks a word while it runs
+
+FAIL __tests__/a7dFixes.test.ts
+  ● F-T-051-359: a word counts only with a status that the server sends it with › the server's source has no other place that picks a word while it runs
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 7
+    Received length: 8
+    Received array:  ["new HttpError(409, word, true)", "new HttpError(refusal.code === \"unauthorized\" ? 401 : 409,", "new HttpError(409, again.inLiveCall ? \"conflict\" : \"not_available\", false, \"busy\")", "new HttpError(409, reason, true) : new HttpError(409, \"not_accepted\", true, reason)", "new HttpError(409, eligibility.reason, true)", "new HttpError(409, mineBusy ? \"conflict\" : \"receiving_off\", true)", "new HttpError(refusal.code === \"unauthorized\" ? 401 : 409, refusal.code, false, refusal.logCode)", "new HttpError(STATUS[code] ?? 409, code, false, logCode)"]
+
+      233 |     const forwarding = "new HttpError(error.status, error.code, false, error.logCode)";
+      234 |     expect(sites.filter((site) => site === forwarding)).toHaveLength(1);
+    > 235 |     expect(sites.filter((site) => site !== forwarding)).toHaveLength(7);
+          |                                                         ^
+      236 |     expect(written.length).toBeGreaterThan(150);
+      237 |   });
+      238 |
+
+      at Object.toHaveLength (__tests__/a7dFixes.test.ts:235:57)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 16 skipped, 17 total
+Snapshots:   0 total
+Time:        4.735 s
+Ran all test suites matching __tests__/a7dFixes.test.ts with tests matching "the server's source has no other place that picks a word while it runs".
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/j5c/clean/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/j5c/clean/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --runInBand --no-cache __tests__/a7dFixes.test.ts -t 'the server'\''s source has no other place that picks a word while it runs'

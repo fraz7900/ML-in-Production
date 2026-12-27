@@ -1,0 +1,57 @@
+
+> test
+> jest --passWithNoTests --runInBand --shard=1/2
+
+FAIL __tests__/a7dFixes.test.ts
+  ● F-T-051-359: a word counts only with a status that the server sends it with › the server's source has no other place that picks a word while it runs
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 7
+    Received length: 8
+    Received array:  ["new HttpError(error.status, error.code, false, error.logCode)", "new HttpError(refusal.code === \"unauthorized\" ? 401 : 409,", "new HttpError(409, again.inLiveCall ? \"conflict\" : \"not_available\", false, \"busy\")", "new HttpError(409, reason, true) : new HttpError(409, \"not_accepted\", true, reason)", "new HttpError(409, eligibility.reason, true)", "new HttpError(409, mineBusy ? \"conflict\" : \"receiving_off\", true)", "new HttpError(refusal.code === \"unauthorized\" ? 401 : 409, refusal.code, false, refusal.logCode)", "new HttpError(STATUS[code] ?? 409, code, false, logCode)"]
+
+      229 |
+      230 |   it("the server's source has no other place that picks a word while it runs", () => {
+    > 231 |     expect([...source.matchAll(/new HttpError\((?!\d{3}, ")[^;\n]*/g)].map(([line]) => line)).toHaveLength(7);
+          |                                                                                               ^
+      232 |     expect(written.length).toBeGreaterThan(150);
+      233 |   });
+      234 |
+
+      at Object.toHaveLength (__tests__/a7dFixes.test.ts:231:95)
+
+
+Summary of all failing tests
+FAIL __tests__/a7dFixes.test.ts
+  ● F-T-051-359: a word counts only with a status that the server sends it with › the server's source has no other place that picks a word while it runs
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 7
+    Received length: 8
+    Received array:  ["new HttpError(error.status, error.code, false, error.logCode)", "new HttpError(refusal.code === \"unauthorized\" ? 401 : 409,", "new HttpError(409, again.inLiveCall ? \"conflict\" : \"not_available\", false, \"busy\")", "new HttpError(409, reason, true) : new HttpError(409, \"not_accepted\", true, reason)", "new HttpError(409, eligibility.reason, true)", "new HttpError(409, mineBusy ? \"conflict\" : \"receiving_off\", true)", "new HttpError(refusal.code === \"unauthorized\" ? 401 : 409, refusal.code, false, refusal.logCode)", "new HttpError(STATUS[code] ?? 409, code, false, logCode)"]
+
+      229 |
+      230 |   it("the server's source has no other place that picks a word while it runs", () => {
+    > 231 |     expect([...source.matchAll(/new HttpError\((?!\d{3}, ")[^;\n]*/g)].map(([line]) => line)).toHaveLength(7);
+          |                                                                                               ^
+      232 |     expect(written.length).toBeGreaterThan(150);
+      233 |   });
+      234 |
+
+      at Object.toHaveLength (__tests__/a7dFixes.test.ts:231:95)
+
+
+Test Suites: 1 failed, 144 passed, 145 total
+Tests:       1 failed, 10 todo, 2047 passed, 2058 total
+Snapshots:   0 total
+Time:        60.903 s
+Ran all test suites.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/j5c/clean/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/j5c/clean/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --runInBand --shard=1/2
