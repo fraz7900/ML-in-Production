@@ -321,6 +321,7 @@ export class SafetyOutbox implements ScopeOwned {
 
   /** Call when a screen starts a request; give the number back if it fails. */
   started(request: SafetyRequest): number {
+    if (this.closed) return 0;
     const key = keyOf(request);
     if (request.kind === "report" && request.report.text !== undefined) {
       const draft = this.scopedDrafts.get(draftKeyOf(request.report)) ?? this.drafts.get(personOf(request));
@@ -331,6 +332,7 @@ export class SafetyOutbox implements ScopeOwned {
     if (request.kind === "report") this.toBox((item) => item.request.kind === "report" && keyOf(item.request) !== key);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
     else this.said = this.said.filter((item) => item.gen !== undefined || keyOf(item.request) !== key);
+    if (this.closed) return 0;
     this.older.delete(key);
     this.written.set(key, this.clock + 1);
     return this.attempt(request);
@@ -466,7 +468,7 @@ export class SafetyOutbox implements ScopeOwned {
     if (block !== undefined) this.setSending(accountId, true);
     await Promise.all([
       block && this.sendAgain(block, person.name, blockPeer).then(() => this.setSending(accountId, false)),
-      report && this.reportUnderWay(true) ? this.sendAgain(report, person.name, blockPeer).finally(() => this.reportUnderWay(false)) : undefined,
+      !this.closed && report && this.reportUnderWay(true) ? this.sendAgain(report, person.name, blockPeer).finally(() => this.reportUnderWay(false)) : undefined,
     ]);
   }
 
@@ -508,7 +510,10 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
+    // The retry notices publish synchronously and a listener can close the box.
+    if (this.closed) return;
     const since = this.attempt(request);
+    if (this.closed) return;
     const key = keyOf(request);
     const marks = { at: this.written.get(key), open: this.refused.get(key) === false };
     let accepted = true;

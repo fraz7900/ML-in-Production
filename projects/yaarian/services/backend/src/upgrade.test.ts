@@ -152,13 +152,23 @@ describe.skipIf(skipDbTests)("upgrade requests that get no upgrade (requires com
   ])("lets go after the time limit where the answer never goes out: %s", { timeout: 100_000 }, async (_name, body) => {
     const app = build();
     app.get("/v1/test-stuck", async () => body ?? new Promise(() => undefined));
-    const acceptedAt = new Promise<number>((resolve) => app.server.once("connection", () => resolve(performance.now())));
+    let armedAt: number | undefined;
+    // Measure at the timeout call so a stall just before or after it cannot shift the start time.
+    app.server.prependOnceListener("upgrade", (_request, socket: Socket) => {
+      const setTimeout = socket.setTimeout;
+      socket.setTimeout = function (this: Socket, ...args: Parameters<Socket["setTimeout"]>) {
+        if (armedAt === undefined && args[0] > 0) armedAt = performance.now();
+        return setTimeout.apply(this, args);
+      };
+    });
     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck"), false);
     await waitForAcceptance(app);
     await pause(500);
     expect(await held(app)).toBe(1);
-    expect(await letGo(app, 3 * TEST_UPGRADE_LIMIT_MS)).not.toBeNull();
-    expect(performance.now() - await acceptedAt).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 500);
+    const released = await letGo(app, 3 * TEST_UPGRADE_LIMIT_MS);
+    if (armedAt === undefined) throw new Error("Server did not set the upgrade timeout");
+    expect(released).not.toBeNull();
+    expect(performance.now() - armedAt).toBeGreaterThan(TEST_UPGRADE_LIMIT_MS - 500);
   });
 
   it("keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer", async () => {
