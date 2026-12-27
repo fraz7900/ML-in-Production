@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f/after/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6f.test.ts (1 test | 1 failed) 1445ms
+   × F-T-052-731: warns when the query for due chats fails 1443ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:35:39
+   Duration  2.88s (tests 52%, transform 35%, import 12%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails
+AssertionError: expected [] to deeply equal [ 'erase_failed' ]
+
+- Expected
++ Received
+
+- [
+-   "erase_failed",
+- ]
++ []
+
+ ❯ src/safety/erase/f6f.test.ts:28:19
+     26|
+     27|     expect(listFailures).toBe(1);
+     28|     expect(words).toEqual(["erase_failed"]);
+       |                   ^
+     29|   } finally {
+     30|     await suite.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

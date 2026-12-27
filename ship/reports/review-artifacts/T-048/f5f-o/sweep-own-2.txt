@@ -1,0 +1,10 @@
+SURVIVES keyChat put+1 ran+7 Tests:       217 passed, 217 total
+killed   shownForNever put+1 ran+7 Tests:       48 failed, 169 passed, 217 total :: F-T-048-742: two late receipts in a row are both announced | F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change
+killed   besideForm put+1 ran+7 Tests:       19 failed, 198 passed, 217 total :: F-T-048-731: waiting thanks survives leaving by tab, shown thanks clears on tab change | 710: late thanks appears and is spoken once (arrives with a form open: true)
+killed   placeAtMount put+1 ran+7 Tests:       14 failed, 203 passed, 217 total :: F-T-048-790: fast profile load after rebuild says thanks once and keeps it (ios) | F-T-048-790: fast profile load after rebuild says thanks once and keeps it (android)
+killed   coverClaims1 put+1 ran+8 Tests:       6 failed, 211 passed, 217 total :: F-T-048-750: late thanks under cover (ios, failed line up) is silent while covered and said once both are gone | F-T-048-750: late thanks under cover (android, failed line up) is silent while covered and said once both are gone
+killed   quietKeepsLine put+1 ran+8 Tests:       1 failed, 216 passed, 217 total :: F-T-048-750: covered profile form clears its old failure line and closes silently when late answer arrives
+SURVIVES spokenOnlyFree put+1 ran+8 Tests:       217 passed, 217 total
+SURVIVES markSilent put+1 ran+9 Tests:       217 passed, 217 total
+killed   oldestWins put+1 ran+9 Tests:       5 failed, 212 passed, 217 total :: F-T-048-742: two late receipts in a row are both announced | F-T-048-753: second late thanks replacing a shown thanks under cover survives chat closing (ios)
+killed   retryBlockQuiet put+1 ran+9 Tests:       2 failed, 215 passed, 217 total :: 581 the server's own word, block.applied › during a Try again it counts as success although the answer is an error | F-T-048-760: failed Block retry after deliveredAfter still passes unseen=true

@@ -1,0 +1,103 @@
+{
+  "head": "637021c2b494def8f41ff0538d9112523d5ab50e",
+  "verdict": "PASS",
+  "summary": "PASS. Opus O, 998c7bee..637021c2. No new finding. The Block question, the chat-loss warning, the report-first hint and the report memory behave as at 998c7bee; the saved reproductions pass unchanged. F-T-052-700 is held now: the kept fault m11_onlyUnseen is killed. Simulated app only: no device, no real speech output, no live service, no full suite.",
+  "findings": [
+    {
+      "id": "F-T-052-671",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 372,
+      "title": "Returning to a known friend silently drops the chat-loss warning",
+      "evidence": "[ordinary mistake] Unchanged reproduction passes at 637021c2. ProfileScreen.tsx is not in the diff; what it reads from the outbox is unchanged.",
+      "test": "data/f5f-o/saved/s/probe.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-662",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 372,
+      "title": "At the next visit to a friend's profile the Block question does not say that the chat is lost, until the list answers again",
+      "evidence": "[ordinary mistake] Unchanged reproduction passes at 637021c2.",
+      "test": "data/f5f-o/saved/p_more.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-672",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 168,
+      "title": "The report-first hint follows unrelated sends and forgets a completed report",
+      "evidence": "[ordinary mistake] Unchanged reproduction passes at 637021c2. The changed accepted flag in sendAgain does not alter what is remembered as reported.",
+      "test": "data/f5f-o/saved/s/probe.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-660",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 419,
+      "title": "'If you want to report a message, do that first.' follows the open form, not the message",
+      "evidence": "[ordinary mistake] Unchanged reproduction (P8) passes at 637021c2.",
+      "test": "data/f5f-o/saved/q1.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-661",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 23,
+      "title": "On Android the chat warning that joins an open Block question comes in a live line that is already filled",
+      "evidence": "[ordinary mistake] Unchanged reproduction passes at 637021c2.",
+      "test": "data/f5f-o/saved/p_more.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-663",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 504,
+      "title": "Breaks of the new Block question and of the farewell go unnoticed",
+      "evidence": "[ordinary mistake] The tests that hold it are still there and pass at 637021c2; the diff removes no assertion. The old faults themselves were not planted again.",
+      "test": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-670",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 504,
+      "title": "Tests miss in-flight advice and live-line mounting",
+      "evidence": "[ordinary mistake] As 663: tests present and passing, old faults not planted again.",
+      "test": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-700",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5dApp.test.ts",
+      "line": 318,
+      "title": "The original m11 fault still passes the app tests for report memory",
+      "evidence": "[ordinary mistake] The kept fault m11_onlyUnseen, word for word, is killed by the test at f5dApp.test.ts:318.",
+      "test": "data/f5f-o/sweep-kept-0.txt",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/data/f6f/after/projects/yaarian/services/backend
+
+ ❯ src/build.test.ts (6 tests | 1 failed | 5 skipped) 4849ms
+   ❯ the built server (6)
+     × prints usage and exits 1 when the built erase command gets a wrong word 166ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  21:35:42
+   Duration  6.54s (tests 76%, transform 16%, import 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/build.test.ts > the built server > prints usage and exits 1 when the built erase command gets a wrong word
+AssertionError: expected { status: +0, signal: null, …(4) } to match object { status: 1, …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": 1,
++   "status": 0,
+    "stdout": "usage: erase check | dry-run | go-on [--yes]
+  ",
+  }
+
+ ❯ src/build.test.ts:92:20
+     90|       cwd: empty, encoding: "utf8", timeout: 10_000,
+     91|     });
+     92|     expect(result).toMatchObject({ status: 1, stdout: "usage: erase ch…
+       |                    ^
+     93|   });
+     94|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

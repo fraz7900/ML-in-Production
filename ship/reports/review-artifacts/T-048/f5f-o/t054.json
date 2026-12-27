@@ -1,0 +1,55 @@
+{
+  "head": "637021c2b494def8f41ff0538d9112523d5ab50e",
+  "verdict": "PASS",
+  "summary": "PASS. Opus O, 998c7bee..637021c2. No new finding. ProfileScreen.tsx and askedRequests.ts are not in the diff, and the saved reproductions pass unchanged. F-T-054-200, 220 and 221 stay in the backlog as known and were not judged again. Simulated app only: no device, no live service, no full suite.",
+  "findings": [
+    {
+      "id": "F-T-054-190",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 243,
+      "title": "Their request is named while mine is out, mine fails: 'They've already asked you.' is replaced by a network error with no button",
+      "evidence": "[ordinary mistake] Unchanged reproduction passes at 637021c2.",
+      "test": "data/f5f-o/saved/p_asked.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-191",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 284,
+      "title": "A friend's profile says 'You've sent a request. You'll be friends when they accept.' until the list answers",
+      "evidence": "[ordinary mistake] Unchanged reproductions pass at 637021c2.",
+      "test": "data/f5f-o/saved/p_asked.test.ts, saved/q4.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-192",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "line": 590,
+      "title": "Two breaks of the new lines at a failed send go unnoticed",
+      "evidence": "[ordinary mistake] The tests that hold them are present and pass at 637021c2. The old faults were not planted again.",
+      "test": "projects/yaarian/apps/mobile/__tests__/f5bApp.test.ts",
+      "decision": null
+    },
+    {
+      "id": "F-T-054-201",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/screens/ProfileScreen.tsx",
+      "line": 153,
+      "title": "An accepted request still tells the viewer to answer it",
+      "evidence": "[ordinary mistake] Unchanged reproductions pass at 637021c2.",
+      "test": "data/f5f-o/saved/s/more.test.ts, saved/q1.test.ts",
+      "decision": null
+    }
+  ]
+}

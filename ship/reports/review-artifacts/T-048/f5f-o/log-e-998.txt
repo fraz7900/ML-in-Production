@@ -1,0 +1,144 @@
+  console.log
+    E1 {"os":"ios","text":false,"second":"500","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":false,"second":"timeout","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":false,"second":"204","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":true,"second":"500","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":true,"second":"timeout","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":true,"second":"204","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":false,"second":"500","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":false,"second":"timeout","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":false,"second":"204","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":true,"second":"500","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":true,"second":"timeout","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":true,"second":"204","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5f-o/e.test.ts:47:13)
+
+
+FAIL ../../../../data/f5f-o/e.test.ts (12.054 s)
+  ● E1 sent again from the open form (ios, words false, second 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      49 |     expect(at).toEqual([2, 0]);
+      50 |     // Two answers of 204 may be two thanks (760). One 204 is one.
+    > 51 |     if (second !== "204") expect(out.end).toBe(1);
+         |                                           ^
+      52 |   },
+      53 | );
+      54 |
+
+      at toBe (../../../../data/f5f-o/e.test.ts:51:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 sent again from the open form (ios, words false, second timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      49 |     expect(at).toEqual([2, 0]);
+      50 |     // Two answers of 204 may be two thanks (760). One 204 is one.
+    > 51 |     if (second !== "204") expect(out.end).toBe(1);
+         |                                           ^
+      52 |   },
+      53 | );
+      54 |
+
+      at toBe (../../../../data/f5f-o/e.test.ts:51:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 sent again from the open form (android, words false, second 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      49 |     expect(at).toEqual([2, 0]);
+      50 |     // Two answers of 204 may be two thanks (760). One 204 is one.
+    > 51 |     if (second !== "204") expect(out.end).toBe(1);
+         |                                           ^
+      52 |   },
+      53 | );
+      54 |
+
+      at toBe (../../../../data/f5f-o/e.test.ts:51:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 sent again from the open form (android, words false, second timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      49 |     expect(at).toEqual([2, 0]);
+      50 |     // Two answers of 204 may be two thanks (760). One 204 is one.
+    > 51 |     if (second !== "204") expect(out.end).toBe(1);
+         |                                           ^
+      52 |   },
+      53 | );
+      54 |
+
+      at toBe (../../../../data/f5f-o/e.test.ts:51:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 8 passed, 12 total
+Snapshots:   0 total
+Time:        12.137 s
+Ran all test suites matching data/f5f-o/e\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

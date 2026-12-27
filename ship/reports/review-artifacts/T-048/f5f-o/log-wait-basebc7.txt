@@ -1,0 +1,80 @@
+  console.log
+    ios 403 { visible: false, said: 0 } YaarianSomething went wrong. Please try again.Try againSign out on this phone { id: 1, said: false }
+
+      at Object.log (../../../../data/f5f-o/saved/wait.test.ts:60:14)
+
+  console.log
+    ios nested [ [ true, null ], [ true, null ] ]
+
+      at Object.log (../../../../data/f5f-o/saved/wait.test.ts:74:12)
+
+  console.log
+    android 403 { visible: false, said: 0 } YaarianSomething went wrong. Please try again.Try againSign out on this phone { id: 1, said: false }
+
+      at Object.log (../../../../data/f5f-o/saved/wait.test.ts:60:14)
+
+  console.log
+    android nested [ [ true, null ], [ true, null ] ]
+
+      at Object.log (../../../../data/f5f-o/saved/wait.test.ts:74:12)
+
+
+FAIL ../../../../data/f5f-o/saved/wait.test.ts (7.073 s)
+  ● ios 403
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      61 |      await press(app,"Sign out on this phone");await press(app,"Sign out for good");await app.pass();
+      62 |      expect(scope).not.toBe(q.owner.scopes.current());
+    > 63 |      expect(before).toEqual({visible:true,said:1});return;
+         |                     ^
+      64 |    }
+      65 |    if(route==="dual"){
+      66 |      await extra.pass();expect(said()).toBe(1);
+
+      at Object.toEqual (../../../../data/f5f-o/saved/wait.test.ts:63:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android 403
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "said": 1,
+    -   "visible": true,
+    +   "said": 0,
+    +   "visible": false,
+      }
+
+      61 |      await press(app,"Sign out on this phone");await press(app,"Sign out for good");await app.pass();
+      62 |      expect(scope).not.toBe(q.owner.scopes.current());
+    > 63 |      expect(before).toEqual({visible:true,said:1});return;
+         |                     ^
+      64 |    }
+      65 |    if(route==="dual"){
+      66 |      await extra.pass();expect(said()).toBe(1);
+
+      at Object.toEqual (../../../../data/f5f-o/saved/wait.test.ts:63:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 6 passed, 8 total
+Snapshots:   0 total
+Time:        7.152 s
+Ran all test suites matching f5f-o/saved/wait\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

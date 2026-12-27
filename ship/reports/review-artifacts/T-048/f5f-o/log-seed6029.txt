@@ -1,0 +1,65 @@
+
+FAIL ../../../../data/f5f-o/c.test.ts (11.49 s)
+  ● seed 6029
+
+    {"os":"android","seed":6029,"said":4,"expected":3,"underCover":1,"fromStart":0}
+    send2[] said 0/0
+    31s[] said 0/0
+    back[] said 0/0
+    send0[] said 0/0
+    rebuild0[] said 0/0
+    Friends[] said 0/0
+    open[] said 0/0
+    send1[] said 0/0
+    profile[] said 0/0
+    31s[] said 0/0
+    send0[] said 0/0
+    back[] said 0/0
+    again[] said 0/0
+    rebuild0[] said 0/0
+    Friends[] said 0/0
+    open[] said 0/0
+    send2[] said 0/0
+    back[] said 0/0
+    answer[true] said 1/1 S
+    Friends[] said 1/1 S
+    open[] said 1/1
+    send2[] said 1/1
+    fail[] said 1/1
+    answer[true] said 1/2 W
+    cover[] said 1/2 W
+    31s[false] said 2/2 W
+    answer[true] said 2/2 W
+    rebuild1[] said 3/2 S
+    suspend0[] said 3/2 S
+    31s[] said 3/2 S
+    Friends[] said 3/2 S
+    open[] said 3/2
+    send1[] said 3/2
+    31s[] said 3/2
+    answer[true] said 4/3
+    back[] said 4/3
+    31s[] said 4/3
+    31s[] said 4/3
+    profile[] said 4/3
+    suspend1[] said 4/3
+    profile[] said 4/3
+
+      112 |       await app.pass(1000);
+      113 |       const out = JSON.stringify({ os, seed, said: ears.said(), expected, underCover: ears.underCover(), fromStart: ears.filledFromStart() });
+    > 114 |       if (ears.said() !== expected || ears.underCover() !== knownUnder || ears.filledFromStart() !== 0) throw new Error(`${out}\n${log.join("\n")}`);
+          |                                                                                                               ^
+      115 |       const waits = box.getWaitingThanks();
+      116 |       if (waits !== null && !waits.said && !box.hasOpenForm()) throw new Error(`waits for ever ${out}\n${log.join("\n")}`);
+      117 |       if (seenNow(app) && has("Settings")) { await press(app, "Settings"); expect(seenNow(app)).toBe(false); expect(ears.said()).toBe(expected); }
+
+      at Object.<anonymous> (../../../../data/f5f-o/c.test.ts:114:111)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 29 skipped, 30 total
+Snapshots:   0 total
+Time:        11.571 s
+Ran all test suites matching data/f5f-o/c\.test with tests matching "seed 6029".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
