@@ -1,0 +1,181 @@
+import { randomUUID } from "node:crypto";
+import { writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+
+import { newOpaqueId } from "@yaarian/shared";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { buildApp } from "./app.js";
+import { lockPairKeys } from "./db.js";
+import { idleMedia } from "./pair-lock-harness.js";
+import { callPeople, type Person } from "./test-call-ends.js";
+import { isolatedDatabase, skipDbTests } from "./test-db.js";
+
+const missing = [404, '{"error":"not_found"}'];
+const wire = (reply: { statusCode: number; body: string }) => [reply.statusCode, reply.body];
+const save = async (name: string, data: unknown) => {
+  const directory = process.env.T1_REPLY_LOG_DIR;
+  if (directory) await writeFile(`${directory}/${name}.json`, JSON.stringify(data, null, 2));
+};
+const routes = ["chat GET", "chat POST", "v1 GET", "v1 PUT", "v2 GET", "v2 PUT", "v2 confirm",
+  "v3 GET", "v3 PUT", "v3 confirm", "call create"] as const;
+type Route = typeof routes[number];
+
+describe.skipIf(skipDbTests)("T1 open friendship routes", () => {
+  let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
+  let app: ReturnType<typeof buildApp>;
+  let people: ReturnType<typeof callPeople>;
+  beforeAll(async () => {
+    suite = await isolatedDatabase();
+    app = buildApp({ ...suite, media: idleMedia, config: {
+      ...suite.config, CONSENT_V3_ENABLED: true, FRIEND_CALLS_ENABLED: true, CALL_RING_TIMEOUT_SECONDS: 60,
+    } });
+    people = callPeople(app, suite.pool);
+  });
+  afterAll(async () => {
+    try { await app?.close(); } finally { await suite?.close(); }
+  });
+
+  const ask = (route: Route, who: Person, friendshipId: string) => {
+    const headers = { authorization: `Bearer ${who.sessionToken}`, "consent-writer": randomUUID() };
+    if (route === "call create") return app.inject({ method: "POST", url: "/v1/calls", headers, payload: { friendshipId } });
+    const [version, verb] = route.split(" ");
+    const chat = version === "chat";
+    const confirm = verb === "confirm";
+    const method = verb === "GET" ? "GET" : confirm || chat ? "POST" : "PUT";
+    const url = `/${chat ? "v1" : version}/friendships/${friendshipId}/${chat ? "messages" : "call-consent"}${confirm ? "/confirm" : ""}`;
+    const update = { friendshipId, enabled: true };
+    const payload = confirm ? { receipt: `cr1_${"a".repeat(341)}A` }
+      : chat ? { friendshipId, text: "hello" }
+      : version === "v3" ? { ...update, writer: randomUUID(), op: randomUUID(), writeSeq: 1, base: 0, era: 1 }
+      : update;
+    return app.inject({ method, url, headers, ...(method === "GET" ? {} : { payload }) });
+  };
+  const pair = async () => {
+    const viewer = await people.person();
+    const peer = await people.person();
+    return { viewer, peer, id: await people.enabled(viewer, peer), accounts: [viewer.accountId, peer.accountId] };
+  };
+  const unfriend = (id: string) =>
+    suite.pool.query("UPDATE friendships SET removed_at = clock_timestamp() WHERE id = $1", [id]);
+
+  it("answers with the same status and body for all unavailable friendships", async () => {
+    const open = await pair();
+    const blocked = await pair();
+    expect((await people.block(blocked.peer, blocked.viewer)).statusCode).toBe(204);
+    const unfriended = await pair();
+    await unfriend(unfriended.id);
+    const closed = await pair();
+    expect((await people.send("DELETE", "/v1/account", closed.peer)).statusCode).toBe(200);
+    const cases = [
+      ["stranger", await people.person(), open.id], ["unknown", open.viewer, newOpaqueId("fshp")],
+      ["blocked", blocked.viewer, blocked.id], ["unfriended", unfriended.viewer, unfriended.id], ["closed", closed.viewer, closed.id],
+    ] as const;
+    const record = async (route: Route, [reason, viewer, id]: typeof cases[number]) => {
+      const started = performance.now();
+      const reply = wire(await ask(route, viewer, id));
+      return { reason, route, reply, elapsed: Math.round(performance.now() - started) };
+    };
+    const table = [];
+    for (const route of routes.filter((route) => !route.startsWith("v3 "))) {
+      for (const scenario of cases) table.push(await record(route, scenario));
+    }
+    // Interleave viewers to stay within admission's per-account limits during the two-second reply hold.
+    const v3 = routes.filter((route) => route.startsWith("v3 ")).flatMap((route) => cases.map((scenario) => ({ route, scenario })));
+    const batchSize = process.env.T1_SERIAL_REPLIES === "1" ? 1 : 4;
+    for (let start = 0; start < v3.length; start += batchSize) {
+      table.push(...await Promise.all(v3.slice(start, start + batchSize).map(({ route, scenario }) => record(route, scenario))));
+    }
+    await save("friendship-replies", table);
+    for (const { reason, route, reply, elapsed } of table) {
+      expect(reply, `${route}, ${reason}`).toEqual(missing);
+      if (route.startsWith("v3 ")) expect(elapsed, `${route}, ${reason}`).toBeGreaterThanOrEqual(1950);
+    }
+  }, 45_000);
+
+  it("preserves accept replies after cancel, a live ring on a removed friendship, and block", async () => {
+    const replies = [];
+    // T-027 has an unfriend contract but no route on this base. This fixture leaves the ring live.
+    for (const end of ["cancel", "live call, closed pair", "block"]) {
+      const { caller, callee, id, friendshipId } = await people.friendCall("ringing");
+      if (end === "cancel") expect((await people.action(caller, id, "cancel")).statusCode).toBe(200);
+      else if (end === "block") expect((await people.block(caller, callee)).statusCode).toBe(204);
+      else {
+        if (!friendshipId) throw new Error("test ring has no friendship");
+        await unfriend(friendshipId);
+      }
+      replies.push({ end, reply: wire(await people.action(callee, id, "accept")) });
+    }
+    await save("accept-replies", replies);
+    expect(replies).toMatchObject([
+      { end: "cancel", reply: [409, '{"error":"conflict"}'] },
+      { end: "live call, closed pair", reply: [409, '{"error":"not_accepted"}'] },
+      { end: "block", reply: [409, '{"error":"conflict"}'] },
+    ]);
+  }, 15_000);
+
+  it.each(routes)("%s waits for an open pair and skips the key for an ended pair", async (route) => {
+    const { id, viewer, accounts } = await pair();
+    const { whileHeld } = people;
+    const opened = await whileHeld((db) => lockPairKeys(db as Parameters<typeof lockPairKeys>[0], accounts, "exclusive"),
+      () => ask(route, viewer, id));
+    expect(opened.statusCode).toBe(route.endsWith("confirm") ? 409 : route === "chat POST" || route === "call create" ? 201 : 200);
+    await unfriend(id);
+    const holder = await suite.pool.connect();
+    const release = new AbortController();
+    let running: ReturnType<typeof ask> | undefined;
+    try {
+      await holder.query("BEGIN");
+      await lockPairKeys(holder, accounts, "exclusive");
+      const pid = (await holder.query<{ pid: number }>("SELECT pg_backend_pid() AS pid")).rows[0]?.pid;
+      running = ask(route, viewer, id);
+      const blocked = async () => {
+        while (!release.signal.aborted) {
+          const wait = await suite.pool.query("SELECT 1 FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid))", [pid]);
+          if (wait.rowCount) return "waited";
+          await delay(10);
+        }
+      };
+      expect(await Promise.race([running.then(wire), blocked()]), route).toEqual(missing);
+    } finally {
+      release.abort();
+      await holder.query("ROLLBACK");
+      holder.release();
+      await running;
+    }
+  }, 12_000);
+
+  const eraseWhileWaiting = async (route: Route, eraseFriendship: boolean) => {
+    const { viewer, id, accounts } = await pair();
+    let remove: () => Promise<void> = async () => { throw new Error("test did not establish the pair lock"); };
+    const reply = await people.whileHeld(async (db) => {
+      await lockPairKeys(db as Parameters<typeof lockPairKeys>[0], accounts, "exclusive");
+      remove = async () => {
+        await db.query("UPDATE friendships SET removed_at = clock_timestamp() - interval '49 hours' WHERE id = $1", [id]);
+        for (const table of ["consent_ops", "consent_writers", "consents", "consent_owners", "pair_notice"]) {
+          await db.query(`DELETE FROM ${table} WHERE friendship_id = $1`, [id]);
+        }
+        if (eraseFriendship) {
+          await db.query("DELETE FROM messages WHERE friendship_id = $1", [id]);
+          await db.query("DELETE FROM friendships WHERE id = $1", [id]);
+        }
+      };
+    }, () => ask(route, viewer, id), () => remove());
+    expect(wire(reply)).toEqual(missing);
+  };
+  it.each(routes)("%s answers 404 when its friendship vanishes during the wait", async (route) => {
+    await eraseWhileWaiting(route, true);
+  });
+  it.each(routes.filter((route) => /^v[123] /.test(route)))("%s answers 404 when S4 clears consent during the wait", async (route) => {
+    await eraseWhileWaiting(route, false);
+  });
+
+  it("accept answers 404 when the call vanishes during the wait", async () => {
+    const { caller, callee, id } = await people.friendCall("ringing");
+    const reply = await people.whileHeld(async (db) => {
+      await lockPairKeys(db as Parameters<typeof lockPairKeys>[0], [caller.accountId, callee.accountId], "exclusive");
+      await db.query("DELETE FROM calls WHERE id = $1", [id]);
+    }, () => people.action(callee, id, "accept"));
+    expect(wire(reply)).toEqual(missing);
+  });
+});
