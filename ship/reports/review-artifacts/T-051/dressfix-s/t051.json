@@ -1,0 +1,102 @@
+{
+  "summary": "PASS at faa74ed440f68e16ea6e5947b8979b98abc948d1 against 2657a48ed68b3435ad5866e65c234d55a1ecb6da. F-T-051-701 through 707 fixed as scoped. One pre-existing MINOR clarification on terminal calls. Four focused tests passed. One loaded ordering fault failed as expected. See REPLAY.md.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-051-701",
+      "severity": "MAJOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/friends.ts",
+      "line": 189,
+      "title": "A recipient can still get a voice invitation while friend calls are off",
+      "evidence": "[missing context] Both the snapshot and the locked recheck pass the startup flag to checkCreate. The only insert follows both. Disabled voice_later returns 400 after visibility and before friendship, without storage or delivery. Ordinary and enabled requests succeed. Moving the guard below the friendship check failed the new test at line 77.",
+      "test": "data/dressfix-s/REPLAY.md (baseline.log and late.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-702",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 218,
+      "title": "The HTTP table excludes a supported profile field",
+      "evidence": "[ordinary mistake] The PUT row includes the optional bio. src/profiles.ts:42–52 distinguishes omission, null and replacement.",
+      "test": "data/dressfix-s/REPLAY.md (code comparison)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-703",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 441,
+      "title": "The working directory changes for staff and erase commands without an instruction",
+      "evidence": "[ordinary mistake] README lines 441 and 466 name the backend directory. tsconfig.build.json includes both CLI entry points, Dockerfile:40 sets that working directory and src/staff/main.ts:46–68 checks the staff name, settings and migration list.",
+      "test": "data/dressfix-s/REPLAY.md (code comparison)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-704",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 68,
+      "title": "Copying the grouped staff code directly into the HTTP header loses the invitation attempt",
+      "evidence": "[ordinary mistake] src/staff/menu.ts:10–29,293–305 formats the code once in groups of four under option 3. src/auth/invitations.ts:36 validates the compact shared format. RegisterScreen.tsx:89 uses readInvitationCode, which strips spaces before the client sends the header.",
+      "test": "data/dressfix-s/REPLAY.md (code comparison)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-705",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 186,
+      "title": "The sample needs an explicit local launch sequence",
+      "evidence": "[ordinary mistake] The ordered steps use a fresh database without seed and the same external settings for each process. The backend build also compiles shared. src/index.ts starts maintenance, src/app.ts:307,373,476 covers readiness, migration and loopback binding, and config.ts defaults to 3000. Both operator entry points match the output paths.",
+      "test": "data/dressfix-s/REPLAY.md (code comparison)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-706",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 216,
+      "title": "The HTTP reference omits routes needed to verify a barred account and disabled practice",
+      "evidence": "[ordinary mistake] src/app.ts:332–341 registers account status, consent and talk routes. src/consent/routes.ts:97–113,149–166 and src/talk/{reads,routes}.ts match the added verbs and paths. src/talk/facts.ts:201 prioritizes practice_off independently of requestsOn.",
+      "test": "data/dressfix-s/REPLAY.md (code comparison)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-707",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 78,
+      "title": "Disabled-call examples need an existing-call qualification",
+      "evidence": "[ordinary mistake] The README now distinguishes unknown IDs from existing calls and preferences from availability. See src/calls/terminal.ts:16–19, src/rooms/mint-precheck.ts:24–26, src/calls/routes.ts:512,612 and src/consent/routes.ts:117–216. The separate terminal-state exception is F-T-051-731.",
+      "test": "data/dressfix-s/REPLAY.md (code comparison)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-731",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/README.md",
+      "line": 78,
+      "title": "An existing friend call can already be terminal",
+      "evidence": "[ordinary mistake] The callee got 409 not_accepted while ringing, then 409 conflict for the same ID after cancellation. src/calls/routes.ts:595 takes the terminal path before the switch. src/calls/terminal.ts:31–35 returns conflict for cancelled calls and ring_expired for expired calls. src/rooms/eligibility.ts:140–143 also gives expired friend calls 403 ring_expired. Qualify the stated not_accepted responses as applying to live calls for the appropriate participant. The base already generalized these responses. The requested unknown-ID distinction works.",
+      "test": "data/dressfix-s/REPLAY.md (terminal.log, run.cjs and review.mjs)",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ❯ src/voice-question-off.test.ts (4 tests | 1 failed) 1574ms
+   ❯ voice friend-request prompt (4)
+     × refuses the voice prompt before checking for an existing friendship with calls off 69ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  08:44:19
+   Duration  2.38s (tests 69%, transform 19%, import 12%)
+
+S-LATE-EXECUTED
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > refuses the voice prompt before checking for an existing friendship with calls off
+AssertionError: expected 409 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 409
+
+ ❯ src/voice-question-off.test.ts:77:31
+     75|
+     76|     const denied = await request(sender!, recipient!.accountId);
+     77|     expect(denied.statusCode).toBe(400);
+       |                               ^
+     78|     expect(denied.json()).toEqual({ error: "invalid_request" });
+     79|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
