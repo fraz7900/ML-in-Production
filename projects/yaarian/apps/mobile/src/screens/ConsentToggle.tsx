@@ -4,6 +4,7 @@ import { Switch, Text, View } from "react-native";
 
 import type { SessionScope } from "../sync/sessionScope";
 import { Notice } from "../ui/kit";
+import { useText } from "../ui/useStyles";
 import { consentSyncFor, type ConsentSyncSnapshot } from "../viewmodel/consentSync";
 
 /** Calling itself ships later (T-015); only the private per-friend setting exists in this build. */
@@ -21,6 +22,7 @@ const NO_SYNC = { subscribe: () => () => undefined, getSnapshot: (): ConsentSync
  * the screen never cancels a pending change and a second mount never creates a second queue (F-T-023-154).
  */
 export function ConsentToggle({ scope, friendship }: { scope: SessionScope; friendship: Friendship }) {
+  const look = useText();
   const sync = consentSyncFor(scope, friendship.id);
   const snapshot = useSyncExternalStore(sync?.subscribe ?? NO_SYNC.subscribe, sync?.getSnapshot ?? NO_SYNC.getSnapshot);
 
@@ -37,7 +39,7 @@ export function ConsentToggle({ scope, friendship }: { scope: SessionScope; frie
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Switch accessibilityLabel="Calls with this friend" disabled={!view.enabled} value={view.checked} onValueChange={(value) => sync.flip(value)} />
-        <Text>Calls with {friendship.friendHandle}</Text>
+        <Text style={[look.body, { flexShrink: 1 }]}>Calls with {friendship.friendHandle}</Text>
       </View>
       <Notice text={view.note} />
       <Notice text={checking ? CHECKING_TEXT : null} />

@@ -39,14 +39,14 @@ function shippedNative(): NativeCallDeps {
  * anything else is sent). Null once the scope is draining or closed.
  */
 export function callRuntimeFor(scope: SessionScope, options: CallScopeOptions): CallRuntime | null {
-  return scope.owned("calls", () =>
+  return scope.owned("calls", ({ api }) =>
     createCallRuntime({
-      api: createCallApi(scope.api, { environment: options.environment }),
-      practiceApi: createPracticeCallApi(scope.api),
+      api: createCallApi(api, { environment: options.environment }),
+      practiceApi: createPracticeCallApi(api),
       bus: scope.bus,
       selfId: options.selfId,
       environment: options.environment,
-      blockPeer: (peerId) => scope.api.block({ accountId: peerId }),
+      blockPeer: (peerId) => api.block({ accountId: peerId }),
       native: options.native ?? shippedNative(),
       now: options.now ?? Date.now,
       setTimer: options.setTimer ?? defaultSchedule,

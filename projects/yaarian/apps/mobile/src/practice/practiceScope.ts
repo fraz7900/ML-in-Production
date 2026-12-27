@@ -32,10 +32,10 @@ export interface PracticeScopeOptions {
 export function practiceRuntimeFor(scope: SessionScope, options: PracticeScopeOptions): PracticeSession | null {
   const { selfId, calls, now = Date.now, setTimer = defaultSchedule } = options;
   if (!PRACTICE_SCREENS_ENABLED || calls === null) return null;
-  return scope.owned("practice", () => {
+  return scope.owned("practice", ({ api: client }) => {
     const { controller } = calls;
-    const server = createPracticeCallApi(scope.api);
-    const api = createPracticeApi(scope.api);
+    const server = createPracticeCallApi(client);
+    const api = createPracticeApi(client);
     const own = createOwnState(api.ownState, api.setRequests);
     const answerJoiner = createAnswerJoiner({
       calls: controller,
@@ -52,7 +52,7 @@ export function practiceRuntimeFor(scope: SessionScope, options: PracticeScopeOp
       now,
       setTimer,
       joiner: answerJoiner,
-      readProfile: (accountId) => scope.api.getProfile(accountId),
+      readProfile: (accountId) => client.getProfile(accountId),
       subscribeBlocks: (listener) => controller.subscribeBlocks(listener),
     });
     const askJoiner = createAskJoiner({

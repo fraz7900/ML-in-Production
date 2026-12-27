@@ -16,9 +16,10 @@ import { SignedInApp } from "./src/SignedInApp";
 import { Button, Notice, Screen } from "./src/ui/kit";
 import { SaidError } from "./src/ui/SaidError";
 import { useLeaveQuestion } from "./src/ui/useLeaveQuestion";
+import { themed, useColours } from "./src/ui/useStyles";
 import { GIVE_UP, MAKE_NEW_ACCOUNT, STORAGE_CLEAR_TEXT, STORAGE_READ_TEXT, TRY_AGAIN } from "./src/viewmodel/accountTexts";
 import { overlayShown } from "./src/viewmodel/callUi";
-import { DELETE_UNKNOWN_TEXT } from "./src/viewmodel/deletionTexts";
+import { DELETE_ENTRY, DELETE_UNKNOWN_TEXT } from"./src/viewmodel/deletionTexts";
 
 export interface AppRootProps {
   origins: { http: string; ws: string };
@@ -27,6 +28,8 @@ export interface AppRootProps {
   /** The build environment (null when unknown: call credentials then fail closed). */
   environment?: AppEnvironment | null;
 }
+
+const useStyles = themed((c) => ({ waiting: { flex: 1, justifyContent: "center", backgroundColor: c.page } }));
 
 /** The signed-in or signed-out app for an already validated backend origin. */
 export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRootProps) {
@@ -37,6 +40,8 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   const updateState = useSyncExternalStore(update.subscribe, update.getState);
 
   useEffect(() => screenShown(), [screenShown]);
+  const styles = useStyles();
+  const colour = useColours();
 
   useEffect(
     () =>
@@ -47,14 +52,14 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     [auth, update],
   );
 
-  const leaving = useLeaveQuestion(view, auth.getView);
+  const leaving = useLeaveQuestion(view, auth.getView, auth.forgottenCount);
   const { question } = leaving;
 
   const { state } = view;
   if (state.kind === "loading") {
     return (
-      <View style={{ flex: 1, justifyContent: "center" }}>
-        <ActivityIndicator />
+      <View style={styles.waiting}>
+        <ActivityIndicator color={colour.action} />
       </View>
     );
   }
@@ -85,9 +90,18 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
   }
   if (state.kind === "signingOut") {
     if (!state.failed) {
+      // A slow clearing does not keep the good news back; registration waits for its end (F-T-052-253).
+      if (view.error !== null) {
+        return (
+          <Screen title="Yaarian">
+            <SaidError text={view.error} good />
+            <ActivityIndicator color={colour.action} />
+          </Screen>
+        );
+      }
       return (
-        <View style={{ flex: 1, justifyContent: "center" }}>
-          <ActivityIndicator />
+        <View style={styles.waiting}>
+          <ActivityIndicator color={colour.action} />
         </View>
       );
     }
@@ -155,13 +169,30 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
     );
   // Instead of the whole app, so that no screen, notice or sound of it comes through; its socket closes with it.
   if (view.barred !== null) {
+    // The yes counts for the account it was asked about, and only while that one is still suspended (F-T-053-361).
+    const signOutBarred = () => {
+      if (auth.token() === sessionToken && auth.getView().barred !== null) void auth.signOut();
+    };
     return over(
-      deleteScreen === null ? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={() => void auth.signOut()} onDelete={askDelete} /> : null,
+      deleteScreen === null ? <SuspendedScreen barred={view.barred} onCheck={() => auth.checkAccount()} onSignOut={signOutBarred} onDelete={askDelete} unknown={view.deletion === "unknown"} /> : null,
     );
   }
   const unknown = view.deletion === "unknown";
   // Both lines: what is not known about the deletion does not hide what the phone could not do (F-T-052-133).
   const notice = [unknown ? DELETE_UNKNOWN_TEXT : null, view.notice].filter((line) => line !== null).join("\n");
+  // No signed-in app without the session's live scope (F-T-048-487): only a 401 that is held while a deletion is open
+  // closes it under a sign-in, and nothing of the app may send or listen any more then.
+  if (scope === null) {
+    // Not under the delete screen: a screen reader would find it there (F-T-048-506).
+    return over(
+      deleteScreen === null ? (
+        <Screen title="Yaarian">
+          <Notice text={notice === "" ? null : notice} tone="error" />
+          <Button label={DELETE_ENTRY} kind="secondary" onPress={askDelete} />
+        </Screen>
+      ) : null,
+    );
+  }
   return over(
     <SignedInApp
       api={api}
@@ -177,9 +208,9 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       onDelete={() => {
         if (!callUp()) askDelete();
       }}
-      onOnline={() => auth.onForeground()}
-      onOffline={() => void auth.checkAccount()}
-      onRefused={() => auth.renewNow(sessionToken)}
+      onOnline={() => auth.connectionAccepted()}
+      onStood={() => auth.connectionOpened()}
+      onRefused={(accepted) => auth.connectionRefused(sessionToken, accepted)}
       // Under the delete screen an empty cover keeps the app out of reach.
       cover={
         question === null ? null : question.kind === "delete" ? (
@@ -195,8 +226,9 @@ export function AppRoot({ origins, store, fetchImpl, environment = null }: AppRo
       }
       environment={environment}
       update={updateState}
+      follows={update}
       onUpdateNotNow={() => update.notNow()}
-      {...(scope === null ? {} : { scope })}
+      scope={scope}
     />,
   );
 }

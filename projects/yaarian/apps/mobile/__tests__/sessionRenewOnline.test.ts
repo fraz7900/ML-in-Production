@@ -40,6 +40,7 @@ beforeEach(() => {
     .spyOn(AppState, "addEventListener")
     .mockImplementation(() => ({ remove: () => undefined }) as ReturnType<typeof AppState.addEventListener>);
   jest.useFakeTimers({ doNotFake: ["setImmediate", "nextTick", "queueMicrotask"] });
+  jest.spyOn(Math, "random").mockReturnValue(0); // exact waits; their spread has its own tests (F-T-048-442)
 });
 
 afterEach(() => {

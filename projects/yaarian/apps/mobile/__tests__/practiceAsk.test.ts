@@ -194,7 +194,7 @@ describe("choosing and asking", () => {
 describe("where it stands", () => {
   const profileScreen = (practice?: PracticeDoor | null) =>
     elements(mountShimmed(ProfileScreen, {
-      api: {} as never, profile: PROFILE as never, own: OWN as never, onBack: jest.fn(), ...(practice === undefined ? {} : { practice }),
+      api: { getProfile: () => new Promise(() => undefined) } as never, profile: PROFILE as never, own: OWN as never, onBack: jest.fn(), ...(practice === undefined ? {} : { practice }),
     }).render());
 
   it("is on a profile under its account's key, below the friend request", () => {
@@ -212,7 +212,7 @@ describe("where it stands", () => {
       catalog: { interests: [], languages: ["ur"] } as never, own: OWN as never, practice: door,
     });
     const tree = () => elements(found.render());
-    (tree().find(({ props }) => props.label === "ur")!.props.onPress as () => void)();
+    (tree().find(({ props }) => props.label === "Urdu")!.props.onPress as () => void)();
     (tree().find(({ props }) => props.label === DISCOVERY_LABELS.search)!.props.onPress as () => void)();
     return settle().then(() => {
       (tree().find(({ props }) => props.accessibilityRole === "button" && strings(props.children).includes("sana"))!.props.onPress as () => void)();

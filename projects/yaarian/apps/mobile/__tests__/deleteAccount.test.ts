@@ -9,6 +9,7 @@ import { SESSION_ENDED_TEXT } from "../src/viewmodel/accountTexts";
 import * as words from "../src/viewmodel/deletionTexts";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
+import { renewAnyway } from "../test-support/renew";
 import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("expo-crypto", () => ({ randomUUID: jest.fn() }));
@@ -81,9 +82,18 @@ describe("the words", () => {
       DELETE_INSTEAD: "Delete it instead",
       DELETE_TITLE: "Delete your account?",
       DELETE_SENTENCES: [
-        "Your profile disappears at once, and you are signed out. Your friends are not told, and your chats disappear for them too. After that we erase your profile, chats, calls and requests, and tell you by when.",
-        "This can't be undone. We can't bring the account back.",
-        "If somebody reported you, we keep that report and the message it is about for a limited time. Reports you sent stay too, for a limited time. A suspension or ban stays.",
+        "Your profile disappears at once and you are signed out.",
+        "Your friends are not told, and your chats disappear for them too.",
+        "Within 3 days we erase your chats, for both sides.",
+        "Within 30 days we erase your profile, your requests and your calls.",
+        "If a call was not closed properly, the record that it took place can stay longer, without anything that was said.",
+        "Your name stays taken, so that nobody can pass for you.",
+        "We also keep the dates of your account, who blocked whom, and what our team decided about your account.",
+        "Reports by you or about you stay for a limited time, with a copy of the message or the bio they are about.",
+        "A report that we have to keep as evidence can stay longer, without a fixed end.",
+        "A suspension or ban stays.",
+        "This can't be undone.",
+        "We can't bring the account back.",
         "To come back later you may need a new invitation code.",
       ],
       KEEP_ACCOUNT: "Keep my account",
@@ -94,7 +104,7 @@ describe("the words", () => {
       NOT_NOW_INSTEAD: "Not now",
     });
     const date = new Date(ERASE_BY).toLocaleDateString(undefined, { dateStyle: "long" });
-    expect(deletedText(ERASE_BY)).toBe(`Your account is deleted. What was in it is erased by ${date}.`);
+    expect(deletedText(ERASE_BY)).toBe(`Your account is deleted.\nYour chats are erased within 3 days, your profile, requests and calls by ${date}.\nIf a call was not closed properly, the record that it took place can stay longer.`);
   });
 });
 
@@ -325,7 +335,7 @@ describe("our 401 to another request while the deletion is out", () => {
     ["nothing was asked", () => undefined],
     ["`Keep my account` took the wish back", async (t) => (await unanswered(t), t.auth.forgetDeletion())],
     ["the account answered `active` since", async (t) => (await unanswered(t), later(30_000), t.auth.checkAccount())],
-    ["the sign-in was renewed since", async (t) => (await unanswered(t), later(30_000), t.auth.renewNow(sessionOf("A").sessionToken))],
+    ["the sign-in was renewed since", async (t) => (await unanswered(t), later(30_000), renewAnyway(t.auth, sessionOf("A").sessionToken))],
   ])("without a wish to delete a 401 never asks for a deletion: %s", async (_name, before) => {
     const t = await phone();
     await before(t);
@@ -345,7 +355,7 @@ describe("our 401 to another request while the deletion is out", () => {
 
   it.each<[string, (t: Awaited<ReturnType<typeof phone>>) => unknown]>([
     ["a status `active`", (t) => t.auth.checkAccount()],
-    ["a renewal", (t) => t.auth.renewNow(sessionOf("A").sessionToken)],
+    ["a renewal", (t) => renewAnyway(t.auth, sessionOf("A").sessionToken)],
   ])("143: %s ends the doubt only when asked 30 seconds after the request was given up", async (_name, ask) => {
     jest.spyOn(performance, "now").mockReturnValue(1_000);
     const t = await phone();

@@ -11,6 +11,7 @@ import {
 } from "@yaarian/shared";
 
 import type { Catalog } from "../catalog";
+import { interestInSentence, languageName } from "./displayNames";
 
 export interface DiscoveryFilters {
   interests: readonly string[];
@@ -81,8 +82,23 @@ function choicesFor(promptId: IntroPromptId, own: OwnProfile): IntroChoice[] {
       placeholder === "language"
         ? { introPromptId: promptId, introLanguage: value }
         : { introPromptId: promptId, introInterest: value };
-    return { key: `${promptId}:${value}`, label: renderIntro(selection), selection };
+    return { key: `${promptId}:${value}`, label: safeIntroText(selection), selection };
   });
+}
+
+export const UNKNOWN_INTRO_TEXT = "Would like to connect";
+
+export function isQuestionPrompt(id: string): boolean {
+  return Object.prototype.hasOwnProperty.call(INTRO_PROMPTS, id) && INTRO_PROMPTS[id as IntroPromptId].kind === "question";
+}
+
+export function safeIntroText(selection: { introPromptId: string; introLanguage?: string | undefined; introInterest?: string | undefined }): string {
+  if (!Object.prototype.hasOwnProperty.call(INTRO_PROMPTS, selection.introPromptId)) return UNKNOWN_INTRO_TEXT;
+  const id = selection.introPromptId as IntroPromptId;
+  const rendered = renderIntro({ ...selection, introPromptId: id });
+  if (selection.introLanguage !== undefined) return rendered.replace(selection.introLanguage, languageName(selection.introLanguage));
+  if (selection.introInterest !== undefined) return rendered.replace(selection.introInterest, interestInSentence(selection.introInterest));
+  return rendered;
 }
 
 /**
@@ -93,4 +109,16 @@ function choicesFor(promptId: IntroPromptId, own: OwnProfile): IntroChoice[] {
 export function introChoices(own: OwnProfile | null): readonly IntroChoice[] {
   const ids = Object.keys(INTRO_PROMPTS) as IntroPromptId[];
   return ids.flatMap((id) => choicesFor(id, own ?? { languages: [], interests: [] }));
+}
+
+export function helloChoices(own: OwnProfile | null, callsEnabled: boolean): readonly IntroChoice[] {
+  return introChoices(own).filter((choice) => {
+    const id = choice.selection.introPromptId;
+    return INTRO_PROMPTS[id].kind === "hello" && (callsEnabled || id !== "voice_later");
+  });
+}
+
+export function questionChoices(): readonly IntroChoice[] {
+  const ids = (Object.keys(INTRO_PROMPTS) as IntroPromptId[]).filter((id) => INTRO_PROMPTS[id].kind === "question");
+  return ids.flatMap((id) => choicesFor(id, { languages: [], interests: [] }));
 }

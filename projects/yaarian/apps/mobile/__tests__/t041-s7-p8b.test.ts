@@ -73,7 +73,7 @@ function world() {
     if (spec.path === "/v1/me/practice") return Promise.resolve({ state: "ready" });
     return new Promise(() => undefined);
   });
-  const api = { send, discover: () => Promise.resolve({ items: [PROFILE], nextCursor: null }), forSession: () => api };
+  const api = { send, discover: () => Promise.resolve({ items: [PROFILE], nextCursor: null }), getProfile: () => new Promise<never>(() => undefined), forSession: () => api };
   const scope = new SessionScope({ api: api as never, bus: new EventBus() });
   opening.push(scope);
   const app = mountShimmed(SignedInApp, { api, session: { ...sessionOf("A"), accountId: ME }, wsOrigin: "wss://x.example.test", onSignOut: jest.fn(), scope, environment: "test" } as never);
@@ -84,7 +84,7 @@ function world() {
 async function profileOf(t: ReturnType<typeof world>) {
   press(labelled(t.tree(), "Find friends"));
   const found = opened(t.tree(), DiscoveryScreen);
-  press(labelled(found(), "ur"));
+  press(labelled(found(), "Urdu"));
   press(labelled(found(), DISCOVERY_LABELS.search));
   await settle();
   press(found().find(({ props }) => props.accessibilityRole === "button" && elements(props.children).some((child) => child.props.children === "sana"))!);

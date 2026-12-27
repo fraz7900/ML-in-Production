@@ -56,9 +56,18 @@ switched on.
 **A suspension (T-053).** Our server's 403 `{"error":"suspended"}` to any signed-in request is recognised in one place in
 `ApiClient`, before the caller hears anything; the key stays. `AuthController` then suspends the scope: every owned object
 is closed but those with `hold` (the box of reports), nothing new is made, and `App` shows one screen instead of
-`SignedInApp`, which closes the socket. `GET /v1/account/status` alone says how the account stands: asked after the 403,
-on "Check again", at a return to the app, after a renewal, and once when an open socket closes. Only `active` opens the
-app again, with new objects and fresh reads; no answer and a server without the route change nothing.
+`SignedInApp`, which closes the socket. `GET /v1/account/status` alone says how the account stands: asked after the 403, on "Check again", at a return to the
+app (while barred, or once per watch after 60 s, also after refusals, D-540), after a renewal (while barred), after an accepted events connection
+is lost (0 to 10 s, never less than 60 s after the last question on this sign-in, either clock; a watch waiting longer
+is put forward), or after the third refused connection (0 to 10 s, then every 5 to 7 minutes; a watch question that gets
+no answer is retried once after 60 s before the 5 to 7 minutes). Never two watch questions
+at once. An answer asked for before a connection was accepted opens or bars nothing. A *proof* is an `active` status
+answer or an accepted events connection (whether barred or not); every signed-in request records the proof count when
+sent. A 403 `suspended` from a request as new as the latest proof bars immediately. A 403 from an older request does
+not bar and is not ignored: it immediately asks `GET /v1/account/status` with a new question (one status question at a
+time, bypassing the 60 s watch floor). On no answer, that doubt check retries after 5 s and 15 s, then leaves the rest
+to the watch; all timers stop on sign-out. Only `active` opens the app again,
+with new objects and fresh reads; no answer and a server without the route change nothing.
 
 ## 2. Resource state and ordering
 
@@ -156,6 +165,20 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   `uncertain`; call settings, followed by one quiet-hours resync (`QuietHoursSync.resync`).
 - **Coalescing:** one refresh at a time; triggers during a run queue exactly one follow-up. Refresh reads obey rule 3:
   the initial load and every refresh read take a `seq`, so their replies may arrive in any order (F-T-018-12).
+- **Waits, for friendships, the open chat and what else is shown of other people** (`sync/joinedRefresh.ts`, D-533):
+  - A return reads friendships and the open chat at once. A socket `open` reads them too, so they are read again when
+    the connection opens after a return.
+  - The rest (an open profile, the name on a report panel, requests, a search of one page) is read at a socket `open`.
+    A return joins it with an `open` that comes within 2 s, and without a connection waits up to 5 s more. A return
+    within 2 s after an `open` does not read the rest again.
+  - A search list of more than one page, or with its next page under way, is left as it is until the next search.
+  - A profile is also read when it is opened.
+- **Waits of the connection** (`events/eventSocket.ts`): the first reconnection after a connection comes after 0.5 to
+  6 s, later ones after waits that double from 2 s to 30 s (each between half and all of it), with an extra 0 to 5 s
+  up to the third wait (1, 2, 4 s). A connection counts as stood after 10 s; one that closes sooner does not start the
+  waits again. A return to the app starts the waits anew and shortens a longer wait to 0.5 to 6 s from the loss of an
+  accepted connection (or from the last attempt if none was accepted), never below it, measured by the elapsed clock
+  (`performance.now()`).
 
 ## 6. Session generation, sign-out drain and storage lifecycle
 
@@ -205,6 +228,12 @@ Until contract need 1 lands the key stays in memory (ordering and tests only).
   save, before the new session is written; a record that cannot be read at that point fails the save (the user is told).
   A later cleanup while the stored token is still unreadable keeps such a record owner-less instead of narrowing it to
   its own ending token (F-T-023-601).
+- **What cannot be understood is never dropped by itself (F-T-048-421, 422):** a stored sign-in that does not parse, or a
+  cleanup record that does not parse while a sign-in is stored, fails the load: the person sees that the account cannot be
+  opened, and only giving it up erases it. With no sign-in stored such a record waits until a save pins it. A field this
+  build does not know is ignored in both.
+- **Known limit (F-T-048-423):** Expo's Android secure store can report a save as done although the disk refused it. The
+  app then shows no warning, and the sign-in is gone at the next start.
 - **Start over with unreadable storage:** `clear(null)` attempts a best-effort identity read and deletes the key even
   if that read fails (T-010.5 #5).
 - **Save status (F-T-018-8):** `AuthController` tracks the registration save as pending, saved or failed per generation.

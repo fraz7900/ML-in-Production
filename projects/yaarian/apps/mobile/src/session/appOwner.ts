@@ -44,8 +44,9 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
     onUnauthorized: rejected,
     // Any other 401 signs nobody out: our server is asked itself, through the renewal.
     onForeignUnauthorized: (token) => controller?.checkSignIn(token),
-    // Our server's 403 `suspended` keeps the key: the app closes what runs and says it (T-053).
-    onSuspended: (token) => controller?.suspended(token),
+    // Our server's 403 `suspended` keeps the key: the app closes what runs and says it (T-053, F-T-048-565).
+    getAsked: () => controller?.currentAsked() ?? 0,
+    onSuspended: (token, asked) => controller?.suspended(token, asked),
     ...(fetchImpl === undefined ? {} : { fetchImpl }),
   });
   // The session scope lives here, next to the controller, not in a screen (client-sync.md section 1).
@@ -58,7 +59,7 @@ function createOwner(store: SessionStore, { origins, fetchImpl }: AppConnection)
     deleteAccount: (token, signal) => api.forSession(token, ownCalls).deleteAccount(signal),
     accountStatus: (token, signal) => api.forSession(token, ownCalls).getAccountStatus(signal),
   };
-  const auth = new AuthController(store, (request, closeAccount, invitation) => api.register(request, closeAccount, invitation), undefined, scopes, { api: sessionApi });
+  const auth = new AuthController(store, (request, closeAccount, invitation, signal) => api.register(request, closeAccount, invitation, signal),undefined, scopes, { api: sessionApi });
   controller = auth;
   // The error's text is not logged (F-T-033-365).
   const quietly = (read: Promise<void>): void => void read.catch(() => undefined);

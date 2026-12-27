@@ -13,6 +13,7 @@ import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
 import { Notice } from "../src/ui/kit";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { BLOCK_FAILED_TEXT } from "../src/viewmodel/block";
 import { errorText } from "../src/viewmodel/errorText";
@@ -57,12 +58,24 @@ function world() {
 }
 
 function panel(w: ReturnType<typeof world>, extra: object = {}) {
-  const mounted = mountShimmed(SafetyPanel, { api: w.scope.api, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked: jest.fn(), ...extra } as never);
+  const clock = makeGuardClock();
+  const mounted = mountShimmed(SafetyPanel, { api: w.scope.api, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked: jest.fn(), now: clock.now, ...extra } as never);
   mounted.render();
   const lines = () => find(mounted.render(), (element) => element.type === Notice).map((element) => element.props.text);
   return {
-    block: () => press(mounted.render(), "Block"),
-    report: () => ["Report", "Spam or scam", "Send report"].forEach((label) => press(mounted.render(), label)),
+    block: () => {
+      press(mounted.render(), "Block");
+      mounted.render();
+      clock.pass();
+      press(mounted.render(), "Block");
+    },
+    report: () => {
+      press(mounted.render(), "Report");
+      mounted.render();
+      clock.pass();
+      press(mounted.render(), "Spam or scam");
+      press(mounted.render(), "Send report");
+    },
     lines,
     line: () => lines()[0],
   };

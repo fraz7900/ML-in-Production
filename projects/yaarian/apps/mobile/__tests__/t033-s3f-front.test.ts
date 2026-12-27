@@ -16,6 +16,7 @@ import { SignedInApp } from "../src/SignedInApp";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
 import { Notice } from "../src/ui/kit";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { CoveredContext, Underneath } from "../src/ui/Underneath";
 import { BLOCK_FAILED_TEXT } from "../src/viewmodel/block";
@@ -83,7 +84,8 @@ function world() {
   };
 
   const panel = (props: PanelProps, covered?: () => boolean) => {
-    const mounted = mountShimmed(SafetyPanel, props);
+    const clock = makeGuardClock();
+    const mounted = mountShimmed(SafetyPanel, { ...props, now: clock.now });
     const context = CoveredContext as unknown as { _currentValue: () => boolean };
     const render = () => {
       const outside = context._currentValue;
@@ -95,13 +97,24 @@ function world() {
       }
     };
     const report = (category = "Harassment") => {
-      if (find(render(), (element) => element.props.label === "Send report").length === 0) press(render(), "Report");
+      if (find(render(), (element) => element.props.label === "Send report").length === 0) {
+        press(render(), "Report");
+        render();
+        clock.pass();
+      }
       press(render(), category);
       press(render(), "Send report");
     };
     const notices = () => find(render(), (element) => element.type === Notice);
     const formOpen = () => find(render(), (element) => element.props.label === "Send report").length > 0;
-    const block = () => press(render(), "Block");
+    const block = () => {
+      press(render(), "Block");
+      if (props.target.context !== "call") {
+        render();
+        clock.pass();
+        press(render(), "Block");
+      }
+    };
     return { report, formOpen, block, unmount: mounted.unmount, lines: () => notices().map((n) => n.props.text), live: () => notices().map((n) => n.props.live) };
   };
   const chat = (covered = below().covered) =>

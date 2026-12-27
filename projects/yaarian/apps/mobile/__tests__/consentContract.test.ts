@@ -140,7 +140,7 @@ describe("a wrong version fails closed; a revision on an offer is dropped (D-260
       const statuses: SocketStatus[] = [];
       const stop = connectEventsV2({ url: "wss://x.test/v1/events", token: TOKEN, onEvent: jest.fn(), onStatus: (s) => statuses.push(s), createSocket: create });
       sockets[0]!.onclose!();
-      jest.advanceTimersByTime(1000);
+      jest.advanceTimersByTime(6_000); // the first wait, with what chance adds to it (T-052 A7f)
       expect(sockets.map((socket) => socket.protocols[0])).toEqual(["yaarian.v2", "yaarian.v2"]);
       sockets[1]!.onopen!();
       sockets[1]!.onmessage!({ data: JSON.stringify({ v: 1, eventId: fixtures.consentUpdatedEvent.eventId, type: "error", code: "internal" }) });
@@ -186,10 +186,13 @@ describe("wrong friendship never confirms", () => {
 
 describe("errors parse strictly", () => {
   it.each(CallConsentConfirmErrorCode.options.map((code) => [code]))("the fixed confirm error code %s reaches the caller with its status", async (code) => {
-    const { client } = clientWith(() => jsonResponse({ error: code }, 409));
+    // Each word with the status the server sends it with: a word counts with no other one.
+    const sent = { unauthorized: 401, rate_limited: 429, bad_request: 400, invalid_request: 400, not_found: 404, receipt_expired: 410 };
+    const status = sent[code as keyof typeof sent] ?? 409;
+    const { client } = clientWith(() => jsonResponse({ error: code }, status));
     const error = await client.confirmCallConsent(FRIENDSHIP_ID as never, fixtures.consentGet.receipt as never).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ code, status: 409, message: code });
+    expect(error).toMatchObject({ code, status, message: code });
   });
 
   it.each([

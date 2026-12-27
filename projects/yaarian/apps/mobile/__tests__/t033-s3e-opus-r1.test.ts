@@ -10,6 +10,7 @@ import { callRuntimeFor } from "../src/calls/callScope";
 import { EventBus } from "../src/events/bus";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
 import { safetyOutboxFor, unsentText } from "../src/viewmodel/safetyOutbox";
@@ -78,16 +79,25 @@ const press = (tree: unknown, label: string) => (find(tree, (e) => e.props.label
 const notice = (tree: unknown): unknown => find(tree, (e) => "text" in e.props).map((e) => e.props.text).at(-1);
 
 function panel(w: ReturnType<typeof world>, onBlocked = jest.fn()) {
-  const mounted = mountShimmed(SafetyPanel, { api: w.api as never, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked });
+  const clock = makeGuardClock();
+  const mounted = mountShimmed(SafetyPanel, { api: w.api as never, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked, now: clock.now });
   const before = mockCleanups.length;
   mounted.render();
   const own = mockCleanups.splice(before);
   const sendReport = () => {
     press(mounted.render(), "Report");
+    mounted.render();
+    clock.pass();
     press(mounted.render(), "Harassment");
     press(mounted.render(), "Send report");
   };
-  return { render: () => mounted.render(), sendReport, block: () => press(mounted.render(), "Block"), leave: () => own.forEach((c) => c()), onBlocked };
+  const block = () => {
+    press(mounted.render(), "Block");
+    mounted.render();
+    clock.pass();
+    press(mounted.render(), "Block");
+  };
+  return { render: () => mounted.render(), sendReport, block, leave: () => own.forEach((c) => c()), onBlocked };
 }
 
 function call() {

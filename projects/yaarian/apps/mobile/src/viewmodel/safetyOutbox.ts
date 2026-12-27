@@ -99,15 +99,29 @@ export class SafetyOutbox implements ScopeOwned {
   /** When the server last accepted each request. A report with words of the person's own is not remembered. */
   private readonly delivered = new Map<string, number>();
   private readonly listeners = new Set<() => void>();
-  private readonly sentListeners = new Set<SentListener>();
+  private readonly sentListeners = new Map<SentListener, boolean>();
   private readonly stopEvents: () => void;
   private readonly stopLate: () => void;
   private closed = false;
   private reportOnWay = false;
+  /** Whether the current `sent()` receipt's thanks has already been claimed by a listener. */
+  private thanksClaimed = false;
+  /** Single waiting late-report thanks for this sign-in (number and said flag only, no words or person). */
+  private thanksSeq = 0;
+  private waitingThanks: { id: number; said: boolean } | null = null;
+  /** Message ids with a report currently on the way (attempt -> id) or already accepted (ids only, never words). */
+  private readonly reportingMessageIds = new Map<number, string>();
+  private readonly reportedMessageIds = new Set<string>();
   /** Words for a report that the server does not have yet, by person (T-053 S9). In memory only, like all here. */
-  private readonly drafts = new Map<AccountId, string>();
-  /** Where the words of a person were typed or shown. */
-  private readonly places = new Map<AccountId, ReadonlySet<string>>();
+  private readonly drafts = new Map<AccountId, { words: string }>();
+  /** Per-form drafts keyed by person, place, and message (F-T-048-579). */
+  private readonly scopedDrafts = new Map<string, { words: string }>();
+  /** Exact draft shown at each place, so Close drops only that form's text (F-T-048-579). */
+  private readonly placeDraft = new Map<string, { scopedKey?: string; draft: { words: string } }>();
+  /** Which message's report form is currently showing the person's draft (579). */
+  private readonly openMessageForm = new Map<AccountId, string>();
+  /** Every open report form (with or without a messageId), by instance token (661). */
+  private readonly openForms = new Set<object>();
   /** For each report: when it was last sent from a form, and whether every answer to it was a clear refusal. */
   private readonly written = new Map<string, number>();
   private readonly refused = new Map<string, boolean>();
@@ -139,43 +153,122 @@ export class SafetyOutbox implements ScopeOwned {
     return () => void this.listeners.delete(listener);
   };
 
-  /** Told of every success, so that a screen can drop its old failure. */
-  onSent = (listener: SentListener): (() => void) => {
-    this.sentListeners.add(listener);
+  /** Told of every success, so that a screen can drop its old failure. Fallback listeners run after panels. */
+  onSent = (listener: SentListener, options?: { fallback?: boolean }): (() => void) => {
+    this.sentListeners.set(listener, options?.fallback === true);
     return () => void this.sentListeners.delete(listener);
   };
 
+  /** Claims the thanks for the receipt currently being delivered; true only for the first caller. */
+  claimThanks = (): boolean => {
+    if (this.thanksClaimed) return false;
+    this.thanksClaimed = true;
+    return true;
+  };
+
+  getWaitingThanks = (): { id: number; said: boolean } | null => this.waitingThanks;
+
+  /** Stores a report thanks that no screen claimed. */
+  queueThanks(): void {
+    if (this.closed) return;
+    this.waitingThanks = { id: ++this.thanksSeq, said: false };
+    this.publish(this.people);
+  }
+
+  /** Marks receipt `id` as said once it has actually stood uncovered. */
+  markThanksSaid(id: number): boolean {
+    if (this.closed || this.waitingThanks === null || this.waitingThanks.id !== id || this.waitingThanks.said) return false;
+    this.waitingThanks = { id, said: true };
+    this.publish(this.people);
+    return true;
+  }
+
+  /** Clears a waiting thanks that has already been said; silent no-op if none or still unsaid. */
+  clearThanksIfSaid(): void {
+    if (this.closed || this.waitingThanks === null || !this.waitingThanks.said) return;
+    this.waitingThanks = null;
+    this.publish(this.people);
+  }
+
   getReportOnWay = (): boolean => this.reportOnWay;
 
-  draft = (accountId: AccountId): string => this.drafts.get(accountId) ?? "";
+  messageReported = (messageId: string): boolean =>
+    this.reportedMessageIds.has(messageId) || [...this.reportingMessageIds.values()].includes(messageId);
+
+  draft = (accountId: AccountId): string => this.drafts.get(accountId)?.words ?? "";
+
+  draftFor = (accountId: AccountId, scopeKey: string): string => {
+    const key = `${accountId}\0${scopeKey}`;
+    return this.scopedDrafts.get(key)?.words ?? this.draft(accountId);
+  };
+
+  setDraftFor(accountId: AccountId, scopeKey: string, words: string): void {
+    if (this.closed) return;
+    const key = `${accountId}\0${scopeKey}`;
+    const draft = { words };
+    this.scopedDrafts.set(key, draft);
+    if (words === "") this.forgetDraft(accountId);
+    else this.drafts.set(accountId, draft);
+    this.publish(this.people);
+  }
 
   /** Empty words are no draft. */
   setDraft(accountId: AccountId, words: string): void {
     if (this.closed) return;
     if (words === "") this.forgetDraft(accountId);
-    else this.drafts.set(accountId, words);
+    else this.drafts.set(accountId, { words });
     this.publish(this.people);
   }
 
   /** A form at `place` shows the words about this person, or they were typed there. */
-  draftShownAt(accountId: AccountId, place: string): void {
-    if (this.drafts.has(accountId)) this.places.set(accountId, new Set([...(this.places.get(accountId) ?? []), place]));
+  draftShownAt(accountId: AccountId, place: string, scopeKey?: string): void {
+    const key = `${accountId}\0${place}`;
+    const scopedKey = scopeKey === undefined ? undefined : `${accountId}\0${scopeKey}`;
+    const draft = (scopedKey === undefined ? undefined : this.scopedDrafts.get(scopedKey)) ?? this.drafts.get(accountId);
+    if (!draft?.words) this.placeDraft.delete(key);
+    else this.placeDraft.set(key, { ...(scopedKey === undefined ? {} : { scopedKey }), draft });
   }
 
-  /** "Close" at `place`: it gives up only words that were typed or shown there. */
+  /** "Close" at `place`: it gives up only words that were typed or shown there (F-T-048-579). */
   giveUpDraft(accountId: AccountId, place: string): void {
-    if (this.places.get(accountId)?.has(place) === true) this.setDraft(accountId, "");
+    const key = `${accountId}\0${place}`;
+    const held = this.placeDraft.get(key);
+    if (held === undefined) return;
+    this.placeDraft.delete(key);
+    if (held.scopedKey !== undefined && this.scopedDrafts.get(held.scopedKey) === held.draft) this.scopedDrafts.set(held.scopedKey, { words: "" });
+    if (this.drafts.get(accountId) === held.draft) this.setDraft(accountId, "");
+    else this.publish(this.people);
   }
+
+  /** Tracks which message's report form is currently open for `accountId` (579). */
+  setOpenMessageForm(accountId: AccountId, messageId: string | null): void {
+    if (messageId === null) this.openMessageForm.delete(accountId);
+    else this.openMessageForm.set(accountId, messageId);
+    this.publish(this.people);
+  }
+
+  hasOpenMessageForm = (): boolean => this.openMessageForm.size > 0;
+
+  setFormOpen(token: object, open: boolean): void {
+    if (open) this.openForms.add(token);
+    else this.openForms.delete(token);
+    this.publish(this.people);
+  }
+
+  hasOpenForm = (): boolean => this.openForms.size > 0;
 
   private forgetDraft(accountId: AccountId): void {
     this.drafts.delete(accountId);
-    this.places.delete(accountId);
   }
 
-  /** The words that were sent are done with; others that were typed since stay. */
+  /** The words that were sent are done with; others that were typed since, or belonging to another form (579), stay. */
   private forgetDraftOf(request: SafetyRequest): void {
     if (request.kind !== "report" || request.report.text === undefined) return;
     const person = request.report.targetAccountId;
+    const scopeKey = `${person}\0${request.report.context}\0${request.report.messageId ?? ""}`;
+    if (this.scopedDrafts.get(scopeKey)?.words.trim() === request.report.text) this.scopedDrafts.set(scopeKey, { words: "" });
+    const shownMsg = this.openMessageForm.get(person);
+    if (shownMsg !== undefined && request.report.messageId !== undefined && shownMsg !== request.report.messageId) return;
     if (this.draft(person).trim() === request.report.text) this.forgetDraft(person);
   }
 
@@ -226,11 +319,16 @@ export class SafetyOutbox implements ScopeOwned {
   /** A screen's attempt has had its answer, or no more is waited for. */
   settled(since: number): void {
     this.flying.delete(since);
+    if (this.reportingMessageIds.delete(since)) this.publish(this.people);
   }
 
   private attempt(request: SafetyRequest): number {
     const since = ++this.clock;
     if (request.kind === "report" && request.report.text !== undefined) this.flying.set(since, keyOf(request));
+    if (request.kind === "report" && request.report.messageId !== undefined) {
+      this.reportingMessageIds.set(since, request.report.messageId);
+      this.publish(this.people);
+    }
     return since;
   }
 
@@ -305,6 +403,7 @@ export class SafetyOutbox implements ScopeOwned {
   sent(request: SafetyRequest, unseen = false): void {
     if (this.closed) return;
     const key = keyOf(request);
+    if (request.kind === "report" && request.report.messageId !== undefined) this.reportedMessageIds.add(request.report.messageId);
     if (request.kind === "block" || request.report.text === undefined) this.delivered.set(key, ++this.clock);
     this.said = this.said.filter((item) => keyOf(item.request) !== key);
     this.forgetDraftOf(request);
@@ -321,7 +420,17 @@ export class SafetyOutbox implements ScopeOwned {
         .map((person) => ({ ...person, requests: person.requests.filter((item) => keyOf(item) !== key) }))
         .filter((person) => person.requests.length > 0),
     );
-    for (const listener of [...this.sentListeners]) listener(request, unseen);
+    const previousThanksClaimed = this.thanksClaimed;
+    this.thanksClaimed = false;
+    try {
+      const entries = [...this.sentListeners.entries()];
+      for (const [listener, fallback] of entries) if (!fallback) listener(request, unseen);
+      for (const [listener, fallback] of entries) if (fallback) listener(request, unseen);
+      if (unseen && request.kind === "report" && this.claimThanks()) this.queueThanks();
+    } finally {
+      // A listener can deliver another receipt synchronously. Restore the enclosing receipt's claim.
+      this.thanksClaimed = previousThanksClaimed;
+    }
   }
 
   /**
@@ -369,7 +478,9 @@ export class SafetyOutbox implements ScopeOwned {
     this.stopLate();
     this.stopWatchingCall();
     this.said = [];
-    for (const held of [this.drafts, this.places, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
+    this.thanksSeq = 0;
+    this.waitingThanks = null;
+    for (const held of [this.drafts, this.scopedDrafts, this.placeDraft, this.openMessageForm, this.openForms, this.reportingMessageIds, this.reportedMessageIds, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();
@@ -390,7 +501,8 @@ export class SafetyOutbox implements ScopeOwned {
     }
     this.settled(since);
     // `block.applied`, or a late success of an equal report, can arrive although this answer says otherwise.
-    if (accepted || this.deliveredAfter(key, since)) return this.sent(request, true);
+    // A failed report retry that was already accepted earlier tidies up without emitting a second receipt; blocks always keep `unseen = true`.
+    if (accepted || this.deliveredAfter(key, since)) return this.sent(request, accepted || request.kind === "block");
     // A "Close" meanwhile took the marks; what comes back keeps its order, and a fate left open stays so (F-T-053-108).
     if (marks.at !== undefined) this.written.set(key, marks.at);
     if (marks.open) this.refused.set(key, false);
@@ -435,5 +547,5 @@ export class SafetyOutbox implements ScopeOwned {
 
 /** The session's one box; null once the scope drains or is closed. */
 export function safetyOutboxFor(scope: SessionScope): SafetyOutbox | null {
-  return scope.owned("safety", ({ api, bus }) => new SafetyOutbox(api, bus));
+  return scope.owned("safety", ({ lasting, bus }) => new SafetyOutbox(lasting, bus));
 }

@@ -52,6 +52,12 @@ export interface PracticeCardModel {
   subscribe(listener: () => void): () => void;
   /** Follows the runtime until the returned function is called. */
   start(): () => void;
+  /** A finger came down on one of the card's buttons, and went. */
+  touch(): void;
+  lift(): void;
+  touchStart(): void;
+  touchEnd(): void;
+  touchCancel(): void;
   yes(requestId: string): void;
   notNow(requestId: string): void;
   /** The request to report or block, null if its card is no longer the one shown. */
@@ -113,6 +119,12 @@ export function createPracticeCard(
     moved = onSameCard;
     ready = false;
     place += 1;
+    // Only clear a held touch when the card itself goes away or is replaced; a shift on the same card must still reject the touch that began before it (F-T-052-303, 346, 454).
+    if (!onSameCard) {
+      active = null;
+      ended = null;
+      touched = null;
+    }
     stopGuard = answersAt === null ? () => undefined : setTimer(() => (ready = true), CARD_GUARD_MS);
   };
   /** Words stay until there are new ones, the same request and kind stay on screen. */
@@ -128,7 +140,16 @@ export function createPracticeCard(
     for (const listener of listeners) listener();
   };
   const cardId = (of: CardView): string | null => (of.kind === "card" ? of.requestId : null);
-  const answered = (requestId: string): boolean => ready && cardId(view) === requestId;
+  /** Where the answers lay when the finger came down, -1 inside the guard; null without a finger (a screen reader). */
+  let touched: { readonly place: number } | null = null;
+  let active: { readonly place: number; count: number } | null = null;
+  let ended: { readonly place: number } | null = null;
+  /** The second is over, and was over when this touch began, for the card that is there now (F-T-052-303, 421). */
+  const free = (): boolean => {
+    const start = active?.place ?? ended?.place ?? touched?.place ?? null;
+    return ready && (start === null || start === place);
+  };
+  const answered = (requestId: string): boolean => free() && cardId(view) === requestId;
   /** No microphone: the card stays and says why, again at every further tap. */
   const refuse = (requestId: string): void => {
     said.delete(`microphone:${requestId}`);
@@ -169,6 +190,43 @@ export function createPracticeCard(
         guard(null);
       };
     },
+    touchStart: () => {
+      // Keep the guard across any number of fingers on the same card until all end (F-T-052-517);
+      // a replaced/gone card resets `active` inside `guard()` (F-T-052-454).
+      if (active === null || (active.place !== -1 && active.place !== place)) active = { place: ready ? place : -1, count: 1 };
+      else active = { place: active.place, count: active.count + 1 };
+      ended = null;
+    },
+    touchEnd: (event?: { nativeEvent?: { touches?: readonly unknown[] } }) => {
+      if (active === null) return;
+      const remaining = event?.nativeEvent?.touches?.length;
+      if (remaining === undefined ? active.count > 1 : remaining > 0) {
+        active = { place: active.place, count: active.count - 1 };
+        return;
+      }
+      const mine = { place: active.place };
+      ended = mine;
+      active = null;
+      setTimeout(() => {
+        if (ended === mine) ended = null;
+      }, 0);
+    },
+    touchCancel: () => {
+      active = null;
+      ended = null;
+      touched = null;
+    },
+    touch: () => {
+      if (active === null) touched = { place: ready ? place : -1 };
+    },
+    // As in `tapGuard.ts`: React Native ends a touch BEFORE it tells the tap, so it is forgotten one turn later.
+    lift: () => {
+      if (active !== null) return;
+      const mine = touched;
+      setTimeout(() => {
+        if (touched === mine) touched = null;
+      }, 0);
+    },
     yes: (requestId) => void yes(requestId),
     notNow: (requestId) => {
       if (!answered(requestId)) return;
@@ -178,7 +236,7 @@ export function createPracticeCard(
       door.notNow(requestId);
     },
     // Held like the answers when it has moved under a finger that meant "Yes" (F-T-041-2706).
-    reported: (requestId) => (cardId(view) === requestId && (ready || !moved) ? door.snapshot().card : null),
+    reported: (requestId) => (cardId(view) === requestId && (free() || !moved) ? door.snapshot().card : null),
     close: (requestId) => {
       if (view.kind === "text" && view.requestId === requestId) door.dismiss(requestId);
     },

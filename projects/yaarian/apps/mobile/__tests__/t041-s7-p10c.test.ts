@@ -201,13 +201,17 @@ it("a card whose length ran out under the panel is not drawn after Close (F-T-04
   expect(t.cardShows()).toBe(false);
 });
 
-it("Block does nothing in the first second of the panel (F-T-041-2599)", async () => {
+it("Block does nothing in the first second of the panel, then asks once before blocking (F-T-041-2599, D-538)", async () => {
   const t = await panelOpen();
   press(t.panel(), "Block");
   await jest.advanceTimersByTimeAsync(999);
   press(t.panel(), "Block");
   expect(t.block).not.toHaveBeenCalled();
   await jest.advanceTimersByTimeAsync(1);
+  press(t.panel(), "Block");
+  // Opens the confirmation question; does not block yet.
+  expect(t.block).not.toHaveBeenCalled();
+  await jest.advanceTimersByTimeAsync(510);
   press(t.panel(), "Block");
   expect(t.block).toHaveBeenCalledTimes(1);
 });

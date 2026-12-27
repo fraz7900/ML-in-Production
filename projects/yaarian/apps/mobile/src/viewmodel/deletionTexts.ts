@@ -6,9 +6,18 @@ export const DELETE_INSTEAD = "Delete it instead";
 export const DELETE_TITLE = "Delete your account?";
 /** Each one is an element of its own on the screen. */
 export const DELETE_SENTENCES: readonly string[] = [
-  "Your profile disappears at once, and you are signed out. Your friends are not told, and your chats disappear for them too. After that we erase your profile, chats, calls and requests, and tell you by when.",
-  "This can't be undone. We can't bring the account back.",
-  "If somebody reported you, we keep that report and the message it is about for a limited time. Reports you sent stay too, for a limited time. A suspension or ban stays.",
+  "Your profile disappears at once and you are signed out.",
+  "Your friends are not told, and your chats disappear for them too.",
+  "Within 3 days we erase your chats, for both sides.",
+  "Within 30 days we erase your profile, your requests and your calls.",
+  "If a call was not closed properly, the record that it took place can stay longer, without anything that was said.",
+  "Your name stays taken, so that nobody can pass for you.",
+  "We also keep the dates of your account, who blocked whom, and what our team decided about your account.",
+  "Reports by you or about you stay for a limited time, with a copy of the message or the bio they are about.",
+  "A report that we have to keep as evidence can stay longer, without a fixed end.",
+  "A suspension or ban stays.",
+  "This can't be undone.",
+  "We can't bring the account back.",
   "To come back later you may need a new invitation code.",
 ];
 export const KEEP_ACCOUNT = "Keep my account";
@@ -31,4 +40,5 @@ function dateOf(eraseBy: string): string {
 }
 
 /** The date is the server's. */
-export const deletedText = (eraseBy: string): string => `Your account is deleted. What was in it is erased by ${dateOf(eraseBy)}.`;
+export const deletedText = (eraseBy: string): string =>
+  `Your account is deleted.\nYour chats are erased within 3 days, your profile, requests and calls by ${dateOf(eraseBy)}.\nIf a call was not closed properly, the record that it took place can stay longer.`;

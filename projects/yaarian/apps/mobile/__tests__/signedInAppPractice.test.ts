@@ -48,7 +48,9 @@ it("with the switch off makes no practice runtime and watches nothing for it", (
   const t = mountApp();
   socket.onStatus!("open");
   expect(t.owned.mock.calls.map(([key]) => key)).not.toContain("practice");
-  expect(t.listeners).toHaveLength(0);
+  expect(t.listeners).toHaveLength(1); // the one that reads friends again (F-T-052-252)
+  expect(() => t.listeners[0]!("active")).not.toThrow();
+  expect(t.owned.mock.calls.map(([key]) => key)).not.toContain("practice");
 });
 
 it("tells the runtime when the socket opens and when the app returns to the front", () => {

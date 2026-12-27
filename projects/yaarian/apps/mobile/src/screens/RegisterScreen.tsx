@@ -1,8 +1,9 @@
 import { readInvitationCode } from "@yaarian/shared";
 import { useEffect, useRef, useState } from "react";
-import { Switch, Text, View } from "react-native";
+import { AppState, Text } from "react-native";
 
-import { Button, Field, Notice, Screen } from "../ui/kit";
+import { Button, CheckRow, Field, Notice, Screen } from "../ui/kit";
+import { useText } from "../ui/useStyles";
 import { useSpoken } from "../ui/useSpoken";
 import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../viewmodel/invitationTexts";
 import { UPDATE_LINE, UPDATE_TEXT, UPDATE_TITLE } from "../viewmodel/updateTexts";
@@ -39,7 +40,12 @@ interface Asked {
 }
 
 export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, invited = false, onSubmit }: RegisterScreenProps) {
-  useSpoken(tooOld ? `${UPDATE_TITLE}. ${UPDATE_TEXT}` : null);
+  // In memory only, and gone with the screen: the account the server named, with the registration that was asked about.
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const look = useText();
+  // Under that question the form says nothing; what is still true is said when it is seen again (F-T-051-360).
+  const seen = asked === null;
+  useSpoken(seen && tooOld ? `${UPDATE_TITLE}. ${UPDATE_TEXT}` : null);
   // The code lives here and nowhere else: it is gone with the screen.
   const [code, setCode] = useState("");
   const [unreadable, setUnreadable] = useState(false);
@@ -48,18 +54,25 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
   // An unreadable code takes the old answer away until something is sent again (F-T-051-102).
   const [dropped, setDropped] = useState(false);
   const aboutCode = error === CODE_REFUSED_TEXT || error === CODE_MISSING_TEXT;
-  const saidByNotice = tooOld && error === UPDATE_LINE; // "Please update" once (F-T-051-103)
-  const answered = dropped || saidByNotice || (aboutCode && !asSent) ? null : error;
+  // "Please update" once, with the notice (F-T-051-103); without the notice it is not true any more (238).
+  const lineOfNotice = error === UPDATE_LINE;
+  // On a form built anew the empty field still gets its line: it is true of what is there (F-T-053-441).
+  const ofOtherCode = aboutCode && !asSent && !(error === CODE_MISSING_TEXT && code === "");
+  const answered = dropped || lineOfNotice || ofOtherCode ? null : error;
+  // Out of front, the field is empty: the picture that the task switcher keeps shows no code (F-T-051-247).
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const heard = AppState.addEventListener("change", (state) => setAway(state !== "active"));
+    return () => heard.remove();
+  }, []);
   const shownError = unreadable ? CODE_UNREADABLE_TEXT : answered;
-  useSpoken(invited ? INVITATION_TEXT : null);
-  useSpoken(shownError);
+  useSpoken(seen && invited ? INVITATION_TEXT : null);
+  useSpoken(seen ? shownError : null);
   // What is there from the start must still come into a live line: Android reads nothing else (F-T-053-151).
   const [drawn, setDrawn] = useState(false);
   useEffect(() => setDrawn(true), []);
   const [form, setForm] = useState<RegisterForm>(EMPTY_REGISTER_FORM);
-  // In memory only, and gone with the screen: the account the server named, with the registration that was asked about,
-  // and the account that the person said yes to.
-  const [asked, setAsked] = useState<Asked | null>(null);
+  // The account that the person said yes to.
   const [confirmed, setConfirmed] = useState<string | undefined>(undefined);
   // The question that is open now: the first of its two buttons that is tapped counts (F-T-048-397).
   const open = useRef<Asked | null>(null);
@@ -109,34 +122,18 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
       {/* Both lines are always there, so that Android reads them out when they are filled. */}
       <Notice text={tooOld ? UPDATE_TITLE : null} tone="error" live />
       <Notice text={tooOld ? UPDATE_TEXT : null} live />
-      <Text>Make friends first. Voice calls only unlock between friends who both want them.</Text>
+      <Text style={look.body}>Make friends and chat now; voice calls are coming soon.</Text>
       {/* While a request is out, nothing of it can be changed (F-T-048-396). */}
       <Field label="Choose a handle" value={form.handle} onChangeText={(handle) => setForm({ ...form, handle })} maxLength={20} editable={!busy} />
       <Notice text={HANDLE_ADVICE} />
       <Notice text={REGISTER_ADVICE} />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Switch
-          accessibilityLabel={ADULT_DECLARATION}
-          value={form.declaredAdult}
-          disabled={busy}
-          onValueChange={(value) => setForm(toggleAdult(form, value))}
-        />
-        <Text style={{ flex: 1 }}>{ADULT_DECLARATION}</Text>
-      </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Switch
-          accessibilityLabel={TERMS_ACCEPTANCE}
-          value={form.acceptedTerms}
-          disabled={busy}
-          onValueChange={(acceptedTerms) => setForm({ ...form, acceptedTerms })}
-        />
-        <Text style={{ flex: 1 }}>{TERMS_ACCEPTANCE}</Text>
-      </View>
+      <CheckRow label={ADULT_DECLARATION} checked={form.declaredAdult} disabled={busy} onChange={(value) => setForm(toggleAdult(form, value))} />
+      <CheckRow label={TERMS_ACCEPTANCE} checked={form.acceptedTerms} disabled={busy} onChange={(acceptedTerms) => setForm({ ...form, acceptedTerms })} />
       <Notice text={invited ? INVITATION_TEXT : null} live />
       {invited ? (
         <Field
           label={INVITATION_LABEL}
-          value={code}
+          value={away ? "" : code}
           onChangeText={(typed) => {
             setCode(typed);
             setUnreadable(false);
@@ -150,7 +147,7 @@ export function RegisterScreen({ busy, error, goodNews = false, tooOld = false, 
           importantForAutofill="no"
         />
       ) : null}
-      <Notice text={drawn ? shownError : null} tone={goodNews ? "info" : "error"} live selectable />
+      <Notice text={drawn ? shownError : null} tone={goodNews ? "info" : "error"} live selectable separateLines={goodNews} />
       <Button label="Continue" disabled={blocked || busy} onPress={submit} />
     </Screen>
   );

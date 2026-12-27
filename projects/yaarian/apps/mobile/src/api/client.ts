@@ -14,9 +14,7 @@ import {
   CLOSE_ACCOUNT_HEADER,
   EXISTING_ACCOUNT_HEADER,
   ExistingAccountValue,
-  DiscoveryPage,
   DiscoveryQuery,
-  FriendRequest,
   FriendRequestAction,
   FriendRequestCreate,
   INVITATION_HEADER,
@@ -27,18 +25,29 @@ import {
   Report,
   SendChatMessage,
   ChatMessage,
-  ProfileCard,
   CallConsentState,
   type AccountStatusView,
   type ConsentReceipt,
+  type DiscoveryPage,
   type DiscoveryQueryInput,
   type FriendshipId,
+  type ProfileCard,
 } from "@yaarian/shared";
 import { z } from "zod";
 
-import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, type ErrorBodySchema } from "./errors";
+import { ApiError, ErrorBody, ExistingAccountError, RetryAfterApiError, errorCodeFromBody, wordOf, type ErrorBodySchema } from "./errors";
 import { Catalog, ProfileUpdate } from "../catalog";
-import { AccountStatusReply, FriendRequestList, FriendshipList, MessageList, PATHS } from "./endpoints";
+import {
+  AccountStatusReply,
+  DiscoveryPageReply,
+  FriendRequestList,
+  FriendshipList,
+  MessageList,
+  PATHS,
+  ProfileCardReply,
+  ReadableFriendRequest,
+  ReadableFriendRequestAnswer,
+} from "./endpoints";
 import { APP_VERSION } from "../config";
 import { MAX_REPLY_CHARS, parseJsonText, parseServerData } from "../serverData";
 
@@ -54,13 +63,19 @@ export interface ApiClientOptions {
   onUnauthorized?: (rejectedToken: string) => void;
   /** Called for any other 401 to a signed-in request: it proves nothing, so the owner can ask our server itself. */
   onForeignUnauthorized?: (rejectedToken: string) => void;
+  /** Current status-question number at request send, passed back to `onSuspended` (F-T-048-565). */
+  getAsked?: () => number;
   /**
    * Called when our server answers 403 `suspended`: the sign-in holds and its account is suspended or banned (T-053).
-   * As above, with the token of that request and before the caller hears anything.
+   * As above, with the token of that request, the question number when it was sent, and before the caller hears anything.
    */
-  onSuspended?: (token: string) => void;
+  onSuspended?: (token: string, asked?: number) => void;
   /** Called when our server answers 403 `client_too_old` to any request, signed in or not (T-051 H12b). */
   onTooOld?: () => void;
+  /** Asked before every request: once it says no, nothing is sent and the request fails as unreachable (F-T-053-351). */
+  live?: (method: RequestSpec<unknown>["method"]) => boolean;
+  /** Shared by the clients of one session, so that a listener hears a late success whichever of them sent. */
+  lateSuccess?: Set<LateListener>;
 }
 
 type UnauthorizedHandlers = Pick<ApiClientOptions, "onUnauthorized" | "onForeignUnauthorized">;
@@ -84,6 +99,8 @@ export interface RequestSpec<T> {
   headers?: Readonly<Record<string, string>>;
   /** Cancels the request in `fetch`; an abort surfaces as the `network` error. */
   signal?: AbortSignal;
+  /** Asked past every cache. The app's own `fetch` ignores this field, so the caller sends the header too. */
+  cache?: "no-store";
   /** Copy the raw `Retry-After` header onto the error of a failed reply (the room-token adapter validates it). */
   exposeRetryAfter?: boolean;
   /** A 409 that names the phone's account in `Existing-Account` fails as `ExistingAccountError`. */
@@ -203,10 +220,11 @@ async function rejectedRequest(response: Response, token: string, handlers: Unau
 export class ApiClient {
   private readonly options: ApiClientOptions;
   /** Told when a block or a report that was given up on has been accepted after all. */
-  readonly lateSuccess = new Set<LateListener>();
+  readonly lateSuccess: Set<LateListener>;
 
   constructor(options: ApiClientOptions) {
     this.options = options;
+    this.lateSuccess = options.lateSuccess ?? new Set();
   }
 
   /**
@@ -214,15 +232,17 @@ export class ApiClient {
    * if the app signs in as someone else before it finishes, so it can never read or write the new account.
    * A handler given here replaces the root client's: the session scope hears our 401 before the reply reaches its resources.
    */
-  forSession(token: string, handlers: UnauthorizedHandlers = {}): ApiClient {
-    return new ApiClient({ ...this.options, getToken: () => token, ...handlers });
+  forSession(token: string, handlers: UnauthorizedHandlers = {}, bounds: Pick<ApiClientOptions, "live" | "lateSuccess"> = {}): ApiClient {
+    return new ApiClient({ ...this.options, getToken: () => token, ...handlers, ...bounds });
   }
 
   private async request<T>(spec: RequestSpec<T>): Promise<T> {
+    if (this.options.live?.(spec.method) === false) throw new ApiError("network", 0);
     const fetchImpl = this.options.fetchImpl ?? fetch;
     const headers: Record<string, string> = { ...extraHeaders(spec.headers), Accept: "application/json", [CLIENT_VERSION_HEADER]: APP_VERSION };
     if (spec.body !== undefined) headers["Content-Type"] = "application/json";
     const token = this.options.getToken();
+    const asked = this.options.getAsked?.();
     if (spec.authenticated !== false) {
       if (token === null) throw new ApiError("unauthorized", 401);
       headers.Authorization = `Bearer ${token}`;
@@ -234,6 +254,7 @@ export class ApiClient {
         headers,
         ...(spec.body === undefined ? {} : { body: JSON.stringify(spec.body) }),
         ...(spec.signal === undefined ? {} : { signal: spec.signal }),
+        ...(spec.cache === undefined ? {} : { cache: spec.cache }),
       });
     } catch {
       throw new ApiError("network", 0);
@@ -245,7 +266,7 @@ export class ApiClient {
     const forbidden = response.status === HTTP_FORBIDDEN;
     const refusal = forbidden ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS) : undefined;
     if (forbidden && spec.authenticated !== false && token !== null && isOurWord(refusal, "suspended")) {
-      this.options.onSuspended?.(token);
+      this.options.onSuspended?.(token, asked);
       throw new ApiError("suspended", HTTP_FORBIDDEN);
     }
     if (forbidden && isOurWord(refusal, "client_too_old")) {
@@ -265,7 +286,9 @@ export class ApiClient {
           ? await readJsonWithin(response, UNAUTHORIZED_BODY_LIMIT_MS)
           : await readJson(response);
       if (body === NO_BODY_IN_TIME) throw new ApiError("network", 0);
-      const code = errorCodeFromBody(body, spec.errorBody);
+      const word = errorCodeFromBody(body, spec.errorBody);
+      // A word counts with the statuses that the server sends it with (F-T-051-246, 359).
+      const code = wordOf(new ApiError(word, response.status));
       // Malformed or absent: an ordinary 409.
       if (spec.exposeExistingAccount === true && response.status === HTTP_CONFLICT && code === "conflict") {
         const existing = ExistingAccountValue.safeParse(response.headers.get(EXISTING_ACCOUNT_HEADER));
@@ -294,7 +317,12 @@ export class ApiClient {
    * `closeAccount`: the value of an earlier `Existing-Account`, only after the person said yes to closing it.
    * `invitation`: the code of an invitation, in its one form (T-051 H11).
    */
-  async register(input: unknown, closeAccount?: ExistingAccountValue, invitation?: InvitationCode): Promise<RegisterResponse> {
+  async register(
+    input: unknown,
+    closeAccount?: ExistingAccountValue,
+    invitation?: InvitationCode,
+    signal?: AbortSignal,
+  ): Promise<RegisterResponse> {
     const headers = {
       ...(closeAccount === undefined ? {} : { [CLOSE_ACCOUNT_HEADER]: ExistingAccountValue.parse(closeAccount) }),
       ...(invitation === undefined ? {} : { [INVITATION_HEADER]: InvitationCode.parse(invitation) }),
@@ -307,6 +335,7 @@ export class ApiClient {
       authenticated: false,
       exposeExistingAccount: true,
       headers,
+      ...(signal === undefined ? {} : { signal }),
     });
   }
 
@@ -363,22 +392,24 @@ export class ApiClient {
         ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
         limit: String(query.limit),
       },
-      response: DiscoveryPage,
+      response: DiscoveryPageReply,
     });
   }
 
   async getCatalog(): Promise<Catalog> {
-    return await this.request({ method: "GET", path: PATHS.catalog, response: Catalog, authenticated: false });
+    // Its answer says whether this app is still too old: a kept one would say what held before (F-T-051-237).
+    const past = { cache: "no-store", headers: { "Cache-Control": "no-cache, no-store" } } as const;
+    return await this.request({ method: "GET", path: PATHS.catalog, response: Catalog, authenticated: false, ...past });
   }
 
   /** 404 `not_found` until the profile is set up. */
   async getMyProfile(): Promise<ProfileCard> {
-    return await this.request({ method: "GET", path: PATHS.myProfile, response: ProfileCard });
+    return await this.request({ method: "GET", path: PATHS.myProfile, response: ProfileCardReply });
   }
 
   /** Another account's card; 404 `not_found` if unknown, blocked or without a profile. */
   async getProfile(accountId: AccountId): Promise<ProfileCard> {
-    return await this.request({ method: "GET", path: PATHS.profile(AccountIdSchema.parse(accountId)), response: ProfileCard });
+    return await this.request({ method: "GET", path: PATHS.profile(AccountIdSchema.parse(accountId)), response: ProfileCardReply });
   }
 
   async saveMyProfile(input: unknown): Promise<ProfileCard> {
@@ -386,16 +417,16 @@ export class ApiClient {
       method: "PUT",
       path: PATHS.myProfile,
       body: ProfileUpdate.parse(input),
-      response: ProfileCard,
+      response: ProfileCardReply,
     });
   }
 
-  async sendFriendRequest(input: unknown): Promise<FriendRequest> {
+  async sendFriendRequest(input: unknown): Promise<ReadableFriendRequest> {
     return await this.request({
       method: "POST",
       path: PATHS.friendRequests,
       body: FriendRequestCreate.parse(input),
-      response: FriendRequest,
+      response: ReadableFriendRequest,
     });
   }
 
@@ -403,13 +434,13 @@ export class ApiClient {
     return await this.request({ method: "GET", path: PATHS.friendRequests, response: FriendRequestList });
   }
 
-  async actOnFriendRequest(input: unknown): Promise<FriendRequest> {
+  async actOnFriendRequest(input: unknown): Promise<ReadableFriendRequestAnswer> {
     const action = FriendRequestAction.parse(input);
     return await this.request({
       method: "POST",
       path: PATHS.friendRequestAction(action.requestId),
       body: action,
-      response: FriendRequest,
+      response: ReadableFriendRequestAnswer,
     });
   }
 

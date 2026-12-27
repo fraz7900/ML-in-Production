@@ -8,6 +8,7 @@ import { DeleteScreen, type DeleteScreenProps } from "../src/screens/DeleteScree
 import { CallOverlay } from "../src/ui/CallOverlay";
 import { SaidError } from "../src/ui/SaidError";
 import { SettingsHome } from "../src/screens/NotYet";
+import { RegisterScreen } from "../src/screens/RegisterScreen";
 import { SignOutQuestion } from "../src/screens/SignOutQuestion";
 import { SuspendedScreen } from "../src/screens/SuspendedScreen";
 import { appOwnerFor } from "../src/session/appOwner";
@@ -18,6 +19,7 @@ import * as words from "../src/viewmodel/deletionTexts";
 import { INSTALL_ID, jsonResponse } from "../test-support/fixtures";
 import { flush } from "../test-support/mediaFakes";
 import { mountShimmed } from "../test-support/reactShim";
+import { renewAnyway } from "../test-support/renew";
 import { deferred, memoryStorage, sessionOf } from "../test-support/storageFakes";
 
 jest.mock("react", () =>
@@ -122,9 +124,10 @@ describe("the screen", () => {
     expect(t.props.onDelete).toHaveBeenCalledTimes(1);
   });
 
-  it("a clock set back leaves nothing dead", () => {
+  it("the phone's time set back leaves nothing dead: the guard counts elapsed time, which goes on", () => {
     const t = screen();
-    t.clock.ms -= 60_000;
+    jest.spyOn(Date, "now").mockReturnValue(0);
+    t.clock.ms += CALL_TAP_GUARD_MS;
     t.press(words.DELETE_FOR_GOOD);
     expect(t.props.onDelete).toHaveBeenCalledTimes(1);
   });
@@ -308,13 +311,40 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
     t.storage.setItem = async () => {
       throw new Error("full");
     };
-    await t.auth.renewNow(sessionOf("A").sessionToken).catch(() => undefined);
+    renewAnyway(t.auth, sessionOf("A").sessionToken);
+    await flush();
     expect(t.question()).toBeNull(); // still unknown or settled, but never over the call
     t.server.remove = () => new Promise<Response>(() => undefined);
     void t.auth.deleteAccount();
     // React draws again at once when a component sets its state while drawing; the stand-in needs to be asked.
     t.show();
     expect(t.question()?.props.deletion).toBe("sending");
+  });
+
+  it("271: suspended after the call took the screen's place, the person still reads that nobody knows", async () => {
+    const { t, fail } = await out();
+    t.ringing();
+    await fail();
+    await t.suspend();
+    const shown = t.show() as unknown as React.ReactElement<{ unknown?: boolean }>;
+    expect([shown.type, shown.props.unknown]).toEqual([SuspendedScreen, true]);
+  });
+
+  it("272: `Not now` on one screen closes the question on another of the same app", async () => {
+    const { t, fail } = await out();
+    const again = t.rebuilt();
+    const other = () => elements(again().type === React.Fragment ? again().props.children : again()).find(({ type }) => type === DeleteScreen);
+    await fail();
+    expect(other()).toBeDefined();
+    t.question()!.props.onKeep();
+    expect(other()).toBeUndefined();
+  });
+
+  it("253: while the phone is still clearing, the screen says what the server said, and no form is there", async () => {
+    const t = await phone();
+    jest.spyOn(t.auth, "getView").mockReturnValue({ ...t.auth.getView(), state: { kind: "signingOut", failed: false }, error: "erased by then" });
+    expect(elements(t.show()).find(({ type }) => type === SaidError)!.props).toEqual({ text: "erased by then", good: true });
+    expect(elements(t.show()).some(({ type }) => type === RegisterScreen)).toBe(false);
   });
 
   it("133: what is not known does not hide what the phone could not save", async () => {
@@ -381,9 +411,9 @@ describe("E9c: a deletion that is out, or whose end is unknown", () => {
 
   it("121: a suspended person reads nothing of an invitation code, and after a failure the first button says `Not now`", () => {
     const own = screen({ barred: true, deletion: "unknown" });
-    expect(texts(own.tree()).filter((text) => words.DELETE_SENTENCES.includes(text!))).toEqual(words.DELETE_SENTENCES.slice(0, 3));
+    expect(texts(own.tree()).filter((text) => words.DELETE_SENTENCES.includes(text!))).toEqual(words.DELETE_SENTENCES.slice(0, -1));
     expect(buttons(own.tree())[0]!.label).toBe(words.NOT_NOW_INSTEAD);
-    expect(texts(screen().tree())).toContain(words.DELETE_SENTENCES[3]);
+    expect(texts(screen().tree())).toContain(words.DELETE_SENTENCES.at(-1));
   });
 
   it("115: the sentence about a phone that could not forget comes into a live line and is said, on iOS", () => {

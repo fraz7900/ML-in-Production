@@ -15,6 +15,12 @@ interface Mount {
 
 const state: { active: Mount | null } = { active: null };
 
+/** As React: an effect returns nothing or its clean-up. Anything else it would call later, and the app would fall over. */
+function cleanupOf(returned: unknown): (() => void) | undefined {
+  if (returned !== undefined && typeof returned !== "function") throw new Error(`an effect returned ${typeof returned}`);
+  return returned as (() => void) | undefined;
+}
+
 function slot<T>(create: () => T): T {
   const mount = state.active;
   if (mount === null) throw new Error("a hook was called outside a shim render");
@@ -59,8 +65,7 @@ export function shimmedReact<R extends object>(actual: R): R {
       cell.deps = deps;
       mount.effects.push(() => {
         cell.stop();
-        const cleanup = effect();
-        cell.stop = typeof cleanup === "function" ? (cleanup as () => void) : () => undefined;
+        cell.stop = cleanupOf(effect()) ?? (() => undefined);
       });
     },
   };
@@ -88,8 +93,8 @@ export function mountShimmed<P, T>(component: (props: P) => T, props: P, { follo
       }
       mount.mounted = true;
       for (const effect of mount.effects.splice(0)) {
-        const cleanup = effect();
-        if (typeof cleanup === "function") mount.cleanups.push(cleanup as () => void);
+        const cleanup = cleanupOf(effect());
+        if (cleanup !== undefined) mount.cleanups.push(cleanup);
       }
       return tree;
     },

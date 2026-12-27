@@ -3,8 +3,8 @@
  * so that no answer can be tapped and no other card comes while it is open. It stays when the request ends.
  */
 import type { AccountId } from "@yaarian/shared";
-import { useEffect, useRef } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRef } from "react";
+import { KeyboardAvoidingView, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import type { ApiClient } from "../api/client";
@@ -13,7 +13,9 @@ import { CLOSE, SOMEONE } from "../viewmodel/practiceTexts";
 import { cardPlace, type BlockPeer, type SafetyOutbox } from "../viewmodel/safetyOutbox";
 import { Button } from "./kit";
 import { SafetyPanel } from "./ReportPanel";
+import { elapsed, useTapGuard } from "./tapGuard";
 import { CoveredContext } from "./Underneath";
+import { themed, useText } from "./useStyles";
 
 /** Whom the panel is about, kept from the tap: the request may be gone before the panel is. */
 export interface Reported {
@@ -38,6 +40,8 @@ export interface PracticeReportProps {
 }
 
 export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, reported: { requestId, accountId, name }, covered }: PracticeReportProps) {
+  const styles = useStyles();
+  const text = useText();
   const close = () => set(null);
   /** "Close" gives up what was typed or shown here; a panel that goes by itself does not. */
   const giveUp = () => {
@@ -45,18 +49,15 @@ export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, rep
     close();
   };
   // The panel comes where "Report or block" was: the second tap of a double tap blocks nobody (F-T-041-2599).
-  const blockReady = useRef(false);
-  useEffect(() => {
-    const timer = setTimeout(() => (blockReady.current = true), CARD_GUARD_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  // A touch that began inside the second does not count after it (F-T-052-303).
+  const blockReady = useTapGuard(elapsed, useRef(elapsed()), CARD_GUARD_MS);
   return (
     <CoveredContext.Provider value={covered}>
       <SafeAreaView style={styles.all}>
         {/* The keyboard takes room from the screen instead of lying over "Send report". */}
         <KeyboardAvoidingView behavior="padding" style={styles.fill}>
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-            <Text accessibilityRole="header" style={styles.title}>
+            <Text accessibilityRole="header" style={text.heading}>
               {name ?? SOMEONE}
             </Text>
             <SafetyPanel
@@ -67,7 +68,7 @@ export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, rep
               outbox={outbox}
               place={cardPlace(requestId)}
               onBlocked={close}
-              blockReady={() => blockReady.current}
+              blockReady={blockReady}
             />
           </ScrollView>
           <View style={styles.buttons}>
@@ -79,10 +80,9 @@ export function PracticeReport({ reporting: { api, outbox, blockPeer, set }, rep
   );
 }
 
-const styles = StyleSheet.create({
-  all: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "#fff" },
+const useStyles = themed((c) => ({
+  all: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.page },
   fill: { flex: 1 },
   body: { padding: 16, gap: 12 },
-  title: { fontSize: 18, fontWeight: "700" },
   buttons: { paddingHorizontal: 16, paddingBottom: 12 },
-});
+}));

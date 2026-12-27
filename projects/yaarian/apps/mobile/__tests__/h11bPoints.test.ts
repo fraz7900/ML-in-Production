@@ -1,6 +1,6 @@
 /** T-051 H11b: the points of the review of H12b and H11 (F-T-051-41 to 43, 51 to 54, 61), and the notice at a start. */
 import * as React from "react";
-import { AppState, BackHandler, Switch } from "react-native";
+import { AppState, BackHandler } from "react-native";
 
 import { AppRoot } from "../App";
 import { callRuntimeFor } from "../src/calls/callScope";
@@ -15,7 +15,7 @@ import { UpdateCover, useFullScreenUp } from "../src/screens/UpdateCover";
 import { appOwnerFor } from "../src/session/appOwner";
 import { SessionStore } from "../src/session/sessionStore";
 import { SignedInApp } from "../src/SignedInApp";
-import { Button, Chip, Field, Notice } from "../src/ui/kit";
+import { Button, CheckRow, Chip, Field, Notice } from "../src/ui/kit";
 import { PracticeLayer } from "../src/ui/PracticeLayer";
 import { PracticeReport } from "../src/ui/PracticeReport";
 import { SafetyPanel } from "../src/ui/ReportPanel";
@@ -23,7 +23,7 @@ import { safetyOutboxFor } from "../src/viewmodel/safetyOutbox";
 import { HANDLE_TAKEN_TEXT } from "../src/viewmodel/accountTexts";
 import { CODE_MISSING_TEXT, CODE_REFUSED_TEXT, CODE_UNREADABLE_TEXT, INVITATION_LABEL, INVITATION_TEXT } from "../src/viewmodel/invitationTexts";
 import { useLoader } from "../src/hooks/useLoader";
-import { onNoticeGone, UpdateNotice } from "../src/session/updateNotice";
+import { UpdateNotice } from "../src/session/updateNotice";
 import { CallLayer } from "../src/ui/CallLayer";
 import { UPDATE_LINE, UPDATE_TEXT, UPDATE_TITLE } from "../src/viewmodel/updateTexts";
 import { FRIEND, FRIENDSHIP, INSTALL_ID, ME, jsonResponse, makeRequest } from "../test-support/fixtures";
@@ -64,7 +64,7 @@ interface Props {
   onPress?: () => void;
   onNotNow?: () => void;
   onChangeText?: (text: string) => void;
-  onValueChange?: (on: boolean) => void;
+  onChange?: (on: boolean) => void;
   [name: string]: unknown;
 }
 type Element = React.ReactElement<Props>;
@@ -105,7 +105,7 @@ function registration(initial: Partial<RegisterScreenProps> = {}) {
   const field = (label: string) => tree().find(({ type, props }) => type === Field && props.label === label)?.props;
   const fill = () => {
     field("Choose a handle")!.onChangeText!("chai_lover");
-    for (const index of [0, 1]) tree().filter(({ type }) => type === Switch)[index]!.props.onValueChange!(true);
+    for (const index of [0, 1]) tree().filter(({ type }) => type === CheckRow)[index]!.props.onChange!(true);
   };
   const type = (code: string) => field(INVITATION_LABEL)!.onChangeText!(code);
   const proceed = async () => {
@@ -286,7 +286,7 @@ async function phone(server: { old: boolean }) {
     await flush();
     return draw(app());
   };
-  const find = async (type: unknown, label: string) => (await tree()).find((found) => found.type === type && found.props.label === label);
+  const find = async (type: unknown, label: string) => (await tree()).find((found) => (found.type === type || (type === Button && typeof found.props.selected === "boolean")) && found.props.label === label);
   const press = async (label: string, type: unknown = Button) => {
     (await find(type, label))!.props.onPress!();
     await flush();
@@ -314,13 +314,22 @@ describe("61, seen from the app: an app that is started anew while too old", () 
     await running.press("Friends");
     const friends = of(await running.tree(), FriendsScreen)[0]!.props as unknown as React.ComponentProps<typeof FriendsScreen>;
     friends.onOpen(friends.friends.data!.items[0]!);
-    await running.press("Report");
-    await running.press("Harassment", Chip);
-    await running.press("Send report");
-    expect(running.count("POST /v1/reports")).toBe(1);
-    await running.press("Block");
-    expect(running.count("POST /v1/blocks")).toBe(1);
-    expect(running.auth.getView().state.kind).toBe("signedIn");
+    let clock = 0;
+    const clockSpy = jest.spyOn(performance, "now").mockImplementation(() => clock);
+    try {
+      await running.press("Report");
+      await running.press("Harassment", Chip);
+      clock += 600;
+      await running.press("Send report");
+      expect(running.count("POST /v1/reports")).toBe(1);
+      await running.press("Block");
+      clock += 600;
+      await running.press("Block");
+      expect(running.count("POST /v1/blocks")).toBe(1);
+      expect(running.auth.getView().state.kind).toBe("signedIn");
+    } finally {
+      clockSpy.mockRestore();
+    }
   });
 });
 
@@ -330,20 +339,21 @@ describe("41: when the server no longer refuses, what had failed is loaded again
     const running = await phone(server);
     of(await running.tree(), UpdateCover)[0]!.props.onNotNow!();
     await running.tree();
-    const counts = () => ["GET /v1/catalog", "GET /v1/me/profile", "GET /v1/friendships"].map(running.count);
+    // The friends are not counted: they are read at every return anyway (F-T-052-252).
+    const counts = () => ["GET /v1/catalog", "GET /v1/me/profile"].map(running.count);
     const before = counts();
     // Still refused: only the question of the notice goes out.
     await running.comeBack();
     await running.tree();
-    expect(counts()).toEqual([before[0]! + 1, before[1], before[2]]);
+    expect(counts()).toEqual([before[0]! + 1, before[1]]);
     server.old = false;
     await running.comeBack();
     await running.tree();
     // The catalog twice more: the question, and the load that had been refused.
-    expect(counts()).toEqual([before[0]! + 3, before[1], before[2]]);
+    expect(counts()).toEqual([before[0]! + 3, before[1]]);
     await running.comeBack();
     await running.tree();
-    expect(counts()).toEqual([before[0]! + 3, before[1], before[2]]);
+    expect(counts()).toEqual([before[0]! + 3, before[1]]);
     expect(texts(await running.tree())).not.toContain(UPDATE_LINE);
   });
 
@@ -497,8 +507,7 @@ describe("S2b: the open points of the last review", () => {
   });
 
   /** The app's notice, from refused to gone. */
-  async function noticeGoes() {
-    const notice = new UpdateNotice(async () => undefined);
+  async function noticeGoes(notice: UpdateNotice) {
     notice.refused();
     notice.front();
     await flush();
@@ -506,23 +515,24 @@ describe("S2b: the open points of the last review", () => {
 
   it("105: a screen that was left loads nothing when the notice goes", async () => {
     const load = jest.fn(async () => Promise.reject(new ApiError("client_too_old", 403)));
-    const screen = mountShimmed(() => useLoader(load), {});
+    const followed = new UpdateNotice(async () => undefined);
+    const screen = mountShimmed(() => useLoader(load, { follows: followed }), {});
     screen.render();
     await flush();
     screen.unmount();
-    await noticeGoes();
+    await noticeGoes(followed);
     expect(load).toHaveBeenCalledTimes(1);
   });
 
   it("105: a listener that stopped is not told, and 'Not now' tells nobody", async () => {
     const [stays, left] = [jest.fn(), jest.fn()];
-    const stop = onNoticeGone(stays);
-    onNoticeGone(left)();
     const notice = new UpdateNotice(async () => undefined);
+    const stop = notice.onGone(stays);
+    notice.onGone(left)();
     notice.refused();
     notice.notNow();
     expect(stays).not.toHaveBeenCalled();
-    await noticeGoes();
+    await noticeGoes(notice);
     expect([stays.mock.calls.length, left.mock.calls.length]).toEqual([1, 0]);
     stop();
   });

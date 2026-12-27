@@ -15,6 +15,7 @@ import { SignedInApp } from "../src/SignedInApp";
 import { SessionScope } from "../src/sync/sessionScope";
 import { CallLayer } from "../src/ui/CallLayer";
 import { CallOverlay } from "../src/ui/CallOverlay";
+import { makeGuardClock } from "../test-support/safetyHelpers";
 import { SafetyPanel } from "../src/ui/ReportPanel";
 import { Row } from "../src/ui/kit";
 import { SafetyNotices } from "../src/ui/SafetyNotices";
@@ -83,7 +84,7 @@ function world() {
       sent.push({ kind, input, reply });
       return reply.promise;
     });
-  const api = { block: request("block"), report: request("report") };
+  const api = { block: request("block"), report: request("report"), getProfile: () => new Promise<never>(() => undefined) };
   const scope = new SessionScope({ api: api as never, bus: new EventBus() });
   const outbox = safetyOutboxFor(scope)!;
   const fail = async (index: number) => {
@@ -113,7 +114,8 @@ type PanelProps = Parameters<typeof SafetyPanel>[0];
 /** One screen's Report and Block controls; `leave` is that screen going away. */
 function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {}) {
   const onBlocked = jest.fn();
-  const props: PanelProps = { api: w.api as never, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked, ...overrides };
+  const clock = makeGuardClock();
+  const props: PanelProps = { api: w.api as never, target: { accountId: SAM, context: "profile" }, name: "Sam", outbox: w.outbox, onBlocked, now: clock.now, ...overrides };
   const mounted = mountShimmed(SafetyPanel, props);
   const before = mockCleanups.length;
   mounted.render();
@@ -121,10 +123,20 @@ function panel(w: ReturnType<typeof world>, overrides: Partial<PanelProps> = {})
   const render = () => mounted.render();
   const sendReport = () => {
     press(render(), "Report");
+    render();
+    clock.pass();
     press(render(), "Harassment");
     press(render(), "Send report");
   };
-  return { props, onBlocked, render, sendReport, block: () => press(render(), "Block"), leave: () => own.forEach((cleanup) => cleanup()) };
+  const block = () => {
+    press(render(), "Block");
+    if (props.target.context !== "call") {
+      render();
+      clock.pass();
+      press(render(), "Block");
+    }
+  };
+  return { props, onBlocked, render, sendReport, block, leave: () => own.forEach((cleanup) => cleanup()) };
 }
 
 /** The box as the app draws it. */
@@ -388,9 +400,12 @@ describe("541 a block on a call", () => {
 
   test("a report from a call that fails after the call's screen is gone is kept, with the name", async () => {
     const t = call();
-    const screen = mountShimmed(SafetyPanel, (t.render().props.safety as React.ReactElement<PanelProps>).props);
+    const clock = makeGuardClock();
+    const screen = mountShimmed(SafetyPanel, { ...(t.render().props.safety as React.ReactElement<PanelProps>).props, now: clock.now });
     const before = mockCleanups.length;
     press(screen.render(), "Report");
+    screen.render();
+    clock.pass();
     press(screen.render(), "Harassment");
     press(screen.render(), "Send report");
     mockCleanups.splice(before).forEach((cleanup) => cleanup());
@@ -647,7 +662,16 @@ describe("621 the person reads it by doing something with it", () => {
     const friendship = { id: FRIENDSHIP, friend: SAM, friendHandle: "Sam" };
     return mountShimmed(ChatScreen, { api: w.api as never, me: ME as AccountId, friendship: friendship as never, bus: new EventBus(), onBack: jest.fn(), onBlocked: jest.fn(), outbox: w.outbox });
   };
-  const backOf = (tree: unknown) => (tree as React.ReactElement<{ onBack: () => void }>).props.onBack;
+  const backOf = (tree: unknown): (() => void) => {
+    if (Array.isArray(tree)) return tree.map((child) => (child ? findBack(child) : undefined)).find(Boolean)!;
+    return findBack(tree)!;
+  };
+  const findBack = (node: unknown): (() => void) | undefined => {
+    if (Array.isArray(node)) return node.map(findBack).find(Boolean);
+    if (node === null || typeof node !== "object") return undefined;
+    const { props } = node as { props?: { onBack?: () => void; children?: unknown } };
+    return props?.onBack ?? findBack(props?.children);
+  };
 
   // 641, D-360, turns three tests round. Old rule: leaving a chat or a profile by Back or another tab counted as
   // reading what it said. New rule: going back is not reading; the box says it.
@@ -971,7 +995,7 @@ describe("541 every screen with Report and Block hands over the name and the box
     const api = { discover: async () => ({ items: [card], nextCursor: null }) };
     const catalog = { interests: ["chess"], languages: ["en"] };
     const screen = mountShimmed(DiscoveryScreen, { api: api as never, catalog: catalog as never, own: card as never, outbox: w.outbox });
-    press(screen.render(), "chess");
+    press(screen.render(), "Chess");
     press(screen.render(), DISCOVERY_LABELS.search);
     await flush();
     (find(screen.render(), (element) => element.props.accessibilityRole === "button")[0]!.props.onPress as () => void)();

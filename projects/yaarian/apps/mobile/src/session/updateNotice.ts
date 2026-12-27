@@ -4,18 +4,11 @@
  */
 export type UpdateState = "none" | "shown" | "lifted";
 
-const whenGone = new Set<() => void>();
-
-/** Told when the notice goes, for whatever was refused while it was there (F-T-051-41). Returns the way to stop. */
-export function onNoticeGone(listener: () => void): () => void {
-  whenGone.add(listener);
-  return () => void whenGone.delete(listener);
-}
-
 export class UpdateNotice {
   private state: UpdateState = "none";
   private refusals = 0;
   private readonly listeners = new Set<() => void>();
+  private readonly whenGone = new Set<() => void>();
 
   /** `ask`: a small question that an app of a good version gets an ordinary answer to. */
   constructor(private readonly ask: () => Promise<unknown>) {}
@@ -26,6 +19,12 @@ export class UpdateNotice {
     this.listeners.add(listener);
     return () => void this.listeners.delete(listener);
   };
+
+  /** Told when this notice goes, for whatever was refused while it was there (F-T-051-41). Returns the way to stop. */
+  onGone(listener: () => void): () => void {
+    this.whenGone.add(listener);
+    return () => void this.whenGone.delete(listener);
+  }
 
   /** A request was refused. A notice that the person lifted stays lifted. */
   refused(): void {
@@ -41,19 +40,21 @@ export class UpdateNotice {
   front(): void {
     if (this.state === "none") return;
     this.set("shown");
+    void this.counting(this.ask).catch(() => undefined);
+  }
+
+  /** A request that an app of a good version gets an ordinary answer to: its answer takes the notice away. */
+  async counting<T>(read: () => Promise<T>): Promise<T> {
     const heard = this.refusals;
-    void this.ask().then(
-      () => {
-        if (this.refusals === heard) this.set("none"); // a refusal heard since then is newer than this answer
-      },
-      () => undefined,
-    );
+    const answer = await read();
+    if (this.refusals === heard) this.set("none"); // a refusal heard since then is newer than this answer
+    return answer;
   }
 
   private set(state: UpdateState): void {
     if (this.state === state) return;
     this.state = state;
     for (const listener of [...this.listeners]) listener();
-    if (state === "none") for (const listener of [...whenGone]) listener();
+    if (state === "none") for (const listener of [...this.whenGone]) listener();
   }
 }

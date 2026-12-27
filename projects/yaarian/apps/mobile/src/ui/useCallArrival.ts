@@ -3,6 +3,7 @@ import { Keyboard } from "react-native";
 
 import type { CallController } from "../calls/CallController";
 import { callButtons, overlayShown } from "../viewmodel/callUi";
+import { useTapGuard, type TapGuard } from "./tapGuard";
 
 /** How long the buttons of a call's screen that has just come, or whose buttons changed, take no tap (97, 106). No longer. */
 export const CALL_TAP_GUARD_MS = 500;
@@ -15,8 +16,15 @@ export function useCallArrival(
   controller: Pick<CallController, "snapshot" | "subscribe"> | null,
   now: () => number,
   acceptEnabled = false,
-): () => boolean {
+  hidden = false,
+): TapGuard {
   const since = useRef(Number.NEGATIVE_INFINITY);
+  // What lay under a cover takes no tap for as long again from when it is seen (F-T-052-266).
+  const wasHidden = useRef(hidden);
+  useEffect(() => {
+    if (wasHidden.current && !hidden) since.current = now();
+    wasHidden.current = hidden;
+  }, [hidden]);
   useEffect(() => {
     if (controller === null) return undefined;
     let buttons = "";
@@ -38,6 +46,5 @@ export function useCallArrival(
     look();
     return controller.subscribe(look);
   }, [controller]); // `now` is the same clock throughout
-  // A clock that was set back does not leave the buttons dead.
-  return () => now() - since.current >= CALL_TAP_GUARD_MS || now() < since.current;
+  return useTapGuard(now, since, CALL_TAP_GUARD_MS);
 }

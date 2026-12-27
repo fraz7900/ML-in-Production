@@ -13,6 +13,7 @@ import { CONNECTING_TEXT } from "../viewmodel/practiceTexts";
 import { callPlace, safetyOutboxFor } from "../viewmodel/safetyOutbox";
 import { CallOverlay } from "./CallOverlay";
 import { SafetyPanel } from "./ReportPanel";
+import { elapsed } from "./tapGuard";
 import { useCallArrival } from "./useCallArrival";
 import { useSpoken } from "./useSpoken";
 
@@ -53,9 +54,10 @@ export function CallLayer({ scope, api, friends, appState = AppState, notices = 
   const model = runtime === null || snapshot === null ? null : callOverlayModel(snapshot, { peerLabel, acceptEnabled: runtime.acceptEnabled, blockFailed });
   // A practice call was reached through a screen that has just said "Connecting…": it is not said again.
   const saidBefore = snapshot?.practice !== undefined && model?.status === CONNECTING_TEXT;
-  useSpoken(saidBefore ? null : (model?.status ?? null)); // before every return: a hook
-  useSpoken(model?.time ?? null); // a practice call's length, then its last two minutes
-  const ready = useCallArrival(runtime?.controller ?? null, options.now ?? Date.now, runtime?.acceptEnabled);
+  // Beneath a cover nothing is said; it is said when the screen is seen (F-T-052-273).
+  useSpoken(unreachable || saidBefore ? null : (model?.status ?? null)); // before every return: a hook
+  useSpoken(unreachable ? null : (model?.time ?? null)); // a practice call's length, then its last two minutes
+  const ready = useCallArrival(runtime?.controller ?? null, options.now ?? elapsed, runtime?.acceptEnabled, unreachable);
   if (runtime === null || snapshot === null) return null;
   if (model === null) return notices;
 

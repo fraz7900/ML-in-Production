@@ -153,6 +153,8 @@ describe("F-T-053-151: the warning is heard on Android before anything can sign 
     expect(t.tree().filter(({ type }) => type === Button).map(({ props }) => props.label)).toEqual(["Yes, sign out", "Cancel"]);
     expect(t.button("Yes, sign out").key).not.toBe(first);
     expect(t.button("Yes, sign out").key).not.toBeNull();
+    // T-052 A7c: a touch that is dragged away must be told, or it keeps its start.
+    expect((t.button("Yes, sign out").props as { onPressOut?: unknown }).onPressOut).toEqual(expect.any(Function));
   });
 });
 
@@ -178,12 +180,13 @@ describe("F-T-053-152: a double tap does not go through both steps", () => {
     expect(t.props.onSignOut).not.toHaveBeenCalled();
   });
 
-  it("`Cancel` takes one at once, and a clock set back leaves nothing dead", () => {
+  it("`Cancel` takes one at once, and the phone's time set back leaves nothing dead: elapsed time goes on", () => {
     const t = timed(suspended(null, "rules"));
     t.press("Sign out");
     t.press("Cancel");
     t.press("Sign out");
-    t.clock.ms -= 60_000;
+    jest.spyOn(Date, "now").mockReturnValue(0);
+    t.clock.ms += CALL_TAP_GUARD_MS;
     t.press("Yes, sign out");
     expect(t.props.onSignOut).toHaveBeenCalledTimes(1);
   });
