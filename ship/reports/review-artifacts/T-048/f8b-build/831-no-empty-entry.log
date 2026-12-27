@@ -1,0 +1,63 @@
+  console.info
+    F8B MUTANT LOADED 831-no-empty-entry
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:1:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 831: inherited report (late: false, replacement: true)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "posts": 1,
+    -   "words": "",
+    +   "posts": 2,
+    +   "words": "The first report.",
+      }
+
+      151 |   if (words === WORDS) reopened.press("Send report");
+      152 |   expect(t.draft("m1")).toBe(WORDS);
+    > 153 |   expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+          |                                                           ^
+      154 |   expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+      155 | });
+      156 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:153:59)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 831: inherited report (late: true, replacement: true)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "posts": 1,
+    -   "words": "",
+    +   "posts": 2,
+    +   "words": "The first report.",
+      }
+
+      151 |   if (words === WORDS) reopened.press("Send report");
+      152 |   expect(t.draft("m1")).toBe(WORDS);
+    > 153 |   expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+          |                                                           ^
+      154 |   expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+      155 | });
+      156 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:153:59)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 20 skipped, 2 passed, 24 total
+Snapshots:   0 total
+Time:        3.103 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

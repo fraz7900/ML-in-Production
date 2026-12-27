@@ -1,0 +1,30 @@
+  console.info
+    F8B MUTANT LOADED 838-L4-snapshot-omits-words
+
+      at Object.info (src/ui/ReportPanel.tsx:1:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 838 L4: after a late receipt, retyping the sent words does not enable another send
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      240 |   expect(form.button("Send report")?.disabled).toBe(false);
+      241 |   form.type(WORDS);
+    > 242 |   expect(form.button("Send report")?.disabled).toBe(true);
+          |                                                ^
+      243 |   form.press("Send report");
+      244 |   expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+      245 | });
+
+      at Object.toBe (__tests__/f8bReportWords.test.ts:242:48)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        1.868 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

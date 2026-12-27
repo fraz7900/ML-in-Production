@@ -1,0 +1,30 @@
+  console.info
+    F8B MUTANT LOADED 743-retained-submission-key
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:1:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 743: a superseded refusal drops its submitted draft record
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "The first report."
+    Received string:        "[[],[],[[null,false]],[],[],[],[[\"acct_BBBBBBBBBBBBBBBBBBBBBB\\u0000chat\\u0000\",{\"words\":\"\"}]],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"The first report.\\\"}\",{\"words\":\"The first report.\"}]],[],[],[],[],[],[],[],[]]"
+
+      235 |   await t.accept(1);
+      236 |   expect(t.box.getSnapshot()).toEqual([]);
+    > 237 |   expect(heldWords(t.box)).not.toContain(WORDS);
+          |                                ^
+      238 | });
+      239 |
+      240 | test("743: closing the session clears submitted draft records", () => {
+
+      at Object.toContain (__tests__/f8ReportWords.test.ts:237:32)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 skipped, 13 total
+Snapshots:   0 total
+Time:        1.835 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".

@@ -1,0 +1,32 @@
+  console.info
+    F8B MUTANT LOADED 838-X1-call-always-unseen
+
+      at Object.info (src/ui/ReportPanel.tsx:1:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 838 X1: an on-time call report is thanked by its open form exactly once
+
+    expect(jest.fn()).not.toHaveBeenCalled()
+
+    Expected number of calls: 0
+    Received number of calls: 1
+
+    1: called with 0 arguments
+
+      228 |   await t.answer(0);
+      229 |   expect(form.tree().filter(({ props }) => props.text === REPORT_THANKS_TEXT)).toHaveLength(1);
+    > 230 |   expect(queueThanks).not.toHaveBeenCalled();
+          |                           ^
+      231 |   expect(t.box.getWaitingThanks()).toBeNull();
+      232 | });
+      233 |
+
+      at Object.toHaveBeenCalled (__tests__/f8bReportWords.test.ts:230:27)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        1.872 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

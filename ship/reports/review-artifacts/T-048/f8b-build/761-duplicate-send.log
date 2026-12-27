@@ -1,0 +1,49 @@
+  console.info
+    F8B MUTANT LOADED 761-duplicate-send
+
+      at Object.info (src/ui/ReportPanel.tsx:1:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 761: unchanged words are cleared and cannot be sent twice (reopened: false)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      120 |
+      121 |   expect(form.field().value).toBe("");
+    > 122 |   expect(form.button("Send report").disabled).toBe(true);
+          |                                               ^
+      123 |   form.press("Send report");
+      124 |   expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+      125 | });
+
+      at toBe (__tests__/f8ReportWords.test.ts:122:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 761: unchanged words are cleared and cannot be sent twice (reopened: true)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      120 |
+      121 |   expect(form.field().value).toBe("");
+    > 122 |   expect(form.button("Send report").disabled).toBe(true);
+          |                                               ^
+      123 |   form.press("Send report");
+      124 |   expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+      125 | });
+
+      at toBe (__tests__/f8ReportWords.test.ts:122:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 11 skipped, 13 total
+Snapshots:   0 total
+Time:        1.733 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".

@@ -1,0 +1,87 @@
+  console.info
+    F8B MUTANT LOADED 835-close-by-content
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:1:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● R4a chat: Close alone preserves the changed draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report. "
+    Received: ""
+
+      183 |   const t = await closeAfterSpace(at);
+      184 |   // Close is no receipt, so it leaves the replacement draft in place.
+    > 185 |   expect(t.draft(at)).toBe(`${WORDS} `);
+          |                       ^
+      186 | });
+      187 |
+      188 | test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:185:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4a profile: Close alone preserves the changed draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report. "
+    Received: ""
+
+      183 |   const t = await closeAfterSpace(at);
+      184 |   // Close is no receipt, so it leaves the replacement draft in place.
+    > 185 |   expect(t.draft(at)).toBe(`${WORDS} `);
+          |                       ^
+      186 | });
+      187 |
+      188 | test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:185:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4a m1: Close alone preserves the changed draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report. "
+    Received: ""
+
+      183 |   const t = await closeAfterSpace(at);
+      184 |   // Close is no receipt, so it leaves the replacement draft in place.
+    > 185 |   expect(t.draft(at)).toBe(`${WORDS} `);
+          |                       ^
+      186 | });
+      187 |
+      188 | test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:185:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R4a call: Close alone preserves the changed draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report. "
+    Received: ""
+
+      183 |   const t = await closeAfterSpace(at);
+      184 |   // Close is no receipt, so it leaves the replacement draft in place.
+    > 185 |   expect(t.draft(at)).toBe(`${WORDS} `);
+          |                       ^
+      186 | });
+      187 |
+      188 | test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+
+      at toBe (__tests__/f8bReportWords.test.ts:185:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 20 skipped, 24 total
+Snapshots:   0 total
+Time:        2.167 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

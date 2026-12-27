@@ -1,0 +1,30 @@
+  console.info
+    F8B MUTANT LOADED 817-old-call-guard
+
+      at Object.info (src/ui/ReportPanel.tsx:1:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 817: a call report answered after the form leaves queues one thanks
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"id": 1, "said": false}
+    Received: null
+
+      134 |   form.unmount();
+      135 |   await t.accept(0);
+    > 136 |   expect(t.box.getWaitingThanks()).toEqual({ id: 1, said: false });
+          |                                    ^
+      137 | });
+      138 |
+      139 | test("817: a Block answered after the call form leaves is still treated as seen", async () => {
+
+      at Object.toEqual (__tests__/f8ReportWords.test.ts:136:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 skipped, 13 total
+Snapshots:   0 total
+Time:        1.831 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".

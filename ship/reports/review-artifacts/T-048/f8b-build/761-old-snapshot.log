@@ -1,0 +1,30 @@
+  console.info
+    F8B MUTANT LOADED 761-old-snapshot
+
+      at Object.info (src/ui/ReportPanel.tsx:1:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 761: a late success leaves edited words ready to send
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+       96 |
+       97 |   expect(form.field().value).toBe(CHANGED);
+    >  98 |   expect(form.button("Send report").disabled).toBe(false);
+          |                                               ^
+       99 |   form.press("Send report");
+      100 |   expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+      101 |   expect(JSON.parse(String(t.fetchImpl.mock.calls[1]![1]?.body))).toMatchObject({ text: CHANGED });
+
+      at Object.toBe (__tests__/f8ReportWords.test.ts:98:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 skipped, 13 total
+Snapshots:   0 total
+Time:        1.923 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".

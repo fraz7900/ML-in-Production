@@ -1,0 +1,30 @@
+  console.info
+    F8B MUTANT LOADED 819-lost-claim
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:1:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 819 (U2): a nested receipt restores the enclosing receipt's claim
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      271 |     expect(box.claimThanks()).toBe(true);
+      272 |     box.sent(inner);
+    > 273 |     expect(box.claimThanks()).toBe(false);
+          |                               ^
+      274 |   });
+      275 |   box.sent(receipt, true);
+      276 |   expect(visited).toEqual([receipt, inner]);
+
+      at toBe (__tests__/f8ReportWords.test.ts:273:31)
+      at SafetyOutbox.listener [as sent] (src/viewmodel/safetyOutbox.ts:449:66)
+      at Object.sent (__tests__/f8ReportWords.test.ts:275:7)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 skipped, 13 total
+Snapshots:   0 total
+Time:        1.852 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".

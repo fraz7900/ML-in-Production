@@ -1,0 +1,37 @@
+  console.info
+    F8B MUTANT LOADED 838-I1-inherited-draft-not-noted
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:1:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 838 I1: a receipt clears the fallback that the sending form inherited
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "",
+    -   "",
+    +   "The first report.",
+        "The first report.",
+      ]
+
+      220 |   await t.timeout();
+      221 |   await t.answer(0);
+    > 222 |   expect([t.draft("m1"), t.box.draft(FRIEND), t.draft("profile")]).toEqual(["", "", WORDS]);
+          |                                                                    ^
+      223 | });
+      224 |
+      225 | test("838 X1: an on-time call report is thanked by its open form exactly once", async () => {
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:222:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        1.918 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

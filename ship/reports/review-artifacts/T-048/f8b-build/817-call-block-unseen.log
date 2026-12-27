@@ -1,0 +1,41 @@
+  console.info
+    F8B MUTANT LOADED 817-call-block-unseen
+
+      at Object.info (src/ui/ReportPanel.tsx:1:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 817: a Block answered after the call form leaves is still treated as seen
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,8 +2,8 @@
+        Array [
+          Object {
+            "accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+            "kind": "block",
+          },
+    -     false,
+    +     true,
+        ],
+      ]
+
+      146 |   form.unmount();
+      147 |   await t.accept(0);
+    > 148 |   expect(received.mock.calls).toEqual([[{ kind: "block", accountId: FRIEND }, false]]);
+          |                               ^
+      149 |   expect(t.box.getWaitingThanks()).toBeNull();
+      150 | });
+      151 |
+
+      at Object.toEqual (__tests__/f8ReportWords.test.ts:148:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 skipped, 13 total
+Snapshots:   0 total
+Time:        1.591 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".

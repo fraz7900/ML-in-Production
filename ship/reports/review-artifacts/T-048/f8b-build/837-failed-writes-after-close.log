@@ -1,0 +1,30 @@
+  console.info
+    F8B MUTANT LOADED 837-failed-writes-after-close
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:1:9)
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 837 S1: a report that times out after sign-out leaves no text in the closed outbox
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "The first report."
+    Received string:        "[[],[],[],[],[],[],[],[],[],[],[],[],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"The first report.\\\"}\",false]],[],[],[]]"
+
+      206 |   await t.timeout();
+      207 |   await t.answer(0);
+    > 208 |   expect(held()).not.toContain(WORDS);
+          |                      ^
+      209 | });
+      210 |
+      211 | test("838 I1: a receipt clears the fallback that the sending form inherited", async () => {
+
+      at Object.toContain (__tests__/f8bReportWords.test.ts:208:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 23 skipped, 24 total
+Snapshots:   0 total
+Time:        1.87 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".
