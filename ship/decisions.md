@@ -7040,3 +7040,13 @@ Correction, 2026-12-27 01:35 EST: the entry just above is wrong. At that moment 
 
 ### State, 2026-12-27 02:19 EST (orchestrator)
 - #212 IS READY for the human's merge at 495b8c44cc688b9a0f67636b52e8d73a5855b4a6. Read from GitHub itself, not from a waiting command: check (3.11) pass, check (3.12) pass, yaarian pass (run 52072125162, conclusion success, 18 m 59 s, test:m1 and test:e2e). Newest Astra and newest Opus records at this head are PASS for T-048, T-051, T-052, T-053, T-054 and T-055. main is still 5327c9ca, no conflict, not a draft. The human merges (PROJECT.md and ship/critical_paths.txt are in it).
+
+### D-584 (ANSWERED), 2026-12-27 02:22 EST
+- Question 71 as asked: may the orchestrator start one more Astra review of the independent erasing tests (F7), with the same honest description, after OpenAI's automatic filter had stopped the first one (a9d2641d, NOT RUN)? Options: (a, recommended) one more run, and back to the human if it is stopped again; (b) wait for OpenAI's special access; (c) no Astra review for these tests.
+- Answer of the human, verbatim, direct in Paseo: "Yes and a". The "a" is this question.
+- What it changes: one fresh Astra review of F7 at its repaired head (after F7d and its Opus). Stopped again: no further run, question to the human. ERASING stays off until it has passed.
+
+### D-585, 2026-12-27 02:22 EST: merge of #212
+- Question as asked: "May I merge pull request #212 into the main line?" Asked by the orchestrator with the state of checks and reviews at 495b8c44cc688b9a0f67636b52e8d73a5855b4a6.
+- Answer of the human, verbatim, direct in Paseo: "Yes and a". The "Yes" is this question.
+- Done: squash merge at 02:22 EST by the orchestrator on this word, with the head pinned: main is now 964d5afd8f69f2d0c2f48efc17614e93af018846, its tree is the tree of 495b8c44 (0df76d0433d7dad7fd2ea8bf4f69a7315a55a364). Nothing is deployed. ERASING, practice calls and the Call button stay off. D-491 (no suspension before the staff command and its fixes are in) and D-509 (INVITATION_REQUIRED stays on) are unchanged by this entry.
