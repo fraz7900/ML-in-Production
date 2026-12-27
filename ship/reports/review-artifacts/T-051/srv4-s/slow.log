@@ -1,0 +1,55 @@
+2026-12-27T01:33:58.368437-05:00 ('src/index-shutdown.test.ts', '-t', '571: bounds a stalled registration')
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:33:59.944Z 0 silent begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:33:59.951Z 8 child 2178250 proxy 40931
+
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:34:07.252Z 7308 after scheduling delay
+2026-12-27T06:34:07.252Z 7309 registration begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:34:11.947Z 12004 registration end
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+proxy closed 40931
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:34:11.962Z 12019 child closed 2178250
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:34:11.963Z 12020 folder removed true errors [ 'Error: released by test' ]
+
+ × src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output 12025ms
+   → expected null to be an instance of Error
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+AssertionError: expected null to be an instance of Error
+ ❯ src/index-shutdown.test.ts:271:21
+    269|     try {
+    270|       const error = await Promise.race([run, pause(12_000, null, { ref…
+    271|       expect(error).toBeInstanceOf(Error);
+       |                     ^
+    272|       expect(String(error)).toContain(`${step} timed out`);
+    273|       expect(String(error)).toContain('{"commit":');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  01:33:58
+   Duration  13.56s (tests 95%, transform 3%, import 2%)
+
+2026-12-27T01:34:12.194304-05:00 exit 1 leftover folders []

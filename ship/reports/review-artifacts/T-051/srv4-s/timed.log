@@ -1,0 +1,124 @@
+2026-12-27T01:33:40.820437-05:00 ('src/index-shutdown.test.ts', '-t', '571:|582:|DB falls silent')
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+2026-12-27T06:33:42.412Z 0 silent begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+2026-12-27T06:33:42.419Z 7 child 2177092 proxy 46105
+
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+2026-12-27T06:33:43.221Z 809 registration begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+2026-12-27T06:33:43.273Z 861 registration end
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+2026-12-27T06:33:43.273Z 862 WebSocket begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+2026-12-27T06:33:43.288Z 876 WebSocket end
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+2026-12-27T06:33:45.608Z 3197 child closed 2177092
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+proxy closed 46105
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open
+2026-12-27T06:33:45.617Z 3205 folder removed true errors []
+
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open 3206ms
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:33:45.618Z 0 silent begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:33:45.620Z 3 child 2177175 proxy 37535
+
+ ↓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:33:46.521Z 904 registration begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:33:51.522Z 5905 registration end
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+proxy closed 37535
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:33:51.532Z 5915 child closed 2177175
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output
+2026-12-27T06:33:51.533Z 5915 folder removed true errors [
+  'Error: registration timed out: {"commit":"unknown"}\n' +
+    '{"error":"friend_calls_without_webhook"}\n'
+]
+
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output 5916ms
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+2026-12-27T06:33:51.534Z 0 silent begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+2026-12-27T06:33:51.537Z 3 child 2177509 proxy 41679
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+2026-12-27T06:33:52.339Z 805 registration begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+2026-12-27T06:33:52.364Z 831 registration end
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+2026-12-27T06:33:52.364Z 831 WebSocket begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+2026-12-27T06:33:57.365Z 5831 WebSocket end
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+proxy closed 41679
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+2026-12-27T06:33:57.374Z 5841 child closed 2177509
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output
+2026-12-27T06:33:57.375Z 5841 folder removed true errors [
+  'Error: WebSocket timed out: {"commit":"unknown"}\n' +
+    '{"error":"friend_calls_without_webhook"}\n' +
+    '{"method":"POST","route":"/v1/accounts","status":201,"duration":21.48}\n'
+]
+
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output 5842ms
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+2026-12-27T06:33:57.376Z 0 silent begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+2026-12-27T06:33:57.379Z 3 child 2177978 proxy 32795
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+2026-12-27T06:33:58.181Z 804 registration begin
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+2026-12-27T06:33:58.181Z 805 registration end
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+proxy closed 32795
+
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order
+2026-12-27T06:33:58.182Z 806 folder removed true errors [
+  'Error: registration failed',
+  'Error: kill failed',
+  'Error: proxy close failed'
+]
+
+ ✓ src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order 807ms
+stdout | src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490)
+2026-12-27T06:33:58.190Z 814 child closed 2177978
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 2 skipped (6)
+   Start at  01:33:41
+   Duration  17.27s (tests 96%, transform 3%, import 1%)
+
+2026-12-27T01:33:58.363314-05:00 exit 0 leftover folders []

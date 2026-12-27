@@ -6994,3 +6994,9 @@ State, 2026-12-27 01:24 EST: Opus review O of the joined tree J5 at b7ad045f8461
 State, 2026-12-27 01:35 EST: the three GitHub checks of pull request #212 are green at b7ad045f8461a63cf2d5a1bc76cc241a73854a31. It waits for the human's merge.
 
 Correction, 2026-12-27 01:35 EST: the entry just above is wrong. At that moment only check (3.11) and check (3.12) were green; the yaarian check of #212 was still running (the orchestrator's waiting command had ended by its own time limit and was read as success). #212 is not ready for the merge before a new entry says so.
+
+### State, 2026-12-27 01:48 EST (orchestrator)
+- srv4 (T-051, branch agent/T-051-srv4-small) at 118a42a4193a3aeaa2e86473b58448aff9ef91bf: the fresh Opus (bb6834cd, claude5) and the fresh Astra (9c96bfe9, codex-work) both say PASS. The six repairs hold. New: F-T-051-610 to 613 and 620 to 622. 620 (= 610) is called MAJOR by the Astra and MINOR by the Opus; class pre-existing, so it does not gate. Decided: no change of code, because all five intervals are ended by the same close and nothing is left; the promise is worded truthfully and a test proves it.
+- The two shipctl records of srv4 are made after #212 is merged, so that the newest T-051 records still belong to the head of #212.
+- One last small pass, srv4b (T-051/srv4b-brief.md): 610 to 613, 620 to 622, and 601 to 603 of the joined tree. A new pair of reviews reads its head.
+- Seat: Sol on codex-work reached its 5-hour limit before it changed anything (f8c7111b, archived; new window 04:51 EST). Taken over by the warm spare, Sonnet on claude5. Exception to D-237: the Gemini week stands at 12.9 % left and stops at 10 %.

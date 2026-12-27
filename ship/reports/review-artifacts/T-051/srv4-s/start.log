@@ -1,0 +1,24 @@
+2026-12-27T01:31:08.113868-05:00 ('src/app.test.ts',)
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/app.test.ts > buildApp > fails startup with a fixed code when DEPLOY_ENV is missing outside tests 994ms
+ ✓ src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing 901ms
+ ✓ src/app.test.ts > buildApp > serves /healthz 96ms
+ ✓ src/app.test.ts > buildApp > answers a malformed URL with a generic 400 11ms
+ ✓ src/app.test.ts > buildApp > answers an unknown route with a generic 404 7ms
+ ✓ src/app.test.ts > buildApp > answers a thrown error with a generic 500 7ms
+ ✓ src/app.test.ts > buildApp > answers hostile thrown values with a generic 500 9ms
+ ✓ src/app.test.ts > buildApp > answers a thrown 4xx error with a generic 400 6ms
+ ✓ src/app.test.ts > buildApp > filters child bindings, request paths and errors thrown after reply 27ms
+ ✓ src/app.test.ts > buildApp > registers health and no random pairing route 18ms
+ ✓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > 591: a Redis ping that finishes after close starts no maintenance timers 156ms
+ ✓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > prints only startup_failed when the port is taken 1613ms
+ ✓ src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > filters stdout, stderr and process warnings through startup, requests and shutdown 1411ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  01:31:08
+   Duration  8.24s (tests 84%, transform 11%, import 5%)
+
+2026-12-27T01:31:16.851248-05:00 exit 0 leftover folders []
