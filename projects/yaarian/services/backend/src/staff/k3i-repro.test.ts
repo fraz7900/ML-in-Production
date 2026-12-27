@@ -96,7 +96,7 @@ describe.skipIf(skipDbTests)("T-053 K3i (K3c2 repair): red reproductions", { tim
         },
       },
     });
-    expect(unknownClose).toContain("no code was made");
+    expect(unknownClose).toContain("No code was made.");
     expect(unknownClose).toContain("Somebody lost their phone");
 
     const b = await t.account();
