@@ -317,7 +317,7 @@ async function reports(state: MenuState): Promise<string> {
     }
     const header = [state.sticky, ...notice.shown].filter(Boolean).join(" ");
     if (state.sticky && notice.shown.length > 0) {
-      notice = { shown: notice.shown, kept: [state.sticky, ...keptNow(state, notice)] };
+      notice = { shown: notice.shown, kept: [state.sticky, ...notice.kept] };
     }
     terminal.clear();
     terminal.print([...header ? [header] : [], ...listScreen(answer.view, session.retentionDays)]);

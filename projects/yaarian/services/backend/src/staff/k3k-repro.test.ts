@@ -474,7 +474,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
         return "e";
       }, "b", "b", "q"])).join("\n");
       expect(out).toContain("The person no longer has an account. Nothing was done.");
-      expect(out).not.toContain("Right after that, the bio was empty.");
+      expect(out).not.toContain("When it was read, the bio was empty.");
       expect(out).not.toContain("The bio that is emptied:");
     } finally {
       await app.close();
