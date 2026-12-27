@@ -81,7 +81,7 @@ While off: `POST /v1/calls` answers 409 `conflict` for every id, accepting answe
 
 **What is cleaned automatically (T-052 F4).** The running server cleans two things by itself (`src/auth/small-clean.ts`, every 5 minutes after a 60-second initial delay): (1) it empties `sign_in_hash` and `sign_in_kept_until` on `account_erasures` rows once their 24-hour window has passed (keeping the row), and (2) it deletes expired invitation codes a full day after `expires_at` (including linked codes). If a pass logs `{"error":"small_clean_failed"}`, either a step failed (for example a transient DB error or lock timeout) or no connection was free and neither ran; if it repeats, check database health, locks, and pool saturation. The next pass retries automatically. The sign-in that asked gets the same answer for 24 hours, kept as its hash.
 
-**What is erased and what is not (T-052).** `account_erasures` (migration 038) says by when the contents must be gone (30 days). With `ERASING=chats` (switched on only after F2, F6c and F7 are green, per design section 8), chats and `opener_*` columns that ended for good are erased 48 to 72 hours after the end. The remaining account contents (profile, consents, calls, requests and bare friendship rows) must still be handled by hand until part 2 runs.
+**What is erased and what is not (T-052).** `account_erasures` (migration 038) says by when the contents must be gone (30 days). With `ERASING=chats`, chats and `opener_*` columns that ended for good are erased 48 to 72 hours after the end. The remaining account contents (profile, consents, calls, requests and bare friendship rows) must still be handled by hand until part 2 runs.
 
 For whoever builds that job or erases by hand: only the account that asked has a row; earlier accounts of the same phone that a new one replaced (same `line_id`, `closed`) have none, so their profiles must be found by the line. Their chats ended for good when they were closed, and `ERASING=chats` erases them like any other such chat.
 
@@ -172,7 +172,7 @@ DISCOVERY_CURSOR_SECRET=<random, 32 characters or more>
 CONSENT_ERA=1
 INVITATION_REQUIRED=true
 FRIEND_CALLS_ENABLED=false
-ERASING=off
+ERASING=chats
 MIN_CLIENT_VERSION=0.1.0
 LIVEKIT_URL=wss://livekit.example.invalid
 LIVEKIT_API_KEY=<any word>
@@ -446,7 +446,7 @@ The machine clock must come from a time service (NTP): a jump ahead of less than
 Fixed log words (at most once a minute each, no id, no count):
 - `erase_waits_for_clock`: the clock moved back past 24 hours, or jumped ahead / the server was down for more than 24 hours. Check the host clock and time service; for a forward jump or long downtime, run `erase go-on`.
 - `erase_late`: at least one due chat is more than 60 hours past its permanent end. Run `erase check` and inspect logs/database load.
-- `erase_failed`: a step failed and that pair moved to the end of the queue, or the job could not read the erase line or check for late or due chats. If the warning persists, check the database.
+- `erase_failed`: a step failed and that pair moved to the end of the queue, or the job could not read or advance the erase line, or check for late or due chats. If the warning persists, check the database.
 
 Operator command (run beside the server with the same environment; prints counts and timestamps only, never names, text or ids):
 `node dist/safety/erase/main.js check` (prints database clock, line, how far `go-on` would move it, due, late, sign-in hashes older than 25 h, and oldest age; exits 1 if any chat is late, any old hash remains, or the line row is missing), `dry-run` (counts due chats and messages, changes nothing), `go-on` (previews clock, line, and move; does nothing without `--yes`), `go-on --yes` (allows a forward jump past 24 hours; **compare `clock=` with a second clock first** — if the database clock is wrong and too far ahead, moving the line makes every chat that ended for good, even an hour ago, due at once, so `ERASING=chats` erases it for good within minutes and reports about it are refused; afterwards the line **never moves back**, so erasing stalls and ended-chat reports are refused until the real clock catches up).
