@@ -223,7 +223,8 @@ describe.skipIf(skipDbTests)("Staff command K3n reproductions", { timeout: 60_00
       const listScreens = pagesOf(out).filter((page) => page.includes("Open reports:")).slice(1);
       expect(listScreens).toHaveLength(3);
       const needle = mode === "unsure" ? "It is not known whether" : "Done.";
-      expect(listScreens.map((page) => count(page, needle))).toEqual([1, 1, 1]);
+      expect(listScreens.map((page) => [count(page, needle), count(page, "Only the report could not be shown.")]))
+        .toEqual([[1, 1], [1, 1], [1, 1]]);
       expect((await t.lines()).filter((line) => line.action === "open_report" && line.report_id === id)).toHaveLength(1);
     },
   );
