@@ -295,3 +295,35 @@ describe.each(["report", "block"] as const)("846: %s retry", (kind) => {
     },
   );
 });
+
+test("847 N3: a receipt clears the sending message's draft while another message shows the inherited words", async () => {
+  const { t, form } = sent("m1");
+  await t.timeout();
+  form.unmount();
+  const other = t.form("m2");
+  expect(other.words()).toBe(WORDS);
+
+  await t.answer(0);
+  expect([other.words(), t.draft("m1")]).toEqual([WORDS, ""]);
+  other.unmount();
+});
+
+test("847 N6: a receipt leaves newer unsent words available to the form that inherited the draft", async () => {
+  const t = world();
+  const profile = t.form("profile");
+  profile.type(WORDS);
+  profile.unmount();
+  const message = t.form("m1");
+  expect(message.words()).toBe(WORDS);
+  message.press("Send report");
+  expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+  await t.timeout();
+  message.unmount();
+
+  const updated = t.form("profile");
+  updated.type(CHANGED);
+  updated.unmount();
+  expect(t.draft("m1")).toBe(CHANGED);
+  await t.answer(0);
+  expect([t.draft("m1"), t.draft("profile"), t.box.draft(FRIEND)]).toEqual([CHANGED, CHANGED, CHANGED]);
+});
