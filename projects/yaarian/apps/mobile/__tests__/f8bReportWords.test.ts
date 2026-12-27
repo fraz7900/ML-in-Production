@@ -1,0 +1,208 @@
+import type { CallId, MessageId } from "@yaarian/shared";
+import * as React from "react";
+
+import { ApiClient, SAFETY_ANSWER_LIMIT_MS } from "../src/api/client";
+import { EventBus } from "../src/events/bus";
+import { SafetyPanel } from "../src/ui/ReportPanel";
+import { ReportWords } from "../src/ui/ReportWords";
+import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
+import { FRIEND, jsonResponse } from "../test-support/fixtures";
+import { mountShimmed } from "../test-support/reactShim";
+import { makeGuardClock } from "../test-support/safetyHelpers";
+import { deferred } from "../test-support/storageFakes";
+
+jest.mock("react", () =>
+  (jest.requireActual("../test-support/reactShim") as typeof import("../test-support/reactShim")).shimmedReact(jest.requireActual("react")),
+);
+
+const WORDS = "The first report.";
+const CHANGED = "Some more details.";
+const TARGETS = {
+  chat: { context: "chat" },
+  profile: { context: "profile" },
+  m1: { context: "chat", messageId: "msg_AAAAAAAAAAAAAAAAAAAAAA" as MessageId },
+  m2: { context: "chat", messageId: "msg_BBBBBBBBBBBBBBBBBBBBBB" as MessageId },
+  call: { context: "call", callId: "call_AAAAAAAAAAAAAAAAAAAAAA" as CallId },
+} as const;
+type Place = keyof typeof TARGETS;
+const PLACES = ["chat", "profile", "m1", "call"] as const;
+
+interface Props {
+  children?: unknown;
+  label?: string;
+  onPress?: () => void;
+  value?: string;
+  onChange?: (value: string) => void;
+  disabled?: boolean;
+}
+
+function elements(node: unknown): React.ReactElement<Props>[] {
+  if (Array.isArray(node)) return node.flatMap(elements);
+  if (!React.isValidElement<Props>(node)) return [];
+  return [node, ...elements(node.props.children)];
+}
+
+function world() {
+  const replies: ReturnType<typeof deferred<Response>>[] = [];
+  const fetchImpl = jest.fn<Promise<Response>, Parameters<typeof fetch>>(() => {
+    const reply = deferred<Response>();
+    replies.push(reply);
+    return reply.promise;
+  });
+  const api = new ApiClient({ baseUrl: "https://api.example.test", getToken: () => "token", fetchImpl });
+  const box = new SafetyOutbox(api, new EventBus());
+  const answer = async (index: number, accepted = true) => {
+    replies[index]!.resolve(accepted ? new Response(null, { status: 204 }) : jsonResponse({ error: "internal" }, 500));
+    await jest.advanceTimersByTimeAsync(0);
+  };
+  const form = (at: Place) => {
+    const target = TARGETS[at];
+    const clock = makeGuardClock();
+    const mounted = mountShimmed(SafetyPanel, {
+      api, outbox: box, target: { ...target, accountId: FRIEND }, now: clock.now, onBlocked: jest.fn(),
+      openOnly: "messageId" in target,
+      ...(at === "call" ? { blockFailureSeen: () => true } : {}),
+    }, { followDeps: true });
+    const tree = () => elements(mounted.render());
+    const button = (label: string) => tree().find(({ props }) => props.label === label)?.props;
+    const press = (label: string) => button(label)!.onPress!();
+    const field = () => tree().find(({ type }) => type === ReportWords)?.props;
+    if (field() === undefined) press("Report");
+    tree();
+    clock.pass();
+    press("Harassment");
+    return {
+      button, press, tree, unmount: mounted.unmount,
+      words: () => field()?.value,
+      type: (words: string) => field()!.onChange!(words),
+    };
+  };
+  const draft = (at: Place) => {
+    const target = TARGETS[at];
+    return box.draftFor(FRIEND, `${target.context}\0${"messageId" in target ? target.messageId : ""}`);
+  };
+  return { box, form, draft, answer, fetchImpl, timeout: () => jest.advanceTimersByTimeAsync(SAFETY_ANSWER_LIMIT_MS) };
+}
+
+function sent(at: Place, words = WORDS) {
+  const t = world();
+  const form = t.form(at);
+  form.type(words);
+  form.press("Send report");
+  expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+  return { t, form };
+}
+
+beforeEach(() => jest.useFakeTimers());
+afterEach(() => jest.useRealTimers());
+
+test.each(["before Close", "after Close", "during retry", "retry without Close"] as const)("830: same message retyped %s", async (order) => {
+  const { t, form } = sent("m1");
+  await t.timeout();
+  form.unmount();
+  expect(t.box.getSnapshot()[0]?.requests).toHaveLength(1);
+  const retrying = order === "during retry" || order === "retry without Close";
+  const retry = retrying ? t.box.retry(FRIEND) : undefined;
+  const count = retrying ? 2 : 1;
+  expect(t.fetchImpl).toHaveBeenCalledTimes(count);
+  if (order === "after Close" || order === "during retry") t.box.dismiss(FRIEND);
+  const next = t.form("m1");
+  next.type(CHANGED);
+  next.type(WORDS);
+  expect(next.words()).toBe(WORDS);
+  if (order === "before Close") t.box.dismiss(FRIEND);
+
+  await t.answer(count - 1);
+  await retry;
+  expect(t.box.getSnapshot()).toEqual([]);
+  const field = next.words();
+  next.unmount();
+  const reopened = t.form("m1");
+  const words = reopened.words();
+  if (words === WORDS) reopened.press("Send report");
+  expect({ field, fallback: t.box.draft(FRIEND), words, posts: t.fetchImpl.mock.calls.length })
+    .toEqual({ field: "", fallback: "", words: "", posts: count });
+});
+
+test.each([
+  [false, false], [true, false], [false, true], [true, true],
+])("831: inherited report (late: %s, replacement: %s)", async (late, replace) => {
+  const t = world();
+  const source = t.form("m1");
+  source.type(WORDS);
+  source.unmount();
+  const inherited = t.form("m2");
+  expect(inherited.words()).toBe(WORDS);
+  inherited.press("Send report");
+  expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+  if (late) await t.timeout();
+  inherited.unmount();
+  if (replace) {
+    const next = t.form("m1");
+    next.type(CHANGED);
+    next.type(WORDS);
+    next.unmount();
+  }
+  expect(t.box.hasOpenForm()).toBe(false);
+  await t.answer(0);
+  const reopened = t.form("m2");
+  const words = reopened.words();
+  if (words === WORDS) reopened.press("Send report");
+  expect(t.draft("m1")).toBe(WORDS);
+  expect({ words, posts: t.fetchImpl.mock.calls.length }).toEqual({ words: "", posts: 1 });
+  expect(t.box.draft(FRIEND)).toBe(replace ? WORDS : "");
+});
+
+test.each(PLACES)("R3 %s: second 204 clears identical words typed after the first receipt", async (at) => {
+  const { t, form } = sent(at);
+  await t.timeout();
+  form.press("Send report");
+  expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+  await t.answer(0);
+  form.unmount();
+  const next = t.form(at);
+  next.type(WORDS);
+  expect(next.words()).toBe(WORDS);
+  await t.answer(1);
+  expect(t.draft(at)).toBe("");
+});
+
+async function closeAfterSpace(at: Place) {
+  const { t, form } = sent(at);
+  await t.timeout();
+  form.type(`${WORDS} `);
+  form.unmount();
+  expect(t.box.getSnapshot()[0]?.requests).toHaveLength(1);
+  t.box.dismiss(FRIEND);
+  expect(t.box.getSnapshot()).toEqual([]);
+  return t;
+}
+
+test.each(PLACES)("R4a %s: Close alone preserves the changed draft", async (at) => {
+  const t = await closeAfterSpace(at);
+  // Close is no receipt, so it leaves the replacement draft in place.
+  expect(t.draft(at)).toBe(`${WORDS} `);
+});
+
+test.each(PLACES)("R4b %s: a late 204 clears the draft with the added space", async (at) => {
+  const t = await closeAfterSpace(at);
+  await t.answer(0);
+  const reopened = t.form(at);
+  const words = reopened.words();
+  if (words !== "") reopened.press("Send report");
+  expect([words, t.fetchImpl.mock.calls.length]).toEqual(["", 1]);
+});
+
+test("837 S1: a report that times out after sign-out leaves no text in the closed outbox", async () => {
+  const { t, form } = sent("chat");
+  const held = () => JSON.stringify(Object.values(t.box)
+    .filter((value): value is Map<unknown, unknown> | Set<unknown> => value instanceof Map || value instanceof Set)
+    .map((value) => [...value]));
+  expect(held()).toContain(WORDS);
+  form.unmount();
+  t.box.close();
+  expect(held()).not.toContain(WORDS);
+  await t.timeout();
+  await t.answer(0);
+  expect(held()).not.toContain(WORDS);
+});
