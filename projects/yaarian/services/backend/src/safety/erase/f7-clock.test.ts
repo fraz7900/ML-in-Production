@@ -169,6 +169,7 @@ it.skipIf(skipDbTests)("F7 case 7: after three days idle, go-on erases only the 
 
 it.skipIf(skipDbTests)("F7 case 7: a chat that cannot be erased does not stop the next due chat", async () => {
   await withClock(async ({ chat, pool, round }) => {
+    const previous = await chat(70);
     const stuck = await chat(60);
     const next = await chat(50);
     await transact(pool, async (db) => {
@@ -176,6 +177,7 @@ it.skipIf(skipDbTests)("F7 case 7: a chat that cannot be erased does not stop th
       expect(await round()).toContain("erase_failed");
       // Its messages can be removed without the row lock, but the job cannot finish this chat.
       expect(await stuck.kept()).toEqual({ unmarked: true, messages: 0 });
+      expect(await previous.kept()).toEqual(erased);
       expect(await next.kept()).toEqual(erased);
     });
     await round();
