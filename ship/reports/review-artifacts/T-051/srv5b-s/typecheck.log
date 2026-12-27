@@ -1,0 +1,26 @@
+typecheck rc=0 load(1,5,15)=(8.1513671875, 4.81884765625, 8.0751953125) -> (10.50830078125, 5.49951171875, 8.24609375) seconds=18.370
+['npm', 'run', 'typecheck']
+
+> typecheck
+> npm run build:shared && npm run typecheck --workspaces --if-present
+
+
+> build:shared
+> npm run build -w @yaarian/shared
+
+
+> @yaarian/shared@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @yaarian/shared@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> typecheck
+> tsc --noEmit -p tsconfig.json
+

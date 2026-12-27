@@ -1,0 +1,8 @@
+compare-oldshown rc=124 load(1,5,15)=(9.7529296875, 6.13134765625, 8.32275390625) -> (8.59423828125, 6.10595703125, 8.26708984375) seconds=22.013
+['timeout', '-k', '2s', '22s', 'node_modules/.bin/vitest', 'run', '--root', 'services/backend', '--no-cache', '--no-fsModuleCache', '--maxWorkers=1', '--reporter=verbose', '--config', '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/srv5b-s/vitest.config.mjs', 'src/staff/clean-text.test.ts', '-t', 'takes .*worst kinds']
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/clean-text.test.ts
+LOADED oldshown
+

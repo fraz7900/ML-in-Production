@@ -1,0 +1,41 @@
+{
+  "summary": "T-051 srv5, delta 69288bf9..d59220e1 (two test files), fresh Opus: PASS. A second close that fails with an Error or never ends turns 601 (both cases), 602 and 610 red, and every later clean-up still runs. The time test catches the WINDOW square (38.9) and stayed green in 61 of 61 clean runs (4.95 to 16.22, limit 20). Three MINOR findings.",
+  "findings": [
+    {
+      "id": "F-T-051-690",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 86,
+      "title": "602 and 610 still swallow a second close that rejects with something that has no message",
+      "evidence": "[ordinary mistake] `error.message !== byDesign` compares undefined with undefined when no rejection is named (602, 610) and the reason is a string or a plain object. Planted Promise.reject(\"planted string\"): 601 red twice, 602 and 610 green. An Error, a close that never ends and Promise.reject(undefined) turn all four red. Before this delta all of them were green, so nothing became weaker. Unlikely in practice: the close normally rejects with an Error. Possible repair: `if (byDesign === undefined || error.message !== byDesign) throw error;`",
+      "test": "node data/srv5b-p/run.mjs c close-string (log c-close-string.log; compare c-close-error.log, c-close-never.log, c-close-undefined.log)",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-691",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/clean-text.test.ts",
+      "line": 161,
+      "title": "The time test misses a square in how hidden signs are shown, which the old test caught",
+      "evidence": "[ordinary mistake] U+202E and lone halves have only 1,000 characters. With `clean` replacing hidden signs one at a time from the start of the line, the new test is green (ratio 10.65); the old test did not end within 200 s, against its limit of 10 s. No effect on what staff see today: the longest single text, a message or report text, has 1,000 characters, and takes 14 to 29 ms with this square (5 to 11 ms without). With 10,000 characters for both signs the test turns red at 81.24 and takes about 0.8 s when clean. A square over empty lines (a list copied for each) is missed by the new test (9.22) and by the old one (3,565 ms).",
+      "test": "node data/srv5b-p/run.mjs sq --t \"takes \" --timeout 60000 sq-hidden, the same with --old, and run.mjs repair --t \"takes \" longer-sq-hidden longer-clean; bench.mjs for 1,000 characters",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-692",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/staff/clean-text.test.ts",
+      "line": 177,
+      "title": "The limit of 20 leaves little room when neighbours use much memory",
+      "evidence": "[ordinary mistake] CPU time leaves out waiting, but not slower work while neighbours fill the caches. The two parts are measured one after the other, about 0.12 s each, so a change of pace between them moves the ratio. On one core with four memory-heavy processes: 34 of 34 green, but 4.95 to 16.22, with three above 14.9. On free cores and beside four plain busy loops: 22 of 22 green, 8.88 to 11.13. No false red was seen. A limit of 30 with 10,000 characters for the two hidden signs would leave more room on both sides: clean at most 14.28 in 14 runs beside the same neighbours, the WINDOW square 169.65, the hidden-sign square 81.24.",
+      "test": "node data/srv5b-p/run.mjs memB --times 14 --busy 4 --mem (SRV5BP_CORE=2); summary.txt has every ratio",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+clean exit=0 load=2.1 SRV5BP ratio 8.33 long 110574 us, ten short 132764 us, pid 2606667 parent 2606616
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > marks every line, also one that imitates the command 2ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > says in an unmarked line that there is no text 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > removes control characters themselves and turns a tab into a space 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > begins a marked line at every kind of line break 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps two empty lines and counts more of them 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > shows signs that turn the direction or hide something 1ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > shows lone halves, also two that a removed control kept apart 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps Urdu with joiners, a family emoji and unnormalised letters 1ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps visible Urdu format signs and the emoji variation selectors 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps 8 combining signs on a letter and counts the rest 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > breaks long lines by columns 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > never breaks inside a pair, a letter with its signs or a joined emoji 1ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > cuts a letter wider than a line, between signs and never inside a pair 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > counts two columns for the first sign of every range that Unicode calls wide 6ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > counts two for every sign from U+2000 up that is not surely narrow 42ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > treats a line without any visible sign as empty 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > piles joined Hangul vowels and finals, and counts all that is left out 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > refuses a width that its own lines would not fit 0ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 244ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > holds its statements for 2,000 random strings 510ms
+    Tests  20 passed (20)
+clean exit=0 load=2.5 
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1792ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 758ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 974ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1058ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool 1391ms
+    Tests  5 passed (5)
+c-close-fine loaded=true exit=0 load=2.5 
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1124ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 918ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 855ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1154ms
+    SRV5BP observed {"fakeTimers":false,"ping":false,"job":false,"loop":false,"interval":false,"openPools":0,"proxyListening":false} pools 4
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > SRV5BP observer 1ms
+    Tests  5 passed | 1 skipped (6)
+c-close-error loaded=true exit=1 load=2.5 
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1063ms
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 1179ms
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 1050ms
+    SRV5BP observed {"fakeTimers":false,"ping":false,"job":false,"loop":false,"interval":false,"openPools":0,"proxyListening":false} pools 4
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1131ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > SRV5BP observer 1ms
+    Tests  4 failed | 1 passed | 1 skipped (6)
+    Error: planted second close
+c-close-never loaded=true exit=1 load=2.5 
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 4136ms
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 3993ms
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 3956ms
+    SRV5BP observed {"fakeTimers":false,"ping":false,"job":false,"loop":false,"interval":false,"openPools":0,"proxyListening":false} pools 4
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 4032ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > SRV5BP observer 1ms
+    Tests  4 failed | 1 passed | 1 skipped (6)
+    Error: the close did not end
+c-close-string loaded=true exit=1 load=2.6 
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 956ms
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 823ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 875ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 905ms
+    SRV5BP observed {"fakeTimers":false,"ping":false,"job":false,"loop":false,"interval":false,"openPools":0,"proxyListening":false} pools 4
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > SRV5BP observer 0ms
+    Tests  2 failed | 3 passed | 1 skipped (6)
+c-close-undefined loaded=true exit=1 load=2.6 
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 860ms
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 810ms
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 771ms
+    SRV5BP observed {"fakeTimers":false,"ping":false,"job":false,"loop":false,"interval":false,"openPools":0,"proxyListening":false} pools 4
+    × projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 901ms
+    ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > SRV5BP observer 1ms
+    Tests  4 failed | 1 passed | 1 skipped (6)
+    TypeError: Cannot read properties of undefined (reading 'message')
+sq-sq-window loaded=true exit=1 load=2.8 SRV5BP ratio 38.86 long 735985 us, ten short 189373 us, pid 2609489 parent 2609461
+    × projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 921ms
+    Tests  1 failed | 19 skipped (20)
+    AssertionError: expected 38.86430483754284 to be less than 20
+sq-sq-spread loaded=true exit=1 load=2.8 SRV5BP ratio 154.12 long 17779271 us, ten short 1153614 us, pid 2609612 parent 2609587
+    × projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 18161ms
+    Tests  1 failed | 19 skipped (20)
+    AssertionError: expected 154.11802387973793 to be less than 20
+sq-sq-empty loaded=true exit=0 load=2.9 SRV5BP ratio 9.22 long 123702 us, ten short 134197 us, pid 2610191 parent 2610115
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 255ms
+    Tests  1 passed | 19 skipped (20)
+sq-sq-pile loaded=true exit=1 load=2.9 SRV5BP ratio 219.67 long 53112143 us, ten short 2417782 us, pid 2610271 parent 2610226
+    × projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 53107ms
+    Tests  1 failed | 19 skipped (20)
+    AssertionError: expected 219.67300194972086 to be less than 20
+sq-sq-hidden loaded=true exit=0 load=3.9 SRV5BP ratio 10.65 long 200009 us, ten short 187745 us, pid 2612042 parent 2611995
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 377ms
+    Tests  1 passed | 19 skipped (20)
+sq-sq-window-old loaded=true exit=null load=3.9 
+sq-sq-empty-old loaded=true exit=0 load=65.0 SRV5BP old 3565 ms
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes 100,000 characters of the worst kinds quickly 3569ms
+    Tests  1 passed | 19 skipped (20)
+sq-sq-pile-old loaded=true exit=1 load=60.5 SRV5BP old 57152 ms
+    × projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes 100,000 characters of the worst kinds quickly 57158ms
+    Tests  1 failed | 19 skipped (20)
+    AssertionError: expected 57151.850484 to be less than 10000
+sq-sq-hidden-old loaded=true exit=null load=27.5 
+free-1 exit=0 load=57.6 SRV5BP ratio 9.23 long 122931 us, ten short 133192 us, pid 2624980 parent 2624957
+free-2 exit=0 load=57.6 SRV5BP ratio 9.34 long 105906 us, ten short 113361 us, pid 2625042 parent 2625019
+free-3 exit=0 load=57.6 SRV5BP ratio 9.98 long 123368 us, ten short 123653 us, pid 2625080 parent 2625057
+free-4 exit=0 load=57.6 SRV5BP ratio 9.91 long 110966 us, ten short 111928 us, pid 2625117 parent 2625094
+free-5 exit=0 load=53.0 SRV5BP ratio 9.82 long 109762 us, ten short 111761 us, pid 2625155 parent 2625132
+free-6 exit=0 load=53.0 SRV5BP ratio 9.56 long 112963 us, ten short 118209 us, pid 2625193 parent 2625169
+free-7 exit=0 load=53.0 SRV5BP ratio 9.12 long 103986 us, ten short 113973 us, pid 2625251 parent 2625219
+free-8 exit=0 load=53.0 SRV5BP ratio 9.06 long 105231 us, ten short 116121 us, pid 2625293 parent 2625270
+free-9 exit=0 load=53.0 SRV5BP ratio 8.88 long 107598 us, ten short 121155 us, pid 2625340 parent 2625317
+free-10 exit=0 load=48.8 SRV5BP ratio 9.98 long 109275 us, ten short 109521 us, pid 2625449 parent 2625426
+free-11 exit=0 load=48.8 SRV5BP ratio 10.41 long 117143 us, ten short 112497 us, pid 2625487 parent 2625464
+free-12 exit=0 load=48.8 SRV5BP ratio 9.18 long 107856 us, ten short 117496 us, pid 2625536 parent 2625501
+busy-1 exit=0 load=35.6 SRV5BP ratio 9.51 long 121453 us, ten short 127764 us, pid 2626720 parent 2626631
+busy-2 exit=0 load=33.1 SRV5BP ratio 9.23 long 120844 us, ten short 130867 us, pid 2626800 parent 2626780
+busy-3 exit=0 load=31.2 SRV5BP ratio 9.63 long 117927 us, ten short 122441 us, pid 2626940 parent 2626918
+busy-4 exit=0 load=27.4 SRV5BP ratio 11.01 long 136509 us, ten short 124010 us, pid 2627096 parent 2627018
+busy-5 exit=0 load=25.7 SRV5BP ratio 11.13 long 130062 us, ten short 116888 us, pid 2627158 parent 2627139
+busy-6 exit=0 load=24.0 SRV5BP ratio 10.23 long 125140 us, ten short 122287 us, pid 2627275 parent 2627255
+busy-7 exit=0 load=22.5 SRV5BP ratio 9.84 long 125330 us, ten short 127344 us, pid 2627337 parent 2627318
+busy-8 exit=0 load=21.3 SRV5BP ratio 9.70 long 120031 us, ten short 123791 us, pid 2627696 parent 2627676
+busy-9 exit=0 load=18.8 SRV5BP ratio 9.66 long 116348 us, ten short 120469 us, pid 2627819 parent 2627794
+busy-10 exit=0 load=17.7 SRV5BP ratio 9.67 long 120057 us, ten short 124205 us, pid 2627881 parent 2627862
+smallheap-1 exit=0 load=12.2 SRV5BP ratio 8.19 long 97721 us, ten short 119347 us, pid 2628519 parent 2628496
+smallheap-2 exit=0 load=11.4 SRV5BP ratio 8.30 long 98150 us, ten short 118235 us, pid 2628568 parent 2628545
+smallheap-3 exit=0 load=11.4 SRV5BP ratio 6.56 long 98136 us, ten short 149486 us, pid 2628607 parent 2628584
+smallheap-4 exit=0 load=11.4 SRV5BP ratio 6.66 long 97785 us, ten short 146871 us, pid 2628645 parent 2628621
+repair-longer-clean loaded=true exit=0 load=11.4 SRV5BP ratio 10.54 long 412659 us, ten short 391498 us, pid 2628691 parent 2628666
+    ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 834ms
+    Tests  1 passed | 19 skipped (20)
+repair-longer-sq-hidden loaded=true exit=1 load=10.6 SRV5BP ratio 81.24 long 3492996 us, ten short 429971 us, pid 2628743 parent 2628718
+    × projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 3952ms
+    Tests  1 failed | 19 skipped (20)
+    AssertionError: expected 81.23794395435971 to be less than 20
+busymem-1 exit=0 load=10.6 SRV5BP ratio 4.95 long 157507 us, ten short 317885 us, pid 2628950 parent 2628894
+busymem-2 exit=0 load=9.3 SRV5BP ratio 16.12 long 189942 us, ten short 117831 us, pid 2629097 parent 2629077
+busymem-3 exit=0 load=9.1 SRV5BP ratio 9.14 long 187276 us, ten short 204880 us, pid 2629280 parent 2629247
+busymem-4 exit=0 load=8.5 SRV5BP ratio 9.67 long 191609 us, ten short 198119 us, pid 2629413 parent 2629381
+busymem-5 exit=0 load=8.0 SRV5BP ratio 5.72 long 114109 us, ten short 199411 us, pid 2629559 parent 2629539
+busymem-6 exit=0 load=7.5 SRV5BP ratio 8.00 long 110285 us, ten short 137830 us, pid 2629717 parent 2629673
+memA-1 exit=0 load=5.0 SRV5BP ratio 11.61 long 144567 us, ten short 124478 us, pid 2630508 parent 2630463
+memA-2 exit=0 load=5.5 SRV5BP ratio 9.52 long 188986 us, ten short 198525 us, pid 2630662 parent 2630630
+memA-3 exit=0 load=5.6 SRV5BP ratio 9.31 long 186184 us, ten short 200086 us, pid 2630783 parent 2630762
+memA-4 exit=0 load=5.8 SRV5BP ratio 9.44 long 191938 us, ten short 203356 us, pid 2630968 parent 2630946
+memA-5 exit=0 load=5.8 SRV5BP ratio 7.99 long 172838 us, ten short 216286 us, pid 2631116 parent 2631084
+memA-6 exit=0 load=5.7 SRV5BP ratio 14.76 long 186655 us, ten short 126421 us, pid 2631265 parent 2631244
+memA-7 exit=0 load=5.8 SRV5BP ratio 9.89 long 193918 us, ten short 196155 us, pid 2631448 parent 2631428
+memA-8 exit=0 load=5.7 SRV5BP ratio 11.25 long 188401 us, ten short 167414 us, pid 2631584 parent 2631493
+memA-9 exit=0 load=5.6 SRV5BP ratio 5.54 long 112393 us, ten short 202744 us, pid 2631728 parent 2631652
+memA-10 exit=0 load=5.8 SRV5BP ratio 10.07 long 199208 us, ten short 197766 us, pid 2631884 parent 2631785
+memA-11 exit=0 load=5.6 SRV5BP ratio 9.61 long 146349 us, ten short 152260 us, pid 2631996 parent 2631967
+memA-12 exit=0 load=5.5 SRV5BP ratio 11.96 long 187317 us, ten short 156645 us, pid 2632138 parent 2632107
+memA-13 exit=0 load=5.6 SRV5BP ratio 12.49 long 202206 us, ten short 161895 us, pid 2632695 parent 2632560
+memA-14 exit=0 load=5.7 SRV5BP ratio 5.82 long 111181 us, ten short 191159 us, pid 2632984 parent 2632922
+memB-1 exit=0 load=5.9 SRV5BP ratio 9.17 long 195502 us, ten short 213240 us, pid 2633246 parent 2633190
+memB-2 exit=0 load=6.2 SRV5BP ratio 10.59 long 197614 us, ten short 186674 us, pid 2633367 parent 2633346
+memB-3 exit=0 load=6.2 SRV5BP ratio 7.80 long 110887 us, ten short 142153 us, pid 2633510 parent 2633489
+memB-4 exit=0 load=6.0 SRV5BP ratio 9.36 long 110514 us, ten short 118011 us, pid 2633674 parent 2633654
+memB-5 exit=0 load=6.3 SRV5BP ratio 10.15 long 186771 us, ten short 183991 us, pid 2633803 parent 2633772
+memB-6 exit=0 load=6.2 SRV5BP ratio 6.01 long 106907 us, ten short 177898 us, pid 2633934 parent 2633858
+memB-7 exit=0 load=6.0 SRV5BP ratio 9.55 long 201433 us, ten short 210866 us, pid 2634091 parent 2634002
+memB-8 exit=0 load=5.9 SRV5BP ratio 9.16 long 188255 us, ten short 205599 us, pid 2634238 parent 2634192
+memB-9 exit=0 load=6.1 SRV5BP ratio 14.92 long 182233 us, ten short 122165 us, pid 2634371 parent 2634351
+memB-10 exit=0 load=5.9 SRV5BP ratio 7.19 long 145674 us, ten short 202586 us, pid 2634522 parent 2634502
+memB-11 exit=0 load=6.3 SRV5BP ratio 9.10 long 193444 us, ten short 212505 us, pid 2634691 parent 2634602
+memB-12 exit=0 load=6.5 SRV5BP ratio 16.22 long 194115 us, ten short 119708 us, pid 2634832 parent 2634796
+memB-13 exit=0 load=6.3 SRV5BP ratio 7.06 long 146011 us, ten short 206778 us, pid 2634986 parent 2634966
+memB-14 exit=0 load=6.3 SRV5BP ratio 9.26 long 191417 us, ten short 206724 us, pid 2635131 parent 2635087
+memC-longer-clean-1 loaded=true exit=0 load=6.6 SRV5BP ratio 8.90 long 398846 us, ten short 448382 us, pid 2635356 parent 2635312
+memC-longer-clean-2 loaded=true exit=0 load=6.6 SRV5BP ratio 9.35 long 391930 us, ten short 419275 us, pid 2635507 parent 2635487
+memC-longer-clean-3 loaded=true exit=0 load=6.2 SRV5BP ratio 11.95 long 502380 us, ten short 420393 us, pid 2635691 parent 2635670
+memC-longer-clean-4 loaded=true exit=0 load=6.6 SRV5BP ratio 10.50 long 513142 us, ten short 488757 us, pid 2635847 parent 2635820
+memC-longer-clean-5 loaded=true exit=0 load=6.2 SRV5BP ratio 9.20 long 438237 us, ten short 476331 us, pid 2636062 parent 2635973
+memC-longer-clean-6 loaded=true exit=0 load=6.0 SRV5BP ratio 9.22 long 430001 us, ten short 466432 us, pid 2636222 parent 2636178
+memC-longer-clean-7 loaded=true exit=0 load=5.9 SRV5BP ratio 11.55 long 447446 us, ten short 387402 us, pid 2636463 parent 2636443
+memC-longer-clean-8 loaded=true exit=0 load=6.3 SRV5BP ratio 13.00 long 442442 us, ten short 340415 us, pid 2636661 parent 2636641
+memC-longer-clean-9 loaded=true exit=0 load=6.3 SRV5BP ratio 14.28 long 542209 us, ten short 379780 us, pid 2636890 parent 2636870
+memC-longer-clean-10 loaded=true exit=0 load=6.1 SRV5BP ratio 9.51 long 440249 us, ten short 462920 us, pid 2637039 parent 2637018
+memC-longer-clean-11 loaded=true exit=0 load=6.0 SRV5BP ratio 8.16 long 381843 us, ten short 468075 us, pid 2637216 parent 2637165
+memC-longer-clean-12 loaded=true exit=0 load=5.9 SRV5BP ratio 9.83 long 362399 us, ten short 368534 us, pid 2637676 parent 2637524
+memC-longer-clean-13 loaded=true exit=0 load=6.3 SRV5BP ratio 8.68 long 415918 us, ten short 479300 us, pid 2638488 parent 2638399
+memC-longer-clean-14 loaded=true exit=0 load=7.0 SRV5BP ratio 9.41 long 441403 us, ten short 468893 us, pid 2638883 parent 2638839
+repair-longer-sq-window loaded=true exit=1 load=4.4 SRV5BP ratio 169.65 long 8437783 us, ten short 497364 us, pid 2639995 parent 2639958
+    × projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 9010ms
+    Tests  1 failed | 19 skipped (20)
+    AssertionError: expected 169.65005509043678 to be less than 20

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "d59220e1f367bd2d9e7d02ea3d7aaa302fb7f092",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "reviewer": {
+    "profile": "review-astra-codex-academic",
+    "model": "gpt-6.3-astra",
+    "agent_id": "c745ba04-bcd9-41a5-bc79-4c81dfea09a2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T08:54:22.384481+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "T-051 srv5 Astra PASS at d59220e1f367bd2d9e7d02ea3d7aaa302fb7f092. Only the two specified tests changed since 69288bf9. F-T-051-685 fixed for its saved Error reproduction and for a stalled second close. Two non-gating MINOR findings. No load-only failure in 20 trials.",
+    "findings": [
+      {
+        "id": "F-T-051-695",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+        "line": 86,
+        "title": "An absent expected message matches a rejection without a message in 602 and 610",
+        "evidence": "[ordinary mistake] The new comparison treats undefined === undefined as an allowed failure. The previous catch swallowed everything. With only the second close returning Promise.reject(\"unexpected second close\"), the marker appears in all four cases. Both 601 cases fail but 602 and 610 pass. A regular Error or stall fails all four. All proxy and database callbacks still finish. A string is an unusual rejection, and this probe shows a test limitation only. Require an explicit byDesign and an Error with the expected message before suppressing anything.",
+        "test": "data/srv5b-s/run.py db with vitest.config.mjs (string.log, reject.log, stall.log, control.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-696",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/clean-text.test.ts",
+        "line": 161,
+        "title": "Quadratic expansion of invisible signs can pass the aggregate timing check",
+        "evidence": "[ordinary mistake] Replacing one invisible sign at a time and rescanning from the start preserves output but repeatedly scans the growing prefix. U+202E and lone surrogate inputs now stop at 1,000 units. This mutant passed at 12.23 and 10.13 (limit 20). The old 100,000-unit case took 2.45 s unchanged and exceeded the external 22 s cutoff with the mutant loaded, past its 10 s budget. At 1,000 U+202E units the mutant cost 21.1 ms CPU, at 8,000 it cost 729 ms. Report and chat text are capped at 1,000 units. A local staff note reaches framed before its length check. The normal WINDOW regression is still caught. Consider a deterministic check on work done expanding special signs or a separate larger input for this path.",
+        "test": "data/srv5b-s/run.py compare with vitest.config.mjs (compare-*.log, shown.log, window.log), sizes.mjs and sizes.tsv",
+        "decision": null
+      }
+    ]
+  }
+}

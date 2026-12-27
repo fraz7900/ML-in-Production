@@ -1,0 +1,37 @@
+busy3 rc=0 load(1,5,15)=(5.27392578125, 4.01806640625, 7.93359375) -> (5.65283203125, 4.11767578125, 7.94482421875) seconds=3.020
+['taskset', '-c', '15', 'node_modules/.bin/vitest', 'run', '--root', 'services/backend', '--no-cache', '--no-fsModuleCache', '--maxWorkers=1', '--reporter=verbose', '--config', '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/srv5b-s/vitest.config.mjs', 'src/staff/clean-text.test.ts', '-t', 'takes .*worst kinds']
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | src/staff/clean-text.test.ts
+LOADED busy
+
+stdout | src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square
+RATIO 9.488641234462065 132822 139980
+
+ ↓ src/staff/clean-text.test.ts > framed > marks every line, also one that imitates the command
+ ↓ src/staff/clean-text.test.ts > framed > says in an unmarked line that there is no text
+ ↓ src/staff/clean-text.test.ts > framed > removes control characters themselves and turns a tab into a space
+ ↓ src/staff/clean-text.test.ts > framed > begins a marked line at every kind of line break
+ ↓ src/staff/clean-text.test.ts > framed > keeps two empty lines and counts more of them
+ ↓ src/staff/clean-text.test.ts > framed > shows signs that turn the direction or hide something
+ ↓ src/staff/clean-text.test.ts > framed > shows lone halves, also two that a removed control kept apart
+ ↓ src/staff/clean-text.test.ts > framed > keeps Urdu with joiners, a family emoji and unnormalised letters
+ ↓ src/staff/clean-text.test.ts > framed > keeps visible Urdu format signs and the emoji variation selectors
+ ↓ src/staff/clean-text.test.ts > framed > keeps 8 combining signs on a letter and counts the rest
+ ↓ src/staff/clean-text.test.ts > framed > breaks long lines by columns
+ ↓ src/staff/clean-text.test.ts > framed > never breaks inside a pair, a letter with its signs or a joined emoji
+ ↓ src/staff/clean-text.test.ts > framed > cuts a letter wider than a line, between signs and never inside a pair
+ ↓ src/staff/clean-text.test.ts > framed > counts two columns for the first sign of every range that Unicode calls wide
+ ↓ src/staff/clean-text.test.ts > framed > counts two for every sign from U+2000 up that is not surely narrow
+ ↓ src/staff/clean-text.test.ts > framed > treats a line without any visible sign as empty
+ ↓ src/staff/clean-text.test.ts > framed > piles joined Hangul vowels and finals, and counts all that is left out
+ ↓ src/staff/clean-text.test.ts > framed > refuses a width that its own lines would not fit
+ ✓ src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 1148ms
+ ↓ src/staff/clean-text.test.ts > framed > holds its statements for 2,000 random strings
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 19 skipped (20)
+   Start at  03:50:55
+   Duration  1.86s (tests 80%, transform 15%, import 5%, worker 1%)
+

@@ -1,0 +1,3 @@
+drop rc=0 load(1,5,15)=(10.85107421875, 5.90478515625, 8.32177734375) -> (10.85107421875, 5.90478515625, 8.32177734375) seconds=4.125
+['node', '--input-type=module', '-e', 'import {Client} from \'pg\';import {readFileSync} from \'node:fs\';\n    const url=new URL(readFileSync(\'services/backend/src/config.ts\',\'utf8\').match(/postgresql:\\/\\/[^"]+/)[0]);\n    if(url.hostname!==\'127.0.0.1\')throw Error(\'local only\');\n    url.pathname=\'/postgres\';\n    const c=new Client({connectionString:url.href,connectionTimeoutMillis:3000});\n    await c.connect();\n    try {await c.query(process.argv[1]);console.log(process.argv[1])}finally{await c.end()}', 'DROP DATABASE yaarian_srv5bs_test']
+DROP DATABASE yaarian_srv5bs_test

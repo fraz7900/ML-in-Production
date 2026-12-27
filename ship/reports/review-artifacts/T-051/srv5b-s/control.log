@@ -1,0 +1,46 @@
+control rc=0 load(1,5,15)=(10.92529296875, 5.83544921875, 8.3125) -> (10.85107421875, 5.90478515625, 8.32177734375) seconds=5.236
+['node_modules/.bin/vitest', 'run', '--root', 'services/backend', '--no-cache', '--no-fsModuleCache', '--maxWorkers=1', '--reporter=verbose', '--config', '/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/srv5b-s/vitest.config.mjs', 'src/j5a-together.test.ts', '-t', '601:|602:|610:']
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+stdout | src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+SECOND control small cleaning close failed
+
+stdout | src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+PROXY DONE
+
+stdout | src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+DB DONE
+
+ ✓ src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1106ms
+stdout | src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+SECOND control erase loop close failed
+
+stdout | src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+PROXY DONE
+
+stdout | src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+DB DONE
+
+ ✓ src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 1027ms
+stdout | src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+SECOND control undefined
+
+stdout | src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+DB DONE
+
+ ✓ src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 826ms
+stdout | src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+SECOND control undefined
+
+stdout | src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+DB DONE
+
+ ✓ src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1114ms
+ ↓ src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 1 skipped (5)
+   Start at  03:51:51
+   Duration  4.93s (tests 84%, transform 11%, import 5%)
+

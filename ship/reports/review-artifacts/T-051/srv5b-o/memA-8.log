@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra
+
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > marks every line, also one that imitates the command 2ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > says in an unmarked line that there is no text 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > removes control characters themselves and turns a tab into a space 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > begins a marked line at every kind of line break 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps two empty lines and counts more of them 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > shows signs that turn the direction or hide something 22ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > shows lone halves, also two that a removed control kept apart 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps Urdu with joiners, a family emoji and unnormalised letters 1ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps visible Urdu format signs and the emoji variation selectors 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps 8 combining signs on a letter and counts the rest 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > breaks long lines by columns 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > never breaks inside a pair, a letter with its signs or a joined emoji 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > cuts a letter wider than a line, between signs and never inside a pair 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > counts two columns for the first sign of every range that Unicode calls wide 40ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > counts two for every sign from U+2000 up that is not surely narrow 240ms
+stdout | projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square
+SRV5BP ratio 11.25 long 188401 us, ten short 167414 us, pid 2631584 parent 2631493
+
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > treats a line without any visible sign as empty 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > piles joined Hangul vowels and finals, and counts all that is left out 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > refuses a width that its own lines would not fit 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes the worst kinds in time that grows with their length, not with its square 1915ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > holds its statements for 2,000 random strings 4248ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  04:22:04
+   Duration  7.64s (tests 94%, transform 4%, import 2%)
+
