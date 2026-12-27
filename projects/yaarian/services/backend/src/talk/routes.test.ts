@@ -84,8 +84,30 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
   const talkKey = (who: User): [string, unknown[]] =>
     ["SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHERE id = $1", [who.accountId]];
   // What the waiting backends of a role wait for.
+  type LockWait = { locktype: string; first: number | null; second: number | null };
   const waitingFor = async (role: Role) => (await run(`SELECT l.locktype, l.classid::int AS first, l.objid::int AS second
-    FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE NOT l.granted AND a.application_name = $1`, role.appName)).rows;
+    FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE NOT l.granted AND a.application_name = $1`, role.appName)).rows as LockWait[];
+  async function waitFor(role: Role, handle: { done: boolean }, expected: { locktype: string; first?: number; second?: number },
+    allowDone = false) {
+    let seen: LockWait[] = [];
+    try {
+      await s.until(`${role.name} waits for ${expected.locktype}`, async () => {
+        if (handle.done) {
+          if (allowDone) return true;
+          throw new Error(`${role.name} finished before it waited`);
+        }
+        const waits = await waitingFor(role);
+        if (waits.length > 0) seen = waits;
+        const [wait] = waits;
+        return waits.length === 1 && wait?.locktype === expected.locktype &&
+          (expected.first === undefined || wait.first === expected.first) &&
+          (expected.second === undefined || wait.second === expected.second);
+      });
+    } catch (cause) {
+      throw new Error(`${role.name} expected ${JSON.stringify(expected)}; last saw ${JSON.stringify(seen)}`, { cause });
+    }
+    return seen;
+  }
   const seq = async (who: User) => (await run("SELECT lock_seq FROM accounts WHERE id = $1", who.accountId)).rows[0]!.lock_seq;
   // The reply without what must differ from one request to the next.
   const bare = (reply: Awaited<ReturnType<typeof ask>>) => {
@@ -181,8 +203,8 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     const old = await stored(a!, c!, { age: "2 minutes" });
     const sweep = await holder([["UPDATE talk_requests SET status = 'expired', closed_at = now() WHERE id = $1", [old]]]);
     const role = s.role("ask");
-    const asking = await s.park(role, () => ask(a!, b!, undefined, role));
-    expect((await waitingFor(role)).map((row) => row.locktype)).toEqual(["transactionid"]);
+    const asking = s.start(() => ask(a!, b!, undefined, role));
+    await waitFor(role, asking, { locktype: "transactionid" });
     // What changes during the wait counts: the facts are read after it.
     await run("UPDATE accounts SET receive_calls = false WHERE id = $1", b!.accountId);
     await sweep.release();
@@ -232,14 +254,14 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
       AND x.application_name = $1 ORDER BY 1, 2`, slow.appName)).rows.map((row) => `${row.first},${row.second} ${row.mode}`);
     expect(held.sort()).toEqual([`0,${low} ShareLock`, `0,${high} ShareLock`, `${low},${high} ShareLock`,
       `${low},0 ExclusiveLock`, `${high},0 ExclusiveLock`].sort());
+    const expectedWait = { locktype: "advisory", first: await seq(a!), second: 0 };
     const second = s.start(() => ask(a!, b!, undefined, quick));
-    await s.until("the second ask waits or ends", async () => second.done || (await s.blockedBackends(quick)).length > 0);
-    const waited = await waitingFor(quick);
+    const waited = await waitFor(quick, second, expectedWait, true);
     // Had it got through, the asker would take it back, so that the first is not stopped by the one open request.
     if (second.done) await run("UPDATE talk_requests SET status = 'cancelled', closed_at = now() WHERE recipient = $1", b!.accountId);
     await gate.release();
     expect([(await first.promise).statusCode, (await second.promise).statusCode]).toEqual([201, 409]);
-    expect(waited).toEqual([{ locktype: "advisory", first: await seq(a!), second: 0 }]);
+    expect(waited).toEqual([expectedWait]);
     expect(await count("requester = $1", a!.accountId)).toBe(20);
   });
 
@@ -249,12 +271,12 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     const gate = await holder(["SELECT pg_advisory_xact_lock(777)"]);
     const [slow, quick] = [s.role("slow"), s.role("quick")];
     const first = await s.park(slow, () => ask(t!, b!, undefined, slow));
+    const expectedWait = { locktype: "advisory", first: await seq(b!), second: 0 };
     const second = s.start(() => ask(u!, b!, undefined, quick));
-    await s.until("the second ask waits or ends", async () => second.done || (await s.blockedBackends(quick)).length > 0);
-    const waited = await waitingFor(quick);
+    const waited = await waitFor(quick, second, expectedWait, true);
     await gate.release();
     expect([(await first.promise).statusCode, (await second.promise).statusCode]).toEqual([201, 201]);
-    expect(waited).toEqual([{ locktype: "advisory", first: await seq(b!), second: 0 }]);
+    expect(waited).toEqual([expectedWait]);
     expect(await count("recipient = $1 AND NOT held AND status = 'pending'", b!.accountId)).toBe(5);
   });
 
@@ -351,8 +373,8 @@ describe.skipIf(skipDbTests)("asking for a practice call (requires compose)", { 
     const old = await stored(a!, c!, { age: "2 minutes" });
     const gate = await holder([lock(a!, old, b!)]);
     const role = s.role("ask");
-    const asking = await s.park(role, () => ask(a!, b!, undefined, role));
-    expect((await waitingFor(role)).map((row) => row.locktype)).toEqual([locktype]);
+    const asking = s.start(() => ask(a!, b!, undefined, role));
+    await waitFor(role, asking, { locktype });
     await change(a!, b!);
     await gate.release();
     const reply = await asking.promise;
