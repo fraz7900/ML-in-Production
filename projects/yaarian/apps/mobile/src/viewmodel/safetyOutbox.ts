@@ -13,7 +13,7 @@
  * One more way out (F-T-053-43): when a newer report about the same person from the same place was sent, an older one
  * that was clearly refused goes, and an older one of unknown fate stays and is said to be an earlier version.
  */
-import { REPORT_TEXT_MAX_LENGTH, type AccountId, type ReportContext } from "@yaarian/shared";
+import { REPORT_TEXT_MAX_LENGTH, type AccountId, type Report, type ReportContext } from "@yaarian/shared";
 
 import type { ApiClient, SafetyRequest } from "../api/client";
 import { ApiError } from "../api/errors";
@@ -85,6 +85,9 @@ export const refusedAsItIs = (request: SafetyRequest, error: unknown): boolean =
 const placeOfReport = (request: SafetyRequest): string =>
   request.kind === "block" ? "" : `${personOf(request)} ${request.report.context} ${request.report.messageId} ${request.report.callId}`;
 
+const draftKeyOf = (report: Report): string =>
+  `${report.targetAccountId}\0${report.context}\0${report.messageId ?? ""}`;
+
 /** The places whose own "Close" may give up words that were typed or shown there (F-T-053-41). */
 export const callPlace = (call: string | number): string => `call ${call}`; // the call's id, once it has one
 export const cardPlace = (requestId: string): string => `card ${requestId}`;
@@ -116,6 +119,8 @@ export class SafetyOutbox implements ScopeOwned {
   private readonly drafts = new Map<AccountId, { words: string }>();
   /** Per-form drafts keyed by person, place, and message (F-T-048-579). */
   private readonly scopedDrafts = new Map<string, { words: string }>();
+  /** Draft shown when the form last submitted this report, including an inherited fallback. */
+  private readonly submittedDrafts = new Map<string, { words: string }>();
   /** Exact draft shown at each place, so Close drops only that form's text (F-T-048-579). */
   private readonly placeDraft = new Map<string, { scopedKey?: string; draft: { words: string } }>();
   /** Which message's report form is currently showing the person's draft (579). */
@@ -262,18 +267,28 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   /** The words that were sent are done with; others that were typed since, or belonging to another form (579), stay. */
-  private forgetDraftOf(request: SafetyRequest): void {
+  private forgetDraftOf(request: SafetyRequest, sent = false): void {
     if (request.kind !== "report" || request.report.text === undefined) return;
+    const key = keyOf(request);
+    const draft = this.submittedDrafts.get(key);
+    this.submittedDrafts.delete(key);
+    const scopeKey = draftKeyOf(request.report);
+    const current = this.scopedDrafts.get(scopeKey);
     const person = request.report.targetAccountId;
-    const scopeKey = `${person}\0${request.report.context}\0${request.report.messageId ?? ""}`;
-    if (this.scopedDrafts.get(scopeKey)?.words.trim() === request.report.text) this.scopedDrafts.set(scopeKey, { words: "" });
+    const fallback = this.drafts.get(person);
+    // An empty scoped entry keeps an accepted form from inheriting the same words again.
+    const clearScoped = sent
+      ? (current ?? fallback)?.words.trim() === request.report.text
+      : draft !== undefined && current === draft;
+    if (clearScoped) this.scopedDrafts.set(scopeKey, { words: "" });
     const shownMsg = this.openMessageForm.get(person);
     if (shownMsg !== undefined && request.report.messageId !== undefined && shownMsg !== request.report.messageId) return;
-    if (this.draft(person).trim() === request.report.text) this.forgetDraft(person);
+    if (fallback !== undefined && (fallback === draft || (sent && clearScoped && fallback === current))) this.forgetDraft(person);
   }
 
   /** An attempt failed. Once an answer left the fate of a request open, it stays open. */
   failed(request: SafetyRequest, error: unknown): void {
+    if (this.closed) return;
     const key = keyOf(request);
     this.refused.set(key, this.refused.get(key) !== false && refusedAsItIs(request, error));
   }
@@ -307,6 +322,11 @@ export class SafetyOutbox implements ScopeOwned {
   /** Call when a screen starts a request; give the number back if it fails. */
   started(request: SafetyRequest): number {
     const key = keyOf(request);
+    if (request.kind === "report" && request.report.text !== undefined) {
+      const draft = this.scopedDrafts.get(draftKeyOf(request.report)) ?? this.drafts.get(personOf(request));
+      if (draft?.words.trim() === request.report.text) this.submittedDrafts.set(key, draft);
+      else this.submittedDrafts.delete(key);
+    }
     // A new report takes the panel's line: another report's failure that a screen was saying goes to the box (821, 841).
     if (request.kind === "report") this.toBox((item) => item.request.kind === "report" && keyOf(item.request) !== key);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
@@ -334,6 +354,7 @@ export class SafetyOutbox implements ScopeOwned {
 
   /** Nothing is kept by the text of a report that was sent, dropped or closed: it holds the words (F-T-053-61). */
   private unmark(key: string): void {
+    this.submittedDrafts.delete(key);
     this.written.delete(key);
     this.refused.delete(key);
     this.older.delete(key);
@@ -406,7 +427,7 @@ export class SafetyOutbox implements ScopeOwned {
     if (request.kind === "report" && request.report.messageId !== undefined) this.reportedMessageIds.add(request.report.messageId);
     if (request.kind === "block" || request.report.text === undefined) this.delivered.set(key, ++this.clock);
     this.said = this.said.filter((item) => keyOf(item.request) !== key);
-    this.forgetDraftOf(request);
+    this.forgetDraftOf(request, true);
     this.supersede(request);
     this.unmark(key);
     // Attempts of the same that are still out have arrived with it: their failure says nothing any more.
@@ -480,7 +501,7 @@ export class SafetyOutbox implements ScopeOwned {
     this.said = [];
     this.thanksSeq = 0;
     this.waitingThanks = null;
-    for (const held of [this.drafts, this.scopedDrafts, this.placeDraft, this.openMessageForm, this.openForms, this.reportingMessageIds, this.reportedMessageIds, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
+    for (const held of [this.drafts, this.scopedDrafts, this.submittedDrafts, this.placeDraft, this.openMessageForm, this.openForms, this.reportingMessageIds, this.reportedMessageIds, this.written, this.refused, this.older, this.flying, this.arrived, this.delivered]) held.clear();
     this.sentListeners.clear();
     this.publish([]);
     this.listeners.clear();

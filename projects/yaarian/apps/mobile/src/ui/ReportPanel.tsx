@@ -273,11 +273,11 @@ export function SafetyPanel({
 
   /**
    * A success is acted on here only while the person it is about is shown (F-T-033-586). Otherwise whoever shows them
-   * now is told; a call (`blockFailureSeen`) has nothing to leave.
+   * now is told. A Block from a call (`blockFailureSeen`) has nothing to leave.
    */
   const succeeded = (request: SafetyRequest, done: string, after?: (thank: boolean) => void, onlyIfSameForm = false, thank = true) => {
     const seen = shownFor(personOf(request));
-    outbox?.sent(request, thank && !seen && blockFailureSeen === undefined);
+    outbox?.sent(request, thank && !seen && (request.kind === "report" || blockFailureSeen === undefined));
     if (thank && !onlyIfSameForm) say(request, done);
     if (seen) after?.(thank);
   };
@@ -358,7 +358,7 @@ export function SafetyPanel({
     const formScope = request.kind === "report" ? `${request.report.context}\0${request.report.messageId ?? ""}` : draftScope;
     const cleared = outbox?.draftFor(personOf(request), formScope) === "" || outbox === null;
     if (request.kind === "report") {
-      const afterWords = cleared ? "" : latestWords.current.trim();
+      const afterWords = cleared ? "" : (request.report.text ?? "");
       setSentSnapshot(`${request.report.category} ${request.report.messageId} ${afterWords}`);
     }
     if (chosen.current === lastSent.current && formKeyRef.current === reportFormKey(request) && cleared) setOpen(false);
