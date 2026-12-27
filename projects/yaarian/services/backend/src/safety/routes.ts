@@ -12,6 +12,7 @@ import { cancelRequests, orderedPair } from "../friends.js";
 import { HttpError, parse } from "../http.js";
 import type { Services } from "../services.js";
 import { endTalkRequestsBetween } from "../talk/end.js";
+import { endedAtSql, eraseLineSql } from "./erase/ended.js";
 
 // The one function that keeps a report. False: there is none, or it was kept already (a second keeping changes nothing).
 export async function preserveReport(db: Db, id: string): Promise<boolean> {
@@ -94,15 +95,21 @@ export function registerSafety(app: FastifyInstance, services: Services): void {
       const accounts = await readAccounts(db, me, target);
       if (accounts.get(me)?.status !== "active") throw new HttpError(401, "unauthorized");
       if (!accounts.has(target)) throw new HttpError(404, "not_found");
-      // The read that proves the message is this pair's and the target's also yields the evidence copy, so no other text can
-      // be stored. sent_at is read as text: a JavaScript Date would drop its microseconds. Never log or return either.
+      // The read that proves the message is this pair's and the target's also yields the evidence copy and checks
+      // ended >= line in the same statement (T-052 F2). A missing erase_line row refuses ended chats.
+      // sent_at is read as text: a JavaScript Date would drop its microseconds. Never log or return either.
+      const msgEnded = endedAtSql("f", "$2");
       const evidence = body.messageId ? await one<{ text: string; sent_at: string }>(db, `
         SELECT m.text, m.sent_at::text AS sent_at FROM messages m JOIN friendships f ON f.id = m.friendship_id
         WHERE m.id = $1 AND m.sender = $2 AND f.account_a = $3 AND f.account_b = $4
+          AND (${msgEnded} IS NULL OR ${msgEnded} >= ${eraseLineSql})
       `, [body.messageId, target, ...orderedPair(me, target)]) : undefined;
       if (body.messageId && !evidence) throw new HttpError(404, "not_found");
+      const callEnded = endedAtSql("f", "$3");
       if (body.callId && !await one(db, `
-        SELECT 1 FROM calls WHERE id = $1 AND ((caller = $2 AND callee = $3) OR (caller = $3 AND callee = $2))
+        SELECT 1 FROM calls c LEFT JOIN friendships f ON f.id = c.friendship_id
+        WHERE c.id = $1 AND ((c.caller = $2 AND c.callee = $3) OR (c.caller = $3 AND c.callee = $2))
+          AND (f.id IS NULL OR ${callEnded} IS NULL OR ${callEnded} >= ${eraseLineSql})
       `, [body.callId, me, target])) throw new HttpError(404, "not_found");
       const now = await dbNow(db);
       await db.query(`

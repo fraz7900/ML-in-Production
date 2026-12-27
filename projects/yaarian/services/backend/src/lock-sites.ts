@@ -659,8 +659,13 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
     // SQL comment markers in quoted values can hide statements from the stripped reading.
     [...sqlStatements(code, unescaped), ...sqlStatements(code, (sql) => unescaped(stripSqlComments(sql)))]
       .filter(({ text }) => new RegExp(`\\b${table}\\b`, "i").test(text) && !/^\.{1,2}\/[\w./-]+$/.test(text));
-  const ERASURE_READ_INSERT_FILES = new Set(["auth/delete-account.ts", "staff/codes.ts", "staff/read.ts", "staff/decide.ts"]);
+  const ERASURE_READ_INSERT_FILES = new Set([
+    "auth/delete-account.ts", "staff/codes.ts", "staff/read.ts", "staff/decide.ts",
+    "safety/erase/ended.ts", "safety/erase/main.ts",
+  ]);
   const ERASURE_WRITE_SQL = /\b(?:UPDATE|DELETE|TRUNCATE|MERGE)\b|\bON\s+CONFLICT\b[\s\S]*\bDO\s+UPDATE\b/i;
+  // The staff bio update reads the tombstone through this exact predicate.
+  const ERASURE_EXISTS_READ = /\bEXISTS\s*\(\s*SELECT\s+1\s+FROM\s+account_erasures\s+WHERE\s+account_id\s*=\s*\$\d+\s*\)/gi;
 
   // T-051 H10: a code's row is taken only by claimInvitation, in a registration and before the insert of its account.
   for (const [file, source] of sources) {
@@ -677,7 +682,10 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
       }
     } else if (!ERASURE_READ_INSERT_FILES.has(file)) {
       out.push({ rule: "T-052 account_erasures outside allowed files", file, line: 0, text: file });
-    } else if (erasureHits.some(({ text }) => ERASURE_WRITE_SQL.test(text))) {
+    } else if (erasureHits.some(({ text }) => {
+      const remaining = text.replace(ERASURE_EXISTS_READ, "");
+      return /\baccount_erasures\b/i.test(remaining) && ERASURE_WRITE_SQL.test(remaining);
+    })) {
       out.push({ rule: "T-052 account_erasures mutated outside auth/small-clean.ts", file, line: 0, text: file });
     }
   }

@@ -33,20 +33,36 @@ export function openTerminal(input: NodeJS.ReadStream, output: NodeJS.WriteStrea
     waiting?.(new Left(why));
     reader.close();
   };
+  const clearScreen = () => { output.write("\x1b[2J\x1b[3J\x1b[H"); };
+  let lastLines: string[] = [];
+  let lastPrompt = "";
   reader.on("SIGINT", () => leave("interrupted"));
+  reader.on("SIGTSTP", () => {
+    clearScreen();
+    input.setRawMode(false);
+    process.kill(process.pid, "SIGSTOP");
+  });
+  process.on("SIGCONT", () => {
+    if (left) return;
+    input.setRawMode(true);
+    clearScreen();
+    if (lastLines.length > 0) output.write(`${lastLines.join("\n")}\n`);
+    if (lastPrompt) output.write(lastPrompt);
+  });
   reader.on("close", () => leave("closed"));
   for (const signal of ["SIGHUP", "SIGTERM"] as const) process.on(signal, () => leave("closed"));
   // A closed terminal fails the writes and reads that are left.
   for (const stream of [input, output]) stream.on("error", () => leave("closed"));
   return {
     width: () => output.columns || 80,
-    print: (lines) => { output.write(`${lines.join("\n")}\n`); },
+    print: (lines) => { lastLines = lines; output.write(`${lines.join("\n")}\n`); },
     // Screen first (2J), scrollback last (3J), so terminals that push 2J into scrollback leave nothing behind (F-T-053-461).
-    clear: () => { output.write("\x1b[2J\x1b[3J\x1b[H"); },
+    clear: () => { lastLines = []; lastPrompt = ""; clearScreen(); },
     ask: (prompt) => new Promise((resolve, reject) => {
       if (left) return reject(new Left(left));
+      lastPrompt = prompt;
       waiting = reject;
-      reader.question(prompt, (answer) => { waiting = undefined; resolve(answer.trim()); });
+      reader.question(prompt, (answer) => { waiting = undefined; lastPrompt = ""; resolve(answer.trim()); });
     }),
     close: () => { reader.close(); },
   };

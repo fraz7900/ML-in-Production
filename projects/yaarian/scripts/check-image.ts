@@ -107,7 +107,7 @@ export function inspect(paths: readonly string[]) {
 
 // What the image is started as, each as its source file (F-T-051-181). A new command goes here and into the "files" of
 // services/backend/tsconfig.build.json; named in one place only, this check is red.
-export const ENTRIES = ["src/index.ts", "src/staff/main.ts"];
+export const ENTRIES = ["src/index.ts", "src/staff/main.ts", "src/safety/erase/main.ts"];
 export const missingEntries = (entries: readonly string[], paths: readonly string[]): string[] => entries
   .map((entry) => `/app/services/backend/${entry.replace(/^src\//, "dist/").replace(/\.ts$/, ".js")}`)
   .filter((file) => !paths.includes(file));

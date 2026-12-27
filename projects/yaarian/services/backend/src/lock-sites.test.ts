@@ -194,6 +194,40 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     expect(s0Violations(mutated).some((v) => v.rule.includes("account_erasures"))).toBe(true);
   });
 
+  const bioQuery = "UPDATE accounts SET bio = '' WHERE id = $1 AND bio = $2 AND bio <> ''\n"
+    + "      AND NOT EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1) RETURNING id";
+  const erasureRead = "EXISTS (SELECT 1 FROM account_erasures WHERE account_id = $1)";
+
+  it("522: accepts the staff bio update's exact tombstone read", () => {
+    const staff = productionSources().get("staff/decide.ts")!;
+    expect(staff).toContain(bioQuery);
+    for (const sql of [bioQuery, bioQuery.replace(erasureRead,
+      "exists(\nselect 1\tFROM account_erasures\nwhere account_id=$12 )")]) {
+      const source = fenced({ "staff/decide.ts": `await db.query(${JSON.stringify(sql)});` });
+      expect(s0Violations(source).filter(({ rule }) => rule.includes("account_erasures"))).toEqual([]);
+    }
+  });
+
+  it.each([
+    ["bio update with a deleting CTE", "staff/decide.ts",
+      `WITH erased AS (DELETE FROM account_erasures RETURNING account_id) ${bioQuery}`],
+    ["bio update with a second statement", "staff/decide.ts",
+      `${bioQuery}; UPDATE account_erasures SET sign_in_hash = NULL`],
+    ["bio update with another subquery", "staff/decide.ts",
+      `UPDATE accounts SET bio = '' WHERE id IN (SELECT account_id FROM account_erasures FOR UPDATE)`],
+    ["bio update outside the file list", "profiles.ts", bioQuery],
+    ["deletion with the exact predicate", "staff/decide.ts",
+      `DELETE FROM account_erasures WHERE ${erasureRead}`],
+    ["bio update in the small cleaner", "auth/small-clean.ts", bioQuery],
+    ["update in the erase eligibility helper", "safety/erase/ended.ts", "UPDATE account_erasures SET sign_in_hash = NULL"],
+    ["delete in the erase CLI", "safety/erase/main.ts", "DELETE FROM account_erasures"],
+  ])("522: refuses %s", (_name, file, sql) => {
+    const source = fenced({ [file]: `await db.query(${JSON.stringify(sql)});` });
+    expect(s0Violations(source)).toContainEqual(expect.objectContaining({
+      file, rule: expect.stringContaining("account_erasures"),
+    }));
+  });
+
   describe.each([
     ["invitations", "calls/routes.ts", "T-051 the invitations table outside auth/invitations.ts and the registration"],
     ["account_erasures", "auth/small-clean.ts", "T-052 account_erasures update without FOR UPDATE SKIP LOCKED"],

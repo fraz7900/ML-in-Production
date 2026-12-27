@@ -11,7 +11,7 @@ import { HttpError } from "../http.js";
 // same reader after a decision write NO line in the log, because nothing is shown that the reader did not have on the screen
 // already; opening a report and reading a list keep their lines (T-053 K3d2 / 483).
 export const STAFF_ACTIONS = ["list", "open_report", "close_report", "reopen_report", "preserve", "suspend", "ban", "lift",
-  "close_account", "invite", "refused"] as const;
+  "close_account", "invite", "refused", "empty_bio"] as const;
 export const REPORT_OUTCOMES = ["no_breach", "cannot_tell", "breach_no_action", "breach_action", "false_report",
   "passed_on"] as const;
 // As migration 037 has it.
@@ -27,7 +27,7 @@ interface NoDetail { reason?: never; suspendedUntil?: never }
 type Neither = NoReport & NoAccount;
 export type StaffLogEntry =
   | (Line<"open_report" | "close_report" | "reopen_report" | "preserve"> & { reportId: string } & NoAccount & NoDetail)
-  | (Line<"lift" | "close_account"> & { accountId: string } & NoReport & NoDetail)
+  | (Line<"lift" | "close_account" | "empty_bio"> &{ accountId: string } & NoReport & NoDetail)
   | (Line<"ban"> & { accountId: string; reason?: AccountStatusReason; suspendedUntil?: never } & NoReport)
   | (Line<"suspend"> & { accountId: string; reason?: AccountStatusReason; suspendedUntil?: Date } & NoReport)
   | (Line<"refused"> & (({ accountId: string } & NoReport) | ({ reportId: string } & NoAccount) | Neither) & NoDetail)

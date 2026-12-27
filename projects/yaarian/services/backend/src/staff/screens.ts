@@ -7,7 +7,7 @@ import type { InForce, ReportList } from "./read.js";
 import type { ReportView } from "./report.js";
 
 const GONE = "This account is closed. If the person has registered again, that is not seen here.";
-const TOO_NARROW = "Window is too narrow (under 24 columns). Make it wider to read reports.";
+export const TOO_NARROW = "Window is too narrow (under 24 columns). Make it wider to read reports.";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const said = (word: string) => word.replaceAll("_", " ");
 const known = (list: { options: string[] }, word: string): string =>
@@ -49,7 +49,8 @@ export function inForceScreen(view: InForce, width: number): string[] {
     `In force now: ${view.total}. Page ${view.page + 1}.`,
     ...view.list.flatMap((line, i) => [
       `${i + 1}. ${line.status === "banned" ? "banned"
-        : `suspended until ${line.until ? time(line.until) : "lifted"}`}, reason: ${(line.reason ?? "rules").replaceAll("_", " ")}`,
+        : line.status === "suspended" ? `suspended until ${line.until ? time(line.until) : "lifted"}`
+          : line.status}, reason: ${(line.reason ?? "rules").replaceAll("_", " ")}`,
       ...line.handle ? theirs(line.handle) : [GONE],
       ...line.deletedByPerson ? ["The person has deleted this account."] : [],
       line.own ? "Your own account. No decision about it is made here."
@@ -77,6 +78,18 @@ function friendshipLine(friendship: ReportView["friendship"]): string {
   return `The two are friends since ${time(friendship.since)}.${hidden}`;
 }
 
+function bioLines(view: ReportView, width: number): string[] {
+  const theirs = framer(width);
+  const { keptBio, reported } = view;
+  const hidden = !reported.handle || reported.deletedByPerson;
+  return [
+    ...keptBio ? ["Bio kept with this report:", ...theirs(keptBio)] : [],
+    ...hidden ? ["Bio now: not shown."] : reported.bio ? ["Bio now:", ...theirs(reported.bio)] : ["Bio now: none."],
+    ...keptBio && !hidden ? [`The bio now is ${reported.bio?.unframed === keptBio.unframed ? "" : "not "}the one that was reported.`]
+      : [],
+  ];
+}
+
 function reportedLines(view: ReportView, width: number): string[] {
   const theirs = framer(width);
   const { reported, others } = view;
@@ -85,6 +98,7 @@ function reportedLines(view: ReportView, width: number): string[] {
   return [
     "Reported person:", ...reported.handle ? theirs(reported.handle) : [GONE],
     "Interests and languages of the reported account:", ...theirs({ unframed: chosen.join("\n") }),
+    ...bioLines(view, width),
     `Reported account made: ${reported.createdAt ? `${age(reported.createdAt)} ago` : "not known"}`,
     `Now: ${reported.status}${reported.status === "suspended"
       ? ` until ${reported.until ? time(reported.until) : "lifted"}` : ""}`
@@ -96,7 +110,7 @@ function reportedLines(view: ReportView, width: number): string[] {
     `Of the other reports, closed as no breach: ${others.noBreach}, as false: ${others.falseReports}.`,
     ...others.categories.map((row) => `  ${category(row.category)}: ${row.reports} by ${plural(row.people, "person", "people")}`),
     `Earlier decisions: ${view.decisions.length || "none"}`,
-    ...view.decisions.map((row) => `  ${time(row.at)}: ${row.action}${row.reason ? `, reason: ${said(row.reason)}` : ""}`
+    ...view.decisions.map((row) => `  ${time(row.at)}: ${row.action === "empty_bio" ? "empty bio" : row.action}${row.reason ? `, reason: ${said(row.reason)}` : ""}`
       + `${row.until ? `, until ${time(row.until)}` : ""}`),
   ];
 }
@@ -105,9 +119,11 @@ export function reportScreen(view: ReportView, width: number): string[] {
   if (width < MIN_WIDTH) return [TOO_NARROW];
   const theirs = framer(width);
   const { reporter, message, result } = view;
+  const pos = view.samePair.indexOf(view.reportId);
+  const pairNote = view.samePair.length > 1 && pos >= 0 ? ` (${pos + 1} of ${view.samePair.length})` : "";
   return [
     `Report: ${category(view.category)}, from a ${context(view.context)}, ${time(view.at)}`
-      + `${view.preserved ? ", preserved" : ""}`,
+      + `${view.preserved ? ", preserved" : ""}${pairNote}`,
     ...result ? [`Closed by ${result.by} on ${time(result.at)}: ${result.outcome.replaceAll("_", " ")}`] : [],
     ...result?.note ? ["Note on the result:", ...theirs(result.note)] : [],
     "Words of the reporter:", ...theirs(view.words),

@@ -401,6 +401,7 @@ describe.skipIf(skipDbTests)("026 constraints", () => {
       { table_name: "calls", index_name: "accepted_calls_pending_media", cols: ["accepted_at"], predicate: "((state = 'accepted'::text) AND (room_ready_at IS NULL))" },
       { table_name: "calls", index_name: "active_call_pair", cols: ["LEAST(caller, callee)", "GREATEST(caller, callee)"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
       { table_name: "calls", index_name: "calls_expiry", cols: ["ring_expires_at"], predicate: "(state = 'ringing'::text)" },
+      { table_name: "calls", index_name: "calls_friendship_id", cols: ["friendship_id"], predicate: "(friendship_id IS NOT NULL)" },
       { table_name: "calls", index_name: "calls_id_kind_key", cols: ["id", "kind"], predicate: null },
       { table_name: "calls", index_name: "calls_one_live_per_person", cols: ["int8multirange(VARIADIC ARRAY[int8range(hashtextextended(caller, 0::bigint), hashtextextended(caller, 0::bigint), '[]'::text), int8range(hashtextextended(callee, 0::bigint), hashtextextended(callee, 0::bigint), '[]'::text)])"], predicate: "(state = ANY (ARRAY['ringing'::text, 'accepted'::text]))" },
       { table_name: "calls", index_name: "calls_pkey", cols: ["id"], predicate: null },

@@ -1,4 +1,4 @@
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -83,6 +83,13 @@ describe.skipIf(skipDbTests)("the built server", () => {
     expect(files).toContain("index.js");
     expect(files).not.toContain("left-over.js");
     expect(files.filter((file) => /\.test\.|(^|\/)test-|harness|fixtures|lock-sites|seed|\.ts$/.test(file))).toEqual([]);
+  });
+
+  it("prints usage and exits 1 when the built erase command gets a wrong word", () => {
+    const result = spawnSync(process.execPath, [join(backend, "dist/safety/erase/main.js"), "bogus"], {
+      cwd: empty, encoding: "utf8", timeout: 10_000,
+    });
+    expect(result).toMatchObject({ status: 1, stdout: "usage: erase check | dry-run | go-on [--yes]\n" });
   });
 
   it("starts with node alone in an empty folder, applies every migration and closes on SIGTERM", async () => {

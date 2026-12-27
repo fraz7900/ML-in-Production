@@ -26,7 +26,8 @@ process.on("SIGTERM", endStart);
 // The consent era barrier (consent/era.ts), the invitation setting, the friend-calls setting and a Redis that does not
 // answer (app.ts) fail startup with one of these fixed codes; the README names them.
 const STARTUP_CODES = ["consent_era_behind", "consent_era_blocked", "invitation_setting_required",
-  "friend_calls_setting_required", "friend_calls_need_livekit", "redis_unreachable"];
+  "friend_calls_setting_required", "friend_calls_need_livekit", "erasing_setting_required",
+  "erasing_all_not_built", "redis_unreachable"];
 function startupCode(error: unknown): string {
   const code = typeof error === "object" && error !== null && "startupCode" in error ? error.startupCode : undefined;
   return STARTUP_CODES.find((known) => known === code) ?? "startup_failed";
@@ -45,6 +46,7 @@ try {
     if (config.invitationSettingMissing) throw Object.assign(new Error(), { startupCode: "invitation_setting_required" });
     if (config.friendCallsSettingMissing) throw Object.assign(new Error(), { startupCode: "friend_calls_setting_required" });
     if (config.friendCallsWithoutLiveKit) throw Object.assign(new Error(), { startupCode: "friend_calls_need_livekit" });
+    if (config.erasingSettingMissing) throw Object.assign(new Error(), { startupCode: "erasing_setting_required" });
   } catch (error) {
     configMissing = error instanceof DeployEnvRequired;
     throw error;

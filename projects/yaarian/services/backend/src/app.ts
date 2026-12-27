@@ -36,6 +36,7 @@ import { createOccupancy, startOccupancy } from "./rooms/occupancy.js";
 import { registerRooms } from "./rooms/routes.js";
 import { startSweep } from "./rooms/sweep.js";
 import { startSmallClean } from "./auth/small-clean.js";
+import { createEraseLoop } from "./safety/erase/loop.js";
 import { buildWebhookApp } from "./rooms/webhook.js";
 import { deleteExpiredReports, registerSafety } from "./safety/routes.js";
 import type { Services } from "./services.js";
@@ -392,6 +393,9 @@ export function buildApp(options: Options = {}) {
   let ringTimer: NodeJS.Timeout | undefined;
   let ringSweep: Promise<void> | undefined;
   let smallClean: ReturnType<typeof startSmallClean> | undefined;
+  const eraseLoop = options.maintenance && config.ERASING !== "all"
+    ? createEraseLoop({ pool: maintenancePool, mode: config.ERASING, warn: logging.warnNotice })
+    : undefined;
   if (options.maintenance) {
     app.addHook("onReady", async () => {
       await redis.ping().catch(() => {
@@ -435,6 +439,7 @@ export function buildApp(options: Options = {}) {
       if (!closeRequested) {
         mustEnd = startMustEnd(maintenanceServices, () => logging.warnNotice("call_must_end_failed"));
         smallClean = startSmallClean(maintenancePool, logging.warnNotice);
+        eraseLoop?.start();
       }
     });
   }
@@ -450,13 +455,16 @@ export function buildApp(options: Options = {}) {
     await sweep?.close();
     await occupancyClosed;
     await mustEndClosed;
-    await smallClean?.close();
+    const closedJobs = await Promise.allSettled([smallClean?.close(), eraseLoop?.close()]);
     await webhook?.close();
     await removals.close();
     redis.disconnect();
     await closeRevocations();
     await readyPool.end();
     if (!options.pool && !options.pools) await Promise.all(distinctPools.map((partition) => partition.end()));
+    for (const job of closedJobs) {
+      if (job.status === "rejected") throw job.reason;
+    }
   });
 
   return app;

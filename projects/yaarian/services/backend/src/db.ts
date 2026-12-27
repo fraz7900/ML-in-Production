@@ -37,6 +37,8 @@ export interface CommitHooks<T> {
   beforeCommit?(result: T | undefined): void;
   afterCommit?(result: T | undefined): void;
   statementTimeoutMs?: number;
+  // Opt-in shared monotonic deadline for the whole transaction including COMMIT (T-052 F6c, F-T-052-578).
+  transactionTimeoutMs?: number;
 }
 
 const statementCaps = new WeakMap<PoolClient, number>();
@@ -86,28 +88,76 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
   hooks?: CommitHooks<T>): Promise<T> {
   const client = await pool.connect();
   const isPgClient: boolean = client instanceof Client;
+  const deadline = hooks?.transactionTimeoutMs !== undefined
+    ? performance.now() + hooks.transactionTimeoutMs : undefined;
+  const remainingMs = () => deadline === undefined ? undefined : Math.max(0, Math.floor(deadline - performance.now()));
   let expiry: Error | undefined;
   let discard: Error | true | undefined;
+  let inCommitCheck = false;
   const markDiscard = (error: unknown) => { discard ??= error instanceof Error ? error : true; };
+  const expireNow = (error = new Error(QUERY_EXPIRY_MESSAGE)): never => {
+    expiry = error;
+    client.release(error);
+    throw error;
+  };
+  const rollbackBeforeCommit = async () => {
+    try {
+      await runRaw({ text: "ROLLBACK" }, CLIENT_EXPIRY_MARGIN_MS);
+    } catch (rbError) {
+      markDiscard(rbError);
+    }
+  };
+  const CONTROL_SQL = /^\s*(?:BEGIN|COMMIT|ROLLBACK|SET\s+LOCAL)\b/i;
+  const runRaw = (config: QueryConfig, timeoutMs: number) => {
+    const bounded = { ...config, query_timeout: timeoutMs };
+    return isPgClient ? client.query(bounded)
+      : expireAfter(client.query(config.text, config.values), timeoutMs);
+  };
   async function query(request: string | QueryConfig, values?: unknown[]) {
     if (expiry) throw expiry;
+    let rem = remainingMs();
+    if (rem !== undefined && rem <= 0) expireNow();
     const cap = statementCaps.get(db) ?? DEFAULT_STATEMENT_TIMEOUT_MS;
     const config = typeof request === "string" ? { text: request, ...(values && { values }) } : request;
-    const bounded = { ...config, query_timeout: cap + CLIENT_EXPIRY_MARGIN_MS };
+    const isControl = CONTROL_SQL.test(config.text);
+    let effectiveCap = cap;
+    if (rem !== undefined && !isControl) {
+      effectiveCap = Math.min(cap, rem);
+      try {
+        await runRaw({ text: `SET LOCAL statement_timeout = ${effectiveCap}` }, rem + CLIENT_EXPIRY_MARGIN_MS);
+      } catch (error) {
+        if (isQueryExpiry(error)) expireNow(error);
+        if (isConnectionLost(error)) markDiscard(error);
+        throw error;
+      }
+      rem = remainingMs();
+      if (rem !== undefined && rem <= 0) {
+        if (inCommitCheck) await rollbackBeforeCommit();
+        expireNow();
+      }
+      effectiveCap = Math.min(effectiveCap, rem!);
+    }
+    const queryTimeout = rem === undefined ? cap + CLIENT_EXPIRY_MARGIN_MS
+      : isControl ? rem : effectiveCap + CLIENT_EXPIRY_MARGIN_MS;
+    let res;
     try {
       // The verbatim schedule reproductions inject SQL-string-only clients, which cannot take a query config.
-      return await (isPgClient ? client.query(bounded)
-        : expireAfter(client.query(config.text, config.values), bounded.query_timeout));
+      res = await runRaw(config, queryTimeout);
     } catch (error) {
       // pg reports read expiry without cancelling the server statement or confirming its outcome.
       if (isQueryExpiry(error)) {
-        expiry = error;
-        client.release(error);
+        expireNow(error);
       } else if (isConnectionLost(error)) {
         markDiscard(error);
       }
       throw error;
     }
+    // Check deadline OUTSIDE try/catch so a late answer releases the client exactly once (F-T-052 F6c A).
+    if (deadline !== undefined && performance.now() > deadline) {
+      if (inCommitCheck) await rollbackBeforeCommit();
+      expireNow();
+    }
+    return res;
   }
   const db: PoolClient = Object.assign(Object.create(client) as PoolClient, { query });
   if (hooks?.statementTimeoutMs !== undefined) statementCaps.set(db, hooks.statementTimeoutMs);
@@ -118,6 +168,22 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     } catch (error) {
       await query("ROLLBACK");
       throw error;
+    }
+    if (deadline !== undefined) {
+      // The final write of COMMIT itself cannot be limited by the server; run deferred work here first (F-T-052-578).
+      if (remainingMs()! <= 0) {
+        await rollbackBeforeCommit();
+        expireNow();
+      }
+      inCommitCheck = true;
+      try {
+        await query("SET CONSTRAINTS ALL IMMEDIATE");
+      } catch (error) {
+        if (!expiry && !discard) await rollbackBeforeCommit();
+        throw error;
+      } finally {
+        inCommitCheck = false;
+      }
     }
     await query("COMMIT");
     hooks?.afterCommit?.(result);
@@ -131,7 +197,15 @@ export async function transact<T>(pool: Pool, operation: (client: PoolClient) =>
     } catch (error) {
       if (expiry) throw expiry;
       if (error instanceof HttpError && error.commit) await commit();
-      else await query("ROLLBACK");
+      else if (deadline !== undefined) {
+        // Give ROLLBACK a bounded grace window so a server-side cancel (57014) rolls back cleanly
+        // and preserves its original error instead of masking it with Query read timeout.
+        try {
+          await runRaw({ text: "ROLLBACK" }, CLIENT_EXPIRY_MARGIN_MS);
+        } catch (rbError) {
+          markDiscard(rbError);
+        }
+      } else await query("ROLLBACK");
       throw error;
     }
     await commit(result);

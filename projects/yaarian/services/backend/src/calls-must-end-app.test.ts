@@ -51,7 +51,8 @@ describe.skipIf(skipDbTests)("T-041 S5c1 the loop in the app (requires compose)"
       // With the third failure, two passes have failed to their end: one line for both.
       await expect.poll(failed, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
       expect(warnings()).toBe(1);
-      vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 61_000 });
+      const realNow = performance.now.bind(performance);
+      vi.spyOn(performance, "now").mockImplementation(() => realNow() + 61_000);
       await expect.poll(warnings, { timeout: 30_000 }).toBe(2);
       expect(lines.filter((line) => line.includes(bad.id) || line.includes(good.id))).toEqual([]);
     } finally {

@@ -142,7 +142,7 @@ describe.skipIf(skipDbTests)("report results and the staff log", () => {
     const count = async () => (await sql("SELECT count(*)::int AS n FROM staff_log WHERE at > now() - interval '1 minute'"))[0].n;
     const before = await count();
     // Every word of the code's lists, against the database (F-T-053-213).
-    const ids = (action: string) => ["suspend", "ban", "lift", "close_account"].includes(action) ? ACCOUNT
+    const ids = (action: string) => ["suspend", "ban", "lift", "close_account", "empty_bio"].includes(action) ? ACCOUNT
       : ["list", "invite", "refused"].includes(action) ? {} : REPORT;
     for (const action of STAFF_ACTIONS) await entry(action, ids(action));
     for (const reason of AccountStatusReason.options) {
