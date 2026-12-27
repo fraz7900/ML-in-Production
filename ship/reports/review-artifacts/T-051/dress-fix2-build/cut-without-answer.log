@@ -1,0 +1,48 @@
+
+> test
+> vitest run --maxWorkers=1 --no-fsModuleCache src/upgrade.test.ts --config ../../../../data/dress-fix2/verify-faults.mjs -t gives a whole request a limit
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+loaded-fault=cut-without-answer
+ ❯ src/upgrade.test.ts (36 tests | 1 failed | 35 skipped) 7282ms
+   ❯ upgrade requests that get no upgrade (requires compose) (36)
+     × gives a whole request a limit, and says so to the client (F-T-051-135) 6218ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135)
+AssertionError: expected '' to be 'HTTP/1.1 408 Request Timeout' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 408 Request Timeout
+
+ ❯ src/upgrade.test.ts:307:55
+    305|     await pause(300);
+    306|     expect(await letGo(app, 4_000)).not.toBeNull();
+    307|     await expect.poll(one.status, { timeout: 4_000 }).toBe("HTTP/1.1 4…
+       |                                                       ^
+    308|   });
+    309|
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/upgrade.test.ts:307:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  09:27:39
+   Duration  8.21s (tests 90%, transform 6%, import 4%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --maxWorkers=1 --no-fsModuleCache src/upgrade.test.ts --config ../../../../data/dress-fix2/verify-faults.mjs -t 'gives a whole request a limit'

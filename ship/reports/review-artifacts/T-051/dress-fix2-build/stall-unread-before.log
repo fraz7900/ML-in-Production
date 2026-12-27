@@ -1,0 +1,17 @@
+
+> test
+> vitest run --maxWorkers=1 --no-fsModuleCache src/upgrade.test.ts --config ../../../../data/dress-fix2/verify-faults.mjs -t does not read its short answer
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+loaded-test=stall-unread-before
+stall-observation accepted=0 released=true
+loaded-fault=keep-refused-upgrade
+fault-observation socket still held
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 35 skipped (36)
+   Start at  09:26:22
+   Duration  2.86s (tests 62%, transform 24%, import 13%)
+

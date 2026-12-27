@@ -1,0 +1,42 @@
+
+> test
+> vitest run --maxWorkers=1 --no-fsModuleCache src/upgrade.test.ts --config ../../../../data/dress-fix2/verify-faults.mjs -t does not read its short answer
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+loaded-test=stall-unread-after
+loaded-fault=keep-refused-upgrade
+stall-observation accepted=1 released=false
+fault-observation socket still held
+ ❯ src/upgrade.test.ts (36 tests | 1 failed | 35 skipped) 3642ms
+   ❯ upgrade requests that get no upgrade (requires compose) (36)
+     × lets go of a client that does not read its short answer, as soon as the answer is out 2631ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out
+AssertionError: expected null not to be null
+ ❯ src/upgrade.test.ts:128:26
+    126|   ])("lets go after the time limit where the answer never goes out: %s…
+    127|     const app = build();
+    128|     app.get("/v1/test-stuck", async () => body ?? new Promise(() => un…
+       |                          ^
+    129|     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck")…
+    130|     await pause(500);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  09:26:25
+   Duration  4.35s (tests 85%, transform 9%, import 5%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --maxWorkers=1 --no-fsModuleCache src/upgrade.test.ts --config ../../../../data/dress-fix2/verify-faults.mjs -t 'does not read its short answer'
