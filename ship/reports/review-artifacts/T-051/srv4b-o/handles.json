@@ -1,0 +1,15 @@
+{
+  "R1-hard-tail-old-line": {
+    "file": "staff/test-read-fixtures.ts", "tests": ["src/staff/k3k-repro", "src/staff/k3l-fresh"],
+    "edits": [
+      ["    const id = newOpaqueId(\"acct\");\n", "    const id = `${newOpaqueId(\"acct\").slice(0, -6)}-12345`;\n"],
+      ["${id.slice(-6).replace(/[^A-Za-z]/g, \"x\")}", "${id.slice(-6)}"]
+    ]
+  },
+  "R2-hard-tail-new-line": {
+    "file": "staff/test-read-fixtures.ts", "tests": ["src/staff/k3k-repro", "src/staff/k3l-fresh"],
+    "edits": [
+      ["    const id = newOpaqueId(\"acct\");\n", "    const id = `${newOpaqueId(\"acct\").slice(0, -6)}-12345`;\n"]
+    ]
+  }
+}

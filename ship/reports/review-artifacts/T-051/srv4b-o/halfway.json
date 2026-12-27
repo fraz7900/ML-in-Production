@@ -1,0 +1,22 @@
+{
+  "H1-602-throws-after-ping": {
+    "file": "j5a-together.test.ts", "tests": ["src/j5a-together.test"],
+    "edits": [["    await ping.asked;\n    await vi.advanceTimersByTimeAsync(11_000);", "    await ping.asked;\n    throw new Error(\"planted half-way\");\n    await vi.advanceTimersByTimeAsync(11_000);"]]
+  },
+  "H2-602-start-fails-before-ping": {
+    "file": "j5a-together.test.ts", "tests": ["src/j5a-together.test"],
+    "edits": [["  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,\n    maintenance: true });\n  try {\n    const ready = Promise.resolve(app.ready()).then(() => \"ready\"", "  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,\n    maintenance: true });\n  app.register(async () => { throw new Error(\"planted: start fails\"); });\n  try {\n    const ready = Promise.resolve(app.ready()).then(() => \"ready\""]]
+  },
+  "H3-610-throws-while-closing": {
+    "file": "j5a-together.test.ts", "tests": ["src/j5a-together.test"],
+    "edits": [["    await pause(200);\n", "    await pause(200);\n    throw new Error(\"planted half-way\");\n"]]
+  },
+  "H4-601-throws-after-ready": {
+    "file": "j5a-together.test.ts", "tests": ["src/j5a-together.test"],
+    "edits": [["      await app.ready();\n      expect(proxy.clients.size).toBeGreaterThan(0);\n      await expect(app.close())", "      await app.ready();\n      throw new Error(\"planted half-way\");\n      await expect(app.close())"]]
+  },
+  "H5-612-throws-after-kill": {
+    "file": "index-shutdown.test.ts", "tests": ["src/index-shutdown", "-t", "612|healthy"],
+    "edits": [["      const living = kill.mock.contexts[0] as ChildProcess;\n", "      process.stdout.write(`PID ${(kill.mock.contexts[0] as ChildProcess).pid}\\n`);\n      throw new Error(\"planted half-way\");\n      const living = kill.mock.contexts[0] as ChildProcess;\n"]]
+  }
+}

@@ -1,0 +1,68 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+SRV4BO-FAULT-B4-erase-kept loaded
+ ↓ src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ ↓ src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+ ↓ src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ × src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1034ms
+   → expected [ …(1) ] to deeply equal []
+ ↓ src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  02:10:26
+   Duration  1.68s (tests 65%, transform 21%, import 13%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+AssertionError: expected [ …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   Timeout {
++     "_destroyed": false,
++     "_idleNext": TimersList {
++       "_idleNext": [Circular],
++       "_idlePrev": [Circular],
++       "expiry": 61549,
++       "id": -9007199254740390,
++       "msecs": 60000,
++       "priorityQueuePosition": 5,
++     },
++     "_idlePrev": TimersList {
++       "_idleNext": [Circular],
++       "_idlePrev": [Circular],
++       "expiry": 61549,
++       "id": -9007199254740390,
++       "msecs": 60000,
++       "priorityQueuePosition": 5,
++     },
++     "_idleStart": 1550,
++     "_idleTimeout": 60000,
++     "_onTimeout": [Function anonymous],
++     "_repeat": 60000,
++     "_timerArgs": undefined,
++     Symbol(refed): false,
++     Symbol(kHasPrimitive): false,
++     Symbol(asyncId): 2129,
++     Symbol(triggerId): 0,
++     Symbol(kAsyncContextFrame): undefined,
++   },
++ ]
+
+ ❯ src/j5a-together.test.ts:163:57
+    161|     const timers = intervals.mock.results.map((result) => result.value…
+    162|     expect(timers.length, "the hook went on and started its intervals"…
+    163|     expect(timers.filter((timer) => !timer._destroyed)).toEqual([]);
+       |                                                         ^
+    164|   } finally {
+    165|     ping.answer();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

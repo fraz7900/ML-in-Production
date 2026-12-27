@@ -1,0 +1,7 @@
+{
+  "P-dash-id": {
+    "file": "staff/test-read-fixtures.ts",
+    "tests": ["src/staff/k3k-repro.test", "src/staff/k3l-fresh.test", "-t", "714:|740:"],
+    "edits": [["const id = newOpaqueId(\"acct\");", "const id = `${newOpaqueId(\"acct\").slice(0, -1)}-`;"]]
+  }
+}

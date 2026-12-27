@@ -1,0 +1,19 @@
+staff-2 exit=0 87233 ms
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite lo
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and clos
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest cl
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails aft
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code 
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use again
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old ac
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old accou
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose acco
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and 
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row witho
+  ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) 
+tracked changes now:
+ projects/yaarian/services/backend/src/staff/test-read-fixtures.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+

@@ -1,0 +1,217 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio 369ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending 327ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 349ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account 596ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed 410ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu 363ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first 413ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred) 374ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living) 314ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found) 321ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing 445ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed 396ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens 251ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend) 225ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban) 311ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance 303ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance 260ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance 301ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer 253ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer 282ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer 299ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer 398ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer 334ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer 365ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed 253ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence 246ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred) 292ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living) 285ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found) 250ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain 269ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction 381ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report 394ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page 362ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation 359ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself 380ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates 357ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account 327ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired 365ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt 380ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made 314ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list 403ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads 386ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread 479ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted 369ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted 373ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer 378ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag 380ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling) 450ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account) 377ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > opens, closes and reopens, says what it found, and writes a line only for what happened 53ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > lets one of two at the same moment win, and tells the other 209ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > does nothing when the log line cannot be written 57ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > leaves retention as it was for opened, closed and preserved reports 57ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { closed_at: 'now()' } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { closed_by: ''s1'' } 16ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { outcome: ''no_breach'' } 17ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 15ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 18ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 17ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 16ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 15ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', note: ''open'' } 15ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(4) } 15ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(4) } 15ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'NULL', …(3) } 16ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a report with { …(4) } 16ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > takes the ids that belong to each action 89ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > stores every outcome, and leaves the report check unvalidated (F-T-053-213) 69ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > has a type that cannot name an account and a report on one line 1ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line suspend with {} 1ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(1) } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line lift with {} 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line close_account with {} 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line open_report with {} 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line close_report with { …(2) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line reopen_report with { …(1) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line preserve with { …(2) } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(2) } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line list with { …(1) } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line invite with { …(1) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line shout with {} 12ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line list with { staff: 'Sam' } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line ban with { accountId: 'a handle' } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line preserve with { reportId: 'free text' } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 11ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line lift with { …(2) } 9ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line close_account with { …(2) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line ban with { accountId: 'acct_15551234567' } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(1) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(1) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line open_report with { …(2) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line lift with { …(2) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line list with { reason: 'spam' } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line list with { staff: 's1000' } 9ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 10ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(2) } 9ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > numbers and times every line itself (F-T-053-207) 34ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > closes a report also when the clock stands before its opening (F-T-053-209) 14ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > never lets out the text of a database error (F-T-053-210) 20ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > has a word of its own for a note or an outcome that the database would refuse (F-T-053-228) 13ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > works only inside the caller's transaction (F-T-053-212) 25ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > has no column for free text 15ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses UPDATE staff_log SET staff = 's2' 20ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses DELETE FROM staff_log 18ms
+ ✓ projects/yaarian/services/backend/src/staff/store.test.ts > report results and the staff log > refuses TRUNCATE staff_log 24ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: 468 remaining sentences and 622 SIGCONT line clear > 468: unknown-block-is-no, own-line-hidden, and falseReports vs noBreach counts 4ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: 468 remaining sentences and 622 SIGCONT line clear > 622: SIGCONT clears letters typed before Ctrl-Z so they are never submitted unseen 4ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 bar-is-any-line: person barred a second time is liftable from the menu 386ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 expected-no-until (loseEnd): mismatched expected.until returns changed 341ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 confirm-never-newer / newer-unsaid-in-bar / lift-newer-unsaid / end-unsaid-in-bar 472ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 551 ship-latest-end: picks the friendship that ended latest by LEAST(closed_at, asked_at, removed_at) 315ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 479: confirmation screen prints the exact person-reads line for suspend and ban 356ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 491: end judged AFTER writeStaffLog rolls back both status and staff_log row 295ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: missing fault coverage (551, 479, 491, 662) > 662: closeForPerson notifies ENDED_CHANNEL with decided immediately 398ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-missing.test.ts > T-053 K3h: 661 linked code racing ordinary code on same phone > 661: never answers 409 handle taken when ordinary code wins on the same phone 1212ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (closed) 328ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (active) 337ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (unreadable) 347ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 781: after close and refused code (living), each sentence appears once on the first page 312ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 781: after close and refused code (barred), each sentence appears once on the first page 326ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 761: after a lift that was done, choosing one's own line says each sentence once 494ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 435: bio changed between refusal and first report redraw does not contradict Bio now: none. 347ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 760: a person's standing beside a fresh report page does not contradict Now: active 398ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 785: decision stays beside could not be shown across Enters (fail once) 266ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 785: decision stays beside could not be shown across Enters (unsure) 240ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 782: after declining another report, the screen identifies the original report by text 355ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > lostRetry and openOnEnter: Enter keeps retry guidance on unsure and logs no extra open_report 337ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (a): close_account appears in Earlier decisions on a report 369ms
+ ✓ projects/yaarian/services/backend/src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (b): a refused or failed invitation code before writing is not told as not known 236ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (a) ban lifted before Enter: drops 'The person is banned.' and keeps 'Nothing was done.' 399ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (b) already-closed report: drops 'The report is closed already.' on Enter and keeps 'Nothing was done.' 384ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (c) main menu: suspended-account message is shown once and gone after Enter 317ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (d) in force now: 'Done.' stays after empty Enter 373ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'no_living_account', …(4) }: exact shown, state-free kept after Enter 267ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'already', …(4) }: exact shown, state-free kept after Enter 340ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 409ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'bad_end', …(4) }: exact shown, state-free kept after Enter 420ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'call_ending', …(4) }: exact shown, state-free kept after Enter 291ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'barred', …(4) }: exact shown, state-free kept after Enter 195ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'still_living', …(4) }: exact shown, state-free kept after Enter 278ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 278ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on lostPhone closed newerStatus: shown once, dropped after Enter 314ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: plain code then two Enters in main menu shows 'A code was made.' exactly once each 189ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lost phone unsure then two Enters in main menu shows 'It is not known' exactly once each 190ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lift then failed in-force read returns to main menu with 'Done.' exactly once 292ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: report decision then failed list read returns to main menu with 'Done.' exactly once 365ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: 'Done.' stays exactly once after two Enters on report page and in force now 421ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > shows the handle of the living account, never a name with an account id in it 130ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > says deleted by the person of the account whose status it shows 51ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories 1341ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > counts the other reports apart: by other people, by this reporter, and those closed against the reporter 61ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first 156ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > opens a report whose call is no longer stored 40ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > writes a no only for a report that is there and raises the question 40ms
+ ✓ projects/yaarian/services/backend/src/staff/truth.test.ts > what staff read is true > does not ask because one of the two has blocked the reader 65ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, Ctrl-C 1197ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > linked code, Ctrl-C 1124ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, SIGTERM 1119ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > linked code, SIGTERM 1251ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > plain code, terminal closed 1164ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 692: a plain code committed after Ctrl-C is never displayed 1397ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 692: a linked code committed after Ctrl-C is never displayed 1383ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (gate off) 858ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (normal exit) 1017ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-terminal.test.ts > 711: leaving while the invitation write waits in a real terminal > 696: staff command final screen (uncertain linked code) 1028ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 468: holds call, caller, block, framed message, others, banned and suspended hidden lines 3ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 468 full sentence coverage and 479 exact quoted app texts > 479: every PERSON_READS sentence matches suspendedTexts.ts 1ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 546: in a line of three accounts, shows the friendship that ended last (by block, not earlier closing) 359ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 547: confirmation prints handle from pre-confirm re-read, not old report handle 361ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 550 & 551: suspend/close pass expected (with barLogN and until), close tracks done, new decision resets idle 477ms
+ ✓ projects/yaarian/services/backend/src/staff/k3g-closings.test.ts > T-053 K3g: 546, 547, 548, 550, 551 > 548 & 551: ban on deleted discloses deletion; barLogN rejects a fresh ban with same reason 461ms
+ ✓ projects/yaarian/services/backend/src/staff/read-shape.test.ts > the shape of what staff see > gives out no value of any other column, row or account 873ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > shows what a fair decision needs, over all accounts of a phone 434ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > shows the reported message and a friendship that is over, and nothing where there is no call or block 381ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > never opens a report about the reader, nor counts it, over all accounts of the reader 384ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is a friend now 345ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is a friend earlier 360ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is blocked by the reader 370ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > asks first about a report by the reader, and writes down a no 393ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > gives no text when the log line is not committed 475ms
+ ✓ projects/yaarian/services/backend/src/staff/report.test.ts > one report, as staff see it > says busy when the report is held 2370ms
+ ✓ projects/yaarian/services/backend/src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type code carries the lost closing notice once when the lookup screen clears 353ms
+ ✓ projects/yaarian/services/backend/src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type close carries the plain code receipt once when the lookup screen clears 325ms
+ ✓ projects/yaarian/services/backend/src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type new carries the plain code receipt once when the question screen clears 361ms
+ ✓ projects/yaarian/services/backend/src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: real terminal Type close carries the plain code receipt once after fg 1148ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 676: closeAccount and invite report decision state through onDecision 377ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 677: findByHandle writes one list log line even when not found 376ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 678: already-closed account shows full confirmation screen and requires word code 353ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 679: plain code warns about missing blocks, requires new, and accepts y/Yes/n/NO 471ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 680: newer barred account on line is named banned, not living 386ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 681: plain code unsure says nobody can see it; unknown close says no code made; barred after close omits retry 344ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 684: findByHandle wraps handle as Theirs 333ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 685: INVITATION_REQUIRED off refuses linked code 311ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 465: shrinking window while close is asked refuses closing 353ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-resize.test.ts > staff command width after foregrounding > 465: resumes the staff command at 18 columns 937ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-resize.test.ts > staff command width after foregrounding > 712: resumes the staff command at 80 columns 910ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-resize.test.ts > staff command width after foregrounding > unchanged: resumes the staff command at 160 columns 1112ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-resize.test.ts > staff command width after foregrounding > ordinary resize: resumes the staff command at 80 columns 946ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-resize.test.ts > staff command width after foregrounding > report outcome: resumes the staff command at 80 columns 1097ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-resize.test.ts > staff command width after foregrounding > reason choice: resumes the staff command at 80 columns 1149ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 183: narrow window hides e and prints no bio or handle; shrinking before word refuses 438ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 184: confirmation screen between e and Type empty frames the bio 287ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-missing.test.ts > T-053 K3j: 183, 184, and 173 missing coverage > 173: newer account bio is shown, named in confirmation, shown as text, and logged by newer id 396ms
+ ✓ projects/yaarian/services/backend/src/staff/store-migration.test.ts > report results migration > leaves every stored report as it was, preserved ones too 2124ms
+
+ Test Files  15 passed (15)
+      Tests  208 passed (208)
+   Start at  02:11:45
+   Duration  88.30s (tests 94%, import 5%, transform 1%)
+

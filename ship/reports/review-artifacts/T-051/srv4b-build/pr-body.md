@@ -11,6 +11,17 @@ Tests, comments, one scan note and one README sentence. No behaviour of the serv
 | 610 = 620 | One comment line in `app.ts`; one case: a plain close during the ping leaves no interval. |
 | 601, 602 | Cases in `j5a-together.test.ts`, next to the other stop test of the two jobs. |
 | 603 | `app.ts` pool comment names the small cleaning and the erase loop; README: replaced accounts' chats are erased by `ERASING=chats`. |
+| 670 (pre-existing) | `staff/test-read-fixtures.ts` only: the handle is always one that `DisplayHandle` takes (second commit). |
+
+## F-T-051-670
+
+| Proof | Result |
+|---|---|
+| Old line, planted id ending in `-`: cases 714 and 740 | RED, both `expected 400 to be 201` |
+| New line, same planted id | GREEN, both |
+| 100,000 handles per counter 5 / 25 / 120, refused, old | 9.50 % / 13.94 % / 31.19 % |
+| The same, new | 0 / 0 / 0 |
+| All of `src/staff`, three shards, own databases | 43 files, 497 tests passed; typecheck and lint clean |
 
 ## Red before the repair (611, 613)
 

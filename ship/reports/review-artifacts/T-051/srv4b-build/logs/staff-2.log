@@ -1,0 +1,129 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 290ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned 319ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line 290ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing 277ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit 358ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays 356ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account 358ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation 338ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force 380ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over 361ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row 294ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored 330ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests 430ms
+ ✓ projects/yaarian/services/backend/src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown 289ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531) 178ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > waits for the newest account's key, and carries what happened under it (531) 79ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > begins again when a newer account has come and gone meanwhile (531) 126ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is suspended (531) 47ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is banned (531) 38ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says barred when the newest account of the line is, whichever account is named (534) 41ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > lets one phone join with two codes at the same moment (535 a) 116ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > answers 403, not a taken handle, when the line already has its living account (535 b) 58ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533) 3946ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533) 3947ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533) 3947ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533) 3984ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533) 3890ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by the person's own app (532, 533) 3933ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533) 3866ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by the person's own app (532, 533) 3884ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > gives 30 days until the contents are erased (533) 28ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says unsure when the COMMIT of a closing gets no answer (533) 12ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: empty Enter on an open report reads again after a colleague closes the account 252ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 390: empty Enter on an open report hides the current bio after the person deletes the account 336ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743/390: a failed re-read on empty Enter shows no old data and says why 232ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: the notice below the report stays through one empty Enter 369ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: failed re-read on empty Enter after a decision keeps Done. and says the failure without old data 256ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 740: changed-account refusal after our closing says No code was made instead of Nothing was done 276ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: prints the code exactly once and not after Enter 257ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: shows and stores 14 days for a plain invitation code 254ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: keeps the plain code sentence across a failed reading until a reading is shown 257ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 391: lost reply on emptying bio states the present state for a deleted account 460ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 391: lost reply on emptying bio states the present state for a living account 412ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > marks every line, also one that imitates the command 2ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > says in an unmarked line that there is no text 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > removes control characters themselves and turns a tab into a space 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > begins a marked line at every kind of line break 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps two empty lines and counts more of them 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > shows signs that turn the direction or hide something 1ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > shows lone halves, also two that a removed control kept apart 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps Urdu with joiners, a family emoji and unnormalised letters 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps visible Urdu format signs and the emoji variation selectors 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > keeps 8 combining signs on a letter and counts the rest 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > breaks long lines by columns 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > never breaks inside a pair, a letter with its signs or a joined emoji 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > cuts a letter wider than a line, between signs and never inside a pair 1ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > counts two columns for the first sign of every range that Unicode calls wide 6ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > counts two for every sign from U+2000 up that is not surely narrow 62ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > treats a line without any visible sign as empty 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > piles joined Hangul vowels and finals, and counts all that is left out 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > refuses a width that its own lines would not fit 0ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > takes 100,000 characters of the worst kinds quickly 2318ms
+ ✓ projects/yaarian/services/backend/src/staff/clean-text.test.ts > framed > holds its statements for 2,000 random strings 622ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > makes a plain invitation code (valid 14 days), groups of four, clears after Enter 303ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > yes to 'account before?' routes directly to lost phone 328ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > distinguishes missing, own, suspended, banned and already closed accounts 328ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: closes active account, prints linked code once, clears scrollback 380ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: if makeInvitation fails after close, says so and retry makes the linked code 417ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > refuses codes and lost phone in a window under 24 columns 409ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 1: unsure after close says nobody can see it, and retry works even when an unseen linked code exists 429ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 2: shows 'Last used on this phone: about <day>' derived from SESSION_TTL_SECONDS and moves on renewal 428ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 3: shown code (groups of 4 with spaces) works via readInvitationCode for spaces, hyphens, plain, lowercase 358ms
+ ✓ projects/yaarian/services/backend/src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 4: refuses close if account was deleted, suspended or replaced after screen was shown 339ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts > T-053 K3d1: 461 terminal clear order > clears the screen (2J) before the scrollback (3J) so nothing stays in scrollback 3ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: closed account in friendship is shown as ended with closing day 383ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account deleted by the person counts as closed with asked_at day 343ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 442: suspended account not deleted keeps friendship and warns that the friend cannot see them 277ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(a): pre-confirmation re-read shows the ban that happened after the list was printed 305ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): change between confirmation and typed word answers changed, stores nothing and logs nothing 298ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 476(b): preserve and close refuse with changed when the report changed after confirmation 260ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d1-repro.test.ts > T-053 K3d1: 442 friendship and 476 stale confirmation > 477, 478, 480, 482: ban deleted, lift wording, done-then-busy, and unsure retry hint 380ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code 344ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: no-recheck, recheck-without-id, close-unsure, plain-unsure, barred-newer-ignored 403ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 603: makeInvitation orders accounts of a line by lock_seq, not closed_at 405ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: if interrupted during closeAccount, does not issue a code and tells the reader 377ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: reports closed_no_code and closed_code_unknown through onDecision after close 288ms
+ ✓ projects/yaarian/services/backend/src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: lost closing reply followed by lookup prints each notice sentence once per screen 398ms
+ ✓ projects/yaarian/services/backend/src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: plain code receipt followed by lost-phone lookup prints once per screen 338ms
+ ✓ projects/yaarian/services/backend/src/staff/k3o-once.test.ts > Staff command K3o reproductions > 450: successor registered before first redraw never says the person no longer has an account 534ms
+ ✓ projects/yaarian/services/backend/src/staff/k3o-once.test.ts > Staff command K3o reproductions > 792: failed state read after unsure preserve is described in the past tense 417ms
+ ✓ projects/yaarian/services/backend/src/staff/k3o-once.test.ts > Staff command K3o reproductions > 791: invitation rejected by database CHECK on first INSERT says No code was made., never not known 317ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists minor_safety before an older report 308ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists threats_or_violence before an older report 320ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > lists self_harm before an older report 386ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > says of a line how many are unopened and whether any is preserved, over a person's accounts 447ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > says of the reports about the reader until when the longest is kept, and counts no closed one 387ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > refuses a reader's account with no living account on its phone 264ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block 510ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people within half a second 2902ms
+ ✓ projects/yaarian/services/backend/src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found 517ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-terminal.test.ts > staff command K3l terminal reproductions > 741/390: resume report after delete 2133ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-terminal.test.ts > staff command K3l terminal reproductions > 741/390: resume report after reflow 2363ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-terminal.test.ts > staff command K3l terminal reproductions > 695: Ctrl-C after colleague closed account keeps the code route when nobody new exists 1124ms
+ ✓ projects/yaarian/services/backend/src/staff/k3l-terminal.test.ts > staff command K3l terminal reproductions > 695: Ctrl-C after colleague closed account omits code route when a newer account exists 1117ms
+ ✓ projects/yaarian/services/backend/src/staff/read.test.ts > the lists staff see > lists urgent first and then the oldest, one line for one person about one other, in pages 428ms
+ ✓ projects/yaarian/services/backend/src/staff/read.test.ts > the lists staff see > never lists a report about the reader, nor counts it, over all accounts of the reader 307ms
+ ✓ projects/yaarian/services/backend/src/staff/read.test.ts > the lists staff see > refuses a reader's account that does not exist, so that the protection is never silently off 283ms
+ ✓ projects/yaarian/services/backend/src/staff/read.test.ts > the lists staff see > lists every suspension and ban that is in force, also when no report is left 242ms
+ ✓ projects/yaarian/services/backend/src/staff/read.test.ts > the lists staff see > gives no list when the log line is not committed 211ms
+ ✓ projects/yaarian/services/backend/src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > lifts no suspend while a call of the person is live, and after it is ended 359ms
+ ✓ projects/yaarian/services/backend/src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > lifts no ban while a call of the person is live, and after it is ended 351ms
+ ✓ projects/yaarian/services/backend/src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > refuses for a ringing call of the person, called or calling 227ms
+ ✓ projects/yaarian/services/backend/src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > answers bad_end, and stores nothing, when the end passes while the suspension waits 949ms
+ ✓ projects/yaarian/services/backend/src/staff/tell.test.ts > the listener for what a decision ended > tries three times with pauses, warns once, and goes on to the next message 1206ms
+ ✓ projects/yaarian/services/backend/src/staff/tell.test.ts > the listener for what a decision ended > acts on a decision only after what was said ahead of it is told 1ms
+ ✓ projects/yaarian/services/backend/src/staff/tell.test.ts > the listener for what a decision ended > says nothing of a read that a later try got 1202ms
+ ✓ projects/yaarian/services/backend/src/staff/tell.test.ts > a pass of the must-end loop on a heard decision > runs at once, and once more after a running one, never on top of it 4ms
+ ✓ projects/yaarian/services/backend/src/staff/tell.test.ts > a pass of the must-end loop on a heard decision > starts nothing once it is closing 1ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-resume.test.ts > 696: foregrounding does not replay a cleared line at an unchanged width 5ms
+ ✓ projects/yaarian/services/backend/src/staff/k3k-resume.test.ts > 696: foregrounding does not replay cached text in a narrow terminal at an unchanged width 1ms
+
+ Test Files  14 passed (14)
+      Tests  120 passed (120)
+   Start at  02:11:45
+   Duration  86.95s (tests 96%, import 3%, transform 1%)
+

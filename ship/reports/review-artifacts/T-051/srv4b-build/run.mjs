@@ -11,14 +11,14 @@ mkdirSync(`${here}tmp`, { recursive: true });
 mkdirSync(`${here}logs`, { recursive: true });
 
 function vitest(name, args) {
-  const env = { ...process.env, YAARIAN_DB_TESTS: "1", DEPLOY_ENV: "test", YAARIAN_TEST_DATABASE: "yaarian_srv4_test",
+  const env = { ...process.env, YAARIAN_DB_TESTS: "1", DEPLOY_ENV: "test", YAARIAN_TEST_DATABASE: process.env.SRV4B_DB ?? "yaarian_srv4_test",
     TMPDIR: `${here}tmp` };
   delete env.DATABASE_URL;
   delete env.REDIS_URL;
   const began = Date.now();
   const run = spawnSync(process.execPath, ["projects/yaarian/node_modules/vitest/vitest.mjs", "run", "--config",
     "data/srv4b/vitest.config.mjs", "--no-fsModuleCache", "--reporter=verbose", ...args],
-  { cwd: root, env, encoding: "utf8", timeout: 110_000 });
+  { cwd: root, env, encoding: "utf8", timeout: Number(process.env.SRV4B_MS ?? 110_000), maxBuffer: 64 * 1024 * 1024 });
   const out = run.stdout + run.stderr;
   writeFileSync(`${here}logs/${name}.log`, out);
   const lines = out.split("\n").filter((line) => /^\s*(?:✓|×|FAIL|Tests )|AssertionError|Error:/.test(line));

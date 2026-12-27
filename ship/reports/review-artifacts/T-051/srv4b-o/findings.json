@@ -1,0 +1,128 @@
+{
+  "head": "618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6",
+  "base": "118a42a4193a3aeaa2e86473b58448aff9ef91bf",
+  "verdict": "PASS",
+  "summary": "Fresh Opus review (O) of srv4b and the one-line commit on it. No server behaviour changes: compiled without comments, app.ts is identical at 118a42a4 and 98d8d645 and lock-sites.ts differs in the text of the note only; 618fed9a touches one test fixture. 601, 602, 603, 610 to 613, 620 to 622 and 670 are closed. Eleven planted faults each turned the matching new case red; a child that starts 14 s slower stays green, and so do the touched cases on two cores (6 or 8 busy processes) and on one core (8 busy processes). One new MINOR finding, not gating: case 602 hangs and spoils case 610 when the server start itself fails. The timing cases, lock-sites and the load runs ran at 98d8d645; case 714, typecheck and backend lint ran at 618fed9a.",
+  "findings": [
+    {
+      "id": "F-T-051-650",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 128,
+      "title": "602 and 610 wait for the ping without watching a failed start: they hang, hide the error and the clean-up never runs",
+      "evidence": "[ordinary mistake] `await ping.asked` has no way out if ready() rejects before the ping (a failing migration or an earlier hook). Planted in 602: a plugin that throws at the start. The case ends with 'Test timed out in 15000ms', the real error is nowhere in the output, and its finally block never runs: a schema stays in the database, and the next case, 610, also times out (most likely on the fake timers or the used-up ping mock 602 left). The case after that passes again. Nothing goes wrong while the server starts normally, and a real start fault is still red, so this only makes a red run harder to read. Way out: `await Promise.race([ping.asked, app.ready()])` with the rejection let through, as the 571 and 612 cases do with [begun, run]. Seen by reading only: the finally block of 601 does not close the app when the case fails before its app.close(); the later cases still passed when I made it fail there.",
+      "test": "data/srv4b-o/halfway.json H2-602-start-fails-before-ping; data/srv4b-o/logs/half-H2-602-start-fails-before-ping.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-601",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 73,
+      "title": "A failing close of one job: no test",
+      "evidence": "[ordinary mistake] Both cases are red when the failure is thrown before the pools are ended (fault A1: one connection stays).",
+      "test": "data/srv4b-o/logs/fault-A1-throw-before-pools.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-602",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 108,
+      "title": "A late start hook after the close: no test",
+      "evidence": "[ordinary mistake] Red without the two guards: both jobs start (fault C1). One setImmediate is enough today: from the answer of the ping to the start of the jobs the hook awaits only settled promises, so it is through before the next turn, on a loaded machine too. If a later change adds a wait on I/O after the ping, the case would need a longer look.",
+      "test": "data/srv4b-o/logs/fault-C1-neither-guard.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-603",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts",
+      "line": 71,
+      "title": "Pool comment and README sentence left out the two new jobs",
+      "evidence": "[ordinary mistake] Each job holds one connection at a time (small-clean.ts runs its two steps in turn, loop.ts awaits each query). README: migration 029 has the constraint (status = 'closed') = (closed_at IS NOT NULL), and endedForGoodAtSql takes closed_at of either person, so the chats of a replaced account are due like any other.",
+      "test": "read",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-610",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 147,
+      "title": "A plain close during the ping lets the intervals start (= F-T-051-620)",
+      "evidence": "[ordinary mistake] The comment is true and the case is not empty: it is red when the hook does not go on (B1), and when the ring sweep, the must-end loop or the erase loop is not stopped (B2, B3, B4). The 200 ms pause can only get longer on a slow machine, which does no harm. If Node renamed `_destroyed`, the case would go red, not falsely green.",
+      "test": "data/srv4b-o/logs/fault-B1-hook-never-goes-on.log; fault-B2-ring-kept.log; fault-B3-must-end-kept.log; fault-B4-erase-kept.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-611",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+      "line": 248,
+      "title": "571 measured from the start of the child (= F-T-051-621)",
+      "evidence": "[ordinary mistake] Green with a child that starts 14 s slower (about 20 s a case, limit 45 s) and on two cores with 8 busy processes (9 s). Red when the step limit is 15 s instead of 5 s (D1).",
+      "test": "data/srv4b-o/logs/fault-D4-start-14s-slower.log; fault-D1-step-limit-15s.log; load-shutdown.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-612",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+      "line": 308,
+      "title": "The living child after a failed kill, and the abort of a stalled step, had no test",
+      "evidence": "[ordinary mistake] Red when the clean-up always waits for the child (D2) and, in both 571 cases, without controller.abort() (D3). The 5 s count from the failed kill; the whole case took 0.8 s idle and 3.9 s under load. When the case was made to fail half-way its child was gone afterwards.",
+      "test": "data/srv4b-o/logs/fault-D2-always-waits.log; fault-D3-no-abort.log; half-H5-612-throws-after-kill.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-613",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+      "line": 679,
+      "title": "The note blamed a comment for a real statement",
+      "evidence": "[ordinary mistake] The note is a condition now; the case is red with the old text (L2).",
+      "test": "data/srv4b-o/logs/fault-L2-old-note.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-622",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.test.ts",
+      "line": 238,
+      "title": "The read-only insert cases held upper case only",
+      "evidence": "[ordinary mistake] Red in all three files when the rule knows INSERT and insert but not Insert (L1).",
+      "test": "data/srv4b-o/logs/fault-L1-not-mixed.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-051-670",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/staff/test-read-fixtures.ts",
+      "line": 25,
+      "title": "Random staff fixture handles that a registration refuses",
+      "evidence": "[ordinary mistake] DisplayHandle refused 9.7 % (1st account) to 14.1 % (42nd) of the old handles and none of 200,000 new ones for each of the account numbers 1, 42, 999 and 9999. With an id that ends in -12345 the old line turns k3k-repro 714 and k3l-fresh 740 red, the new line leaves both files green. Handles stay unique through the counter. A search of the staff tests found none that needs a digit or '-' in a fixture handle; I ran only k3k-repro and k3l-fresh, not the staff folder.",
+      "test": "data/srv4b-o/handles.json; data/srv4b-o/logs/handles-R1-hard-tail-old-line.log; handles-R2-hard-tail-new-line.log",
+      "decision": null
+    }
+  ]
+}

@@ -7025,3 +7025,15 @@ Correction, 2026-12-27 01:35 EST: the entry just above is wrong. At that moment 
 
 ### State, 2026-12-27 02:05 EST (orchestrator)
 - #212 at 495b8c44cc688b9a0f67636b52e8d73a5855b4a6: the fresh Opus (ed3778cb, claude5) says PASS without a finding, recorded for T-048 and T-051 to T-055; evidence T-051/j5d-o. Both newest records of all six tasks are PASS at this head. Open: GitHub's yaarian check only.
+
+### State, 2026-12-27 02:11 EST (orchestrator)
+- srv4b at 98d8d645: the orchestrator's full server run: 937 + 1004 + 867 + 732 passed, 10 skipped, the build test 6 passed, typecheck and lint exit 0, and ONE red: staff/k3k-repro.test.ts case 714 (400 instead of 201). Alone it is green three times of three. Cause, measured: the helper staff/test-read-fixtures.ts:25 makes the handle from the end of a random id; in 10 to 14 % (counter 5 or 25) it holds "-" or more than 4 digits, and a registration refuses it. New finding F-T-051-670 (test only, pre-existing; it is also in #212, so GitHub's check can go red by chance in this case and one of k3l-fresh). No fault of the product.
+- Repair: one line in that helper, as one more commit of srv4b (00e7e345). The Opus review of srv4b (ce6ec518) goes on and names the new head in its verdict.
+- #212 stays as it is if GitHub's check is green at 495b8c44. If it is red there for this very cause, the orchestrator decides on the log, not by blind repetition.
+
+### State, 2026-12-27 02:16 EST (orchestrator)
+- srv4b: new head 618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6 (one line in staff/test-read-fixtures.ts, F-T-051-670; evidence T-051/srv4b-build). Read by the orchestrator; own run of the whole staff folder at this head: 43 files, 497 passed; typecheck and lint exit 0. The other server tests were run at 98d8d645 (above); this line is used by staff tests only. The Opus review (ce6ec518) now reads 118a42a4 to this head. The Astra follows when a Codex window is new.
+
+### State, 2026-12-27 02:17 EST (orchestrator)
+- srv4b at 618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6: the fresh Opus (ce6ec518, claude5) says PASS (T-051.69, evidence T-051/srv4b-o). 601 to 603, 610 to 613, 620 to 622 and 670 closed. New: F-T-051-650, MINOR (case 602 hangs instead of showing the error when the start itself fails): backlog, with 600 and 640. The Astra is next.
+- Note on the order of records: T-051.69 belongs to the follow-up branch. The records of T-051 for #212 are T-051.67 (Astra) and T-051.68 (Opus), both PASS at its head 495b8c44.

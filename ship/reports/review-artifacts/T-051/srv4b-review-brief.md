@@ -6,6 +6,8 @@ stop. The orchestrator says go.
 
 - Branch `agent/T-051-srv4-small`. Base `118a42a4193a3aeaa2e86473b58448aff9ef91bf` (Opus PASS and Astra PASS there). Head
   `98d8d645d16f5a96a8be3174c958bcfcddb59010`: one commit, 6 files, +168 -8, tests, comments, one README sentence, one note text.
+- **Head since 02:14 EST: `618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6`**: one more commit, one line in `src/staff/test-read-fixtures.ts`
+  (F-T-051-670: random test handles that a registration refuses in 10 to 14 % of the cases). Review `118a42a4` to this head; the verdict names it.
 - Task: `T-051/srv4b-brief.md`. Builder's table: `T-051/srv4b-build/pr-body.md`. Both under
   `/home/fraz79/projects/paseo-trial-repo/ship/reports/review-artifacts/`.
 

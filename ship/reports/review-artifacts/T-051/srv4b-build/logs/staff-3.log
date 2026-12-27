@@ -1,0 +1,184 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other is suspended 247ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other is suspended 206ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer asked, the other deletes 159ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > looks to the other person as a block does: the viewer was asked, the other deletes 175ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: requests 461ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: ringing 647ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells of a deletion as of a block: accepted 662ms
+stdout | projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked
+milliseconds after a block, after a decision [ 21, 7 ]
+
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer asked 1237ms
+stdout | projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked
+milliseconds after a block, after a decision [ 23, 8 ]
+
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells the other from another process as a block does: the viewer was asked 1135ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person asked 208ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > tells each end once, to the other only, and only what is stored: the barred person was asked 211ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > says more ids than one message takes in several, and nothing when rolled back 8ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > stores status, end, reason and line together, keeps the sign-in, and brings nothing back 113ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > refuses what it cannot do, stores nothing, and lets no database error out 35ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > answers busy within its budget while the account is held, with nothing stored 2064ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: decision first 380ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > leaves nothing open beside a request, a ring or a block: other first 397ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > lets one of two bans win 65ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > meets the living account of the line, also when the phone registers again at the same moment 134ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > has the running server close the socket and end the call, within seconds 220ms
+ ✓ projects/yaarian/services/backend/src/staff/decide.test.ts > staff decisions (requires compose) > keeps a report once, with its line 37ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says what a suspension does, takes the typed word only, and says it is done 540ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > bans a suspended person, saying that they are suspended now, with the reason chosen 490ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for minor_safety 433ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for threats_or_violence 390ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for self_harm 407ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers adults only for danger to a child alone, and only when its setting is on 537ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > does nothing for a reason that is not offered 385ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > preserves a report after the typed word, and does not offer it again 408ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > lifts from what is in force, saying first whether a reporter has blocked the person 379ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says before a lift that a deleted account is closed for good 351ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > makes no decision about the reader's own account 364ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > decides about the newer account of the person, and says so 436ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers nothing against a person with no account 347ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what busy means 427ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_stored means 350ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what already means 351ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what banned means 319ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what no_living_account means 274ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_found means 357ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what bad_end means 355ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what call_ending means 327ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after unsure reads again and says what is true now 366ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes a report with a result and a sentence after the typed word, and does not offer it again 402ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no result of the list 323ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no sentence 370ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with a control sign 316ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with more than 500 characters 321ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing busy in words 413ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_stored in words 385ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing already_closed in words 368ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_found in words 408ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing unsure in words 327ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers busy when the report is held by another writer 2283ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers unsure, never done, when the closing gets no answer from its COMMIT 312ms
+ ✓ projects/yaarian/services/backend/src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after an unsure preservation says whether the report is preserved 280ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: what the command can reach > reaches decisions and closing through decisions.ts only, and nothing that reopens a report 16ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > starts, reads and leaves with 0, clearing the screen, with no setting on it 1027ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > ends with 130 on Ctrl-C and leaves the terminal usable 949ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > ends with 1 when it is told that the terminal is gone 816ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: no name 654ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: a STAFF_ACCOUNT that is no account 787ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: a database that does not answer 665ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > refuses a reader whose phone has no living account any more 768ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > says who no longer has an account, and of a call that is not stored 350ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > refuses a database of another version, and runs no migration 1275ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > refuses without a terminal 409ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > says that nothing is shown when the database is lost, and can still be left 882ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > puts every word of a person in a frame, and clears after a report and after what is in force 353ms
+ ✓ projects/yaarian/services/backend/src/staff/main.test.ts > T-053 K3b1: the command > reads a report about somebody the reader knows only after yes, and says nothing of one about the reader 438ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line 107ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails 27ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason 12ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection 58ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5078ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id 2024ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's 32ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it 66ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 624ms
+ ✓ projects/yaarian/services/backend/src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 831ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter drops the found bio state while keeping what happened 413ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter after a lost empty-bio reply keeps not known and drops stale found bio 575ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 393: empty Enter in bars list drops the found standing sentence while keeping what happened 470ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: declining another report re-reads the first without a second open_report and keeps Not read. 635ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 754/394: failed re-read after declining another report shows no old data and keeps Not read. 453ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 750: closedMeanwhile never promises type code when a newer closed account exists on another handle 373ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-rule.test.ts > Staff command K3m one-rule reproductions > 753: the actual invitation code appears exactly once across ALL pages, with or without spaces 237ms
+ ✓ projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: suspend 2041ms
+ ✓ projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: ban 2025ms
+ ✓ projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > looks at both accounts again under the keys 1991ms
+ ✓ projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > has the call ended as soon as the server hears of the decision 1130ms
+ ✓ projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a ring in its last half second as after a block, not as one that ran out 1133ms
+ ✓ projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > tells the other once a busy maintenance pool is free again, and signs out meanwhile 3651ms
+ ✓ projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a stored request that the contract does not know, and tells the others of theirs 339ms
+ ✓ projects/yaarian/services/backend/src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > does not list the friendship of a barred person, so it takes no key for it 733ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 479 quoted app texts and 491 end check order > quotes suspendedTexts.ts verbatim for every reason 3ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 479 quoted app texts and 491 end check order > 491: judges suspension end again after writeStaffLog in decide.ts 1ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 465: refuses to print people's words below 24 columns 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for closed account 1ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for reported account details 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for reported account age 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for no underscore in reason 1ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular other person 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular category person 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for singular reporter person 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for newer account line 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for deleted line 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 466, 467, 468: reportScreen contains expected sentence for preserved tag 0ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 465 narrow window and 468 sentence table > 468, 484: listScreen and reportChoices hold key invariants 1ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 462: stops at the last page for open reports and in force 522ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 463: opens both reports of a flood line without closing the first 497ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 464: says reader's account is gone and to start the command again 347ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 479: ban does not offer review 313ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 483: one act writes only open_report and the act, no extra list or second open_report 353ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 484: stateNow reports the standing of the living account of the phone 301ms
+ ✓ projects/yaarian/services/backend/src/staff/k3d2-points.test.ts > T-053 K3d2: 462, 463, 464, 476 matrix, 479, 483, 484 > 476 matrix: refuses with changed when any of accountId, status, reason or deletedByPerson differs 348ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ 437ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > says that they are the same, or that there is none 486ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > shows the present bio on a report of another kind, with nothing kept 495ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account 356ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account 551ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen 475ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line 376ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio of the newer account of the phone, and says so 315ms
+ ✓ projects/yaarian/services/backend/src/staff/bio.test.ts > T-055: the bio in the staff command > answers busy, unsure and not_stored, and keeps the bio when nothing was done 2307ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-terminal.test.ts > staff command K3m terminal rules > 752/392: same-width fg on an open report does not redraw stale active status or bio 1145ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-terminal.test.ts > staff command K3m terminal rules > 752/392: same-width fg at empty confirmation suppresses old bio and rejects confirmed word 1103ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-terminal.test.ts > staff command K3m terminal rules > 752: code page replays after fg at the same width and at a different width, then clears after Enter 1695ms
+ ✓ projects/yaarian/services/backend/src/staff/k3m-terminal.test.ts > staff command K3m terminal rules > 750/751: Ctrl-C final line never promises type code after colleague close or reading another report 1039ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 3 reports: m visits all in time order with X of Y 483ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 5 reports: m visits all in time order with X of Y 470ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 12 reports: m visits all in time order with X of Y 805ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line still visits all remaining when one is closed and a new one arrives 406ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m 403ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 558: m with no other report asks again instead of leaving 326ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 559: closing the only line on the last page moves back to the last page that exists 401ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: under 24 columns offers no decisions and prints no names on confirmation 355ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: if window narrows before confirmation, confirmation shows no handle 397ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads 371ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps unsure notice across failed report and list reads 388ms
+ ✓ projects/yaarian/services/backend/src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 577: m asks you_know_them when a new friendship appears after the first report opened 479ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (a) Ctrl-C (\x03 raw byte) while closing waits for lock: closed, no code, exact last line 1513ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (b) SIGTERM to node child while closing waits for lock: closed, no code, exact last line 1526ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (c) closing done, invite fails (busy), then Ctrl-C at menu: exact last line 3295ms
+ ✓ projects/yaarian/services/backend/src/staff/k3i-terminal.test.ts > T-053 K3i 676: real command via script > (d) close, code shown on screen, then Ctrl-C: last line says done 1168ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 571: preserve carries closed as well as preserved 367ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 572: suspension after deletion during reason choice discloses the deletion 344ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: in force snapshot does not display an active account as suspended 341ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: open reports list and totals come from one snapshot 279ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 575: close refuses a note with no visible text (zero-width joiner) 296ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 576: lift refuses a fresh ban with the same reason after a lift 335ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing 324ms
+ ✓ projects/yaarian/services/backend/src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 547: confirmation uses the handle from the pre-confirm re-read 336ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps done outcome 339ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps unsure outcome 353ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 556: arrival while on last report is shown before wrapping to first 451ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 621/574: empty first page of in force keeps total in one statement 332ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: close while report on screen before p does not preserve 346ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: preserve while sentence typed before confirmation does not close 334ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: shrinking while confirmation word is asked refuses the decision 330ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: narrow in force screen does not offer lift 283ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 623: declining one report with m does not block reaching the later one 432ms
+ ✓ projects/yaarian/services/backend/src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 548: changed notice names both preserved and closed 291ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 181: deletion between standing and bio query must not print present bio 339ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 181: deletion before pressing e does not reprint cached present bio 366ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 182: replacement account with identical bio after confirmation is refused 354ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 172: confirmation names the newer account when person registered anew before e 336ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 171: suspended then deleted while confirmation is open says no account, not other text 334ms
+ ✓ projects/yaarian/services/backend/src/staff/k3j-repro.test.ts > T-053 K3j (T-055 b2): red reproductions > 550: empty bio after a done preserve resets onDecision to idle before asking 363ms
+
+ Test Files  14 passed (14)
+      Tests  169 passed (169)
+   Start at  02:11:45
+   Duration  113.17s (tests 96%, import 3%, transform 1%)
+

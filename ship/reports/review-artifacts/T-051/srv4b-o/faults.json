@@ -1,0 +1,50 @@
+{
+  "A1-throw-before-pools": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "601"],
+    "edits": [["    await webhook?.close();\n    await removals.close();", "    for (const job of closedJobs) if (job.status === \"rejected\") throw job.reason;\n    await webhook?.close();\n    await removals.close();"]]
+  },
+  "B1-hook-never-goes-on": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "610"],
+    "edits": [["      if (closing) return;\n      timer = setInterval(() => {", "      if (closing || !closing) return;\n      timer = setInterval(() => {"]]
+  },
+  "B2-ring-kept": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "610"],
+    "edits": [["    clearInterval(ringTimer);\n", ""]]
+  },
+  "B3-must-end-kept": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "610"],
+    "edits": [["    mustEndClosed = mustEnd?.close();\n", ""]]
+  },
+  "B4-erase-kept": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "610"],
+    "edits": [["Promise.allSettled([smallClean?.close(), eraseLoop?.close()])", "Promise.allSettled([smallClean?.close()])"]]
+  },
+  "C1-neither-guard": {
+    "file": "app.ts", "tests": ["src/j5a-together.test", "-t", "602"],
+    "edits": [["      if (closing) return;\n      timer = setInterval(() => {", "      timer = setInterval(() => {"], ["if (!closeRequested) {", "if (closeRequested || !closeRequested) {"]]
+  },
+  "D1-step-limit-15s": {
+    "file": "index-shutdown.test.ts", "tests": ["src/index-shutdown", "-t", "571"],
+    "edits": [["const SETUP_LIMIT_MS = 5_000;", "const SETUP_LIMIT_MS = 15_000;"]]
+  },
+  "D2-always-waits": {
+    "file": "index-shutdown.test.ts", "tests": ["src/index-shutdown", "-t", "612"],
+    "edits": [["if (canWaitForChild) await childClosed;", "void canWaitForChild; await childClosed;"]]
+  },
+  "D3-no-abort": {
+    "file": "index-shutdown.test.ts", "tests": ["src/index-shutdown", "-t", "571"],
+    "edits": [["        controller.abort();\n", "        void controller;\n"]]
+  },
+  "D4-start-14s-slower": {
+    "file": "index-shutdown.test.ts", "tests": ["src/index-shutdown", "-t", "571|582|612"],
+    "edits": [["const mode = process.env.YAARIAN_SHUTDOWN_TEST_CASE;\n", "const mode = process.env.YAARIAN_SHUTDOWN_TEST_CASE;\nAtomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 14_000);\n"]]
+  },
+  "L1-not-mixed": {
+    "file": "lock-sites.ts", "tests": ["src/lock-sites.test", "-t", "590"],
+    "edits": [["/\\bINSERT\\b/i.test(remaining)))", "/\\b(?:INSERT|insert)\\b/.test(remaining)))"]]
+  },
+  "L2-old-note": {
+    "file": "lock-sites.ts", "tests": ["src/lock-sites.test", "-t", "613"],
+    "edits": [["found this hit: if it is a note, put it in a // comment", "found this hit, so put notes in a // comment"]]
+  }
+}

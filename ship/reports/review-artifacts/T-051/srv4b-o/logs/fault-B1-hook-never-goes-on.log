@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+SRV4BO-FAULT-B1-hook-never-goes-on loaded
+ ↓ src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ ↓ src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+ ↓ src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ × src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1262ms
+   → the hook went on and started its intervals: expected 0 to be greater than 0
+ ↓ src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  02:10:19
+   Duration  2.04s (tests 64%, transform 24%, import 11%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+AssertionError: the hook went on and started its intervals: expected 0 to be greater than 0
+ ❯ src/j5a-together.test.ts:162:73
+    160|     await Promise.all([ready, closing]);
+    161|     const timers = intervals.mock.results.map((result) => result.value…
+    162|     expect(timers.length, "the hook went on and started its intervals"…
+       |                                                                         ^
+    163|     expect(timers.filter((timer) => !timer._destroyed)).toEqual([]);
+    164|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
