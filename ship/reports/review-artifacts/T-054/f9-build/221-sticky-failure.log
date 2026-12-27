@@ -1,0 +1,37 @@
+  console.warn
+    F9 fault loaded: 221-sticky-failure
+
+      389 | }));
+      390 |
+    > 391 | console.warn("F9 fault loaded: 221-sticky-failure");
+          |         ^
+      392 |
+
+      at Object.warn (src/screens/ProfileScreen.tsx:391:9)
+      at Object.require (__tests__/f9ProfileLines.test.ts:6:1)
+
+FAIL __tests__/f9ProfileLines.test.ts (5.045 s)
+  ● 221: an accepted request replaces the failure line of a hello
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "You're already connected, or a request is open. Look under Requests and Chats."
+    Received string:    "Backcalm_foxYou both like music and speak EnglishEnglishMusicSomething went wrong. Please try again.ReportBlock"
+
+      100 |   await screen.refresh();
+      101 |   expect(screen.offered()).toBe(false);
+    > 102 |   expect(screen.app.text()).toContain(neutral);
+          |                             ^
+      103 |   expect(screen.app.text()).not.toContain(failure);
+      104 | });
+      105 |
+
+      at Object.toContain (__tests__/f9ProfileLines.test.ts:102:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 7 skipped, 8 total
+Snapshots:   0 total
+Time:        5.19 s
+Ran all test suites within paths "__tests__/f9ProfileLines.test.ts".

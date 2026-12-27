@@ -1,0 +1,107 @@
+  console.log
+    N1 ios call "" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "he wrote this" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "he wrote this" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "he wrote this" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "" two attempts: barred, 204, lifted, 500 [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "he wrote this" two attempts: barred, 204, lifted, 500 [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "" no suspension: call gone and closed, 204 in time [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 ios call "he wrote this" no suspension: call gone and closed, 204 in time [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "he wrote this" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "he wrote this" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "he wrote this" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "" two attempts: barred, 204, lifted, 500 [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "he wrote this" two attempts: barred, 204, lifted, 500 [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "" no suspension: call gone and closed, 204 in time [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+  console.log
+    N1 android call "he wrote this" no suspension: call gone and closed, 204 in time [1,0,0,false] {"id":1,"said":true}
+
+      at Object.log (../../../../data/f8-o/n.test.ts:71:13)
+
+
+Test Suites: 1 passed, 1 total
+Tests:       80 skipped, 26 passed, 106 total
+Snapshots:   0 total
+Time:        13.801 s
+Ran all test suites matching data/f8-o/n\.test with tests matching "call|N3".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,186 @@
+FAIL __tests__/f5hApp.test.ts (7.408 s)
+  ● same message retyped before Close ios
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped after Close ios
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped retry with Close ios
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped before Close android
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped after Close android
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● same message retyped retry with Close android
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+    -   "extraPosts": 0,
+    -   "fallback": "",
+    -   "field": "",
+    -   "reopened": "",
+    +   "extraPosts": 1,
+    +   "fallback": "The first report.",
+    +   "field": "The first report.",
+    +   "reopened": "The first report.",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:67)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 14 passed, 20 total
+Snapshots:   0 total
+Time:        7.477 s
+Ran all test suites within paths "__tests__/f5hApp.test.ts".

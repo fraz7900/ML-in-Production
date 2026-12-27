@@ -1,0 +1,104 @@
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+          at Set.forEach (<anonymous>)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+          at Set.forEach (<anonymous>)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+          at Set.forEach (<anonymous>)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+          at Set.forEach (<anonymous>)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+          at Set.forEach (<anonymous>)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+  console.info
+    FAULT block reached
+
+      at SafetyOutbox.info (src/viewmodel/safetyOutbox.ts:447:15)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 818 (U1): an unseen Block leaves the waiting report thanks alone
+
+    expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "id": 1,
+    +   "id": 2,
+        "said": false,
+      }
+
+      259 |   expect(waiting).toEqual({ id: 1, said: false });
+      260 |   box.sent({ kind: "block", accountId: FRIEND }, true);
+    > 261 |   expect(box.getWaitingThanks()).toBe(waiting);
+          |                                  ^
+      262 | });
+      263 |
+      264 | test("819 (U2): a nested receipt restores the enclosing receipt's claim", () => {
+
+      at Object.toBe (__tests__/f8ReportWords.test.ts:261:34)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 passed, 13 total
+Snapshots:   0 total
+Time:        2.341 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".

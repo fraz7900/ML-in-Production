@@ -1,0 +1,655 @@
+  console.log
+    R1 chat {"shown":"He wrote this to me.","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:38:13)
+
+  console.log
+    R1 profile {"shown":"He wrote this to me.","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:38:13)
+
+  console.log
+    R1 m1 {"shown":"He wrote this to me.","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:38:13)
+
+  console.log
+    R1 call1 {"shown":"He wrote this to me.","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:38:13)
+
+  console.log
+    R4b chat {"shown":"He wrote this to me. ","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:89:13)
+
+  console.log
+    R4b profile {"shown":"He wrote this to me. ","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:89:13)
+
+  console.log
+    R4b m1 {"shown":"He wrote this to me. ","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:89:13)
+
+  console.log
+    R4b call1 {"shown":"He wrote this to me. ","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:89:13)
+
+  console.log
+    I1 {"m1":"","profile":"He wrote this to me.","person":""}
+
+      at Object.log (../../../../data/f8-o/w.test.ts:106:13)
+
+  console.log
+    I2 {"m1":"He wrote this to me.","sendable":true,"profile":"He wrote this to me."}
+
+      at Object.log (../../../../data/f8-o/w.test.ts:123:13)
+
+  console.log
+    T3 call1 {"form":true,"waiting":0}
+
+      at log (../../../../data/f8-o/w.test.ts:201:13)
+
+  console.log
+    T3 chat {"form":true,"waiting":0}
+
+      at log (../../../../data/f8-o/w.test.ts:201:13)
+
+  console.log
+    T5 call1 2
+
+      at log (../../../../data/f8-o/w.test.ts:222:13)
+
+  console.log
+    T5 chat 2
+
+      at log (../../../../data/f8-o/w.test.ts:222:13)
+
+  console.log
+    S1 late false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:247:13)
+
+  console.log
+    S1 close false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:247:13)
+
+  console.log
+    S1 retry false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:247:13)
+
+  console.log
+    S1 call false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:247:13)
+
+
+FAIL ../../../../data/f8-o/w.test.ts
+  ● the record is gone before the last answer › R1 chat: out of time, left, 'Close' in the box, same words typed again in the same form, late 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   "",
+    +   "He wrote this to me.",
+    +   "He wrote this to me.",
+      ]
+
+      37 |     again.open();
+      38 |     console.log("R1", at, JSON.stringify({ shown: again.words(), sendable: again.sendable() }));
+    > 39 |     expect([again.words(), t.draft(at)]).toEqual(["", ""]);
+         |                                          ^
+      40 |   });
+      41 |   test.each(PLACES)("R2 %s: 'Try again' under way, 'Close', same words typed again, 204", async (at) => {
+      42 |     const { t, form } = await sent(at);
+
+      at toEqual (../../../../data/f8-o/w.test.ts:39:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R1 profile: out of time, left, 'Close' in the box, same words typed again in the same form, late 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   "",
+    +   "He wrote this to me.",
+    +   "He wrote this to me.",
+      ]
+
+      37 |     again.open();
+      38 |     console.log("R1", at, JSON.stringify({ shown: again.words(), sendable: again.sendable() }));
+    > 39 |     expect([again.words(), t.draft(at)]).toEqual(["", ""]);
+         |                                          ^
+      40 |   });
+      41 |   test.each(PLACES)("R2 %s: 'Try again' under way, 'Close', same words typed again, 204", async (at) => {
+      42 |     const { t, form } = await sent(at);
+
+      at toEqual (../../../../data/f8-o/w.test.ts:39:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R1 m1: out of time, left, 'Close' in the box, same words typed again in the same form, late 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   "",
+    +   "He wrote this to me.",
+    +   "He wrote this to me.",
+      ]
+
+      37 |     again.open();
+      38 |     console.log("R1", at, JSON.stringify({ shown: again.words(), sendable: again.sendable() }));
+    > 39 |     expect([again.words(), t.draft(at)]).toEqual(["", ""]);
+         |                                          ^
+      40 |   });
+      41 |   test.each(PLACES)("R2 %s: 'Try again' under way, 'Close', same words typed again, 204", async (at) => {
+      42 |     const { t, form } = await sent(at);
+
+      at toEqual (../../../../data/f8-o/w.test.ts:39:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R1 call1: out of time, left, 'Close' in the box, same words typed again in the same form, late 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "",
+    -   "",
+    +   "He wrote this to me.",
+    +   "He wrote this to me.",
+      ]
+
+      37 |     again.open();
+      38 |     console.log("R1", at, JSON.stringify({ shown: again.words(), sendable: again.sendable() }));
+    > 39 |     expect([again.words(), t.draft(at)]).toEqual(["", ""]);
+         |                                          ^
+      40 |   });
+      41 |   test.each(PLACES)("R2 %s: 'Try again' under way, 'Close', same words typed again, 204", async (at) => {
+      42 |     const { t, form } = await sent(at);
+
+      at toEqual (../../../../data/f8-o/w.test.ts:39:42)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R2 chat: 'Try again' under way, 'Close', same words typed again, 204
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      52 |     await retry;
+      53 |     next.leave();
+    > 54 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      55 |   });
+      56 |   test.each(PLACES)("R3 %s: sent twice, first late 204, same words typed again, second 204", async (at) => {
+      57 |     const { t, form } = await sent(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:54:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R2 profile: 'Try again' under way, 'Close', same words typed again, 204
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      52 |     await retry;
+      53 |     next.leave();
+    > 54 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      55 |   });
+      56 |   test.each(PLACES)("R3 %s: sent twice, first late 204, same words typed again, second 204", async (at) => {
+      57 |     const { t, form } = await sent(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:54:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R2 m1: 'Try again' under way, 'Close', same words typed again, 204
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      52 |     await retry;
+      53 |     next.leave();
+    > 54 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      55 |   });
+      56 |   test.each(PLACES)("R3 %s: sent twice, first late 204, same words typed again, second 204", async (at) => {
+      57 |     const { t, form } = await sent(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:54:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R2 call1: 'Try again' under way, 'Close', same words typed again, 204
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      52 |     await retry;
+      53 |     next.leave();
+    > 54 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      55 |   });
+      56 |   test.each(PLACES)("R3 %s: sent twice, first late 204, same words typed again, second 204", async (at) => {
+      57 |     const { t, form } = await sent(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:54:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R3 chat: sent twice, first late 204, same words typed again, second 204
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      65 |     next.type(W);
+      66 |     await t.answer(1, "ok");
+    > 67 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      68 |   });
+      69 | });
+      70 |
+
+      at toBe (../../../../data/f8-o/w.test.ts:67:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R3 profile: sent twice, first late 204, same words typed again, second 204
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      65 |     next.type(W);
+      66 |     await t.answer(1, "ok");
+    > 67 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      68 |   });
+      69 | });
+      70 |
+
+      at toBe (../../../../data/f8-o/w.test.ts:67:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R3 m1: sent twice, first late 204, same words typed again, second 204
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      65 |     next.type(W);
+      66 |     await t.answer(1, "ok");
+    > 67 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      68 |   });
+      69 | });
+      70 |
+
+      at toBe (../../../../data/f8-o/w.test.ts:67:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the record is gone before the last answer › R3 call1: sent twice, first late 204, same words typed again, second 204
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      65 |     next.type(W);
+      66 |     await t.answer(1, "ok");
+    > 67 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      68 |   });
+      69 | });
+      70 |
+
+      at toBe (../../../../data/f8-o/w.test.ts:67:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4a chat: out of time, a space added, left, 'Close' in the box
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me. "
+
+      80 |   test.each(PLACES)("R4a %s: out of time, a space added, left, 'Close' in the box", async (at) => {
+      81 |     const t = await touched(at);
+    > 82 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      83 |   });
+      84 |   test.each(PLACES)("R4b %s: as R4a, then the late 204: the accepted words cannot be sent again", async (at) => {
+      85 |     const t = await touched(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:82:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4a profile: out of time, a space added, left, 'Close' in the box
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me. "
+
+      80 |   test.each(PLACES)("R4a %s: out of time, a space added, left, 'Close' in the box", async (at) => {
+      81 |     const t = await touched(at);
+    > 82 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      83 |   });
+      84 |   test.each(PLACES)("R4b %s: as R4a, then the late 204: the accepted words cannot be sent again", async (at) => {
+      85 |     const t = await touched(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:82:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4a m1: out of time, a space added, left, 'Close' in the box
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me. "
+
+      80 |   test.each(PLACES)("R4a %s: out of time, a space added, left, 'Close' in the box", async (at) => {
+      81 |     const t = await touched(at);
+    > 82 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      83 |   });
+      84 |   test.each(PLACES)("R4b %s: as R4a, then the late 204: the accepted words cannot be sent again", async (at) => {
+      85 |     const t = await touched(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:82:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4a call1: out of time, a space added, left, 'Close' in the box
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me. "
+
+      80 |   test.each(PLACES)("R4a %s: out of time, a space added, left, 'Close' in the box", async (at) => {
+      81 |     const t = await touched(at);
+    > 82 |     expect(t.draft(at)).toBe("");
+         |                         ^
+      83 |   });
+      84 |   test.each(PLACES)("R4b %s: as R4a, then the late 204: the accepted words cannot be sent again", async (at) => {
+      85 |     const t = await touched(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:82:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4b chat: as R4a, then the late 204: the accepted words cannot be sent again
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+    -   "",
+    +   "He wrote this to me. ",
+        Array [
+    +     "He wrote this to me.",
+          "He wrote this to me.",
+        ],
+      ]
+
+      89 |     console.log("R4b", at, JSON.stringify({ shown: next.words(), sendable: next.sendable() }));
+      90 |     if (next.words() !== "") next.press("Send report");
+    > 91 |     expect([next.words(), t.replies.map(({ body }) => body.text)]).toEqual(["", [W]]);
+         |                                                                    ^
+      92 |   });
+      93 | });
+      94 |
+
+      at toEqual (../../../../data/f8-o/w.test.ts:91:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4b profile: as R4a, then the late 204: the accepted words cannot be sent again
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+    -   "",
+    +   "He wrote this to me. ",
+        Array [
+    +     "He wrote this to me.",
+          "He wrote this to me.",
+        ],
+      ]
+
+      89 |     console.log("R4b", at, JSON.stringify({ shown: next.words(), sendable: next.sendable() }));
+      90 |     if (next.words() !== "") next.press("Send report");
+    > 91 |     expect([next.words(), t.replies.map(({ body }) => body.text)]).toEqual(["", [W]]);
+         |                                                                    ^
+      92 |   });
+      93 | });
+      94 |
+
+      at toEqual (../../../../data/f8-o/w.test.ts:91:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4b m1: as R4a, then the late 204: the accepted words cannot be sent again
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+    -   "",
+    +   "He wrote this to me. ",
+        Array [
+    +     "He wrote this to me.",
+          "He wrote this to me.",
+        ],
+      ]
+
+      89 |     console.log("R4b", at, JSON.stringify({ shown: next.words(), sendable: next.sendable() }));
+      90 |     if (next.words() !== "") next.press("Send report");
+    > 91 |     expect([next.words(), t.replies.map(({ body }) => body.text)]).toEqual(["", [W]]);
+         |                                                                    ^
+      92 |   });
+      93 | });
+      94 |
+
+      at toEqual (../../../../data/f8-o/w.test.ts:91:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a space added, nothing typed again › R4b call1: as R4a, then the late 204: the accepted words cannot be sent again
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+    -   "",
+    +   "He wrote this to me. ",
+        Array [
+    +     "He wrote this to me.",
+          "He wrote this to me.",
+        ],
+      ]
+
+      89 |     console.log("R4b", at, JSON.stringify({ shown: next.words(), sendable: next.sendable() }));
+      90 |     if (next.words() !== "") next.press("Send report");
+    > 91 |     expect([next.words(), t.replies.map(({ body }) => body.text)]).toEqual(["", [W]]);
+         |                                                                    ^
+      92 |   });
+      93 | });
+      94 |
+
+      at toEqual (../../../../data/f8-o/w.test.ts:91:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● inherited words › I2: as I1, the same words typed again on the profile before the late 204: what the message's form shows then
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "He wrote this to me."
+
+      123 |     console.log("I2", JSON.stringify({ m1: next.words(), sendable: next.sendable(), profile: t.draft("profile") }));
+      124 |     expect(t.draft("profile")).toBe(W);
+    > 125 |     expect(next.words()).toBe("");
+          |                          ^
+      126 |   });
+      127 | });
+      128 |
+
+      at Object.toBe (../../../../data/f8-o/w.test.ts:125:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L4 chat: 761, changed and changed back after the late 204 cannot be sent twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      162 |     await t.answer(0, "ok");
+      163 |     form.type(W);
+    > 164 |     expect(form.sendable()).toBe(false);
+          |                             ^
+      165 |   });
+      166 |   test.each(PLACES)("L5 %s: words added to a report sent without any, late 204", async (at) => {
+      167 |     const { t, form } = await sent(at, "");
+
+      at toBe (../../../../data/f8-o/w.test.ts:164:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L4 profile: 761, changed and changed back after the late 204 cannot be sent twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      162 |     await t.answer(0, "ok");
+      163 |     form.type(W);
+    > 164 |     expect(form.sendable()).toBe(false);
+          |                             ^
+      165 |   });
+      166 |   test.each(PLACES)("L5 %s: words added to a report sent without any, late 204", async (at) => {
+      167 |     const { t, form } = await sent(at, "");
+
+      at toBe (../../../../data/f8-o/w.test.ts:164:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L4 m1: 761, changed and changed back after the late 204 cannot be sent twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      162 |     await t.answer(0, "ok");
+      163 |     form.type(W);
+    > 164 |     expect(form.sendable()).toBe(false);
+          |                             ^
+      165 |   });
+      166 |   test.each(PLACES)("L5 %s: words added to a report sent without any, late 204", async (at) => {
+      167 |     const { t, form } = await sent(at, "");
+
+      at toBe (../../../../data/f8-o/w.test.ts:164:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L4 call1: 761, changed and changed back after the late 204 cannot be sent twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      162 |     await t.answer(0, "ok");
+      163 |     form.type(W);
+    > 164 |     expect(form.sendable()).toBe(false);
+          |                             ^
+      165 |   });
+      166 |   test.each(PLACES)("L5 %s: words added to a report sent without any, late 204", async (at) => {
+      167 |     const { t, form } = await sent(at, "");
+
+      at toBe (../../../../data/f8-o/w.test.ts:164:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S1: nothing of the words is held after every report has ended, nor after a sign-out
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "[[],[],[],[],[],[],[],[],[],[],[],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",false]],[],[],[]]"
+
+      258 |   await t.late();
+      259 |   await t.answer(0, "ok");
+    > 260 |   expect(held({ ...t.box, written: undefined })).not.toContain(W);
+          |                                                      ^
+      261 | });
+      262 |
+
+      at Object.toContain (../../../../data/f8-o/w.test.ts:260:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       26 failed, 27 passed, 53 total
+Snapshots:   0 total
+Time:        3.286 s
+Ran all test suites matching data/f8-o/w\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,38 @@
+  console.warn
+    F9 fault loaded: 200-lower-timestamp
+
+      70 | };
+      71 |
+    > 72 | console.warn("F9 fault loaded: 200-lower-timestamp");
+         |         ^
+      73 |
+
+      at Object.warn (src/viewmodel/askedRequests.ts:72:9)
+      at Object.require (src/screens/ProfileScreen.tsx:25:1)
+      at Object.require (__tests__/f9ProfileLines.test.ts:6:1)
+
+FAIL __tests__/f9ProfileLines.test.ts
+  ● 200: a late older confirmation cannot lower the recorded read number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      177 |   empty.resolve({ items: [] });
+      178 |   await second.app.pass(50);
+    > 179 |   expect(confirmedAsked(api, FRIEND)).toBe(true);
+          |                                       ^
+      180 |   expect(second.offered()).toBe(false);
+      181 | });
+      182 |
+
+      at Object.toBe (__tests__/f9ProfileLines.test.ts:179:39)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 7 skipped, 8 total
+Snapshots:   0 total
+Time:        3.492 s
+Ran all test suites within paths "__tests__/f9ProfileLines.test.ts".

@@ -1,0 +1,30 @@
+  console.info
+    F8 MUTANT LOADED 579-lost-open-message-guard
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:1:9)
+
+FAIL __tests__/a7nReportAndBlock.test.ts (5.487 s)
+  ● 579: m1's report is on its way, Back, m2's form: no thanks there, m2's words stay
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "words about m1"
+    Received: ""
+
+      206 |   await c.app.pass(6_000);
+      207 |   expect(c.app.text()).not.toContain(THANKS);
+    > 208 |   expect(c.field(WORDS_LABEL)?.props.value).toBe("words about m1");
+          |                                             ^
+      209 |   c.done();
+      210 | });
+      211 |
+
+      at Object.toBe (__tests__/a7nReportAndBlock.test.ts:208:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 12 skipped, 13 total
+Snapshots:   0 total
+Time:        5.561 s
+Ran all test suites within paths "__tests__/a7nReportAndBlock.test.ts".

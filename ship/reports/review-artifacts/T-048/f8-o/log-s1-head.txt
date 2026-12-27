@@ -1,0 +1,46 @@
+  console.log
+    S1 late false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:223:13)
+
+  console.log
+    S1 close false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:223:13)
+
+  console.log
+    S1 retry false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:223:13)
+
+  console.log
+    S1 call false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:223:13)
+
+
+FAIL ../../../../data/f8-o/w.test.ts
+  ● S1: nothing of the words is held after every report has ended, nor after a sign-out
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "[[],[],[],[],[],[],[],[],[],[],[],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",false]],[],[],[]]"
+
+      234 |   await t.late();
+      235 |   await t.answer(0, "ok");
+    > 236 |   expect(held({ ...t.box, written: undefined })).not.toContain(W);
+          |                                                      ^
+      237 | });
+      238 |
+
+      at Object.toContain (../../../../data/f8-o/w.test.ts:236:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 44 skipped, 45 total
+Snapshots:   0 total
+Time:        2.016 s
+Ran all test suites matching data/f8-o/w\.test with tests matching "S1".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

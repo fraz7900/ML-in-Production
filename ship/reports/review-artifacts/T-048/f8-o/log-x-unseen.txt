@@ -1,0 +1,82 @@
+  console.log
+    X1 ios "" in time, the form is there, then the call is cancelled and closed {"said":2,"fills":2,"spoken":2,"under":0,"unsent":0,"draft":""}
+
+      at Object.log (../../../../data/f8-o/x.test.ts:58:13)
+
+  console.log
+    X1 ios "he said this" in time, the form is there, then the call is cancelled and closed {"said":1,"fills":1,"spoken":1,"under":0,"unsent":0,"draft":""}
+
+      at Object.log (../../../../data/f8-o/x.test.ts:58:13)
+
+  console.log
+    X1 android "" in time, the form is there, then the call is cancelled and closed {"said":2,"fills":2,"spoken":0,"under":0,"unsent":0,"draft":""}
+
+      at Object.log (../../../../data/f8-o/x.test.ts:58:13)
+
+  console.log
+    X1 android "he said this" in time, the form is there, then the call is cancelled and closed {"said":1,"fills":1,"spoken":0,"under":0,"unsent":0,"draft":""}
+
+      at Object.log (../../../../data/f8-o/x.test.ts:58:13)
+
+
+FAIL ../../../../data/f8-o/x.test.ts (6.633 s)
+  ● X1 ios words '': in time, the form is there, then the call is cancelled and closed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   1,
+    +   2,
+        0,
+        0,
+        "",
+      ]
+
+      57 |     const out = { said: t.ears.said(), fills: t.ears.fills(), spoken: t.ears.spoken(), under: t.ears.underCover(), unsent: t.box.getSnapshot().length, draft: t.box.draftFor(FRIEND as never, "call\0") };
+      58 |     console.log("X1", os, JSON.stringify(words), name, JSON.stringify(out));
+    > 59 |     expect([out.said, out.under, out.unsent, out.draft]).toEqual([1, 0, 0, ""]);
+         |                                                          ^
+      60 |     t.app.unmount();
+      61 |   });
+      62 |
+
+      at Object.toEqual (../../../../data/f8-o/x.test.ts:59:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● X1 android words '': in time, the form is there, then the call is cancelled and closed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   1,
+    +   2,
+        0,
+        0,
+        "",
+      ]
+
+      57 |     const out = { said: t.ears.said(), fills: t.ears.fills(), spoken: t.ears.spoken(), under: t.ears.underCover(), unsent: t.box.getSnapshot().length, draft: t.box.draftFor(FRIEND as never, "call\0") };
+      58 |     console.log("X1", os, JSON.stringify(words), name, JSON.stringify(out));
+    > 59 |     expect([out.said, out.under, out.unsent, out.draft]).toEqual([1, 0, 0, ""]);
+         |                                                          ^
+      60 |     t.app.unmount();
+      61 |   });
+      62 |
+
+      at Object.toEqual (../../../../data/f8-o/x.test.ts:59:58)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 28 skipped, 2 passed, 32 total
+Snapshots:   0 total
+Time:        6.713 s
+Ran all test suites matching data/f8-o/x\.test with tests matching "the form is there".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,430 @@
+  console.log
+    R1 chat {"shown":"","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:38:13)
+
+  console.log
+    R1 profile {"shown":"","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:38:13)
+
+  console.log
+    R1 m1 {"shown":"","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:38:13)
+
+  console.log
+    R1 call1 {"shown":"","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:38:13)
+
+  console.log
+    R4b chat {"shown":"","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:89:13)
+
+  console.log
+    R4b profile {"shown":"","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:89:13)
+
+  console.log
+    R4b m1 {"shown":"","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:89:13)
+
+  console.log
+    R4b call1 {"shown":"","sendable":true}
+
+      at log (../../../../data/f8-o/w.test.ts:89:13)
+
+  console.log
+    I1 {"m1":"","profile":"He wrote this to me.","person":""}
+
+      at Object.log (../../../../data/f8-o/w.test.ts:106:13)
+
+  console.log
+    I2 {"m1":"","sendable":true,"profile":"He wrote this to me."}
+
+      at Object.log (../../../../data/f8-o/w.test.ts:123:13)
+
+  console.log
+    T3 call1 {"form":false,"waiting":0}
+
+      at log (../../../../data/f8-o/w.test.ts:201:13)
+
+  console.log
+    T3 chat {"form":true,"waiting":0}
+
+      at log (../../../../data/f8-o/w.test.ts:201:13)
+
+  console.log
+    T5 call1 1
+
+      at log (../../../../data/f8-o/w.test.ts:222:13)
+
+  console.log
+    T5 chat 2
+
+      at log (../../../../data/f8-o/w.test.ts:222:13)
+
+  console.log
+    S1 late false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:247:13)
+
+  console.log
+    S1 close false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:247:13)
+
+  console.log
+    S1 retry false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:247:13)
+
+  console.log
+    S1 call false
+
+      at Object.log (../../../../data/f8-o/w.test.ts:247:13)
+
+
+FAIL ../../../../data/f8-o/w.test.ts
+  ● words typed and not sent stay › L3 chat: 761, the changed words are sent and thanked, then nothing is left
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Something quite different.",
+    -   true,
+    +   false,
+      ]
+
+      150 |     form.type(V);
+      151 |     await t.answer(0, "ok");
+    > 152 |     expect([form.words(), form.sendable()]).toEqual([V, true]);
+          |                                             ^
+      153 |     form.press("Send report");
+      154 |     expect(t.replies[1]!.body.text).toBe(V);
+      155 |     await t.answer(1, "ok");
+
+      at toEqual (../../../../data/f8-o/w.test.ts:152:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L3 profile: 761, the changed words are sent and thanked, then nothing is left
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Something quite different.",
+    -   true,
+    +   false,
+      ]
+
+      150 |     form.type(V);
+      151 |     await t.answer(0, "ok");
+    > 152 |     expect([form.words(), form.sendable()]).toEqual([V, true]);
+          |                                             ^
+      153 |     form.press("Send report");
+      154 |     expect(t.replies[1]!.body.text).toBe(V);
+      155 |     await t.answer(1, "ok");
+
+      at toEqual (../../../../data/f8-o/w.test.ts:152:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L3 m1: 761, the changed words are sent and thanked, then nothing is left
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Something quite different.",
+    -   true,
+    +   false,
+      ]
+
+      150 |     form.type(V);
+      151 |     await t.answer(0, "ok");
+    > 152 |     expect([form.words(), form.sendable()]).toEqual([V, true]);
+          |                                             ^
+      153 |     form.press("Send report");
+      154 |     expect(t.replies[1]!.body.text).toBe(V);
+      155 |     await t.answer(1, "ok");
+
+      at toEqual (../../../../data/f8-o/w.test.ts:152:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L3 call1: 761, the changed words are sent and thanked, then nothing is left
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Something quite different.",
+    -   true,
+    +   false,
+      ]
+
+      150 |     form.type(V);
+      151 |     await t.answer(0, "ok");
+    > 152 |     expect([form.words(), form.sendable()]).toEqual([V, true]);
+          |                                             ^
+      153 |     form.press("Send report");
+      154 |     expect(t.replies[1]!.body.text).toBe(V);
+      155 |     await t.answer(1, "ok");
+
+      at toEqual (../../../../data/f8-o/w.test.ts:152:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L4 chat: 761, changed and changed back after the late 204 cannot be sent twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      162 |     await t.answer(0, "ok");
+      163 |     form.type(W);
+    > 164 |     expect(form.sendable()).toBe(false);
+          |                             ^
+      165 |   });
+      166 |   test.each(PLACES)("L5 %s: words added to a report sent without any, late 204", async (at) => {
+      167 |     const { t, form } = await sent(at, "");
+
+      at toBe (../../../../data/f8-o/w.test.ts:164:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L4 profile: 761, changed and changed back after the late 204 cannot be sent twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      162 |     await t.answer(0, "ok");
+      163 |     form.type(W);
+    > 164 |     expect(form.sendable()).toBe(false);
+          |                             ^
+      165 |   });
+      166 |   test.each(PLACES)("L5 %s: words added to a report sent without any, late 204", async (at) => {
+      167 |     const { t, form } = await sent(at, "");
+
+      at toBe (../../../../data/f8-o/w.test.ts:164:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L4 m1: 761, changed and changed back after the late 204 cannot be sent twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      162 |     await t.answer(0, "ok");
+      163 |     form.type(W);
+    > 164 |     expect(form.sendable()).toBe(false);
+          |                             ^
+      165 |   });
+      166 |   test.each(PLACES)("L5 %s: words added to a report sent without any, late 204", async (at) => {
+      167 |     const { t, form } = await sent(at, "");
+
+      at toBe (../../../../data/f8-o/w.test.ts:164:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L4 call1: 761, changed and changed back after the late 204 cannot be sent twice
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      162 |     await t.answer(0, "ok");
+      163 |     form.type(W);
+    > 164 |     expect(form.sendable()).toBe(false);
+          |                             ^
+      165 |   });
+      166 |   test.each(PLACES)("L5 %s: words added to a report sent without any, late 204", async (at) => {
+      167 |     const { t, form } = await sent(at, "");
+
+      at toBe (../../../../data/f8-o/w.test.ts:164:29)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L5 chat: words added to a report sent without any, late 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Something quite different.",
+    -   true,
+    +   false,
+      ]
+
+      169 |     form.type(V);
+      170 |     await t.answer(0, "ok");
+    > 171 |     expect([form.words(), form.sendable()]).toEqual([V, true]);
+          |                                             ^
+      172 |   });
+      173 | });
+      174 |
+
+      at toEqual (../../../../data/f8-o/w.test.ts:171:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L5 profile: words added to a report sent without any, late 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Something quite different.",
+    -   true,
+    +   false,
+      ]
+
+      169 |     form.type(V);
+      170 |     await t.answer(0, "ok");
+    > 171 |     expect([form.words(), form.sendable()]).toEqual([V, true]);
+          |                                             ^
+      172 |   });
+      173 | });
+      174 |
+
+      at toEqual (../../../../data/f8-o/w.test.ts:171:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L5 m1: words added to a report sent without any, late 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Something quite different.",
+    -   true,
+    +   false,
+      ]
+
+      169 |     form.type(V);
+      170 |     await t.answer(0, "ok");
+    > 171 |     expect([form.words(), form.sendable()]).toEqual([V, true]);
+          |                                             ^
+      172 |   });
+      173 | });
+      174 |
+
+      at toEqual (../../../../data/f8-o/w.test.ts:171:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● words typed and not sent stay › L5 call1: words added to a report sent without any, late 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Something quite different.",
+    -   true,
+    +   false,
+      ]
+
+      169 |     form.type(V);
+      170 |     await t.answer(0, "ok");
+    > 171 |     expect([form.words(), form.sendable()]).toEqual([V, true]);
+          |                                             ^
+      172 |   });
+      173 | });
+      174 |
+
+      at toEqual (../../../../data/f8-o/w.test.ts:171:45)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks from a call › T2 call1: form gone, in time: exactly one waits
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      190 |     form.leave();
+      191 |     await t.answer(0, "ok");
+    > 192 |     expect(waiting()).toBe(1);
+          |                       ^
+      193 |   });
+      194 |   test.each(["call1", "chat"] as const)("T3 %s: form gone, a second form of the same place is open: one of them says it", async (at) => {
+      195 |     const { t, form } = await sent(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:192:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks from a call › T3 call1: form gone, a second form of the same place is open: one of them says it
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      200 |     await t.answer(0, "ok");
+      201 |     console.log("T3", at, JSON.stringify({ form: next.thanked(), waiting: waiting() }));
+    > 202 |     expect((next.thanked() ? 1 : 0) + waiting()).toBe(1);
+          |                                                  ^
+      203 |   });
+      204 |   test.each(["call1", "chat"] as const)("T4 %s: sent twice, gone, late 204 then 500: one", async (at) => {
+      205 |     const { t, form } = await sent(at);
+
+      at toBe (../../../../data/f8-o/w.test.ts:202:50)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S1: nothing of the words is held after every report has ended, nor after a sign-out
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "[[],[],[],[],[],[],[],[],[],[],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",false]],[],[],[]]"
+
+      258 |   await t.late();
+      259 |   await t.answer(0, "ok");
+    > 260 |   expect(held({ ...t.box, written: undefined })).not.toContain(W);
+          |                                                      ^
+      261 | });
+      262 |
+
+      at Object.toContain (../../../../data/f8-o/w.test.ts:260:54)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       15 failed, 38 passed, 53 total
+Snapshots:   0 total
+Time:        2.886 s
+Ran all test suites matching data/f8-o/w\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

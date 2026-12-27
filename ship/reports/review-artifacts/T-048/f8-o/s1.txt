@@ -1,0 +1,150 @@
+    R1 chat {"shown":"He wrote this to me.","sendable":true}
+    R1 profile {"shown":"He wrote this to me.","sendable":true}
+    R1 m1 {"shown":"He wrote this to me.","sendable":true}
+    R1 call1 {"shown":"He wrote this to me.","sendable":true}
+    R4b chat {"shown":"He wrote this to me. ","sendable":true}
+    R4b profile {"shown":"He wrote this to me. ","sendable":true}
+    R4b m1 {"shown":"He wrote this to me. ","sendable":true}
+    R4b call1 {"shown":"He wrote this to me. ","sendable":true}
+    I1 {"m1":"He wrote this to me.","profile":"He wrote this to me.","person":"He wrote this to me."}
+    I2 {"m1":"He wrote this to me.","sendable":true,"profile":"He wrote this to me."}
+    T3 call1 {"form":true,"waiting":0}
+    T3 chat {"form":true,"waiting":0}
+    T5 call1 2
+    T5 chat 2
+    S1 late false
+    S1 close false
+    S1 retry false
+    S1 call false
+FAIL ../../../../data/f8-o/w.test.ts
+  ● the record is gone before the last answer › R1 chat: out of time, left, 'Close' in the box, same words typed again in the same form, late 204
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   "",
+    -   "",
+    +   "He wrote this to me.",
+    +   "He wrote this to me.",
+      ]
+  ● the record is gone before the last answer › R1 profile: out of time, left, 'Close' in the box, same words typed again in the same form, late 204
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   "",
+    -   "",
+    +   "He wrote this to me.",
+    +   "He wrote this to me.",
+      ]
+  ● the record is gone before the last answer › R1 m1: out of time, left, 'Close' in the box, same words typed again in the same form, late 204
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   "",
+    -   "",
+    +   "He wrote this to me.",
+    +   "He wrote this to me.",
+      ]
+  ● the record is gone before the last answer › R1 call1: out of time, left, 'Close' in the box, same words typed again in the same form, late 204
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   "",
+    -   "",
+    +   "He wrote this to me.",
+    +   "He wrote this to me.",
+      ]
+  ● the record is gone before the last answer › R2 chat: 'Try again' under way, 'Close', same words typed again, 204
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+  ● the record is gone before the last answer › R2 profile: 'Try again' under way, 'Close', same words typed again, 204
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+  ● the record is gone before the last answer › R2 m1: 'Try again' under way, 'Close', same words typed again, 204
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+  ● the record is gone before the last answer › R2 call1: 'Try again' under way, 'Close', same words typed again, 204
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+  ● the record is gone before the last answer › R3 chat: sent twice, first late 204, same words typed again, second 204
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+  ● the record is gone before the last answer › R3 profile: sent twice, first late 204, same words typed again, second 204
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+  ● the record is gone before the last answer › R3 m1: sent twice, first late 204, same words typed again, second 204
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+  ● the record is gone before the last answer › R3 call1: sent twice, first late 204, same words typed again, second 204
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me."
+  ● a space added, nothing typed again › R4a chat: out of time, a space added, left, 'Close' in the box
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me. "
+  ● a space added, nothing typed again › R4a profile: out of time, a space added, left, 'Close' in the box
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me. "
+  ● a space added, nothing typed again › R4a m1: out of time, a space added, left, 'Close' in the box
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me. "
+  ● a space added, nothing typed again › R4a call1: out of time, a space added, left, 'Close' in the box
+    expect(received).toBe(expected) // Object.is equality
+    Expected: ""
+    Received: "He wrote this to me. "
+  ● a space added, nothing typed again › R4b chat: as R4a, then the late 204: the accepted words cannot be sent again
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 2
+      Array [
+    -   "",
+    +   "He wrote this to me. ",
+        Array [
+    +     "He wrote this to me.",
+          "He wrote this to me.",
+        ],
+      ]
+  ● a space added, nothing typed again › R4b profile: as R4a, then the late 204: the accepted words cannot be sent again
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 2
+      Array [
+    -   "",
+    +   "He wrote this to me. ",
+        Array [
+    +     "He wrote this to me.",
+          "He wrote this to me.",
+        ],
+      ]
+  ● a space added, nothing typed again › R4b m1: as R4a, then the late 204: the accepted words cannot be sent again
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 2
+      Array [
+    -   "",
+    +   "He wrote this to me. ",
+        Array [
+    +     "He wrote this to me.",
+          "He wrote this to me.",
+        ],
+      ]
+  ● a space added, nothing typed again › R4b call1: as R4a, then the late 204: the accepted words cannot be sent again
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 2
+      Array [
+    -   "",
+    +   "He wrote this to me. ",

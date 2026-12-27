@@ -1,0 +1,126 @@
+FAIL __tests__/f5hApp.test.ts (8.572 s)
+  ● inherited submission ios late=false replacement=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● inherited submission ios late=true replacement=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● inherited submission android late=false replacement=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● inherited submission android late=true replacement=true
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 3
+
+      Object {
+        "bodies": Array [
+          "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+    +     "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"Words in both forms\",\"messageId\":\"msg_m2XXXXXXXXXXXXXXXXXXXX\"}",
+        ],
+    -   "count": 1,
+    -   "reopened": "",
+    +   "count": 2,
+    +   "reopened": "Words in both forms",
+      }
+
+      225 |     }
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+    > 227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+          |                                                ^
+      228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+      229 |   },
+      230 | );
+
+      at Object.toEqual (__tests__/f5hApp.test.ts:227:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 4 passed, 8 total
+Snapshots:   0 total
+Time:        8.707 s
+Ran all test suites within paths "__tests__/f5hApp.test.ts".

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "315100869609db2542666a1fd5025c4fae72f6db",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "6d5480ce-e874-4de4-903e-a4f3eee1b3f4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T10:07:42.828112+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "315100869609db2542666a1fd5025c4fae72f6db",
+    "verdict": "PASS",
+    "summary": "PASS. Opus O, 964d5afd..31510086 (F8). 761, 817 and 732 = 743 do what the task asks. No order found in which typed, unsent words disappear at the head and not at the base: 12,000 random orders of 12 steps on both versions, compared up to the first difference, 0 lost. A report from a call was thanked exactly once in 32 of 32 cases through the real app root (iOS and Android, with and without words); the base gives none in 16 of them (817). A Block from a call is as at the base. Two real 204s for one report sent twice from a call that is gone queue two thanks; the base gives one there, and two from a chat, so a call is now like a chat (F5h accepted one or two). Four MINOR: two regressions in rare orders with equal words, one pre-existing leftover after a sign-out, one on missing tests. Simulated app only: no device, no real speech output, no live service. Whole suite, typecheck and lint are the orchestrator's run and were not repeated.",
+    "findings": [
+      {
+        "id": "F-T-048-835",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 275,
+        "title": "After 'Close' in the box or a first receipt, a later 204 no longer clears the same words in the sending form, and they can be sent again",
+        "evidence": "[ordinary mistake] `forgetDraftOf` returns when `submittedDrafts` has no entry. 'Close' and the first receipt delete the entry while an attempt can still be answered. The comparison for equal words two lines below is then never reached. Shortest order without retyping (R4b): send, 30 s, add one space, leave, 'Close' in the box, late 204, open the form: the words stand there, 'Send report' is on, a second equal report goes out. 'Close' alone already leaves them (R4a). Also with the same words typed again: after 'Close' (R1), after 'Close' during 'Try again' (R2), between the two 204s of a report sent twice (R3). Each in chat, profile, message and call form: 20 of 20 at the head, 0 of 20 at the base. It breaks point 3 of the review brief ('The same words typed again in the same form count as sent') and the code's own comment, in the letter. Rated MINOR because it needs a late answer after an explicit 'Close' or a second attempt, nothing typed is lost, and a duplicate needs a new press on 'Send report'. The points this slice repairs were MINOR too. Advice, tried in memory: compute `done` first and return only if `done` is undefined. Then R1, R2, R3 and R4b pass and the 13 tests of the slice stay green; R4a stays, which is defensible, since 'Close' is no receipt.",
+        "test": "data/f8-o/w.test.ts R1 to R4; log-w-head.txt, log-w-base.txt, log-w-advice.txt; faults.js advice835",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-836",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 280,
+        "title": "A form that sent inherited words shows them again if another form typed the same words meanwhile",
+        "evidence": "[missing context] Order I2: words typed on the profile, sent from a message's form that inherited them, 30 s, form left, the same words typed again on the profile, late 204. The message's form opened again shows the words with 'Send report' on; at the base it is empty. Cause: the sending form has no draft of its own, so it gets no empty mark, and the profile's new draft is inherited once more. The profile keeps its words, as asked. It follows from 'equal words of another form stay' together with the inherited fallback. Nothing is lost.",
+        "test": "data/f8-o/w.test.ts I2; log-w-head.txt, log-w-base.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-837",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 290,
+        "title": "A report that fails after the sign-out puts its words back into the closed outbox",
+        "evidence": "[missing context] Same at the base. Send, sign out, the 30 s pass: `failed()` does not ask whether the outbox is closed and writes `refused` under the report's key, which holds the words. All other maps, also the new `submittedDrafts`, are empty then. Nothing reads it, shows it or gives it to the next account; it is memory only, until the old outbox is let go. Advice for the backlog: return early in `failed()` when closed.",
+        "test": "data/f8-o/w.test.ts S1; log-s1-head.txt, log-s1-base.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-838",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/__tests__/f8ReportWords.test.ts",
+        "line": 84,
+        "title": "No test notices three faults in the changed lines",
+        "evidence": "[ordinary mistake] The code is right in all three. Each fault was proven loaded and stayed green in the slice's 13 tests and in all 45 older suites that name the outbox, the panel or the form (865 tests): (1) o_inheritedNotNoted: `started` notes only the form's own draft, so inherited words that were sent stay as the person's fallback; my I1 turns red. (2) o_callAlwaysUnseen: a report from a call is passed as unseen also while its form is there, so a report without words is thanked twice; my X1 'in time, the form is there' turns red on iOS and Android. (3) o_snapshotNoWords: the late snapshot leaves out the words that were sent, so words changed and changed back after the late 204 can be sent twice; my L4 turns red. The second matters most: 'not twice' for a call has no test. I1, L4 and X1 can be taken over.",
+        "test": "data/f8-o/sweep.txt, log-sweep-*, log-f1.txt, log-f3.txt, log-f5.txt, log-w-f1.txt, log-w-f5.txt, log-x-unseen.txt, marks.txt",
+        "decision": null
+      }
+    ]
+  }
+}

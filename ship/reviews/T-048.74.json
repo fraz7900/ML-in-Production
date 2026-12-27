@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "FAIL",
+  "reviewed_head": "315100869609db2542666a1fd5025c4fae72f6db",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "278e08f3-4e03-4c28-8ff1-3189490b137c"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T10:05:09.567042+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at 315100869609db2542666a1fd5025c4fae72f6db. Two regressions allow a previously accepted message report to be sent again. Both reproduce through AppRoot on simulated iOS and Android. All 12 call checks passed. Faults 818 and 819 each failed exactly the intended assertion.",
+    "findings": [
+      {
+        "id": "F-T-048-830",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 275,
+        "title": "Closing the outbox entry prevents a later 204 from clearing identical words retyped in the sending form",
+        "evidence": "[ordinary mistake] Violates 732/743 and 761. Send a message report, time out, go Back, press Close in the box, reopen the same message form and retype the same words. Let the original POST return 204. The thanks appears, yet the text stays in both the form and fallback. Back, reopen, choose the same reason and tap Send. A second POST goes out. Dismissal deleted submittedDrafts[key], so line 275 returns before checking the current scoped words. Also reproduced when retyping before Close and when closing during Try again. On each OS all three orders failed on head and passed on 964d5afd. Retry without Close passed on both. Of 20 tests per revision, head failed these 6 and base failed only 8 separate 817 call checks. See app-head.log and app-base.log.",
+        "test": "data/f8-s/F-T-048-830.test.ts",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-831",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 280,
+        "title": "A submitted form inherits identical words again when another message replaces the fallback",
+        "evidence": "[ordinary mistake] Violates 761 and 732/743. Type words on m1, go Back, submit the inherited text on m2, then go Back. Edit m1 to different words and back to the original. Leave both forms before m2 receives 204. After thanks, reopen m2 and select the same reason. The unchanged words are back and Send produces a byte-identical second POST for m2. The submitted scope had no entry, so current === done is false and no empty scoped value shields m2 from the new fallback. Preserve m1 and its fallback while clearing m2. No other form was open at receipt, so the 579 exception does not apply. The four replacement cases failed on head across both platforms and both timely and late success. All four controls passed. Base 964d5afd passed 8/8, including preservation of m1's own scoped text. See inherit-head.log and inherit-base.log.",
+        "test": "data/f8-s/F-T-048-831.test.ts",
+        "decision": null
+      }
+    ]
+  }
+}

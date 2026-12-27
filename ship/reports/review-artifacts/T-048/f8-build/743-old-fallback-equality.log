@@ -1,0 +1,49 @@
+  console.info
+    F8 MUTANT LOADED 743-old-fallback-equality
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:1:9)
+
+FAIL __tests__/f8ReportWords.test.ts
+  ● 732/743: late success preserves another form's identical fallback draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report."
+    Received: ""
+
+      168 |   expect(t.box.draftFor(FRIEND, CHAT)).toBe("");
+      169 |   expect(t.box.draftFor(FRIEND, "profile\0")).toBe(WORDS);
+    > 170 |   expect(t.box.draft(FRIEND)).toBe(WORDS);
+          |                               ^
+      171 | });
+      172 |
+      173 | test("743: a late success clears identical words retyped in its own form and prevents resending", async () => {
+
+      at toBe (__tests__/f8ReportWords.test.ts:170:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 732/743: Close preserves another form's identical fallback draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report."
+    Received: ""
+
+      168 |   expect(t.box.draftFor(FRIEND, CHAT)).toBe("");
+      169 |   expect(t.box.draftFor(FRIEND, "profile\0")).toBe(WORDS);
+    > 170 |   expect(t.box.draft(FRIEND)).toBe(WORDS);
+          |                               ^
+      171 | });
+      172 |
+      173 | test("743: a late success clears identical words retyped in its own form and prevents resending", async () => {
+
+      at toBe (__tests__/f8ReportWords.test.ts:170:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 11 skipped, 13 total
+Snapshots:   0 total
+Time:        2.03 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".

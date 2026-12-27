@@ -1,0 +1,15 @@
+    S1 late false
+    S1 close false
+    S1 retry false
+    S1 call false
+FAIL ../../../../data/f8-o/w.test.ts
+  ● S1: nothing of the words is held after every report has ended, nor after a sign-out
+    expect(received).not.toContain(expected) // indexOf
+    Expected substring: not "He wrote this to me."
+    Received string:        "[[],[],[],[],[],[],[],[],[],[],[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",false]],[],[],[]]"
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 44 skipped, 45 total
+Snapshots:   0 total
+Time:        2.384 s
+Ran all test suites matching data/f8-o/w\.test with tests matching "S1".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

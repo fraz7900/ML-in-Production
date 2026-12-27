@@ -1,0 +1,38 @@
+  console.warn
+    F9 fault loaded: 200-stamp-pending-on-arrival
+
+      70 | };
+      71 |
+    > 72 | console.warn("F9 fault loaded: 200-stamp-pending-on-arrival");
+         |         ^
+      73 |
+
+      at Object.warn (src/viewmodel/askedRequests.ts:72:9)
+      at Object.require (src/screens/ProfileScreen.tsx:25:1)
+      at Object.require (__tests__/f9ProfileLines.test.ts:6:1)
+
+FAIL __tests__/f9ProfileLines.test.ts
+  ● 200: a newer empty read can undo a pending confirmation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      150 |   empty.resolve({ items: [] });
+      151 |   await second.app.pass(50);
+    > 152 |   expect(second.offered()).toBe(true);
+          |                            ^
+      153 | });
+      154 |
+      155 | test("200: a late older confirmation cannot lower the recorded read number", async () => {
+
+      at toBe (__tests__/f9ProfileLines.test.ts:152:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 7 skipped, 8 total
+Snapshots:   0 total
+Time:        4.143 s
+Ran all test suites within paths "__tests__/f9ProfileLines.test.ts".

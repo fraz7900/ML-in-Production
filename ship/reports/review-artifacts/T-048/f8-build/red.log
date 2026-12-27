@@ -1,0 +1,80 @@
+FAIL __tests__/f8ReportWords.test.ts
+  ● 761: a late success leaves edited words ready to send
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      86 |
+      87 |   expect(form.field().value).toBe(CHANGED);
+    > 88 |   expect(form.button("Send report").disabled).toBe(false);
+         |                                               ^
+      89 |   form.press("Send report");
+      90 |   expect(t.fetchImpl).toHaveBeenCalledTimes(2);
+      91 |   expect(JSON.parse(String(t.fetchImpl.mock.calls[1]![1]?.body))).toMatchObject({ text: CHANGED });
+
+      at Object.toBe (__tests__/f8ReportWords.test.ts:88:47)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 817: a call report answered after the form leaves queues one thanks
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: {"id": 1, "said": false}
+    Received: null
+
+      124 |   form.unmount();
+      125 |   await t.accept(0);
+    > 126 |   expect(t.box.getWaitingThanks()).toEqual({ id: 1, said: false });
+          |                                    ^
+      127 | });
+      128 |
+      129 | test.each(["late success", "Close"] as const)("732/743: %s preserves another form's identical fallback draft", async (end) => {
+
+      at Object.toEqual (__tests__/f8ReportWords.test.ts:126:36)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 732/743: late success preserves another form's identical fallback draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report."
+    Received: ""
+
+      145 |   expect(t.box.draftFor(FRIEND, CHAT)).toBe("");
+      146 |   expect(t.box.draftFor(FRIEND, "profile\0")).toBe(WORDS);
+    > 147 |   expect(t.box.draft(FRIEND)).toBe(WORDS);
+          |                               ^
+      148 | });
+      149 |
+
+      at toBe (__tests__/f8ReportWords.test.ts:147:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 732/743: Close preserves another form's identical fallback draft
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "The first report."
+    Received: ""
+
+      145 |   expect(t.box.draftFor(FRIEND, CHAT)).toBe("");
+      146 |   expect(t.box.draftFor(FRIEND, "profile\0")).toBe(WORDS);
+    > 147 |   expect(t.box.draft(FRIEND)).toBe(WORDS);
+          |                               ^
+      148 | });
+      149 |
+
+      at toBe (__tests__/f8ReportWords.test.ts:147:31)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       4 failed, 2 passed, 6 total
+Snapshots:   0 total
+Time:        2.397 s
+Ran all test suites within paths "__tests__/f8ReportWords.test.ts".
