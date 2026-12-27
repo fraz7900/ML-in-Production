@@ -1,0 +1,169 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=2 src/voice-question-off.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ❯ src/voice-question-off.test.ts (4 tests | 2 failed) 1086ms
+   ❯ voice friend-request prompt (4)
+     × refuses voice without a row, event or push and still delivers an ordinary question with calls off 189ms
+     × refuses the voice prompt before checking for an existing friendship with calls off 66ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  08:37:42
+   Duration  1.74s (tests 65%, transform 23%, import 12%)
+
+planted_fault_loaded=condition-omitted
+planted_fault_loaded=condition-omitted
+planted_fault_loaded=condition-omitted
+planted_fault_loaded=condition-omitted
+planted_fault_loaded=condition-omitted
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > refuses voice without a row, event or push and still delivers an ordinary question with calls off
+AssertionError: expected 201 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 201
+
+ ❯ src/voice-question-off.test.ts:34:36
+     32|
+     33|     const denied = await request(sender!, recipient!.accountId);
+     34|     expect.soft(denied.statusCode).toBe(400);
+       |                                    ^
+     35|     expect.soft(denied.json()).toEqual({ error: "invalid_request" });
+     36|     const stored = await suite.pool.query("SELECT id FROM friend_reque…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > refuses voice without a row, event or push and still delivers an ordinary question with calls off
+AssertionError: expected { …(7) } to deeply equal { error: 'invalid_request' }
+
+- Expected
++ Received
+
+  {
+-   "error": "invalid_request",
++   "createdAt": "2026-12-27T13:37:44.169Z",
++   "expiresAt": "2027-01-10T13:37:44.169Z",
++   "from": "acct_0Q98SU3JUxbRn-QPEkb1xM9d",
++   "id": "freq_GKHigQhUHkceOZxAPmlMIZfY",
++   "introPromptId": "voice_later",
++   "status": "pending",
++   "to": "acct_3vKOG9SADJiAiC0bKqTViyWu",
+  }
+
+ ❯ src/voice-question-off.test.ts:35:32
+     33|     const denied = await request(sender!, recipient!.accountId);
+     34|     expect.soft(denied.statusCode).toBe(400);
+     35|     expect.soft(denied.json()).toEqual({ error: "invalid_request" });
+       |                                ^
+     36|     const stored = await suite.pool.query("SELECT id FROM friend_reque…
+     37|       [sender!.accountId, recipient!.accountId]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > refuses voice without a row, event or push and still delivers an ordinary question with calls off
+AssertionError: expected [ Array(1) ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/voice-question-off.test.ts:38:30
+     36|     const stored = await suite.pool.query("SELECT id FROM friend_reque…
+     37|       [sender!.accountId, recipient!.accountId]);
+     38|     expect.soft(stored.rows).toHaveLength(0);
+       |                              ^
+     39|
+     40|     const allowed = await request(other!, recipient!.accountId, "ask_t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > refuses voice without a row, event or push and still delivers an ordinary question with calls off
+AssertionError: expected [ { …(7) }, { …(7) } ] to deeply equal [ { …(7) } ]
+
+- Expected
++ Received
+
+@@ -1,7 +1,16 @@
+  [
+    {
++     "createdAt": "2026-12-27T13:37:44.169Z",
++     "expiresAt": "2027-01-10T13:37:44.169Z",
++     "from": "acct_0Q98SU3JUxbRn-QPEkb1xM9d",
++     "id": "freq_GKHigQhUHkceOZxAPmlMIZfY",
++     "introPromptId": "voice_later",
++     "status": "pending",
++     "to": "acct_3vKOG9SADJiAiC0bKqTViyWu",
++   },
++   {
+      "createdAt": "2026-12-27T13:37:44.188Z",
+      "expiresAt": "2027-01-10T13:37:44.188Z",
+      "from": "acct_FloolXyBLRA8ufqFRfVNQ-fS",
+      "id": "freq_081CcpBN-pW5J-pPF8dHA4Cp",
+      "introPromptId": "ask_tea",
+
+ ❯ src/voice-question-off.test.ts:54:32
+     52|     const requestEvents = events.mock.calls.flatMap(([accounts, body])…
+     53|       accounts.includes(recipient!.accountId) && body.type === "friend…
+     54|     expect.soft(requestEvents).toEqual([allowed.json()]);
+       |                                ^
+     55|     expect(pushes.mock.calls.filter(([account, body]) =>
+     56|       account === recipient!.accountId && body.kind === "friend.reques…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > refuses voice without a row, event or push and still delivers an ordinary question with calls off
+AssertionError: expected [ [ …(2) ], [ …(2) ] ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/voice-question-off.test.ts:56:85
+     54|     expect.soft(requestEvents).toEqual([allowed.json()]);
+     55|     expect(pushes.mock.calls.filter(([account, body]) =>
+     56|       account === recipient!.accountId && body.kind === "friend.reques…
+       |                                                                                     ^
+     57|   });
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > refuses the voice prompt before checking for an existing friendship with calls off
+AssertionError: expected 409 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 409
+
+ ❯ src/voice-question-off.test.ts:77:31
+     75|
+     76|     const denied = await request(sender!, recipient!.accountId);
+     77|     expect(denied.statusCode).toBe(400);
+       |                               ^
+     78|     expect(denied.json()).toEqual({ error: "invalid_request" });
+     79|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=2 src/voice-question-off.test.ts
