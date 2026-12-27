@@ -4,7 +4,7 @@ import { createConnection, createServer, type Socket } from "node:net";
 import { setTimeout as pause } from "node:timers/promises";
 
 import { Redis } from "ioredis";
-import { expect, it, vi } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 
 import { buildApp, startServer } from "./app.js";
 import { createInvitation } from "./auth/invitations.js";
@@ -60,21 +60,50 @@ async function databaseProxy(databaseUrl: string) {
   };
 }
 
-// The ping of the maintenance onReady hook, held until the test answers it.
+// 601, 602 and 610 register each clean-up as they take its thing, so that a failure on any later line, also in buildApp(),
+// leaves nothing to the next case (F-T-051-655, 660). Vitest runs them newest first, and each even if another failed.
+async function takeDatabase() {
+  const suite = await isolatedDatabase();
+  onTestFinished(() => suite.close());
+  onTestFinished(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+  return suite;
+}
+
+// A wait that does not end fails and says so, before the case's 15 s end it with a bare time-out. The limit is above the
+// 10 s after which Fastify gives up on a hook and says why.
+function within(work: PromiseLike<unknown>, what: string, ms = 11_000) {
+  return Promise.race([work, pause(ms, undefined, { ref: false }).then(() => { throw new Error(`${what} did not end`); })]);
+}
+
+// The mocks go back first, and the close has a limit: one that does not end must not keep them from the next case.
+function takeApp(options: Parameters<typeof buildApp>[0]) {
+  const app = buildApp(options);
+  onTestFinished(async () => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    await within(app.close(), "the close", 3_000).catch(() => undefined); // 601's rejects by design
+  });
+  return app;
+}
+
+// The ping of the maintenance onReady hook, held until the test answers it. Taken after the app, to be answered before its
+// close.
 function heldPing() {
   let reach!: () => void;
   let answer!: () => void;
   const asked = new Promise<void>((resolve) => { reach = resolve; });
   const pong = new Promise<void>((resolve) => { answer = resolve; });
   vi.spyOn(Redis.prototype, "ping").mockImplementationOnce(async () => { reach(); await pong; return "PONG"; });
+  onTestFinished(() => answer());
   return { asked, answer };
 }
 
 it.skipIf(skipDbTests).each(["small cleaning", "erase loop"])(
   "601: a failing close of the %s keeps neither the other job nor the pools from closing, and is told",
   async (failing) => {
-    const suite = await isolatedDatabase();
+    const suite = await takeDatabase();
     const proxy = await databaseProxy(suite.config.DATABASE_URL);
+    onTestFinished(() => proxy.close());
     const closed: string[] = [];
     const told = (job: string) => {
       closed.push(job);
@@ -91,24 +120,18 @@ it.skipIf(skipDbTests).each(["small cleaning", "erase loop"])(
       return { ...loop, close: async () => { await loop.close(); told("erase loop"); } };
     });
     const config = readConfig({ DEPLOY_ENV: "test", DATABASE_URL: proxy.url, REDIS_URL: suite.config.REDIS_URL });
-    const app = buildApp({ config, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
-    try {
-      await app.ready();
-      expect(proxy.clients.size).toBeGreaterThan(0);
-      await expect(app.close()).rejects.toThrow(`${failing} close failed`);
-      expect(closed.sort()).toEqual(["erase loop", "small cleaning"]);
-      await expect.poll(() => proxy.clients.size).toBe(0);
-    } finally {
-      await app.close().catch(() => undefined); // it rejects by design: one job's close fails
-      vi.restoreAllMocks();
-      await proxy.close();
-      await suite.close();
-    }
+    const app = takeApp({ config, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
+    await app.ready();
+    // The readiness pool connects only when asked: the proxy then sees whether the close ends it (F-T-051-661).
+    expect((await app.inject("/readyz")).statusCode).toBe(200);
+    expect(proxy.clients.size).toBeGreaterThan(0);
+    await expect(within(app.close(), "the close")).rejects.toThrow(`${failing} close failed`);
+    expect(closed.sort()).toEqual(["erase loop", "small cleaning"]);
+    await expect.poll(() => proxy.clients.size).toBe(0);
   });
 
 it.skipIf(skipDbTests)("602: a start hook that goes on after the close began starts neither job", async () => {
-  const suite = await isolatedDatabase();
-  const ping = heldPing();
+  const suite = await takeDatabase();
   const started: string[] = [];
   const startSmallClean = smallClean.startSmallClean;
   vi.spyOn(smallClean, "startSmallClean").mockImplementation((...args) => {
@@ -122,54 +145,41 @@ it.skipIf(skipDbTests)("602: a start hook that goes on after the close began sta
   });
   // Fake timers only to make Fastify give up on the hook at once.
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
-  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
+  const app = takeApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
     maintenance: true });
-  try {
-    const starting = Promise.resolve(app.ready());
-    const ready = starting.then(() => "ready", () => "given up");
-    await Promise.race([ping.asked, starting]); // a start that fails before the ping shows its error here
-    await vi.advanceTimersByTimeAsync(11_000);
-    expect(await ready).toBe("given up");
-    vi.useRealTimers();
-    await app.close();
-    const intervals = vi.spyOn(globalThis, "setInterval");
-    ping.answer();
-    await new Promise((resolve) => setImmediate(resolve));
-    expect(started).toEqual([]);
-    expect(intervals).not.toHaveBeenCalled();
-  } finally {
-    vi.useRealTimers();
-    ping.answer();
-    vi.restoreAllMocks();
-    await app.close();
-    await suite.close();
-  }
+  const ping = heldPing();
+  const starting = Promise.resolve(app.ready());
+  const ready = starting.then(() => "ready", () => "given up");
+  // A start that fails before the ping shows its error here.
+  await within(Promise.race([ping.asked, starting]), "the start, up to its ping,");
+  await vi.advanceTimersByTimeAsync(11_000);
+  expect(await ready).toBe("given up");
+  vi.useRealTimers();
+  await within(app.close(), "the close");
+  const intervals = vi.spyOn(globalThis, "setInterval");
+  ping.answer();
+  await new Promise((resolve) => setImmediate(resolve));
+  expect(started).toEqual([]);
+  expect(intervals).not.toHaveBeenCalled();
 });
 
 it.skipIf(skipDbTests)("610: a plain close during the ping leaves no interval behind", async () => {
-  const suite = await isolatedDatabase();
-  const ping = heldPing();
+  const suite = await takeDatabase();
   const intervals = vi.spyOn(globalThis, "setInterval");
-  const app = buildApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
+  const app = takeApp({ config: suite.config, pool: suite.pool, redisPrefix: suite.redisPrefix, media: idleMedia,
     maintenance: true });
-  try {
-    const starting = Promise.resolve(app.ready());
-    const ready = starting.catch(() => undefined);
-    await Promise.race([ping.asked, starting]); // a start that fails before the ping shows its error here
-    const closing = app.close();
-    await pause(200);
-    const before = intervals.mock.results.length;
-    ping.answer();
-    await Promise.all([ready, closing]);
-    const timers = intervals.mock.results.map((result) => result.value as NodeJS.Timeout & { _destroyed: boolean });
-    expect(timers.length, "the hook went on and started its intervals").toBeGreaterThan(before);
-    expect(timers.filter((timer) => !timer._destroyed)).toEqual([]);
-  } finally {
-    ping.answer();
-    vi.restoreAllMocks();
-    await app.close();
-    await suite.close();
-  }
+  const ping = heldPing();
+  const starting = Promise.resolve(app.ready());
+  // A start that fails before the ping shows its error here.
+  await within(Promise.race([ping.asked, starting]), "the start, up to its ping,");
+  const closing = app.close();
+  await pause(200);
+  const before = intervals.mock.results.length;
+  ping.answer();
+  await within(Promise.all([starting, closing]), "the start and its close"); // also a failure after the ping (F-T-051-662)
+  const timers = intervals.mock.results.map((result) => result.value as NodeJS.Timeout & { _destroyed: boolean });
+  expect(timers.length, "the hook went on and started its intervals").toBeGreaterThan(before);
+  expect(timers.filter((timer) => !timer._destroyed)).toEqual([]);
 });
 
 it.skipIf(skipDbTests)("J5a starts, recovers, and closes both maintenance jobs on one pool", async () => {
