@@ -173,28 +173,31 @@ describe.skipIf(skipDbTests)("entry point (requires local Postgres and Redis; YA
   beforeAll(async () => { db = await isolatedDatabase(); }, 15_000);
   afterAll(async () => { await db?.close(); });
   it("591: a Redis ping that finishes after close starts no maintenance timers", async () => {
-    const pinged = Promise.withResolvers<void>();
-    const pong = Promise.withResolvers<string>();
-    vi.spyOn(Redis.prototype, "ping").mockImplementationOnce(() => {
-      pinged.resolve();
-      return pong.promise;
+    let reachPing!: () => void;
+    let releasePing!: () => void;
+    const pinged = new Promise<void>((resolve) => { reachPing = resolve; });
+    const pong = new Promise<void>((resolve) => { releasePing = resolve; });
+    vi.spyOn(Redis.prototype, "ping").mockImplementationOnce(async () => {
+      reachPing();
+      await pong;
+      return "PONG";
     });
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
     const app = buildApp({ config: db.config, pool: db.pool, maintenance: true, redisPrefix: db.redisPrefix });
     try {
       const ready = Promise.resolve(app.ready()).catch((error: unknown) => error);
-      await pinged.promise;
+      await pinged;
       await vi.advanceTimersByTimeAsync(11_000);
       expect(await ready).toMatchObject({ code: "FST_ERR_HOOK_TIMEOUT" });
       vi.useRealTimers();
       vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
       await app.close();
       const timers = vi.spyOn(globalThis, "setInterval");
-      pong.resolve("PONG");
+      releasePing();
       await new Promise<void>((resolve) => setImmediate(resolve));
       expect(timers).not.toHaveBeenCalled();
     } finally {
-      pong.resolve("PONG");
+      releasePing();
       vi.restoreAllMocks();
       vi.useRealTimers();
       await app.close();

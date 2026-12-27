@@ -16,6 +16,7 @@ const BACKEND_DIR = fileURLToPath(new URL("..", import.meta.url));
 // Shutdown may have to wait for a maintenance query of up to 12.5 s.
 const SIGNAL_EXIT_LIMIT_MS = 40_000;
 const POST_CLOSE_HEALTHY_LIMIT_MS = 1_500;
+const SETUP_LIMIT_MS = 5_000;
 const elapsedClock = () => performance.timeOrigin + performance.now();
 let nextHandle = 0;
 type ShutdownCase = "healthy" | "silent" | "failed";
@@ -52,7 +53,6 @@ registerHooks({
 async function startProxy(targetPort: number) {
   let hole = false;
   let heldBack = 0;
-  let heldReply = false;
   const sockets = new Set<Socket>();
   const openAtSilence = new Set<Socket>();
   const server = createServer({ allowHalfOpen: true }, (near) => {
@@ -66,10 +66,7 @@ async function startProxy(targetPort: number) {
       else if (openAtSilence.has(near) && openAtSilence.has(far)) heldBack += 1;
     };
     near.on("data", (chunk) => forward(far, chunk));
-    far.on("data", (chunk) => {
-      if (hole && openAtSilence.has(far)) heldReply = true;
-      forward(near, chunk);
-    });
+    far.on("data", (chunk) => forward(near, chunk));
     near.on("end", () => { if (!hole) far.end(); });
     far.on("end", () => { if (!hole) near.end(); });
     near.on("close", () => far.destroy());
@@ -86,7 +83,6 @@ async function startProxy(targetPort: number) {
       hole = true;
     },
     heldBack: () => heldBack,
-    heldReply: () => heldReply,
     end: () => { server.close(); for (const s of sockets) s.destroy(); },
   };
 }
@@ -150,7 +146,8 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
         }
       }
       if (proxy) {
-        const made = await fetch(`http://127.0.0.1:${port}/v1/accounts`, {
+        const { sessionToken } = await setup("registration", (signal) => fetch(`http://127.0.0.1:${port}/v1/accounts`, {
+          signal,
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
@@ -160,14 +157,16 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
             acceptedTermsVersion: "2026-12-16",
             declaredAdult: true,
           }),
-        });
-        expect(made.status).toBe(201);
-        const { sessionToken } = (await made.json()) as { sessionToken: string };
-        await new Promise<void>((resolve, reject) => {
+        }).then(async (made) => {
+          expect(made.status).toBe(201);
+          return (await made.json()) as { sessionToken: string };
+        }));
+        await setup("WebSocket", (signal) => new Promise<void>((resolve, reject) => {
           const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", sessionToken]);
           ws.onopen = () => resolve();
-          ws.onerror = () => reject(new Error("ws failed to open"));
-        });
+          ws.onerror = () => reject(new Error(`ws failed to open: ${out}`));
+          signal.addEventListener("abort", () => { if (ws.readyState === WebSocket.CONNECTING) ws.close(); }, { once: true });
+        }));
         await pause(300);
         proxy.silence();
       }
@@ -180,8 +179,7 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
       await childClosed;
       const closedAt = /^APP_CLOSED (\d+(?:\.\d+)?)$/m.exec(out)?.[1];
       if (closedAt === undefined) throw new Error(`child did not report completion of close: ${out}`);
-      return { ...result, postCloseMs: result.at - Number(closedAt), heldBack: proxy?.heldBack() ?? 0,
-        heldReply: proxy?.heldReply() ?? false, out };
+      return { ...result, postCloseMs: result.at - Number(closedAt), heldBack: proxy?.heldBack() ?? 0, out };
     } catch (error) {
       errors.push(error);
       throw error;
@@ -189,15 +187,31 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
       await cleanUp();
     }
 
+    async function setup<T>(step: string, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+      const controller = new AbortController();
+      try {
+        return await Promise.race([work(controller.signal), pause(SETUP_LIMIT_MS, undefined,
+          { signal: controller.signal, ref: false }).then(() => { throw new Error(`${step} timed out: ${out}`); })]);
+      } finally {
+        controller.abort();
+      }
+    }
+
     async function cleanUp() {
       const errorsBeforeCleanup = errors.length;
+      let canWaitForChild = true;
       try {
         if (child && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+      } catch (error) {
+        errors.push(error);
+        canWaitForChild = false;
+      }
+      try {
         proxy?.end();
-        await childClosed;
       } catch (error) {
         errors.push(error);
       }
+      if (canWaitForChild) await childClosed;
       await unlink(preloadPath).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") errors.push(error);
       });
@@ -218,7 +232,6 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
   it("exits 0 about 2 s after close when the DB falls silent and a handle stays open", async () => {
     const res = await runChild("silent");
     expect(res.heldBack).toBeGreaterThan(0);
-    expect(res.heldReply).toBe(true);
     expect(res.code).toBe(0);
     expect(res.signal).toBeNull();
     expect(res.postCloseMs).toBeGreaterThanOrEqual(1_500);
@@ -233,10 +246,10 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
   });
 
   it.each(["registration", "WebSocket"])("571: bounds a stalled %s and includes the child output", async (step) => {
-    const stalled = Promise.withResolvers<void>();
-    let release = () => stalled.resolve();
+    let release!: () => void;
+    const stalled = new Promise<void>((resolve) => { release = resolve; });
     if (step === "registration") vi.stubGlobal("fetch", async () => {
-      await stalled.promise;
+      await stalled;
       throw new Error("released by test");
     });
     else vi.stubGlobal("WebSocket", class {

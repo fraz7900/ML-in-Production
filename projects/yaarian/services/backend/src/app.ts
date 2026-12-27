@@ -401,6 +401,7 @@ export function buildApp(options: Options = {}) {
       await redis.ping().catch(() => {
         throw Object.assign(new Error("redis_unreachable"), { startupCode: "redis_unreachable" });
       });
+      if (closing) return;
       timer = setInterval(() => {
         if (maintenance) return;
         maintenance = (async () => {

@@ -5,7 +5,7 @@
 export type LockKind = "row-lock" | "advisory-session" | "advisory-xact" | "helper-call" | "implicit-update";
 
 export interface LockSite { file: string; line: number; kind: LockKind; text: string }
-export interface RuleViolation { rule: string; file: string; line: number; text: string }
+export interface RuleViolation { rule: string; file: string; line: number; text: string; note?: string }
 interface Segment { file: string; name: string; line: number; text: string }
 
 const OLD_HELPERS = ["lockAccounts", "lockFriendship", "lockActiveFriendship", "activeFriendship", "lockCall"];
@@ -655,38 +655,46 @@ export function s0Violations(sources: ReadonlyMap<string, string>): RuleViolatio
   }
   // Shared table-text scanner for T-051 invitations and T-052 account_erasures (F-T-051-83, 227, 522).
   const unescaped = (sql: string) => sql.replace(/\\\r?\n/g, "").replace(/\\[nrtfv]/g, " ");
-  const mentionsTable = (code: string, table: string) =>
-    // SQL comment markers in quoted values can hide statements from the stripped reading.
-    [...sqlStatements(code, unescaped), ...sqlStatements(code, (sql) => unescaped(stripSqlComments(sql)))]
+  // The scan can read comment words as SQL, so put notes in a // comment outside the SQL.
+  const mentionsTable = (code: string, table: string, prepare: (sql: string) => string) =>
+    sqlStatements(code, prepare)
       .filter(({ text }) => new RegExp(`\\b${table}\\b`, "i").test(text) && !/^\.{1,2}\/[\w./-]+$/.test(text));
   const ERASURE_READ_INSERT_FILES = new Set([
     "auth/delete-account.ts", "staff/codes.ts", "staff/read.ts", "staff/decide.ts",
     "safety/erase/ended.ts", "safety/erase/main.ts",
   ]);
   const ERASURE_WRITE_SQL = /\b(?:UPDATE|DELETE|TRUNCATE|MERGE)\b|\bON\s+CONFLICT\b[\s\S]*\bDO\s+UPDATE\b/i;
+  const ERASURE_READ_ONLY = new Set(["safety/erase/ended.ts", "safety/erase/main.ts", "staff/read.ts"]);
   // The staff bio update reads the tombstone through this exact predicate.
   const ERASURE_EXISTS_READ = /\bEXISTS\s*\(\s*SELECT\s+1\s+FROM\s+account_erasures\s+WHERE\s+account_id\s*=\s*\$\d+\s*\)/gi;
 
   // T-051 H10: a code's row is taken only by claimInvitation, in a registration and before the insert of its account.
   for (const [file, source] of sources) {
     const code = stripComments(source);
-    const touched = mentionsTable(code, "invitations").length > 0;
-    if (file !== "auth/invitations.ts" && (touched || (file !== "auth/replace.ts" && /\bclaimInvitation\b/.test(code)))) {
-      out.push({ rule: "T-051 the invitations table outside auth/invitations.ts and the registration", file, line: 0, text: file });
+    const tableHit = (table: string, rule: string, matches: (text: string) => boolean = () => true) => {
+      const hits = (prepare: (sql: string) => string) => mentionsTable(code, table, prepare).some(({ text }) => matches(text));
+      const stripped = hits((sql) => unescaped(stripSqlComments(sql)));
+      // SQL comment markers in quoted values can hide statements from the stripped reading.
+      if (stripped || hits(unescaped)) out.push({ rule, file, line: 0, text: file, ...(!stripped && {
+        note: "Only the reading that keeps SQL comments found this hit, so put notes in a // comment outside the SQL.",
+      }) });
+    };
+    if (file !== "auth/invitations.ts") {
+      const rule = "T-051 the invitations table outside auth/invitations.ts and the registration";
+      if (file !== "auth/replace.ts" && /\bclaimInvitation\b/.test(code)) out.push({ rule, file, line: 0, text: file });
+      else tableHit("invitations", rule);
     }
-    const erasureHits = mentionsTable(code, "account_erasures");
-    if (erasureHits.length === 0) continue;
     if (file === "auth/small-clean.ts") {
-      if (erasureHits.some(({ text }) => ERASURE_WRITE_SQL.test(text) && !/FOR\s+UPDATE\s+SKIP\s+LOCKED/i.test(text))) {
-        out.push({ rule: "T-052 account_erasures update without FOR UPDATE SKIP LOCKED", file, line: 0, text: file });
-      }
+      tableHit("account_erasures", "T-052 account_erasures update without FOR UPDATE SKIP LOCKED",
+        (text) => ERASURE_WRITE_SQL.test(text) && !/FOR\s+UPDATE\s+SKIP\s+LOCKED/i.test(text));
     } else if (!ERASURE_READ_INSERT_FILES.has(file)) {
-      out.push({ rule: "T-052 account_erasures outside allowed files", file, line: 0, text: file });
-    } else if (erasureHits.some(({ text }) => {
-      const remaining = text.replace(ERASURE_EXISTS_READ, "");
-      return /\baccount_erasures\b/i.test(remaining) && ERASURE_WRITE_SQL.test(remaining);
-    })) {
-      out.push({ rule: "T-052 account_erasures mutated outside auth/small-clean.ts", file, line: 0, text: file });
+      tableHit("account_erasures", "T-052 account_erasures outside allowed files");
+    } else {
+      tableHit("account_erasures", "T-052 account_erasures mutated outside auth/small-clean.ts", (text) => {
+        const remaining = text.replace(ERASURE_EXISTS_READ, "");
+        return /\baccount_erasures\b/i.test(remaining) &&
+          (ERASURE_WRITE_SQL.test(remaining) || (ERASURE_READ_ONLY.has(file) && /\bINSERT\b/i.test(remaining)));
+      });
     }
   }
   const registration = all.find((segment) => segment.file === "auth/replace.ts" && segment.name === "attempt");

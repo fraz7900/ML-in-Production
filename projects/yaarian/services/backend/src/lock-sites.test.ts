@@ -169,7 +169,7 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     expect(sites.some((site) => site.file === "db.ts" && site.kind === "row-lock")).toBe(false);
     expect(sites.some((site) => site.file === "consent/routes.ts" && site.kind === "row-lock")).toBe(true);
     expect(sites.some((site) => site.file === "rooms/media.ts" && site.kind === "advisory-session")).toBe(true);
-    const lines = violations.map(({ rule, file, line }) => `${rule}: ${file}:${line}`);
+    const lines = violations.map(({ rule, file, line, note }) => `${rule}: ${file}:${line}${note ? ` ${note}` : ""}`);
     process.stdout.write(`\n[T-029 S0 scan] ${sites.length} lock sites, ${lines.length} S0 violations (` +
       `${FENCE_LANDED ? "enforced" : "report only"})\n${lines.join("\n")}\n` +
       `${process.env.YAARIAN_LOCK_SCAN_REPORT === "1" ? `${sites.map((s) => `${s.file}:${s.line} ${s.kind} ${s.text}`).join("\n")}\n` : ""}`);
@@ -231,12 +231,18 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
   it.each(["safety/erase/ended.ts", "safety/erase/main.ts", "staff/read.ts"])(
     "590: rejects a tombstone insert in read-only %s",
     (file) => {
-      const sql = 'await db.query("INSERT INTO account_erasures (account_id) VALUES ($1)");';
-      expect(s0Violations(fenced({ [file]: sql }))).toContainEqual(expect.objectContaining({
-        file, rule: expect.stringContaining("account_erasures"),
-      }));
-      for (const writer of ["auth/delete-account.ts", "staff/codes.ts"]) {
-        expect(s0Violations(fenced({ [writer]: sql }))).toEqual([]);
+      for (const sql of [
+        "INSERT INTO account_erasures (account_id) VALUES ($1)",
+        'INSERT INTO "account_erasures" (account_id) VALUES ($1)',
+        "WITH added AS (INSERT INTO /* tombstone */ account_erasures (account_id) VALUES ($1) RETURNING account_id) SELECT * FROM added",
+      ]) {
+        const code = `await db.query(\`${sql}\`);`;
+        expect.soft(s0Violations(fenced({ [file]: code })), sql).toContainEqual(expect.objectContaining({
+          file, rule: expect.stringContaining("account_erasures"),
+        }));
+        for (const writer of ["auth/delete-account.ts", "staff/codes.ts"]) {
+          expect(s0Violations(fenced({ [writer]: code })), sql).toEqual([]);
+        }
       }
     },
   );
