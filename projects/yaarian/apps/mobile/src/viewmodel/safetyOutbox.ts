@@ -272,20 +272,23 @@ export class SafetyOutbox implements ScopeOwned {
     const key = keyOf(request);
     const draft = this.submittedDrafts.get(key);
     this.submittedDrafts.delete(key);
-    if (draft === undefined) return;
     const scopeKey = draftKeyOf(request.report);
     const current = this.scopedDrafts.get(scopeKey);
-    // Identical words retyped in the sending form are also covered by a successful receipt.
-    const done = sent && current?.words.trim() === request.report.text ? current : draft;
-    if (current === done) this.scopedDrafts.set(scopeKey, { words: "" });
     const person = request.report.targetAccountId;
+    const fallback = this.drafts.get(person);
+    // An empty scoped entry keeps an accepted form from inheriting the same words again.
+    const clearScoped = sent
+      ? (current ?? fallback)?.words.trim() === request.report.text
+      : draft !== undefined && current === draft;
+    if (clearScoped) this.scopedDrafts.set(scopeKey, { words: "" });
     const shownMsg = this.openMessageForm.get(person);
     if (shownMsg !== undefined && request.report.messageId !== undefined && shownMsg !== request.report.messageId) return;
-    if (this.drafts.get(person) === done) this.forgetDraft(person);
+    if (fallback !== undefined && (fallback === draft || (sent && clearScoped && fallback === current))) this.forgetDraft(person);
   }
 
   /** An attempt failed. Once an answer left the fate of a request open, it stays open. */
   failed(request: SafetyRequest, error: unknown): void {
+    if (this.closed) return;
     const key = keyOf(request);
     this.refused.set(key, this.refused.get(key) !== false && refusedAsItIs(request, error));
   }

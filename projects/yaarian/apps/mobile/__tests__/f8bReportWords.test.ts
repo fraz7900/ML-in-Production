@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { ApiClient, SAFETY_ANSWER_LIMIT_MS } from "../src/api/client";
 import { EventBus } from "../src/events/bus";
-import { SafetyPanel } from "../src/ui/ReportPanel";
+import { REPORT_THANKS_TEXT, SafetyPanel } from "../src/ui/ReportPanel";
 import { ReportWords } from "../src/ui/ReportWords";
 import { SafetyOutbox } from "../src/viewmodel/safetyOutbox";
 import { FRIEND, jsonResponse } from "../test-support/fixtures";
@@ -34,6 +34,7 @@ interface Props {
   value?: string;
   onChange?: (value: string) => void;
   disabled?: boolean;
+  text?: string | null;
 }
 
 function elements(node: unknown): React.ReactElement<Props>[] {
@@ -205,4 +206,40 @@ test("837 S1: a report that times out after sign-out leaves no text in the close
   await t.timeout();
   await t.answer(0);
   expect(held()).not.toContain(WORDS);
+});
+
+test("838 I1: a receipt clears the fallback that the sending form inherited", async () => {
+  const t = world();
+  const profile = t.form("profile");
+  profile.type(WORDS);
+  profile.unmount();
+  const inherited = t.form("m1");
+  expect(inherited.words()).toBe(WORDS);
+  inherited.press("Send report");
+  expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+  await t.timeout();
+  await t.answer(0);
+  expect([t.draft("m1"), t.box.draft(FRIEND), t.draft("profile")]).toEqual(["", "", WORDS]);
+});
+
+test("838 X1: an on-time call report is thanked by its open form exactly once", async () => {
+  const { t, form } = sent("call", "");
+  const queueThanks = jest.spyOn(t.box, "queueThanks");
+  await t.answer(0);
+  expect(form.tree().filter(({ props }) => props.text === REPORT_THANKS_TEXT)).toHaveLength(1);
+  expect(queueThanks).not.toHaveBeenCalled();
+  expect(t.box.getWaitingThanks()).toBeNull();
+});
+
+test("838 L4: after a late receipt, retyping the sent words does not enable another send", async () => {
+  const { t, form } = sent("chat");
+  await t.timeout();
+  form.type(CHANGED);
+  expect(form.words()).toBe(CHANGED);
+  await t.answer(0);
+  expect(form.button("Send report")?.disabled).toBe(false);
+  form.type(WORDS);
+  expect(form.button("Send report")?.disabled).toBe(true);
+  form.press("Send report");
+  expect(t.fetchImpl).toHaveBeenCalledTimes(1);
 });
