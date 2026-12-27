@@ -1,5 +1,5 @@
 // T-051 (F-T-051-490/531/542): src/index.ts exits with the right status and bounds the time after close.
-import { spawn, type ChildProcess } from "node:child_process";
+import { ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
 import { connect, createServer, type Socket } from "node:net";
@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "./test-db.js";
 
@@ -16,7 +16,9 @@ const BACKEND_DIR = fileURLToPath(new URL("..", import.meta.url));
 // Shutdown may have to wait for a maintenance query of up to 12.5 s.
 const SIGNAL_EXIT_LIMIT_MS = 40_000;
 const POST_CLOSE_HEALTHY_LIMIT_MS = 1_500;
+const SETUP_LIMIT_MS = 5_000;
 const elapsedClock = () => performance.timeOrigin + performance.now();
+let nextHandle = 0;
 type ShutdownCase = "healthy" | "silent" | "failed";
 
 // Instrument the real app's close promise in the child. A referenced timer makes the fallback necessary.
@@ -101,7 +103,7 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
   beforeAll(async () => { suite = await isolatedDatabase(); }, 30_000);
   afterAll(async () => { await suite?.close(); }, 15_000);
 
-  async function runChild(mode: ShutdownCase) {
+  async function runChild(mode: ShutdownCase, observeProxy?: (proxy: Awaited<ReturnType<typeof startProxy>>) => void) {
     const dbUrl = new URL(suite.config.DATABASE_URL);
     const port = await freePort();
     const folder = await mkdtemp(join(tmpdir(), "yaarian-j3h-"));
@@ -115,6 +117,7 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
       await writeFile(preloadPath, preload);
       if (mode === "silent") {
         proxy = await startProxy(Number(dbUrl.port || 5432));
+        observeProxy?.(proxy);
         dbUrl.port = String(proxy.port);
       }
       child = spawn(process.execPath, ["--import", "tsx", "--import", preloadPath, "src/index.ts"], {
@@ -143,24 +146,27 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
         }
       }
       if (proxy) {
-        const made = await fetch(`http://127.0.0.1:${port}/v1/accounts`, {
+        const { sessionToken } = await setup("registration", (signal) => fetch(`http://127.0.0.1:${port}/v1/accounts`, {
+          signal,
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             installId: randomUUID(),
-            handle: "jhshutdown",
+            handle: `jhshutdown${++nextHandle}`,
             clientVersion: "2.0.0",
             acceptedTermsVersion: "2026-12-16",
             declaredAdult: true,
           }),
-        });
-        expect(made.status).toBe(201);
-        const { sessionToken } = (await made.json()) as { sessionToken: string };
-        await new Promise<void>((resolve, reject) => {
+        }).then(async (made) => {
+          expect(made.status).toBe(201);
+          return (await made.json()) as { sessionToken: string };
+        }));
+        await setup("WebSocket", (signal) => new Promise<void>((resolve, reject) => {
           const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, ["yaarian.v1", sessionToken]);
           ws.onopen = () => resolve();
-          ws.onerror = () => reject(new Error("ws failed to open"));
-        });
+          ws.onerror = () => reject(new Error(`ws failed to open: ${out}`));
+          signal.addEventListener("abort", () => { if (ws.readyState === WebSocket.CONNECTING) ws.close(); }, { once: true });
+        }));
         await pause(300);
         proxy.silence();
       }
@@ -181,15 +187,31 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
       await cleanUp();
     }
 
+    async function setup<T>(step: string, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+      const controller = new AbortController();
+      try {
+        return await Promise.race([work(controller.signal), pause(SETUP_LIMIT_MS, undefined,
+          { signal: controller.signal, ref: false }).then(() => { throw new Error(`${step} timed out: ${out}`); })]);
+      } finally {
+        controller.abort();
+      }
+    }
+
     async function cleanUp() {
       const errorsBeforeCleanup = errors.length;
+      let canWaitForChild = true;
       try {
         if (child && child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+      } catch (error) {
+        errors.push(error);
+        canWaitForChild = false;
+      }
+      try {
         proxy?.end();
-        await childClosed;
       } catch (error) {
         errors.push(error);
       }
+      if (canWaitForChild) await childClosed;
       await unlink(preloadPath).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") errors.push(error);
       });
@@ -222,4 +244,92 @@ describe.skipIf(skipDbTests)("T-051 J3g index.ts shutdown exit (F-T-051-490)", {
     expect(res.signal).toBeNull();
     expect(res.out.split("\n")).toContain('{"error":"runtime_failed"}');
   });
+
+  it.each(["registration", "WebSocket"])("571: bounds a stalled %s and includes the child output", async (step) => {
+    let release!: () => void;
+    const stalled = new Promise<void>((resolve) => { release = resolve; });
+    // F-T-051-611: the limit on the stalled step counts from its start; the child has its own 20 s before that.
+    let begin!: () => void;
+    const begun = new Promise<void>((resolve) => { begin = resolve; });
+    // F-T-051-612: whether the step that ran out of time was also told to stop.
+    let cancelled = () => false;
+    if (step === "registration") vi.stubGlobal("fetch", async (_url: string, init: { signal: AbortSignal }) => {
+      cancelled = () => init.signal.aborted;
+      begin();
+      await stalled;
+      throw new Error("released by test");
+    });
+    else vi.stubGlobal("WebSocket", class {
+      static CONNECTING = 0;
+      readyState = 0;
+      onerror?: () => void;
+      close() { cancelled = () => true; }
+      constructor() { release = () => this.onerror?.(); begin(); }
+    });
+    const run = runChild("silent").catch((error: unknown) => error);
+    try {
+      await Promise.race([begun, run]);
+      const error = await Promise.race([run, pause(12_000, null, { ref: false })]);
+      expect(error).toBeInstanceOf(Error);
+      expect(String(error)).toContain(`${step} timed out`);
+      expect(String(error)).toContain('{"commit":');
+      expect(cancelled()).toBe(true);
+    } finally {
+      release();
+      vi.unstubAllGlobals();
+      await run;
+    }
+  }, 45_000); // 20 s to start, 5 s for the step before, 12 s for the stalled one, the rest for the clean-up.
+
+  it("582: attempts proxy cleanup after a kill error and reports both errors in order", async () => {
+    const stop = ChildProcess.prototype.kill;
+    const setupError = new Error("registration failed");
+    const killError = new Error("kill failed");
+    const proxyError = new Error("proxy close failed");
+    let closeProxy: (() => void) | undefined;
+    vi.stubGlobal("fetch", () => Promise.reject(setupError));
+    vi.spyOn(ChildProcess.prototype, "kill").mockImplementationOnce(function (this: ChildProcess) {
+      stop.call(this, "SIGKILL");
+      throw killError;
+    });
+    try {
+      const error = await runChild("silent", (proxy) => {
+        closeProxy = proxy.end;
+        vi.spyOn(proxy, "end").mockImplementationOnce(() => { closeProxy!(); closeProxy = undefined; throw proxyError; });
+      }).catch((error: unknown) => error);
+      expect(error).toMatchObject({ errors: [setupError, killError, proxyError] });
+    } finally {
+      closeProxy?.();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("612: does not wait for a child that a failed kill left alive", async () => {
+    const stop = ChildProcess.prototype.kill;
+    const setupError = new Error("registration failed");
+    const killError = new Error("kill failed");
+    let begin!: () => void;
+    const begun = new Promise<void>((resolve) => { begin = resolve; });
+    vi.stubGlobal("fetch", () => Promise.reject(setupError));
+    const kill = vi.spyOn(ChildProcess.prototype, "kill").mockImplementationOnce(() => { begin(); throw killError; });
+    const run = runChild("silent").catch((error: unknown) => error);
+    try {
+      await Promise.race([begun, run]);
+      const error = await Promise.race([run, pause(5_000, null, { ref: false })]);
+      expect(error).toMatchObject({ errors: [setupError, killError] });
+      const living = kill.mock.contexts[0] as ChildProcess;
+      expect([living.exitCode, living.signalCode]).toEqual([null, null]);
+    } finally {
+      const living = kill.mock.contexts[0] as ChildProcess | undefined;
+      if (living && living.exitCode === null && living.signalCode === null) {
+        const ended = new Promise((resolve) => living.once("close", resolve));
+        stop.call(living, "SIGKILL");
+        await ended;
+      }
+      await run;
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  }, 40_000);
 });

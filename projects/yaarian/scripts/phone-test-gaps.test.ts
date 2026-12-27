@@ -40,7 +40,7 @@ beforeEach(() => {
 
 afterEach(() => {
   // In place: a child without `env` may get the real environment, which assigning `process.env` leaves behind.
-  for (const key of Object.keys(process.env)) if (!(key in savedEnv)) delete process.env[key];
+  for (const key of Object.keys(process.env)) if (!Object.hasOwn(savedEnv, key)) delete process.env[key];
   Object.assign(process.env, savedEnv);
   rmSync(dir, { recursive: true, force: true });
 });

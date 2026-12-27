@@ -169,7 +169,7 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     expect(sites.some((site) => site.file === "db.ts" && site.kind === "row-lock")).toBe(false);
     expect(sites.some((site) => site.file === "consent/routes.ts" && site.kind === "row-lock")).toBe(true);
     expect(sites.some((site) => site.file === "rooms/media.ts" && site.kind === "advisory-session")).toBe(true);
-    const lines = violations.map(({ rule, file, line }) => `${rule}: ${file}:${line}`);
+    const lines = violations.map(({ rule, file, line, note }) => `${rule}: ${file}:${line}${note ? ` ${note}` : ""}`);
     process.stdout.write(`\n[T-029 S0 scan] ${sites.length} lock sites, ${lines.length} S0 violations (` +
       `${FENCE_LANDED ? "enforced" : "report only"})\n${lines.join("\n")}\n` +
       `${process.env.YAARIAN_LOCK_SCAN_REPORT === "1" ? `${sites.map((s) => `${s.file}:${s.line} ${s.kind} ${s.text}`).join("\n")}\n` : ""}`);
@@ -225,6 +225,46 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     const source = fenced({ [file]: `await db.query(${JSON.stringify(sql)});` });
     expect(s0Violations(source)).toContainEqual(expect.objectContaining({
       file, rule: expect.stringContaining("account_erasures"),
+    }));
+  });
+
+  it.each(["safety/erase/ended.ts", "safety/erase/main.ts", "staff/read.ts"])(
+    "590: rejects a tombstone insert in read-only %s",
+    (file) => {
+      for (const sql of [
+        "INSERT INTO account_erasures (account_id) VALUES ($1)",
+        'INSERT INTO "account_erasures" (account_id) VALUES ($1)',
+        "WITH added AS (INSERT INTO /* tombstone */ account_erasures (account_id) VALUES ($1) RETURNING account_id) SELECT * FROM added",
+        "insert into account_erasures (account_id) values ($1)",
+        "Insert Into Account_Erasures (account_id) Values ($1)",
+      ]) {
+        const code = `await db.query(\`${sql}\`);`;
+        expect.soft(s0Violations(fenced({ [file]: code })), sql).toContainEqual(expect.objectContaining({
+          file, rule: expect.stringContaining("account_erasures"),
+        }));
+        for (const writer of ["auth/delete-account.ts", "staff/codes.ts"]) {
+          expect(s0Violations(fenced({ [writer]: code })), sql).toEqual([]);
+        }
+      }
+    },
+  );
+
+  it.each([
+    ["calls/routes.ts", "SELECT 1 /* invitations */", "SELECT 1 FROM invitations"],
+    ["staff/read.ts", "SELECT 1 FROM account_erasures /* no UPDATE */", "DELETE FROM account_erasures"],
+    ["auth/small-clean.ts", "UPDATE account_erasures SET sign_in_hash = NULL FOR UPDATE /* no wait */ SKIP LOCKED",
+      "UPDATE account_erasures SET sign_in_hash = NULL"],
+  ])("570/580: explains a comment-sensitive violation in %s", (file, commentOnly, both) => {
+    const scan = (sql: string) => s0Violations(fenced({ [file]: `await db.query(\`${sql}\`);` }));
+    expect(scan(commentOnly)).toContainEqual(expect.objectContaining({ file, note: expect.stringContaining("//") }));
+    expect(scan(both)).toContainEqual(expect.objectContaining({ file }));
+    expect(scan(both).find((hit) => hit.file === file)).not.toHaveProperty("note");
+  });
+
+  it("613: words the note as a condition, as the statement behind a quoted comment mark is real", () => {
+    const code = "await db.query(`SELECT '--'; DELETE FROM account_erasures`);";
+    expect(s0Violations(fenced({ "staff/read.ts": code }))).toContainEqual(expect.objectContaining({
+      file: "staff/read.ts", note: expect.stringContaining("if it is a note"),
     }));
   });
 

@@ -22,7 +22,7 @@ export function readFixtures() {
 
   async function account(line: string | null = null, status = "active"): Promise<Account> {
     const id = newOpaqueId("acct");
-    const handle = `h${++made}_${id.slice(-6)}`;
+    const handle = `h${++made}_${id.slice(-6).replace(/[^A-Za-z]/g, "x")}`; // DisplayHandle: no "-", few digits
     await sql(`INSERT INTO accounts (id, handle, terms_version, declared_adult, line_id, status, closed_at, interests)
       VALUES ($1, $2, '2026-12-16', true, $3, $4, $5, '{music}')`,
     [id, handle, line, status, status === "closed" ? new Date() : null]);
