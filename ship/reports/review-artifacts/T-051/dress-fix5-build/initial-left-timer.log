@@ -1,0 +1,282 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 --reporter=verbose src/upgrade.test.ts -t answers an ordinary refused|opens a real WebSocket --config ../../../../data/dress-fix5/left-timer.mjs
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+file_loaded=new letGo_counts=true stall=0
+fault_loaded=left_timer
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one that arrives while the server closes, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > leaves no socket after many refused upgrades, and stops soon
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: a long answer that is never read
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: no answer at all
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > 471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable with a 0 ms reuse delay 500ms
+fault_ran=left_timer
+fault_ran=left_timer
+fault_ran=left_timer
+fault_ran=left_timer
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable with a 300 ms reuse delay 740ms
+   → expected +0 to be 1 // Object.is equality
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops when such a packet arrives while the server closes
+fault_ran=left_timer
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered with a 0 ms reuse delay 1166ms
+   → expected +0 to be 1 // Object.is equality
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered with a 300 ms reuse delay 128ms
+   → [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > sends the whole of a long answer to a slow reader, past the time limit
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > does not let that limit touch an answer under way
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops although a request never ends, for Node's own check stops at the close (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > takes the timer of the cut away after the close (F-T-051-144)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable with a 300 ms reuse delay
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/upgrade.test.ts:255:29
+    253|     expect(await within(app, 300, answered, (value) => value)).toBe(tr…
+    254|     await pause(300);
+    255|     expect(await held(app)).toBe(1);
+       |                             ^
+    256|   });
+    257|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered with a 0 ms reuse delay
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/upgrade.test.ts:307:29
+    305|     expect(await within(app, 1_000, switched, (value) => value)).toBe(…
+    306|     await pause(1_000);
+    307|     expect(await held(app)).toBe(1);
+       |                             ^
+    308|   });
+    309|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered with a 300 ms reuse delay
+ZodError: [
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]
+ ❯ src/upgrade.test.ts:298:47
+    296|     const made = await app.inject({ method: "POST", url: "/v1/accounts…
+    297|       handle: "upgrade_used", clientVersion: "2.0.0", acceptedTermsVer…
+    298|     const { sessionToken } = RegisterResponse.parse(made.json());
+       |                                               ^
+    299|     const one = client(port, plain);
+    300|     await expectStatus(app, 300, one.status, "HTTP/1.1 200 OK");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { _zod: { def: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], constr: 'Function<ZodError>', traits: { constructor: 'Function<Set>', has: 'Function<has>', add: 'Function<add>', delete: 'Function<delete>', difference: 'Function<difference>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', intersection: 'Function<intersection>', isSubsetOf: 'Function<isSubsetOf>', isSupersetOf: 'Function<isSupersetOf>', isDisjointFrom: 'Function<isDisjointFrom>', size: 2, symmetricDifference: 'Function<symmetricDifference>', union: 'Function<union>', values: 'Function<values>', keys: 'Function<values>' }, message: '[
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "accountId"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "handle"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "sessionToken"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "expected": "string",
+    "code": "invalid_type",
+    "path": [
+      "expiresAt"
+    ],
+    "message": "Invalid input: expected string, received undefined"
+  },
+  {
+    "code": "invalid_value",
+    "values": [
+      "declared",
+      "estimated",
+      "verified"
+    ],
+    "path": [
+      "ageAssurance"
+    ],
+    "message": "Invalid option: expected one of \"declared\"|\"estimated\"|\"verified\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "error"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"error\""
+  }
+]' }, issues: [ { expected: 'string', code: 'invalid_type', path: [ 'accountId' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'handle' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'sessionToken' ], message: 'Invalid input: expected string, received undefined' }, { expected: 'string', code: 'invalid_type', path: [ 'expiresAt' ], message: 'Invalid input: expected string, received undefined' }, { code: 'invalid_value', values: [ 'declared', 'estimated', 'verified' ], path: [ 'ageAssurance' ], message: 'Invalid option: expected one of "declared"|"estimated"|"verified"' }, { code: 'unrecognized_keys', keys: [ 'error' ], path: [], message: 'Unrecognized key: "error"' } ], format: 'Function<anonymous>', flatten: 'Function<anonymous>', addIssue: 'Function<anonymous>', addIssues: 'Function<anonymous>', isEmpty: false }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed | 34 skipped (38)
+   Start at  12:12:46
+   Duration  4.60s (tests 87%, transform 8%, import 5%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 --reporter=verbose src/upgrade.test.ts -t 'answers an ordinary refused|opens a real WebSocket' --config ../../../../data/dress-fix5/left-timer.mjs
