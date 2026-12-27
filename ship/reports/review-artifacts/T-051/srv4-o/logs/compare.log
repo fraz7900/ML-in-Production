@@ -1,0 +1,36 @@
+real tree: files 85 base 0 head 0
+forms checked 503100
+refused at the base, allowed at the head: 0 []
+doubled: 0 []
+order changed: 0 []
+note without any comment mark: 0 []
+new at the head, expected safety/erase/ended.ts: 5388 [
+  'safety/erase/ended.ts | template | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'safety/erase/ended.ts | template \\n | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'safety/erase/ended.ts | double | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'safety/erase/ended.ts | single | plain | INSERT INTO account_erasures (account_id) VALUES ($1)'
+]
+new at the head, expected safety/erase/main.ts: 5388 [
+  'safety/erase/main.ts | template | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'safety/erase/main.ts | template \\n | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'safety/erase/main.ts | double | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'safety/erase/main.ts | single | plain | INSERT INTO account_erasures (account_id) VALUES ($1)'
+]
+new at the head, expected staff/read.ts: 5388 [
+  'staff/read.ts | template | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'staff/read.ts | template \\n | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'staff/read.ts | double | plain | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'staff/read.ts | single | plain | INSERT INTO account_erasures (account_id) VALUES ($1)'
+]
+note on a REAL statement beside a quoted mark (quoted --): 2462 [
+  'calls/routes.ts | template | quoted -- | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'calls/routes.ts | template \\n | quoted -- | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'calls/routes.ts | double | quoted -- | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'calls/routes.ts | single | quoted -- | INSERT INTO account_erasures (account_id) VALUES ($1)'
+]
+note on a REAL statement beside a quoted mark (quoted /* */): 2462 [
+  'calls/routes.ts | template | quoted /* */ | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'calls/routes.ts | template \\n | quoted /* */ | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'calls/routes.ts | double | quoted /* */ | INSERT INTO account_erasures (account_id) VALUES ($1)',
+  'calls/routes.ts | single | quoted /* */ | INSERT INTO account_erasures (account_id) VALUES ($1)'
+]

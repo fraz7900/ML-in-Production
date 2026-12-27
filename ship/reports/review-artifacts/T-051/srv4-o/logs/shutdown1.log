@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 promptly after a healthy SIGTERM close 1542ms
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > exits 0 about 2 s after close when the DB falls silent and a handle stays open 3819ms
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 531: exits 1 and reports runtime_failed when close fails 1234ms
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled registration and includes the child output 6723ms
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 571: bounds a stalled WebSocket and includes the child output 6704ms
+ ✓ projects/yaarian/services/backend/src/index-shutdown.test.ts > T-051 J3g index.ts shutdown exit (F-T-051-490) > 582: attempts proxy cleanup after a kill error and reports both errors in order 1311ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  01:30:23
+   Duration  25.42s (tests 90%, transform 8%, import 2%)
+

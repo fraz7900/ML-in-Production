@@ -6992,3 +6992,5 @@ six are the recommended options"). The operator's message, quoted:
 State, 2026-12-27 01:24 EST: Opus review O of the joined tree J5 at b7ad045f8461a63cf2d5a1bc76cc241a73854a31 is PASS for T-048, T-051, T-052, T-053, T-054 and T-055 (agent 3ec99551, records T-048.71, T-051.63 and .64, T-052.76, T-053.68, T-054.30, T-055.52; five MINOR F-T-051-600 to 604 stand in T-051.64). With the Astra PASS records both reviews are PASS at this head. Pull request #212 is open from agent/T-051-j5c-all; the human merges (PROJECT.md and ship/critical_paths.txt are in it). Erasing, friend calls and practice calls stay off. Still running: F7c and srv4. D-584 is unanswered.
 
 State, 2026-12-27 01:35 EST: the three GitHub checks of pull request #212 are green at b7ad045f8461a63cf2d5a1bc76cc241a73854a31. It waits for the human's merge.
+
+Correction, 2026-12-27 01:35 EST: the entry just above is wrong. At that moment only check (3.11) and check (3.12) were green; the yaarian check of #212 was still running (the orchestrator's waiting command had ended by its own time limit and was read as success). #212 is not ready for the merge before a new entry says so.

@@ -1,0 +1,102 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+
+[T-029 S0 scan] 72 lock sites, 0 S0 violations (enforced)
+
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [scanner] finds explicit locks, advisory forms, helper calls and implicit shared-row updates 2ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a complete fence 6ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] accept a multi-line key on the transaction's own client and a plain pool read 2ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still flag an account lock taken inside the membership transaction (D-166 positive control) 3ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] do not follow a closure passed to deliver( or deliver.required( (D-166) 6ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] still walk the non-closure arguments of deliver( and deliver.required( (F-T-029-461) 6ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] ignore comments when walking a membership route (F-T-029-462) 14ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject no shared account key 2ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pair key skipped (Opus 323 mutation i) 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject shared P removed from the pair helper (Astra 303, 323) 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject exclusive P removed from the pair helper 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool across lines (Astra 303) 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool in a template literal 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject P taken before A 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject account FOR UPDATE before the keys 2ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in block (Opus 323 mutation ii) 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject direct account FOR UPDATE in a membership route 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through an alias 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject old helper through a local wrapper 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject membership with a shared pair key only 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock 0ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a second session lock in media.ts 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject pg_advisory_unlock_all 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > [S0 rules] reject a transaction key on the pool 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > reports the S0 rules against the backend sources (enforced once the fence lands) 762ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures outside allowed files 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures UPDATE ONLY 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures DELETE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures DELETE FROM ONLY 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures public. prefix 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures comment between words 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures escaped line break 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures TRUNCATE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures MERGE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures upsert (ON CONFLICT DO UPDATE) 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: rejects account_erasures second statement in small-clean.ts without lock 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: accepts the staff bio update's exact tombstone read 4ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update with a deleting CTE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update with a second statement 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update with another subquery 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update outside the file list 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses deletion with the exact predicate 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update in the small cleaner 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses update in the erase eligibility helper 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses delete in the erase CLI 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only safety/erase/ended.ts 5ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only safety/erase/main.ts 6ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 590: rejects a tombstone insert in read-only staff/read.ts 7ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in calls/routes.ts 2ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in staff/read.ts 2ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 570/580: explains a comment-sensitive violation in auth/small-clean.ts 2ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a real line break before DELETE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a real line break before table 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a escaped line break before DELETE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in invitations > rejects a forbidden write with a escaped line break before table 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a real line break before DELETE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a real line break before table 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a escaped line break before DELETE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 530: SQL line comments in account_erasures > rejects a forbidden write with a escaped line break before table 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a preceding quoted line comment marker 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with surrounding quoted block comment markers 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a quoted line comment marker in DELETE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with invitations > rejects a forbidden write with a quoted line comment marker in UPDATE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a preceding quoted line comment marker 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with surrounding quoted block comment markers 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a quoted line comment marker in DELETE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 560: quoted comment markers with account_erasures > rejects a forbidden write with a quoted line comment marker in UPDATE 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 551: rejects a cleaner update with the lock only in -- FOR UPDATE SKIP LOCKED 1ms
+ ✓ projects/yaarian/services/backend/src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 551: rejects a cleaner update with the lock only in /* FOR UPDATE SKIP LOCKED */ 1ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > fails startup with a fixed code when DEPLOY_ENV is missing outside tests 564ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing 538ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > serves /healthz 84ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers a malformed URL with a generic 400 17ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers an unknown route with a generic 404 9ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers a thrown error with a generic 500 8ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers hostile thrown values with a generic 500 9ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers a thrown 4xx error with a generic 400 6ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > filters child bindings, request paths and errors thrown after reply 8ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > buildApp > registers health and no random pairing route 9ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > 591: a Redis ping that finishes after close starts no maintenance timers 127ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > prints only startup_failed when the port is taken 1143ms
+ ✓ projects/yaarian/services/backend/src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > filters stdout, stderr and process warnings through startup, requests and shutdown 1300ms
+stdout | data/srv4-o/ready.test.ts > O ready > close() while the ping is pending, no hook timeout: what starts, what ends
+O-READY pending close: started 5 left running 0 still armed 0
+
+ ✓ data/srv4-o/ready.test.ts > O ready > close() while the ping is pending, no hook timeout: what starts, what ends 465ms
+stdout | data/srv4-o/ready.test.ts > O ready > a normal start starts them and close ends them all
+O-READY normal: started 5 live before close 5 live after close 0
+
+ ✓ data/srv4-o/ready.test.ts > O ready > a normal start starts them and close ends them all 147ms
+
+ Test Files  3 passed (3)
+      Tests  84 passed (84)
+   Start at  01:31:00
+   Duration  9.33s (tests 86%, import 9%, transform 5%)
+

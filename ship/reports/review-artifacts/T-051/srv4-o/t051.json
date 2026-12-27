@@ -1,0 +1,71 @@
+{
+  "head": "118a42a4193a3aeaa2e86473b58448aff9ef91bf",
+  "base": "b7ad045f8461a63cf2d5a1bc76cc241a73854a31",
+  "verdict": "PASS",
+  "summary": "Fresh Opus review (O) of srv4. The six findings in scope are closed as they were reported. No older expected answer changed or got weaker. The scan was compared on the real tree (85 files, 0 violations at both heads) and on 503,100 forms: nothing refused at the base is allowed at the head, no message is doubled or lost, and the only new refusals are INSERTs in the three read-only files. The three touched test files passed once (90 tests: 84 with app, lock-sites and two O probes; 6 in index-shutdown), backend typecheck and lint of the five changed files are clean. Four new MINOR findings, none gating: 610 is pre-existing and harmless, 611 to 613 concern the tests and the wording of the note.",
+  "findings": [
+    {
+      "id": "F-T-051-591", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/app.ts", "line": 404,
+      "title": "A late Redis ping schedules older intervals after shutdown",
+      "evidence": "[ordinary mistake] Fixed for the reported order (hook timeout, close, late answer). `closing` is the right flag: the first preClose hook sets it, the second sets closeRequested, and onClose sets closing once more. Nothing in the hook starts before the check and everything after it runs without an await, so the flag cannot change half way. Skipping the rest leaves only undefined handles, which onClose accepts (clearInterval(undefined), optional calls); eraseLoop exists without having been started, as at the base. A normal start still starts 5 intervals and close ends all 5. Fault A1 (the check moved in front of the ping) turns test 591 red with 3 setInterval calls.",
+      "test": "data/srv4-o/ready.test.ts; data/srv4-o/logs/fault-A1.log", "decision": null
+    },
+    {
+      "id": "F-T-051-590", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts", "line": 667,
+      "title": "Read-only erase files inherit permission to insert tombstones (= F-T-051-604)",
+      "evidence": "[ordinary mistake] Every INSERT form tried that names account_erasures is refused in ended.ts, main.ts and staff/read.ts, except an INSERT into another table whose only mention is the exact EXISTS read. staff/read.ts only reads today. delete-account.ts and codes.ts, which insert today, keep the right; staff/decide.ts keeps it too although it only reads, as the brief allows. Fault L1 (only a statement that starts with INSERT) turns the three 590 cases red.",
+      "test": "data/srv4-o/compare.mjs; data/srv4-o/logs/compare.log; data/srv4-o/logs/fault-L1.log", "decision": null
+    },
+    {
+      "id": "F-T-051-570", "severity": "MINOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts", "line": 679,
+      "title": "Words in an SQL comment make the scan refuse allowed SQL, and the message does not say so (= F-T-051-580)",
+      "evidence": "[missing context] Both readings still count, and a hit of the raw reading alone carries the note. The author sees it: with `/* invitations */` in an SQL text of talk/retention.ts, the scan of the real tree fails and prints file and note, both on stdout and in the assertion. See 613 for the one case where the note's advice is wrong.",
+      "test": "data/srv4-o/logs/fault-N1.log", "decision": null
+    },
+    {
+      "id": "F-T-051-571", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts", "line": 190,
+      "title": "A set-up step that never ends has no limit of its own",
+      "evidence": "[ordinary mistake] Registration and WebSocket each end after 5 s with the child's output. The loser of the race keeps a handler, so its later error is not unhandled (vitest reported none). 5 s is safe: the whole silent case took 3.8 s at a load of about 6.7, and 6.2 s when pinned to two cores beside three busy loops. After each case no child, proxy or folder was left.",
+      "test": "data/srv4-o/logs/shutdown1.log; data/srv4-o/logs/two-cores.log; data/srv4-o/logs/watch1.log; data/srv4-o/logs/watch2.log", "decision": null
+    },
+    {
+      "id": "F-T-051-582", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts", "line": 206,
+      "title": "A synchronous child kill exception skips the proxy clean-up",
+      "evidence": "[ordinary mistake] The kill error is kept, the proxy is closed in its own try, and the errors come out in the order set-up, kill, proxy. Folder clean-up still runs.",
+      "test": "data/srv4-o/logs/shutdown1.log", "decision": null
+    },
+    {
+      "id": "F-T-051-610", "severity": "MINOR", "class": "pre-existing", "status": "open",
+      "file": "projects/yaarian/services/backend/src/app.ts", "line": 404,
+      "title": "A plain close() during the ping still starts the intervals, and then ends them",
+      "evidence": "[missing context] The promise says that after a close was asked for a late answer starts nothing. That holds only once the ready hook has timed out. Without a timeout avvio holds close() back until the onReady hook has settled, so `closing` is still false when the ping answers: 5 intervals started, all 5 ended by the same close, 0 left. Same at the base by the same code path. No harm found, and src/index.ts exits at once on a signal during the start, so this path is reached only by code that calls app.close() itself. Suggested: no code change; say `once the close has begun` in the promise.",
+      "test": "data/srv4-o/ready.test.ts (first case); data/srv4-o/logs/touched1.log", "decision": null
+    },
+    {
+      "id": "F-T-051-611", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts", "line": 262,
+      "title": "The 571 cases give the child about 7 s to start, although runChild allows it 20 s",
+      "evidence": "[ordinary mistake] The race of 12 s covers the child's start and the 5 s limit. With a start that takes 8 s longer the healthy case stays green, but the stalled registration case goes red with `expected null to be an instance of Error`, which hides the reason. Measured margin: 6.7 s of 12 at a load of about 6.7, 8.4 and 8.9 s of 12 on two cores beside three busy loops, so a red run on GitHub's runner is unlikely but possible. Suggested: raise the race and the test limit above 20 s + 5 s.",
+      "test": "data/srv4-o/faults.mjs D1; data/srv4-o/logs/fault-D1.log", "decision": null
+    },
+    {
+      "id": "F-T-051-612", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts", "line": 207,
+      "title": "Two lines of the repair can be taken out and every case stays green",
+      "evidence": "[ordinary mistake] S1: without `canWaitForChild = false` case 582 passes, because its fake kill really ends the child before it throws. After a real kill error the child can still live, and the clean-up would then wait for it without a limit. S2: without `controller.abort()` (line 196) the silent, 571 and 582 cases pass, because the stubs ignore the signal and the closing of the socket. Both lines are right as they stand; only their proof is missing.",
+      "test": "data/srv4-o/faults.mjs S1 S2; data/srv4-o/logs/fault-S1.log; data/srv4-o/logs/fault-S2.log", "decision": null
+    },
+    {
+      "id": "F-T-051-613", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/lock-sites.ts", "line": 679,
+      "title": "Beside a quoted comment mark the note blames a comment for a real forbidden statement",
+      "evidence": "[ordinary mistake] In `SELECT '--'; DELETE FROM account_erasures` the stripped reading loses the DELETE, so only the raw reading finds it, and the note tells the author to move notes to a // comment. There is no SQL comment there and the DELETE is real. The line above the push names this very case. The statement is still refused, so only the advice is wrong. Suggested: begin the note with `If this is only a note:` or name both causes.",
+      "test": "data/srv4-o/compare.mjs (dress `quoted --` and `quoted /* */`); data/srv4-o/logs/compare.log", "decision": null
+    }
+  ]
+}
