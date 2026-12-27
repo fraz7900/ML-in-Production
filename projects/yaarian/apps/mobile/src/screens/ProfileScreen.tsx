@@ -63,6 +63,7 @@ export interface ProfileScreenProps {
 const SENT_REQUEST_TEXT = "You've sent a request. You'll be friends when they accept.";
 const ASKED_YOU_TEXT = "They've already asked you. Answer under Requests.";
 const CONFLICT_NEUTRAL_TEXT = "You're already connected, or a request is open. Look under Requests and Chats.";
+const FRIENDSHIP_NOTICE = Symbol("friendship notice");
 
 export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, outbox = null, practice = null, resyncs = 0, onGone = onBack, onBlocked = onBack, now = elapsed }: ProfileScreenProps) {
   const look = useText();
@@ -100,7 +101,8 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
   if (wasAsking.current && !asking) sendExposedAt.current = now();
   wasAsking.current = asking;
   const sendGuard = useTapGuard(now, sendExposedAt, CALL_TAP_GUARD_MS);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | typeof FRIENDSHIP_NOTICE | null>(null);
+  const noticeText = notice === FRIENDSHIP_NOTICE ? CONFLICT_NEUTRAL_TEXT : notice;
   const choice = choices.find((item) => item.key === choiceKey) ?? choices[0] ?? null;
   const question = questions.find((item) => item.key === questionKey) ?? null;
   const active = asking ? question : choice;
@@ -118,7 +120,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
   }, []);
   const reads = useRef(createLatestOnly());
   const outgoingReads = useRef(createLatestOnly());
-  const applyConflictFromList = (items: readonly { from: AccountId; to: AccountId; status: string }[]) => {
+  const applyConflictFromList = (items: readonly { from: AccountId; to: AccountId; status: string }[], readSeq: number) => {
     const incoming = items.some((r) => r.from === profile.accountId && r.status === "pending");
     const outgoing = items.some((r) => r.to === profile.accountId && r.status === "pending");
     if (incoming) {
@@ -126,7 +128,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
       return;
     }
     if (outgoing) {
-      rememberAsked(askedKey, profile.accountId);
+      rememberAsked(askedKey, profile.accountId, readSeq);
       setNotice(SENT_REQUEST_TEXT);
       return;
     }
@@ -145,20 +147,16 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
         if (!signInIsCurrent() || !mounted.current || !outgoingReads.current.isCurrent(mine) || !Array.isArray(reply?.items)) return;
         const accepted = reply.items.some((r) => r.status === "accepted" && (r.to === profile.accountId || r.from === profile.accountId));
         if (accepted) {
-          rememberFriend(askedKey, profile.accountId);
-          rememberAsked(askedKey, profile.accountId);
+          rememberFriend(askedKey, profile.accountId, readSeq);
+          rememberAsked(askedKey, profile.accountId, readSeq);
           updateListBlocked(true);
           setAsking(false);
-          setNotice((currentNotice) =>
-            currentNotice === null || currentNotice === SENT_REQUEST_TEXT || currentNotice === ASKED_YOU_TEXT || currentNotice === "Friend request sent."
-              ? CONFLICT_NEUTRAL_TEXT
-              : currentNotice,
-          );
+          setNotice((currentNotice) => currentNotice === CONFLICT_NEUTRAL_TEXT ? currentNotice : FRIENDSHIP_NOTICE);
           return;
         }
         if (canForgetFriend(askedKey, profile.accountId, readSeq)) forgetFriend(askedKey, profile.accountId);
         if (forConflict) {
-          applyConflictFromList(reply.items);
+          applyConflictFromList(reply.items, readSeq);
           return;
         }
         if (reply.items.some((r) => r.from === profile.accountId && r.status === "pending")) {
@@ -169,7 +167,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
         }
         const mineOutgoing = reply.items.find((r) => r.to === profile.accountId);
         if (mineOutgoing?.status === "pending") {
-          rememberAsked(askedKey, profile.accountId);
+          rememberAsked(askedKey, profile.accountId, readSeq);
           updateListBlocked(true);
           setAsking(false);
           setNotice((currentNotice) => (currentNotice === "Friend request sent." ? currentNotice : SENT_REQUEST_TEXT));
@@ -179,7 +177,8 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
         forgetAsked(askedKey, profile.accountId);
         updateListBlocked(false);
         setNotice((currentNotice) =>
-          currentNotice === SENT_REQUEST_TEXT || currentNotice === ASKED_YOU_TEXT || currentNotice === "Friend request sent." ? null : currentNotice,
+          currentNotice === FRIENDSHIP_NOTICE || currentNotice === SENT_REQUEST_TEXT || currentNotice === ASKED_YOU_TEXT || currentNotice === "Friend request sent."
+            ? null : currentNotice,
         );
       })
       .catch(() => {
@@ -281,7 +280,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
             </View>
           )}
           {sent ? (
-            <Notice text={notice ?? (knownFriend ? CONFLICT_NEUTRAL_TEXT : SENT_REQUEST_TEXT)} live />
+            <Notice text={noticeText ?? (knownFriend ? CONFLICT_NEUTRAL_TEXT : SENT_REQUEST_TEXT)} live />
           ) : (
             <>
               {active === null ? null : (
@@ -311,7 +310,7 @@ export function ProfileScreen({ api, scope, profile, own, onBack, blockPeer, out
                 }}
                 onPress={() => void send(active)}
               />
-              <Notice text={notice} live />
+              <Notice text={noticeText} live />
               <Row>
                 {asking ? null : (
                   <Button key="other" label="Choose other words" kind="link" expanded={choosingHello} disabled={sending} onPress={() => setChoosingHello((open) => !open)} />
