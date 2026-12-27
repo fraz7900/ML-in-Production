@@ -1,0 +1,417 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"ec571f861a57183da3717f9d746d1fd22f1e5ece","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb2-s/jest.config.cjs","--runTestsByPath","__tests__/f8bReportWords.test.ts"],"mode":"opus-base","status":1}
+  console.log
+    loaded opus-base src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:575:9)
+
+  console.log
+    NOTE R4 draining same words twice: false
+
+      at Object.log (__tests__/f8bReportWords.test.ts:133:11)
+
+  console.log
+    NOTE R3 disabled true bodies ["{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}"]
+
+      at Object.log (__tests__/f8bReportWords.test.ts:169:11)
+
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● P1 started, failed, show, keep, settled on a closed box: report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   0,
+    -   Object {},
+    +   2,
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      65 |       ...(at === "call" ? { blockFailureSeen: () => true } : {}),
+      66 |     }, { followDeps: true });
+    > 67 |     const tree = () => elements(mounted.render());
+         |                                ^
+      68 |     const button = (label: string) => tree().find(({ props }) => props.label === label)?.props;
+      69 |     const press = (label: string) => button(label)!.onPress!();
+      70 |     const field = () => tree().find(({ type }) => type === ReportWords)?.props;
+
+      at toEqual (__tests__/f8bReportWords.test.ts:67:32)
+
+  ● P1 started, failed, show, keep, settled on a closed box: report without a message
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   0,
+    -   Object {},
+    +   2,
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      65 |       ...(at === "call" ? { blockFailureSeen: () => true } : {}),
+      66 |     }, { followDeps: true });
+    > 67 |     const tree = () => elements(mounted.render());
+         |                                ^
+      68 |     const button = (label: string) => tree().find(({ props }) => props.label === label)?.props;
+      69 |     const press = (label: string) => button(label)!.onPress!();
+      70 |     const field = () => tree().find(({ type }) => type === ReportWords)?.props;
+
+      at toEqual (__tests__/f8bReportWords.test.ts:67:32)
+
+  ● P1 started, failed, show, keep, settled on a closed box: block
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   0,
+    -   Object {},
+    +   2,
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      65 |       ...(at === "call" ? { blockFailureSeen: () => true } : {}),
+      66 |     }, { followDeps: true });
+    > 67 |     const tree = () => elements(mounted.render());
+         |                                ^
+      68 |     const button = (label: string) => tree().find(({ props }) => props.label === label)?.props;
+      69 |     const press = (label: string) => button(label)!.onPress!();
+      70 |     const field = () => tree().find(({ type }) => type === ReportWords)?.props;
+
+      at toEqual (__tests__/f8bReportWords.test.ts:67:32)
+
+  ● P2 retry of block › closed at notice 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "left": Object {},
+        "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "sentAfterClose": 1,
+      }
+
+      87 |
+      88 | function sent(at: Place, words = WORDS) {
+    > 89 |   const t = world();
+         |                     ^
+      90 |   const form = t.form(at);
+      91 |   form.type(words);
+      92 |   form.press("Send report");
+
+      at toEqual (__tests__/f8bReportWords.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of report with a message › closed at notice 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 16
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "flying": Array [
+    +       Array [
+    +         2,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         2,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |
+      88 | function sent(at: Place, words = WORDS) {
+    > 89 |   const t = world();
+         |                     ^
+      90 |   const form = t.form(at);
+      91 |   form.type(words);
+      92 |   form.press("Send report");
+
+      at toEqual (__tests__/f8bReportWords.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of report with a message › closed at notice 2
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "reportOnWay": true,
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |
+      88 | function sent(at: Place, words = WORDS) {
+    > 89 |   const t = world();
+         |                     ^
+      90 |   const form = t.form(at);
+      91 |   form.type(words);
+      92 |   form.press("Send report");
+
+      at toEqual (__tests__/f8bReportWords.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of report without one › closed at notice 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 10
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "flying": Array [
+    +       Array [
+    +         2,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |
+      88 | function sent(at: Place, words = WORDS) {
+    > 89 |   const t = world();
+         |                     ^
+      90 |   const form = t.form(at);
+      91 |   form.type(words);
+      92 |   form.press("Send report");
+
+      at toEqual (__tests__/f8bReportWords.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of both › closed at notice 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 16
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "flying": Array [
+    +       Array [
+    +         4,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         4,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +   },
+    +   "sentAfterClose": 2,
+      }
+
+      87 |
+      88 | function sent(at: Place, words = WORDS) {
+    > 89 |   const t = world();
+         |                     ^
+      90 |   const form = t.form(at);
+      91 |   form.type(words);
+      92 |   form.press("Send report");
+
+      at toEqual (__tests__/f8bReportWords.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of both › closed at notice 2
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 16
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "flying": Array [
+    +       Array [
+    +         4,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         4,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |
+      88 | function sent(at: Place, words = WORDS) {
+    > 89 |   const t = world();
+         |                     ^
+      90 |   const form = t.form(at);
+      91 |   form.type(words);
+      92 |   form.press("Send report");
+
+      at toEqual (__tests__/f8bReportWords.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of both › closed at notice 3
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "reportOnWay": true,
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |
+      88 | function sent(at: Place, words = WORDS) {
+    > 89 |   const t = world();
+         |                     ^
+      90 |   const form = t.form(at);
+      91 |   form.type(words);
+      92 |   form.press("Send report");
+
+      at toEqual (__tests__/f8bReportWords.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 16
+
+      Array [
+    -   0,
+    -   Object {},
+    +   1,
+    +   Object {
+    +     "flying": Array [
+    +       Array [
+    +         4,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         4,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      93 |   expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+      94 |   return { t, form };
+    > 95 | }
+         |  ^
+      96 |
+      97 | beforeEach(() => jest.useFakeTimers());
+      98 | afterEach(() => jest.useRealTimers());
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:95:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● P1b a listener closes the box inside started() itself: nothing with words stays
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "{\"written\":[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"messageId\\\":\\\"msg_AAAAAAAAAAAAAAAAAAAAAA\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",1]]}"
+
+      102 |   await t.timeout();
+      103 |   form.unmount();
+    > 104 |   expect(t.box.getSnapshot()[0]?.requests).toHaveLength(1);
+          |                                           ^
+      105 |   const retrying = order === "during retry" || order === "retry without Close";
+      106 |   const retry = retrying ? t.box.retry(FRIEND) : undefined;
+      107 |   const count = retrying ? 2 : 1;
+
+      at Object.toContain (__tests__/f8bReportWords.test.ts:104:43)
+
+Test Suites: 1 failed, 1 total
+Tests:       12 failed, 14 passed, 26 total
+Snapshots:   0 total
+Time:        2.328 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

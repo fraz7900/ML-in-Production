@@ -1,0 +1,785 @@
+  console.log
+    NOTE G requests 2 flag true
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:96:11)
+
+  console.log
+    NOTE H with a message notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 3 closed false since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE Z steps 16000 sends 384 hash 7373a57fa1921488451eb613e389ff0a3294a3c810c705c4cf315f77bdc102d4
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:163:11)
+
+  console.log
+    NOTE R4 draining same words twice: true
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:133:11)
+
+  console.log
+    NOTE R3 disabled false bodies ["{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}","{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}"]
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:169:11)
+
+
+FAIL ../../../../data/smallb2-o/round2.test.ts
+  ● F the answer is 204 › F flag is free, nothing kept, one request: press, box closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 204 › F flag is free, nothing kept, one request: press, drain
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 204 › F flag is free, nothing kept, one request: press, drain, scope closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    -   "during": true,
+    +   "calls": 2,
+    +   "during": false,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 204 › F flag is free, nothing kept, one request: press, drain, panel goes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 500 › F flag is free, nothing kept, one request: press, box closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 500 › F flag is free, nothing kept, one request: press, drain
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 500 › F flag is free, nothing kept, one request: press, drain, scope closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    -   "during": true,
+    +   "calls": 2,
+    +   "during": false,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 500 › F flag is free, nothing kept, one request: press, drain, panel goes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 400 › F flag is free, nothing kept, one request: press, box closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 400 › F flag is free, nothing kept, one request: press, drain
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 400 › F flag is free, nothing kept, one request: press, drain, scope closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    -   "during": true,
+    +   "calls": 2,
+    +   "during": false,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 400 › F flag is free, nothing kept, one request: press, drain, panel goes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 401 › F flag is free, nothing kept, one request: press, box closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 401 › F flag is free, nothing kept, one request: press, drain
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 401 › F flag is free, nothing kept, one request: press, drain, scope closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    -   "during": true,
+    +   "calls": 2,
+    +   "during": false,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 401 › F flag is free, nothing kept, one request: press, drain, panel goes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is lost › F flag is free, nothing kept, one request: press, box closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is lost › F flag is free, nothing kept, one request: press, drain
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is lost › F flag is free, nothing kept, one request: press, drain, scope closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    -   "during": true,
+    +   "calls": 2,
+    +   "during": false,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is lost › F flag is free, nothing kept, one request: press, drain, panel goes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is never › F flag is free, nothing kept, one request: press, box closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is never › F flag is free, nothing kept, one request: press, drain
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is never › F flag is free, nothing kept, one request: press, drain, scope closes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    -   "during": true,
+    +   "calls": 2,
+    +   "during": false,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is never › F flag is free, nothing kept, one request: press, drain, panel goes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    +   "calls": 2,
+        "during": true,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL ../../../../data/smallb2-o/closed.test.ts
+  ● R4 the real scope drains at a sign-out (a report may still leave); the retained button is pressed again
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      132 |   await jest.advanceTimersByTimeAsync(0);
+      133 |   console.log(`NOTE R4 ${p.scope!.state} same words twice: ${new Set(p.fetchImpl.mock.calls.map(([, init]) => init.body)).size === 1 && p.fetchImpl.mock.calls.length === 2}`);
+    > 134 |   expect(p.fetchImpl).toHaveBeenCalledTimes(1);
+          |                       ^
+      135 | });
+      136 | test("R5 the same after the session's 401 closed the scope: nothing leaves", async () => {
+      137 |   const p = panel(true);
+
+      at Object.toHaveBeenCalledTimes (../../../../data/smallb2-o/closed.test.ts:134:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R2 the same drawn 'Send report' pressed, box closed, pressed again: no second send
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  ["{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}", "{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}"]
+
+      158 |   press();
+      159 |   await jest.advanceTimersByTimeAsync(0);
+    > 160 |   expect(p.fetchImpl.mock.calls.map(([, init]) => init.body)).toHaveLength(1);
+          |                                                               ^
+      161 | });
+      162 | test("R3 the button drawn again after the close, the first report still under way: off, or it sends nothing", async () => {
+      163 |   const p = panel();
+
+      at Object.toHaveLength (../../../../data/smallb2-o/closed.test.ts:160:63)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● R3 the button drawn again after the close, the first report still under way: off, or it sends nothing
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      168 |   await jest.advanceTimersByTimeAsync(0);
+      169 |   console.log(`NOTE R3 disabled ${String(again.disabled)} bodies ${JSON.stringify(p.fetchImpl.mock.calls.map(([, init]) => init.body))}`);
+    > 170 |   expect(p.fetchImpl).toHaveBeenCalledTimes(1);
+          |                       ^
+      171 | });
+      172 |
+
+      at Object.toHaveBeenCalledTimes (../../../../data/smallb2-o/closed.test.ts:170:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       27 failed, 46 passed, 73 total
+Snapshots:   0 total
+Time:        3.201 s
+Ran all test suites matching smallb2-o/.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

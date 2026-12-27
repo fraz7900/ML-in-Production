@@ -1,0 +1,42 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"ec571f861a57183da3717f9d746d1fd22f1e5ece","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb2-s/jest.config.cjs","-t","^S ","--runTestsByPath","__tests__/f8bReportWords.test.ts"],"mode":"probe-head","status":0}
+  console.log
+    loaded probe-head src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:580:9)
+
+  console.log
+    after stale action report [] false
+
+      at log (__tests__/f8bReportWords.test.ts:409:11)
+
+  console.log
+    after stale action block [] false
+
+      at log (__tests__/f8bReportWords.test.ts:409:11)
+
+  console.log
+    during retry [] false
+
+      at Object.log (__tests__/f8bReportWords.test.ts:420:11)
+
+  console.log
+    drain retry true 1 false
+
+      at Object.log (__tests__/f8bReportWords.test.ts:525:10)
+
+  console.log
+    started toBox 0 []
+
+      at Object.log (__tests__/f8bReportWords.test.ts:533:10)
+
+  console.log
+    attempt sends 0
+
+      at Object.log (__tests__/f8bReportWords.test.ts:538:47)
+
+
+Test Suites: 1 passed, 1 total
+Tests:       36 skipped, 27 passed, 63 total
+Snapshots:   0 total
+Time:        2.741 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

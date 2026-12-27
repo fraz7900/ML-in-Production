@@ -1,0 +1,153 @@
+{
+  "head": "ec571f861a57183da3717f9d746d1fd22f1e5ece",
+  "base": "5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24",
+  "deltaBase": "26d5bd38b36b27bdf8a36335ef9c425fed4c85c5",
+  "verdict": "PASS",
+  "summary": "PASS. All eleven prior T-048 IDs fixed. F-T-051-780/785 remain fixed, with the 600 ms connection gap measuring 3016 ms healthy and rejecting 2208 ms early. One pre-existing MINOR, 880, on a later notification. Focused replay only. REPLAY.md describes adaptations and timing.",
+  "findings": [
+    {
+      "id": "F-T-048-850",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 324,
+      "title": "A delayed Send or Block tap restores a key in the closed outbox",
+      "evidence": "[ordinary mistake] Stale Report and Block callbacks after drain leave no keys. Closed starts return zero and settled and keep do nothing. Requires retained callbacks, no ordinary UI path found.",
+      "test": "node data/smallb2-s/app.cjs head probe-head probe-base",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-851",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 514,
+      "title": "Closing synchronously during retry notification allows temporary report state to return",
+      "evidence": "[ordinary mistake] Closing at either initial retry notice prevents re-marking and sending. The in-flight flag clears after retry settles. Requires a synchronous closing subscriber absent in normal use.",
+      "test": "node data/smallb2-s/app.cjs head probe-head opus",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-855",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 324,
+      "title": "started() still writes into a closed outbox when a panel that is still mounted sends",
+      "evidence": "[missing context] P1 passed for Block and both kinds of report, including failed, show, keep, settled and sent. Requires a stale action, no ordinary path found.",
+      "test": "node data/smallb2-s/app.cjs opus opus-base",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-860",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+      "line": 160,
+      "title": "A pause after arming the correct timeout makes the new test fail",
+      "evidence": "[ordinary mistake] A 600 ms stall immediately after arming measured 3021 ms healthy and 2228 ms with the short limit. Before arming measured 3018 and 2214 ms. Only the healthy cases passed. Test-only timing issue, no app path.",
+      "test": "node data/smallb2-s/server.cjs afterArm afterArmEarly beforeArm beforeArmEarly",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-861",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 498,
+      "title": "Clearing the busy flag admits a duplicate report while sign-out drains",
+      "evidence": "[ordinary mistake] A retained callback during drain sends exactly once. The first press after drain begins still sends the original text. Success, failure and timeout release the lock. Reinstating the reset duplicates both close and drain requests. Normal sign-out leaves the signed-in screen before drain, so no ordinary second press found.",
+      "test": "node data/smallb2-s/app.cjs head probe-head reset guardClosed stuckLock",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-862",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 335,
+      "title": "Closing during started’s synchronous toBox publication restores report text",
+      "evidence": "[ordinary mistake] Close during toBox returned zero and left no entries after settlement and keep. Main returned one and retained written. Requires a synchronous closing listener absent in ordinary use. See 880 for the later notification.",
+      "test": "node data/smallb2-s/app.cjs head nonzero probe-head probe-base",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-863",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 516,
+      "title": "A later message-ID notification can close the outbox before the retry calls the API",
+      "evidence": "[ordinary mistake] Closing when the retry publishes its message ID led to zero report calls and no retained entries. Main and removing the guard sent once. No ordinary listener closes here.",
+      "test": "node data/smallb2-s/app.cjs head noAttempt probe-head probe-base",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-870",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 498,
+      "title": "The reset of reportOnWay in close() lets a panel that is still mounted send a second report while the first is under way",
+      "evidence": "[missing context] R2, R3 and R4 passed. Retained presses stayed single and a redrawn button was disabled. Requires a callback retained across close, no ordinary UI path found.",
+      "test": "node data/smallb2-s/app.cjs opus head reset",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-871",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 516,
+      "title": "A close during the retry's third notice, inside attempt(), still sends the report",
+      "evidence": "[missing context] P2 passed including report notice 2 and mixed notice 3. No sends after close. Requires a synchronous closing listener absent in ordinary use.",
+      "test": "node data/smallb2-s/app.cjs opus opus-base noAttempt",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-872",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 335,
+      "title": "A listener that closes the box inside started() itself still leaves the report's words in it",
+      "evidence": "[missing context] P1b no longer found report words after close during toBox. The direct test also asserted zero. No ordinary listener closes here.",
+      "test": "node data/smallb2-s/app.cjs opus opus-base head",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-873",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+      "line": 160,
+      "title": "A stand-still between the server arming its limit and the test's stamp, in the same event, is red without a fault",
+      "evidence": "[missing context] The later upgrade listener stalled for 600 ms. Measured 3022 ms healthy and 2216 ms early. Only the healthy case passed. Test-only timing issue, no app path.",
+      "test": "node data/smallb2-s/server.cjs opus opusEarly afterArm afterArmEarly",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-880",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 335,
+      "title": "Direct start can return a positive attempt number if the later message ID notice closes the box",
+      "evidence": "[missing context] The new check covers the specified toBox notice. A direct started(report) also calls attempt at line 338, which publishes at 352. Close only when messageReported becomes true. Main and head both returned 1 with nothing retained after settled and keep. This differs from 862/872 and from retry. No ordinary subscriber closes there and no user-visible harm was observed.",
+      "test": "node data/smallb2-s/app.cjs edge edge-base (edge.ts, edge.log, edge-base.log)",
+      "decision": null
+    }
+  ]
+}

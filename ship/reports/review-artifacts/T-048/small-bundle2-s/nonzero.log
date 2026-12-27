@@ -1,0 +1,49 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"ec571f861a57183da3717f9d746d1fd22f1e5ece","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb2-s/jest.config.cjs","--runTestsByPath","__tests__/safetyOutboxClose.test.ts"],"mode":"nonzero","status":1}
+  console.log
+    loaded nonzero src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:579:9)
+
+  console.log
+    fault_ran nonzero
+
+      at SafetyOutbox.log [as started] (src/viewmodel/safetyOutbox.ts:335:29)
+
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● closing during started's outbox notice returns zero and retains nothing
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"after": [], "entries": [], "since": 0}
+    Received:
+      {"after": [], "entries": [], "since": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+        "after": Array [],
+        "entries": Array [],
+    -   "since": 0,
+    +   "since": 1,
+      }
+
+      169 |   box.settled(since);
+      170 |   box.keep(report, "Sam", since);
+    > 171 |   assert.deepEqual({ since, entries, after: retainedEntries(box) }, { since: 0, entries: [], after: [] });
+          |          ^
+      172 | });
+      173 |
+      174 | test("closing during a retry's attempt notice prevents the request", async () => {
+
+      at Object.deepEqual (__tests__/safetyOutboxClose.test.ts:171:10)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        2.416 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".

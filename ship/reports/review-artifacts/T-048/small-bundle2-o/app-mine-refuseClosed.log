@@ -1,0 +1,245 @@
+  console.log
+    NOTE H with a message notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 3 closed false since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE Z steps 16000 sends 384 hash 7373a57fa1921488451eb613e389ff0a3294a3c810c705c4cf315f77bdc102d4
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:163:11)
+
+  console.log
+    NOTE R4 draining same words twice: false
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:133:11)
+
+  console.log
+    NOTE R3 disabled true bodies ["{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}"]
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:169:11)
+
+
+FAIL ../../../../data/smallb2-o/round2.test.ts
+  ● F the answer is 204 › F flag is free, nothing kept, one request: drain, press
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      55 |   clock.pass();
+      56 |   const say = async (at: number, how: string) => {
+    > 57 |     if (how === "204") replies[at]!.resolve(new Response(null, { status: 204 }));
+         |                                     ^
+      58 |     else if (how === "500" || how === "400" || how === "401") replies[at]!.resolve(jsonResponse({ error: "internal" }, Number(how)));
+      59 |     else if (how === "lost") replies[at]!.reject(new TypeError("network"));
+      60 |     if (how === "never") await jest.advanceTimersByTimeAsync(120_000);
+
+      at Object.resolve (../../../../data/smallb2-o/round2.test.ts:57:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as say] (../../../../data/smallb2-o/round2.test.ts:56:12)
+      at say (../../../../data/smallb2-o/round2.test.ts:82:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/smallb2-o/round2.test.ts:84:4)
+
+  ● F the answer is 500 › F flag is free, nothing kept, one request: drain, press
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      56 |   const say = async (at: number, how: string) => {
+      57 |     if (how === "204") replies[at]!.resolve(new Response(null, { status: 204 }));
+    > 58 |     else if (how === "500" || how === "400" || how === "401") replies[at]!.resolve(jsonResponse({ error: "internal" }, Number(how)));
+         |                                                                            ^
+      59 |     else if (how === "lost") replies[at]!.reject(new TypeError("network"));
+      60 |     if (how === "never") await jest.advanceTimersByTimeAsync(120_000);
+      61 |     else await jest.advanceTimersByTimeAsync(0);
+
+      at Object.resolve (../../../../data/smallb2-o/round2.test.ts:58:76)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as say] (../../../../data/smallb2-o/round2.test.ts:56:12)
+      at say (../../../../data/smallb2-o/round2.test.ts:82:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/smallb2-o/round2.test.ts:84:4)
+
+  ● F the answer is 400 › F flag is free, nothing kept, one request: drain, press
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      56 |   const say = async (at: number, how: string) => {
+      57 |     if (how === "204") replies[at]!.resolve(new Response(null, { status: 204 }));
+    > 58 |     else if (how === "500" || how === "400" || how === "401") replies[at]!.resolve(jsonResponse({ error: "internal" }, Number(how)));
+         |                                                                            ^
+      59 |     else if (how === "lost") replies[at]!.reject(new TypeError("network"));
+      60 |     if (how === "never") await jest.advanceTimersByTimeAsync(120_000);
+      61 |     else await jest.advanceTimersByTimeAsync(0);
+
+      at Object.resolve (../../../../data/smallb2-o/round2.test.ts:58:76)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as say] (../../../../data/smallb2-o/round2.test.ts:56:12)
+      at say (../../../../data/smallb2-o/round2.test.ts:82:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/smallb2-o/round2.test.ts:84:4)
+
+  ● F the answer is 401 › F flag is free, nothing kept, one request: drain, press
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      56 |   const say = async (at: number, how: string) => {
+      57 |     if (how === "204") replies[at]!.resolve(new Response(null, { status: 204 }));
+    > 58 |     else if (how === "500" || how === "400" || how === "401") replies[at]!.resolve(jsonResponse({ error: "internal" }, Number(how)));
+         |                                                                            ^
+      59 |     else if (how === "lost") replies[at]!.reject(new TypeError("network"));
+      60 |     if (how === "never") await jest.advanceTimersByTimeAsync(120_000);
+      61 |     else await jest.advanceTimersByTimeAsync(0);
+
+      at Object.resolve (../../../../data/smallb2-o/round2.test.ts:58:76)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as say] (../../../../data/smallb2-o/round2.test.ts:56:12)
+      at say (../../../../data/smallb2-o/round2.test.ts:82:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/smallb2-o/round2.test.ts:84:4)
+
+  ● F the answer is lost › F flag is free, nothing kept, one request: drain, press
+
+    TypeError: Cannot read properties of undefined (reading 'reject')
+
+      57 |     if (how === "204") replies[at]!.resolve(new Response(null, { status: 204 }));
+      58 |     else if (how === "500" || how === "400" || how === "401") replies[at]!.resolve(jsonResponse({ error: "internal" }, Number(how)));
+    > 59 |     else if (how === "lost") replies[at]!.reject(new TypeError("network"));
+         |                                           ^
+      60 |     if (how === "never") await jest.advanceTimersByTimeAsync(120_000);
+      61 |     else await jest.advanceTimersByTimeAsync(0);
+      62 |   };
+
+      at Object.reject (../../../../data/smallb2-o/round2.test.ts:59:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as say] (../../../../data/smallb2-o/round2.test.ts:56:12)
+      at say (../../../../data/smallb2-o/round2.test.ts:82:13)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (../../../../data/smallb2-o/round2.test.ts:84:4)
+
+  ● F the answer is never › F flag is free, nothing kept, one request: drain, press
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "after": false,
+    -   "calls": 1,
+    -   "during": true,
+    +   "calls": 0,
+    +   "during": false,
+        "kept": false,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● G after the answer in a draining sign-out: what a third press of the same drawn button does (told, to compare with main)
+
+    TypeError: Cannot read properties of undefined (reading 'resolve')
+
+      55 |   clock.pass();
+      56 |   const say = async (at: number, how: string) => {
+    > 57 |     if (how === "204") replies[at]!.resolve(new Response(null, { status: 204 }));
+         |                                     ^
+      58 |     else if (how === "500" || how === "400" || how === "401") replies[at]!.resolve(jsonResponse({ error: "internal" }, Number(how)));
+      59 |     else if (how === "lost") replies[at]!.reject(new TypeError("network"));
+      60 |     if (how === "never") await jest.advanceTimersByTimeAsync(120_000);
+
+      at Object.resolve (../../../../data/smallb2-o/round2.test.ts:57:37)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+      at Object.apply [as say] (../../../../data/smallb2-o/round2.test.ts:56:12)
+      at Object.say (../../../../data/smallb2-o/round2.test.ts:93:11)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       7 failed, 66 passed, 73 total
+Snapshots:   0 total
+Time:        3.089 s
+Ran all test suites matching smallb2-o/.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

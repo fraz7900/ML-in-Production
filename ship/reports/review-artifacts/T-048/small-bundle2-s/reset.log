@@ -1,0 +1,141 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"ec571f861a57183da3717f9d746d1fd22f1e5ece","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb2-s/jest.config.cjs","--runTestsByPath","__tests__/safetyOutboxClose.test.ts"],"mode":"reset","status":1}
+  console.log
+    loaded reset src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:580:9)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+          at Array.map (<anonymous>)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+          at Array.map (<anonymous>)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+  console.log
+    fault_ran reset
+
+      at SafetyOutbox.log [as close] (src/viewmodel/safetyOutbox.ts:499:55)
+
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● two presses of the same drawn report around outbox close send one request
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"callCount": 1, "entries": [], "reportOnWay": false}
+    Received:
+      {"callCount": 2, "entries": [], "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "callCount": 1,
+    +   "callCount": 2,
+        "entries": Array [],
+        "reportOnWay": false,
+      }
+
+      137 |   unmount();
+      138 |
+    > 139 |   assert.deepEqual({ callCount, reportOnWay, entries: retainedEntries(box) },
+          |          ^
+      140 |     { callCount: 1, reportOnWay: false, entries: [] });
+      141 | });
+      142 |
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:139:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two presses of the same drawn report around sign-out drain send one request
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"callCount": 1, "entries": [], "reportOnWay": false}
+    Received:
+      {"callCount": 2, "entries": [], "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "callCount": 1,
+    +   "callCount": 2,
+        "entries": Array [],
+        "reportOnWay": false,
+      }
+
+      137 |   unmount();
+      138 |
+    > 139 |   assert.deepEqual({ callCount, reportOnWay, entries: retainedEntries(box) },
+          |          ^
+      140 |     { callCount: 1, reportOnWay: false, entries: [] });
+      141 | });
+      142 |
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:139:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 7 passed, 9 total
+Snapshots:   0 total
+Time:        2.342 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".

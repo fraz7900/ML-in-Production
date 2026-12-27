@@ -1,0 +1,879 @@
+  console.log
+    NOTE G requests 2 flag true
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:96:11)
+
+  console.log
+    NOTE H with a message notice 1 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 2 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 1 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 2 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 3 closed false since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 1 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 2 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE Z steps 16000 sends 384 hash 7373a57fa1921488451eb613e389ff0a3294a3c810c705c4cf315f77bdc102d4
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:163:11)
+
+  console.log
+    NOTE R4 draining same words twice: false
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:133:11)
+
+  console.log
+    NOTE R3 disabled true bodies ["{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}"]
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:169:11)
+
+
+FAIL ../../../../data/smallb2-o/round2.test.ts
+  ● F the answer is 204 › F flag is free, nothing kept, one request: drain, press
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+        "calls": 1,
+        "during": true,
+    -   "kept": false,
+    +   "kept": true,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 500 › F flag is free, nothing kept, one request: drain, press
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+        "calls": 1,
+        "during": true,
+    -   "kept": false,
+    +   "kept": true,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 400 › F flag is free, nothing kept, one request: drain, press
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+        "calls": 1,
+        "during": true,
+    -   "kept": false,
+    +   "kept": true,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is 401 › F flag is free, nothing kept, one request: drain, press
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+        "calls": 1,
+        "during": true,
+    -   "kept": false,
+    +   "kept": true,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F the answer is lost › F flag is free, nothing kept, one request: drain, press
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "after": false,
+        "calls": 1,
+        "during": true,
+    -   "kept": false,
+    +   "kept": true,
+      }
+
+      81 |     const calls = p.fetchImpl.mock.calls.length;
+      82 |     await p.say(0, how);
+    > 83 |     expect({ during, calls, after: p.box.getReportOnWay(), kept: JSON.stringify(dump(p.box)).includes(W) }).toEqual({ during: true, calls: 1, after: false, kept: false });
+         |                                                                                                             ^
+      84 |   });
+      85 | });
+      86 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:83:109)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● H report with a message › H a close at notice 1 of started() leaves nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 28
+
+      Array [
+    -   Object {},
+    -   Object {},
+    +   Object {
+    +     "flying": Array [
+    +       Array [
+    +         2,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         2,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      118 |     box.settled(since);
+      119 |     console.log(`NOTE H ${_name} notice ${n} closed ${String(closed)} since ${since}`);
+    > 120 |     if (closed) expect([right, dump(box)]).toEqual([{}, {}]);
+          |                                            ^
+      121 |   });
+      122 | });
+      123 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:120:44)
+
+  ● H report with a message › H a close at notice 2 of started() leaves nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 28
+
+      Array [
+    -   Object {},
+    -   Object {},
+    +   Object {
+    +     "flying": Array [
+    +       Array [
+    +         2,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         2,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      118 |     box.settled(since);
+      119 |     console.log(`NOTE H ${_name} notice ${n} closed ${String(closed)} since ${since}`);
+    > 120 |     if (closed) expect([right, dump(box)]).toEqual([{}, {}]);
+          |                                            ^
+      121 |   });
+      122 | });
+      123 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:120:44)
+
+  ● H report without a message › H a close at notice 1 of started() leaves nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 22
+
+      Array [
+    -   Object {},
+    -   Object {},
+    +   Object {
+    +     "flying": Array [
+    +       Array [
+    +         2,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      118 |     box.settled(since);
+      119 |     console.log(`NOTE H ${_name} notice ${n} closed ${String(closed)} since ${since}`);
+    > 120 |     if (closed) expect([right, dump(box)]).toEqual([{}, {}]);
+          |                                            ^
+      121 |   });
+      122 | });
+      123 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:120:44)
+
+  ● H report without a message › H a close at notice 2 of started() leaves nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 22
+
+      Array [
+    -   Object {},
+    -   Object {},
+    +   Object {
+    +     "flying": Array [
+    +       Array [
+    +         2,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      118 |     box.settled(since);
+      119 |     console.log(`NOTE H ${_name} notice ${n} closed ${String(closed)} since ${since}`);
+    > 120 |     if (closed) expect([right, dump(box)]).toEqual([{}, {}]);
+          |                                            ^
+      121 |   });
+      122 | });
+      123 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:120:44)
+
+  ● H report without words › H a close at notice 1 of started() leaves nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 22
+
+      Array [
+    -   Object {},
+    -   Object {},
+    +   Object {
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         2,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      118 |     box.settled(since);
+      119 |     console.log(`NOTE H ${_name} notice ${n} closed ${String(closed)} since ${since}`);
+    > 120 |     if (closed) expect([right, dump(box)]).toEqual([{}, {}]);
+          |                                            ^
+      121 |   });
+      122 | });
+      123 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:120:44)
+
+  ● H report without words › H a close at notice 2 of started() leaves nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 22
+
+      Array [
+    -   Object {},
+    -   Object {},
+    +   Object {
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         2,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      118 |     box.settled(since);
+      119 |     console.log(`NOTE H ${_name} notice ${n} closed ${String(closed)} since ${since}`);
+    > 120 |     if (closed) expect([right, dump(box)]).toEqual([{}, {}]);
+          |                                            ^
+      121 |   });
+      122 | });
+      123 |
+
+      at toEqual (../../../../data/smallb2-o/round2.test.ts:120:44)
+
+FAIL ../../../../data/smallb2-o/closed.test.ts
+  ● P1 started, failed, show, keep, settled on a closed box: report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   0,
+    -   Object {},
+    +   2,
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      65 |   t.box.settled(since);
+      66 |   t.box.sent(request, true);
+    > 67 |   expect([since, dump(t.box)]).toEqual([0, {}]);
+         |                                ^
+      68 | });
+      69 |
+      70 | // Point 2: close at the n-th notice of a retry, for every n; what was marked right then, what was sent.
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:67:32)
+
+  ● P1 started, failed, show, keep, settled on a closed box: report without a message
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   0,
+    -   Object {},
+    +   2,
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      65 |   t.box.settled(since);
+      66 |   t.box.sent(request, true);
+    > 67 |   expect([since, dump(t.box)]).toEqual([0, {}]);
+         |                                ^
+      68 | });
+      69 |
+      70 | // Point 2: close at the n-th notice of a retry, for every n; what was marked right then, what was sent.
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:67:32)
+
+  ● P1 started, failed, show, keep, settled on a closed box: block
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 9
+
+      Array [
+    -   0,
+    -   Object {},
+    +   2,
+    +   Object {
+    +     "written": Array [
+    +       Array [
+    +         "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +         2,
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      65 |   t.box.settled(since);
+      66 |   t.box.sent(request, true);
+    > 67 |   expect([since, dump(t.box)]).toEqual([0, {}]);
+         |                                ^
+      68 | });
+      69 |
+      70 | // Point 2: close at the n-th notice of a retry, for every n; what was marked right then, what was sent.
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:67:32)
+
+  ● P2 retry of block › closed at notice 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "left": Object {},
+        "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "sentAfterClose": 1,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of report with a message › closed at notice 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 16
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "flying": Array [
+    +       Array [
+    +         2,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         2,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of report with a message › closed at notice 2
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "reportOnWay": true,
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of report without one › closed at notice 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 10
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "flying": Array [
+    +       Array [
+    +         2,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of both › closed at notice 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 16
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "flying": Array [
+    +       Array [
+    +         4,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         4,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +   },
+    +   "sentAfterClose": 2,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of both › closed at notice 2
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 16
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "flying": Array [
+    +       Array [
+    +         4,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         4,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 retry of both › closed at notice 3
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      Object {
+        "left": Object {},
+    -   "marked": Object {},
+    -   "sentAfterClose": 0,
+    +   "marked": Object {
+    +     "reportOnWay": true,
+    +   },
+    +   "sentAfterClose": 1,
+      }
+
+      87 |     for (let at = 0; at < after; at += 1) await t.say(at, 500);
+      88 |     await retry;
+    > 89 |     expect({ sentAfterClose: after - before, marked, left: dump(t.box) }).toEqual({ sentAfterClose: 0, marked: {}, left: {} });
+         |                                                                           ^
+      90 |   });
+      91 | });
+      92 | test("P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent", async () => {
+
+      at toEqual (../../../../data/smallb2-o/closed.test.ts:89:75)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● P2 the call's own Block closes the box at once (blockPeer): the report beside it is not sent
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 16
+
+      Array [
+    -   0,
+    -   Object {},
+    +   1,
+    +   Object {
+    +     "flying": Array [
+    +       Array [
+    +         4,
+    +         "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       ],
+    +     ],
+    +     "reportOnWay": true,
+    +     "reportingMessageIds": Array [
+    +       Array [
+    +         4,
+    +         "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +       ],
+    +     ],
+    +   },
+      ]
+
+      93 |   const t = kept(block, report);
+      94 |   const retry = t.box.retry(FRIEND, async () => { t.box.close(); return "failed"; });
+    > 95 |   expect([t.fetchImpl.mock.calls.length, dump(t.box)]).toEqual([0, {}]);
+         |                                                        ^
+      96 |   await retry;
+      97 |   expect(dump(t.box)).toEqual({});
+      98 | });
+
+      at Object.toEqual (../../../../data/smallb2-o/closed.test.ts:95:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● P1b a listener closes the box inside started() itself: nothing with words stays
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "{\"written\":[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"messageId\\\":\\\"msg_AAAAAAAAAAAAAAAAAAAAAA\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",1]]}"
+
+      102 |   const since = t.box.started(report);
+      103 |   t.box.settled(since);
+    > 104 |   expect(JSON.stringify(dump(t.box))).not.toContain(W);
+          |                                           ^
+      105 | });
+      106 |
+      107 | // The reset in close(): a panel whose report is under way.
+
+      at Object.toContain (../../../../data/smallb2-o/closed.test.ts:104:43)
+
+Test Suites: 2 failed, 2 total
+Tests:       23 failed, 50 passed, 73 total
+Snapshots:   0 total
+Time:        3.292 s
+Ran all test suites matching smallb2-o/.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

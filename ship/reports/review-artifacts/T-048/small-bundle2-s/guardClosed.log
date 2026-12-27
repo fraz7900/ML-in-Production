@@ -1,0 +1,60 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"ec571f861a57183da3717f9d746d1fd22f1e5ece","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb2-s/jest.config.cjs","--runTestsByPath","__tests__/safetyOutboxClose.test.ts"],"mode":"guardClosed","status":1}
+  console.log
+    loaded guardClosed src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:580:9)
+
+  console.log
+    fault_ran guardClosed
+
+      at SafetyOutbox.log [as reportUnderWay] (src/viewmodel/safetyOutbox.ts:316:40)
+
+  console.log
+    fault_ran guardClosed
+
+      at SafetyOutbox.log [as reportUnderWay] (src/viewmodel/safetyOutbox.ts:316:40)
+
+  console.log
+    fault_ran guardClosed
+
+      at SafetyOutbox.log [as reportUnderWay] (src/viewmodel/safetyOutbox.ts:316:40)
+
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● the first press of a drawn report during sign-out drain still sends
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"callCount": 1, "reportOnWay": false}
+    Received:
+      {"callCount": 0, "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "callCount": 1,
+    +   "callCount": 0,
+        "reportOnWay": false,
+      }
+
+      155 |   unmount();
+      156 |
+    > 157 |   assert.deepEqual({ callCount, reportOnWay }, { callCount: 1, reportOnWay: false });
+          |          ^
+      158 | });
+      159 |
+      160 | test("closing during started's outbox notice returns zero and retains nothing", () => {
+
+      at Object.deepEqual (__tests__/safetyOutboxClose.test.ts:157:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        2.07 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".

@@ -1,0 +1,44 @@
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● closing during started's outbox notice returns zero and retains nothing
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"after": [], "entries": [], "since": 0}
+    Received:
+      {"after": ["written"], "entries": ["written"], "since": 0}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "after": Array [],
+    -   "entries": Array [],
+    +   "after": Array [
+    +     "written",
+    +   ],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "since": 0,
+      }
+
+      169 |   box.settled(since);
+      170 |   box.keep(report, "Sam", since);
+    > 171 |   assert.deepEqual({ since, entries, after: retainedEntries(box) }, { since: 0, entries: [], after: [] });
+          |          ^
+      172 | });
+      173 |
+      174 | test("closing during a retry's attempt notice prevents the request", async () => {
+
+      at Object.deepEqual (__tests__/safetyOutboxClose.test.ts:171:10)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        1.949 s
+Ran all test suites matching safetyOutboxClose.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

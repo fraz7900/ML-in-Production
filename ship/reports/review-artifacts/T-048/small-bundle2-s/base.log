@@ -1,0 +1,233 @@
+{"base":"5a1fabf75b5d845ea9a1a1b6960d7d2ac83edb24","head":"ec571f861a57183da3717f9d746d1fd22f1e5ece","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/smallb2-s/jest.config.cjs","--runTestsByPath","__tests__/safetyOutboxClose.test.ts"],"mode":"base","status":1}
+  console.log
+    loaded base src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:575:9)
+
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● a stale report start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+    -   "since": 0,
+    +   "since": 1,
+      }
+
+      87 |   box.keep(request, "Sam", since);
+      88 |
+    > 89 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      90 | });
+      91 |
+      92 | test.each(["block", "report"] as const)("closing during the %s retry notice prevents either send", async (notice) => {
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:89:10)
+
+  ● a stale block start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+    -   "since": 0,
+    +   "since": 1,
+      }
+
+      87 |   box.keep(request, "Sam", since);
+      88 |
+    > 89 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      90 | });
+      91 |
+      92 | test.each(["block", "report"] as const)("closing during the %s retry notice prevents either send", async (notice) => {
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:89:10)
+
+  ● closing during the block retry notice prevents either send
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"blockCalls": 0, "closedAtNotice": true, "entries": [], "reportCalls": 0, "reportOnWay": false}
+    Received:
+      {"blockCalls": 1, "closedAtNotice": true, "entries": ["reportingMessageIds", "flying"], "reportCalls": 1, "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "blockCalls": 0,
+    +   "blockCalls": 1,
+        "closedAtNotice": true,
+    -   "entries": Array [],
+    -   "reportCalls": 0,
+    +   "entries": Array [
+    +     "reportingMessageIds",
+    +     "flying",
+    +   ],
+    +   "reportCalls": 1,
+        "reportOnWay": false,
+      }
+
+      110 |   await retry;
+      111 |
+    > 112 |   assert.deepEqual({ closedAtNotice, entries, reportOnWay: box.getReportOnWay(), blockCalls: api.block.mock.calls.length, reportCalls: api.report.mock.calls.length }, {
+          |          ^
+      113 |     closedAtNotice: true, entries: [], reportOnWay: false, blockCalls: 0, reportCalls: 0,
+      114 |   });
+      115 |   expect(box.getSnapshot()).toEqual([]);
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:112:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● closing during the report retry notice prevents either send
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"blockCalls": 0, "closedAtNotice": true, "entries": [], "reportCalls": 0, "reportOnWay": false}
+    Received:
+      {"blockCalls": 0, "closedAtNotice": true, "entries": ["reportingMessageIds", "flying"], "reportCalls": 1, "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+        "blockCalls": 0,
+        "closedAtNotice": true,
+    -   "entries": Array [],
+    -   "reportCalls": 0,
+    +   "entries": Array [
+    +     "reportingMessageIds",
+    +     "flying",
+    +   ],
+    +   "reportCalls": 1,
+        "reportOnWay": false,
+      }
+
+      110 |   await retry;
+      111 |
+    > 112 |   assert.deepEqual({ closedAtNotice, entries, reportOnWay: box.getReportOnWay(), blockCalls: api.block.mock.calls.length, reportCalls: api.report.mock.calls.length }, {
+          |          ^
+      113 |     closedAtNotice: true, entries: [], reportOnWay: false, blockCalls: 0, reportCalls: 0,
+      114 |   });
+      115 |   expect(box.getSnapshot()).toEqual([]);
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:112:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● closing during started's outbox notice returns zero and retains nothing
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"after": [], "entries": [], "since": 0}
+    Received:
+      {"after": ["written"], "entries": ["reportingMessageIds", "written", "flying"], "since": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "after": Array [],
+    -   "entries": Array [],
+    -   "since": 0,
+    +   "after": Array [
+    +     "written",
+    +   ],
+    +   "entries": Array [
+    +     "reportingMessageIds",
+    +     "written",
+    +     "flying",
+    +   ],
+    +   "since": 1,
+      }
+
+      169 |   box.settled(since);
+      170 |   box.keep(report, "Sam", since);
+    > 171 |   assert.deepEqual({ since, entries, after: retainedEntries(box) }, { since: 0, entries: [], after: [] });
+          |          ^
+      172 | });
+      173 |
+      174 | test("closing during a retry's attempt notice prevents the request", async () => {
+
+      at Object.deepEqual (__tests__/safetyOutboxClose.test.ts:171:10)
+
+  ● closing during a retry's attempt notice prevents the request
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"calls": 0, "closedAtAttempt": true, "entries": [], "reportOnWay": false}
+    Received:
+      {"calls": 1, "closedAtAttempt": true, "entries": [], "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "calls": 0,
+    +   "calls": 1,
+        "closedAtAttempt": true,
+        "entries": Array [],
+        "reportOnWay": false,
+      }
+
+      186 |
+      187 |   await box.retry(accountId);
+    > 188 |   assert.deepEqual({
+          |          ^
+      189 |     closedAtAttempt, calls: api.report.mock.calls.length, entries: retainedEntries(box), reportOnWay: box.getReportOnWay(),
+      190 |   }, { closedAtAttempt: true, calls: 0, entries: [], reportOnWay: false });
+      191 | });
+
+      at Object.deepEqual (__tests__/safetyOutboxClose.test.ts:188:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 3 passed, 9 total
+Snapshots:   0 total
+Time:        2.159 s
+Ran all test suites within paths "__tests__/safetyOutboxClose.test.ts".

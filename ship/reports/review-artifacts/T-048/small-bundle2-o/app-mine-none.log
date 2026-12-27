@@ -1,0 +1,72 @@
+  console.log
+    NOTE G requests 2 flag true
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:96:11)
+
+  console.log
+    NOTE H with a message notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 3 closed false since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE Z steps 16000 sends 384 hash 7373a57fa1921488451eb613e389ff0a3294a3c810c705c4cf315f77bdc102d4
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:163:11)
+
+  console.log
+    NOTE R4 draining same words twice: false
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:133:11)
+
+  console.log
+    NOTE R3 disabled true bodies ["{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}"]
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:169:11)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       73 passed, 73 total
+Snapshots:   0 total
+Time:        3.288 s
+Ran all test suites matching smallb2-o/.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

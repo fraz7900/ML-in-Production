@@ -1,0 +1,121 @@
+  console.log
+    NOTE G requests 2 flag true
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:96:11)
+
+  console.log
+    NOTE H with a message notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H with a message notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without a message notice 3 closed false since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 1 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 2 closed true since 0
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE H without words notice 3 closed true since 2
+
+      at log (../../../../data/smallb2-o/round2.test.ts:119:13)
+
+  console.log
+    NOTE Z steps 16000 sends 384 hash 7373a57fa1921488451eb613e389ff0a3294a3c810c705c4cf315f77bdc102d4
+
+      at Object.log (../../../../data/smallb2-o/round2.test.ts:163:11)
+
+  console.log
+    NOTE R4 draining same words twice: false
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:133:11)
+
+  console.log
+    NOTE R3 disabled true bodies ["{\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"context\":\"chat\",\"category\":\"harassment\",\"text\":\"He wrote this to me.\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\"}"]
+
+      at Object.log (../../../../data/smallb2-o/closed.test.ts:169:11)
+
+
+FAIL ../../../../data/smallb2-o/closed.test.ts (10.151 s)
+  ● P2 retry of report with a message › closed at notice 2
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          70 | // Point 2: close at the n-th notice of a retry, for every n; what was marked right then, what was sent.
+          71 | describe.each([["block", [block]], ["report with a message", [report]], ["report without one", [plain]], ["both", [block, report]]] as const)("P2 retry of %s", (_name, requests) => {
+        > 72 |   test.each([1, 2, 3, 4])("closed at notice %i", async (n) => {
+             |                          ^
+          73 |     const t = kept(...(requests as unknown as never[]));
+          74 |     let seen = 0;
+          75 |     let before = -1;
+
+          at eachBind (../../node_modules/jest-each/build/index.js:54:13)
+          at ../../../../data/smallb2-o/closed.test.ts:72:26
+          at Object.<anonymous> (../../../../data/smallb2-o/closed.test.ts:71:142)
+
+  ● P2 retry of both › closed at notice 3
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          70 | // Point 2: close at the n-th notice of a retry, for every n; what was marked right then, what was sent.
+          71 | describe.each([["block", [block]], ["report with a message", [report]], ["report without one", [plain]], ["both", [block, report]]] as const)("P2 retry of %s", (_name, requests) => {
+        > 72 |   test.each([1, 2, 3, 4])("closed at notice %i", async (n) => {
+             |                          ^
+          73 |     const t = kept(...(requests as unknown as never[]));
+          74 |     let seen = 0;
+          75 |     let before = -1;
+
+          at eachBind (../../node_modules/jest-each/build/index.js:54:13)
+          at ../../../../data/smallb2-o/closed.test.ts:72:26
+          at Object.<anonymous> (../../../../data/smallb2-o/closed.test.ts:71:142)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       2 failed, 71 passed, 73 total
+Snapshots:   0 total
+Time:        13.298 s
+Ran all test suites matching smallb2-o/.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

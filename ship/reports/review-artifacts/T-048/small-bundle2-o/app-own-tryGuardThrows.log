@@ -1,0 +1,30 @@
+
+FAIL __tests__/safetyOutboxClose.test.ts (7.369 s)
+  ● closing during a retry's attempt notice prevents the request
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (../../node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          172 | });
+          173 |
+        > 174 | test("closing during a retry's attempt notice prevents the request", async () => {
+              | ^
+          175 |   const { api, box } = setup();
+          176 |   const since = box.started(report);
+          177 |   box.settled(since);
+
+          at Object.test (__tests__/safetyOutboxClose.test.ts:174:1)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        7.458 s
+Ran all test suites matching safetyOutboxClose.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

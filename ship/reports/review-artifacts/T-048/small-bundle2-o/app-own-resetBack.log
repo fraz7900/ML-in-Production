@@ -1,0 +1,74 @@
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● two presses of the same drawn report around outbox close send one request
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"callCount": 1, "entries": [], "reportOnWay": false}
+    Received:
+      {"callCount": 2, "entries": [], "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "callCount": 1,
+    +   "callCount": 2,
+        "entries": Array [],
+        "reportOnWay": false,
+      }
+
+      137 |   unmount();
+      138 |
+    > 139 |   assert.deepEqual({ callCount, reportOnWay, entries: retainedEntries(box) },
+          |          ^
+      140 |     { callCount: 1, reportOnWay: false, entries: [] });
+      141 | });
+      142 |
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:139:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two presses of the same drawn report around sign-out drain send one request
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"callCount": 1, "entries": [], "reportOnWay": false}
+    Received:
+      {"callCount": 2, "entries": [], "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "callCount": 1,
+    +   "callCount": 2,
+        "entries": Array [],
+        "reportOnWay": false,
+      }
+
+      137 |   unmount();
+      138 |
+    > 139 |   assert.deepEqual({ callCount, reportOnWay, entries: retainedEntries(box) },
+          |          ^
+      140 |     { callCount: 1, reportOnWay: false, entries: [] });
+      141 | });
+      142 |
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:139:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 7 passed, 9 total
+Snapshots:   0 total
+Time:        1.958 s
+Ran all test suites matching safetyOutboxClose.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

@@ -1,0 +1,42 @@
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● closing during a retry's attempt notice prevents the request
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"calls": 0, "closedAtAttempt": true, "entries": [], "reportOnWay": false}
+    Received:
+      {"calls": 1, "closedAtAttempt": true, "entries": [], "reportOnWay": false}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "calls": 0,
+    +   "calls": 1,
+        "closedAtAttempt": true,
+        "entries": Array [],
+        "reportOnWay": false,
+      }
+
+      186 |
+      187 |   await box.retry(accountId);
+    > 188 |   assert.deepEqual({
+          |          ^
+      189 |     closedAtAttempt, calls: api.report.mock.calls.length, entries: retainedEntries(box), reportOnWay: box.getReportOnWay(),
+      190 |   }, { closedAtAttempt: true, calls: 0, entries: [], reportOnWay: false });
+      191 | });
+
+      at Object.deepEqual (__tests__/safetyOutboxClose.test.ts:188:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 8 passed, 9 total
+Snapshots:   0 total
+Time:        2.468 s
+Ran all test suites matching safetyOutboxClose.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
