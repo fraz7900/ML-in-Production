@@ -153,6 +153,7 @@ describe.skipIf(skipDbTests)("Staff command K3o reproductions", { timeout: 60_00
     const screen = pagesOf(out).find((page) => page.includes(", preserved"));
     expect(screen).toBeDefined();
     expect(screen).not.toContain("What is true now cannot be read.");
+    expect(count(screen!, "What was true then could not be read. Look again before doing anything.")).toBe(1);
   });
 
   // Red only with the planted fault old768b (wrote = true before createInvitation in codes.ts).
