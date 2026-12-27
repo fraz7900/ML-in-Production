@@ -209,6 +209,13 @@ it.skipIf(skipDbTests).each(orientations)("F7 case 1: $reason with D at $dSide a
     const before = await chat.rows();
     expect(before).toEqual({ erased: false, opener: [chat.l.accountId, "ask_song", language, interest],
       texts: ["Can I ask a question?", chatText] });
+    const bothReport = reason === "L blocks" || reason === "D blocks";
+    const evidence = async (hours: number) => (await pool.query<{ id: string; text: string; sent: string }>(`
+      SELECT id, evidence_text AS text, (evidence_sent_at + $3::int * interval '1 hour')::text AS sent
+      FROM reports WHERE context = 'chat' AND (reporter, target) IN (($1, $2), ($2, $1))
+      ORDER BY reporter = $1 DESC
+    `, [chat.l.accountId, chat.d.accountId, hours])).rows;
+    let evidenceAt47: Awaited<ReturnType<typeof evidence>> = [];
     await chat.end(reason);
     for (const [hours, step] of [[47, 47], [49, 2], [73, 24]] as const) {
       await chat.ageBy(reason, step);
@@ -217,7 +224,7 @@ it.skipIf(skipDbTests).each(orientations)("F7 case 1: $reason with D at $dSide a
       const reportAnswer = hours < 48 ? accepted : missing;
       expect([...await chat.view(), wire(await chat.report("chat")), wire(await chat.report("call"))],
         `${hours} hours after ${reason}`).toEqual([missing, empty, reportAnswer, reportAnswer]);
-      if (reason === "L blocks" || reason === "D blocks") {
+      if (bothReport) {
         expect([...await chat.view(chat.d), wire(await chat.report("chat", chat.d, chat.l)),
           wire(await chat.report("call", chat.d, chat.l))]).toEqual([missing, empty, reportAnswer, reportAnswer]);
       }
@@ -228,6 +235,12 @@ it.skipIf(skipDbTests).each(orientations)("F7 case 1: $reason with D at $dSide a
       if (hours === 73 && reason !== "D is suspended") {
         expect(await chat.rows()).toEqual({ erased: true, opener: [null, null, null, null], texts: [] });
       }
+      if (hours === 47) {
+        evidenceAt47 = await evidence(0);
+        expect(evidenceAt47).toEqual([{ id: expect.any(String), text: chatText, sent: expect.any(String) },
+          ...(bothReport ? [{ id: expect.any(String), text: "Can I ask a question?", sent: expect.any(String) }] : [])]);
+      }
+      if (hours === 73) expect(await evidence(73 - 47)).toEqual(evidenceAt47);
     }
     if (reason === "D is suspended") {
       expect(await staff.lift(chat.d.accountId)).toEqual({ answer: "done" });
