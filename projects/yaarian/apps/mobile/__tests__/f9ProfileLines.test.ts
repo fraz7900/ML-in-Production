@@ -179,3 +179,30 @@ test("200: a late older confirmation cannot lower the recorded read number", asy
   expect(confirmedAsked(api, FRIEND)).toBe(true);
   expect(second.offered()).toBe(false);
 });
+
+test("237 P2: a refused send's notice survives a friendship appearing and ending", async () => {
+  let list: List = { items: [] };
+  const listFriendRequests = jest.fn(async () => list);
+  const screen = open(apiFor(listFriendRequests, async () => { throw new ApiError("conflict", 409); }));
+  await screen.app.pass(50);
+  await screen.send();
+  expect(listFriendRequests).toHaveBeenCalledTimes(2);
+  expect(screen.app.text()).toContain(neutral);
+
+  await screen.refresh();
+  expect(listFriendRequests).toHaveBeenCalledTimes(3);
+  expect(screen.offered()).toBe(true);
+  expect(screen.app.text()).toContain(neutral);
+
+  list = { items: [accepted] };
+  await screen.refresh();
+  expect(listFriendRequests).toHaveBeenCalledTimes(4);
+  expect(screen.offered()).toBe(false);
+  expect(screen.app.text()).toContain(neutral);
+
+  list = { items: [] };
+  await screen.refresh();
+  expect(listFriendRequests).toHaveBeenCalledTimes(5);
+  expect(screen.offered()).toBe(true);
+  expect(screen.app.text()).toContain(neutral);
+});
