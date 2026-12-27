@@ -183,7 +183,7 @@ LIVEKIT_WEBHOOK_ENABLED=true
 LIVEKIT_ROOM_SCOPE=exclusive
 ```
 
-1. Make sure PostgreSQL and Redis are running. As a PostgreSQL administrator, run `createuser --pwprompt outside_test_role && createdb --owner=outside_test_role outside_test_db` to create a login with its own password and a new empty database. Replace `outside_test_role` and `outside_test_db` with your chosen names. The password in the local Compose file is for development only. Skip the development seed.
+1. Make sure PostgreSQL and Redis are running. As a PostgreSQL administrator, run `createuser --pwprompt outside_test_role && createdb --owner=outside_test_role outside_test_db` to create a login with its own password and a new empty database. Replace `outside_test_role` and `outside_test_db` with your chosen names. Use only letters and digits in the password so it can go directly in the database URL. The password in the local Compose file is for development only. Skip the development seed.
 2. Save the settings above in a file outside the repository, with `DATABASE_URL` pointing to the new database. Load the same file into every server, erase and staff process with `node --env-file=<file>`, replacing `<file>` with the absolute path.
 3. From `projects/yaarian`, run `npm ci` and `npm run build -w @yaarian/backend`, then `cd services/backend`.
 4. Start the server first with `node --env-file=<file> dist/index.js`. It creates the tables at startup. Wait for `/readyz` to return HTTP 200 (`curl -fsS http://127.0.0.1:3000/readyz` with the default port).
