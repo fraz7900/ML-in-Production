@@ -1,0 +1,31 @@
+start 02:36:39
+ 02:36:39 up 3 days,  3:58,  1 user,  load average: 2.28, 2.90, 2.78
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1794ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1509ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 1366ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 963ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 1316ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 1347ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1401ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 1335ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 1218ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 1312ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1351ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 1252ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1388ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window 876ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 11487ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call 1319ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte 1306ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener 1215ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  02:36:39
+   Duration  34.64s (tests 98%, transform 1%, import 1%)
+
+end 02:37:14
+exit 0

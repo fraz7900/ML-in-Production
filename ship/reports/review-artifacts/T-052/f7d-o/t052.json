@@ -1,0 +1,19 @@
+{
+  "head": "d745d88b0d4e817358b5fcbd820ce3fb3671dc33",
+  "verdict": "PASS",
+  "summary": "PASS. No fault found in the product; one MINOR gap in the tests (F-T-052-873). Against main 964d5afd only the two F7 files are added: no product code, no older test. 870 closed: the fixture body (startStory) and both cases 8 are character for character those of ebaf8a83; 7 test blocks and 79 checks in the story file before and after, 30 cases before and after; the only changed check of case 1 is the wider one of 871; ended.test.ts and f6b-hold.test.ts are unchanged and green. 871 closed: forgetting only the language turns 'L blocks' red, forgetting only the interest turns 'D blocks' red, each through friendships_opener_check. The seeded row is artificial: the columns and that check allow a language or an interest beside any question, and the insert at the acceptance copies both from the request for every question, so a future question with a placeholder would fill the same columns; but ask_song itself takes no placeholder, so no request of today can make this row and the shared rule would leave such an opener out of a reply. The test says so in its comment, and what it checks (both columns emptied) is real and does not depend on the prompt. 872 closed: with the round ending at the failing chat the case is red both oldest first (the 50-hour chat is left) and newest first (the 70-hour chat is left). My two own faults, loaded and restored: n1 (an old message can still be reported after a suspension of more than 48 hours) is red in cases 1, 2 and 3; n2 (erasing a message also empties the copy that a report has kept) is GREEN in all 30 F7 tests, see 873. The whole folder src/safety/erase green once (18 files, 93 tests), lock-sites 63 green, typecheck and lint green. Not verified: the full backend run, a run on GitHub; the order alone (r3) was not repeated.",
+  "findings": [
+    {
+      "id": "F-T-052-873",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f7-clock.test.ts",
+      "line": 292,
+      "title": "No test notices when erasing a chat also empties the copy that an already stored report has kept",
+      "evidence": "[missing context] Fault n2 adds to the deleting step in chat-step.ts an update that sets evidence_text and evidence_sent_at of the reports of the deleted messages to NULL. All 30 F7 tests stay green. In case 5 'report' the report is still held before its commit while the round erases, so the round cannot see it; in case 1 a report is stored at 47 hours and the chat is erased at 49, but the stored copy is never read again. The older tests do not catch it either: chat-step, f6b-hold, f6d-guards and reports-by-line stay green (17 tests), because there too the report is written after the deletion; no other file of the folder reads evidence_text. So the usual order, first a stored report and then the erasing, has no test. The product is right: my probe (report over HTTP, 49 hours, one real round, text in the table and on the staff screen) is green, and red with n2. MINOR because no promise is broken today and case 5 does what its brief asks. Smallest repair: in case 1, at 73 hours, for the ends that are for good, check that the stored chat report still has its text and time. Until then the sentence in the pull request text that staff can still see the evidence after erasure holds for the race of case 5 only.",
+      "test": "node data/f7d-o/faults.mjs n2; --older n2; --probe n2; bash data/f7d-o/check.sh probe. Logs fault-n2.log, fault-n2-older.log, fault-n2-probe.log, probe-green.log",
+      "decision": null
+    }
+  ]
+}

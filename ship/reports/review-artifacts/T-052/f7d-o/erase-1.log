@@ -1,0 +1,34 @@
+start 02:40:52
+ 02:40:52 up 3 days,  4:02,  1 user,  load average: 1.50, 2.18, 2.51
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING and with ERASING=all (588) 1633ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING and with ERASING=all (588) 1831ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594) 3ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 1364ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 946ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 718ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605) 809ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 832ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 1032ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 1053ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > returns not_due when erase_line row is missing 670ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles two steps at once and a report in flight cleanly 763ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 995ms
+ ✓ src/safety/erase/chat-step.test.ts > caller guard for eraseChatStep > only safety/erase/loop.ts imports or calls eraseChatStep 27ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 1819ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 1153ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 2980ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > A: releases client exactly once with the expiry error when an answer arrives after the deadline 810ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s 1880ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT 955ms
+ ✓ src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 428ms
+
+ Test Files  5 passed (5)
+      Tests  21 passed (21)
+   Start at  02:40:52
+   Duration  25.00s (tests 92%, import 5%, transform 2%)
+
+end 02:41:17
+exit 0

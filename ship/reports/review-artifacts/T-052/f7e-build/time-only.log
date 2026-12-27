@@ -1,0 +1,305 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-story.test.ts (18 tests | 10 failed | 6 skipped) 15711ms
+   × F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1498ms
+   × F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1484ms
+   × F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 1432ms
+   × F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 1186ms
+   × F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 908ms
+   × F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 1290ms
+   × F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1270ms
+   × F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 1438ms
+   × F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 1219ms
+   × F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 1286ms
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 2 passed | 6 skipped (18)
+   Start at  02:48:17
+   Duration  16.45s (tests 96%, transform 3%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) }, { …(3) } ] to deeply equal [ { …(3) }, { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_oV1hOPFTJ-f2ihrgGumA4gbE",
+-     "sent": "2026-12-25 08:48:19.625+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+    {
+      "id": "rpt_vb0xuryN1zRLJLNuL00ryRIu",
+-     "sent": "2026-12-25 08:48:19.593+00",
++     "sent": null,
+      "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) }, { …(3) } ] to deeply equal [ { …(3) }, { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_W_GsWKDT3zvnR5HB2cPvNJHT",
+-     "sent": "2026-12-25 08:48:20.997+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+    {
+      "id": "rpt_-UTn4RW_QeyA9oEs715s-5YC",
+-     "sent": "2026-12-25 08:48:20.977+00",
++     "sent": null,
+      "text": "Can I ask a question?",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_5s-MZSX8HWkxEoO-cRrfFI8b",
+-     "sent": "2026-12-25 08:48:22.508+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_2WpGbAzh-EIjI39XHLd_KQ2l",
+-     "sent": "2026-12-25 08:48:23.834+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_pw-bYxTzSU_IP42JkbbmV6QQ",
+-     "sent": "2026-12-25 08:48:24.798+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_-lSj__Z9q1OIvEm3-e8VNfNx",
+-     "sent": "2026-12-25 08:48:25.95+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_U3g-S-nuBbsgYXdPPRqnZgci",
+-     "sent": "2026-12-25 08:48:27.264+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_x74zQx6oTzCgfXoxkxALPHn5",
+-     "sent": "2026-12-25 08:48:28.586+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_dDhD4i4v0TBg5jk2jT3PVckW",
+-     "sent": "2026-12-25 08:48:29.833+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "rpt_wrTYnUOoD42U9kg429VgAlpq",
+-     "sent": "2026-12-25 08:48:31.156+00",
++     "sent": null,
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:243:57
+    241|           ...(bothReport ? [{ id: expect.any(String), text: "Can I ask…
+    242|       }
+    243|       if (hours === 73) expect(await evidence(73 - 47)).toEqual(eviden…
+       |                                                         ^
+    244|     }
+    245|     if (reason === "D is suspended") {
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+

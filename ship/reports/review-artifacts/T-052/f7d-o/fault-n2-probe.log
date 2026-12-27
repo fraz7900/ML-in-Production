@@ -1,0 +1,44 @@
+start 02:40:39
+ 02:40:39 up 3 days,  4:02,  1 user,  load average: 1.58, 2.22, 2.53
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ × ../../../../data/f7d-o/evidence.probe.ts > a report stored before the erasing keeps its text 1315ms
+   → expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  02:40:39
+   Duration  2.06s (tests 67%, transform 21%, import 12%)
+
+end 02:40:41
+exit 1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/f7d-o/evidence.probe.ts > a report stored before the erasing keeps its text
+AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "at": "2026-12-27 07:40:41.451+00",
+-     "evidence_text": "the reported sentence",
++     "at": null,
++     "evidence_text": null,
+      "id": "rpt_ORk7e2b82WMG0rTXbyWsm5Tn",
+    },
+  ]
+
+ ❯ ../../../../data/f7d-o/evidence.probe.ts:42:28
+     40|     expect((await pool.query(`SELECT chat_erased_at IS NOT NULL AS era…
+     41|       (SELECT count(*)::int FROM messages) AS messages FROM friendship…
+     42|     expect(await stored()).toEqual(before);
+       |                            ^
+     43|     const shown = await readReport(pool, { staff: "s7" }, before[0].id…
+     44|     expect(shown.answer).toBe("shown");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

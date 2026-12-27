@@ -1,0 +1,24 @@
+l: RED restored=true 1 failed | 1 passed | 16 skipped (18)
+    f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours
+    AssertionError: expected [ 'erase_failed' ] to not include 'erase_failed'
+i: RED restored=true 1 failed | 1 passed | 16 skipped (18)
+    f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours
+    AssertionError: expected [ 'erase_failed' ] to not include 'erase_failed'
+o2: RED restored=true 1 failed | 11 skipped (12)
+    f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+    AssertionError: expected { unmarked: true, messages: 3 } to deeply equal { unmarked: false, messages: +0 }
+r4: RED restored=true 1 failed | 11 skipped (12)
+    f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+    AssertionError: expected { unmarked: true, messages: 3 } to deeply equal { unmarked: false, messages: +0 }
+n1: RED restored=true 4 failed | 26 passed (30)
+    f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+    f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+    f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+    f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+    AssertionError: 49 hours after D is suspended: expected [ …(4) ] to deeply equal [ …(4) ]
+    AssertionError: expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+n2: GREEN restored=true 30 passed (30)
+n2 older: GREEN restored=true 17 passed (17)
+n2-probe:RED restored=true 1 failed (1)
+    evidence.probe.ts > a report stored before the erasing keeps its text
+    AssertionError: expected [ { …(3) } ] to deeply equal [ { …(3) } ]

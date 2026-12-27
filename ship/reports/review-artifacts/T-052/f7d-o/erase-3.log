@@ -1,0 +1,33 @@
+start 02:41:59
+ 02:41:59 up 3 days,  4:04,  1 user,  load average: 1.50, 2.11, 2.46
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 578: frees an existing row lock before 1350 ms with old value preserved, after proving waiter blocked via pg_blocking_pids 2083ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata 5506ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 782: late answer to SET LOCAL before COMMIT sends ROLLBACK and never sends COMMIT 958ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 753: fresh unmarked list with only a too-young pair tries no step at all 1067ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 570: empty chat ending exactly at a 55h-old line returns not_due and stays unerased 1059ms
+ ✓ src/safety/erase/line.test.ts > erase_line > throws when the singleton row is missing 692ms
+ ✓ src/safety/erase/line.test.ts > erase_line > persists across reads and advances normally within 24h 752ms
+ ✓ src/safety/erase/line.test.ts > erase_line > waits on first start when migration is older than 24h, and goOnLine clears it 718ms
+ ✓ src/safety/erase/line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 648ms
+ ✓ src/safety/erase/line.test.ts > erase_line > clock ahead by 23h moves the line; ahead by 25h waits 705ms
+ ✓ src/safety/erase/line.test.ts > erase_line > enforces exact microsecond boundary on both sides of the 24h guard 767ms
+ ✓ src/safety/erase/line.test.ts > erase_line > serializes two concurrent ticks without moving the line backward 990ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 2043ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses ended chat reports when erase_line row is missing (unknown is not allowed) 1114ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 1012ms
+ ✓ src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, refuses all 22ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 1159ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 1108ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 1113ms
+ ✓ src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails 966ms
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  02:42:00
+   Duration  27.15s (tests 92%, import 5%, transform 3%)
+
+end 02:42:27
+exit 0
