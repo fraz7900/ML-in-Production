@@ -7171,3 +7171,5 @@ Opus (d96088e6) is still reading. One joint repair round follows its verdict. Ev
 - 12:38 EST, 2026-12-27: Opus 9c6f7761 on the repair of D-590 at `2ab2f00a7529457ddfd85067dcb6ba60c10b4d44`: **PASS** (T-051.86), with F-T-051-785 (MINOR), the same point as Astra's 780 (MAJOR). The two disagree only on its weight. The head was brought onto #218 as a fast-forward so that GitHub's check runs; the standing rule does not merge it (newest Astra record FAIL).
 
 **D-591 (PENDING), 12:38 EST 2026-12-27.** Question 76, as shown: "May I merge pull request #218 as it is, once GitHub's check is green, although the first reviewer did not pass it, and put the small correction of that one test into the next bundle of server leftovers? a) yes (recommended), b) no, first correct the test in #218 and have it reviewed twice again." Changes: #218 (T-051), F-T-051-780/785.
+
+- 12:58 EST, 2026-12-27: GitHub's checks on #218 at `2ab2f00a7529457ddfd85067dcb6ba60c10b4d44` are green (yaarian 20 min, check 3.11, 3.12); no conflicts. The merge waits for D-591.
