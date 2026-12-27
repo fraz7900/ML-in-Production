@@ -26,7 +26,7 @@ function apiFor(listFriendRequests: () => Promise<List>, sendFriendRequest?: Api
 const screens: ReturnType<typeof mount>[] = [];
 
 function open(api: ApiClient) {
-  let refresh = () => { throw new Error("Profile has not mounted"); };
+  let refresh: () => void = () => { throw new Error("Profile has not mounted"); };
   function Host() {
     const [resyncs, setResyncs] = React.useState(0);
     refresh = () => setResyncs((count) => count + 1);
