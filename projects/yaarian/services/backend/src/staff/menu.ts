@@ -245,7 +245,7 @@ async function refreshMenuNotice(state: MenuState, notice: DecisionOutcome): Pro
   if (reader.account !== undefined && notice.kept.includes(WORDS.reader_gone)) {
     const account = reader.account;
     const current = await logged(pool, (db) => checkReader(db, account));
-    if (current !== "account_gone" && current !== "no_account") {
+    if (current === "ok") {
       notice = { shown: [], kept: notice.kept.filter((line) => line !== WORDS.reader_gone) };
     }
   }

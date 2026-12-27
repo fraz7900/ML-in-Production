@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 
+import { HttpError } from "../http.js";
 import { skipDbTests } from "../test-db.js";
 import { decisionsOn, type Decisions } from "./decisions.js";
 import { runMenu } from "./menu.js";
@@ -12,6 +13,7 @@ import { readFixtures } from "./test-read-fixtures.js";
 type Input = string | ((prompt: string, clear: () => void) => string | Promise<string>);
 const MENU = "q leave";
 const CODE_MADE = "A code was made.";
+const READER_GONE = "Your account is gone. Nothing could be read. Start the command again.";
 const makeCode = ["3", "no", "new", ""];
 const count = (page: string, sentence: string) => page.split(sentence).length - 1;
 
@@ -106,11 +108,27 @@ describe.skipIf(skipDbTests)("staff command K3s menu and decision notices", () =
       await t.account(line);
       return "";
     }, "1", "b", "q"], { account: reader.id });
-    const warning = "Your account is gone. Nothing could be read. Start the command again.";
-    expect(pages[1]).toContain(warning);
-    expect(pages[2]).toContain(warning);
-    expect(pages[3]).not.toContain(warning);
+    expect(pages[1]).toContain(READER_GONE);
+    expect(pages[2]).toContain(READER_GONE);
+    expect(pages[3]).not.toContain(READER_GONE);
     expect(pages[4]).toContain("Open reports:");
+  });
+
+  it("783: keeps the restart advice once when the refresh is busy", async () => {
+    const reader = await t.account(randomUUID(), "closed");
+    let busy = false;
+    let failedReads = 0;
+    const pool = { connect: async () => {
+      if (busy) {
+        busy = false;
+        failedReads++;
+        throw new HttpError(503, "internal");
+      }
+      return t.pool.connect();
+    } } as unknown as Pool;
+    const pages = await play(["1", () => { busy = true; return ""; }, "q"], { account: reader.id, pool });
+    expect(failedReads).toBe(1);
+    expect([pages[1]!, pages[2]!].map((page) => count(page, READER_GONE))).toEqual([1, 1]);
   });
 
   it("784: drops the narrow-window warning on the next Enter", async () => {
