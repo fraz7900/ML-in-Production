@@ -166,6 +166,8 @@ export function SafetyPanel({
   const inCall = target.context === "call" || onBlockStart !== undefined || blockFailureSeen !== undefined;
   const [open, setOpen] = useState(false);
   const [confirmingBlock, setConfirmingBlock] = useState(false);
+  const showingBlockConfirmation = useRef(confirmingBlock);
+  showingBlockConfirmation.current = confirmingBlock;
   const blockSending = useRef(false);
   const blockCame = useRef(Number.NEGATIVE_INFINITY);
   const confirmGuard = useTapGuard(now, blockCame, CALL_TAP_GUARD_MS);
@@ -208,6 +210,7 @@ export function SafetyPanel({
   const formKey = `${target.context} ${target.messageId}`;
   const formKeyRef = useRef(formKey);
   formKeyRef.current = formKey;
+  const pendingReportKey = useRef<string | null>(null);
   const reportFormKey = (request: SafetyRequest) =>
     request.kind === "report" ? `${request.report.context} ${request.report.messageId}` : "";
   const reportOnWay = useSyncExternalStore(outbox?.subscribe ?? neverChanges, outbox?.getReportOnWay ?? noneOnWay);
@@ -243,7 +246,10 @@ export function SafetyPanel({
           reportFormKey(request) === formKeyRef.current
         ) {
           // Only the form for the same message and place shows late thanks (579).
-          if (request.report.text !== undefined && latestWords.current.trim() === request.report.text) {
+          const sameReport = request.report.text === undefined
+            ? !showingBlockConfirmation.current && pendingReportKey.current === keyOf(request)
+            : latestWords.current.trim() === request.report.text;
+          if (sameReport) {
             if (covered()) quietLateThanks(request);
             else if (outbox.claimThanks()) lateThanks(request);
           }
@@ -269,11 +275,11 @@ export function SafetyPanel({
    * A success is acted on here only while the person it is about is shown (F-T-033-586). Otherwise whoever shows them
    * now is told; a call (`blockFailureSeen`) has nothing to leave.
    */
-  const succeeded = (request: SafetyRequest, done: string, after?: () => void, onlyIfSameForm = false) => {
+  const succeeded = (request: SafetyRequest, done: string, after?: (thank: boolean) => void, onlyIfSameForm = false, thank = true) => {
     const seen = shownFor(personOf(request));
-    outbox?.sent(request, !seen && blockFailureSeen === undefined);
-    if (!onlyIfSameForm) say(request, done);
-    if (seen) after?.();
+    outbox?.sent(request, thank && !seen && blockFailureSeen === undefined);
+    if (thank && !onlyIfSameForm) say(request, done);
+    if (seen) after?.(thank);
   };
 
   /** The server's own `block.applied` came first: the Block worked, whatever its answer says (F-T-033-622). */
@@ -282,9 +288,11 @@ export function SafetyPanel({
   /** A new attempt empties the line of its own kind, so that the same words are news again (F-T-033-702). */
   const attempting = (kind: SafetyRequest["kind"]) => put(kind, NO_LINE);
 
-  const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: () => void, silentUnlessSameForm = false) => {
+  const run = async (request: SafetyRequest, action: () => Promise<void>, done: string, after?: (thank: boolean) => void, silentUnlessSameForm = false) => {
     attempting(request.kind);
     const since = outbox?.started(request) ?? 0;
+    if (request.kind === "report") pendingReportKey.current = keyOf(request);
+    let thank = true;
     try {
       await action();
     } catch (error) {
@@ -294,10 +302,13 @@ export function SafetyPanel({
         unread(request, since);
         return;
       }
+      // The earlier report receipt already owns its thanks, including when this panel has gone.
+      thank = request.kind === "block";
     } finally {
+      if (request.kind === "report") pendingReportKey.current = null;
       outbox?.settled(since);
     }
-    succeeded(request, done, after, silentUnlessSameForm);
+    succeeded(request, done, after, silentUnlessSameForm, thank);
   };
 
   const blockThroughController = async (block: BlockPeer) => {
@@ -382,10 +393,10 @@ export function SafetyPanel({
       ...(target.callId === undefined ? {} : { callId: target.callId }),
     };
     const request: SafetyRequest = { kind: "report", report };
-    const finish = () => {
+    const finish = (thank: boolean) => {
       // Bound to message and place (579), not to reason (626 / F-T-033-862).
       if (formKeyRef.current !== sentFormKey) return;
-      say(request, REPORT_THANKS_TEXT);
+      if (thank) say(request, REPORT_THANKS_TEXT);
       const nowWords = (outbox === null ? latestWords.current : outbox.draftFor(target.accountId, draftScope)).trim();
       if (nowWords !== "" && nowWords !== text) {
         setSentSnapshot(`${sentCategory} ${sentMessageId} ${text}`);
