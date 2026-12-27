@@ -6909,3 +6909,11 @@ six are the recommended options"). The operator's message, quoted:
 - Also for D-582 (same evening): a permission rule of the reviewer's own session (not the command guard) stopped a log redirect, because it read a relative path as a folder outside its own. Nothing ran. The reviewer then ran the same test through a script that writes its log only into its own scratch folder, and reported it afterwards. The result went only into its own folder. It should have asked first; told to the user with question 70.
 
 - Builder choice (D-237, D-281; orchestrator, 2026-12-26 21:22 EST): F6f (tests and one README line of the erasing job) goes to Sol on codex-academic, not to Gemini Helium. Reason: Gemini has 12 % of its week left, the stop is at 10 %, and the running staff repair K3o needs the rest.
+
+## D-583 (2026-12-26, 21:34 EST): the user: question 70 is a (answers D-582)
+
+- Channel: direct answer to the orchestrator. Options as shown: a) yes, always, with the same limits as now, and agents report it each time (recommended); b) only for the one test file that is waiting now; c) no, that one check is then listed as "not verified". The user, verbatim: "Go with a".
+- Rule: when the command guard (dcg) has stopped a shell command whose only effect is changing an agent's own temporary (untracked) files inside its own work folder, the agent may make that change with the Edit tool. It extends D-162, which covers tracked source and test files, with the same limits: never for git commands, deletions, writes outside the agent's own work folder, network or install commands. The agent reports the code and the command in its next message and the orchestrator logs it.
+- Not covered: a refusal by a permission rule of the agent's own session. That still stops and is asked.
+- Now: the Opus reviewer of T-052 F6e (8ee56429) may edit its own hear.mts and run that one check. Its verdict T-052.66 stays as recorded; the result is added as evidence.
+- To do: add this to the Approvals section with the next PROJECT.md PR (the user merges).
