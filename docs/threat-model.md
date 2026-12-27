@@ -11,6 +11,7 @@ updated in the same PR.
 3. Identity data: account ids, session tokens, the 18+ declaration and age-assurance status.
 4. Safety state: blocks, reports (including reports preserved for law enforcement), suspensions and bans.
 5. Personal data that must never leave the device or server: email, phone, real name, IP, device and location data.
+   (One exception, D-544: what a person writes about themselves in the bio; see "Privacy" in `PROJECT.md`.)
 
 ## Trust boundaries (a BLOCKER names one of these)
 
