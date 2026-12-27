@@ -110,6 +110,18 @@ it.skipIf(skipDbTests)("F7 case 6: a 25-hour rollback keeps refusals and erases 
   });
 });
 
+it.skipIf(skipDbTests)("F7 case 6: a 23-hour rollback protects a 30-hour-old chat", async () => {
+  await withClock(async ({ chat, line, oldLine, round }) => {
+    const young = await chat(30);
+    const due = await chat(49);
+    const before = await oldLine(25);
+    expect(await round()).toEqual([]);
+    expect(await line()).toBe(before);
+    expect(await young.kept()).toEqual(intact);
+    expect(await due.kept()).toEqual(erased);
+  });
+});
+
 it.skipIf(skipDbTests).each([23, 25])("F7 case 6: forward jump of %i hours", async (hours) => {
   await withClock(async ({ chat, line, oldLine, round, goOn }) => {
     const due = await chat(49);
@@ -152,6 +164,22 @@ it.skipIf(skipDbTests)("F7 case 7: after three days idle, go-on erases only the 
     }
     expect(await young.kept()).toEqual(intact);
     expect(await young.report()).toEqual(accepted);
+  });
+});
+
+it.skipIf(skipDbTests)("F7 case 7: a chat that cannot be erased does not stop the next due chat", async () => {
+  await withClock(async ({ chat, pool, round }) => {
+    const stuck = await chat(60);
+    const next = await chat(50);
+    await transact(pool, async (db) => {
+      await db.query("SELECT id FROM friendships WHERE id = $1 FOR UPDATE", [stuck.id]);
+      expect(await round()).toContain("erase_failed");
+      // Its messages can be removed without the row lock, but the job cannot finish this chat.
+      expect(await stuck.kept()).toEqual({ unmarked: true, messages: 0 });
+      expect(await next.kept()).toEqual(erased);
+    });
+    await round();
+    expect(await stuck.kept()).toEqual(erased);
   });
 });
 
@@ -254,24 +282,40 @@ it.skipIf(skipDbTests).each(["report", "erase"])("F7 case 5: %s wins the race wi
     await oldLine(50);
     const held = await holdTrigger(pool, first === "report" ? "BEFORE INSERT ON reports" : "BEFORE DELETE ON messages");
     const started = first === "report" ? due.report() : round();
+    let overlapped = false;
     try {
       const jobPid = await waitForOverlap(pool, held.pid, started);
-      if (jobPid === undefined) return false;
-      if (first === "report") {
-        await round();
-        expect(await due.kept()).toEqual(erased);
-      } else {
-        const retained = await due.kept();
-        const reply = await due.report();
-        if (await waiter(pool, held.pid) !== jobPid) return false;
-        expect(retained).toEqual(intact);
-        expect(reply).toEqual(missing);
+      if (jobPid !== undefined) {
+        if (first === "report") {
+          await round();
+          expect(await due.kept()).toEqual(erased);
+          overlapped = true;
+        } else {
+          const retained = await due.kept();
+          const reply = await due.report();
+          if (await waiter(pool, held.pid) === jobPid) {
+            expect(retained).toEqual(intact);
+            expect(reply).toEqual(missing);
+            overlapped = true;
+          }
+        }
       }
     } finally {
       await held.release();
       await started;
     }
-    expect(await started).toEqual(first === "report" ? accepted : []);
+    const outcome = await started;
+    if (first === "erase" && outcome.length === 1 && outcome[0] === "erase_failed") {
+      const { rows: [budget] } = await pool.query<{ ms: number; is_called: boolean }>(
+        "SELECT last_value::int AS ms, is_called FROM f7_expired_budget");
+      if (budget?.is_called && budget.ms === 250) {
+        // The held DELETE timed out before release, including after the last observed overlap.
+        expect(await due.kept()).toEqual(intact);
+        return false;
+      }
+    }
+    expect(outcome).toEqual(first === "report" ? accepted : []);
+    if (!overlapped) return false;
     expect(await due.kept()).toEqual(erased);
     const stored = (await pool.query<{ id: string; evidence_text: string; dated: boolean }>(
       "SELECT id, evidence_text, evidence_sent_at IS NOT NULL AS dated FROM reports WHERE message_id = $1",
