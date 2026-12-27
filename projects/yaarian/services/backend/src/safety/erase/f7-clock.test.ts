@@ -256,11 +256,13 @@ it.skipIf(skipDbTests).each(["before", "during", "after"])(
         const held = await holdTrigger(pool, "AFTER UPDATE OF chat_erased_at ON friendships");
         const job = round();
         let blockFinished: Promise<void> | undefined;
+        let overlapped = false;
         try {
           const jobPid = await waitForOverlap(pool, held.pid, job);
           if (jobPid === undefined) return false;
           blockFinished = block();
           if (await waitForOverlap(pool, jobPid, blockFinished) === undefined) return false;
+          overlapped = true;
           // Keep the holder open and prove what released the block instead of timing the HTTP response.
           await blockFinished;
           expect(await job).toContain("erase_failed");
@@ -269,6 +271,10 @@ it.skipIf(skipDbTests).each(["before", "during", "after"])(
         } finally {
           await held.release();
           await Promise.all([job, blockFinished]);
+          if (!overlapped) {
+            await round();
+            expect(await due.kept()).toEqual(erased);
+          }
         }
         await round();
       }
@@ -281,6 +287,10 @@ it.skipIf(skipDbTests).each(["before", "during", "after"])(
 it.skipIf(skipDbTests).each(["report", "erase"])("F7 case 5: %s wins the race with complete evidence or refusal", async (first) => {
   await observeOverlap(() => withClock(async ({ chat, pool, oldLine, round }) => {
     const due = await chat(49);
+    const { rows: [message] } = await pool.query<{ sent: string }>(
+      "SELECT sent_at::text AS sent FROM messages WHERE id = $1", [due.messageId]);
+    const storedEvidence = async () => (await pool.query<{ id: string }>(
+      "SELECT id, message_id, evidence_text, evidence_sent_at::text AS sent FROM reports")).rows;
     await oldLine(50);
     const held = await holdTrigger(pool, first === "report" ? "BEFORE INSERT ON reports" : "BEFORE DELETE ON messages");
     const started = first === "report" ? due.report() : round();
@@ -293,13 +303,11 @@ it.skipIf(skipDbTests).each(["report", "erase"])("F7 case 5: %s wins the race wi
           expect(await due.kept()).toEqual(erased);
           overlapped = true;
         } else {
-          const retained = await due.kept();
           const reply = await due.report();
-          if (await waiter(pool, held.pid) === jobPid) {
-            expect(retained).toEqual(intact);
-            expect(reply).toEqual(missing);
-            overlapped = true;
-          }
+          overlapped = await waiter(pool, held.pid) === jobPid;
+          expect(reply).toEqual(missing);
+          expect(await storedEvidence()).toEqual([]);
+          expect(await due.kept()).toEqual(intact);
         }
       }
     } finally {
@@ -317,19 +325,18 @@ it.skipIf(skipDbTests).each(["report", "erase"])("F7 case 5: %s wins the race wi
       }
     }
     expect(outcome).toEqual(first === "report" ? accepted : []);
-    if (!overlapped) return false;
-    expect(await due.kept()).toEqual(erased);
-    const stored = (await pool.query<{ id: string; evidence_text: string; dated: boolean }>(
-      "SELECT id, evidence_text, evidence_sent_at IS NOT NULL AS dated FROM reports WHERE message_id = $1",
-      [due.messageId])).rows;
     if (first === "report") {
-      expect(stored).toEqual([{ id: expect.any(String), evidence_text: evidence, dated: true }]);
+      const stored = await storedEvidence();
+      expect(stored).toEqual([{ id: expect.any(String), message_id: due.messageId, evidence_text: evidence, sent: message!.sent }]);
       const shown = await readReport(pool, { staff: "s7" }, stored[0]!.id);
       expect(shown.answer).toBe("shown");
       if (shown.answer === "shown") expect(reportScreen(shown.view, 100).join("\n")).toContain(evidence);
     } else {
-      expect(stored).toEqual([]);
+      expect(await due.kept()).toEqual(erased);
+      expect(await storedEvidence()).toEqual([]);
     }
+    if (!overlapped) return false;
+    if (first === "report") expect(await due.kept()).toEqual(erased);
     return true;
   }));
 });

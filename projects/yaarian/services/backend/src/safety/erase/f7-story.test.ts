@@ -98,8 +98,8 @@ async function startStory() {
       expect((await send("PUT", consent, by, { friendshipId: id, enabled: true })).statusCode).toBe(200);
     }
     let callCount = 0;
-    async function ring() {
-      const reply = await send("POST", "/v1/calls", d, { friendshipId: id });
+    async function ring(caller = d) {
+      const reply = await send("POST", "/v1/calls", caller, { friendshipId: id });
       expect(reply.statusCode).toBe(201);
       const call = reply.json<{ id: string; state: string }>();
       expect(call.state).toBe("ringing");
@@ -109,11 +109,23 @@ async function startStory() {
     const callId = await ring();
     expect((await action(l, callId, "decline")).statusCode).toBe(200);
     const messageId = received.json<{ id: string }>().id;
-    const report = (kind: "chat" | "call", by = l, other = d) => send("POST", "/v1/reports", by, {
+    const reverseRing = async () => {
+      const reverseId = await ring(l);
+      expect((await action(d, reverseId, "decline")).statusCode).toBe(200);
+      return reverseId;
+    };
+    const report = (kind: "chat" | "call", by = l, other = d, reportedCall = callId) => send("POST", "/v1/reports", by, {
       targetAccountId: other.accountId, context: kind, category: "other",
-      ...(kind === "chat" ? { messageId: by === l ? messageId : sent.json<{ id: string }>().id } : { callId }),
+      ...(kind === "chat" ? { messageId: by === l ? messageId : sent.json<{ id: string }>().id } : { callId: reportedCall }),
     });
     const view = async (by = l) => [wire(await send("GET", messages, by)), wire(await send("GET", "/v1/friendships", by))];
+    const openView = async (by = l) => {
+      const open = await view(by);
+      expect(open[0]![0]).toBe(200);
+      expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: string; text: string }) => ({ id, text })))
+        .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I ask a question?" }, { id: messageId, text: chatText }]);
+      return open;
+    };
     const rows = async () => (await pool.query(`
       SELECT chat_erased_at IS NOT NULL AS erased,
         ARRAY[opener_asked_by, opener_prompt_id, opener_language, opener_interest] AS opener,
@@ -178,7 +190,7 @@ async function startStory() {
           evidence_sent_at = evidence_sent_at - ${step} WHERE reporter = ANY($1) AND target = ANY($1)`, [accounts, hours]);
       });
     }
-    return { l, d, id, messages, consent, ring, end, ageBy, rows, view, report };
+    return { l, d, id, messages, consent, ring, reverseRing, end, ageBy, rows, view, openView, report };
   }
   const round = async (mode: "off" | "chats" = "chats") => {
     const warnings: EraseLogWord[] = [];
@@ -198,7 +210,8 @@ const orientations = ends.flatMap((reason) => {
 it.skipIf(skipDbTests).each(orientations)("F7 case 1: $reason with D at $dSide at 47, 49 and 73 hours", async ({ reason, dSide }) => {
   await withStory(async ({ pair, round, staff, pool }) => {
     const chat = await pair({ dSide });
-    const fromD = await chat.view(chat.d);
+    const fromD = await chat.openView(chat.d);
+    const reverseCall = await chat.reverseRing();
     const language = reason === "L blocks" ? "en" : null;
     const interest = reason === "D blocks" ? "music" : null;
     // The current questions have no placeholders. Seed the stored values to exercise their erasure.
@@ -224,6 +237,7 @@ it.skipIf(skipDbTests).each(orientations)("F7 case 1: $reason with D at $dSide a
       const reportAnswer = hours < 48 ? accepted : missing;
       expect([...await chat.view(), wire(await chat.report("chat")), wire(await chat.report("call"))],
         `${hours} hours after ${reason}`).toEqual([missing, empty, reportAnswer, reportAnswer]);
+      expect(wire(await chat.report("call", chat.l, chat.d, reverseCall))).toEqual(reportAnswer);
       if (bothReport) {
         expect([...await chat.view(chat.d), wire(await chat.report("chat", chat.d, chat.l)),
           wire(await chat.report("call", chat.d, chat.l))]).toEqual([missing, empty, reportAnswer, reportAnswer]);
@@ -236,9 +250,12 @@ it.skipIf(skipDbTests).each(orientations)("F7 case 1: $reason with D at $dSide a
         expect(await chat.rows()).toEqual({ erased: true, opener: [null, null, null, null], texts: [] });
       }
       if (hours === 47) {
+        const { rows: [dMessage, lMessage] } = await pool.query<{ sent: string }>(
+          "SELECT sent_at::text AS sent FROM messages WHERE friendship_id = $1 ORDER BY sender = $2 DESC",
+          [chat.id, chat.d.accountId]);
         evidenceAt47 = await evidence(0);
-        expect(evidenceAt47).toEqual([{ id: expect.any(String), text: chatText, sent: expect.any(String) },
-          ...(bothReport ? [{ id: expect.any(String), text: "Can I ask a question?", sent: expect.any(String) }] : [])]);
+        expect(evidenceAt47).toEqual([{ id: expect.any(String), text: chatText, sent: dMessage!.sent },
+          ...(bothReport ? [{ id: expect.any(String), text: "Can I ask a question?", sent: lMessage!.sent }] : [])]);
       }
       if (hours === 73) expect(await evidence(73 - 47)).toEqual(evidenceAt47);
     }
@@ -252,7 +269,7 @@ it.skipIf(skipDbTests).each(orientations)("F7 case 1: $reason with D at $dSide a
 it.skipIf(skipDbTests)("F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases", async () => {
   await withStory(async ({ pair, round, staff, send }) => {
     const chat = await pair();
-    const open = await chat.view();
+    const open = await chat.openView();
     const stored = await chat.rows();
     const reporting = async (expected: (string | number)[]) => {
       expect(wire(await chat.report("chat"))).toEqual(expected);
@@ -402,20 +419,20 @@ it.skipIf(skipDbTests)("F7 case 9: two rounds preserve an unrelated chat byte fo
   await withStory(async ({ pair, round, send, pool }) => {
     const due = await pair();
     const open = await pair({ existing: due.l });
-    const snapshot = async () => ({
-      wire: wire(await send("GET", open.messages, open.l)),
+    const snapshot = async (view: ReturnType<typeof wire>) => ({
+      wire: view,
       rows: (await pool.query("SELECT row_to_json(m)::text AS row FROM messages m WHERE friendship_id = $1 ORDER BY id",
         [open.id])).rows,
       friendship: (await pool.query("SELECT row_to_json(f)::text AS row FROM friendships f WHERE id = $1", [open.id])).rows,
     });
-    const before = await snapshot();
+    const before = await snapshot((await open.openView())[0]!);
     expect(before.rows).toHaveLength(2);
     await due.end("D deletes");
     await due.ageBy("D deletes", 73);
     const warnings = await Promise.all([round(), round()]);
     expect(warnings.flat()).not.toContain("erase_failed");
     expect(await due.rows()).toMatchObject({ erased: true, texts: [] });
-    expect(await snapshot()).toEqual(before);
+    expect(await snapshot(wire(await send("GET", open.messages, open.l)))).toEqual(before);
   });
 });
 
