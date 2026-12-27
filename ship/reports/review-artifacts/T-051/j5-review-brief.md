@@ -29,6 +29,5 @@ Do not repeat the parts' own reviews or the whole suites (the orchestrator runs 
 Rubric, rules and result format: `../T-052/f5b-review-brief.md`.
 **Rules:** own database on 127.0.0.1 dropped by its full name; no heredoc, no `sed`/`perl` edits, no variable in a redirect, no `rm`/`mv`, no `git checkout` of files, never `npx`; no install, fetch, container, pull request, commit or push; no subagents. A dcg block or a refused request: stop, report code and command (own scratch edits by the Edit tool: D-583).
 
-## Added for O (Dec 27, 00:15)
-The exact head is now `aec4efc54a5965f02ba2b3e020f7b72edcd57f39`: the joined tree `b7ad045f` plus one commit with two new test files (F7, the independent tests of the erasing job; brief `../T-052/f7-brief.md`, author's table `../T-052/f7-build/pr-body.md`). `b7ad045f` itself changes one older app test with the orchestrator's approval (`a7dFixes.test.ts`: an eighth place, accepted by its exact text).
-6. For F7: only these two files differ from `b7ad045f`; do the ten cases say what the design (`../T-052/e6-design.md`, 3a) says, with fixed expected answers and states the product can really have? Two faults of your own against them, not among the author's ten.
+## Added for O (Dec 27, 00:20)
+The exact head is `b7ad045f8461a63cf2d5a1bc76cc241a73854a31`. Its last commit changes one older app test with the orchestrator's approval (`a7dFixes.test.ts`: an eighth place, accepted by its exact text). F7, the independent tests of the erasing job, is a separate later change and not part of this review; the job stays off until it has passed.

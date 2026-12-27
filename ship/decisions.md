@@ -6964,3 +6964,14 @@ six are the recommended options"). The operator's message, quoted:
 - F7, the independent test of the erasing job, is saved at `aec4efc54a5965f02ba2b3e020f7b72edcd57f39` (branch `agent/T-052-f7-independent`): the joined tree `b7ad045f` plus two new test files, 22 tests for the ten cases of the design. Green three times in a row for the author and once in the orchestrator's own run. Ten planted faults, one per case, were each caught by the case meant for it. No product fault was found. Evidence: `T-052/f7-build/`.
 - A fresh Astra (codex-work) now reviews these two files (`T-052/f7-review-brief.md`). The fresh Opus review after 01:00 takes the joined tree and F7 together at this head, so both reviews stand at the same head for the one pull request.
 - The erasing job stays off until both have passed.
+
+## D-584 (PENDING, asked 2026-12-27 00:48 EST): the Astra review of the independent erasing tests (F7) was stopped by OpenAI's automatic filter
+- Asked by: the orchestrator.
+- Facts: the fresh Astra a9d2641d (codex-work, head `aec4efc5`) ended with "This content was flagged for possible cybersecurity risk" while reading. It gave no verdict, so it counts as not run. The work is an ordinary review of two test files of our own app. The same kind of stop happened with #164 (D-238, D-240) and #200 (D-291).
+- Q71. How do these tests get their Astra review?
+  - **(a) RECOMMENDED:** one fresh Astra run with the same honest description. If it is stopped again, no more runs, and the question comes back to the human.
+  - **(b)** No new run: it waits until the human has applied for OpenAI's "Daybreak" access and has it.
+  - **(c)** Drop the Astra review for these tests. This gives up a required review.
+- Not a waiver: until it is answered and passed, the erasing job stays off.
+- What the orchestrator changed meanwhile, by its own decision: F7 leaves the big joined pull request. That one is reviewed at `b7ad045f`, where Astra has already passed all six tasks; F7 follows as its own small change.
+- Before it stopped, the reviewer had named one weakness: the tests move only one of two stored end times, and the messages stay newer than the end of their chat. The orchestrator confirmed the first in the code; the author corrects both now.
