@@ -102,8 +102,22 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
       await run("DROP TRIGGER test_no_commit ON talk_requests; DROP FUNCTION test_no_commit()");
     }
   }
-  const waitingFor = async (role: Role) => (await run(`SELECT l.locktype FROM pg_locks l JOIN pg_stat_activity a USING (pid)
-    WHERE NOT l.granted AND a.application_name = $1`, role.appName)).rows.map((row) => row.locktype as string);
+  async function parkFor<T>(role: Role, request: () => Promise<T>, kind: string, behind?: Role) {
+    const handle = s.start(request);
+    let seen: string[] = [];
+    try {
+      await s.until(`${role.name} waits for ${kind}`, async () => {
+        if (handle.done) throw new Error(`${role.name} finished before it waited`);
+        const waits = (await run(`SELECT l.locktype FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+          WHERE NOT l.granted AND a.application_name = $1`, role.appName)).rows.map((row) => row.locktype as string);
+        if (waits.length > 0) seen = waits;
+        return waits.length === 1 && waits[0] === kind && (!behind || (await s.blockedBackends(role, behind)).length > 0);
+      });
+    } catch (cause) {
+      throw new Error(`${role.name} expected ${kind}; last saw ${JSON.stringify(seen)}`, { cause });
+    }
+    return handle;
+  }
   const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
   it.each([["decline", "declined", "closed", 1], ["cancel", "cancelled", "cancelled", 0]] as const)(
     "%s stores the end, tells both once, and answers its own repeat again", async (action, status, shown, by) => {
@@ -171,8 +185,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     const id = await stored(a!, b!, { age: "59 seconds" });
     const holder = await holdRow(id);
     const role = s.role("act");
-    const acting = await s.park(role, () => act(a!, id, "cancel", role));
-    expect(await waitingFor(role)).toEqual(["transactionid"]);
+    const acting = await parkFor(role, () => act(a!, id, "cancel", role), "transactionid");
     await s.until("its time is over", async () =>
       (await run("SELECT expires_at < clock_timestamp() AS over FROM talk_requests WHERE id = $1", id)).rows[0]!.over);
     await holder.release();
@@ -203,8 +216,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     const holder = await s.hold(s.role("holder"), [[`SELECT pg_advisory_xact_lock(min(lock_seq), max(lock_seq))
       FROM accounts WHERE id = ANY($1)`, [[a!.accountId, b!.accountId]]]]);
     const role = s.role("act");
-    const acting = await s.park(role, () => act(a!, id, "cancel", role));
-    expect(await waitingFor(role)).toEqual(["advisory"]);
+    const acting = await parkFor(role, () => act(a!, id, "cancel", role), "advisory");
     await expect(run("SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE NOWAIT", id)).resolves.toBeDefined();
     await holder.release();
     expect((await acting.promise).statusCode).toBe(200);
@@ -399,8 +411,7 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     const slow = s.role("slow_sweep");
     const sweeping = await s.park(slow, () => sweep(slow));
     const role = s.role("act");
-    const acting = await s.park(role, () => act(a!, id, "cancel", role), slow);
-    expect(await waitingFor(role)).toEqual(["transactionid"]);
+    const acting = await parkFor(role, () => act(a!, id, "cancel", role), "transactionid", slow);
     await key.release();
     await sweeping.promise;
     expect((await acting.promise).statusCode).toBe(409);
@@ -421,9 +432,8 @@ describe.skipIf(skipDbTests)("how a practice request ends without a call (requir
     const slow = s.role("slow_end");
     const writing = await s.park(slow, () => write(a!, c!, old, slow));
     const role = s.role("ask");
-    const asking = await s.park(role, () => s.send(role, "POST", "/v1/talk-requests", a!, { kind: "practice",
-      language: "en", promptId: "practice_short", to: b!.accountId, idempotencyKey: randomUUID() }), slow);
-    expect(await waitingFor(role)).toEqual(["transactionid"]);
+    const asking = await parkFor(role, () => s.send(role, "POST", "/v1/talk-requests", a!, { kind: "practice",
+      language: "en", promptId: "practice_short", to: b!.accountId, idempotencyKey: randomUUID() }), "transactionid", slow);
     await run("UPDATE accounts SET receive_calls = false WHERE id = $1", b!.accountId);
     await pause(300);
     await key.release();

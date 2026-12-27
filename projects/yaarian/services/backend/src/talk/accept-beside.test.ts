@@ -20,6 +20,12 @@ import { sweepTalkRequests } from "./end.js";
 vi.mock("../auth/deadline.js", async (original) => (await import("../test-create-budget.js")).longerCreate(original));
 
 type Reply = { statusCode: number; json(): { error?: string; id?: string } };
+
+class ParkWaitError extends Error {
+  constructor(name: string, expected: string, readonly waits: string[], cause: unknown) {
+    super(`${name} expected ${expected}; last saw ${JSON.stringify(waits)}`, { cause });
+  }
+}
 type Act = (as: Role) => PromiseLike<Reply>;
 
 describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", { timeout: 120_000 }, () => {
@@ -108,33 +114,45 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const got = await reply;
     return got.statusCode < 300 ? got.statusCode : `${got.statusCode} ${got.json().error}`;
   };
-  const waitingFor = async (as: Role) => (await run(`SELECT l.locktype FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+  const waitingFor = async (as: Role) => (await run(`SELECT l.locktype,
+    (l.classid = 777 AND l.objid::int = hashtext(current_schema()) AND l.objsubid = 2) AS test_gate
+    FROM pg_locks l JOIN pg_stat_activity a USING (pid)
     WHERE NOT l.granted AND a.application_name = $1
-      AND NOT (l.locktype = 'advisory' AND l.classid = 0 AND l.objid = 0)`, as.appName)).rows
-    .map((row) => row.locktype as string);
+      AND NOT (l.locktype = 'advisory' AND l.classid = 0 AND l.objid = 0)`, as.appName)).rows as
+      Array<{ locktype: string; test_gate: boolean }>;
   // Starts it and waits until it waits for something of this test; a closing also queues for the key (0, 0).
-  async function park(name: string, request: Act) {
+  async function park(name: string, request: Act, kind?: string, atTestGate = false) {
     const as = role(name);
     const handle = s.start(async () => await request(as));
-    await s.until(`${name} waits`, async () => {
-      if (handle.done) throw new Error(`${name} finished before it waited: ${JSON.stringify(await answered(handle.promise))}`);
-      return (await waitingFor(as)).length > 0;
-    }, 10_000);
-    return { as, promise: handle.promise, done: () => handle.done };
+    let waits: string[] = [];
+    try {
+      await s.until(`${name} waits`, async () => {
+        if (handle.done) throw new Error(`${name} finished before it waited: ${JSON.stringify(await answered(handle.promise))}`);
+        const current = await waitingFor(as);
+        if (current.length > 0) waits = current.map((wait) => wait.locktype);
+        return kind === undefined ? current.length > 0 : current.length === 1 && current[0]?.locktype === kind &&
+          (!atTestGate || current[0].test_gate);
+      }, 10_000);
+    } catch (cause) {
+      if (kind === undefined) throw cause;
+      throw new ParkWaitError(name, atTestGate ? `${kind} key 777` : kind, waits, cause);
+    }
+    return { waits, promise: handle.promise, done: () => handle.done };
   }
   const holdKey = () => s.hold(role("holder"), ["SELECT pg_advisory_xact_lock(777, hashtext(current_schema()))"]);
   const holdRow = (id: string) =>
     s.hold(role("holder"), [["SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE", [id]]]);
   // `first` stops before its write, with everything it locks before that; `second` then waits behind it.
-  async function behind(first: Act, second: Act, name = "slow_first") {
+  async function behind(first: Act, second: Act, kind: string, name = "slow_first", secondIsClosing = false) {
     const key = await holdKey();
-    const one = await park(name, first);
-    const two = await park("second", second).catch(async (error: unknown) => {
+    const one = await park(name, first, "advisory", true);
+    const two = await park("second", second, kind).catch(async (error: unknown) => {
       // A closing may wait for its key past the yes's 3 s: the yes has then given up, and nothing waited behind it.
-      if (one.done() && String(await answered(one.promise)).startsWith("503")) return undefined;
+      if (secondIsClosing && error instanceof ParkWaitError && error.waits.length === 0 &&
+        one.done() && String(await answered(one.promise)).startsWith("503")) return undefined;
       throw error;
     });
-    const waits = two ? await waitingFor(two.as) : [];
+    const waits = two?.waits ?? [];
     await key.release();
     return { waits, replies: [await answered(one.promise), two ? await answered(two.promise) : "not run"] };
   }
@@ -183,8 +201,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const [a, b] = await people(2);
     const id = await stored(a!, b!);
     const holder = await holdRow(id);
-    const saying = await park("yes", yes(b!, id));
-    expect(await waitingFor(saying.as)).toEqual(["transactionid"]);
+    const saying = await park("yes", yes(b!, id), "transactionid");
     await change(a!, b!);
     await holder.release();
     try {
@@ -199,10 +216,10 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
   it.each(["cancel", "decline"])("a yes beside a %s: whoever has the row first wins", async (action) => {
     const [a, b, c, d] = await people(4);
     const [ab, cd] = [await stored(a!, b!), await stored(c!, d!)];
-    const first = await behind(yes(b!, ab), act(action === "cancel" ? a! : b!, ab, action));
+    const first = await behind(yes(b!, ab), act(action === "cancel" ? a! : b!, ab, action), "transactionid");
     expect(first).toEqual({ waits: ["transactionid"], replies: [200, "409 conflict"] });
     expect([await statusOf(ab), await callsOf(ab)]).toEqual(["accepted", ["accepted"]]);
-    const last = await behind(act(action === "cancel" ? c! : d!, cd, action), yes(d!, cd), "slow_write");
+    const last = await behind(act(action === "cancel" ? c! : d!, cd, action), yes(d!, cd), "transactionid", "slow_write");
     expect(last).toEqual({ waits: ["transactionid"], replies: [200, "409 conflict"] });
     expect(await callsOf(cd)).toEqual([]);
   });
@@ -222,7 +239,8 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
 
     const [e, f] = await people(2);
     const ef = await stored(e!, f!, "2 minutes");
-    const last = await behind((as) => sweep(as).then(() => ({ statusCode: 200, json: () => ({}) })), yes(f!, ef), "slow_write");
+    const last = await behind((as) => sweep(as).then(() => ({ statusCode: 200, json: () => ({}) })),
+      yes(f!, ef), "transactionid", "slow_write");
     expect(last).toEqual({ waits: ["transactionid"], replies: [200, "409 conflict"] });
     expect(await callsOf(ef)).toEqual([]);
   });
@@ -231,10 +249,10 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const [a, b, c, d] = await people(4);
     const [ab, cd] = [await stored(a!, b!), await stored(c!, d!)];
     const by = (x: User, y: User) => who === "the asker" ? block(x, y) : block(y, x);
-    const first = await behind(yes(b!, ab), by(a!, b!));
+    const first = await behind(yes(b!, ab), by(a!, b!), "advisory");
     expect(first).toEqual({ waits: ["advisory"], replies: [200, 204] });
     expect([await callsOf(ab), await live(a!)]).toEqual([["ended"], 0]);
-    const last = await behind(by(c!, d!), yes(d!, cd), "slow_write");
+    const last = await behind(by(c!, d!), yes(d!, cd), "advisory", "slow_write");
     expect(last).toEqual({ waits: ["advisory"], replies: [204, "409 conflict"] });
     expect([await statusOf(cd), await callsOf(cd)]).toEqual(["withdrawn_block", []]);
   });
@@ -245,13 +263,14 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
       const first = await unlessGivenUp(async () => {
         const [a, b] = await people(2);
         const ab = await stored(a!, b!);
-        return { ...await behind(yes(b!, ab), await closing(gone(a!, b!), "second")), a: a!, b: b!, ab };
+        const result = await behind(yes(b!, ab), await closing(gone(a!, b!), "second"), "advisory", "slow_first", true);
+        return { ...result, a: a!, b: b!, ab };
       });
       expect([first.waits, first.replies]).toEqual([["advisory"], [200, 201]]);
       expect([await callsOf(first.ab), await live(first.a), await live(first.b)]).toEqual([["ended"], 0, 0]);
       const [c, d] = await people(2);
       const cd = await stored(c!, d!);
-      const last = await behind(await closing(gone(c!, d!), "slow_write"), yes(d!, cd), "slow_write");
+      const last = await behind(await closing(gone(c!, d!), "slow_write"), yes(d!, cd), "advisory", "slow_write");
       expect(last).toEqual({ waits: ["advisory"], replies: [201, "409 conflict"] });
       expect([await statusOf(cd), await callsOf(cd)]).toEqual(["withdrawn_closed", []]);
     });
@@ -262,7 +281,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
       const id = await stored(a!, b!);
       const closes = [await closing(a!, "one"), await closing(b!, "two"), await closing(c!, "three")];
       const key = await holdKey();
-      const saying = await park("slow_yes", yes(b!, id));
+      const saying = await park("slow_yes", yes(b!, id), "advisory", true);
       const first = await park("one", closes[0]!).catch(async (error: unknown) => {
         if (saying.done() && String(await answered(saying.promise)).startsWith("503")) return undefined;
         throw error;
@@ -301,7 +320,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const [e, f, g] = await people(3);
     const ef = await stored(e!, f!);
     const writing = await holdKey();
-    const creating = await park("slow_write", ask(f!, g!));
+    const creating = await park("slow_write", ask(f!, g!), "advisory", true);
     expect(await answered(yes(f!, ef)(role("yes")))).toBe(200);
     await writing.release();
     const late = await creating.promise;
@@ -313,7 +332,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
   it("a create of the asker waits for the run-out row that a late yes holds", async () => {
     const [a, b, c] = await people(3);
     const id = await stored(a!, b!, "2 minutes");
-    const late = await behind(yes(b!, id), ask(a!, c!), "slow_write");
+    const late = await behind(yes(b!, id), ask(a!, c!), "transactionid", "slow_write");
     expect(late).toEqual({ waits: ["transactionid"], replies: ["409 conflict", 201] });
     expect(await statusOf(id)).toBe("expired");
   });
@@ -323,7 +342,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const [a, b, c] = await people(3);
     const id = await stored(a!, b!, "2 minutes");
     const create = who === "the asker" ? ask(a!, c!) : ask(b!, a!);
-    const got = await behind(create, yes(b!, id), "slow_write");
+    const got = await behind(create, yes(b!, id), "transactionid", "slow_write");
     expect(got).toEqual({ waits: ["transactionid"], replies: [201, "409 conflict"] });
     expect([await statusOf(id), await callsOf(id)]).toEqual(["expired", []]);
   });
@@ -339,11 +358,11 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
       return { id: await stored(a!, b!), one, b: b!, ring: ring(does === "rings" ? one : f!, friendship) };
     }));
     const [x, y] = rounds;
-    const first = await behind(yes(x!.b, x!.id), x!.ring);
+    const first = await behind(yes(x!.b, x!.id), x!.ring, "transactionid");
     // The friend who loses reads what a person who does not receive reads; whoever is busy themselves reads `conflict`.
     expect(first).toEqual({ waits: ["transactionid"], replies: [200, does === "rings" ? "409 conflict" : "409 receiving_off"] });
     expect(await live(x!.one)).toBe(1);
-    const last = await behind(y!.ring, yes(y!.b, y!.id));
+    const last = await behind(y!.ring, yes(y!.b, y!.id), "transactionid");
     expect(last).toEqual({ waits: ["transactionid"], replies: [201, shared === "asked" ? "409 conflict" : "409 not_available"] });
     expect([await statusOf(y!.id), await callsOf(y!.id), await live(y!.one)]).toEqual(["pending", [], 1]);
   });
@@ -370,7 +389,7 @@ describe.skipIf(skipDbTests)("a yes beside everything else (requires compose)", 
     const one = mine === "asker" ? a! : b!;
     const [from, to] = theirs === "asker" ? [one, c!] : [c!, one];
     const [ab, other] = [await stored(a!, b!), await stored(from, to)];
-    const both = await behind(yes(b!, ab), yes(to, other));
+    const both = await behind(yes(b!, ab), yes(to, other), "transactionid");
     expect(both).toEqual({ waits: ["transactionid"], replies: [200, theirs === "asked" ? "409 conflict" : "409 not_available"] });
     // The loser's request is open still, or the winner's sweep of its two has ended it already.
     expect(["pending", "withdrawn_call"]).toContain(await statusOf(other));

@@ -176,7 +176,7 @@ export async function endRequestsOf(db: PoolClient, deliver: Deliver, delivery: 
 
 // Every refusal of request create that does not need the pair key. Run on the pool as the plain-read precheck, then
 // again under the pair key, where its reads are authoritative.
-async function checkCreate(db: Db, me: string, body: FriendRequestCreate): Promise<void> {
+async function checkCreate(db: Db, me: string, body: FriendRequestCreate, friendCallsEnabled: boolean): Promise<void> {
   const accounts = await readAccounts(db, me, body.to);
   const sender = accounts.get(me);
   const target = accounts.get(body.to);
@@ -186,7 +186,8 @@ async function checkCreate(db: Db, me: string, body: FriendRequestCreate): Promi
     throw new HttpError(404, "not_found");
   }
   const introHasPlaceholder = body.introInterest !== undefined || body.introLanguage !== undefined;
-  if ((introHasPlaceholder && !sender.profile_set) || !introUsesSenderProfile(body, sender) ||
+  if ((!friendCallsEnabled && body.introPromptId === "voice_later") ||
+    (introHasPlaceholder && !sender.profile_set) || !introUsesSenderProfile(body, sender) ||
     !usesCatalog(body.introInterest ? [body.introInterest] : [], body.introLanguage ? [body.introLanguage] : [])) {
     throw new HttpError(400, "invalid_request");
   }
@@ -206,7 +207,7 @@ async function checkRespond(db: Db, id: string, me: string): Promise<RequestRow>
   return initial;
 }
 
-export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: Services): void {
+export function registerFriends(app: FastifyInstance, { pool, config, delivery, rate }: Services): void {
   // Read-only (H-148): a pending request past its expiry is listed as `expired`; only maintenance writes it.
   app.get("/v1/friend-requests", async (http) => {
     const me = await viewer(pool, http);
@@ -224,10 +225,10 @@ export function registerFriends(app: FastifyInstance, { pool, delivery, rate }: 
     if (me === body.to) throw new HttpError(400, "invalid_request");
     await rate.check("requests", me);
     // Plain-read fast path: a refusal that a snapshot already decides never queues for the pair key (F-T-029-141).
-    await snapshot(pool, (db) => checkCreate(db, me, body));
+    await snapshot(pool, (db) => checkCreate(db, me, body, config.FRIEND_CALLS_ENABLED));
     const result = await change(pool, async (db, deliver) => {
       await lockMembership(db, me, body.to);
-      await checkCreate(db, me, body);
+      await checkCreate(db, me, body, config.FRIEND_CALLS_ENABLED);
       const now = await dbNow(db);
       const { rows } = await db.query<RequestRow>(`
         UPDATE friend_requests SET status = 'expired' WHERE status = 'pending' AND expires_at <= $3

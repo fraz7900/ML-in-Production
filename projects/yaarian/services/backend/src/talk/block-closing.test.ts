@@ -124,12 +124,20 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     WHERE NOT l.granted AND a.application_name = $1
       AND NOT (l.locktype = 'advisory' AND l.classid = 0 AND l.objid = 0)`, as.appName)).rows.map((row) => row.locktype as string);
   // Parked: it waits for something of this test. A closing also queues for the key (0, 0), which other suites hold.
-  async function park<T>(as: Role, request: () => Promise<T>) {
+  async function park<T>(as: Role, request: () => Promise<T>, kind?: string) {
     const handle = s.start(request);
-    await s.until(`${as.name} waits`, async () => {
-      if (handle.done) throw new Error(`${as.name} finished before it waited`);
-      return (await waitingFor(as)).length > 0;
-    }, 10_000);
+    let seen: string[] = [];
+    try {
+      await s.until(`${as.name} waits`, async () => {
+        if (handle.done) throw new Error(`${as.name} finished before it waited`);
+        const waits = await waitingFor(as);
+        if (waits.length > 0) seen = waits;
+        return kind === undefined ? waits.length > 0 : waits.length === 1 && waits[0] === kind;
+      }, 10_000);
+    } catch (cause) {
+      if (kind === undefined) throw cause;
+      throw new Error(`${as.name} expected ${kind}; last saw ${JSON.stringify(seen)}`, { cause });
+    }
     return handle;
   }
   it("a block ends the open requests of the two, both ways, and nothing else", async () => {
@@ -281,8 +289,7 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     const holder = await holdRow(first);
     const as = role(by);
     const ender = await end(by, b!, a!, as);
-    const ending = await park(as, ender.start);
-    expect(await waitingFor(as)).toEqual(["transactionid"]);
+    const ending = await park(as, ender.start, "transactionid");
     // It holds no later row while it waits for an earlier one, nor the call, which comes after every request.
     await expect(run("SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE NOWAIT", second)).resolves.toBeDefined();
     await expect(run("SELECT 1 FROM calls WHERE id = $1 FOR UPDATE NOWAIT", callId)).resolves.toBeDefined();
@@ -305,8 +312,7 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     const writing = await park(slow, () => write(writer, a!, b!, id, slow));
     const as = role(by);
     const ender = await end(by, b!, a!, as);
-    const ending = await park(as, ender.start);
-    expect(await waitingFor(as)).toEqual([waits]);
+    const ending = await park(as, ender.start, waits);
     await key.release();
     await writing.promise;
     expect(await ending.promise).toBe(ender.done);
@@ -346,12 +352,12 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
       const holder = await holdRow(old);
       const [asks, ends] = [role("ask"), role(by)];
       const ender = await end(by, c!, a!, ends);
-      const create = () => park(asks, async () => (await ask(asks, a!, b!)).statusCode);
-      const ending = () => park(ends, ender.start);
-      const [first, second] = leads === "create" ? [await create(), await ending()] : [await ending(), await create()];
       // The first waits for the holder's transaction, the second behind it for the row itself.
-      expect([await waitingFor(leads === "create" ? asks : ends), await waitingFor(leads === "create" ? ends : asks)])
-        .toEqual([["transactionid"], ["tuple"]]);
+      const create = (kind: string) => park(asks, async () => (await ask(asks, a!, b!)).statusCode, kind);
+      const ending = (kind: string) => park(ends, ender.start, kind);
+      const [first, second] = leads === "create"
+        ? [await create("transactionid"), await ending("tuple")]
+        : [await ending("transactionid"), await create("tuple")];
       await holder.release();
       expect([await first.promise, await second.promise].sort()).toEqual([201, ender.done].sort());
       expect(await statusOf(old)).toEqual(["expired"]);
@@ -364,9 +370,8 @@ describe.skipIf(skipDbTests)("a block and a closed account end open requests (re
     const holder = await holdRow(old);
     const [asks, ends] = [role("ask"), role(by)];
     const ender = await end(by, b!, a!, ends);
-    const creating = await park(asks, () => ask(asks, a!, b!));
-    const ending = await park(ends, ender.start);
-    expect(await waitingFor(ends)).toEqual(["advisory"]);
+    const creating = await park(asks, () => ask(asks, a!, b!), "transactionid");
+    const ending = await park(ends, ender.start, "advisory");
     await holder.release();
     const made = await creating.promise;
     expect([made.statusCode, await ending.promise]).toEqual([201, ender.done]);
