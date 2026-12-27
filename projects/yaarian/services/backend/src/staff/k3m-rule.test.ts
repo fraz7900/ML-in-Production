@@ -82,10 +82,10 @@ describe.skipIf(skipDbTests)("Staff command K3m one-rule reproductions", { timeo
     const reportScreens = pages.filter((page) => page.includes("Now:"));
     expect(reportScreens).toHaveLength(3);
     expect(reportScreens[1]).toContain("It changed meanwhile. Nothing was done.");
-    expect(reportScreens[1]).toContain("Now the bio has other text.");
+    expect(reportScreens[1]).toContain("Right after that, the bio had other text.");
     expect(reportScreens[2]).toContain("Bio now: none.");
     expect(reportScreens[2]).toContain("It changed meanwhile. Nothing was done.");
-    expect(reportScreens[2]).not.toContain("Now the bio has other text.");
+    expect(reportScreens[2]).not.toContain("Right after that, the bio had other text.");
   });
 
   it("393: empty Enter after a lost empty-bio reply keeps not known and drops stale found bio", async () => {
@@ -103,10 +103,10 @@ describe.skipIf(skipDbTests)("Staff command K3m one-rule reproductions", { timeo
     const reportScreens = pages.filter((page) => page.includes("Now:"));
     expect(reportScreens).toHaveLength(3);
     expect(reportScreens[1]).toContain("It is not known whether it was done.");
-    expect(reportScreens[1]).toContain("Now the bio has other text.");
+    expect(reportScreens[1]).toContain("Right after that, the bio had other text.");
     expect(reportScreens[2]).toContain("Bio now: none.");
     expect(reportScreens[2]).toContain("It is not known whether it was done.");
-    expect(reportScreens[2]).not.toContain("Now the bio has other text.");
+    expect(reportScreens[2]).not.toContain("Right after that, the bio had other text.");
   });
 
   it("393: empty Enter in bars list drops the found standing sentence while keeping what happened", async () => {
@@ -119,9 +119,9 @@ describe.skipIf(skipDbTests)("Staff command K3m one-rule reproductions", { timeo
     const barsScreens = pages.filter((page) => page.includes("Type the number of a line to lift it."));
     expect(barsScreens).toHaveLength(3);
     expect(barsScreens[1]).toContain("It changed meanwhile. Nothing was done.");
-    expect(barsScreens[1]).toContain("Now the person is active.");
+    expect(barsScreens[1]).toContain("Right after that, the person was active.");
     expect(barsScreens[2]).toContain("It changed meanwhile. Nothing was done.");
-    expect(barsScreens[2]).not.toContain("Now the person is active.");
+    expect(barsScreens[2]).not.toContain("Right after that, the person was active.");
   });
 
   it("754/394: declining another report re-reads the first without a second open_report and keeps Not read.", async () => {

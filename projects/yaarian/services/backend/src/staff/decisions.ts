@@ -170,15 +170,12 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
   if ("accountId" in about) {
     const now = await accountStateNow(pool, reader, about.accountId);
     if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
-    if ("gone" in now.view) return `Now it is not there any more.${hint}`;
-    if (about.lostPhone && now.view.status === "closed") {
-      return "Now the person is closed; no code was made. Look the handle up again in Somebody lost their phone.";
-    }
+    if ("gone" in now.view) return `Right after that, it was not there any more.${hint}`;
     const detail = [
       ...now.view.reason ? [`Reason: ${said(now.view.reason)}.`] : [],
       ...now.view.until ? [`Until: ${now.view.until.toISOString().slice(0, 16).replace("T", " ")} UTC.`] : [],
     ];
-    return `Now the person is ${now.view.status}.${detail.length ? ` ${detail.join(" ")}` : ""}${hint}`;
+    return `Right after that, the person was ${now.view.status}.${detail.length ? ` ${detail.join(" ")}` : ""}${hint}`;
   }
   if ("bioOf" in about) {
     const fresh = await readAccountConfirm(pool, reader, about.bioOf);
@@ -186,22 +183,22 @@ async function stateLine({ pool, reader }: Deciding, about: About, { retryHint =
     if (fresh.view.deletedByPerson || fresh.view.status === "closed") {
       return `The person no longer has an account.${hint}`;
     }
-    const state = fresh.view.bio === "" ? "is empty" : fresh.view.bio === about.seenBio ? "has the same text" : "has other text";
-    return `Now the bio ${state}.${hint}`;
+    const state = fresh.view.bio === "" ? "was empty" : fresh.view.bio === about.seenBio ? "had the same text" : "had other text";
+    return `Right after that, the bio ${state}.${hint}`;
   }
   const now = await stateNow(pool, reader, { reportId: about.reportId });
   if (now.answer !== "shown") return `What is true now cannot be read. Look again before doing anything.${hint}`;
   const { view } = now;
-  if ("gone" in view) return `Now it is not there any more.${hint}`;
-  if ("bioEmpty" in view) return `Now the bio ${view.bioEmpty ? "is empty" : "has other text"}.${hint}`;
-  if ("status" in view) return `Now the person is ${view.status}.${hint}`;
+  if ("gone" in view) return `Right after that, it was not there any more.${hint}`;
+  if ("bioEmpty" in view) return `Right after that, the bio ${view.bioEmpty ? "was empty" : "had other text"}.${hint}`;
+  if ("status" in view) return `Right after that, the person was ${view.status}.${hint}`;
   const told = "reportId" in about ? about.told : "closed";
   const first = told === "preserved"
-    ? `Now the report is ${view.preserved ? "preserved" : "not preserved"}.`
-    : `Now the report is ${view.closed ? "closed" : "not closed"}.`;
+    ? `Right after that, the report was ${view.preserved ? "preserved" : "not preserved"}.`
+    : `Right after that, the report was ${view.closed ? "closed" : "not closed"}.`;
   const second = told === "preserved"
-    ? `It is ${view.closed ? "closed" : "not closed"}.`
-    : `It is ${view.preserved ? "preserved" : "not preserved"}.`;
+    ? `It was ${view.closed ? "closed" : "not closed"}.`
+    : `It was ${view.preserved ? "preserved" : "not preserved"}.`;
   return `${first} ${second}${hint}`;
 }
 
@@ -218,8 +215,12 @@ export async function track<T extends { answer: string }>(deciding: Deciding, do
 }
 
 export async function uncertainOutcomeParts(deciding: Deciding, about: About): Promise<DecisionOutcome> {
-  const heading = `${"accountId" in about && about.lostPhone ? "It is not known whether it was closed." : ANSWERS.unsure} Look again in a minute.`;
-  return outcomeOf([heading, await stateLine(deciding, about)], [heading]);
+  const isLost = "accountId" in about && about.lostPhone;
+  const heading = `${isLost ? "It is not known whether it was closed." : ANSWERS.unsure} Look again in a minute.`;
+  const kept = isLost
+    ? [heading, "No code was made. Look the handle up again in Somebody lost their phone."]
+    : [heading];
+  return outcomeOf([...kept, await stateLine(deciding, about)], kept);
 }
 
 export async function uncertainOutcome(deciding: Deciding, about: About): Promise<string[]> {
@@ -286,7 +287,7 @@ async function closeFromOutcome(deciding: Deciding, view: ReportView): Promise<D
   if ("error" in checked) return outcomeOf(checked.error, checked.kept);
   if (checked.fresh.closed !== rendered.closed || checked.fresh.preserved !== rendered.preserved) {
     return outcomeOf([CLOSINGS.changed,
-      `Now the report is ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
+      `When it was read, the report was ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
         + `${checked.fresh.closed ? "closed" : "not closed"}.`], [CLOSINGS.changed]);
   }
   const sure = await typed(deciding, ["Close this report. It leaves the list of open reports. This command cannot open it again.",
@@ -331,7 +332,7 @@ async function preserveFromOutcome(deciding: Deciding, view: ReportView): Promis
   if ("error" in checked) return outcomeOf(checked.error, checked.kept);
   if (checked.fresh.closed !== rendered.closed || checked.fresh.preserved !== rendered.preserved) {
     return outcomeOf([ANSWERS.changed,
-      `Now the report is ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
+      `When it was read, the report was ${checked.fresh.preserved ? "preserved" : "not preserved"} and `
         + `${checked.fresh.closed ? "closed" : "not closed"}.`], [ANSWERS.changed]);
   }
   const sure = await typed(deciding, ["Preserve this report. It is kept at least 365 days and is not deleted on its own.",
@@ -353,7 +354,7 @@ async function emptyFromOutcome(deciding: Deciding, view: ReportView): Promise<D
   const fresh = current.view;
   if (fresh.status === "closed" || fresh.deletedByPerson) return outcomeOf([ANSWERS.no_living_account], NOTHING);
   if (fresh.bio !== bio.unframed) {
-    return outcomeOf([ANSWERS.changed, `Now the bio ${fresh.bio === "" ? "is empty" : "has other text"}.`], [ANSWERS.changed]);
+    return outcomeOf([ANSWERS.changed, `When it was read, the bio ${fresh.bio === "" ? "was empty" : "had other text"}.`], [ANSWERS.changed]);
   }
   const sure = await typed(deciding, [
     "Empty the bio of this person. It is not brought back. The person can write a new one.",

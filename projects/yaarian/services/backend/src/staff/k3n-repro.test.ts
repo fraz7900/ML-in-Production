@@ -101,11 +101,11 @@ describe.skipIf(skipDbTests)("Staff command K3n reproductions", { timeout: 60_00
         const out = await play(["4", a.handle, "close", "", "", "q"], t.pool, {
           invite: async (...args) => {
             const made = await s2.invite(a.id, 14);
-            expect(made.answer).toBe("done");
+            if (made.answer !== "done") throw new Error(`invite failed: ${made.answer}`);
             const joined = await app.inject({
               method: "POST", url: "/v1/accounts",
               headers: { [INVITATION_HEADER]: made.code },
-              payload: { installId: randomUUID(), handle: `new_${randomUUID().slice(0, 6)}`, clientVersion: "1.0.0",
+              payload: { installId: randomUUID(), handle: "newname1", clientVersion: "1.0.0",
                 acceptedTermsVersion: "2026-12-16", declaredAdult: true },
             });
             expect(joined.statusCode).toBe(201);
@@ -136,7 +136,8 @@ describe.skipIf(skipDbTests)("Staff command K3n reproductions", { timeout: 60_00
     const meIdx = String(rows.findIndex((row) => row.id === me.id) + 1);
     const out = await play(["2", otherIdx, "lift", meIdx, "", "", "b", "", "q"], t.pool, {}, { account: me.id });
     for (const page of pagesOf(out)) {
-      expect(count(page, "No decision about it is made here.")).toBeLessThanOrEqual(1);
+      const noticeLines = page.split("\n").filter((line) => line.startsWith("That is") || line.startsWith("No decision"));
+      expect(noticeLines.length).toBeLessThanOrEqual(1);
     }
   });
 
@@ -226,4 +227,61 @@ describe.skipIf(skipDbTests)("Staff command K3n reproductions", { timeout: 60_00
       expect((await t.lines()).filter((line) => line.action === "open_report" && line.report_id === id)).toHaveLength(1);
     },
   );
+
+  it("782: after declining another report, the screen identifies the original report by text", async () => {
+    const a = await t.account();
+    const b = await t.account();
+    await t.report(a, b, { text: "FirstReportMarker" });
+    await t.report(a, b, { text: "SecondReportMarker" });
+    const out = await play(["1", "1", "yes", "m", "no", "", "b", "b", "q"], t.pool, {}, { account: a.id });
+    const afterDecline = pagesOf(out).filter((page) => page.includes("Not read."));
+    expect(afterDecline).toHaveLength(2);
+    for (const screen of afterDecline) {
+      expect(screen).toContain("FirstReportMarker");
+      expect(screen).not.toContain("SecondReportMarker");
+    }
+  });
+
+  it("lostRetry and openOnEnter: Enter keeps retry guidance on unsure and logs no extra open_report", async () => {
+    const a = await t.account();
+    const b = await t.account();
+    const id = await t.report(a, b);
+    const out = await play(["1", "1", "p", "preserve", "", "", "b", "b", "q"], t.pool, {
+      preserve: async () => ({ answer: "unsure" }),
+    });
+    const reportScreens = pagesOf(out).filter((page) => page.includes("Now:"));
+    expect(reportScreens).toHaveLength(4);
+    for (const screen of reportScreens.slice(1)) {
+      expect(screen).toContain("It is not known whether it was done.");
+      expect(screen).toContain("Look again in a minute.");
+    }
+    expect((await t.lines()).filter((line) => line.action === "open_report" && line.report_id === id)).toHaveLength(1);
+  });
+
+  it("768 (a): close_account appears in Earlier decisions on a report", async () => {
+    const a = await t.account();
+    const b = await t.account();
+    await t.report(a, b);
+    expect((await decisionsOn(t.pool, "s2").closeAccount(b.id)).answer).toBe("done");
+    const out = await play(["1", "1", "b", "b", "q"]);
+    const screen = out.find((page) => page.includes("Earlier decisions:"));
+    expect(screen).toBeDefined();
+    const section = screen!.slice(screen!.indexOf("Earlier decisions:"), screen!.indexOf("Reporter:"));
+    expect(section).toContain("close");
+  });
+
+  it("768 (b): a refused or failed invitation code before writing is not told as not known", async () => {
+    const a = await t.account();
+    expect((await decisionsOn(t.pool, "s1").invite(a.id, 14)).answer).toBe("still_living");
+    const offline = { connect: async () => { throw new Error("before write"); } } as unknown as Pool;
+    const failed = await decisionsOn(offline, "s1").invite("nobody", 14);
+    expect(failed.answer).toBe("not_stored");
+    expect(failed.answer).not.toBe("unsure");
+    const out = await play(["3", "no", "new", "", "q"], t.pool, {
+      invite: async () => decisionsOn(offline, "s1").invite("nobody", 14),
+    });
+    const joined = out.join("\n");
+    expect(joined).toContain("No code was made.");
+    expect(joined).not.toContain("not known");
+  });
 });

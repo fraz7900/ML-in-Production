@@ -281,7 +281,7 @@ describe.skipIf(skipDbTests)("Staff command K3l reproductions", { timeout: 60_00
     const output = (await play(["1", "1", "e", "empty", "b", "b", "q"], pool)).join("\n");
     expect(lost).toBe(true);
     expect(output).toContain("not known");
-    expect(output).toContain("Now the bio is empty.");
+    expect(output).toContain("Right after that, the bio was empty.");
     expect(output).not.toContain("Nothing was done.");
   });
 });

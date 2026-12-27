@@ -143,7 +143,7 @@ describe.skipIf(skipDbTests)("T-053 K3j (T-055 b2): red reproductions", { timeou
       async () => { await erase(b2.id); return "empty"; },
       "b", "b", "q",
     ]);
-    expect(out).not.toContain("Now the bio has other text.");
+    expect(out).not.toContain("Right after that, the bio had other text.");
     expect(out).toContain("no longer has an account");
   });
 

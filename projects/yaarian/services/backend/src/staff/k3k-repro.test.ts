@@ -231,7 +231,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
       return "empty";
     }, "b", "b", "q"])).join("\n");
     expect(output).toContain("It changed meanwhile. Nothing was done.");
-    expect(output).toContain("Now the bio has the same text.");
+    expect(output).toContain("Right after that, the bio had the same text.");
     expect(output).not.toContain("The decision is about the newer account");
     expect((await t.lines()).map((entry) => entry.action)).not.toContain("empty_bio");
   });
@@ -375,7 +375,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
       return "b";
     }, "b", "q"];
     const out = (await play(words)).join("\n");
-    expect(out).toContain("Now the bio has other text.");
+    expect(out).toContain("When it was read, the bio had other text.");
     expect(out).not.toContain("The bio that is emptied:");
   });
 
@@ -474,7 +474,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
         return "e";
       }, "b", "b", "q"])).join("\n");
       expect(out).toContain("The person no longer has an account. Nothing was done.");
-      expect(out).not.toContain("Now the bio is empty.");
+      expect(out).not.toContain("Right after that, the bio was empty.");
       expect(out).not.toContain("The bio that is emptied:");
     } finally {
       await app.close();
@@ -507,7 +507,7 @@ describe.skipIf(skipDbTests)("Staff command K3k review reproductions", { timeout
         return { answer: "unsure" };
       },
     })).join("\n");
-    expect(out).toContain(`Now the person is suspended. Reason: spam. Until: ${until.slice(0, 16).replace("T", " ")} UTC.`);
+    expect(out).toContain(`Right after that, the person was suspended. Reason: spam. Until: ${until.slice(0, 16).replace("T", " ")} UTC.`);
   });
 
   it("696: a stale preserved-report check also compares the closed flag", async () => {

@@ -45,10 +45,17 @@ const INVITE_KEPT: Partial<Record<keyof typeof INVITE_ERRORS, string>> = {
   still_living: "No code was made.",
   not_found: "No code was made. Look the handle up again.",
 };
-const inviteOutcome = (answer: keyof typeof INVITE_ERRORS, prefix = ""): DecisionOutcome => shownKept(
-  `${prefix}${INVITE_ERRORS[answer]}`,
-  `${prefix}${INVITE_KEPT[answer] ?? INVITE_ERRORS[answer]}`,
-);
+const inviteOutcome = (answer: keyof typeof INVITE_ERRORS, prefix = ""): DecisionOutcome => {
+  const full = INVITE_ERRORS[answer];
+  const kept = INVITE_KEPT[answer];
+  if (!kept) return happenedOnly(`${prefix}${full}`);
+  const state = full.slice(0, full.indexOf(kept)).trim();
+  const lead = prefix.trim();
+  return {
+    shown: [...lead ? [lead] : [], state, kept],
+    kept: [...lead ? [lead] : [], kept],
+  };
+};
 const CLOSED_RETRY = "Look the handle up again in Somebody lost their phone.";
 const stillHere = (session: Session) => () => !session.isInterrupted?.();
 
@@ -309,6 +316,9 @@ async function reports(state: MenuState): Promise<string> {
       if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
     }
     const header = [state.sticky, ...notice.shown].filter(Boolean).join(" ");
+    if (state.sticky && notice.shown.length > 0) {
+      notice = { shown: notice.shown, kept: [state.sticky, ...keptNow(state, notice)] };
+    }
     terminal.clear();
     terminal.print([...header ? [header] : [], ...listScreen(answer.view, session.retentionDays)]);
     state.sticky = "";
@@ -458,6 +468,7 @@ async function bars(state: MenuState): Promise<string> {
     if (narrow) continue;
     const line = answer.view.list[Number(choice) - 1];
     if (line) {
+      if (line.own) session.onDecision?.("idle");
       notice = remember(state, line.own
         ? shownKept("That is your own account. No decision about it is made here.", "No decision about it is made here.")
         : await liftFromOutcome(session, line));

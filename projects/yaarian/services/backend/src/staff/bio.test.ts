@@ -102,7 +102,7 @@ describe.skipIf(skipDbTests)("T-055: the bio in the staff command", { timeout: 6
       },
     });
     expect(screen).toContain("It changed meanwhile. Nothing was done.");
-    expect(screen).toContain("Now the bio has other text.");
+    expect(screen).toContain("Right after that, the bio had other text.");
     expect(await bioOf(b)).toBe("Second text.");
     expect(await emptied()).toEqual([]);
   });

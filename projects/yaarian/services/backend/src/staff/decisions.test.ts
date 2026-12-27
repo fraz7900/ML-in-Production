@@ -163,7 +163,7 @@ describe.skipIf(skipDbTests)("T-053 K3b2: the decisions of the command", { timeo
       return { answer: "unsure" };
     } } });
     expect(screen).toContain("It is not known whether it was done.");
-    expect(screen).toContain("Now the person is banned.");
+    expect(screen).toContain("Right after that, the person was banned.");
     expect(await row(b)).toMatchObject({ status: "banned" });
   });
 
@@ -198,7 +198,7 @@ describe.skipIf(skipDbTests)("T-053 K3b2: the decisions of the command", { timeo
   it.each([["busy", "Busy. Nothing was done. Try again."], ["not_stored", "It did not work. Nothing was done."],
     ["already_closed", "The report is closed already. Nothing was done."],
     ["not_found", "That is not there any more. Nothing was done."],
-    ["unsure", "Now the report is not closed."]] as const)("says of a closing %s in words", async (answer, words) => {
+    ["unsure", "Right after that, the report was not closed."]] as const)("says of a closing %s in words", async (answer, words) => {
     await reported();
     const screen = await stand([...open, "c", "1", "Seen.", "close", ...leave],
       { act: { close: async () => ({ answer }) } });
@@ -232,6 +232,6 @@ describe.skipIf(skipDbTests)("T-053 K3b2: the decisions of the command", { timeo
     await reported();
     const screen = await stand([...open, "p", "preserve", ...leave],
       { act: { preserve: async () => ({ answer: "unsure" }) } });
-    expect(screen).toContain("Now the report is not preserved.");
+    expect(screen).toContain("Right after that, the report was not preserved.");
   });
 });
