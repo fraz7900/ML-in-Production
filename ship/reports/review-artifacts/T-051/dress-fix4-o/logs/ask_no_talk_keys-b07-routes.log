@@ -1,0 +1,393 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+file_loaded=routes:b07
+fault_loaded=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers a held request exactly like a shown one, and tells the person asked of the shown one only 293ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > says not_available in one way for every visible reason, and names the reason in the log only 123ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > sends each of the other words with its status 158ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > asks the asker's own state first, and keeps a refused person from waiting 110ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > refuses asking oneself before anything is read about people or requests 70ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > allows ten asks in a minute 147ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > ends a run-out request of either of the two and makes the new one 100ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > waits for a sweep that holds the old row, and ends it itself when the sweep rolls back 131ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > repeats a key with 200, also after the end and after a block, and refuses another choice 125ms
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > answers the same key sent twice at once with 201 and 200 and one request 176ms
+   → quick request resolved before it blocked
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored 155ms
+   → expected [ '0,33000030 ShareLock', …(2) ] to deeply equal [ '0,33000030 ShareLock', …(4) ]
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > holds the sixth open request when two ask at once 194ms
+   → expected [] to deeply equal [ { locktype: 'advisory', …(2) } ]
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > makes all three requests of a circle over three old shown rows 274ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > makes all three requests of a circle over three old held rows 248ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets two ask each other at once, twenty times, with one request each time 145ms
+   → round 0: expected [ 201, 503 ] to deeply equal [ 201, 409 ]
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > tells nobody of anything before the commit 94ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > repeats an accepted and a cancelled request, and waits for nobody to do so 108ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > stamps the lifetime that is set 91ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > leaves a held old request of the other person alone 95ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the account key 132ms
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key, then a switch off 119ms
+   → ask expected {"locktype":"advisory"}; last saw []
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key 124ms
+   → ask expected {"locktype":"advisory"}; last saw []
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the old row, held by a sweep 128ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the old row, held by a cancel 129ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > gives up after 2 s, writes nothing, and lets a later ask of the same person through 2181ms
+fault_ran=ask_no_talk_keys
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > has 2 s for all its waits together 2121ms
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > keeps only three creates of a server on a connection, and leaves the rest of the server free 5154ms
+   → timed out after 5000 ms waiting for two more wait for the person asked
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT id FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > has three places for the whole server, also when the creates ask different people 5181ms
+   → timed out after 5000 ms waiting for three wait
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place 5099ms
+   → timed out after 5000 ms waiting for three wait
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_second_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+fault_ran=ask_no_talk_keys
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets a server shut down while creates wait, for a place or a lock 5075ms
+   → timed out after 5000 ms waiting for three wait for the lock
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers 503 and logs its own word when the insert gives no row, and commits nothing 107ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > answers the same key sent twice at once with 201 and 200 and one request
+Error: quick request resolved before it blocked
+ ❯ src/pair-lock-harness.ts:110:31
+    108|   async waitBlocked(role: Role, behind?: Role, handle?: { done: boolea…
+    109|     await this.until(`${role.name} blocked${behind ? ` behind ${behind…
+    110|       if (handle?.done) throw new Error(`${role.name} request resolved…
+       |                               ^
+    111|       return (await this.blockedBackends(role, behind)).length > 0;
+    112|     });
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:17
+ ❯ PairLockScenario.waitBlocked src/pair-lock-harness.ts:109:5
+ ❯ PairLockScenario.park src/pair-lock-harness.ts:118:5
+ ❯ src/talk/routes.test.ts:237:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored
+AssertionError: expected [ '0,33000030 ShareLock', …(2) ] to deeply equal [ '0,33000030 ShareLock', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "0,33000030 ShareLock",
+    "0,33000032 ShareLock",
+-   "33000030,0 ExclusiveLock",
+    "33000030,33000032 ShareLock",
+-   "33000032,0 ExclusiveLock",
+  ]
+
+ ❯ src/talk/routes.test.ts:255:25
+    253|     const held = (await run(`SELECT l.classid::int AS first, l.objid::…
+    254|       JOIN pg_stat_activity x USING (pid) WHERE l.granted AND l.lockty…
+    255|       AND x.application_name = $1 ORDER BY 1, 2`, slow.appName)).rows.…
+       |                         ^
+    256|     expect(held.sort()).toEqual([`0,${low} ShareLock`, `0,${high} Shar…
+    257|       `${low},0 ExclusiveLock`, `${high},0 ExclusiveLock`].sort());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > holds the sixth open request when two ask at once
+AssertionError: expected [] to deeply equal [ { locktype: 'advisory', …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "first": 33000040,
+-     "locktype": "advisory",
+-     "second": 0,
+-   },
+- ]
++ []
+
+ ❯ src/talk/routes.test.ts:279:20
+    277|     const waited = await waitFor(quick, second, expectedWait, true);
+    278|     await gate.release();
+    279|     expect([(await first.promise).statusCode, (await second.promise).s…
+       |                    ^
+    280|     expect(waited).toEqual([expectedWait]);
+    281|     expect(await count("recipient = $1 AND NOT held AND status = 'pend…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > lets two ask each other at once, twenty times, with one request each time
+AssertionError: round 0: expected [ 201, 503 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  [
+    201,
+-   409,
++   503,
+  ]
+
+ ❯ src/talk/routes.test.ts:303:81
+    301|     for (let i = 0; i < 40; i += 2) {
+    302|       const [a, b] = [all[i]!, all[i + 1]!];
+    303|       const replies = await Promise.all([ask(a, b, undefined, s.role("…
+       |                                                                                 ^
+    304|       expect(replies.map((reply) => reply.statusCode).sort(), `round $…
+    305|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key, then a switch off
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key
+Error: ask expected {"locktype":"advisory"}; last saw []
+ ❯ waitFor src/talk/routes.test.ts:107:13
+    105|       });
+    106|     } catch (cause) {
+    107|       throw new Error(`${role.name} expected ${JSON.stringify(expected…
+       |             ^
+    108|     }
+    109|     return seen;
+ ❯ src/talk/routes.test.ts:377:5
+
+Caused by: Error: ask finished before it waited
+ ❯ src/talk/routes.test.ts:97:17
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:17
+ ❯ waitFor src/talk/routes.test.ts:94:7
+ ❯ src/talk/routes.test.ts:377:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > keeps only three creates of a server on a connection, and leaves the rest of the server free
+Error: timed out after 5000 ms waiting for two more wait for the person asked
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT id FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh29","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ src/talk/routes.test.ts:434:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > has three places for the whole server, also when the creates ask different people
+Error: timed out after 5000 ms waiting for three wait
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh30","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ src/talk/routes.test.ts:454:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place
+Error: timed out after 5000 ms waiting for three wait
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_second_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh31","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ src/talk/routes.test.ts:468:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > lets a server shut down while creates wait, for a place or a lock
+Error: timed out after 5000 ms waiting for three wait for the lock
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(lock_seq, 0) FROM accounts WHER"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_ask_suite_mln_xkaytzxkx7wavta8zhlh32","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+    143|       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    144|     }
+    145|     throw new Error(`timed out after ${timeoutMs} ms waiting for ${wha…
+       |           ^
+    146|   }
+    147|
+ ❯ src/talk/routes.test.ts:495:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 21 passed (31)
+   Start at  11:07:55
+   Duration  30.00s (tests 98%, transform 1%, import 1%)
+

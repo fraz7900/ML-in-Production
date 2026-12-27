@@ -1,0 +1,139 @@
+{
+  "summary": "PASS at 3087b4e93a3bc3dd8c1b4c24268e12b778279564 against b07e5ae7fdc798d7aa24ad4e42049eb51bca21c8, for the whole follow-up since faa74ed440f68e16ea6e5947b8979b98abc948d1. 761 = 766, 762, 765 and 767 are repaired. A closing that gives up for a key held outside the test is still run again and green. Every fault that this review planted and that b07e5ae7 caught is caught at the head too. The one red the builder left under the short wait is the fault's own lock: with a short wait that leaves nothing behind, that case is green, so the strict list is right to stay. Two new MINOR findings (775, 776), both pre-existing, none gating.",
+  "verdict": "PASS",
+  "findings": [
+    {
+      "id": "F-T-051-750", "severity": "MAJOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 45,
+      "title": "letGo answers before the server has seen the connection",
+      "evidence": "[ordinary mistake] letGo and within are not touched by this delta, but for one comment. The case of 765 looks once after pause(500) again and no longer waits for the acceptance first: green with a stand-still of 600 ms right after the client starts.",
+      "test": "logs/stall600-at-0-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-731", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md", "line": 78,
+      "title": "The paragraph on switched-off calls gives not_accepted for every existing call",
+      "evidence": "[ordinary mistake] Not in this delta; state taken from round 2 (T-051.82). Not run or read again.",
+      "test": "not run", "decision": null
+    },
+    {
+      "id": "F-T-051-740", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md", "line": 186,
+      "title": "Step 1 does not say how to create the database or where its user and password come from",
+      "evidence": "[ordinary mistake] Not in this delta; state taken from round 2. Not run or read again.",
+      "test": "not run", "decision": null
+    },
+    {
+      "id": "F-T-051-751", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 249,
+      "title": "Reused HTTP and WebSocket connections can die shortly after a successful reply and still pass",
+      "evidence": "[ordinary mistake] The waits of 300 and 1,000 ms after the second answer are unchanged. A connection cut 500 ms after its first answer turns both cases red at the head.",
+      "test": "logs/first500-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-752", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 90,
+      "title": "A slow refusal can spend the socket release budget before its status is checked",
+      "evidence": "[ordinary mistake] Not in this delta; state taken from round 2. Not run again.",
+      "test": "not run", "decision": null
+    },
+    {
+      "id": "F-T-051-753", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 37,
+      "title": "The slow-answer check can miss a reply just inside its deadline",
+      "evidence": "[ordinary mistake] within still reads once after its last turn. Not in this delta; not run again.",
+      "test": "read only", "decision": null
+    },
+    {
+      "id": "F-T-051-755", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 300,
+      "title": "Two cases no longer notice that the server cuts a used connection shortly after its answer",
+      "evidence": "[ordinary mistake] As 751. The waits after the second answer stand; the pause before the second write came in addition.",
+      "test": "logs/first500-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-756", "severity": "MINOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 90,
+      "title": "Eight refusal cases accept a refusal that comes up to 2 s late",
+      "evidence": "[ordinary mistake] Not in this delta; state taken from round 2. Not run again.",
+      "test": "not run", "decision": null
+    },
+    {
+      "id": "F-T-051-757", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 442,
+      "title": "One case still goes red without a fault when the process is held up",
+      "evidence": "[missing context] Not in this delta; state taken from round 2. Not run again.",
+      "test": "not run", "decision": null
+    },
+    {
+      "id": "F-T-051-758", "severity": "MINOR", "class": "new", "status": "fixed",
+      "file": "projects/yaarian/services/backend/README.md", "line": 186,
+      "title": "A password chosen at the prompt may not fit into DATABASE_URL as it is",
+      "evidence": "[missing context] Not in this delta; state taken from round 2. Not run or read again.",
+      "test": "not run", "decision": null
+    },
+    {
+      "id": "F-T-051-760", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts", "line": 127,
+      "title": "A parked request is taken for parked as soon as it waits for anything",
+      "evidence": "[ordinary mistake] Still so, and now for the first request too (767). This review did not come across the cause of the red on GitHub.",
+      "test": "logs/short_clean-new-accept-beside+block-closing.log", "decision": null
+    },
+    {
+      "id": "F-T-051-761", "severity": "MAJOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts", "line": 151,
+      "title": "A 503 discards the observed wrong lock and reports that cancel never ran",
+      "evidence": "[ordinary mistake] The way out needs a closing as second request, no lock of this test ever seen, and a first request that answered 503. With a yes that takes no keys, both closing cases say `last saw [\"transactionid\"]`, also when the key (0, 0) is held outside for 1.5 s first, and for 4.5 s so that the first try is given up; b07e5ae7 says `[]`, `not run` each time. No fault, (0, 0) held outside for 4.5 s: both cases run again and green, old and new. For 12 s, past park's own 10 s: green at the head. Cancel and decline (the `exclusive` fault): read in the builder's log, not run again.",
+      "test": "node data/dressfix4-o/run.mjs closing: logs/hold-4500-new.log, hold-12000-new.log, hold-1500-no_keys-*.log, hold-4500-no_keys-*.log", "decision": null
+    },
+    {
+      "id": "F-T-051-762", "severity": "MINOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 244,
+      "title": "Immediate reuse misses a timer left by the first HTTP refusal",
+      "evidence": "[ordinary mistake] A connection cut 500 ms after its first answer, whatever was asked: faa74ed4 2 red, b07e5ae7 1 red (the ordinary request missed it), head 2 red (the ordinary request and the WebSocket).",
+      "test": "node data/dressfix4-o/run.mjs upgrade: logs/first500-faa.log, first500-b07.log, first500-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-763", "severity": "MINOR", "class": "new", "status": "open",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 31,
+      "title": "Turn counts allow small wall-time overruns",
+      "evidence": "[ordinary mistake] Known and left so by the brief; the comment asked for is there and true. Not a new report.",
+      "test": "read only", "decision": null
+    },
+    {
+      "id": "F-T-051-765", "severity": "MINOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 152,
+      "title": "\"No answer at all\" goes red without a fault when the process stands still for about half a second",
+      "evidence": "[missing context] Back to the form of faa74ed4. Rest with a stand-still of 600 ms (must be over 2,000 ms), from 0 / 200 ms on: b07e5ae7 1913 / 1913 (red), head 3015 / 2213, faa74ed4 2411 / 2212. A server that lets go after 2.3 s or after 0.45 s is red at all three, for 2.3 s also with the stand-still. What is left is as it was before the follow-up: 775.",
+      "test": "node data/dressfix4-o/run.mjs upgrade: logs/stall600-at-0-*.log, stall600-at-200-*.log, early2300-*.log, early2300-stall-*.log, early450-*.log", "decision": null
+    },
+    {
+      "id": "F-T-051-766", "severity": "MINOR", "class": "regression", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts", "line": 151,
+      "title": "`behind` no longer says which wrong kind the second request waited for",
+      "evidence": "[ordinary mistake] Same as 761: the red names `transactionid`.",
+      "test": "logs/hold-1500-no_keys-new.log", "decision": null
+    },
+    {
+      "id": "F-T-051-767", "severity": "MINOR", "class": "pre-existing", "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts", "line": 373,
+      "title": "The first request of some pairs is still parked at any wait, though the case depends on where it stands",
+      "evidence": "[missing context] Own fault: a create waits 150 ms for a key of another kind and lets go of it again. b07e5ae7: 4 red in accept-beside and block-closing and 1 in routes; head: none of these. So the red the builder reports in routes.test.ts:252 comes from the lock that his fault keeps (4242), as he says, and the strict list is right to stay: it is what shows a missing or an extra key (ask_no_pair_key and ask_no_talk_keys turn it red). In one of three runs at the head another case, `keeps only three creates`, was red (2 waiting instead of 3): the delta does not touch it, and the fault itself makes the number of waiting creates change there.",
+      "test": "node data/dressfix4-o/run.mjs short short_clean: logs/short_clean-*.log", "decision": null
+    },
+    {
+      "id": "F-T-051-775", "severity": "MINOR", "class": "pre-existing", "status": "open",
+      "file": "projects/yaarian/services/backend/src/upgrade.test.ts", "line": 152,
+      "title": "\"No answer at all\" is still red without a fault when a stand-still of 600 ms begins late in the pause",
+      "evidence": "[missing context] The server's 3 s count from the arrival, the test's rest only from the end of the pause. If that end comes more than 1 s after the arrival, less than 2 s are left. A stand-still of 600 ms that begins 450 ms after the client starts: rest 1973 ms at the head, 1910 at b07e5ae7, 1962 at faa74ed4, red at all three. So the repair of 765 holds for a stand-still that begins within about the first 400 ms. The head is exactly what the brief asked for and no worse than before the follow-up. Repair, if wanted: measure from before the pause and ask for more than 2,500 ms in all.",
+      "test": "node data/dressfix4-o/run.mjs upgrade: logs/stall600-at-450-new.log, -b07.log, -faa.log", "decision": null
+    },
+    {
+      "id": "F-T-051-776", "severity": "MINOR", "class": "pre-existing", "status": "open",
+      "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts", "line": 284,
+      "title": "In \"three closings behind a yes\" the yes is still parked at any wait",
+      "evidence": "[missing context] 767 named four places; this is a fifth of the same kind. With a yes that first waits 150 ms for a key of another kind, 12 cases are red at b07e5ae7 and this one alone at the head (`one finished before it waited: 201`). The planted wait is longer than a natural one, so this is hardening. Repair: park(\"slow_yes\", ..., \"advisory\", true).",
+      "test": "node data/dressfix4-o/run.mjs short short_yes: logs/short_yes-new.log, logs/short_yes-b07.log", "decision": null
+    }
+  ]
+}

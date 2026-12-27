@@ -1,0 +1,10 @@
+http500 exit=1 1 failed | 35 skipped (36)
+exclusive exit=1 2 failed | 30 skipped (32)
+stall600 exit=0 2 passed | 34 skipped (36)
+reuse exit=1 2 failed | 34 skipped (36)
+accept_no_keys exit=1 4 failed | 28 skipped (32)
+left_timer exit=1 2 failed | 34 skipped (36)
+wrong-wait-accept-beside exit=1 1 failed | 31 skipped (32)
+none-stall exit=0 4 passed | 32 skipped (36)
+short_wait exit=1 1 failed | 140 passed (141)
+short_wait: check /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/data/dress-fix4/after-short_wait.log

@@ -1,0 +1,164 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+file_loaded=routes:b07
+fault_loaded=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers a held request exactly like a shown one, and tells the person asked of the shown one only 551ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > says not_available in one way for every visible reason, and names the reason in the log only 119ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > sends each of the other words with its status 165ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > asks the asker's own state first, and keeps a refused person from waiting 107ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > refuses asking oneself before anything is read about people or requests 72ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > allows ten asks in a minute 171ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > ends a run-out request of either of the two and makes the new one 280ms
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > waits for a sweep that holds the old row, and ends it itself when the sweep rolls back 331ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > repeats a key with 200, also after the end and after a block, and refuses another choice 327ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers the same key sent twice at once with 201 and 200 and one request 449ms
+fault_ran=short_clean
+ × src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored 353ms
+   → expected [ '4242,856775494 ExclusiveLock' ] to deeply equal [ '0,38000032 ShareLock', …(4) ]
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > holds the sixth open request when two ask at once 405ms
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > makes all three requests of a circle over three old shown rows 415ms
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > makes all three requests of a circle over three old held rows 450ms
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > lets two ask each other at once, twenty times, with one request each time 3939ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > tells nobody of anything before the commit 241ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > repeats an accepted and a cancelled request, and waits for nobody to do so 70ms
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > stamps the lifetime that is set 215ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > leaves a held old request of the other person alone 219ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the account key 225ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key, then a switch off 229ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for a talk key 225ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the old row, held by a sweep 249ms
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts what changes while it waits for the old row, held by a cancel 249ms
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > gives up after 2 s, writes nothing, and lets a later ask of the same person through 2270ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > has 2 s for all its waits together 2070ms
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > keeps only three creates of a server on a connection, and leaves the rest of the server free 2394ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > has three places for the whole server, also when the creates ask different people 2414ms
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > counts the 2 s from before the wait for a place 2948ms
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > lets a server shut down while creates wait, for a place or a lock 2731ms
+ ✓ src/talk/routes.test.ts > asking for a practice call (requires compose) > answers 503 and logs its own word when the insert gives no row, and commits nothing 317ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > lets nobody pass the daily limit with a second ask while the first is being stored
+AssertionError: expected [ '4242,856775494 ExclusiveLock' ] to deeply equal [ '0,38000032 ShareLock', …(4) ]
+
+- Expected
++ Received
+
+  [
+-   "0,38000032 ShareLock",
+-   "0,38000033 ShareLock",
+-   "38000032,0 ExclusiveLock",
+-   "38000032,38000033 ShareLock",
+-   "38000033,0 ExclusiveLock",
++   "4242,856775494 ExclusiveLock",
+  ]
+
+ ❯ src/talk/routes.test.ts:255:25
+    253|     const held = (await run(`SELECT l.classid::int AS first, l.objid::…
+    254|       JOIN pg_stat_activity x USING (pid) WHERE l.granted AND l.lockty…
+    255|       AND x.application_name = $1 ORDER BY 1, 2`, slow.appName)).rows.…
+       |                         ^
+    256|     expect(held.sort()).toEqual([`0,${low} ShareLock`, `0,${high} Shar…
+    257|       `${low},0 ExclusiveLock`, `${high},0 ExclusiveLock`].sort());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 30 passed (31)
+   Start at  11:10:22
+   Duration  27.32s (tests 97%, transform 2%, import 1%)
+

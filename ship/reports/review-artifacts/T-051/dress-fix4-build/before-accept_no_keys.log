@@ -1,0 +1,125 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 --reporter=verbose src/talk/accept-beside.test.ts --config ../../../../data/dress-fix4/opus-talk.mjs -t a yes beside a (block|closing)
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+file_loaded=accept-beside:new
+fault_loaded=accept_no_keys
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was blocked while the yes waited (409 not_available)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A got into a call while the yes waited (409 not_available)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B got into a call while the yes waited (409 conflict)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A signed out while the yes waited (409 not_available)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B signed out while the yes waited (401 unauthorized)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was barred while the yes waited (409 not_available)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B was barred while the yes waited (409 practice_off)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: the switch went off while the yes waited (409 practice_off)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B turned receiving off while the yes waited (200)
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended
+fault_ran=accept_no_keys
+fault_ran=accept_no_keys
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 3304ms
+   → expected { waits: [], replies: [ …(2) ] } to deeply equal { waits: [ 'advisory' ], …(1) }
+fault_ran=accept_no_keys
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 3103ms
+   → expected { waits: [], replies: [ …(2) ] } to deeply equal { waits: [ 'advisory' ], …(1) }
+fault_ran=accept_no_keys
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 3163ms
+   → expected [ [], [ '503 internal', 'not run' ] ] to deeply equal [ [ 'advisory' ], [ 200, 201 ] ]
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 3150ms
+   → expected [ [], [ '503 internal', 'not run' ] ] to deeply equal [ [ 'advisory' ], [ 200, 201 ] ]
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of either person does not wait for a yes, and what it made ends
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of the asker waits for the run-out row that a late yes holds
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a late yes waits behind a create of the asker that ends the run-out row
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a late yes waits behind a create of the person asked that ends the run-out row
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > refuses a yes while a friend's ring replaces the person's older call
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asker of one and the asked of the other
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asker of the other
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asked of the other
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > counts a deadlock made on purpose
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing
+ ↓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round
+AssertionError: expected { waits: [], replies: [ …(2) ] } to deeply equal { waits: [ 'advisory' ], …(1) }
+
+- Expected
++ Received
+
+  {
+    "replies": [
+-     200,
+-     204,
+-   ],
+-   "waits": [
+-     "advisory",
++     "503 internal",
++     "not run",
+    ],
++   "waits": [],
+  }
+
+ ❯ src/talk/accept-beside.test.ts:243:19
+    241|     const by = (x: User, y: User) => who === "the asker" ? block(x, y)…
+    242|     const first = await behind(yes(b!, ab), by(a!, b!), "advisory");
+    243|     expect(first).toEqual({ waits: ["advisory"], replies: [200, 204] }…
+       |                   ^
+    244|     expect([await callsOf(ab), await live(a!)]).toEqual([["ended"], 0]…
+    245|     const last = await behind(by(c!, d!), yes(d!, cd), "advisory", "sl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round
+AssertionError: expected [ [], [ '503 internal', 'not run' ] ] to deeply equal [ [ 'advisory' ], [ 200, 201 ] ]
+
+- Expected
++ Received
+
+  [
++   [],
+    [
+-     "advisory",
+-   ],
+-   [
+-     200,
+-     201,
++     "503 internal",
++     "not run",
+    ],
+  ]
+
+ ❯ src/talk/accept-beside.test.ts:258:44
+    256|         return { ...await behind(yes(b!, ab), await closing(gone(a!, b…
+    257|       });
+    258|       expect([first.waits, first.replies]).toEqual([["advisory"], [200…
+       |                                            ^
+    259|       expect([await callsOf(first.ab), await live(first.a), await live…
+    260|       const [c, d] = await people(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 28 skipped (32)
+   Start at  10:51:54
+   Duration  14.61s (tests 94%, transform 4%, import 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 --reporter=verbose src/talk/accept-beside.test.ts --config ../../../../data/dress-fix4/opus-talk.mjs -t 'a yes beside a (block|closing)'

@@ -1,0 +1,243 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-opus/projects/yaarian/services/backend
+
+file_loaded=accept-beside:b07
+fault_loaded=short_clean
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was blocked while the yes waited (409 not_available) 266ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A got into a call while the yes waited (409 not_available) 132ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B got into a call while the yes waited (409 conflict) 130ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A signed out while the yes waited (409 not_available) 116ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B signed out while the yes waited (401 unauthorized) 105ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: A was barred while the yes waited (409 not_available) 101ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B was barred while the yes waited (409 practice_off) 101ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: the switch went off while the yes waited (409 practice_off) 91ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > judges the facts after the row: B turned receiving off while the yes waited (200) 113ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a cancel: whoever has the row first wins 170ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a decline: whoever has the row first wins 208ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a sweep passes the row of a yes without waiting, and a yes behind a sweep finds the request ended 2201ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the asker, both ways round 299ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a block by the person asked, both ways round 231ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the asker, both ways round 324ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a closing of the person asked, both ways round 346ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > keeps three closings behind a yes in line: each is stored, and no call is left 265ms
+fault_ran=short_clean
+fault_ran=short_clean
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of either person does not wait for a yes, and what it made ends 616ms
+   → Cannot read properties of undefined (reading 'status')
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of the asker waits for the run-out row that a late yes holds 362ms
+fault_ran=short_clean
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a late yes waits behind a create of the asker that ends the run-out row 273ms
+   → second expected transactionid; last saw []
+ × src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a late yes waits behind a create of the person asked that ends the run-out row 282ms
+   → second expected transactionid; last saw []
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker rings, both ways round 417ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asker is rung, both ways round 402ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked rings, both ways round 432ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a yes beside a friend's ring in which the asked is rung, both ways round 337ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > refuses a yes while a friend's ring replaces the person's older call 366ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asker of one and the asked of the other 238ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asker of the other 234ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > two yeses that share a person, the asked of one and the asked of the other 200ms
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > counts a deadlock made on purpose 1025ms
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a closing 4518ms
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > leaves no circle, no 500 and no call of a gone pair in 20 mixed rounds with a block 4559ms
+file_loaded=block-closing:b07
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends the open requests of the two, both ways, and nothing else 246ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends the account's open requests and tells the others only, never of a held one to the person asked 202ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > stores `expired` at a block for a request whose time is over 85ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > stores `expired` at a closing for a request whose time is over 111ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > lets the asker read a block, a closing and `not now` alike, except for the time 402ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block is not stopped by a row that the contract refuses, which is in the log 59ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing is not stopped by a row that the contract refuses, which is in the log 58ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block whose COMMIT fails ends nothing and tells nobody 52ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing whose COMMIT fails ends nothing and tells nobody 62ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block judges the time after it has the row 1046ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing judges the time after it has the row 1052ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends a request from before the clock went back 59ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends a request from before the clock went back 64ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing waits for a friend request while it holds no talk request 96ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by a block by the asker 88ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by a block by the person asked 113ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by the closing of the asker 155ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block waits for a held row, takes the rows by id and reaches the call after them 124ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing waits for a held row, takes the rows by id and reaches the call after them 141ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a cancel leaves its end and tells nothing more 149ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a decline leaves its end and tells nothing more 142ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a sweep leaves its end and tells nothing more 118ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a cancel leaves its end and tells nothing more 157ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a decline leaves its end and tells nothing more 160ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a sweep leaves its end and tells nothing more 137ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a cancel ends the request, which the other then finds ended 144ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a decline ends the request, which the other then finds ended 130ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a sweep ends the request, which the other then finds ended 104ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a cancel ends the request, which the other then finds ended 146ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a decline ends the request, which the other then finds ended 140ms
+fault_ran=short_clean
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a sweep ends the request, which the other then finds ended 126ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the create first 314ms
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the ender first 322ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the create first 334ms
+fault_ran=short_clean
+fault_ran=short_clean
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the ender first 332ms
+fault_ran=short_clean
+ × src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a create of the same two ends the new request too 10115ms
+   → block expected advisory; last saw ["transactionid"]
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a create of the same two ends the new request too 5247ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends the call and the requests in one transaction 125ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends the call and the requests in one transaction 109ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > counts a deadlock made on purpose 1028ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > makes no circle and leaves nothing open in 20 mixed rounds with a block 888ms
+fault_ran=short_clean
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > makes no circle and leaves nothing open in 20 mixed rounds with a closing 940ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > gives a request to nobody without a saved profile, so `used` needs no word for requests 291ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a create of either person does not wait for a yes, and what it made ends
+TypeError: Cannot read properties of undefined (reading 'status')
+ ❯ statusOf src/talk/accept-beside.test.ts:102:80
+    101|   }
+    102|   const ring = (from: User, friendshipId: string) => (as: Role) =>
+    103|     s.send(as, "POST", "/v1/calls", from, { friendshipId });
+       |             ^
+    104|   const sweep = (as: Role = role("sweep")) =>
+    105|     sweepTalkRequests({ pool: as.pool, delivery: new Delivery(undefine…
+ ❯ src/talk/accept-beside.test.ts:318:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a late yes waits behind a create of the asker that ends the run-out row
+ FAIL  src/talk/accept-beside.test.ts > a yes beside everything else (requires compose) > a late yes waits behind a create of the person asked that ends the run-out row
+Error: second expected transactionid; last saw []
+ ❯ park src/talk/accept-beside.test.ts:129:13
+    127|     let waits: string[] = [];
+    128|     try {
+    129|       await s.until(`${name} waits`, async () => {
+       |             ^
+    130|         if (handle.done) throw new Error(`${name} finished before it w…
+    131|         const current = await waitingFor(as);
+ ❯ behind src/talk/accept-beside.test.ts:140:17
+ ❯ src/talk/accept-beside.test.ts:334:17
+
+Caused by: Error: second finished before it waited: "409 conflict"
+ ❯ src/talk/accept-beside.test.ts:122:32
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:142:11
+ ❯ park src/talk/accept-beside.test.ts:121:7
+ ❯ behind src/talk/accept-beside.test.ts:140:17
+ ❯ src/talk/accept-beside.test.ts:334:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a create of the same two ends the new request too
+Error: block expected advisory; last saw ["transactionid"]
+ ❯ park src/talk/block-closing.test.ts:139:13
+    137|     } catch (cause) {
+    138|       if (kind === undefined) throw cause;
+    139|       throw new Error(`${as.name} expected ${kind}; last saw ${JSON.st…
+       |             ^
+    140|     }
+    141|     return handle;
+ ❯ src/talk/block-closing.test.ts:374:20
+
+Caused by: Error: timed out after 10000 ms waiting for block waits
+{"app":"t029_holder_suite_q6qaxbko30lypmnpzmjrp8r836","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_ask_suite_q6qaxbko30lypmnpzmjrp8r836","state":"active","wait":"Lock","blockers":"{973723}","query":"SELECT pg_advisory_xact_lock_shared($1, $2)"}
+{"app":"t029_ask_suite_q6qaxbko30lypmnpzmjrp8r836","state":"idle","wait":"Client","blockers":"{}","query":"ROLLBACK"}
+{"app":"t029_block_suite_q6qaxbko30lypmnpzmjrp8r836","state":"active","wait":"Lock","blockers":"{973720}","query":"WITH open AS (\n    SELECT id FROM talk_requests WHERE status"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+ ❯ park src/talk/block-closing.test.ts:131:7
+ ❯ src/talk/block-closing.test.ts:374:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 71 passed (75)
+   Start at  11:12:22
+   Duration  48.90s (tests 97%, import 1%, transform 1%)
+
