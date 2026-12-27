@@ -65,7 +65,9 @@ A closed account keeps its rows and its handle. To its friends it is gone from t
 
 With `INVITATION_REQUIRED=true`, a phone without a living account registers only with an unused code in the `Invitation-Code` header (403 `invitation_required` otherwise; the promise is in `packages/shared/src/access.ts`). A phone with a living account needs none. A code linked to a closed account (which brings its blocks and restrictions along) works only while `INVITATION_REQUIRED` is on; with it off the header is not read, the code stays, and the new account starts with none of them. Development and test read an absent setting as `false`. Staging and production must say `true` or `false`: without it the server does not start and prints `invitation_setting_required`.
 
-The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made and until when it is good, and nothing about who got it. Migration 039 adds an optional `after_account_id` to an outstanding linked invitation so registration can carry over the old line's blocks and call restrictions. A used code (plain or linked) is deleted in the transaction of its registration, so no row the database shows leads from a code to an account afterwards (the deleted row stays in its files until PostgreSQL cleans them up); a registration that fails gives the code back. To withdraw a code, set its `expires_at` to `now()`. Codes are made by `createInvitation` (`src/auth/invitations.ts`) and `makeInvitation` (`src/staff/codes.ts`), which return the code once. Only servers at migration 039 or later understand linked invitations; do not roll out linked-code issuance before every running server has migration 039.
+Staff make codes using option 3 of the staff command. It displays each code once in four groups separated by spaces. For raw HTTP, send the 16 characters without spaces in `Invitation-Code`. The app removes the spaces automatically.
+
+The table `invitations` (migration 036) holds the SHA-256 of each code, when it was made and until when it is good, and nothing about who got it. Migration 039 adds an optional `after_account_id` to an outstanding linked invitation so registration can carry over the old line's blocks and call restrictions. A used code (plain or linked) is deleted in the transaction of its registration, so no row the database shows leads from a code to an account afterwards (the deleted row stays in its files until PostgreSQL cleans them up); a registration that fails gives the code back. To withdraw a code, set its `expires_at` to `now()`. Only servers at migration 039 or later understand linked invitations; do not roll out linked-code issuance before every running server has migration 039.
 
 A server from before migration 036 ignores the setting and asks for no code: do not roll back past it while registration has to stay closed.
 
@@ -73,7 +75,7 @@ A server from before migration 036 ignores the setting and asks for no code: do 
 
 `FRIEND_CALLS_ENABLED=false` turns friend calls off at the server, whatever an app asks. Development and test read an absent setting as `true`. Staging and production must say `true` or `false`: without it the server does not start and prints `friend_calls_setting_required`. It is read at the start, so changing it takes a restart.
 
-While off: `POST /v1/calls` answers 409 `conflict` for every id, accepting answers 409 `not_accepted`, a token answers 403 `not_accepted`, the join check removes whoever joins, nothing rings and no call is pushed (two friends who consent to each other still get the ordinary `consent.mutual` push). A server built from a commit before `f06bb521` does not know the setting and has friend calls on. A call that was live before the restart is ended by the loop below within about 3 seconds. Ending, declining and cancelling work, and consents are read and given as before. Practice calls have their own switch and are not touched.
+While off, `POST /v1/calls` answers 409 `conflict` for valid requests. For an existing friend call, accepting answers 409 `not_accepted` and asking for a token answers 403 `not_accepted`. An unknown call ID gives 404 `not_found` on both routes. The join check removes whoever joins, nothing rings and no call is pushed. A person's `receiveCalls` setting and mutual consent express preferences and may still be saved while the server's switch is off. Mutual consent can still send the ordinary `consent.mutual` push. A server built from a commit before `f06bb521` does not know the setting and has friend calls on. A call that was live before the restart is ended by the loop below within about 3 seconds. Ending, declining and cancelling work. Practice calls have their own switch.
 
 ## Deleting one's own account
 
@@ -181,6 +183,12 @@ LIVEKIT_WEBHOOK_ENABLED=true
 LIVEKIT_ROOM_SCOPE=exclusive
 ```
 
+1. Create a new empty database. Skip the development seed.
+2. Save the settings above in a file outside the repository, with `DATABASE_URL` pointing to the new database. Load the same file into every server, erase and staff process with `node --env-file=<file>`, replacing `<file>` with the absolute path.
+3. From `projects/yaarian`, run `npm ci` and `npm run build -w @yaarian/backend`, then `cd services/backend`.
+4. Start the server first with `node --env-file=<file> dist/index.js`. It creates the tables at startup. Wait for `/readyz` to return HTTP 200 (`curl -fsS http://127.0.0.1:3000/readyz` with the default port).
+5. From the same working directory in a second terminal, run `node --env-file=<file> dist/safety/erase/main.js check`. After it succeeds, run `STAFF_NAME=s1 node --env-file=<file> dist/staff/main.js` and use menu option 3 to make invitation codes.
+
 ## Build and image
 
 `npm run build -w @yaarian/backend` compiles to plain JavaScript and `npm start -w @yaarian/backend` runs it with `node` alone. `npm run test:built` runs friends, chat, calls and blocks against that build on a database it creates and drops.
@@ -205,8 +213,9 @@ REST uses the authorization bearer header. Send the complete shared request obje
 | POST | `/v1/session/renew` | Extended expiry (`{ expiresAt }`), keeping the same token |
 | DELETE | `/v1/session` | Empty 204 response; ends only the current session |
 | DELETE | `/v1/account` | Deletes one's own account (see "Deleting one's own account") |
+| GET | `/v1/account/status` | Own account status (see "401 and 403") |
 | GET | `/v1/catalog` | Public interest and language lists |
-| GET, PUT | `/v1/me/profile` | Own profile, with only interests and languages accepted on PUT |
+| GET, PUT | `/v1/me/profile` | Own profile. PUT accepts interests, languages and an optional bio. |
 | GET | `/v1/profiles/:accountId` | Visible profile |
 | GET | `/v1/discovery` | Filtered profile page |
 | GET, POST | `/v1/friend-requests` | Up to 200 requests in `items`, or the created request |
@@ -214,7 +223,13 @@ REST uses the authorization bearer header. Send the complete shared request obje
 | GET | `/v1/friendships` | Up to 200 active friendships in `items` |
 | GET, POST | `/v1/friendships/:id/messages` | Latest 200 messages in `items`, oldest first, or the created message |
 | GET, PUT | `/v1/friendships/:id/call-consent` | Viewer consent projection |
+| GET, PUT | `/v2/friendships/:id/call-consent` | Viewer consent projection with a receipt when offered |
+| POST | `/v2/friendships/:id/call-consent/confirm` | Confirms the receipt |
 | GET, PUT | `/v1/me/call-settings` | Own call settings |
+| GET, PUT | `/v1/me/practice` | Own practice state and `requestsOn`. With practice calls switched off, `state` is `practice_off` even if `requestsOn` is true. |
+| GET, POST | `/v1/talk-requests` | List or create practice requests |
+| GET | `/v1/talk-requests/:id` | One practice request |
+| POST | `/v1/talk-requests/:id/actions` | Acts on a practice request |
 | POST | `/v1/calls` | Ringing call |
 | GET | `/v1/calls/:callId` | Current call state |
 | POST | `/v1/calls/:callId/actions` | Updated call |
@@ -423,7 +438,7 @@ The requests that a suspension or ban ends are told to the others by the running
 
 ## The staff command
 
-`src/staff/main.ts` is a second entry point, run in a real terminal beside the running server with the same settings: in a checkout, `node --import tsx src/staff/main.ts`. With the image, where `server.env` holds the server's settings: `docker run --rm -it --network host --read-only --env-file server.env -e STAFF_NAME=s1 yaarian-backend:<tag> node dist/staff/main.js`, the same image as the running server. It takes two database connections; run one at a time. It also needs `STAFF_NAME` (`s1` to `s999`). It may be given `STAFF_ACCOUNT`, the reader's own account id (`SELECT id FROM accounts WHERE lower(handle) = lower('…')`), so that reports about the reader are not shown and nothing is decided about that account; without it the command says at every start that this protection is off. `STAFF_ADULTS_ONLY=on` offers the reason `adults_only` for a child-safety report; leave it unset until the legal work has decided. It runs no migration, and refuses a database of another version than its own. It ends with 0 when left, 1 when it refused to start or lost its terminal, and 130 on Ctrl-C.
+Run the staff command in a real terminal beside the running server with the same settings. In a checkout, run it from `projects/yaarian/services/backend` with `STAFF_NAME=s1 node --import tsx src/staff/main.ts` or, after building, `STAFF_NAME=s1 node dist/staff/main.js`. With the image, where `server.env` holds the server's settings, run `docker run --rm -it --network host --read-only --env-file server.env -e STAFF_NAME=s1 yaarian-backend:<tag> node dist/staff/main.js` using the same image as the running server. It takes two database connections and needs `STAFF_NAME` (`s1` to `s999`). Run one at a time. It may be given `STAFF_ACCOUNT`, the reader's own account id (`SELECT id FROM accounts WHERE lower(handle) = lower('…')`), so that reports about the reader are not shown and nothing is decided about that account; without it the command says at every start that this protection is off. `STAFF_ADULTS_ONLY=on` offers the reason `adults_only` for a child-safety report; leave it unset until the legal work has decided. It runs no migration, and refuses a database of another version than its own. It ends with 0 when left, 1 when it refused to start or lost its terminal, and 130 on Ctrl-C.
 
 **It can** list the open reports, show one, and show the suspensions and bans in force; preserve a report; suspend (only until lifted: nothing ends a suspension at a time yet), ban and lift; empty a bio; close a report with a result and one sentence; make a plain invitation code; and close a living account for a lost phone and issue a linked invitation code (while `INVITATION_REQUIRED` is on). Each decision shows what it does and is taken only when the word shown is typed. **It cannot** search, run a query, reopen a closed report, or read a report about the reader. The running server ends the calls and tells the others, so it must be running; a lift is refused while a call of the person is still being ended. If closing an account for a lost phone returns unknown and the account turns out to be closed, no code was made: use "Somebody lost their phone" with the same handle to make a linked code.
 
@@ -448,7 +463,7 @@ Fixed log words (at most once a minute each, no id, no count):
 - `erase_late`: at least one due chat is more than 60 hours past its permanent end. Run `erase check` and inspect logs/database load.
 - `erase_failed`: a step failed and that pair moved to the end of the queue, or the job could not read or advance the erase line, or check for late or due chats. If the warning persists, check the database.
 
-Operator command (run beside the server with the same environment; prints counts and timestamps only, never names, text or ids):
+Run the operator command from `projects/yaarian/services/backend` beside the server with the same environment. It prints counts and timestamps only, never names, text or ids.
 `node dist/safety/erase/main.js check` (prints database clock, line, how far `go-on` would move it, due, late, sign-in hashes older than 25 h, and oldest age; exits 1 if any chat is late, any old hash remains, or the line row is missing), `dry-run` (counts due chats and messages, changes nothing), `go-on` (previews clock, line, and move; does nothing without `--yes`), `go-on --yes` (allows a forward jump past 24 hours; **compare `clock=` with a second clock first** — if the database clock is wrong and too far ahead, moving the line makes every chat that ended for good, even an hour ago, due at once, so `ERASING=chats` erases it for good within minutes and reports about it are refused; afterwards the line **never moves back**, so erasing stalls and ended-chat reports are refused until the real clock catches up).
 
 ## Safety and privacy
