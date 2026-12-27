@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "c137fb0e867eb73ab593b3354cd0a8880493c350",
+  "base": "2763e844858103471bc875ec55d253e3600b8046",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "34a9e555-9854-4675-a912-51d86d72f2e5"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T03:28:50.353791+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "c137fb0e867eb73ab593b3354cd0a8880493c350",
+    "verdict": "PASS",
+    "summary": "PASS. S, F5h delta from d8b6aead. 802, 807, 797 fixed. 795 and 796 remain fixed. The outbox keeps an unseen report receipt only after every listener has had a chance to claim it. 182 saved cases and 147 targeted app tests passed. Simulated app only. See REPLAY.md.",
+    "findings": [
+      {
+        "id": "F-T-048-795",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 252,
+        "title": "One accepted report was thanked twice after a failed form retry",
+        "evidence": "[ordinary mistake] E1 passed all 12. Each late 204 followed by a 500 or timeout gave exactly one thanks through leaving the form. Each double 204 gave one, which is allowed.",
+        "test": "data/f5h-s/e.test.ts, saved.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-796",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+        "line": 95,
+        "title": "Tests now detect an iOS announcement repeated after a cover",
+        "evidence": "[ordinary mistake] All six A3 cases and the F5g tests pass. The iOS announcement stays single across a cover. With spokenOnlyFree loaded the 796 test detects two announcements.",
+        "test": "data/f5h-s/a.test.ts (A3), saved.log, app.log, repeat.log, marks.txt",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-802",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 429,
+        "title": "Suspended 204 before lift and failed retry",
+        "evidence": "[ordinary mistake] All eight bar and bar-timeout orders show zero during suspension, one after lift and no duplicate after retry failure, with and without words on iOS and Android.",
+        "test": "data/f5h-s/orders.test.ts, saved.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-807",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 429,
+        "title": "Same order as 802 on chat and profile forms",
+        "evidence": "[missing context] All eight G1 barred, 204, lifted, 500 cases give one, none under cover and no unsent report.",
+        "test": "data/f5h-s/g.test.ts, saved.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-048-797",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 429,
+        "title": "Receipt during suspension with no app listener",
+        "evidence": "[ordinary mistake] A4 prints zero during suspension, a waiting unsaid receipt and one visible thanks after lift on both platforms. All eight G1 barred, 204, 500, lifted cases assert one.",
+        "test": "data/f5h-s/a.test.ts and g.test.ts, saved.log",
+        "decision": null
+      }
+    ]
+  }
+}

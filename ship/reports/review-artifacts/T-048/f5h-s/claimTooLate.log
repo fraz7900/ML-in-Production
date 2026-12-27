@@ -1,0 +1,159 @@
+FAIL __tests__/f5hApp.test.ts (8.465 s)
+  ● thanks before suspension stays single (ios, '')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      241 |   q.posts[1]!.resolve(failed());
+      242 |   await q.app.pass();
+    > 243 |   expect(q.said()).toBe(1);
+          |                    ^
+      244 | });
+      245 |
+      246 | const places = ["form", "cover", "left", "own 204"] as const;
+
+      at toBe (__tests__/f5hApp.test.ts:243:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (ios, 'He wrote this')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      241 |   q.posts[1]!.resolve(failed());
+      242 |   await q.app.pass();
+    > 243 |   expect(q.said()).toBe(1);
+          |                    ^
+      244 | });
+      245 |
+      246 | const places = ["form", "cover", "left", "own 204"] as const;
+
+      at toBe (__tests__/f5hApp.test.ts:243:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (android, '')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      241 |   q.posts[1]!.resolve(failed());
+      242 |   await q.app.pass();
+    > 243 |   expect(q.said()).toBe(1);
+          |                    ^
+      244 | });
+      245 |
+      246 | const places = ["form", "cover", "left", "own 204"] as const;
+
+      at toBe (__tests__/f5hApp.test.ts:243:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (android, 'He wrote this')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      241 |   q.posts[1]!.resolve(failed());
+      242 |   await q.app.pass();
+    > 243 |   expect(q.said()).toBe(1);
+          |                    ^
+      244 | });
+      245 |
+      246 | const places = ["form", "cover", "left", "own 204"] as const;
+
+      at toBe (__tests__/f5hApp.test.ts:243:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, '', form)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, 'He wrote this', form)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, '', form)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, 'He wrote this', form)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 44 passed, 52 total
+Snapshots:   0 total
+Time:        8.582 s
+Ran all test suites matching __tests__/f5hApp\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

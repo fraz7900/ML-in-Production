@@ -1,0 +1,58 @@
+npm test -- --fsModuleCache=false --maxWorkers=1 src/lock-sites.test.ts -t 522
+src/lock-sites.ts 5fd48bf9cc9ad5bd3a58f4f212d74b4a8c73d60152edf874c756d06f9a8fd7fd
+exit 1
+
+> test
+> vitest run --fsModuleCache=false --maxWorkers=1 src/lock-sites.test.ts -t 522
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.test.ts (63 tests | 1 failed | 43 skipped) 44ms
+   ❯ T-029 S0a static lock-site scan (P-static) (63)
+     × 522: refuses bio update with another subquery 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update with another subquery
+AssertionError: expected [ { …(4) } ] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "file": "staff/decide.ts",
+  "rule": StringContaining "account_erasures",
+}
+
++ Received:
+[
+  {
+    "file": "staff/decide.ts",
+    "line": 0,
+    "rule": "T-053 staff/decide.ts takes a lock besides the account key",
+    "text": "staff/decide.ts",
+  },
+]
+
+ ❯ src/lock-sites.test.ts:226:34
+    224|   ])("522: refuses %s", (_name, file, sql) => {
+    225|     const source = fenced({ [file]: `await db.query(${JSON.stringify(s…
+    226|     expect(s0Violations(source)).toContainEqual(expect.objectContainin…
+       |                                  ^
+    227|       file, rule: expect.stringContaining("account_erasures"),
+    228|     }));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed | 43 skipped (63)
+   Start at  22:22:22
+   Duration  682ms (transform 58%, import 34%, tests 7%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --fsModuleCache=false --maxWorkers=1 src/lock-sites.test.ts -t 522

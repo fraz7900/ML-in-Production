@@ -1,0 +1,826 @@
+
+> test
+> jest --passWithNoTests --runInBand f5hApp.test.ts
+
+FAIL __tests__/f5hApp.test.ts
+  ● thanks once after a suspended 204 (ios, message, '', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, message, '', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, message, '', 500 then lift)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, '', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, '', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, '', 500 then lift)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, message, 'He wrote this', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, message, 'He wrote this', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, message, 'He wrote this', 500 then lift)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, 'He wrote this', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, 'He wrote this', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, 'He wrote this', 500 then lift)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, '', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, '', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, '', 500 then lift)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, '', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, '', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, '', 500 then lift)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, 'He wrote this', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, 'He wrote this', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, 'He wrote this', 500 then lift)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, 'He wrote this', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, 'He wrote this', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, 'He wrote this', 500 then lift)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       24 failed, 28 passed, 52 total
+Snapshots:   0 total
+Time:        3.043 s, estimated 5 s
+Ran all test suites matching f5hApp.test.ts.

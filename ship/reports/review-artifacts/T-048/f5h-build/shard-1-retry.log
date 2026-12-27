@@ -1,0 +1,11 @@
+
+> test
+> jest --passWithNoTests --maxWorkers=2 --shard=1/2
+
+A worker process has failed to exit gracefully and has been force exited. This is likely caused by tests leaking due to improper teardown. Try running with --detectOpenHandles to find leaks. Active timers can also cause this, ensure that .unref() was called on them.
+
+Test Suites: 145 passed, 145 total
+Tests:       10 todo, 2048 passed, 2058 total
+Snapshots:   0 total
+Time:        21.362 s, estimated 28 s
+Ran all test suites.

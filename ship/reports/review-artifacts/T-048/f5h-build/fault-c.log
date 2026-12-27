@@ -1,0 +1,898 @@
+
+> test
+> jest --passWithNoTests --runInBand f5hApp.test.ts
+
+  console.info
+    F5H_FAULT_LOADED_c
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:553:9)
+
+FAIL __tests__/f5hApp.test.ts
+  ● thanks once after a suspended 204 (ios, message, '', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, message, '', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, '', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, '', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, message, 'He wrote this', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, message, 'He wrote this', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, 'He wrote this', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (ios, profile, 'He wrote this', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, '', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, '', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, '', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, '', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, 'He wrote this', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, message, 'He wrote this', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, 'He wrote this', lift then 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks once after a suspended 204 (android, profile, 'He wrote this', lift then timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -2,9 +2,9 @@
+        "afterLift": Array [
+          1,
+          1,
+        ],
+        "afterRetry": Array [
+    -     1,
+    +     2,
+          1,
+        ],
+      }
+
+      226 |     expect(q.outbox.getReportOnWay()).toBe(false);
+      227 |     expect(q.outbox.getSnapshot()).toEqual([]);
+    > 228 |     expect({ afterLift, afterRetry: [q.said(), visibleThanks(q.app)] }).toEqual({ afterLift: [1, 1], afterRetry: [1, 1] });
+          |                                                                         ^
+      229 |   },
+      230 | );
+      231 |
+
+      at toEqual (__tests__/f5hApp.test.ts:228:73)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (ios, '')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      241 |   q.posts[1]!.resolve(failed());
+      242 |   await q.app.pass();
+    > 243 |   expect(q.said()).toBe(1);
+          |                    ^
+      244 | });
+      245 |
+      246 | const places = ["form", "cover", "left", "own 204"] as const;
+
+      at toBe (__tests__/f5hApp.test.ts:243:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (ios, 'He wrote this')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      241 |   q.posts[1]!.resolve(failed());
+      242 |   await q.app.pass();
+    > 243 |   expect(q.said()).toBe(1);
+          |                    ^
+      244 | });
+      245 |
+      246 | const places = ["form", "cover", "left", "own 204"] as const;
+
+      at toBe (__tests__/f5hApp.test.ts:243:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (android, '')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      241 |   q.posts[1]!.resolve(failed());
+      242 |   await q.app.pass();
+    > 243 |   expect(q.said()).toBe(1);
+          |                    ^
+      244 | });
+      245 |
+      246 | const places = ["form", "cover", "left", "own 204"] as const;
+
+      at toBe (__tests__/f5hApp.test.ts:243:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (android, 'He wrote this')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      241 |   q.posts[1]!.resolve(failed());
+      242 |   await q.app.pass();
+    > 243 |   expect(q.said()).toBe(1);
+          |                    ^
+      244 | });
+      245 |
+      246 | const places = ["form", "cover", "left", "own 204"] as const;
+
+      at toBe (__tests__/f5hApp.test.ts:243:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, '', form)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, '', cover)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      266 |     if (place !== "left") await press(q.app, "Back");
+      267 |     expect(q.said()).toBe(1);
+    > 268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+          |                    ^
+      269 |   },
+      270 | );
+      271 |
+
+      at toHaveBeenCalledTimes (__tests__/f5hApp.test.ts:268:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, '', left)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, '', own 204)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, 'He wrote this', form)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, 'He wrote this', cover)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      266 |     if (place !== "left") await press(q.app, "Back");
+      267 |     expect(q.said()).toBe(1);
+    > 268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+          |                    ^
+      269 |   },
+      270 | );
+      271 |
+
+      at toHaveBeenCalledTimes (__tests__/f5hApp.test.ts:268:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, 'He wrote this', left)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, 'He wrote this', own 204)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, '', form)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, '', cover)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      266 |     if (place !== "left") await press(q.app, "Back");
+      267 |     expect(q.said()).toBe(1);
+    > 268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+          |                    ^
+      269 |   },
+      270 | );
+      271 |
+
+      at toHaveBeenCalledTimes (__tests__/f5hApp.test.ts:268:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, '', left)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, '', own 204)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, 'He wrote this', form)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, 'He wrote this', cover)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      266 |     if (place !== "left") await press(q.app, "Back");
+      267 |     expect(q.said()).toBe(1);
+    > 268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+          |                    ^
+      269 |   },
+      270 | );
+      271 |
+
+      at toHaveBeenCalledTimes (__tests__/f5hApp.test.ts:268:20)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, 'He wrote this', left)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, 'He wrote this', own 204)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      265 |     }
+      266 |     if (place !== "left") await press(q.app, "Back");
+    > 267 |     expect(q.said()).toBe(1);
+          |                      ^
+      268 |     expect(queued).toHaveBeenCalledTimes(place === "cover" || place === "left" ? 1 : 0);
+      269 |   },
+      270 | );
+
+      at toBe (__tests__/f5hApp.test.ts:267:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       36 failed, 16 passed, 52 total
+Snapshots:   0 total
+Time:        3.749 s, estimated 4 s
+Ran all test suites matching f5hApp.test.ts.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --runInBand f5hApp.test.ts

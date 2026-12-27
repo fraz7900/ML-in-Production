@@ -1,0 +1,230 @@
+
+> test
+> jest --passWithNoTests --runInBand f5hApp.test.ts
+
+  console.info
+    F5H_FAULT_LOADED_e
+
+      at Object.info (src/viewmodel/safetyOutbox.ts:553:9)
+
+FAIL __tests__/f5hApp.test.ts
+  ● thanks before suspension stays single (ios, '')
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      235 |   q.posts[0]!.resolve(ok());
+      236 |   await q.app.pass();
+    > 237 |   expect([q.said(), visibleThanks(q.app)]).toEqual([1, 1]);
+          |                                            ^
+      238 |   await q.suspend();
+      239 |   expect([q.said(), visibleThanks(q.app)]).toEqual([1, 0]);
+      240 |   await q.lift();
+
+      at toEqual (__tests__/f5hApp.test.ts:237:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (ios, 'He wrote this')
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      235 |   q.posts[0]!.resolve(ok());
+      236 |   await q.app.pass();
+    > 237 |   expect([q.said(), visibleThanks(q.app)]).toEqual([1, 1]);
+          |                                            ^
+      238 |   await q.suspend();
+      239 |   expect([q.said(), visibleThanks(q.app)]).toEqual([1, 0]);
+      240 |   await q.lift();
+
+      at toEqual (__tests__/f5hApp.test.ts:237:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (android, '')
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      235 |   q.posts[0]!.resolve(ok());
+      236 |   await q.app.pass();
+    > 237 |   expect([q.said(), visibleThanks(q.app)]).toEqual([1, 1]);
+          |                                            ^
+      238 |   await q.suspend();
+      239 |   expect([q.said(), visibleThanks(q.app)]).toEqual([1, 0]);
+      240 |   await q.lift();
+
+      at toEqual (__tests__/f5hApp.test.ts:237:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● thanks before suspension stays single (android, 'He wrote this')
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      235 |   q.posts[0]!.resolve(ok());
+      236 |   await q.app.pass();
+    > 237 |   expect([q.said(), visibleThanks(q.app)]).toEqual([1, 1]);
+          |                                            ^
+      238 |   await q.suspend();
+      239 |   expect([q.said(), visibleThanks(q.app)]).toEqual([1, 0]);
+      240 |   await q.lift();
+
+      at toEqual (__tests__/f5hApp.test.ts:237:44)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, '', form)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      259 |       await press(q.app, "Not now");
+      260 |     }
+    > 261 |     if (place !== "cover") expect([q.said(), visibleThanks(q.app)]).toEqual([1, 1]);
+          |                                                                     ^
+      262 |     if (place !== "own 204") {
+      263 |       q.posts[1]!.resolve(failed());
+      264 |       await q.app.pass();
+
+      at toEqual (__tests__/f5hApp.test.ts:261:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (ios, 'He wrote this', form)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      259 |       await press(q.app, "Not now");
+      260 |     }
+    > 261 |     if (place !== "cover") expect([q.said(), visibleThanks(q.app)]).toEqual([1, 1]);
+          |                                                                     ^
+      262 |     if (place !== "own 204") {
+      263 |       q.posts[1]!.resolve(failed());
+      264 |       await q.app.pass();
+
+      at toEqual (__tests__/f5hApp.test.ts:261:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, '', form)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      259 |       await press(q.app, "Not now");
+      260 |     }
+    > 261 |     if (place !== "cover") expect([q.said(), visibleThanks(q.app)]).toEqual([1, 1]);
+          |                                                                     ^
+      262 |     if (place !== "own 204") {
+      263 |       q.posts[1]!.resolve(failed());
+      264 |       await q.app.pass();
+
+      at toEqual (__tests__/f5hApp.test.ts:261:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one thanks without suspension (android, 'He wrote this', form)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   1,
+    -   1,
+    +   0,
+    +   0,
+      ]
+
+      259 |       await press(q.app, "Not now");
+      260 |     }
+    > 261 |     if (place !== "cover") expect([q.said(), visibleThanks(q.app)]).toEqual([1, 1]);
+          |                                                                     ^
+      262 |     if (place !== "own 204") {
+      263 |       q.posts[1]!.resolve(failed());
+      264 |       await q.app.pass();
+
+      at toEqual (__tests__/f5hApp.test.ts:261:69)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 44 passed, 52 total
+Snapshots:   0 total
+Time:        3.666 s, estimated 4 s
+Ran all test suites matching f5hApp.test.ts.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --runInBand f5hApp.test.ts

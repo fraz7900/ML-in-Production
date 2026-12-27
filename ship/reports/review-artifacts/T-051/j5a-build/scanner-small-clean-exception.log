@@ -1,0 +1,51 @@
+npm test -- --fsModuleCache=false --maxWorkers=1 src/lock-sites.test.ts -t 522
+src/lock-sites.ts 4391feedd9fd631bff763162584a4d2c89d7ac80f3a48d10f354f0e5cc05f16d
+exit 1
+
+> test
+> vitest run --fsModuleCache=false --maxWorkers=1 src/lock-sites.test.ts -t 522
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/lock-sites.test.ts (63 tests | 1 failed | 43 skipped) 43ms
+   ❯ T-029 S0a static lock-site scan (P-static) (63)
+     × 522: refuses bio update in the small cleaner 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lock-sites.test.ts > T-029 S0a static lock-site scan (P-static) > 522: refuses bio update in the small cleaner
+AssertionError: expected [] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "file": "auth/small-clean.ts",
+  "rule": StringContaining "account_erasures",
+}
+
++ Received:
+[]
+
+ ❯ src/lock-sites.test.ts:226:34
+    224|   ])("522: refuses %s", (_name, file, sql) => {
+    225|     const source = fenced({ [file]: `await db.query(${JSON.stringify(s…
+    226|     expect(s0Violations(source)).toContainEqual(expect.objectContainin…
+       |                                  ^
+    227|       file, rule: expect.stringContaining("account_erasures"),
+    228|     }));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed | 43 skipped (63)
+   Start at  22:22:23
+   Duration  668ms (transform 57%, import 36%, tests 7%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --fsModuleCache=false --maxWorkers=1 src/lock-sites.test.ts -t 522

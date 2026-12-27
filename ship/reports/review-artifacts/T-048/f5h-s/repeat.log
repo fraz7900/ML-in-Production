@@ -1,0 +1,25 @@
+FAIL __tests__/f5gApp.test.ts (5.901 s)
+  ● F-T-048-796: iOS does not repeat thanks after a cover comes and goes
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      344 |   await press(app, "Not now");
+      345 |   expect(visibleThanks(app)).toBe(true);
+    > 346 |   expect(said()).toBe(1);
+          |                  ^
+      347 | });
+      348 |
+
+      at Object.toBe (__tests__/f5gApp.test.ts:346:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 52 skipped, 53 total
+Snapshots:   0 total
+Time:        5.971 s
+Ran all test suites matching __tests__/f5gApp\.test with tests matching "796".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

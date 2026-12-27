@@ -1,0 +1,43 @@
+npm test -- --fsModuleCache=false --maxWorkers=1 src/j5a-together.test.ts
+src/logging.ts 078288bb6325b414fa37c7c955082d0e41923a6ffe62912c558f0903bd518c9d
+exit 1
+
+> test
+> vitest run --fsModuleCache=false --maxWorkers=1 src/j5a-together.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ❯ src/j5a-together.test.ts (1 test | 1 failed) 5565ms
+   × J5a starts, recovers, and closes both maintenance jobs on one pool 5564ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+AssertionError: expected [ '{"error":"internal"}\n', …(14) ] to include '{"error":"small_clean_failed"}\n'
+ ❯ src/j5a-together.test.ts:151:55
+    149|     cleanTick();
+    150|     eraseTick();
+    151|     await expect.poll(() => logs, { timeout: 4_000 }).toContain('{"err…
+       |                                                       ^
+    152|     await expect.poll(() => logs, { timeout: 4_000 }).toContain('{"err…
+    153|     expect(await second()).toEqual(present);
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ src/j5a-together.test.ts:151:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  22:22:16
+   Duration  6.25s (tests 90%, transform 6%, import 4%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --fsModuleCache=false --maxWorkers=1 src/j5a-together.test.ts
