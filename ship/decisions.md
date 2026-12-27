@@ -7037,3 +7037,6 @@ Correction, 2026-12-27 01:35 EST: the entry just above is wrong. At that moment 
 ### State, 2026-12-27 02:17 EST (orchestrator)
 - srv4b at 618fed9ab0ad93846bdf4f1fa241dd8f7e36f2c6: the fresh Opus (ce6ec518, claude5) says PASS (T-051.69, evidence T-051/srv4b-o). 601 to 603, 610 to 613, 620 to 622 and 670 closed. New: F-T-051-650, MINOR (case 602 hangs instead of showing the error when the start itself fails): backlog, with 600 and 640. The Astra is next.
 - Note on the order of records: T-051.69 belongs to the follow-up branch. The records of T-051 for #212 are T-051.67 (Astra) and T-051.68 (Opus), both PASS at its head 495b8c44.
+
+### State, 2026-12-27 02:19 EST (orchestrator)
+- #212 IS READY for the human's merge at 495b8c44cc688b9a0f67636b52e8d73a5855b4a6. Read from GitHub itself, not from a waiting command: check (3.11) pass, check (3.12) pass, yaarian pass (run 52072125162, conclusion success, 18 m 59 s, test:m1 and test:e2e). Newest Astra and newest Opus records at this head are PASS for T-048, T-051, T-052, T-053, T-054 and T-055. main is still 5327c9ca, no conflict, not a draft. The human merges (PROJECT.md and ship/critical_paths.txt are in it).
