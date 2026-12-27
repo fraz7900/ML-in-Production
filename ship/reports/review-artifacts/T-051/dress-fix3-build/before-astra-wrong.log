@@ -1,0 +1,49 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 src/upgrade.test.ts -t a refused old app --config ../../../../data/dress-fix3/astra.mjs
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+TEST head wrong
+WRONG 409
+ ❯ src/upgrade.test.ts (36 tests | 1 failed | 35 skipped) 2029ms
+   ❯ upgrade requests that get no upgrade (requires compose) (36)
+     × lets go of a refused old app 1225ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app
+AssertionError: expected 'HTTP/1.1 409 Conflict' to be 'HTTP/1.1 403 Forbidden' // Object.is equality
+
+Expected: "HTTP/1.1 403 Forbidden"
+Received: "HTTP/1.1 409 Conflict"
+
+ ❯ refusedAndLetGo src/upgrade.test.ts:69:35
+     67|     const one = client(port, upgradeRequest(path, method));
+     68|     expect(await letGo(app, 2_000)).not.toBeNull();
+     69|     await expect.poll(one.status).toBe(status);
+       |                                   ^
+     70|   };
+     71|
+ ❯ src/upgrade.test.ts:79:5
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ refusedAndLetGo src/upgrade.test.ts:69:5
+ ❯ src/upgrade.test.ts:79:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  09:47:47
+   Duration  2.75s (tests 76%, transform 14%, import 10%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 src/upgrade.test.ts -t 'a refused old app' --config ../../../../data/dress-fix3/astra.mjs

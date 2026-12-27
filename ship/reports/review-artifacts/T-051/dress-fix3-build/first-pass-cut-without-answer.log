@@ -1,0 +1,46 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 src/upgrade.test.ts -t gives a whole request a limit --config ../../../../data/dress-fix3/first-pass.mjs
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+loaded-fault=cut-without-answer
+ ❯ src/upgrade.test.ts (36 tests | 1 failed | 35 skipped) 3355ms
+   ❯ upgrade requests that get no upgrade (requires compose) (36)
+     × gives a whole request a limit, and says so to the client (F-T-051-135) 2530ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135)
+AssertionError: expected '' to be 'HTTP/1.1 408 Request Timeout' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 408 Request Timeout
+
+ ❯ expectStatus src/upgrade.test.ts:40:72
+     38|
+     39| async function expectStatus(app: FastifyInstance, ms: number, status: …
+     40|   expect(await within(app, ms, status, (value) => value === expected))…
+       |                                                                        ^
+     41| }
+     42|
+ ❯ src/upgrade.test.ts:330:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  09:52:55
+   Duration  4.06s (tests 85%, transform 9%, import 6%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 src/upgrade.test.ts -t 'gives a whole request a limit' --config ../../../../data/dress-fix3/first-pass.mjs

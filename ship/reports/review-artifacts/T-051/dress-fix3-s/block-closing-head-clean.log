@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends the open requests of the two, both ways, and nothing else
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends the account's open requests and tells the others only, never of a held one to the person asked
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > stores `expired` at a block for a request whose time is over
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > stores `expired` at a closing for a request whose time is over
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > lets the asker read a block, a closing and `not now` alike, except for the time
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block is not stopped by a row that the contract refuses, which is in the log
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing is not stopped by a row that the contract refuses, which is in the log
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block whose COMMIT fails ends nothing and tells nobody
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing whose COMMIT fails ends nothing and tells nobody
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block judges the time after it has the row
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing judges the time after it has the row
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends a request from before the clock went back
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends a request from before the clock went back
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing waits for a friend request while it holds no talk request
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by a block by the asker
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by a block by the person asked
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > never shows or tells the person asked a held request that ends by the closing of the asker
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block waits for a held row, takes the rows by id and reaches the call after them
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing waits for a held row, takes the rows by id and reaches the call after them
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a cancel leaves its end and tells nothing more
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a decline leaves its end and tells nothing more
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a sweep leaves its end and tells nothing more
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a cancel leaves its end and tells nothing more
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a decline leaves its end and tells nothing more
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a sweep leaves its end and tells nothing more
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a cancel ends the request, which the other then finds ended
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a decline ends the request, which the other then finds ended
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block before a sweep ends the request, which the other then finds ended
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a cancel ends the request, which the other then finds ended
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a decline ends the request, which the other then finds ended
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing before a sweep ends the request, which the other then finds ended
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the create first 209ms
+ ✓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the ender first 127ms
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the create first
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing of C and a create to B wait for one row, the ender first
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block behind a create of the same two ends the new request too
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing behind a create of the same two ends the new request too
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block ends the call and the requests in one transaction
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a closing ends the call and the requests in one transaction
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > counts a deadlock made on purpose
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > makes no circle and leaves nothing open in 20 mixed rounds with a block
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > makes no circle and leaves nothing open in 20 mixed rounds with a closing
+ ↓ src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > gives a request to nobody without a saved profile, so `used` needs no word for requests
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 41 skipped (43)
+   Start at  10:04:32
+   Duration  1.88s (tests 57%, transform 30%, import 13%)
+
+TEST head clean

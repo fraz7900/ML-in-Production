@@ -1,0 +1,50 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 src/talk/end.test.ts -t judges the time after the row is locked --config ../../../../data/dress-fix3/tuple.mjs
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+tuple_loaded=end
+ ❯ src/talk/end.test.ts (35 tests | 1 failed | 34 skipped) 6108ms
+   ❯ how a practice request ends without a call (requires compose) (35)
+     × judges the time after the row is locked 5178ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/end.test.ts > how a practice request ends without a call (requires compose) > judges the time after the row is locked
+Error: act expected transactionid; last saw ["advisory"]
+ ❯ parkFor src/talk/end.test.ts:117:13
+    115|       });
+    116|     } catch (cause) {
+    117|       throw new Error(`${role.name} expected ${kind}; last saw ${JSON.…
+       |             ^
+    118|     }
+    119|     return handle;
+ ❯ src/talk/end.test.ts:192:20
+
+Caused by: Error: timed out after 5000 ms waiting for act waits for transactionid
+{"app":"t029_setup_suite_hphv8tssd8mpdbckcusoq2m71","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_hphv8tssd8mpdbckcusoq2m71","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_holder_suite_hphv8tssd8mpdbckcusoq2m71","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_wrong_kind_suite_hphv8tssd8mpdbckcusoq2m71","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHER"}
+{"app":"t029_act_suite_hphv8tssd8mpdbckcusoq2m71","state":"active","wait":"Lock","blockers":"{945170}","query":"SELECT pg_advisory_xact_lock_shared(0, $1)"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+ ❯ parkFor src/talk/end.test.ts:109:7
+ ❯ src/talk/end.test.ts:192:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 skipped (35)
+   Start at  09:52:35
+   Duration  6.84s (tests 90%, transform 6%, import 3%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 src/talk/end.test.ts -t 'judges the time after the row is locked' --config ../../../../data/dress-fix3/tuple.mjs

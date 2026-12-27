@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one that arrives while the server closes, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > leaves no socket after many refused upgrades, and stops soon
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: a long answer that is never read
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: no answer at all
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > 471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops when such a packet arrives while the server closes
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > sends the whole of a long answer to a slow reader, past the time limit
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > does not let that limit touch an answer under way
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops although a request never ends, for Node's own check stops at the close (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > takes the timer of the cut away after the close (F-T-051-144)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134)
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows 482ms
+   → expected [ 'HTTP/1.1 100 Continue', '' ] to deeply equal [ 'HTTP/1.1 100 Continue', …(1) ]
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  10:03:23
+   Duration  2.32s (tests 63%, transform 22%, import 15%)
+
+REVIEW app loaded delay417
+TEST head delay417
+REVIEW armed 417 650ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows
+AssertionError: expected [ 'HTTP/1.1 100 Continue', '' ] to deeply equal [ 'HTTP/1.1 100 Continue', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "HTTP/1.1 100 Continue",
+-   "HTTP/1.1 417 Expectation Failed",
++   "",
+  ]
+
+ ❯ src/upgrade.test.ts:400:119
+    398|     const statuses = () => [known.status(), unknown.status()];
+    399|     const expected = ["HTTP/1.1 100 Continue", "HTTP/1.1 417 Expectati…
+    400|     expect(await within(app, 300, statuses, ([first, second]) => first…
+       |                                                                                                                       ^
+    401|   });
+    402|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

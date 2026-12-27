@@ -1,0 +1,49 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 src/talk/block-closing.test.ts -t a block of C and a create to B wait for one row, the ender first --config ../../../../data/dress-fix3/tuple.mjs
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+tuple_loaded=block-closing
+ ❯ src/talk/block-closing.test.ts (43 tests | 1 failed | 42 skipped) 10906ms
+   ❯ a block and a closed account end open requests (requires compose) (43)
+     × a block of C and a create to B wait for one row, the ender first 10212ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the ender first
+Error: ask expected tuple; last saw ["advisory"]
+ ❯ park src/talk/block-closing.test.ts:139:13
+    137|     } catch (cause) {
+    138|       if (kind === undefined) throw cause;
+    139|       throw new Error(`${as.name} expected ${kind}; last saw ${JSON.st…
+       |             ^
+    140|     }
+    141|     return handle;
+ ❯ src/talk/block-closing.test.ts:364:43
+
+Caused by: Error: timed out after 10000 ms waiting for ask waits
+{"app":"t029_holder_suite_agd8vwqe0lbgjcpcwlxnoaso1","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT 1 FROM talk_requests WHERE id = $1 FOR UPDATE"}
+{"app":"t029_temporary_suite_agd8vwqe0lbgjcpcwlxnoaso1","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHER"}
+{"app":"t029_block_suite_agd8vwqe0lbgjcpcwlxnoaso1","state":"active","wait":"Lock","blockers":"{945109}","query":"WITH open AS (\n    SELECT id FROM talk_requests WHERE status"}
+{"app":"t029_ask_suite_agd8vwqe0lbgjcpcwlxnoaso1","state":"active","wait":"Lock","blockers":"{945110}","query":"SELECT pg_advisory_xact_lock_shared(0, $1)"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+ ❯ park src/talk/block-closing.test.ts:131:7
+ ❯ src/talk/block-closing.test.ts:364:43
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 42 skipped (43)
+   Start at  09:52:17
+   Duration  11.69s (tests 94%, transform 4%, import 2%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 src/talk/block-closing.test.ts -t 'a block of C and a create to B wait for one row, the ender first' --config ../../../../data/dress-fix3/tuple.mjs

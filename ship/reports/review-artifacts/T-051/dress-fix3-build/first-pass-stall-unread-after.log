@@ -1,0 +1,42 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 src/upgrade.test.ts -t does not read its short answer --config ../../../../data/dress-fix3/first-pass.mjs
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+loaded-test=stall-unread-after
+loaded-fault=keep-refused-upgrade
+stall-observation accepted=1 released=false
+fault-observation socket still held
+ ❯ src/upgrade.test.ts (36 tests | 1 failed | 35 skipped) 3346ms
+   ❯ upgrade requests that get no upgrade (requires compose) (36)
+     × lets go of a client that does not read its short answer, as soon as the answer is out 2595ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out
+AssertionError: expected null not to be null
+ ❯ src/upgrade.test.ts:149:26
+    147|   ])("lets go after the time limit where the answer never goes out: %s…
+    148|     const app = build();
+    149|     app.get("/v1/test-stuck", async () => body ?? new Promise(() => un…
+       |                          ^
+    150|     client(await startServer(app, 0), upgradeRequest("/v1/test-stuck")…
+    151|     expect(await within(app, 500, () => held(app))).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  09:52:44
+   Duration  4.27s (tests 81%, transform 11%, import 8%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 src/upgrade.test.ts -t 'does not read its short answer' --config ../../../../data/dress-fix3/first-pass.mjs

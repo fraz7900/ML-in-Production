@@ -1,0 +1,51 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 src/talk/routes.test.ts -t waits for a sweep that holds the old row --config ../../../../data/dress-fix3/tuple.mjs
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+tuple_loaded=routes
+ ❯ src/talk/routes.test.ts (31 tests | 1 failed | 30 skipped) 6258ms
+   ❯ asking for a practice call (requires compose) (31)
+     × waits for a sweep that holds the old row, and ends it itself when the sweep rolls back 5294ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/talk/routes.test.ts > asking for a practice call (requires compose) > waits for a sweep that holds the old row, and ends it itself when the sweep rolls back
+Error: ask expected {"locktype":"transactionid"}; last saw [{"locktype":"advisory","first":0,"second":19000003}]
+ ❯ waitFor src/talk/routes.test.ts:107:13
+    105|       });
+    106|     } catch (cause) {
+    107|       throw new Error(`${role.name} expected ${JSON.stringify(expected…
+       |             ^
+    108|     }
+    109|     return seen;
+ ❯ src/talk/routes.test.ts:211:5
+
+Caused by: Error: timed out after 5000 ms waiting for ask waits for transactionid
+{"app":"t029_setup_suite_bx8_r6_pwo3e9gipquibzcjd1","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_bx8_r6_pwo3e9gipquibzcjd1","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_setup_suite_bx8_r6_pwo3e9gipquibzcjd1","state":"idle","wait":"Client","blockers":"{}","query":"COMMIT"}
+{"app":"t029_wrong_kind_suite_bx8_r6_pwo3e9gipquibzcjd1","state":"idle in transaction","wait":"Client","blockers":"{}","query":"SELECT pg_advisory_xact_lock(0, lock_seq) FROM accounts WHER"}
+{"app":"t029_holder_suite_bx8_r6_pwo3e9gipquibzcjd1","state":"idle in transaction","wait":"Client","blockers":"{}","query":"UPDATE talk_requests SET status = 'expired', closed_at = now"}
+{"app":"t029_ask_suite_bx8_r6_pwo3e9gipquibzcjd1","state":"active","wait":"Lock","blockers":"{945192}","query":"SELECT pg_advisory_xact_lock_shared(0, $1)"}
+ ❯ PairLockScenario.until src/pair-lock-harness.ts:145:11
+ ❯ waitFor src/talk/routes.test.ts:94:7
+ ❯ src/talk/routes.test.ts:211:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 30 skipped (31)
+   Start at  09:52:42
+   Duration  7.04s (tests 90%, transform 7%, import 3%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 src/talk/routes.test.ts -t 'waits for a sweep that holds the old row' --config ../../../../data/dress-fix3/tuple.mjs

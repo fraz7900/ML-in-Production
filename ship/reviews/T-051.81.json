@@ -1,0 +1,194 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "FAIL",
+  "reviewed_head": "b07e5ae7fdc798d7aa24ad4e42049eb51bca21c8",
+  "base": "faa74ed440f68e16ea6e5947b8979b98abc948d1",
+  "reviewer": {
+    "profile": "review-astra-codex-personal",
+    "model": "gpt-6.3-astra",
+    "agent_id": "3c007cda-64ab-4189-bced-0ce3e00b15f9"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+    "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+    "projects/yaarian/services/backend/src/talk/end.test.ts",
+    "projects/yaarian/services/backend/src/talk/routes.test.ts"
+  ],
+  "written_at": "2026-12-27T15:06:17.740010+00:00",
+  "gate": "FAIL",
+  "findings": {
+    "summary": "FAIL at b07e5ae7fdc798d7aa24ad4e42049eb51bca21c8. All ten round-one IDs and the original 760 sampling race are fixed. F-T-051-761 breaks the explicit wrong-lock diagnostic requirement. 762 and 763 are non-gating timing observations.",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "id": "F-T-051-750",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 46,
+        "title": "Release waits for connection acceptance",
+        "evidence": "[ordinary mistake] Each build registers its counter before listen. The batches require 50 and 41 accepted sockets, the other release checks one. The 408 also requires the exact status. The 400 ms stall control passed. Severity follows Astra T-051.79.",
+        "test": "data/dressfix3-s/REPLAY.md (head-stall.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-731",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 78,
+        "title": "Disabled call replies distinguish terminal states",
+        "evidence": "[ordinary mistake] For the intended participants, calls/routes.ts:595-614 and calls/terminal.ts:27-35 distinguish live, expired and other finished accepts. rooms/mint-precheck.ts:24-42 and rooms/eligibility.ts:103,129-143 support the token replies.",
+        "test": "data/dressfix3-s/REPLAY.md (REPLAY.md (source review))",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-740",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 186,
+        "title": "First start includes role and database creation",
+        "evidence": "[ordinary mistake] Step 1 creates the login with a prompted password and makes it owner of the database. It calls for running services and skips the seed. The server migrates before readiness. Class follows Astra T-051.79.",
+        "test": "data/dressfix3-s/REPLAY.md (REPLAY.md (source review))",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-751",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 245,
+        "title": "Restore the two holds after the second reply",
+        "evidence": "[ordinary mistake] Lines 245-246 and 296-297 wait at least 300 and 1000 ms after the respective successful second replies. Cutting 180 ms into second use failed both held counts with zero. The interval before reuse is a separate issue in 762.",
+        "test": "data/dressfix3-s/REPLAY.md (head-reuse.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-752",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 89,
+        "title": "Refusal check precedes the release budget",
+        "evidence": "[ordinary mistake] A refusal gets 30 turns before the independent 2 s release check. A 650 ms delayed refusal fails, as does a wrong 409. The 100/417, WeakMap and post-stop or post-release samples use 30 turns too. See 763 for wall time.",
+        "test": "data/dressfix3-s/REPLAY.md (head-late.log, head-wrong.log, head-delay417.log, head-retain.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-753",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 36,
+        "title": "Read again after the final turn",
+        "evidence": "[ordinary mistake] The helper samples after the last pause, including turn 350 for the slow 200 at line 338. There is no final unsampled poll interval.",
+        "test": "data/dressfix3-s/REPLAY.md (head-clean.log, head-stall.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-755",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 296,
+        "title": "Detect an early cutoff after reuse",
+        "evidence": "[ordinary mistake] The WebSocket case notices the 500 ms timer left by a response. Both cases notice a 100 ms unconditional timer after a response. These are independent timer variants. The first-reply interval is addressed separately in 762.",
+        "test": "data/dressfix3-s/REPLAY.md (head-left500.log, head-idle100.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-756",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 89,
+        "title": "Refusals cannot borrow the release timeout",
+        "evidence": "[missing context] All eight callers use the same 30-turn check before release. The previous 650 ms delay no longer passes.",
+        "test": "data/dressfix3-s/REPLAY.md (head-late.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-757",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 438,
+        "title": "Routing observations wait for acceptance",
+        "evidence": "[ordinary mistake] The routing guard and four packet tests sample after 30 and 50 turns respectively, with no early success. All five passed with the client process stalled.",
+        "test": "data/dressfix3-s/REPLAY.md (head-stall.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-758",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 186,
+        "title": "Include URL-safe password guidance",
+        "evidence": "[ordinary mistake] Step 1 now tells the operator to use letters and digits for direct inclusion in the URL.",
+        "test": "data/dressfix3-s/REPLAY.md (REPLAY.md (source review))",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-760",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/talk/block-closing.test.ts",
+        "line": 357,
+        "title": "Observe exactly the expected lock when parking",
+        "evidence": "[ordinary mistake] The first request must be seen on transactionid and the second on tuple, in both orders. The other three files compare the expected kind, retain named blockers where specified and check exact keys where required. Both routes tests caught early completion. The original CI wait is unidentified. A separate diagnostic regression is 761.",
+        "test": "data/dressfix3-s/REPLAY.md (block-closing-head-clean.log, routes-head-skipquick.log, REPLAY.md)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-761",
+        "severity": "MAJOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/talk/accept-beside.test.ts",
+        "line": 142,
+        "title": "A 503 discards the observed wrong lock and reports that cancel never ran",
+        "evidence": "[ordinary mistake] dress-fix3-brief.md 760 explicitly requires the failure to report the last kind seen. Change the cancel pair lock from shared to exclusive in memory. At fcb7337f the test reports advisory instead of transactionid. At head the 10 s poll outlasts the 3 s yes transaction. The cancel gets the pair and finishes. Lines 140-147 swallow the park error on any first 503, including this non-closing case. Line 210 reports waits [] and replies 503 internal / not run despite the executed cancel. The test remains red but loses the required diagnostic. Restrict the fallback to the closing retry and retain the observed wait when surfacing a failure.",
+        "test": "data/dressfix3-s/REPLAY.md (talk.cjs, talk.mjs, accept-beside-prev-exclusive.log, accept-beside-head-exclusive.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-762",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 242,
+        "title": "Immediate reuse misses a timer left by the first HTTP refusal",
+        "evidence": "[ordinary mistake] Whole-PR comparison. Arm a 500 ms cut only on the ordinary discovery response. On faa74ed4 the first 300 ms pause plus the second 300 ms pause caught it. At head the first answer starts reuse immediately and both tests pass. Teardown precedes the cut. The specified minimum after the second write is met, and the brief gives no separate minimum before reuse. Consider preserving the original first-write interval too.",
+        "test": "data/dressfix3-s/REPLAY.md (run.cjs, compare.mjs, base-http500.log, head-http500.log)",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-763",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/upgrade.test.ts",
+        "line": 31,
+        "title": "Turn counts allow small wall-time overruns",
+        "evidence": "[ordinary mistake] A 417 delayed 305 ms failed at faa74ed4 and passed at head with measured delivery after 305.315 ms, without an injected stall or load. The acceptance wait and timer overhead add elapsed time. The explicit 30-turn requirement is met, so this is a limitation of that measure.",
+        "test": "data/dressfix3-s/REPLAY.md (run.cjs, compare.mjs, base-edge.log, head-edge.log)",
+        "decision": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 src/upgrade.test.ts -t answers an ordinary refused|opens a real WebSocket --config ../../../../data/dress-fix3/astra.mjs
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+TEST head reuse
+ARM 180ms /v1/catalog
+CUT /v1/catalog alreadyClosed=true
+ARM 180ms /v1/events
+CUT /v1/events alreadyClosed=true
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 34 skipped (36)
+   Start at  09:47:41
+   Duration  2.82s (tests 75%, transform 16%, import 8%)
+
