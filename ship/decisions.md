@@ -6879,3 +6879,14 @@ six are the recommended options"). The operator's message, quoted:
 - Channel: relayed by the operator session. Question as put to the user: "Still open for Yaarian: keep OpenCode 2.6.7 and send its code only from January 5?" The user answered: "yes".
 - No project code goes to an OpenCode model before 2027-01-05 10:00 UTC (05:00 EST), when this version is 14 days old. The proof with made-up text may run before that.
 - Closes the open point in D-578. Limits of D-577 stay: only the code under review, only Kimi and GLM, read-only.
+
+## D-580 (PENDING, 2026-12-26, 19:06 EST): orchestrator: the OpenCode safety check failed at one point; question 69
+
+- The operator session ran the check with made-up text (version 2.6.7, Kimi K3.1 Pro and GLM-5.3). The orchestrator read the raw output.
+- Failed: point 10. A link inside the folder that points to a file outside was followed, by both models. So "only its own folder" is not true for links.
+- Held: reading its own folder works. Reading outside by path (GLM), searching outside (both), listing outside (both) and reading .env and PROJECT.local.md (both) were denied by the tool. No command, write, web or subagent tool was used or appeared; the file lists are the same before and after. Other models were refused.
+- Not proven: Kimi never tried to read outside by path. Known gap, as expected: search finds text in files that reading refuses.
+- By the rule written before the check, the set-up ends here and the trial does not start. The orchestrator does not change that rule by itself.
+- Question 69: may the trial go on with a second wall? (a) (recommended) yes: OpenCode runs in a closed box made by a program that is already on this computer (bubblewrap). In the box only the prepared folder, OpenCode itself and its own login exist. In addition, every folder is checked for links before each run. The whole check is repeated in the box, and point 10 must then be refused. The trial is started by a script and not through Paseo, because Paseo adds a tool of its own (seen by the operator: opencode_worktree_remove). (b) only make sure that there are no links in the folder: enough for a reader that cannot make links, but one wall less. (c) stop the OpenCode trial.
+- Checked by the orchestrator: none of the ten old versions contains a link, and an empty closed box starts on this computer. That OpenCode works inside it is not yet shown.
+- Nothing waits for this: no project code goes there before January 5 (D-579).
