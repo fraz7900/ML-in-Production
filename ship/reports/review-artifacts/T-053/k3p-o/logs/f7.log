@@ -1,0 +1,57 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stderr | src/staff/k3n-repro.test.ts
+LOADED ownLineKeepsState
+
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (closed) 458ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (active) 400ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 780: lost closing reply keeps no-code fact once on every page (unreadable) 417ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 781: after close and refused code (living), each sentence appears once on the first page 637ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 781: after close and refused code (barred), each sentence appears once on the first page 522ms
+ × src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 761: after a lift that was done, choosing one's own line says each sentence once 570ms
+   → expected 2 to be less than or equal to 1
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 435: bio changed between refusal and first report redraw does not contradict Bio now: none. 640ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 760: a person's standing beside a fresh report page does not contradict Now: active 560ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 785: decision stays beside could not be shown across Enters (fail once) 502ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 785: decision stays beside could not be shown across Enters (unsure) 497ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 782: after declining another report, the screen identifies the original report by text 572ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > lostRetry and openOnEnter: Enter keeps retry guidance on unsure and logs no extra open_report 586ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (a): close_account appears in Earlier decisions on a report 467ms
+ ✓ src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 768 (b): a refused or failed invitation code before writing is not told as not known 372ms
+stderr | src/staff/k3o-once.test.ts
+LOADED ownLineKeepsState
+
+ ✓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: lost closing reply followed by lookup prints each notice sentence once per screen 469ms
+ ✓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 790: plain code receipt followed by lost-phone lookup prints once per screen 442ms
+ ✓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 450: successor registered before first redraw never says the person no longer has an account 880ms
+ ✓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 792: failed state read after unsure preserve is described in the past tense 504ms
+ ✓ src/staff/k3o-once.test.ts > Staff command K3o reproductions > 791: invitation rejected by database CHECK on first INSERT says No code was made., never not known 367ms
+stderr | src/staff/k3p-notice.test.ts
+LOADED ownLineKeepsState
+
+ ✓ src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type code carries the lost closing notice once when the lookup screen clears 377ms
+ ✓ src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type close carries the plain code receipt once when the lookup screen clears 319ms
+ ✓ src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: Type new carries the plain code receipt once when the question screen clears 361ms
+ ✓ src/staff/k3p-notice.test.ts > staff command K3p confirmation notices > 840: real terminal Type close carries the plain code receipt once after fg 1190ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3n-repro.test.ts > Staff command K3n reproductions > 761: after a lift that was done, choosing one's own line says each sentence once
+AssertionError: expected 2 to be less than or equal to 1
+ ❯ src/staff/k3n-repro.test.ts:146:34
+    144|     for (const page of pagesOf(out)) {
+    145|       const noticeLines = page.split("\n").filter((line) => line.start…
+    146|       expect(noticeLines.length).toBeLessThanOrEqual(1);
+       |                                  ^
+    147|     }
+    148|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 22 passed (23)
+   Start at  22:08:27
+   Duration  21.48s (tests 88%, import 6%, transform 6%)
+

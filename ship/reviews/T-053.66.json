@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "PASS",
+  "reviewed_head": "aff002ca572fce5f6dc29f2fa9e55d3982492585",
+  "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "582dc5b8-5301-4737-b41c-26c5c270d5d2"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-27T03:13:33.878551+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "aff002ca572fce5f6dc29f2fa9e55d3982492585",
+    "deltaBase": "27db3829ac580eaf7a052962ecf2da227924b48d",
+    "summary": "PASS. No open BLOCKER or MAJOR of class new or regression. 840 is fixed: 12 kinds of notice, 5 ways to the three confirmation pages, screen cleared or not, with and without Enter (240 sittings): each kept sentence stands exactly once; the saved terminal probe passes 7 of 7. Every way out of the lost phone (13 ways, 12 notices, cleared or not): the decision was on the screen once before it is forgotten, and never stands twice. The clear before the page takes away nothing the page does not repeat or that is still true. 780, 781, 761, 760, 785, 790, 792 hold. Four MINOR findings: two pre-existing, two test gaps. Not verified: GitHub checks (no PR at this head); the whole staff suite, lock scan, typecheck and lint by me (the orchestrator reports 964 passed, 0 and 0); terminals other than tmux; the test-only faults of 768 (a), (b), lostRetry, openOnEnter, old768b, ownHint and ownBan were not planted again by me.",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-053-820",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 145,
+        "title": "After a handle that nobody has, the confirmation page no longer carries the decision when the screen was cleared",
+        "evidence": "[missing context] A code is made; 4 and a mistyped handle: the menu says \"A code was made. No account has that handle.\" 4 again, the right handle, and the screen is cleared during the lookup (as Ctrl-Z and fg do): the Type close page has the sentence 0 times. Not cleared: once. Cause: the not_found branch moves the notice from state.sticky into the menu's own notice, which the next choice drops, so askConfirmedWord gets an empty text. The reader has seen the decision on two screens before. The same 0 at 27db3829 and at ad5d066c, so it is not a regression; it is what is left of 840 on a rarer path. Shown with a stand-in terminal, not in tmux.",
+        "test": "data/k3p-o/own.probe.test.ts (C), logs/own.log, logs/own-27db.log, logs/own-ad5d.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-821",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 93,
+        "title": "\"The person is banned. Nothing was done.\" can stand beside \"Now: active\"",
+        "evidence": "[missing context] The last sentence in the present tense that stands beside a newer reading. The report page is open; a colleague bans the person; staff confirm the suspension (the page says that the person is banned now) and the answer is `banned`; another colleague lifts the ban before the report is read again. The page then says \"Now: active\" and \"The person is banned. Nothing was done.\" The same at 27db3829, and the line is not in the delta. The row of 760 taken literally covers it, but the words of k3n-brief.md name only stateLine and the three hand-made lines, so I do not call 760 unfixed. It takes two decisions of colleagues within one confirmation, and \"Nothing was done.\" stays true: MINOR. \"The person was banned.\" would settle it.",
+        "test": "data/k3p-o/own.probe.test.ts (D), logs/own.log, logs/own-27db.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-822",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/k3p-notice.test.ts",
+        "line": 99,
+        "title": "No test holds when the notice is forgotten (lostPhone) and when it is not (3, no)",
+        "evidence": "[ordinary mistake] The row of 840 in k3p-brief.md asks for both: lostPhone forgets the notice once an account was shown, and \"3, no\" does not forget it. The code does both. But with `state.sticky = \"\"` taken out of lostPhone (neverForgotten), and with the notice emptied after the Type new page (newForgets), k3n-repro, k3o-once and k3p-notice stay green, and so do the other 18 staff test files that reach the menu in the same process. My own probes A and B turn red with them. The k3p tests look only at the confirmation page, not at the menu after \"cancel\".",
+        "test": "data/k3p-o/faults.mjs (neverForgotten, newForgets), logs/f1.log, logs/f5.log, logs/wide-neverForgotten-*.log, logs/wide-newForgets-*.log, logs/seen-never.log, logs/seen-new.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-823",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 172,
+        "title": "The warning after a failed reading is held by a test for reports only, not for a person",
+        "evidence": "[missing context] 792 changed three places; 841 asked for a test of one. With the warning swallowed in the branch for an account (swallowAccount), all staff tests that reach it in the same process stay green. The saved probe `state` turns red with it and is green at the head: the code is right.",
+        "test": "data/k3p-o/faults.mjs (swallowAccount), logs/f11.log, logs/wide-swallowAccount-*.log, logs/seen-account.log, logs/state.log",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-053-840",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] Saved terminal probe 7 of 7 (it had 3 red at ad5d066c). Own probe A: 240 sittings, none wrong; red at ad5d066c. The three stand-in tests of k3p-notice are red at ad5d066c. See 820 for a rarer path that is older.",
+        "test": "data/k3p-o/logs/{terminal,own,own-ad5d,k3p-ad5d,final-AB}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-841",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] With the warning swallowed (swallowReport, loaded) test 792 is red.",
+        "test": "data/k3p-o/logs/f10.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-790",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] Never twice on a screen, for the lost closing, a code made and a code not known, by 4 and by 3, yes.",
+        "test": "data/k3p-o/logs/{entry2,routes2,code,own}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-780",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] Closed, active, suspended, gone, unreadable: each kept sentence once on every page until the notice ends; the way on is right in each case. Red at 27db3829.",
+        "test": "data/k3p-o/logs/{routes2,k3n-27db}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-781",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] The first page says each sentence once. The sweep of every answer had 12 doubled pages at 27db3829 for this, now none. Red at 27db3829 for the right reason.",
+        "test": "data/k3p-o/logs/{sweep,sweep-27db,k3n-27db,f6}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-761",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] The lift was on the screen before the own line can be chosen; the last line after Ctrl-C then speaks of no decision, as after any other choice. Without the new line the test is red; it is red at 27db3829.",
+        "test": "data/k3p-o/logs/{progress,said,f7,k3n-27db}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-760",
+        "status": "fixed",
+        "evidence": "[missing context] All sentences of stateLine and the hand-made lines are in the past tense. See 821 for one sentence outside the named places.",
+        "test": "data/k3p-o/logs/{said,sweep,k3n-27db}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-785",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] Beside \"Only the report could not be shown.\" across Enters and a failed list; gone after n, after another report; never told of another report.",
+        "test": "data/k3p-o/logs/{state,routes2,f8}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-791",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] The saved refusal probe is green at the head.",
+        "test": "data/k3p-o/logs/refusal.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-792",
+        "status": "fixed",
+        "evidence": "[missing context] Past tense in the three places, once on the first page, gone after Enter.",
+        "test": "data/k3p-o/logs/{state,more}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-793",
+        "status": "fixed",
+        "evidence": "[ordinary mistake] Read in the tests: the advice is counted on every page of 780, and the barred sentence must be gone after Enter. The two faults were not planted again by me.",
+        "test": "projects/yaarian/services/backend/src/staff/k3n-repro.test.ts:88, :126",
+        "decision": null
+      }
+    ]
+  }
+}

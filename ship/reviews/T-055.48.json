@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "task": "T-055",
+  "verdict": "PASS",
+  "reviewed_head": "aff002ca572fce5f6dc29f2fa9e55d3982492585",
+  "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "582dc5b8-5301-4737-b41c-26c5c270d5d2"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T03:13:34.083418+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "aff002ca572fce5f6dc29f2fa9e55d3982492585",
+    "deltaBase": "27db3829ac580eaf7a052962ecf2da227924b48d",
+    "summary": "PASS. No open BLOCKER or MAJOR. The bio sentences say what was seen, in the past tense, and none contradicts the fresh report page. \"That account was closed or deleted.\" is true in each case tried: closed by a colleague, closed with a newer active account, suspended and then deleted by the person. One MINOR test gap. Not verified: GitHub checks (no PR at this head); the whole staff suite, lock scan, typecheck and lint by me (the orchestrator reports 964 passed, 0 and 0).",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-055-445",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 182,
+        "title": "No test holds the warning when the bio cannot be read after a decision",
+        "evidence": "[missing context] With \"What was true then could not be read. Look again before doing anything.\" swallowed in the branch for a bio (swallowBio), all staff tests that reach it in the same process stay green. The saved probe `state` turns red with it and is green at the head: the code is right. The same gap for a person is F-T-053-823.",
+        "test": "data/k3p-o/faults.mjs (swallowBio), logs/f12.log, logs/wide-swallowBio-*.log, logs/seen-bio.log, logs/state.log",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-055-435",
+        "status": "fixed",
+        "evidence": "[missing context] A bio emptied between the refusal and the next page: \"When it was read, the bio had other text.\" beside \"Bio now: none.\" The test is red at 27db3829.",
+        "test": "data/k3p-o/logs/{loops,clean-a,k3n-27db}.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-055-450",
+        "status": "fixed",
+        "evidence": "[missing context] A newer account joined before the first redraw: the page says \"This person has a newer account.\" and nothing against it. For a suspended person who deleted the account the page says both, and both are true. With the branch taken out, tests 171 and 391 are red.",
+        "test": "data/k3p-o/logs/{more,state,f9}.log",
+        "decision": null
+      }
+    ]
+  }
+}

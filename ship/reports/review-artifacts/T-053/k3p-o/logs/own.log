@@ -1,0 +1,92 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3p-o/own.probe.test.ts > A. each confirmation page carries every kept sentence once, cleared on the way or not 4052ms
+ ✓ ../../../../data/k3p-o/own.probe.test.ts > B. every way out of the lost phone: the decision was seen before, once on a page, never twice 5998ms
+ × ../../../../data/k3p-o/own.probe.test.ts > C. a handle nobody has between the decision and the page 20ms
+   → expected +0 to be 1 // Object.is equality
+ × ../../../../data/k3p-o/own.probe.test.ts > D. a refusal in the present tense beside a newer page (banned) 82ms
+   → expected true to be false // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  22:03:35
+   Duration  13.06s (tests 89%, transform 6%, import 5%)
+
+A {
+ "seen": 240,
+ "wrong": []
+}
+B []
+C false [
+ "A code was made.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \nType the exact handle: \n",
+ "A code was made. No account has that handle.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \nType the exact handle: \n\nClose this account because the person lost their phone.\n│ end_2\nAccount since: 2026-12-27 UTC.\nLast used on this phone: about 2026-12-27 UTC.\nOnly go on if you know this person and they asked you themselves.\nFriends and chats do not come back. Blocks and call restrictions carry over with the linked code.\nType close to do it, or anything else to go back: \n",
+ "Nothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \n"
+]
+C true [
+ "A code was made.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \nType the exact handle: \n",
+ "A code was made. No account has that handle.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \nType the exact handle: \n",
+ "Press Enter to read the page again.\n\nClose this account because the person lost their phone.\n│ end_2\nAccount since: 2026-12-27 UTC.\nLast used on this phone: about 2026-12-27 UTC.\nOnly go on if you know this person and they asked you themselves.\nFriends and chats do not come back. Blocks and call restrictions carry over with the linked code.\nType close to do it, or anything else to go back: \n",
+ "Nothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n> \n"
+]
+C {
+ "not cleared": [
+  1,
+  1,
+  0
+ ],
+ "cleared": [
+  1,
+  1,
+  0,
+  0
+ ]
+}
+D answer {
+ "answer": "banned"
+}
+D [
+ "Now: active",
+ "The person is banned. Nothing was done."
+]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3p-o/own.probe.test.ts > C. a handle nobody has between the decision and the page
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ ../../../../data/k3p-o/own.probe.test.ts:141:33
+    139|   say("C", found);
+    140|   expect(found["not cleared"]!.at(-2)).toBe(1);
+    141|   expect(found.cleared!.at(-2)).toBe(1);
+       |                                 ^
+    142| });
+    143|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3p-o/own.probe.test.ts > D. a refusal in the present tense beside a newer page (banned)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3p-o/own.probe.test.ts:160:80
+    158|   const page = out.filter((one) => one.includes("Now: ")).at(-1)!;
+    159|   say("D", page.split("\n").filter((line) => /^Now: |banned|Nothing wa…
+    160|   expect(/^Now: active/m.test(page) && page.includes("The person is ba…
+       |                                                                                ^
+    161| });
+    162|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

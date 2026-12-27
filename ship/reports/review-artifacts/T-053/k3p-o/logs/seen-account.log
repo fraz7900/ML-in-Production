@@ -1,0 +1,45 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+stderr | ../../../../data/k3p-o/state.probe.test.ts
+LOADED swallowAccount
+
+stdout | ../../../../data/k3p-o/state.probe.test.ts > reading account
+account [
+  'Now: active',
+  'It is not known whether it was done. Look again in a minute.'
+]
+
+ × ../../../../data/k3p-o/state.probe.test.ts > reading account 3683ms
+   → expected [ Array(1) ] to have a length of 2 but got 1
+ ↓ ../../../../data/k3p-o/state.probe.test.ts > reading bio
+ ↓ ../../../../data/k3p-o/state.probe.test.ts > reading report
+ ↓ ../../../../data/k3p-o/state.probe.test.ts > reading deleted
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3p-o/state.probe.test.ts > reading account
+AssertionError: expected [ Array(1) ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ ../../../../data/k3p-o/state.probe.test.ts:25:27
+     23|  expect(p).toContain(deleted?"Now: suspended":"Now: active")
+     24|  if(deleted)expect(p).toContain("The person has deleted this account.")
+     25|  expect(p.split(message)).toHaveLength(2)
+       |                           ^
+     26|  expect(pages[5]).not.toContain(message)
+     27|  expect(pages[5]).toContain("It is not known whether it was done.")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  22:11:53
+   Duration  5.05s (tests 75%, transform 18%, import 7%)
+
