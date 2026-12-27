@@ -228,6 +228,31 @@ describe("T-029 S0a static lock-site scan (P-static)", () => {
     }));
   });
 
+  it.each(["safety/erase/ended.ts", "safety/erase/main.ts", "staff/read.ts"])(
+    "590: rejects a tombstone insert in read-only %s",
+    (file) => {
+      const sql = 'await db.query("INSERT INTO account_erasures (account_id) VALUES ($1)");';
+      expect(s0Violations(fenced({ [file]: sql }))).toContainEqual(expect.objectContaining({
+        file, rule: expect.stringContaining("account_erasures"),
+      }));
+      for (const writer of ["auth/delete-account.ts", "staff/codes.ts"]) {
+        expect(s0Violations(fenced({ [writer]: sql }))).toEqual([]);
+      }
+    },
+  );
+
+  it.each([
+    ["calls/routes.ts", "SELECT 1 /* invitations */", "SELECT 1 FROM invitations"],
+    ["staff/read.ts", "SELECT 1 FROM account_erasures /* no UPDATE */", "DELETE FROM account_erasures"],
+    ["auth/small-clean.ts", "UPDATE account_erasures SET sign_in_hash = NULL FOR UPDATE /* no wait */ SKIP LOCKED",
+      "UPDATE account_erasures SET sign_in_hash = NULL"],
+  ])("570/580: explains a comment-sensitive violation in %s", (file, commentOnly, both) => {
+    const scan = (sql: string) => s0Violations(fenced({ [file]: `await db.query(\`${sql}\`);` }));
+    expect(scan(commentOnly)).toContainEqual(expect.objectContaining({ file, note: expect.stringContaining("//") }));
+    expect(scan(both)).toContainEqual(expect.objectContaining({ file }));
+    expect(scan(both).find((hit) => hit.file === file)).not.toHaveProperty("note");
+  });
+
   describe.each([
     ["invitations", "calls/routes.ts", "T-051 the invitations table outside auth/invitations.ts and the registration"],
     ["account_erasures", "auth/small-clean.ts", "T-052 account_erasures update without FOR UPDATE SKIP LOCKED"],
