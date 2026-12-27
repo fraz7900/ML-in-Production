@@ -28,6 +28,17 @@ const hangingClose = ['return { close: async () => { await job.close(); told("sm
   "return { close: () => new Promise<void>(() => undefined) };"];
 const closed = "const closedJobs = await Promise.allSettled([smallClean?.close(), eraseLoop?.close()]);";
 
+const secondClose = (run) => ({ run, edits: { "app.ts": [["\n  return app;\n", [
+  "",
+  "  if (options.maintenance) {",
+  "    const close = app.close.bind(app);",
+  "    let closes = 0;",
+  '    app.close = (() => ++closes === 2 ? Promise.reject(new Error("planted: second close")) : close()) as typeof app.close;',
+  "  }",
+  "  return app;",
+  "",
+].join("\n")]] } });
+
 export const faults = {
   // F-T-051-655: the real error must show, and the cases after must still pass.
   "655-601-start-hangs": { run: "601:", edits: { "app.ts": [startNeverSettles] } },
@@ -43,6 +54,10 @@ export const faults = {
   "661-unused-pool": { run: "601:", edits: { "app.ts": [["    await readyPool.end();\n", ""]] } },
   "662-late-throw": { run: "610:", edits: { "app.ts": [["      noticeTimer.unref();\n",
     '      noticeTimer.unref();\n      if (options.pool) throw new Error("planted after the ping");\n']] } },
+  // A close that fails although the case does not say so: the second call of app.close() rejects.
+  "close2-601": secondClose("601:"),
+  "close2-602": secondClose("602:"),
+  "close2-610": secondClose("610:"),
   // srv4b's faults, which still have to turn their case red.
   "old-591": { file: "app", run: "591:", edits: { "app.ts": [
     ["      if (closing) return;\n      timer = setInterval", "      timer = setInterval"],

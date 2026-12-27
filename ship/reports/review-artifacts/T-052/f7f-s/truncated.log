@@ -1,0 +1,92 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+ × src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1183ms
+   → expected [ { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call
+ × src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte 1163ms
+   → expected [ { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 skipped (18)
+   Start at  03:50:36
+   Duration  3.25s (tests 74%, transform 18%, import 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+AssertionError: expected [ { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_hBF2d72uFKoBfIAVSseRQ-D7",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_4iA3LsQ2NV7N4P3CsDRrwnIp",
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:126:10
+    124|       expect(open[0]![0]).toBe(200);
+    125|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    126|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    127|       return open;
+    128|     };
+ ❯ src/safety/erase/f7-story.test.ts:272:18
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:270:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte
+AssertionError: expected [ { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "msg_oVlMorKJQLra5MZLNxufcqm5",
+-     "text": "Can I ask a question?",
+-   },
+-   {
+      "id": "msg_Y11l4HF039S5FrWtIYAW8cAi",
+      "text": "A message worth keeping with a report",
+    },
+  ]
+
+ ❯ Object.openView src/safety/erase/f7-story.test.ts:126:10
+    124|       expect(open[0]![0]).toBe(200);
+    125|       expect(JSON.parse(open[0]![1]).items.map(({ id, text }: { id: st…
+    126|         .toEqual([{ id: sent.json<{ id: string }>().id, text: "Can I a…
+       |          ^
+    127|       return open;
+    128|     };
+ ❯ src/safety/erase/f7-story.test.ts:428:36
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:419:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

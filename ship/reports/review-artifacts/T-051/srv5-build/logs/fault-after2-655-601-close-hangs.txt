@@ -1,0 +1,67 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 16102ms
+   → expected [Function] to throw error including 'small cleaning close failed' but got 'the close did not end'
+   → the close did not end
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 15249ms
+   → expected [Function] to throw error including 'erase loop close failed' but got 'the close did not end'
+   → the close did not end
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 skipped (5)
+   Start at  03:33:44
+   Duration  32.48s (tests 97%, transform 2%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+AssertionError: expected [Function] to throw error including 'small cleaning close failed' but got 'the close did not end'
+
+Expected: "small cleaning close failed"
+Received: "the close did not end"
+
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:132:51
+    130|     expect((await app.inject("/readyz")).statusCode).toBe(200);
+    131|     expect(proxy.clients.size).toBeGreaterThan(0);
+    132|     await expect(within(app.close(), "the close")).rejects.toThrow(fai…
+       |                                                   ^
+    133|     expect(closed.sort()).toEqual(["erase loop", "small cleaning"]);
+    134|     await expect.poll(() => proxy.clients.size).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+Error: the close did not end
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:75:86
+     73| // 10 s after which Fastify gives up on a hook and says why.
+     74| function within(work: PromiseLike<unknown>, what: string, ms = 11_000)…
+     75|   return Promise.race([work, pause(ms, undefined, { ref: false }).then…
+       |                                                                                      ^
+     76| }
+     77|
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:85:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+AssertionError: expected [Function] to throw error including 'erase loop close failed' but got 'the close did not end'
+
+Expected: "erase loop close failed"
+Received: "the close did not end"
+
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:132:51
+    130|     expect((await app.inject("/readyz")).statusCode).toBe(200);
+    131|     expect(proxy.clients.size).toBeGreaterThan(0);
+    132|     await expect(within(app.close(), "the close")).rejects.toThrow(fai…
+       |                                                   ^
+    133|     expect(closed.sort()).toEqual(["erase loop", "small cleaning"]);
+    134|     await expect.poll(() => proxy.clients.size).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

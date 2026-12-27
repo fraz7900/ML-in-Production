@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 1039ms
+   → planted: second close
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 1032ms
+   → planted: second close
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 skipped (5)
+   Start at  03:34:43
+   Duration  2.72s (tests 78%, transform 13%, import 8%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+Error: planted: second close
+ ❯ Object.close projects/yaarian/services/backend/src/app.ts:475:56
+    473|     const close = app.close.bind(app);
+    474|     let closes = 0;
+    475|     app.close = (() => ++closes === 2 ? Promise.reject(new Error("plan…
+       |                                                        ^
+    476|   }
+    477|   return app;
+ ❯ projects/yaarian/services/backend/src/j5a-together.test.ts:85:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

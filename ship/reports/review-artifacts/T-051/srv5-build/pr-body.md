@@ -1,8 +1,8 @@
-## srv5 (T-051): a faster lock scan, and four gaps in `j5a-together.test.ts`
+## srv5 (T-051): a faster lock scan, gaps in `j5a-together.test.ts`, and a time test that a slow machine cannot turn red
 
-Why: GitHub's long check of #213 went red because two scan tests passed the 15 s limit on a slow machine. No limit is raised here.
+Why: GitHub's long check went red on a slow machine: first two lock-scan tests passed the 15 s limit, then `clean-text.test.ts` took 12,986 ms against its 10,000 ms. No test time limit is raised here.
 
-Base: `a047413e` (head of #213). Two commits, 104 lines added and 67 removed.
+Four commits, 128 lines added and 75 removed.
 
 ### 1. The scan reads each text once (`src/lock-sites.ts`)
 
@@ -38,7 +38,7 @@ Each file in its own process on one core (load about 1.5 before, about 3 after):
 
 ### 2. `j5a-together.test.ts` (test file only)
 
-One clean-up per thing, registered with `onTestFinished` as the thing is taken. The mocks go back first, the close has a 3 s limit, and a wait that does not end is named after 11 s (above Fastify's 10 s).
+One clean-up per thing, registered with `onTestFinished` as the thing is taken. The mocks go back first, the close has a 3 s limit, and a wait that does not end is named after 11 s (above Fastify's 10 s). A clean-up's close that fails or does not end fails the case, except the one rejection 601 names as part of its design (F-T-051-685: at first every rejection was swallowed). So where a close never ends, "the close did not end" is reported after the real error too.
 
 Planted faults, before and after the repair:
 
@@ -52,14 +52,32 @@ Planted faults, before and after the repair:
 | 660 | `buildApp()` throws in 601, 602, 610 | the next case finds mocks, fake timers (602) or the pool | the next case finds nothing |
 | 661 | `readyPool.end()` removed | 601 green | 601 red |
 | 662 | start throws after the held ping | 610 green | 610 red |
+| 685 | the second `app.close()` rejects | 601, 602, 610 green | 601, 602, 610 red |
 
 The older faults still turn their case red: 591 (check moved before the ping), 602 (both guards out), 610 (`clearInterval(noticeTimer)` out), 601 (jobs closed in turn; failed close not rethrown; `Promise.all`).
 
+### 3. `staff/clean-text.test.ts`: `framed()` takes time in step with the length (test file only)
+
+The case allowed 10,000 ms for 100,000 characters of each of eight signs. It now asks what `WINDOW` is there for: time in step with the length, not with its square. It reads the program's own CPU time (`process.cpuUsage()`, user + system) for one long text of each sign and for ten runs of texts a tenth as long. In step with the length the ratio `10 × long / ten short` is about 10; for a square it tends to 100. The limit is **20**. The check that something is returned stays.
+
+- **One number for all eight signs, not one per sign.** Within the time budget, one sign's parts are often under 20 ms, and unchanged code gave ratios from 2.4 to 43.7. The sum over the eight is steady.
+- **Each sign has its own length:** the cheaper the sign, the longer (1,000 characters for `U+202E`, 200,000 for `U+1100`).
+- **Time:** 3,283 ms before (load 6); 232 to 396 ms now (load 3.7 to 3.9), 239 ms in the run of the whole file (load 4.9). Each timed sum was 111 ms or more.
+- **Green:** 20 of 20 on the final text, ratios 6.4 to 11.7: 10 runs plain (load 3.7 to 3.9) and 10 on one core shared with three busy processes (load 3.7 to 5.3). Highest ratio of unchanged code in any of my runs under Vitest: 12.9.
+- **Red:** each fault planted in `clean-text.ts`, module cache off, a marker printed to show it was loaded, the file restored and compared byte for byte; 5 runs each, load 3.9 to 4.5.
+
+| Planted | Ratio | Result |
+|---|---|---|
+| the letter is cut from the whole rest of the line (`line.slice(from)`) | 33 to 42 | red 5 of 5 |
+| only piles of combining marks: the marks are counted again from the first for each new one (same output) | 51 to 52 | red 5 of 5 |
+| only piles again, the square being V8's fast substring search | 51 to 78 | red 5 of 5 |
+
+- **What it can miss:** a square so cheap, or in a sign with so short a text (`U+202E`, `U+D800`), that it stays under about the linear time of all eight signs. With shorter texts and a limit of 25 the second fault came out at 22 and was missed; the texts and the limit above are what changed.
+
 ### Checks
 
-- All `lock-sites*.test.ts`, the eight `pr1*scan*`/`pr162*` files that use the scan, `j5a-together`, `app`, `index-shutdown`: 28 files, 563 tests passed, 4 parallel processes.
-- `j5a-together` on one busy core: 5 passed.
-- `npm run typecheck`, `npm run lint`, `git diff --check`: clean.
+- At the final text: `clean-text.test.ts` 20 passed, `j5a-together` 5 passed, `typecheck`, `lint` and `git diff --check` clean.
+- Run before the F-T-051-685 commit and part 3: all `lock-sites*.test.ts`, the eight `pr1*scan*`/`pr162*` files that use the scan, `j5a-together`, `app`, `index-shutdown` (28 files, 563 tests passed, 4 parallel processes), and `j5a-together` on one busy core (5 passed).
 - The whole server suite: not run here (the orchestrator runs it).
 
 No package added or changed.

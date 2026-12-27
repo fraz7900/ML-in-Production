@@ -1,0 +1,16 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+SRV5O-FAULT observe-clean loaded in test-db.ts
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told 2100ms
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told 1648ms
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job 1574ms
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 1906ms
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool 2445ms
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > observer: nothing is left behind 1ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  03:26:28
+   Duration  11.42s (tests 86%, transform 10%, import 4%)
+

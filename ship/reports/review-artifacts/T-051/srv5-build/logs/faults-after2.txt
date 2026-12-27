@@ -1,0 +1,79 @@
+655-601-start-hangs: exit=1 31 s
+  × 601: a failing 15065ms
+  × 601: a failing 14605ms
+  FastifyError: fastify-plugin: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You ma
+  Error: the close did not end
+655-602-start-hangs: exit=1 17 s
+  × 602: a start 15595ms
+  Error: the start, up to its ping, did not end
+  Error: the close did not end
+655-610-start-hangs: exit=1 16 s
+  × 610: a plain 14829ms
+  FastifyError: fastify-plugin: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You ma
+  Error: the close did not end
+655-601-close-hangs: exit=1 33 s
+  × 601: a failing 16102ms
+  × 601: a failing 15249ms
+  AssertionError: expected [Function] to throw error including 'small cleaning close failed' but got 'the close 
+  Error: the close did not end
+  AssertionError: expected [Function] to throw error including 'erase loop close failed' but got 'the close did 
+655-601-throws-close-hangs: exit=1 14 s
+  × 601: a failing 4128ms
+  × 601: a failing 4005ms
+  ✓ 602: a start 1055ms
+  ✓ 610: a plain 1243ms
+  ✓ J5a starts, recovers, 2337ms
+  Error: planted half-way
+  Error: the close did not end
+660-sync-601: exit=1 3 s
+  × 601: a failing 834ms
+  × 601: a failing 1122ms
+  ✓ srv5 observer: nothing 1ms
+  Error: planted: buildApp
+660-sync-602: exit=1 2 s
+  × 602: a start 899ms
+  ✓ srv5 observer: nothing 1ms
+  Error: planted: buildApp
+660-sync-610: exit=1 2 s
+  × 610: a plain 951ms
+  ✓ srv5 observer: nothing 1ms
+  Error: planted: buildApp
+661-unused-pool: exit=1 4 s
+  × 601: a failing 1768ms
+  × 601: a failing 1771ms
+  AssertionError: expected 1 to be +0 // Object.is equality
+662-late-throw: exit=1 2 s
+  × 610: a plain 1179ms
+  Error: planted after the ping
+close2-601: exit=1 3 s
+  × 601: a failing 1039ms
+  × 601: a failing 1032ms
+  Error: planted: second close
+close2-602: exit=1 2 s
+  × 602: a start 1027ms
+  Error: planted: second close
+close2-610: exit=1 2 s
+  × 610: a plain 998ms
+  Error: planted: second close
+old-591: exit=1 2 s
+  × entry point (requires 137ms
+  AssertionError: expected "setInterval" to not be called at all, but actually been called 3 times
+old-602: exit=1 2 s
+  × 602: a start 791ms
+  AssertionError: expected [ 'small cleaning', 'erase loop' ] to deeply equal []
+old-610: exit=1 2 s
+  × 610: a plain 1282ms
+  AssertionError: expected [ …(1) ] to deeply equal []
+old-601-in-turn: exit=1 3 s
+  × 601: a failing 884ms
+  × 601: a failing 1720ms
+  AssertionError: expected [ 'small cleaning' ] to deeply equal [ 'erase loop', 'small cleaning' ]
+  AssertionError: expected 2 to be +0 // Object.is equality
+old-601-not-told: exit=1 3 s
+  × 601: a failing 882ms
+  × 601: a failing 748ms
+  AssertionError: promise resolved "undefined" instead of rejecting
+old-601-all: exit=1 4 s
+  × 601: a failing 1856ms
+  × 601: a failing 1718ms
+  AssertionError: expected 2 to be +0 // Object.is equality

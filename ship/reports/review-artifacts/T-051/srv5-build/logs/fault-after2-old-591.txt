@@ -1,0 +1,92 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-s3b-call-kind
+
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > fails startup with a fixed code when DEPLOY_ENV is missing outside tests
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > F-T-016-6: fails startup with a fixed code when NODE_ENV=test but DEPLOY_ENV is missing
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > serves /healthz
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers a malformed URL with a generic 400
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers an unknown route with a generic 404
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers a thrown error with a generic 500
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers hostile thrown values with a generic 500
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > answers a thrown 4xx error with a generic 400
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > filters child bindings, request paths and errors thrown after reply
+ ↓ projects/yaarian/services/backend/src/app.test.ts > buildApp > registers health and no random pairing route
+ × projects/yaarian/services/backend/src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > 591: a Redis ping that finishes after close starts no maintenance timers 137ms
+   → expected "setInterval" to not be called at all, but actually been called 3 times
+
+Received:
+
+  1st setInterval call:
+
+    Array [
+      [Function anonymous],
+      1000,
+    ]
+
+  2nd setInterval call:
+
+    Array [
+      [Function anonymous],
+      1000,
+    ]
+
+  3rd setInterval call:
+
+    Array [
+      [Function anonymous],
+      60000,
+    ]
+
+
+Number of calls: 3
+
+ ↓ projects/yaarian/services/backend/src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > prints only startup_failed when the port is taken
+ ↓ projects/yaarian/services/backend/src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > filters stdout, stderr and process warnings through startup, requests and shutdown
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  03:34:50
+   Duration  1.58s (tests 61%, transform 25%, import 14%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/app.test.ts > entry point (requires local Postgres and Redis; YAARIAN_DB_TESTS=0 skips) > 591: a Redis ping that finishes after close starts no maintenance timers
+AssertionError: expected "setInterval" to not be called at all, but actually been called 3 times
+
+Received:
+
+  1st setInterval call:
+
+    Array [
+      [Function anonymous],
+      1000,
+    ]
+
+  2nd setInterval call:
+
+    Array [
+      [Function anonymous],
+      1000,
+    ]
+
+  3rd setInterval call:
+
+    Array [
+      [Function anonymous],
+      60000,
+    ]
+
+
+Number of calls: 3
+
+ ❯ projects/yaarian/services/backend/src/app.test.ts:198:26
+    196|       releasePing();
+    197|       await new Promise<void>((resolve) => setImmediate(resolve));
+    198|       expect(timers).not.toHaveBeenCalled();
+       |                          ^
+    199|     } finally {
+    200|       releasePing();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

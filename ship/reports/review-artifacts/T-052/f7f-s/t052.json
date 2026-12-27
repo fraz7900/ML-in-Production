@@ -1,0 +1,44 @@
+{
+  "head": "7a00f44995b7f46e051f014e71902b39d0dc4c5c",
+  "base": "f83d26758142630397f90f84ed219a2e63260e02",
+  "verdict": "PASS",
+  "summary": "PASS at 7a00f449. No new findings or weakened expectations. Both files passed 30/30, typecheck and lint passed. All five faults loaded, failed by assertion and were restored byte for byte.\n850 fixed. lost.raw failed at the required 404. A missed report-first INSERT and a one-microsecond error each failed the exact row check. Case 4 also checks every started block before retry.\n851 fixed. Truncation failed cases 2 and 9. Case 1 uses the same checked baseline for D.\n852 fixed. Caller-based cutoff failed ten case 1 variants including both deletion positions. The 47-hour evidence times match the correct senders.",
+  "findings": [
+    {
+      "id": "F-T-052-850",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f7-clock.test.ts",
+      "line": 308,
+      "title": "Case 5 retries past a successful report that stored nothing",
+      "evidence": "[ordinary mistake] Every dispatched report is checked independently of overlap. Erase first requires refusal, zero rows and an intact chat before release. Report first requires 204 and one exact copy before retry.",
+      "test": "node data/f7f-s/replay.mjs lost.raw miss skew",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-851",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f7-story.test.ts",
+      "line": 122,
+      "title": "The lift comparison can accept an incomplete chat on both reads",
+      "evidence": "[ordinary mistake] openView requires 200 and both sent IDs and texts in order before the baseline is reused at lines 213, 272 and 428.",
+      "test": "node data/f7f-s/replay.mjs truncated",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-852",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "fixed",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f7-story.test.ts",
+      "line": 240,
+      "title": "Case 1 always makes the departing account the caller",
+      "evidence": "[ordinary mistake] L now also rings D and D declines before the chat ends. L reports that call against D at 47, 49 and 73 hours in both deletion orientations.",
+      "test": "node data/f7f-s/replay.mjs caller",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-033-200-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1047ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 907ms
+ × src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 785ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 803ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 779ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 828ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 916ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 780ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 779ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 761ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 774ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ × src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 795ms
+   → expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte
+ ↓ src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 2 passed | 6 skipped (18)
+   Start at  03:41:03
+   Duration  10.63s (tests 94%, transform 4%, import 2%)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+AssertionError: expected [ 204, '' ] to deeply equal [ 404, '{"error":"not_found"}' ]
+
+- Expected
++ Received
+
+  [
+-   404,
+-   "{\"error\":\"not_found\"}",
++   204,
++   "",
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:240:76
+    238|       expect([...await chat.view(), wire(await chat.report("chat")), w…
+    239|         `${hours} hours after ${reason}`).toEqual([missing, empty, rep…
+    240|       expect(wire(await chat.report("call", chat.l, chat.d, reverseCal…
+       |                                                                            ^
+    241|       if (bothReport) {
+    242|         expect([...await chat.view(chat.d), wire(await chat.report("ch…
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:211:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

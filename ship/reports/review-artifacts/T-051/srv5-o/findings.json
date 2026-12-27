@@ -1,0 +1,20 @@
+{
+  "head": "69288bf9b08b52171e3814ee2a37273ca238247b",
+  "base": "a047413ee6df01e18464124d84fb4ae6797edd95",
+  "verdict": "PASS",
+  "summary": "Fresh Opus review (O) of a047413e..69288bf9. The faster scan answers as the old one did on 192 rounds of my own random changes to the production files (five seeds, no difference, every remembered result equal to a fresh reading), and four planted wrong lock orders turn it red in memory, by turns with the right files, and on disk. F-T-051-655, 660, 661 and 662 are closed; the faults of 591, 601, 602 and 610 still turn their case red. j5a-together stays green on one core shared with nine busy processes. One MINOR finding, already there at the base and not gating.",
+  "findings": [
+    {
+      "id": "F-T-051-680",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/j5a-together.test.ts",
+      "line": 130,
+      "title": "601 does not see that the foreground, delivery or pre-auth pool is left open",
+      "evidence": "[ordinary mistake] The same gap as F-T-051-661, for the other pools that connect only when asked. The proxy counts connections, and in 601 only the maintenance pool and, since this repair, the readiness pool open one. Planted in the onClose of app.ts, one pool at a time left out of the closing: foreground, delivery and preAuth leave both 601 cases green, at the head and at the base; maintenance turns them red. app.test.ts stays green with all three left open; the rest of the server suite was not tried with this fault. Production closes all pools today. Possible way out: watch the end of each pool, or open one connection on each before the close.",
+      "test": "data/srv5-o/run.mjs head pool-foreground pool-delivery pool-preAuth pool-maintenance (faults in data/srv5-o/faults.mjs); data/srv5-o/logs/head-pool-*.log, base-pool-*.log",
+      "decision": null
+    }
+  ]
+}

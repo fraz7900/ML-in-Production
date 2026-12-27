@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra
+
+SRV5O-FAULT 655-start-610 loaded in app.ts
+SRV5O-FAULT 655-start-610 loaded in test-db.ts
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the small cleaning keeps neither the other job nor the pools from closing, and is told
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 601: a failing close of the erase loop keeps neither the other job nor the pools from closing, and is told
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > 602: a start hook that goes on after the close began starts neither job
+ × projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind 94687ms
+   → fastify-plugin: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You may have forgotten to call 'done' function or to resolve a Promise
+   → Connection terminated due to connection timeout
+ ↓ projects/yaarian/services/backend/src/j5a-together.test.ts > J5a starts, recovers, and closes both maintenance jobs on one pool
+ ✓ projects/yaarian/services/backend/src/j5a-together.test.ts > observer: nothing is left behind 3732ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 4 skipped (6)
+   Start at  03:28:34
+   Duration  127.62s (tests 99%, transform 1%)
+
+[vitest-pool]: Timeout terminating forks worker for test files /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend/src/j5a-together.test.ts.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+FastifyError: fastify-plugin: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You may have forgotten to call 'done' function or to resolve a Promise
+ ❯ manageErr projects/yaarian/node_modules/fastify/fastify.js:596:33
+ ❯ projects/yaarian/node_modules/fastify/fastify.js:582:11
+ ❯ Object._encapsulateThreeParam projects/yaarian/node_modules/avvio/index.js:623:7
+ ❯ Boot.timeoutCall projects/yaarian/node_modules/avvio/index.js:514:5
+ ❯ Boot.callWithCbOrNextTick projects/yaarian/node_modules/avvio/index.js:496:19
+ ❯ release projects/yaarian/node_modules/fastq/queue.js:173:16
+ ❯ Object.resume projects/yaarian/node_modules/fastq/queue.js:102:7
+ ❯ projects/yaarian/node_modules/avvio/index.js:117:18
+ ❯ projects/yaarian/node_modules/avvio/index.js:452:7
+ ❯ done projects/yaarian/node_modules/avvio/lib/plugin.js:241:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'FST_ERR_PLUGIN_TIMEOUT', statusCode: 500 }
+Caused by: FastifyError: Plugin did not start in time: 'async (scope) => { -- startup = start();'. You may have forgotten to call 'done' function or to resolve a Promise
+ ❯ Timeout._onTimeout projects/yaarian/node_modules/avvio/lib/plugin.js:127:31
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'AVV_ERR_PLUGIN_EXEC_TIMEOUT', statusCode: 500, fn: 'Function<anonymous>' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  projects/yaarian/services/backend/src/j5a-together.test.ts > 610: a plain close during the ping leaves no interval behind
+Error: Connection terminated due to connection timeout
+ ❯ projects/yaarian/node_modules/pg-pool/index.js:45:11
+ ❯ Object.close projects/yaarian/services/backend/src/test-db.ts:65:7
+     63|     await pool.end();
+     64|     try {
+     65|       await owner.query(`DROP SCHEMA ${schema} CASCADE`);
+       |       ^
+     66|       if (leasedBlock !== undefined) {
+     67|         await owner.query("DELETE FROM public.suite_lock_block WHERE b…
+
+Caused by: Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> projects/yaarian/node_modules/pg/lib/client.js:204:73
+ ❯ Socket.<anonymous> projects/yaarian/node_modules/pg/lib/connection.js:64:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
