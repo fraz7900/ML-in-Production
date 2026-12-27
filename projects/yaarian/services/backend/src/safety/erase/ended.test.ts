@@ -220,6 +220,8 @@ describe("single definition guard for ended / barred_at", () => {
     const offenders: string[] = [];
     for (const file of files) {
       if (file.endsWith("/safety/erase/ended.ts")) continue;
+      // The map names columns and decides nothing. map.test.ts checks that it is plain data.
+      if (file.endsWith("/safety/erase/map.ts")) continue;
       const text = await readFile(file, "utf8");
       if (/\bbarred_at\b/.test(text) && /\b(?:removed_at|closed_at|asked_at)\b/.test(text)) {
         offenders.push(file);

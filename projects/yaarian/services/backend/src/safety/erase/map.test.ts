@@ -1,9 +1,45 @@
+import { readFile } from "node:fs/promises";
+import ts from "typescript";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { isolatedDatabase, skipDbTests } from "../../test-db.js";
 import { eraseMap } from "./map.js";
 
 const mapPath = "safety/erase/map.ts";
+
+it("keeps the erasure map as plain data", async () => {
+  const text = await readFile(new URL("./map.ts", import.meta.url), "utf8");
+  expect(text, "Keep SQL out of the erasure map").not.toMatch(/\b(?:SELECT|UPDATE|DELETE|INSERT|WHERE)\b/);
+  const source = ts.createSourceFile(mapPath, text, ts.ScriptTarget.Latest);
+  function check(node: ts.Node): void {
+    if (ts.isImportDeclaration(node) || ts.isImportEqualsDeclaration(node) || ts.isImportTypeNode(node)
+        || ts.isFunctionLike(node) || ts.isCallExpression(node) || ts.isNewExpression(node)
+        || ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      throw new Error(`Keep ${ts.SyntaxKind[node.kind]} out of the erasure map`);
+    }
+    ts.forEachChild(node, check);
+  }
+  check(source);
+});
+
+it("gives disappearing rows and separately cleared columns a step", () => {
+  for (const [table, entry] of Object.entries(eraseMap)) {
+    if (entry.disposition === "goes") {
+      expect(entry.emptiedBy, `Give table ${table} an erasure step in ${mapPath}`).not.toBeNull();
+      expect(entry.countBeforeFinish || Boolean(entry.countExemption?.trim()),
+        `Count ${table} before completion or explain its countExemption in ${mapPath}`).toBe(true);
+    }
+    for (const [names, disposition, , , step] of entry.columns) {
+      // A retained row can inherit its table's in-place cleanup. A disappearing row's
+      // fields go with the row unless a different step clears them ahead of time.
+      const inherits = entry.disposition === "stays" && entry.emptiedBy !== null
+        && (disposition === "emptied" || disposition === "reset");
+      if (disposition !== entry.disposition && !inherits) {
+        expect(step, `Give ${table}.${names.join(", ")} its own erasure step in ${mapPath}`).toBeDefined();
+      }
+    }
+  }
+});
 
 describe.skipIf(skipDbTests)("erase map against fresh migrations", () => {
   let suite: Awaited<ReturnType<typeof isolatedDatabase>>;
