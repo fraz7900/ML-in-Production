@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > carries the blocks and restrictions of the newest closed account to an older code's account (531) 251ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > waits for the newest account's key, and carries what happened under it (531) 87ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > begins again when a newer account has come and gone meanwhile (531) 148ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is suspended (531) 60ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > refuses the code, and keeps it, while the newest account is banned (531) 59ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says barred when the newest account of the line is, whichever account is named (534) 67ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > lets one phone join with two codes at the same moment (535 a) 152ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > answers 403, not a taken handle, when the line already has its living account (535 b) 70ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by staff close (532, 533) 4010ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the caller leaves by the person's own app (532, 533) 3994ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by staff close (532, 533) 3948ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: accepted call, the callee leaves by the person's own app (532, 533) 4025ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by staff close (532, 533) 3914ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the caller leaves by the person's own app (532, 533) 3877ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by staff close (532, 533) 3887ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > tells the other person once: ringing call, the callee leaves by the person's own app (532, 533) 3951ms
+ ✓ src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > gives 30 days until the contents are erased (533) 32ms
+ × src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says unsure when the COMMIT of a closing gets no answer (533) 22ms
+   → expected { answer: 'not_stored' } to deeply equal { answer: 'unsure' }
+
+ Test Files  1 failed (10)
+      Tests  1 failed | 17 passed (18)
+   Start at  20:34:17
+   Duration  34.86s (tests 97%, transform 2%, import 1%)
+
+stderr | src/staff/k3c1b.test.ts
+LOADED lost-closing-says-nothing-done
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3c1b.test.ts > T-053 K3c1b: linked codes and closing during a call > says unsure when the COMMIT of a closing gets no answer (533)
+AssertionError: expected { answer: 'not_stored' } to deeply equal { answer: 'unsure' }
+
+- Expected
++ Received
+
+  {
+-   "answer": "unsure",
++   "answer": "not_stored",
+  }
+
+ ❯ src/staff/k3c1b.test.ts:277:86
+    275|       });
+    276|     } } as unknown as Pool;
+    277|     expect(await closeForPerson({ ...services, pool: losing }, "s1", w…
+       |                                                                                      ^
+    278|   });
+    279| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

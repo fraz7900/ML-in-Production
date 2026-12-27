@@ -1,0 +1,277 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × ../../../../data/k3m-o/people.probe.test.ts > 1 old handle of a line whose newer account is closed too: does the advice ever work? 1172ms
+   → act(...).closeAccount is not a function
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > 5 `m` after a colleague closed the other report 1144ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > 6 interrupted after the word close, while the handle is looked up again 914ms
+ × ../../../../data/k3m-o/people.probe.test.ts > 7 closing while the key of the account is held for 5 seconds: how long, and what is said 994ms
+   → act(...).closeAccount is not a function
+ × ../../../../data/k3m-o/people.probe.test.ts > Q2 plain code, the connection is lost at its COMMIT (drop before) 956ms
+   → the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ × ../../../../data/k3m-o/people.probe.test.ts > Q2 plain code, the connection is lost at its COMMIT (drop after) 981ms
+   → the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ × ../../../../data/k3m-o/people.probe.test.ts > Q2 linked code, the connection is lost at its COMMIT (drop before) 1024ms
+   → act(...).closeAccount is not a function
+ × ../../../../data/k3m-o/people.probe.test.ts > Q2 linked code, the connection is lost at its COMMIT (drop after) 925ms
+   → act(...).closeAccount is not a function
+ × ../../../../data/k3m-o/people.probe.test.ts > Q2 the command is left while the code waits, and left between the code and the screen 923ms
+   → act(...).closeAccount is not a function
+ × ../../../../data/k3m-o/people.probe.test.ts > Q2 another account: the shown one is closed, replaced and closed again while the code waits for the key 960ms
+   → act(...).closeAccount is not a function
+ × ../../../../data/k3m-o/people.probe.test.ts > Q4 what the log and the server's lines hold after a sitting of every decision 1246ms
+   → Cannot read properties of undefined (reading 'replaceAll')
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 2 passed (11)
+     Errors  1 error
+   Start at  20:20:38
+   Duration  12.59s (tests 90%, transform 7%, import 3%)
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 clean-text.ts
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 screens.ts
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 store.ts
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 tell.ts
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 decide.ts
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 read.ts
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 decisions.ts
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 report.ts
+
+stderr | ../../../../data/k3m-o/people.probe.test.ts
+LOADED bc1f3e43 menu.ts
+
+5 {
+ "actions": [
+  "s1 list",
+  "s1 open_report HD1u",
+  "s2 close_report OvdE",
+  "s1 open_report OvdE",
+  "s1 list"
+ ],
+ "pages": [
+  [
+   "Number to open, n next, p previous, b back: [1]"
+  ],
+  [
+   "Report: other, from a profile, 2026-12-27 01:20 UTC (1 of 2)",
+   "p preserve, s suspend, x ban, c close, m more reports (1), b back: [m]"
+  ],
+  [
+   "Report: other, from a profile, 2026-12-27 01:20 UTC",
+   "p preserve, s suspend, x ban, m more reports (1), b back: [b]"
+  ],
+  [
+   "Number to open, n next, p previous, b back: [b]"
+  ]
+ ]
+}
+6 {
+ "status": "active",
+ "states": [],
+ "actions": []
+}
+Q2 plain drop before {
+ "hit": false,
+ "menus": [
+  null,
+  null
+ ],
+ "lines": [],
+ "codes": 0,
+ "shown": null
+}
+Q2 plain drop after {
+ "hit": false,
+ "menus": [
+  null,
+  null
+ ],
+ "lines": [],
+ "codes": 0,
+ "shown": null
+}
+Q4 {
+ "actions": [
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "open_report",
+   null,
+   "report",
+   null
+  ],
+  [
+   "empty_bio",
+   "b",
+   null,
+   null
+  ],
+  [
+   "suspend",
+   "b",
+   null,
+   "rules"
+  ],
+  [
+   "preserve",
+   null,
+   "report",
+   null
+  ],
+  [
+   "close_report",
+   null,
+   "report",
+   null
+  ],
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "lift",
+   "b",
+   null,
+   null
+  ],
+  [
+   "list",
+   null,
+   null,
+   null
+  ]
+ ],
+ "serverLines": 4
+}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > 1 old handle of a line whose newer account is closed too: does the advice ever work?
+TypeError: act(...).closeAccount is not a function
+ ❯ ../../../../data/k3m-o/people.probe.test.ts:25:15
+     23| it("1 old handle of a line whose newer account is closed too: does the…
+     24|   const a = await k.people.person();
+     25|   await act().closeAccount(a.accountId);
+       |               ^
+     26|   const made = await act().invite(a.accountId);
+     27|   if (made.answer !== "done") throw new Error(made.answer);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > 7 closing while the key of the account is held for 5 seconds: how long, and what is said
+TypeError: act(...).closeAccount is not a function
+ ❯ ../../../../data/k3m-o/people.probe.test.ts:75:33
+     73|     await holder.query(KEY, [a.accountId]);
+     74|     const free = delay(5_000).then(() => holder.query("COMMIT"));
+     75|     const closing = await act().closeAccount(a.accountId);
+       |                                 ^
+     76|     const took = Date.now() - started;
+     77|     await free;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > Q2 plain code, the connection is lost at its COMMIT (drop before)
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > Q2 plain code, the connection is lost at its COMMIT (drop after)
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ ../../../../data/k3m-o/people.probe.test.ts:105:46
+    103|       expect(k.codeOf(out)).toBeUndefined();
+    104|       expect(lines.length).toBe((await codes()).length);
+    105|       for (const menu of menus) expect(menu).toContain("It is not know…
+       |                                              ^
+    106|     } finally {
+    107|       await lost.end();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > Q2 linked code, the connection is lost at its COMMIT (drop before)
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > Q2 linked code, the connection is lost at its COMMIT (drop after)
+TypeError: act(...).closeAccount is not a function
+ ❯ ../../../../data/k3m-o/people.probe.test.ts:93:40
+     91|   "Q2 %s code, the connection is lost at its COMMIT (%s)", async (kind…
+     92|     const a = await k.people.person();
+     93|     if (kind === "linked") await act().closeAccount(a.accountId);
+       |                                        ^
+     94|     const before = await actions();
+     95|     const lost = await k.through(fault, "COMMIT");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > Q2 the command is left while the code waits, and left between the code and the screen
+TypeError: act(...).closeAccount is not a function
+ ❯ ../../../../data/k3m-o/people.probe.test.ts:113:15
+    111| it("Q2 the command is left while the code waits, and left between the …
+    112|   const a = await k.people.person();
+    113|   await act().closeAccount(a.accountId);
+       |               ^
+    114|   for (const shownAccountId of [undefined, a.accountId]) {
+    115|     let left = false;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > Q2 another account: the shown one is closed, replaced and closed again while the code waits for the key
+TypeError: act(...).closeAccount is not a function
+ ❯ ../../../../data/k3m-o/people.probe.test.ts:136:15
+    134| it("Q2 another account: the shown one is closed, replaced and closed a…
+    135|   const a = await k.people.person();
+    136|   await act().closeAccount(a.accountId);
+       |               ^
+    137|   const first = await act("s2").invite(a.accountId);
+    138|   if (first.answer !== "done") throw new Error(first.answer);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  ../../../../data/k3m-o/people.probe.test.ts > Q4 what the log and the server's lines hold after a sitting of every decision
+TypeError: Cannot read properties of undefined (reading 'replaceAll')
+ ❯ ../../../../data/k3m-o/people.probe.test.ts:167:91
+    165|   const code = k.codeOf(out)!;
+    166|   say("Q4", { actions: rows.map((row) => [row.action, row.account_id =…
+    167|   for (const secret of ["BioMarkerText", "NoteMarkerText", a.handle, b…
+       |                                                                                           ^
+    168|   expect(k.logs.join("\n")).not.toContain(b.accountId);
+    169|   expect(rows.filter((row) => row.action === "invite").every((row) => …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: Client was closed and is not queryable
+ ❯ ../../node_modules/pg/lib/client.js:694:17
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+
+This error originated in "../../../../data/k3m-o/people.probe.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "Q2 another account: the shown one is closed, replaced and closed again while the code waits for the key". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+

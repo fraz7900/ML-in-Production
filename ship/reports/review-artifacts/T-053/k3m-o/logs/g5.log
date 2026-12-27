@@ -1,0 +1,113 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/auth/delete-account.test.ts > allows ten tries an hour, counted for one account 5ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > closes the account, says until when it is erased, and says it again to the same sign-in only 116ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > keeps a suspended account and its phone refused, ends what is open, and a lift closes it for good 389ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > lets the phone register as for the first time, with the old handle still taken, and keeps reports 56ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > never answers a deletion that happened with the rate limit 57ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > looks an unknown key up beside the foreground pool, which it cannot fill 21ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > gives two at the same moment one act and the same answer, also when the second is over the limit 130ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > leaves nothing open beside another act: deletion first 1119ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > leaves nothing open beside another act: other first 1269ms
+ ✓ src/auth/delete-account.test.ts > deleting one's own account (requires compose) > waits for a held call row, and with nothing done when the time is over 5172ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: what the command can reach > reaches decisions and closing through decisions.ts only, and nothing that reopens a report 10ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > starts, reads and leaves with 0, clearing the screen, with no setting on it 1068ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > ends with 130 on Ctrl-C and leaves the terminal usable 957ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > ends with 1 when it is told that the terminal is gone 873ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: no name 738ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: a STAFF_ACCOUNT that is no account 710ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses to start with 1: a database that does not answer 714ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses a reader whose phone has no living account any more 805ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > says who no longer has an account, and of a call that is not stored 342ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses a database of another version, and runs no migration 1509ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > refuses without a terminal 348ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > says that nothing is shown when the database is lost, and can still be left 1017ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > puts every word of a person in a frame, and clears after a report and after what is in force 346ms
+ ✓ src/staff/main.test.ts > T-053 K3b1: the command > reads a report about somebody the reader knows only after yes, and says nothing of one about the reader 372ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for the same suspension again, with nothing stored and no line 122ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > says not_stored, not unsure, when the COMMIT of an answer that wrote nothing fails 32ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers already for a suspension that was stored without a reason 20ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > lives through the loss of an idle connection 62ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > says unsure when the COMMIT got no answer in time, and not_stored when the work itself failed 5085ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > answers busy while the log is held, and not_found for what cannot be an id 2033ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > judges the end by the database's clock, not by the command's 24ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > moves along the line three times while the account is replaced under it 90ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks before the COMMIT 855ms
+ ✓ src/staff/command.test.ts > decisions for the command (requires compose) > ends a command of its own with a fixed answer when the connection breaks after the COMMIT 985ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: suspend 2060ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: ban 2011ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > looks at both accounts again under the keys 2002ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > has the call ended as soon as the server hears of the decision 1205ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a ring in its last half second as after a block, not as one that ran out 1209ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > tells the other once a busy maintenance pool is free again, and signs out meanwhile 3653ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a stored request that the contract does not know, and tells the others of theirs 374ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > does not list the friendship of a barred person, so it takes no key for it 561ms
+ ✓ src/staff/truth.test.ts > what staff read is true > shows the handle of the living account, never a name with an account id in it 208ms
+ ✓ src/staff/truth.test.ts > what staff read is true > says deleted by the person of the account whose status it shows 86ms
+ ✓ src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories 1778ms
+ ✓ src/staff/truth.test.ts > what staff read is true > counts the other reports apart: by other people, by this reporter, and those closed against the reporter 80ms
+ ✓ src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first 217ms
+ ✓ src/staff/truth.test.ts > what staff read is true > opens a report whose call is no longer stored 61ms
+ ✓ src/staff/truth.test.ts > what staff read is true > writes a no only for a report that is there and raises the question 40ms
+ ✓ src/staff/truth.test.ts > what staff read is true > does not ask because one of the two has blocked the reader 60ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists minor_safety before an older report 281ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists threats_or_violence before an older report 257ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > lists self_harm before an older report 257ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > says of a line how many are unopened and whether any is preserved, over a person's accounts 264ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > says of the reports about the reader until when the longest is kept, and counts no closed one 259ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > refuses a reader's account with no living account on its phone 251ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > tells in force about every account of both phones, and takes only a reporter's block 355ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > answers the last page of 800 barred people within half a second 2929ms
+ ✓ src/staff/rest.test.ts > the rest of what a reader is told > tells of one report over every account of the phones, with what was decided and found 376ms
+ ✓ src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > lifts no suspend while a call of the person is live, and after it is ended 391ms
+ ✓ src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > lifts no ban while a call of the person is live, and after it is ended 333ms
+ ✓ src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > refuses for a ringing call of the person, called or calling 196ms
+ ✓ src/staff/lift-and-end.test.ts > T-053 K2f: a lift and a live call, a suspension and its end > answers bad_end, and stores nothing, when the end passes while the suspension waits 944ms
+ ✓ src/staff/tell.test.ts > the listener for what a decision ended > tries three times with pauses, warns once, and goes on to the next message 1209ms
+ ✓ src/staff/tell.test.ts > the listener for what a decision ended > acts on a decision only after what was said ahead of it is told 1ms
+ ✓ src/staff/tell.test.ts > the listener for what a decision ended > says nothing of a read that a later try got 1204ms
+ ✓ src/staff/tell.test.ts > a pass of the must-end loop on a heard decision > runs at once, and once more after a running one, never on top of it 5ms
+ ✓ src/staff/tell.test.ts > a pass of the must-end loop on a heard decision > starts nothing once it is closing 1ms
+
+ Test Files  8 passed (8)
+      Tests  68 passed (68)
+   Start at  20:45:54
+   Duration  63.91s (tests 95%, import 4%, transform 1%)
+
+stderr | src/auth/delete-account.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/main.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/main.test.ts
+LOADED refused-code-is-unsure
+
+stderr | src/staff/main.test.ts
+LOADED bio-of-newer-account
+
+stderr | src/staff/main.test.ts
+LOADED closing-not-in-decisions
+
+stderr | src/staff/command.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/nobody-can-tell.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/truth.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/truth.test.ts
+LOADED closing-not-in-decisions
+
+stderr | src/staff/rest.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/rest.test.ts
+LOADED closing-not-in-decisions
+
+stderr | src/staff/lift-and-end.test.ts
+LOADED preserved-meanwhile-closed
+

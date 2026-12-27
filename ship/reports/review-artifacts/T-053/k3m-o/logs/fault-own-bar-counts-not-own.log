@@ -1,0 +1,87 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ 263ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > says that they are the same, or that there is none 277ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows the present bio on a report of another kind, with nothing kept 213ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account 226ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account 435ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen 295ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line 223ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio of the newer account of the phone, and says so 214ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > answers busy, unsure and not_stored, and keeps the bio when nothing was done 2251ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: suspend 2071ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: ban 1982ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > looks at both accounts again under the keys 2021ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > has the call ended as soon as the server hears of the decision 1168ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a ring in its last half second as after a block, not as one that ran out 1247ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > tells the other once a busy maintenance pool is free again, and signs out meanwhile 3709ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a stored request that the contract does not know, and tells the others of theirs 362ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > does not list the friendship of a barred person, so it takes no key for it 498ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says what a suspension does, takes the typed word only, and says it is done 464ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > bans a suspended person, saying that they are suspended now, with the reason chosen 411ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for minor_safety 353ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for threats_or_violence 333ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for self_harm 315ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers adults only for danger to a child alone, and only when its setting is on 412ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > does nothing for a reason that is not offered 307ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > preserves a report after the typed word, and does not offer it again 323ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > lifts from what is in force, saying first whether a reporter has blocked the person 267ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says before a lift that a deleted account is closed for good 269ms
+ × src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > makes no decision about the reader's own account 299ms
+   → the stand-in was asked once more than expected
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > decides about the newer account of the person, and says so
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers nothing against a person with no account
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what busy means
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_stored means
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what already means
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what banned means
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what no_living_account means
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_found means
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what bad_end means
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what call_ending means
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after unsure reads again and says what is true now
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes a report with a result and a sentence after the typed word, and does not offer it again
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no result of the list
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no sentence
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with a control sign
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with more than 500 characters
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing busy in words
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_stored in words
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing already_closed in words
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_found in words
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing unsure in words
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers busy when the report is held by another writer
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers unsure, never done, when the closing gets no answer from its COMMIT
+ · src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after an unsure preservation says whether the report is preserved
+
+ Test Files  1 failed | 2 passed (8)
+      Tests  1 failed | 27 passed (52)
+   Start at  20:40:06
+   Duration  26.03s (tests 94%, import 3%, transform 2%)
+
+stderr | src/staff/bio.test.ts
+LOADED own-bar-counts-not-own
+
+stderr | src/staff/decisions.test.ts
+LOADED own-bar-counts-not-own
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > makes no decision about the reader's own account
+Error: the stand-in was asked once more than expected
+ ❯ Object.ask src/staff/decisions.test.ts:25:43
+     23|           printed.push(prompt);
+     24|           const answer = answers.shift();
+     25|           if (answer === undefined) throw new Error("the stand-in was …
+       |                                           ^
+     26|           return answer;
+     27|         },
+ ❯ bars src/staff/menu.ts:449:35
+ ❯ runMenu src/staff/menu.ts:280:49
+ ❯ stand src/staff/decisions.test.ts:19:5
+ ❯ src/staff/decisions.test.ts:124:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

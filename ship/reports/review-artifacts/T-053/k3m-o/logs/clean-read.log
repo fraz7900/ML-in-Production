@@ -1,0 +1,105 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says what a suspension does, takes the typed word only, and says it is done 449ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > bans a suspended person, saying that they are suspended now, with the reason chosen 430ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for minor_safety 350ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for threats_or_violence 312ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for self_harm 316ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers adults only for danger to a child alone, and only when its setting is on 444ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > does nothing for a reason that is not offered 332ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > preserves a report after the typed word, and does not offer it again 344ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > lifts from what is in force, saying first whether a reporter has blocked the person 306ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says before a lift that a deleted account is closed for good 281ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > makes no decision about the reader's own account 257ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > decides about the newer account of the person, and says so 368ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers nothing against a person with no account 290ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what busy means 319ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_stored means 335ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what already means 297ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what banned means 314ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what no_living_account means 332ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_found means 320ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what bad_end means 326ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what call_ending means 258ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after unsure reads again and says what is true now 240ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes a report with a result and a sentence after the typed word, and does not offer it again 240ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no result of the list 282ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no sentence 336ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with a control sign 240ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with more than 500 characters 285ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing busy in words 302ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_stored in words 345ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing already_closed in words 295ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_found in words 327ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing unsure in words 361ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers busy when the report is held by another writer 2258ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers unsure, never done, when the closing gets no answer from its COMMIT 260ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after an unsure preservation says whether the report is preserved 326ms
+ ✓ src/staff/truth.test.ts > what staff read is true > shows the handle of the living account, never a name with an account id in it 249ms
+ ✓ src/staff/truth.test.ts > what staff read is true > says deleted by the person of the account whose status it shows 86ms
+ ✓ src/staff/truth.test.ts > what staff read is true > says the same of one person in a report and in what is in force, over random histories 1766ms
+ ✓ src/staff/truth.test.ts > what staff read is true > counts the other reports apart: by other people, by this reporter, and those closed against the reporter 77ms
+ ✓ src/staff/truth.test.ts > what staff read is true > shows a friendship with its end, the one with the living account first 174ms
+ ✓ src/staff/truth.test.ts > what staff read is true > opens a report whose call is no longer stored 44ms
+ ✓ src/staff/truth.test.ts > what staff read is true > writes a no only for a report that is there and raises the question 41ms
+ ✓ src/staff/truth.test.ts > what staff read is true > does not ask because one of the two has blocked the reader 74ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: suspend 2068ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > warms no friendship of a barred person, until the lift: ban 1975ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > looks at both accounts again under the keys 2002ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > has the call ended as soon as the server hears of the decision 1243ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a ring in its last half second as after a block, not as one that ran out 1279ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > tells the other once a busy maintenance pool is free again, and signs out meanwhile 3691ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > ends a stored request that the contract does not know, and tells the others of theirs 346ms
+ ✓ src/staff/nobody-can-tell.test.ts > nobody else can tell (requires compose) > does not list the friendship of a barred person, so it takes no key for it 487ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows the kept bio and the present one through the frame, and says that they differ 332ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > says that they are the same, or that there is none 342ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows the present bio on a report of another kind, with nothing kept 335ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > shows only the kept copy of a person who deleted the account 296ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio after the typed word only, keeps the copy, and writes one line about the account 429ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties only the text that was on the screen 310ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > answers already, changed, not_found and no_living_account with no line 267ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > empties the bio of the newer account of the phone, and says so 235ms
+ ✓ src/staff/bio.test.ts > T-055: the bio in the staff command > answers busy, unsure and not_stored, and keeps the bio when nothing was done 2291ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > shows what a fair decision needs, over all accounts of a phone 373ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > shows the reported message and a friendship that is over, and nothing where there is no call or block 299ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > never opens a report about the reader, nor counts it, over all accounts of the reader 304ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is a friend now 351ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is a friend earlier 353ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > asks first when one of the two is blocked by the reader 333ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > asks first about a report by the reader, and writes down a no 258ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > gives no text when the log line is not committed 318ms
+ ✓ src/staff/report.test.ts > one report, as staff see it > says busy when the report is held 2251ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 3 reports: m visits all in time order with X of Y 411ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 5 reports: m visits all in time order with X of Y 458ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 12 reports: m visits all in time order with X of Y 684ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line still visits all remaining when one is closed and a new one arrives 383ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m 357ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 558: m with no other report asks again instead of leaving 266ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 559: closing the only line on the last page moves back to the last page that exists 361ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: under 24 columns offers no decisions and prints no names on confirmation 280ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: if window narrows before confirmation, confirmation shows no handle 314ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads 337ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps unsure notice across failed report and list reads 269ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 577: m asks you_know_them when a new friendship appears after the first report opened 329ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps done outcome 319ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 573: retry during continued outage keeps unsure outcome 336ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 556: arrival while on last report is shown before wrapping to first 413ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 621/574: empty first page of in force keeps total in one statement 316ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: close while report on screen before p does not preserve 347ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 571: preserve while sentence typed before confirmation does not close 296ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: shrinking while confirmation word is asked refuses the decision 293ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 465: narrow in force screen does not offer lift 268ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 623: declining one report with m does not block reaching the later one 442ms
+ ✓ src/staff/k3h-repro.test.ts > T-053 K3h: red reproductions > 548: changed notice names both preserved and closed 340ms
+ ✓ src/staff/read.test.ts > the lists staff see > lists urgent first and then the oldest, one line for one person about one other, in pages 349ms
+ ✓ src/staff/read.test.ts > the lists staff see > never lists a report about the reader, nor counts it, over all accounts of the reader 263ms
+ ✓ src/staff/read.test.ts > the lists staff see > refuses a reader's account that does not exist, so that the protection is never silently off 268ms
+ ✓ src/staff/read.test.ts > the lists staff see > lists every suspension and ban that is in force, also when no report is left 278ms
+ ✓ src/staff/read.test.ts > the lists staff see > gives no list when the log line is not committed 296ms
+
+ Test Files  8 passed (8)
+      Tests  96 passed (96)
+   Start at  20:28:58
+   Duration  60.16s (tests 94%, import 4%, transform 2%)
+

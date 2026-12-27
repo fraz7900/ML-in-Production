@@ -1,0 +1,121 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio 324ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending 264ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 293ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account 562ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed 267ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu 272ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first 316ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred) 263ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living) 275ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found) 242ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing 231ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed 312ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens 324ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend) 302ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban) 276ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance 214ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance 258ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance 244ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer 307ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer 351ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer 281ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer 297ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer 339ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer 309ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed 241ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence 228ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred) 266ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living) 249ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found) 241ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain 221ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction 334ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report 304ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page 262ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation 293ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself 327ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates 245ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account 267ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired 243ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt 257ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made 238ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list 303ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads 278ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread 369ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted 275ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted 273ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer 338ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag 270ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling) 366ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account) 326ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (a) ban lifted before Enter: drops 'The person is banned.' and keeps 'Nothing was done.' 382ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (b) already-closed report: drops 'The report is closed already.' on Enter and keeps 'Nothing was done.' 339ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (c) main menu: suspended-account message is shown once and gone after Enter 288ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (d) in force now: 'Done.' stays after empty Enter 308ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'no_living_account', …(4) }: exact shown, state-free kept after Enter 330ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'already', …(4) }: exact shown, state-free kept after Enter 336ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 336ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'bad_end', …(4) }: exact shown, state-free kept after Enter 341ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on report decision { name: 'call_ending', …(4) }: exact shown, state-free kept after Enter 325ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'barred', …(4) }: exact shown, state-free kept after Enter 253ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'still_living', …(4) }: exact shown, state-free kept after Enter 223ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on invite error { name: 'not_found', …(4) }: exact shown, state-free kept after Enter 208ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > (e) table check on lostPhone closed newerStatus: shown once, dropped after Enter 241ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: plain code then two Enters in main menu shows 'A code was made.' exactly once each 240ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lost phone unsure then two Enters in main menu shows 'It is not known' exactly once each 255ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: lift then failed in-force read returns to main menu with 'Done.' exactly once 259ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: report decision then failed list read returns to main menu with 'Done.' exactly once 303ms
+ ✓ src/staff/k3m-sorting.test.ts > Staff command K3m shown vs kept sorting > no duplicate: 'Done.' stays exactly once after two Enters on report page and in force now 406ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: empty Enter on an open report reads again after a colleague closes the account 333ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 390: empty Enter on an open report hides the current bio after the person deletes the account 460ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743/390: a failed re-read on empty Enter shows no old data and says why 298ms
+ ✓ src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: the notice below the report stays through one empty Enter 362ms
+ × src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: failed re-read on empty Enter after a decision keeps Done. and says the failure without old data 344ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'Done.'
+ · src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 740: changed-account refusal after our closing says No code was made instead of Nothing was done
+ · src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: prints the code exactly once and not after Enter
+ · src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: shows and stores 14 days for a plain invitation code
+ · src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 742: keeps the plain code sentence across a failed reading until a reading is shown
+ · src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 391: lost reply on emptying bio states the present state for a deleted account
+ · src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 391: lost reply on emptying bio states the present state for a living account
+
+ Test Files  1 failed | 2 passed (8)
+      Tests  1 failed | 71 passed (78)
+   Start at  20:37:29
+   Duration  26.49s (tests 93%, import 4%, transform 3%)
+
+stderr | src/staff/k3k-repro.test.ts
+LOADED report-word-after-enter
+
+stderr | src/staff/k3m-sorting.test.ts
+LOADED report-word-after-enter
+
+stderr | src/staff/k3l-fresh.test.ts
+LOADED report-word-after-enter
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3l-fresh.test.ts > Staff command K3l reproductions > 743: failed re-read on empty Enter after a decision keeps Done. and says the failure without old data
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'Done.'
+
+- Expected
++ Received
+
+- Done.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Only the report could not be shown. It could not be read. Nothing is shown.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3l-fresh.test.ts:168:22
+    166|     const afterEnter = pages.slice(pages.findIndex((page) => page.incl…
+    167|     const combined = afterEnter.join("\n");
+    168|     expect(combined).toContain("Done.");
+       |                      ^
+    169|     expect(combined).toContain("It could not be read. Nothing is shown…
+    170|     expect(combined).not.toContain("Only the report could not be shown…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

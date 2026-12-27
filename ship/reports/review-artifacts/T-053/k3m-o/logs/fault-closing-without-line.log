@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 245ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned 257ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line 221ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing 200ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit 279ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays 267ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account 287ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation 261ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force 287ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over 262ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row 245ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored 244ms
+ × src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests 268ms
+   → expected 11 to be 12 // Object.is equality
+ · src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown
+
+ Test Files  1 failed (7)
+      Tests  1 failed | 12 passed (14)
+   Start at  20:33:18
+   Duration  5.26s (tests 84%, transform 11%, import 5%)
+
+stderr | src/staff/codes.test.ts
+LOADED closing-without-line
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests
+AssertionError: expected 11 to be 12 // Object.is equality
+
+- Expected
++ Received
+
+- 12
++ 11
+
+ ❯ src/staff/codes.test.ts:408:34
+    406|         const erasure = await one<{ sign_in_hash: string | null }>(sui…
+    407|         expect(erasure).toEqual({ sign_in_hash: null });
+    408|         expect(await logCount()).toBe(before + 1);
+       |                                  ^
+    409|         expect(await lastLog()).toEqual({ action: "close_account", acc…
+    410|         expect(await one(suite.pool, "SELECT 1 FROM sessions WHERE acc…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks before it closes a used account, and closes nothing for a value that names another one 60ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in expired 66ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in ended 63ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes it for its value, with the old sign-in valid 81ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > answers a late earlier registration with 409 once the new account is used, and keeps its sign-in 44ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own profile as an ended sign-in when the account is closed under it 46ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > refuses a read of the own call settings as an ended sign-in when the account is closed under it 27ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > replaces a never-used account without a question, with the same handle, also after five lost replies 83ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > asks for each kind of use alone, and for nothing that somebody else did 234ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a suspended and a banned phone the same 403, used or not, with or without a value 91ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > closes nothing when the handle belongs to a stranger, and sends no value 45ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > shows a friend of the closed account what a block by it shows 150ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps the value out of the log and the database, and refuses a malformed one before reading either 67ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives up after its budget while somebody else replaces, writes nothing, and works the next time 351ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes one living account of two first registrations at once, and calls neither handle taken 100ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins again when a profile is saved while it waits behind an event being sent 50ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets a renewal and a sign-out wait for it, and refuses the renewal 87ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it sends a request 55ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for what the account is doing, and judges it afterwards: it is banned 54ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > judges the account as it is once it holds the keys: a suspension lifted while it waited refuses no more 65ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > begins a new transaction when the account is replaced under it, holding no key of the old one 99ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > carries blocks, both ways, and restrictions to the new account and to the one after it 81ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > copies a block that was under way while the phone registered 80ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps two people blocked who are replaced at the same moment 114ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > makes no fourth used account of a phone within thirty days, and counts no lost reply 166ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts a declined request for the living account, and not for a closed one 232ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > ends its pending requests as a block by it does, in what the other person reads and receives 563ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > waits for the sweep that lets requests run out, and ends the rest 96ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts the wait for a slot in its time (F-T-048-161) 417ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > keeps a phone refused that is banned by plain SQL after its account was judged (F-T-048-121) 85ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > lets two replacements take a connection, so that others are answered while more wait (F-T-048-122) 292ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > gives a slot back after a refusal and after a client hangs up 591ms
+ ✓ src/auth/replace.test.ts > T-048 S3a: a phone may close its old account and make a new one > counts its time for all attempts together (F-T-048-126) 1014ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps a bio without the key, takes it away with null, and shows it wherever a card is given 115ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > refuses what the contract refuses, stores nothing of it and logs none of it 45ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > never fails to give a card because of a bio that today's rules refuse 67ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > does not show the bio to whoever may not see the card 86ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > holds somebody who changes the bio again and again, and not a profile without one 132ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps the question on the friendship for both, once, and none for a hello or a new friendship 119ms
+ ✓ src/bio-opener.test.ts > T-055 bio and question (requires compose) > keeps with a report from the profile the bio of that moment, and no later change reaches it 170ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit 158ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > bio-with-a-call: reporting a call does not copy the target bio into reports 172ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > unknown-prompt-throws: GET /v1/friendships survives an unknown opener prompt id 60ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > opener-language-lost: accept forwards intro_language and intro_interest to friendships insert 48ms
+
+ Test Files  3 passed (3)
+      Tests  44 passed (44)
+   Start at  20:30:26
+   Duration  12.00s (tests 85%, import 9%, transform 6%)
+

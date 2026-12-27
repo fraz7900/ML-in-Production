@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit 173ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > bio-with-a-call: reporting a call does not copy the target bio into reports 184ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > unknown-prompt-throws: GET /v1/friendships survives an unknown opener prompt id 61ms
+ × src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > opener-language-lost: accept forwards intro_language and intro_interest to friendships insert 42ms
+   → expected null to be 'en' // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  20:42:13
+   Duration  2.61s (tests 60%, transform 25%, import 15%)
+
+stderr | src/bio-opener-missing.test.ts
+LOADED opener-language-lost
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > opener-language-lost: accept forwards intro_language and intro_interest to friendships insert
+AssertionError: expected null to be 'en' // Object.is equality
+
+- Expected:
+"en"
+
++ Received:
+null
+
+ ❯ src/bio-opener-missing.test.ts:101:25
+     99|     expect(insert).toBeDefined();
+    100|     const params = Array.isArray(insert?.[1]) ? insert[1] : (insert?.[…
+    101|     expect(params?.[6]).toBe("en");
+       |                         ^
+    102|     vi.restoreAllMocks();
+    103|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

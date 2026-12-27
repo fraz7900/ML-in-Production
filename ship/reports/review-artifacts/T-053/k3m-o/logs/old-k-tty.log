@@ -1,0 +1,340 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3m-o/old/k/own/cut.probe.test.ts > stop before final log then SIGTERM while stopped 2143ms
+ ✓ ../../../../data/k3m-o/old/k/own/cut.probe.test.ts > stop before final log then SIGHUP while stopped 2471ms
+ ✓ ../../../../data/k3m-o/old/k/own/cut.probe.test.ts > same width resumes a code while still at write it down 2051ms
+ ✓ ../../../../data/k3m-o/old/k/own/cut.probe.test.ts > stop during read then shrink and fg 2488ms
+ ✓ ../../../../data/k3m-o/old/k/c/hold.probe.test.ts > interrupt while writing invitation plain 1457ms
+ ✓ ../../../../data/k3m-o/old/k/c/hold.probe.test.ts > interrupt while writing invitation linked 1680ms
+ ✓ ../../../../data/k3m-o/old/k/c/hold.probe.test.ts > interrupt while writing invitation term 1459ms
+ ✓ ../../../../data/k3m-o/old/k/c/hold.probe.test.ts > resize narrow then fg then widen at close 4319ms
+ ✓ ../../../../data/k3m-o/old/k/c/hold.probe.test.ts > resize to 24 before fg at bio 3704ms
+ × ../../../../data/k3m-o/old/k/own/final.probe.test.ts > 695 already closed then Ctrl-C 1272ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'type code.'
+ ✓ ../../../../data/k3m-o/old/k/c/resume.probe.test.ts > 18 columns while stopped at new lost-phone prompt 3706ms
+ ✓ ../../../../data/k3m-o/old/k/c/resume.probe.test.ts > closed terminal during invitation write 2340ms
+ × ../../../../data/k3m-o/old/k/own/redraw.probe.test.ts > resume report after delete 14862ms
+   → never shown: Press Enter to go back
+Press Enter to read the page again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✓ ../../../../data/k3m-o/old/k/own/redraw.probe.test.ts > resume report after reflow 2509ms
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  2 failed | 12 passed (14)
+   Start at  20:23:26
+   Duration  55.38s (tests 95%, import 3%, transform 2%)
+
+stopped {
+ "signal": "SIGTERM",
+ "made": 0,
+ "end": [
+  "No code was made.",
+  "shell$"
+ ]
+}
+stopped {
+ "signal": "SIGHUP",
+ "made": 0,
+ "end": [
+  "No code was made.",
+  "shell$"
+ ]
+}
+resume {
+ "visible": true
+}
+stopped in lookup {
+ "screen": "Protection off: ST\nAFF_ACCOUNT is not\n set, so reports a\nbout you are not h\nidden.\nWindow is too narr\now (under 24 colum\nns). Make it wider\n to read reports.\n1 open reports   2\n in force now   3\nMake an invitation\n code   4 Somebody\n lost their phone\n  q leave\n>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "status": "active"
+}
+interrupt {
+ "mode": "plain",
+ "end": "No code was made. code 130 shell$",
+ "made": 0,
+ "status": "active"
+}
+interrupt {
+ "mode": "linked",
+ "end": "The old account is closed. No code was made. Look the handle up again in Somebody lost their phone. code 130 shell$",
+ "made": 0,
+ "status": "closed"
+}
+interrupt {
+ "mode": "term",
+ "end": "No code was made. code 1 shell$",
+ "made": 0,
+ "status": "active"
+}
+resize {
+ "narrow": "Window is too narr\now (under 24 colum\nns). Make it wider\n to read reports.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "wide": "Window is too narrow (under 24 columns). Make it wider to read reports.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "status": "active"
+}
+24 fg {
+ "back": "Press Enter to read the\npage again.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+}
+18 fg {
+ "back": "Window is too narr\now (under 24 colum\nns). Make it wider\n to read reports.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+ "status": "active"
+}
+closed tty during insert {
+ "made": 0
+}
+no server running on /tmp/tmux-1000/yaarian_k3mo_1214283_1798334635620
+reflow {"screen":"Press Enter to read the\npage again.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3m-o/old/k/own/final.probe.test.ts > 695 already closed then Ctrl-C
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' to contain 'type code.'
+
+- Expected
++ Received
+
+- type code.
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ A colleague has closed this account meanwhile. Nothing was done. Look the handle up again in Somebody lost their phone.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ >
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+
+ ❯ ../../../../data/k3m-o/old/k/own/final.probe.test.ts:82:17
+     80|  await until("A colleague has closed")
+     81|  const before=shown()
+     82|  expect(before).toContain("type code.")
+       |                 ^
+     83|  key("C-c");await until("code 130")
+     84|  say("695",{before,end:left()})
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3m-o/old/k/own/redraw.probe.test.ts > resume report after delete
+Error: never shown: Press Enter to go back
+Press Enter to read the page again.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ❯ until ../../../../data/k3m-o/old/k/own/redraw.probe.test.ts:28:9
+     26|     await delay(100);
+     27|   }
+     28|   throw new Error(`never shown: ${what}\n${from()}`);
+       |         ^
+     29| }
+     30| async function start(columns = 100, rows = 30) {
+ ❯ ../../../../data/k3m-o/old/k/own/redraw.probe.test.ts:62:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

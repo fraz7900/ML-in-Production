@@ -1,0 +1,235 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > creates an unlinked code and writes one invite log line without account or code 250ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > refuses still_living for active accounts and closed accounts whose line has a living one, and barred for suspended/banned 294ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > resolves an older closed account to the newest closed account of its line 216ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > makeInvitation > returns unsure with no code when COMMIT fails after writing 239ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > joins the old line, carries over blocks both ways and call restrictions, preserves old handle, and bypasses used-account limit 288ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > two phones with two linked codes at once: first wins, second gets 403 and its code stays 428ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > does nothing with a linked code on a phone that already has a living account 283ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > serializes linked code use against makeInvitation 261ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (a): block waits on old account key while linked registration commits; lineBlocked keeps the block in force 284ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > order (b): block holds old account key first; linked registration waits and carries the block over 340ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > registration with a linked code > refuses a linked code whose account is no longer closed and keeps the code row 226ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > serializes cleanly beside a concurrent block and keeps the block stored 260ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > closes a living account, writes erasure row without sign_in_hash, staff_log line, and notifies ended requests 258ms
+ ✓ src/staff/codes.test.ts > T-053 K3c1: linked invitations and closeForPerson > closeForPerson > refuses barred, returns already (with successor) for closed, and not_found for unknown 256ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names a staff closing on the account and report without exposing the current bio 337ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 690: names the colleague who closed the account while confirmation was pending 265ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 691/710: retains the uncertain code and confirmed closing over failed reads until a successful display 360ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 330: an acknowledged database write with a lost reply stays uncertain after the person deletes the account 497ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 714: refuses a linked code if the displayed account was succeeded and the successor was closed 364ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 693: displays a successful lift exactly once across the list and the main menu 264ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 694: gives the reason another report could not be shown after a decision on the first 340ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (barred) 262ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (still_living) 267ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: route after a linked-code refusal (not_found) 244ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 695: explains how to get a code after an intervening closing 251ms
+ × src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed 336ms
+   → expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'It changed meanwhile. Nothing was don…'
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: distinguishes a person's own deletion from staff closing on both screens 336ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (suspend) 264ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: says which newer account is barred (ban) 278ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a plain issuance 229ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a linked issuance 241ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696/713: tracks the full sequence for a close issuance 263ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts suspend confirmation with idle before tracking its answer 324ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts ban confirmation with idle before tracking its answer 355ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts lift confirmation with idle before tracking its answer 295ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts preserve confirmation with idle before tracking its answer 317ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts close confirmation with idle before tracking its answer 313ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starts empty confirmation with idle before tracking its answer 370ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a pending outcome appears on a successful in-force read and is then consumed 255ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: starting another write clears the previous decision's sticky sentence 234ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (barred) 252ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (still_living) 251ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: tracks the closing even when the code was refused (not_found) 270ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a refused decision with a thrown result is still tracked as uncertain 229ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: preserving rechecks the closed flag under the write transaction 325ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: does not ask to preserve after another reader closes the displayed report 306ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 715: keeps a nonzero total on an empty in-force page 248ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: checks the bio again before it asks for confirmation 350ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 332: frames the account handle in the bio confirmation itself 284ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a real staff closing shows a framed handle and both dates 243ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a successor that is already closed is not called a newer living account 249ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a living account with a reused handle is found after the closed handle is retired 260ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a bar during confirmation prevents any staff closing attempt 1163ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: leaving during a confirmed closing tracks that no linked code was made 295ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a result shown by a successful report reread is not shown again on the list 321ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: an uncertain lift remains visible through subsequent failed report reads 225ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a barred person's deletion is named at the bio reread 268ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a own in-force line cannot be lifted 194ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a narrow in-force line cannot be lifted 227ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: explains the current suspension reason and end after an uncertain answer 283ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: a stale preserved-report check also compares the closed flag 231ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (closed sibling) 346ms
+ ✓ src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 696: re-reads the report pair after m (earlier account) 257ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > makes a plain invitation code (valid 14 days), groups of four, clears after Enter 224ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > yes to 'account before?' routes directly to lost phone 221ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > distinguishes missing, own, suspended, banned and already closed accounts 263ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: closes active account, prints linked code once, clears scrollback 272ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > lost phone: if makeInvitation fails after close, says so and retry makes the linked code 306ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > refuses codes and lost phone in a window under 24 columns 248ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 1: unsure after close says nobody can see it, and retry works even when an unseen linked code exists 310ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 2: shows 'Last used on this phone: about <day>' derived from SESSION_TTL_SECONDS and moves on renewal 300ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 3: shown code (groups of 4 with spaces) works via readInvitationCode for spaces, hyphens, plain, lowercase 262ms
+ ✓ src/staff/k3c2-codes.test.ts > T-053 K3c2: invitation codes and lost phone > closing 4: refuses close if account was deleted, suspended or replaced after screen was shown 268ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 676: closeAccount and invite report decision state through onDecision 262ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 677: findByHandle writes one list log line even when not found 230ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 678: already-closed account shows full confirmation screen and requires word code 235ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 679: plain code warns about missing blocks, requires new, and accepts y/Yes/n/NO 217ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 680: newer barred account on line is named banned, not living 236ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 681: plain code unsure says nobody can see it; unknown close says no code made; barred after close omits retry 279ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 684: findByHandle wraps handle as Theirs 230ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 685: INVITATION_REQUIRED off refuses linked code 213ms
+ ✓ src/staff/k3i-repro.test.ts > T-053 K3i (K3c2 repair): red reproductions > 465: shrinking window while close is asked refuses closing 255ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: exact handle, case-insensitive, framed, warnings, age, 14-day linked code, clear before code 313ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 682: no-recheck, recheck-without-id, close-unsure, plain-unsure, barred-newer-ignored 306ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 603: makeInvitation orders accounts of a line by lock_seq, not closed_at 233ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: if interrupted during closeAccount, does not issue a code and tells the reader 259ms
+ ✓ src/staff/k3i-missing.test.ts > T-053 K3i: 682, 603, and 676 missing coverage > 676: reports closed_no_code and closed_code_unknown through onDecision after close 264ms
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 86 passed (87)
+   Start at  20:42:47
+   Duration  32.71s (tests 92%, import 5%, transform 3%)
+
+stderr | src/staff/codes.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/codes.test.ts
+LOADED refused-code-is-unsure
+
+stderr | src/staff/k3k-repro.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/k3k-repro.test.ts
+LOADED refused-code-is-unsure
+
+stderr | src/staff/k3k-repro.test.ts
+LOADED bio-of-newer-account
+
+stderr | src/staff/k3k-repro.test.ts
+LOADED closing-not-in-decisions
+
+stderr | src/staff/k3c2-codes.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/k3c2-codes.test.ts
+LOADED refused-code-is-unsure
+
+stderr | src/staff/k3c2-codes.test.ts
+LOADED bio-of-newer-account
+
+stderr | src/staff/k3c2-codes.test.ts
+LOADED closing-not-in-decisions
+
+stderr | src/staff/k3i-repro.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/k3i-repro.test.ts
+LOADED refused-code-is-unsure
+
+stderr | src/staff/k3i-repro.test.ts
+LOADED bio-of-newer-account
+
+stderr | src/staff/k3i-repro.test.ts
+LOADED closing-not-in-decisions
+
+stderr | src/staff/k3i-missing.test.ts
+LOADED preserved-meanwhile-closed
+
+stderr | src/staff/k3i-missing.test.ts
+LOADED refused-code-is-unsure
+
+stderr | src/staff/k3i-missing.test.ts
+LOADED bio-of-newer-account
+
+stderr | src/staff/k3i-missing.test.ts
+LOADED closing-not-in-decisions
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/staff/k3k-repro.test.ts > Staff command K3k review reproductions > 320: a refused decision on a different account with the same bio never claims the text changed
+AssertionError: expected '\nProtection off: STAFF_ACCOUNT is no…' to contain 'It changed meanwhile. Nothing was don…'
+
+- Expected
++ Received
+
+- It changed meanwhile. Nothing was done.
++
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, not opened
++ Report: other, from a profile, 2026-12-27 00:42 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h16_KoH4cb
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now:
++ │ Same words
++ Reported account made: 0 h ago
++ Now: active
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: none
++
++ Reporter:
++ │ h15_IROwjl
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ Empty the bio of this person. It is not brought back. The person can write a new one.
++ A copy kept with a report stays with the report.
++ About:
++ │ h16_KoH4cb
++ The bio that is emptied:
++ │ Same words
++ Report: other, from a profile, 2026-12-27 00:42 UTC
++ Words of the reporter:
++ (no text)
++ No friendship between the two is stored.
++ The reporter has blocked the reported person: no.
++
++ Reported person:
++ │ h17_A1QcMI
++ Interests and languages of the reported account:
++ │ music
++ │ en
++ Bio now: none.
++ Reported account made: 0 h ago
++ Now: active
++ This person has a newer account.
++ Other reports about this person: 0, by 0 other people; 0 by this reporter.
++ Of the other reports, closed as no breach: 0, as false: 0.
++ Earlier decisions: 1
++   2026-12-27 01:42 UTC: empty bio
++
++ Reporter:
++ │ h15_IROwjl
++ Reports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.
++
++ Done. The decision is about the newer account of the person.
++ Open reports: 1 in 1 lines. Page 1.
++ 1. other, profile, 1 h old, opened
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+
+ ❯ src/staff/k3k-repro.test.ts:233:20
+    231|       return "empty";
+    232|     }, "b", "b", "q"])).join("\n");
+    233|     expect(output).toContain("It changed meanwhile. Nothing was done."…
+       |                    ^
+    234|     expect(output).toContain("Now the bio has the same text.");
+    235|     expect(output).not.toContain("The decision is about the newer acco…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

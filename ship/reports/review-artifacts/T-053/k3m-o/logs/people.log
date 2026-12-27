@@ -1,0 +1,266 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > 1 old handle of a line whose newer account is closed too: does the advice ever work? 1053ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > 5 `m` after a colleague closed the other report 1150ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > 6 interrupted after the word close, while the handle is looked up again 1143ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > 7 closing while the key of the account is held for 5 seconds: how long, and what is said 8068ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > Q2 plain code, the connection is lost at its COMMIT (drop before) 961ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > Q2 plain code, the connection is lost at its COMMIT (drop after) 1377ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > Q2 linked code, the connection is lost at its COMMIT (drop before) 1281ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > Q2 linked code, the connection is lost at its COMMIT (drop after) 1391ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > Q2 the command is left while the code waits, and left between the code and the screen 1718ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > Q2 another account: the shown one is closed, replaced and closed again while the code waits for the key 1238ms
+ ✓ ../../../../data/k3m-o/people.probe.test.ts > Q4 what the log and the server's lines hold after a sitting of every decision 1335ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  20:18:05
+   Duration  21.87s (tests 95%, transform 3%, import 1%)
+
+1 {
+ "menus": [
+  "Type the exact handle: [end_1]",
+  "This person has had another account since. No code was made. Look the handle up again.",
+  "This person has had another account since. No code was made. Look the handle up again.",
+  "A linked code was made."
+ ],
+ "codes": [
+  {
+   "after": "acct_lThV_EvNosMwCeEF7eZfqQwW"
+  }
+ ],
+ "question": [
+  "This account is already closed. Make a linked invitation code for it.",
+  "Closed: 2026-12-27 UTC (by us).",
+  "This account is already closed. Make a linked invitation code for it.",
+  "Closed: 2026-12-27 UTC (by us).",
+  "This account is already closed. Make a linked invitation code for it.",
+  "Closed: 2026-12-27 UTC (by us)."
+ ]
+}
+5 {
+ "actions": [
+  "s1 list",
+  "s1 open_report D0F9",
+  "s2 close_report DWEE",
+  "s1 open_report D0F9",
+  "s1 list"
+ ],
+ "pages": [
+  [
+   "Number to open, n next, p previous, b back: [1]"
+  ],
+  [
+   "Report: other, from a profile, 2026-12-27 01:18 UTC (1 of 2)",
+   "p preserve, s suspend, x ban, c close, m more reports (1), b back: [m]"
+  ],
+  [
+   "Report: other, from a profile, 2026-12-27 01:18 UTC",
+   "p preserve, s suspend, x ban, c close, b back: [b]"
+  ],
+  [
+   "Number to open, n next, p previous, b back: [b]"
+  ]
+ ]
+}
+6 {
+ "status": "closed",
+ "states": [
+  "idle",
+  "running",
+  "done",
+  "closed_no_code"
+ ],
+ "actions": [
+  "s1 list",
+  "s1 close_account"
+ ]
+}
+7 {
+ "closing": {
+  "answer": "done"
+ },
+ "took": 5022,
+ "ban": {
+  "answer": "busy"
+ },
+ "banTook": 2004
+}
+Q2 plain drop before {
+ "hit": true,
+ "menus": [
+  "It is not known whether a code was made; nobody can see it. Make a new one.",
+  "It is not known whether a code was made; nobody can see it. Make a new one."
+ ],
+ "lines": [],
+ "codes": 0,
+ "shown": null
+}
+Q2 plain drop after {
+ "hit": true,
+ "menus": [
+  "It is not known whether a code was made; nobody can see it. Make a new one.",
+  "It is not known whether a code was made; nobody can see it. Make a new one."
+ ],
+ "lines": [
+  "s1 invite"
+ ],
+ "codes": 1,
+ "shown": null
+}
+Q2 linked drop before {
+ "hit": true,
+ "menus": [
+  "It is not known whether a code was made; nobody can see it. Make a new one.",
+  "It is not known whether a code was made; nobody can see it. Make a new one."
+ ],
+ "lines": [],
+ "codes": 0,
+ "shown": null
+}
+Q2 linked drop after {
+ "hit": true,
+ "menus": [
+  "It is not known whether a code was made; nobody can see it. Make a new one.",
+  "It is not known whether a code was made; nobody can see it. Make a new one."
+ ],
+ "lines": [
+  "s1 invite"
+ ],
+ "codes": 1,
+ "shown": null
+}
+Q2 left {
+ "answer": {
+  "answer": "left"
+ },
+ "codes": 0,
+ "lines": []
+}
+Q2 left {
+ "answer": {
+  "answer": "left"
+ },
+ "codes": 0,
+ "lines": []
+}
+Q2 other account {
+ "answers": [
+  "done",
+  "done",
+  "done",
+  "still_living",
+  "still_living",
+  "still_living",
+  "still_living",
+  "still_living"
+ ],
+ "late": "changed",
+ "linked": [
+  "a",
+  "a",
+  "a"
+ ]
+}
+Q4 {
+ "actions": [
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "open_report",
+   null,
+   "report",
+   null
+  ],
+  [
+   "empty_bio",
+   "b",
+   null,
+   null
+  ],
+  [
+   "suspend",
+   "b",
+   null,
+   "rules"
+  ],
+  [
+   "preserve",
+   null,
+   "report",
+   null
+  ],
+  [
+   "close_report",
+   null,
+   "report",
+   null
+  ],
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "lift",
+   "b",
+   null,
+   null
+  ],
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "close_account",
+   "b",
+   null,
+   null
+  ],
+  [
+   "invite",
+   null,
+   null,
+   null
+  ],
+  [
+   "list",
+   null,
+   null,
+   null
+  ],
+  [
+   "invite",
+   null,
+   null,
+   null
+  ],
+  [
+   "invite",
+   null,
+   null,
+   null
+  ]
+ ],
+ "serverLines": 4
+}

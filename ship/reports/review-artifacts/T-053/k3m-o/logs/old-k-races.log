@@ -1,0 +1,136 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3m-o/old/k/own/races.probe.test.ts > closing against ban, deletion by the person and replacement: one truth each time 902ms
+ ✓ ../../../../data/k3m-o/old/k/own/races.probe.test.ts > a second linked code after the first was used and the new account barred, deleted, or is living 326ms
+ ✓ ../../../../data/k3m-o/old/k/own/races.probe.test.ts > banned, then deleted by the person: no code, no closing, and an older handle of the line does not help 56ms
+ ✓ ../../../../data/k3m-o/old/k/own/races.probe.test.ts > two linked codes used at the same moment on two phones, and one used while staff ban or close 792ms
+ ✓ ../../../../data/k3m-o/old/k/own/races.probe.test.ts > blocks from both sides and restrictions go along through two closings, and blocks made after the code 116ms
+ ✓ ../../../../data/k3m-o/old/k/own/races.probe.test.ts > the way back for each state of the line, as `findByHandle` tells it 71ms
+ ✓ ../../../../data/k3m-o/old/k/own/races.probe.test.ts > anything but the word writes nothing: new, close, code 133ms
+ ✓ ../../../../data/k3m-o/old/k/own/races.probe.test.ts > lists while accounts are closed, barred and lifted: total and rows agree 787ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  20:22:37
+   Duration  5.41s (tests 80%, transform 13%, import 6%)
+
+RACES {
+ "ban: close done, other no_living_account, account closed, living 0, log close_account": 3,
+ "delete: close done, other 401, account closed, living 0, log close_account": 5,
+ "replace: close done, other 409, account closed, living 0, log close_account": 8,
+ "suspend: close done, other no_living_account, account closed, living 0, log close_account": 4,
+ "ban: close barred, other done, account banned, living 1, log ban": 6,
+ "delete: close already, other 200, account closed, living 0, log ": 4,
+ "suspend: close barred, other done, account suspended, living 1, log suspend": 5,
+ "replace: close already, other 201, account closed, living 1, log ": 1
+}
+SECOND CODE [
+ [
+  "living",
+  403,
+  "invitation_required",
+  "still_living",
+  [
+   "active"
+  ]
+ ],
+ [
+  "banned",
+  403,
+  "invitation_required",
+  "barred",
+  [
+   "banned"
+  ]
+ ],
+ [
+  "suspended",
+  403,
+  "invitation_required",
+  "barred",
+  [
+   "suspended"
+  ]
+ ],
+ [
+  "deleted",
+  201,
+  "account",
+  "still_living",
+  [
+   "active"
+  ]
+ ],
+ [
+  "closed by us",
+  201,
+  "account",
+  "still_living",
+  [
+   "active"
+  ]
+ ]
+]
+BANNED, THEN DELETED {
+ "old": "barred",
+ "newer": "barred",
+ "close": "barred",
+ "rows": [
+  "closed",
+  "banned"
+ ]
+}
+TWO CODES AT ONCE {
+ "201+403": 16
+}
+BLOCKS {
+ "first": 204,
+ "afterwards": 204,
+ "last": [
+  "late",
+  "blocker"
+ ]
+}
+LOOK UP [
+ [
+  "living",
+  [
+   "active",
+   null,
+   false,
+   false
+  ]
+ ],
+ [
+  "closed by us",
+  [
+   "closed",
+   null,
+   true,
+   false
+  ]
+ ],
+ [
+  "the same handle again",
+  [
+   "active",
+   "active",
+   false,
+   false
+  ]
+ ],
+ [
+  "and banned",
+  [
+   "banned",
+   "banned",
+   false,
+   false
+  ]
+ ]
+]
+LISTS {
+ "shown": 80,
+ "wrong": 0
+}

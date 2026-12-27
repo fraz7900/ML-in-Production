@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "task": "T-053",
+  "verdict": "FAIL",
+  "reviewed_head": "27db3829ac580eaf7a052962ecf2da227924b48d",
+  "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "ae6cd50f-6b08-4498-aa5a-95098fe2ae6e"
+  },
+  "critical_files": [
+    "projects/yaarian/services/backend/src/auth/replace.ts"
+  ],
+  "written_at": "2026-12-27T01:52:22.573588+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "27db3829ac580eaf7a052962ecf2da227924b48d",
+    "base": "bc1f3e4383ae995ed9b912744567564f517d3a51",
+    "summary": "FAIL, on F-T-053-780 alone (Astra's finding, confirmed by my own run). No new finding of mine fails the gate. Decisions about people: in none of my runs was a code stored for a command that was left, or for an account other than the one shown, and no answer lost at a COMMIT was told as a certainty. Audit lines matched what happened, and neither the log nor the server's lines held bio, note, handle or code. New: nine points, one MAJOR that is older than this work (760, the wider cause of F-T-055-435), eight MINOR. 28 planted faults of my own, each proven loaded: 26 turned a test red, 2 did not. Not verified: the whole staff suite, lock scan, typecheck, lint and CI (the orchestrator's), other terminals than tmux, every possible interleaving, the two green faults against the terminal tests, the 720 to 724 list, and 751 and 782 beyond what Astra wrote. The database yaarian_k3mo_test was dropped after every run.",
+    "verdict": "FAIL",
+    "findings": [
+      {
+        "id": "F-T-053-760",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/decisions.ts",
+        "line": 181,
+        "title": "A sentence on how a person is now can contradict the page or list drawn under it (wider cause of F-T-055-435)",
+        "evidence": "[ordinary mistake] K3n: yes, staff could decide wrongly about a person. The sentence comes from one reading, the page from a later one. s1 types suspend, s2 has suspended meanwhile, s3 lifts between the two readings: one page says 'Now: active' and 'Now the person is suspended. Reason: spam.' The list in force: 'In force now: 0.' beside 'Now the person is banned. Reason: spam.' Both also at the base bc1f3e43, so it does not gate. The window is the few milliseconds between two readings, as for 435. K3n names only the bio sentence; the repair belongs in every 'Now ...' sentence of stateLine (173 to 205) and in 289, 334 and 356. The report sentences (199 to 205) have the same shape, by reading only: my probe did not produce a contradiction there.",
+        "test": "data/k3m-o/said.probe.test.ts, cases '435 wider'; logs/said.log, logs/said-base.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-761",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 461,
+        "title": "After a lift that was done, choosing one's own line says the same sentence twice",
+        "evidence": "[ordinary mistake] K3n: yes, with 781 (same cause, one more place). An own line never sets the state to idle, so remember() still sees 'done' of the earlier lift, keeps the short sentence as sticky and shows the long one beside it: 'No decision about it is made here.' and 'That is your own account. No decision about it is made here.' Once at the base.",
+        "test": "data/k3m-o/said.probe.test.ts, case 2; logs/said.log, logs/said-base.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-762",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 403,
+        "title": "m opens the same report again, with a second open_report line and no word why",
+        "evidence": "[ordinary mistake] K3n: later. The page offers 'm more reports (1)'. A colleague closes the other report; m then finds only the report on the screen in the live pair and opens it again: s1 open_report D0F9, s2 close_report DWEE, s1 open_report D0F9. The second line is not false, since the report was read again, but nobody asked for it. The base opened the other, closed report. The test '696: re-reads the report pair after m (closed sibling)' asks only that the closed one is not shown. A sentence 'No other open report.' would do.",
+        "test": "data/k3m-o/people.probe.test.ts, case 5; logs/people.log, logs/people-base.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-763",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 41,
+        "title": "For an older handle of a phone whose newer account is closed too, the advice never works",
+        "evidence": "[missing context] K3n: later. A was closed, B followed on the same phone and was closed. The handle of A leads to 'Type code', and the word always answers 'This person has had another account since. No code was made. Look the handle up again.' The same handle gives the same refusal again. Only the handle of B works, and nothing says so. Nothing wrong is made. k3k row 714 prescribes these words, row 695 wants a way on only where it works; the two rows disagree. The look-up already knows the line, so it could say it before the question.",
+        "test": "data/k3m-o/people.probe.test.ts, case 1; logs/people.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-764",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 183,
+        "title": "Ctrl-C between the word close and the closing does not stop the closing",
+        "evidence": "[ordinary mistake] K3n: later, the closing was confirmed and the last line is true. Left during the second look-up (177), before anything is written, the command still closes the account, which cannot be undone, and then makes no code: status closed, one close_account line, states idle, running, done, closed_no_code. For a code the same question is asked (stillHere, row 711); no rule asks it for a closing. A check of isInterrupted before 183 would do.",
+        "test": "data/k3m-o/people.probe.test.ts, case 6; logs/people.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-765",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/codes.ts",
+        "line": 112,
+        "title": "A closing has no waiting limit of its own",
+        "evidence": "[ordinary mistake] K3n: later, nothing false is said or written. decide.ts says that a decision waits at most 2 s for a lock, all waits together. makeInvitation passes DECISION_BUDGET_MS, closeForPerson does not. With the key of the account held for 5 s the closing waited 5,022 ms and was done; a ban at the same place answered 'busy' after 2,004 ms. The same at the base.",
+        "test": "data/k3m-o/people.probe.test.ts, case 7; logs/people.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-766",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/main.ts",
+        "line": 92,
+        "title": "After a code of which nothing is known, the last line sends staff to look where nothing can be seen",
+        "evidence": "[ordinary mistake] K3n: later. The answer of the COMMIT of a plain or linked code is lost. The menu says rightly 'It is not known whether a code was made; nobody can see it. Make a new one.' After Ctrl-C the last line says 'It is not known whether the last decision was done. Look again in a minute.' No screen shows whether a code exists, so looking again helps nobody (row 695: the way on where it works, also in the last line). The closing with an unknown code has a line of its own (closed_code_unknown), these two have none.",
+        "test": "data/k3m-o/lastline.probe.test.ts, plain and linked, in tmux; logs/lastline.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-767",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/menu.ts",
+        "line": 373,
+        "title": "It could not be read. Nothing is shown. stands twice on the menu",
+        "evidence": "[ordinary mistake] K3n: later, it is true both times. After a refused decision on a report the reading of the report fails, then the reading of the list: report() gives the sentence back as kept text and reports() (304) adds its own. Seen on three menu pages, for each refused answer that keeps only 'Nothing was done.' and for the others when the outage lasts longer. The base joins the two sentences in the same way, by reading.",
+        "test": "data/k3m-o/sweep.probe.test.ts, outages two and long; logs/sweep.log, lines TWICE",
+        "decision": null
+      },
+      {
+        "id": "F-T-053-768",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/staff/report.ts",
+        "line": 82,
+        "title": "Three things no test notices",
+        "evidence": "[ordinary mistake] Tests only. K3n: yes for (a), it is what staff read before they decide about a person. (a) 'close_account' taken out of the earlier decisions of a report: all non-terminal staff tests stay green, so staff would no longer see that we closed an account of this person before. (b) codes.ts: the mark 'wrote' set before the first write, so that a refused code is told as 'not known': green. (c) k3h-missing.test.ts:240, the test named 661, stays green in 5 of 5 runs without the line it is named after (replace.ts:183). The line itself is protected: k3c1b '535 a' turned red in 4 of 4 single runs.",
+        "test": "data/k3m-o/faults.mjs: closing-not-in-decisions, refused-code-is-unsure, number-kept-by-living; plans f1, f4, f6, f8, g1 to g5, resta, restb",
+        "decision": null
+      }
+    ],
+    "previous": [
+      {
+        "id": "F-T-053-780",
+        "status": "open",
+        "evidence": "Confirmed, MAJOR, fails the gate. 'no code was made' stands on 1 of 5 pages. k3k rows 691 and 710 want it through every failed reading.",
+        "test": "old/m/loops 'lost closing reply then failed reads', logs/old-m.log"
+      },
+      {
+        "id": "F-T-053-781",
+        "status": "open",
+        "evidence": "Confirmed. Also for a refused code with not_found: 'The old account is closed. No code was made. Look the handle up again.'",
+        "test": "logs/old-m.log, logs/sweep.log"
+      },
+      {
+        "id": "F-T-053-783",
+        "status": "open",
+        "evidence": "Confirmed.",
+        "test": "old/m/loops 'reader returns'"
+      },
+      {
+        "id": "F-T-053-784",
+        "status": "open",
+        "evidence": "Confirmed.",
+        "test": "old/m/own/terminal 'main menu width corrected after refusal'"
+      },
+      {
+        "id": "F-T-053-785",
+        "status": "open",
+        "evidence": "Confirmed for all four decisions on a report, also for 'It is not known whether it was done.'",
+        "test": "logs/sweep.log, outages one and two, lines LOST"
+      },
+      {
+        "id": "F-T-053-690",
+        "status": "fixed",
+        "evidence": "Also 678.",
+        "test": "old/k/own/truth part 1, old/k/state, old/k/fresh 'staff closing identified'"
+      },
+      {
+        "id": "F-T-053-691",
+        "status": "fixed",
+        "evidence": "Also 710, except for the part named in 780.",
+        "test": "old/k/ack, old/k/own/truth part 2 (21 cases)"
+      },
+      {
+        "id": "F-T-053-692",
+        "status": "fixed",
+        "evidence": "",
+        "test": "old/k/own/tty A, B, I"
+      },
+      {
+        "id": "F-T-053-693",
+        "status": "fixed",
+        "evidence": "",
+        "test": "old/k/own/truth 'lift that worked', old/m/loops 'lift twice Enter'"
+      },
+      {
+        "id": "F-T-053-694",
+        "status": "fixed",
+        "evidence": "",
+        "test": "old/k/own/truth 'another report that is gone, or about the reader'"
+      },
+      {
+        "id": "F-T-053-695",
+        "status": "partly fixed",
+        "evidence": "The three named cases hold. What is left: 763 and 766. The old probe asks for 'type code.', which K3m took away on purpose.",
+        "test": "old/m/own/route, old/k/own/final (red as intended)"
+      },
+      {
+        "id": "F-T-053-696",
+        "status": "fixed",
+        "evidence": "By my own faults near them: closing-not-remembered, old-result-under-new, other-account-closed, last-line-hides-unknown-code, last-line-after-q, all red.",
+        "test": "logs/fault-*.log, logs/child-*.log"
+      },
+      {
+        "id": "F-T-053-711",
+        "status": "fixed",
+        "evidence": "The question moved before the writes turns 711 'plain code, Ctrl-C' red.",
+        "test": "old/k/c/hold, old/k/c/resume, logs/child-asked-before-writes.log"
+      },
+      {
+        "id": "F-T-053-712",
+        "status": "fixed",
+        "evidence": "Also 465.",
+        "test": "old/k/c/hold, old/k/c/resume, old/k/own/tty H, J, old/m/own/terminal 'pending close'"
+      },
+      {
+        "id": "F-T-053-714",
+        "status": "fixed",
+        "evidence": "The code is never linked to the later account; the answer is 'changed'.",
+        "test": "people 'Q2 another account', old/k/ack, old/k/own/races"
+      },
+      {
+        "id": "F-T-053-713",
+        "status": "fixed",
+        "evidence": "Also 715. Not planted again by me: Astra's table names a red test for each.",
+        "test": "k3kstack2-s/mutations.tsv, read only"
+      },
+      {
+        "id": "F-T-053-750",
+        "status": "fixed",
+        "evidence": "",
+        "test": "old/m/own/route"
+      },
+      {
+        "id": "F-T-053-752",
+        "status": "fixed",
+        "evidence": "Same as F-T-055-392.",
+        "test": "old/m/own/pause, old/m/own/terminal"
+      },
+      {
+        "id": "F-T-053-753",
+        "status": "fixed",
+        "evidence": "The code stands once on all pages.",
+        "test": "people Q4, old/m/own/terminal"
+      },
+      {
+        "id": "F-T-053-754",
+        "status": "fixed",
+        "evidence": "Same as F-T-055-394.",
+        "test": "old/m/loops 'decline enter twice', old/m/screen"
+      }
+    ]
+  },
+  "gate_disagrees": true
+}

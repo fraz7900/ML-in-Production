@@ -1,0 +1,124 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/staff/store.test.ts > report results and the staff log > opens, closes and reopens, says what it found, and writes a line only for what happened 49ms
+ ✓ src/staff/store.test.ts > report results and the staff log > lets one of two at the same moment win, and tells the other 159ms
+ ✓ src/staff/store.test.ts > report results and the staff log > does nothing when the log line cannot be written 57ms
+ ✓ src/staff/store.test.ts > report results and the staff log > leaves retention as it was for opened, closed and preserved reports 46ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { closed_at: 'now()' } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { closed_by: ''s1'' } 15ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { outcome: ''no_breach'' } 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 15ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 15ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(3) } 14ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', note: ''open'' } 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(4) } 15ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'now()', …(4) } 15ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { opened_at: 'NULL', …(3) } 15ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a report with { …(4) } 16ms
+ ✓ src/staff/store.test.ts > report results and the staff log > takes the ids that belong to each action 85ms
+ ✓ src/staff/store.test.ts > report results and the staff log > stores every outcome, and leaves the report check unvalidated (F-T-053-213) 67ms
+ ✓ src/staff/store.test.ts > report results and the staff log > has a type that cannot name an account and a report on one line 0ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line suspend with {} 1ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(1) } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line lift with {} 12ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line close_account with {} 14ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line open_report with {} 13ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line close_report with { …(2) } 12ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line reopen_report with { …(1) } 12ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line preserve with { …(2) } 11ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(2) } 12ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line list with { …(1) } 21ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line invite with { …(1) } 12ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line shout with {} 11ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line list with { staff: 'Sam' } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { accountId: 'a handle' } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line preserve with { reportId: 'free text' } 11ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 11ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(2) } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line lift with { …(2) } 8ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line close_account with { …(2) } 8ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { accountId: 'acct_15551234567' } 8ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(1) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line ban with { …(1) } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line open_report with { …(2) } 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line lift with { …(2) } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line list with { reason: 'spam' } 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line list with { staff: 's1000' } 8ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line suspend with { …(2) } 8ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses a line refused with { …(2) } 7ms
+ ✓ src/staff/store.test.ts > report results and the staff log > numbers and times every line itself (F-T-053-207) 24ms
+ ✓ src/staff/store.test.ts > report results and the staff log > closes a report also when the clock stands before its opening (F-T-053-209) 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > never lets out the text of a database error (F-T-053-210) 14ms
+ ✓ src/staff/store.test.ts > report results and the staff log > has a word of its own for a note or an outcome that the database would refuse (F-T-053-228) 8ms
+ ✓ src/staff/store.test.ts > report results and the staff log > works only inside the caller's transaction (F-T-053-212) 21ms
+ ✓ src/staff/store.test.ts > report results and the staff log > has no column for free text 9ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses UPDATE staff_log SET staff = 's2' 10ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses DELETE FROM staff_log 11ms
+ ✓ src/staff/store.test.ts > report results and the staff log > refuses TRUNCATE staff_log 10ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says what a suspension does, takes the typed word only, and says it is done 423ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > bans a suspended person, saying that they are suspended now, with the reason chosen 327ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for minor_safety 288ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for threats_or_violence 302ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers only our rules for self_harm 295ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers adults only for danger to a child alone, and only when its setting is on 335ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > does nothing for a reason that is not offered 291ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > preserves a report after the typed word, and does not offer it again 320ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > lifts from what is in force, saying first whether a reporter has blocked the person 309ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says before a lift that a deleted account is closed for good 275ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > makes no decision about the reader's own account 272ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > decides about the newer account of the person, and says so 349ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > offers nothing against a person with no account 324ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what busy means 324ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_stored means 310ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what already means 350ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what banned means 328ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what no_living_account means 305ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what not_found means 315ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what bad_end means 299ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says in words what call_ending means 335ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after unsure reads again and says what is true now 328ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes a report with a result and a sentence after the typed word, and does not offer it again 377ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no result of the list 292ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with no sentence 314ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with a control sign 314ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > closes nothing with more than 500 characters 351ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing busy in words 320ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_stored in words 313ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing already_closed in words 325ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing not_found in words 343ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > says of a closing unsure in words 364ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers busy when the report is held by another writer 2281ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > answers unsure, never done, when the closing gets no answer from its COMMIT 308ms
+ ✓ src/staff/decisions.test.ts > T-053 K3b2: the decisions of the command > after an unsure preservation says whether the report is preserved 323ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 3 reports: m visits all in time order with X of Y 464ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 5 reports: m visits all in time order with X of Y 453ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line of 12 reports: m visits all in time order with X of Y 619ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 556: flood line still visits all remaining when one is closed and a new one arrives 280ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 557: notice from one report does not stand under the next report opened with m 260ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 558: m with no other report asks again instead of leaving 225ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 559: closing the only line on the last page moves back to the last page that exists 325ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: under 24 columns offers no decisions and prints no names on confirmation 315ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 465: if window narrows before confirmation, confirmation shows no handle 346ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps done notice across failed report and list reads 322ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 573: sustained outage keeps unsure notice across failed report and list reads 289ms
+ ✓ src/staff/k3e-repro.test.ts > T-053 K3e: red reproductions > 577: m asks you_know_them when a new friendship appears after the first report opened 378ms
+ ✓ src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 571: preserve carries closed as well as preserved 317ms
+ ✓ src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 572: suspension after deletion during reason choice discloses the deletion 312ms
+ ✓ src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: in force snapshot does not display an active account as suspended 267ms
+ ✓ src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 574: open reports list and totals come from one snapshot 290ms
+ ✓ src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 575: close refuses a note with no visible text (zero-width joiner) 346ms
+ ✓ src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 576: lift refuses a fresh ban with the same reason after a lift 318ms
+ ✓ src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 546: picks the friendship that ended last when one ended by closing 296ms
+ ✓ src/staff/k3f-repro.test.ts > T-053 K3f: red reproductions > 547: confirmation uses the handle from the pre-confirm re-read 293ms
+
+ Test Files  4 passed (4)
+      Tests  115 passed (115)
+   Start at  20:29:59
+   Duration  26.60s (tests 93%, import 4%, transform 3%)
+

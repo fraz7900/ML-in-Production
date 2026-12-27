@@ -1,0 +1,17 @@
+{
+  "head": "27db3829ac580eaf7a052962ecf2da227924b48d",
+  "base": "e1f5619757274d937ef7a25bcae25e8f855d8d4d",
+  "summary": "PASS for the bio part. No new finding, so no id of 396 to 399 is used. F-T-055-435 is there at my own base e1f56197 as well, so it is pre-existing and does not gate; it should be repaired in K3n. Its cause is wider than the bio: F-T-053-760. The bio of a deleted account, of a newer account and a text written meanwhile are not emptied or shown. Not verified: the whole staff suite, lock scan, typecheck, lint and CI; other terminals than tmux; every interleaving; that PERSON_READS and the mobile texts agree was compared by reading.",
+  "verdict": "PASS",
+  "findings": [],
+  "previous": [
+    { "id": "F-T-055-435", "status": "open", "evidence": "[ordinary mistake] MAJOR, pre-existing against e1f56197. K3n: yes, staff could decide wrongly about a person. 'Bio now: none.' and 'Now the bio has other text.' on one page, at the head and at the base (base files proven loaded). Wider cause: F-T-053-760.", "test": "data/k3m-o/bio435.probe.test.ts, logs/bio435-head.log, logs/bio435-base.log" },
+    { "id": "F-T-055-320", "status": "partly fixed", "evidence": "Also 331. 'The decision is about the newer account' is said only after a decision. The sentence on other text is wrong only in the case of 435.", "test": "old/k/own/truth part 4, old/m/notice" },
+    { "id": "F-T-055-330", "status": "fixed", "evidence": "After a lost answer no page says that nothing was done about that decision: account deleted, bio empty, changed or the same.", "test": "old/k/state (3 cases), old/k/fresh 'unknown empty followed by deletion', old/k/ack" },
+    { "id": "F-T-055-332", "status": "fixed", "evidence": "The account shown is bound to the write: without it, 182 and 320 turn red.", "test": "logs/g1.log, logs/g2.log (bio-of-newer-account)" },
+    { "id": "F-T-055-392", "status": "fixed", "evidence": "", "test": "old/m/own/pause (6 cases)" },
+    { "id": "F-T-055-393", "status": "fixed", "evidence": "After Enter only what happened is kept.", "test": "old/m/notice, old/m/screen, logs/sweep.log" },
+    { "id": "F-T-055-394", "status": "fixed", "evidence": "", "test": "old/m/loops 'decline enter twice', old/m/screen 'decline'" },
+    { "id": "F-T-055-82", "status": "fixed", "evidence": "Each of the five named faults, planted alone, turns bio-opener-missing.test.ts red.", "test": "logs/fault-limit-not-for-null.log, -limit-by-the-minute, -bio-with-a-call, -unknown-prompt-throws, -opener-language-lost" }
+  ]
+}

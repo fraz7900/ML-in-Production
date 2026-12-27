@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit 168ms
+ × src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > bio-with-a-call: reporting a call does not copy the target bio into reports 190ms
+   → expected 500 to be 204 // Object.is equality
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > unknown-prompt-throws: GET /v1/friendships survives an unknown opener prompt id
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > opener-language-lost: accept forwards intro_language and intro_interest to friendships insert
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (4)
+   Start at  20:42:07
+   Duration  2.52s (tests 59%, transform 26%, import 15%)
+
+stderr | src/bio-opener-missing.test.ts
+LOADED bio-with-a-call
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > bio-with-a-call: reporting a call does not copy the target bio into reports
+AssertionError: expected 500 to be 204 // Object.is equality
+
+- Expected
++ Received
+
+- 204
++ 500
+
+ ❯ src/bio-opener-missing.test.ts:60:30
+     58|       targetAccountId: b.accountId, category: "other", context: "call",
+     59|     });
+     60|     expect(reply.statusCode).toBe(204);
+       |                              ^
+     61|     const rows = await sql("SELECT context, bio FROM reports WHERE tar…
+     62|     expect(rows).toEqual([{ context: "call", bio: null }]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

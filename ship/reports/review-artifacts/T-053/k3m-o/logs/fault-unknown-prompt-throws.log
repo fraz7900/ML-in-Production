@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit 165ms
+ ✓ src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > bio-with-a-call: reporting a call does not copy the target bio into reports 189ms
+ × src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > unknown-prompt-throws: GET /v1/friendships survives an unknown opener prompt id 72ms
+   → expected 500 to be 200 // Object.is equality
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > opener-language-lost: accept forwards intro_language and intro_interest to friendships insert
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (4)
+   Start at  20:42:10
+   Duration  2.59s (tests 60%, transform 26%, import 14%)
+
+stderr | src/bio-opener-missing.test.ts
+LOADED unknown-prompt-throws
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > unknown-prompt-throws: GET /v1/friendships survives an unknown opener prompt id
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ src/bio-opener-missing.test.ts:80:30
+     78|     await sql("UPDATE friendships SET opener_language = 'en' WHERE id …
+     79|     const after = await people.send("GET", "/v1/friendships", a);
+     80|     expect(after.statusCode).toBe(200);
+       |                              ^
+     81|     expect(after.json().items[0]).not.toHaveProperty("opener");
+     82|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

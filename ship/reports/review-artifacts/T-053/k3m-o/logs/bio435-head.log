@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × ../../../../data/k3m-o/bio435.probe.test.ts > the bio changes under the word, and is emptied between the sentence and the page 1368ms
+   → expected 'Bio now: none. It changed meanwhile. …' not to match /Now the bio has other text/
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  20:20:54
+   Duration  2.54s (tests 56%, transform 30%, import 14%)
+
+435 ["Bio now: none.","It changed meanwhile. Nothing was done.","Now the bio has other text."]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3m-o/bio435.probe.test.ts > the bio changes under the word, and is emptied between the sentence and the page
+AssertionError: expected 'Bio now: none. It changed meanwhile. …' not to match /Now the bio has other text/
+
+- Expected:
+/Now the bio has other text/
+
++ Received:
+"Bio now: none. It changed meanwhile. Nothing was done. Now the bio has other text."
+
+ ❯ ../../../../data/k3m-o/bio435.probe.test.ts:27:32
+     25|     say("435", said);
+     26|     expect(connections).toBeGreaterThan(2);
+     27|     expect(said.join(" ")).not.toMatch(/Now the bio has other text/);
+       |                                ^
+     28|   } finally {
+     29|     await k.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

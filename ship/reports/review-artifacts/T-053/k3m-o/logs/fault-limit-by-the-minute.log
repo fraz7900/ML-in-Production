@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit 83ms
+   → expected 60 to be 3600 // Object.is equality
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > bio-with-a-call: reporting a call does not copy the target bio into reports
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > unknown-prompt-throws: GET /v1/friendships survives an unknown opener prompt id
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > opener-language-lost: accept forwards intro_language and intro_interest to friendships insert
+
+ Test Files  1 failed (1)
+      Tests  1 failed (4)
+   Start at  20:42:05
+   Duration  2.36s (tests 55%, transform 28%, import 17%)
+
+stderr | src/bio-opener-missing.test.ts
+LOADED limit-by-the-minute
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit
+AssertionError: expected 60 to be 3600 // Object.is equality
+
+- Expected
++ Received
+
+- 3600
++ 60
+
+ ❯ src/bio-opener-missing.test.ts:46:26
+     44|     expect(check).toHaveBeenCalledWith("bioWrites", a.accountId);
+     45|     const bioEval = evalSpy.mock.calls.find((call) => String(call[2]).…
+     46|     expect(bioEval?.[3]).toBe(3_600);
+       |                          ^
+     47|     const statuses: number[] = [];
+     48|     for (let i = 0; i < 20; i++) statuses.push((await put(a, { bio: nu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,158 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ ../../../../data/k3m-o/old/m/own/route.probe.test.ts > route closed again 1813ms
+ ✓ ../../../../data/k3m-o/old/m/own/route.probe.test.ts > route after 1414ms
+ ✓ ../../../../data/k3m-o/old/m/own/route.probe.test.ts > route another 1266ms
+ ✓ ../../../../data/k3m-o/old/m/own/route.probe.test.ts > route decision 1753ms
+ ✓ ../../../../data/k3m-o/old/m/own/route.probe.test.ts > route report 1666ms
+ ✓ ../../../../data/k3m-o/old/m/own/pause.probe.test.ts > pause same 2790ms
+ ✓ ../../../../data/k3m-o/old/m/own/pause.probe.test.ts > pause changed 2402ms
+ ✓ ../../../../data/k3m-o/old/m/own/pause.probe.test.ts > pause reading 2555ms
+ ✓ ../../../../data/k3m-o/old/m/own/pause.probe.test.ts > pause reading resized 2720ms
+ ✓ ../../../../data/k3m-o/old/m/own/pause.probe.test.ts > pause confirm 2645ms
+ ✓ ../../../../data/k3m-o/old/m/own/pause.probe.test.ts > pause confirm resized 2778ms
+ ✓ ../../../../data/k3m-o/old/m/own/terminal.probe.test.ts > plain main, code survives resumes once, clears, menu with notice refreshes 4419ms
+ ✓ ../../../../data/k3m-o/old/m/own/terminal.probe.test.ts > pending close width 120 prefix 'clo' rest se 1556ms
+ ✓ ../../../../data/k3m-o/old/m/own/terminal.probe.test.ts > pending close width 120 prefix '' rest close 1683ms
+ ✓ ../../../../data/k3m-o/old/m/own/terminal.probe.test.ts > pending close width 86 prefix 'clo' rest close 1683ms
+ ✓ ../../../../data/k3m-o/old/m/own/terminal.probe.test.ts > pending close width 86 prefix '' rest close 1532ms
+ × ../../../../data/k3m-o/old/m/own/terminal.probe.test.ts > main menu width corrected after refusal 1793ms
+   → expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Window is too narrow'
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 16 passed (17)
+   Start at  20:22:43
+   Duration  41.95s (tests 96%, import 3%, transform 2%)
+
+closed again {
+ "before": "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nA colleague has closed this account meanwhile. Nothing was done. Look the handle up again in Somebody lost their phone.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>",
+ "end": "That account was closed already. Nothing was done. Look the handle up again in Somebody lost their phone. code 130 shell$",
+ "retry": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [4]",
+  "Type the exact handle: [end_1]",
+  "",
+  "This account is already closed. Make a linked invitation code for it.",
+  "│ end_1",
+  "Account since: 2026-12-27 UTC.",
+  "Closed: 2026-12-27 UTC (by us).",
+  "Only go on if you know this person and they asked you themselves.",
+  "Friends and chats do not come back. Blocks and call restrictions carry over with the linked code.",
+  "Type code to do it, or anything else to go back: [code]",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "This person has had another account since. No code was made. Look the handle up again.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ]
+}
+after {
+ "before": "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nA colleague has closed this account meanwhile. Nothing was done. Look the handle up again in Somebody lost their phone.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>",
+ "end": "That account was closed already. Nothing was done. Look the handle up again in Somebody lost their phone. code 130 shell$",
+ "retry": [
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [4]",
+  "Type the exact handle: [end_3]",
+  "<clear>",
+  "Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.",
+  "That account is closed, and this person already has a newer living account.",
+  "1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave",
+  "> [q]"
+ ]
+}
+another code 130 shell$
+decision The last decision was done. code 130 shell$
+report That account was closed already. Nothing was done. Look the handle up again in Somebody lost their phone. code 130 shell$
+same {"resumed":"Press Enter to read the page again."}
+same {"after":"Report: other, from a profile, 2026-12-27 01:22 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_1\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+changed {"resumed":"Press Enter to read the page again."}
+changed {"after":"Report: other, from a profile, 2026-12-27 01:22 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_3\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+reading {"resumed":"Press Enter to read the page again."}
+reading {"after":"Report: other, from a profile, 2026-12-27 01:23 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_5\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+reading resized {"resumed":"Press Enter to read the page again."}
+reading resized {"after":"Report: other, from a profile, 2026-12-27 01:23 UTC\nWords of the reporter:\n(no text)\nNo friendship between the two is stored.\nThe reporter has blocked the reported person: no.\n\nReported person:\nThis account is closed. If the person has registered again, that is not seen here.\nInterests and languages of the reported account:\n│ music\n│ en\nBio now: not shown.\nReported account made: 0 h ago\nNow: closed\nThe person has deleted this account.\nOther reports about this person: 0, by 0 other people; 0 by this reporter.\nOf the other reports, closed as no breach: 0, as false: 0.\nEarlier decisions: none\n\nReporter:\n│ end_7\nReports by this person: 1 about 1 person; closed as no breach: 0, as false: 0.\np preserve, c close, b back:"}
+confirm {"resumed":"Press Enter to read the page again."}
+confirm {"after":"Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nNothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>"}
+confirm resized {"resumed":"Press Enter to read the page again."}
+confirm resized {"after":"Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.\nNothing was done.\n1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave\n>"}
+width Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
+Window is too narrow (under 24 columns). Make it wider to read reports.
+1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
+>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3m-o/old/m/own/terminal.probe.test.ts > main menu width corrected after refusal
+AssertionError: expected 'Protection off: STAFF_ACCOUNT is not …' not to contain 'Window is too narrow'
+
+- Expected
++ Received
+
+- Window is too narrow
++ Protection off: STAFF_ACCOUNT is not set, so reports about you are not hidden.
++ Window is too narrow (under 24 columns). Make it wider to read reports.
++ 1 open reports   2 in force now   3 Make an invitation code   4 Somebody lost their phone   q leave
++ >
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+
+ ❯ ../../../../data/k3m-o/old/m/own/terminal.probe.test.ts:77:22
+     75|  key("Enter");await delay(400)
+     76|  say("width",shown().trim())
+     77|  expect(shown()).not.toContain("Window is too narrow")
+       |                      ^
+     78| })
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

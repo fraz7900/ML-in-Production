@@ -1,0 +1,116 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit 68ms
+   → expected "check" to be called with arguments: [ 'bioWrites', …(1) ]
+
+Received:
+
+  1st check call:
+
+  [
+-   "bioWrites",
+-   "acct_Gww0CKy0Qm6OXbM54WhyUTtG",
++   "registerGlobal",
++   "all",
+  ]
+
+  2nd check call:
+
+  [
+-   "bioWrites",
+-   "acct_Gww0CKy0Qm6OXbM54WhyUTtG",
++   "register",
++   "7cae51c7-afc2-4632-9f7c-b8f6e4d0e616",
+  ]
+
+  3rd check call:
+
+  [
+-   "bioWrites",
+-   "acct_Gww0CKy0Qm6OXbM54WhyUTtG",
++   "registerGlobal",
++   "all",
+  ]
+
+  4th check call:
+
+  [
+-   "bioWrites",
+-   "acct_Gww0CKy0Qm6OXbM54WhyUTtG",
++   "register",
++   "0375b49b-6dc9-4d91-849c-ba4292919822",
+  ]
+
+
+Number of calls: 4
+
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > bio-with-a-call: reporting a call does not copy the target bio into reports
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > unknown-prompt-throws: GET /v1/friendships survives an unknown opener prompt id
+ · src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > opener-language-lost: accept forwards intro_language and intro_interest to friendships insert
+
+ Test Files  1 failed (1)
+      Tests  1 failed (4)
+   Start at  20:42:02
+   Duration  2.42s (tests 51%, transform 30%, import 19%)
+
+stderr | src/bio-opener-missing.test.ts
+LOADED limit-not-for-null
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/bio-opener-missing.test.ts > T-055 F-T-055-82: five missing fault checks (requires compose) > limit-not-for-null & limit-by-the-minute: null bio counts against the 1-hour bioWrites limit
+AssertionError: expected "check" to be called with arguments: [ 'bioWrites', …(1) ]
+
+Received:
+
+  1st check call:
+
+  [
+-   "bioWrites",
+-   "acct_Gww0CKy0Qm6OXbM54WhyUTtG",
++   "registerGlobal",
++   "all",
+  ]
+
+  2nd check call:
+
+  [
+-   "bioWrites",
+-   "acct_Gww0CKy0Qm6OXbM54WhyUTtG",
++   "register",
++   "7cae51c7-afc2-4632-9f7c-b8f6e4d0e616",
+  ]
+
+  3rd check call:
+
+  [
+-   "bioWrites",
+-   "acct_Gww0CKy0Qm6OXbM54WhyUTtG",
++   "registerGlobal",
++   "all",
+  ]
+
+  4th check call:
+
+  [
+-   "bioWrites",
+-   "acct_Gww0CKy0Qm6OXbM54WhyUTtG",
++   "register",
++   "0375b49b-6dc9-4d91-849c-ba4292919822",
+  ]
+
+
+Number of calls: 4
+
+ ❯ src/bio-opener-missing.test.ts:44:19
+     42|     const [a] = await two();
+     43|     expect((await put(a, { bio: null })).statusCode).toBe(200);
+     44|     expect(check).toHaveBeenCalledWith("bioWrites", a.accountId);
+       |                   ^
+     45|     const bioEval = evalSpy.mock.calls.find((call) => String(call[2]).…
+     46|     expect(bioEval?.[3]).toBe(3_600);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

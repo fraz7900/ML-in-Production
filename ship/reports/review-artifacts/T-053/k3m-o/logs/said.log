@@ -1,0 +1,64 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × ../../../../data/k3m-o/said.probe.test.ts > 2 a lift that was done, then one's own line 1272ms
+   → expected false to be true // Object.is equality
+ ✓ ../../../../data/k3m-o/said.probe.test.ts > 435 wider: a person's state beside the fresh page (lifted before connection 2) 1153ms
+ × ../../../../data/k3m-o/said.probe.test.ts > 435 wider: a person's state beside the fresh page (lifted before connection 3) 1199ms
+   → expected true to be false // Object.is equality
+ ✓ ../../../../data/k3m-o/said.probe.test.ts > 435 wider: a report's state beside the fresh page 1110ms
+ ✓ ../../../../data/k3m-o/said.probe.test.ts > 435 wider: the list of what is in force beside the sentence 1055ms
+ ✓ ../../../../data/k3m-o/said.probe.test.ts > 4 after an unknown closing, 3 and then Ctrl-C: the states main.ts gets 943ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  20:18:45
+   Duration  7.48s (tests 91%, transform 6%, import 3%)
+
+2 [[],["Your own account. No decision about it is made here."],["Your own account. No decision about it is made here.","Done."],["Your own account. No decision about it is made here.","No decision about it is made here.","That is your own account. No decision about it is made here."],["Your own account. No decision about it is made here.","No decision about it is made here."],["Your own account. No decision about it is made here.","No decision about it is made here."],[],[]]
+435 person 2 ["Now: active","It changed meanwhile. Nothing was done.","Now the person is active."]
+435 person 3 ["Now: active","It changed meanwhile. Nothing was done.","Now the person is suspended. Reason: spam."]
+435 report ["Report: other, from a profile, 2026-12-27 01:18 UTC","It is not known whether it was done. Look again in a minute.","Now the report is not closed. It is not preserved."]
+435 list ["","In force now: 0. Page 1.","Type the number of a line to lift it.","","It changed meanwhile. Nothing was done.","Now the person is banned. Reason: spam.","n next, p previous, b back: [b]",""]
+4 ["idle","running","not_known","idle"]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3m-o/said.probe.test.ts > 2 a lift that was done, then one's own line
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ ../../../../data/k3m-o/said.probe.test.ts:31:128
+     29|   const said = pages(out).map((page) => page.split("\n").filter((line)…
+     30|   say("2", said);
+     31|   expect(said.every((page) => page.filter((line) => line.startsWith("T…
+       |                                                                                                                                ^
+     32| });
+     33|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  ../../../../data/k3m-o/said.probe.test.ts > 435 wider: a person's state beside the fresh page (lifted before connection 3)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ ../../../../data/k3m-o/said.probe.test.ts:43:82
+     41|   const page = pages(out).filter((one) => one.includes("Now: ")).at(-1…
+     42|   say(`435 person ${nth}`, page.split("\n").filter((line) => /^Now: |N…
+     43|   expect(/Now the person is suspended/.test(page) && /^Now: active/m.t…
+       |                                                                                  ^
+     44| });
+     45|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

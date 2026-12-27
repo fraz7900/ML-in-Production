@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ ../../../../data/k3m-o/sweep.probe.test.ts > sweep, outage none
+ ↓ ../../../../data/k3m-o/sweep.probe.test.ts > sweep, outage one
+ ↓ ../../../../data/k3m-o/sweep.probe.test.ts > sweep, outage two
+ ↓ ../../../../data/k3m-o/sweep.probe.test.ts > sweep, outage long
+
+ Test Files  1 failed (1)
+      Tests  4 skipped (4)
+   Start at  20:20:51
+   Duration  2.38s (tests 46%, transform 36%, import 18%)
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 clean-text.ts
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 screens.ts
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 store.ts
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 tell.ts
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 decide.ts
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 read.ts
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 decisions.ts
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 report.ts
+
+stderr | ../../../../data/k3m-o/sweep.probe.test.ts
+LOADED bc1f3e43 menu.ts
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/k3m-o/sweep.probe.test.ts [ ../../../../data/k3m-o/sweep.probe.test.ts ]
+TypeError: decisionsOn(...).closeAccount is not a function
+ ❯ ../../../../data/k3m-o/sweep.probe.test.ts:20:38
+     18|   await k.people.send("POST", "/v1/reports", a!, { targetAccountId: b!…
+     19|   await decisionsOn(k.command, "s9").ban(barred!.accountId, "rules");
+     20|   await decisionsOn(k.command, "s9").closeAccount(closed!.accountId);
+       |                                      ^
+     21| });
+     22| afterAll(async () => { await k?.close(); });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
