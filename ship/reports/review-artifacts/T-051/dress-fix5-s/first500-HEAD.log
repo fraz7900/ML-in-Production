@@ -1,0 +1,103 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/services/backend
+
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one that arrives while the server closes, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > leaves no socket after many refused upgrades, and stops soon
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: a long answer that is never read
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: no answer at all
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > 471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable with a 0 ms reuse delay 527ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable with a 300 ms reuse delay 738ms
+   → expected +0 to be 1 // Object.is equality
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops when such a packet arrives while the server closes
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered with a 0 ms reuse delay 1163ms
+   → expected +0 to be 1 // Object.is equality
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered with a 300 ms reuse delay 1451ms
+   → expected +0 to be 1 // Object.is equality
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > sends the whole of a long answer to a slow reader, past the time limit
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > does not let that limit touch an answer under way
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops although a request never ends, for Node's own check stops at the close (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > takes the timer of the cut away after the close (F-T-051-144)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133)
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done
+ ↓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed | 34 skipped (38)
+   Start at  12:27:10
+   Duration  5.93s (tests 84%, transform 9%, import 6%)
+
+fault_loaded=first500
+stderr | src/upgrade.test.ts
+LOADED first500 app.ts
+
+stderr | src/upgrade.test.ts
+TEST HEAD first500 upgrade.test.ts e0ccce32b196bd7782ef409f2e6288d22954ee906ca1da19dfd7fa1e1491fdca
+
+fault_ran=first500 gone=true
+fault_ran=first500 gone=false
+fault_ran=first500 gone=false
+fault_ran=first500 gone=false
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable with a 300 ms reuse delay
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/upgrade.test.ts:255:29
+    253|     expect(await within(app, 300, answered, (value) => value)).toBe(tr…
+    254|     await pause(300);
+    255|     expect(await held(app)).toBe(1);
+       |                             ^
+    256|   });
+    257|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered with a 0 ms reuse delay
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered with a 300 ms reuse delay
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/upgrade.test.ts:308:29
+    306|     expect(await within(app, 1_000, switched, (value) => value)).toBe(…
+    307|     await pause(1_000);
+    308|     expect(await held(app)).toBe(1);
+       |                             ^
+    309|   });
+    310|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
