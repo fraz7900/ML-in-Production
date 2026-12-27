@@ -332,6 +332,7 @@ export class SafetyOutbox implements ScopeOwned {
     if (request.kind === "report") this.toBox((item) => item.request.kind === "report" && keyOf(item.request) !== key);
     // A call's own message stays until the result: its Report and Block are shown only while it stands.
     else this.said = this.said.filter((item) => item.gen !== undefined || keyOf(item.request) !== key);
+    if (this.closed) return 0;
     this.older.delete(key);
     this.written.set(key, this.clock + 1);
     return this.attempt(request);
@@ -496,7 +497,6 @@ export class SafetyOutbox implements ScopeOwned {
 
   close(): void {
     this.closed = true;
-    this.reportOnWay = false;
     this.stopEvents();
     this.stopLate();
     this.stopWatchingCall();
@@ -513,6 +513,7 @@ export class SafetyOutbox implements ScopeOwned {
     // The retry notices publish synchronously and a listener can close the box.
     if (this.closed) return;
     const since = this.attempt(request);
+    if (this.closed) return;
     const key = keyOf(request);
     const marks = { at: this.written.get(key), open: this.refused.get(key) === false };
     let accepted = true;
