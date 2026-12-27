@@ -1,0 +1,54 @@
+start 01:36:04
+ 01:36:04 up 3 days,  2:58,  1 user,  load average: 5.70, 5.22, 3.68
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing 6877ms
+ × src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat 6472ms
+   → expected { unmarked: false, messages: +0 } to deeply equal { unmarked: true, messages: 3 }
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours 4829ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours 3972ms
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 8 skipped (12)
+   Start at  01:36:04
+   Duration  23.46s (tests 95%, transform 3%, import 2%)
+
+end 01:36:28
+exit 1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat
+AssertionError: expected { unmarked: false, messages: +0 } to deeply equal { unmarked: true, messages: 3 }
+
+- Expected
++ Received
+
+  {
+-   "messages": 3,
+-   "unmarked": true,
++   "messages": 0,
++   "unmarked": false,
+  }
+
+ ❯ src/safety/erase/f7-clock.test.ts:120:32
+    118|     expect(await round()).toEqual([]);
+    119|     expect(await line()).toBe(before);
+    120|     expect(await young.kept()).toEqual(intact);
+       |                                ^
+    121|     expect(await due.kept()).toEqual(erased);
+    122|   });
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:114:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

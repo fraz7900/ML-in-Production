@@ -1,0 +1,12 @@
+01:36:04 r6: RED git=clean pauses=0 1 failed | 11 skipped (12)
+    f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal
+    AssertionError: expected [ 'erase_failed' ] to deeply equal []
+
+01:36:12 r7: GREEN git=clean pauses=0 1 passed | 11 skipped (12)
+
+01:36:19 qp: GREEN git=clean pauses=1 1 passed | 11 skipped (12)
+
+01:36:28 qq: RED git=clean pauses=3 1 failed | 11 skipped (12)
+    f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal
+    Error: The intended lock overlap was never observed in three fresh fixtures
+

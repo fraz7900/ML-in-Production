@@ -1,0 +1,43 @@
+start 01:37:21
+ 01:37:21 up 3 days,  2:59,  1 user,  load average: 5.01, 5.20, 3.81
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × src/safety/erase/f6b-hold.test.ts > F6b Part 2 static guards (550/538/539, 589/606) > flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception) 52ms
+   → expected [ …(2) ] to deeply equal [ 'staff/read.ts' ]
+ ↓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > enforces exact microsecond boundary for report (message and call) and chat step (556/563)
+ ↓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564)
+ ↓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579)
+ ↓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6b-hold.test.ts > F6b Part 2 static guards (550/538/539, 589/606) > flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception)
+AssertionError: expected [ …(2) ] to deeply equal [ 'staff/read.ts' ]
+
+- Expected
++ Received
+
+  [
++   "safety/erase/test-f7-story.ts",
+    "staff/read.ts",
+  ]
+
+ ❯ src/safety/erase/f6b-hold.test.ts:53:21
+     51|       }
+     52|     }
+     53|     expect(matches).toEqual(["staff/read.ts"]);
+       |                     ^
+     54|   });
+     55| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  01:37:21
+   Duration  1.34s (transform 64%, import 32%, tests 4%)
+
+end 01:37:22
+exit 1

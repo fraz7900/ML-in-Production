@@ -1,0 +1,67 @@
+start 01:42:18
+ 01:42:18 up 3 days,  3:04,  1 user,  load average: 1.81, 3.95, 3.75
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through 1075ms
+ × src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through 3764ms
+   → The intended lock overlap was never observed in three fresh fixtures
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through 1106ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal 1158ms
+ × src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 1113ms
+   → expected [ 'erase_failed' ] to deeply equal []
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages 1151ms
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed | 6 skipped (12)
+   Start at  01:42:19
+   Duration  10.17s (tests 93%, transform 4%, import 3%)
+
+end 01:42:29
+exit 1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through
+Error: The intended lock overlap was never observed in three fresh fixtures
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+    232|     if (await attempt()) return;
+    233|   }
+    234|   throw new Error("The intended lock overlap was never observed in thr…
+       |         ^
+    235| }
+    236|
+ ❯ src/safety/erase/f7-clock.test.ts:239:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal
+AssertionError: expected [ 'erase_failed' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_failed",
++ ]
+
+ ❯ src/safety/erase/f7-clock.test.ts:317:21
+    315|       }
+    316|     }
+    317|     expect(outcome).toEqual(first === "report" ? accepted : []);
+       |                     ^
+    318|     if (!overlapped) return false;
+    319|     expect(await due.kept()).toEqual(erased);
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:232:9
+ ❯ src/safety/erase/f7-clock.test.ts:280:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

@@ -1,0 +1,42 @@
+start 01:36:28
+ 01:36:28 up 3 days,  2:58,  1 user,  load average: 6.31, 5.43, 3.79
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal
+ × src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 6541ms
+   → The intended lock overlap was never observed in three fresh fixtures
+ ↓ src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  01:36:28
+   Duration  7.40s (tests 89%, transform 7%, import 3%)
+
+end 01:36:36
+exit 1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal
+Error: The intended lock overlap was never observed in three fresh fixtures
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+    232|     if (await attempt()) return;
+    233|   }
+    234|   throw new Error("The intended lock overlap was never observed in thr…
+       |         ^
+    235| }
+    236|
+ ❯ src/safety/erase/f7-clock.test.ts:280:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,51 @@
+start 01:34:18
+ 01:34:18 up 3 days,  2:56,  1 user,  load average: 5.20, 5.04, 3.44
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ × src/safety/erase/f7-pairs.test.ts > F7 case 8: no pair writes before or after erasure 7426ms
+   → POST /v1/calls/call_68ixr-B9G_3JyTUDTuePDjhi/actions changed pair data: expected [ …(11) ] to deeply equal [ …(11) ]
+ ✓ src/safety/erase/f7-pairs.test.ts > F7 case 8: blocking stops tokens for a previously accepted call 1415ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  01:34:18
+   Duration  9.65s (tests 92%, transform 5%, import 3%)
+
+end 01:34:27
+exit 1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-pairs.test.ts > F7 case 8: no pair writes before or after erasure
+AssertionError: POST /v1/calls/call_68ixr-B9G_3JyTUDTuePDjhi/actions changed pair data: expected [ …(11) ] to deeply equal [ …(11) ]
+
+- Expected
++ Received
+
+@@ -26,11 +26,11 @@
+    ],
+    [],
+    [],
+    [
+      {
+-       "row": "{\"id\":\"call_68ixr-B9G_3JyTUDTuePDjhi\",\"friendship_id\":\"fshp_o-z5y4MKNJtspUeHEn0Bes3F\",\"caller\":\"acct_o7se5oGtg7JOLND95vp_93wz\",\"callee\":\"acct_BVsAStkSGn2NFXWC2owGzK_J\",\"state\":\"ringing\",\"created_at\":\"2026-12-25T05:34:22.141+00:00\",\"ring_expires_at\":\"2026-12-25T05:35:22.141+00:00\",\"accepted_at\":null,\"room_ready_at\":null,\"room_retry_at\":\"2026-12-27T06:34:22.141948+00:00\",\"room_provisioned_once\":false,\"latest_token_exp_at\":null,\"room_nonce\":null,\"room_sid\":null,\"accept_session_digest\":null,\"kind\":\"friend\",\"talk_request_id\":null,\"talk_request_expected_status\":null,\"planned_end_at\":null,\"ended_at\":null,\"end_kind\":null}",
++       "row": "{\"id\":\"call_68ixr-B9G_3JyTUDTuePDjhi\",\"friendship_id\":\"fshp_o-z5y4MKNJtspUeHEn0Bes3F\",\"caller\":\"acct_o7se5oGtg7JOLND95vp_93wz\",\"callee\":\"acct_BVsAStkSGn2NFXWC2owGzK_J\",\"state\":\"expired\",\"created_at\":\"2026-12-25T05:34:22.141+00:00\",\"ring_expires_at\":\"2026-12-25T05:35:22.141+00:00\",\"accepted_at\":null,\"room_ready_at\":null,\"room_retry_at\":\"2026-12-27T06:34:22.141948+00:00\",\"room_provisioned_once\":false,\"latest_token_exp_at\":null,\"room_nonce\":null,\"room_sid\":null,\"accept_session_digest\":null,\"kind\":\"friend\",\"talk_request_id\":null,\"talk_request_expected_status\":null,\"planned_end_at\":null,\"ended_at\":null,\"end_kind\":null}",
+      },
+      {
+        "row": "{\"id\":\"call_qmDUPCRYin6DnwkhzwsmDjKv\",\"friendship_id\":\"fshp_o-z5y4MKNJtspUeHEn0Bes3F\",\"caller\":\"acct_o7se5oGtg7JOLND95vp_93wz\",\"callee\":\"acct_BVsAStkSGn2NFXWC2owGzK_J\",\"state\":\"declined\",\"created_at\":\"2026-12-25T05:34:20.036+00:00\",\"ring_expires_at\":\"2026-12-25T05:35:20.036+00:00\",\"accepted_at\":null,\"room_ready_at\":null,\"room_retry_at\":\"2026-12-27T06:34:20.03684+00:00\",\"room_provisioned_once\":false,\"latest_token_exp_at\":null,\"room_nonce\":null,\"room_sid\":null,\"accept_session_digest\":null,\"kind\":\"friend\",\"talk_request_id\":null,\"talk_request_expected_status\":null,\"planned_end_at\":null,\"ended_at\":null,\"end_kind\":null}",
+      },
+    ],
+
+ ❯ src/safety/erase/f7-pairs.test.ts:71:70
+     69|         expect(reply.statusCode, `${method} ${path} returned ${reply.b…
+     70|         expect(reply.statusCode, `${method} ${path} rejected the test …
+     71|         expect(await state(), `${method} ${path} changed pair data`).t…
+       |                                                                      ^
+     72|       }
+     73|     }
+ ❯ withStory src/safety/erase/test-f7-story.ts:35:5
+ ❯ src/safety/erase/f7-pairs.test.ts:12:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

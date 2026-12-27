@@ -1,0 +1,29 @@
+start 01:43:00
+ 01:43:00 up 3 days,  3:05,  1 user,  load average: 1.44, 3.58, 3.63
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > the real sources pass, and the judged route exists 1681ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects the restored legacy helper (lockAccounts, the account FOR UPDATE helper) 923ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects the restored account key share (shareAccountRows, S5d-2) 808ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that adds an account FOR UPDATE statement after the keys 796ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route without the pair keys 808ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that takes P exclusive 890ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a route that reads the accounts before the keys 952ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK TABLE calls IN ROW SHARE MODE after the keys 891ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK calls IN ACCESS SHARE MODE (no TABLE keyword) after the keys 930ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects LOCK TABLE ONLY calls IN SHARE MODE after the keys 1034ms
+ ✓ src/lock-sites.safety-s5a.test.ts > S0-11: report route > rejects a multi-line LOCK TABLE after the keys 1225ms
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > accepts the real sources 1025ms
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > rejects the own row taken FOR UPDATE 899ms
+ ✓ src/lock-sites.s2a.test.ts > own-row class in the lock-site scan (S0-1) > rejects the own row locked before the keys 905ms
+ ✓ src/test-call-ends.test.ts > againOn503 > a quick 503 behind a slow first request is a failure 2ms
+ ✓ src/test-call-ends.test.ts > againOn503 > a 503 that took the whole wait is asked again 0ms
+
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  01:43:00
+   Duration  14.63s (tests 96%, transform 3%, import 1%)
+
+end 01:43:15
+exit 0

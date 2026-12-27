@@ -1,0 +1,44 @@
+start 01:43:00
+ 01:43:00 up 3 days,  3:05,  1 user,  load average: 1.44, 3.58, 3.63
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > accepts the real sources and a job that takes only R 1738ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a shared R 890ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects an R whose first int is not negated (collides with P) 827ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey taking the A key too 811ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking A and P (lockPairKeys) 806ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking C (lockCallKey) 935ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects lockNoticeKey also taking an old account helper (lockAccounts) 914ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects R taken outside lockNoticeKey 923ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes the pair keys 979ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes the pair keys and the call key 910ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that takes the call key alone 1131ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects R written with swapped placeholders (-$2, $1) outside lockNoticeKey 978ms
+ ✓ src/lock-sites.notice.test.ts > notice key R in the lock-site scan (S0-7) > rejects a job that also takes an old account helper 892ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > the real sources pass: grants FOR UPDATE, lockCleanup NKU, lockLiveCalls KEY SHARE 937ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR SHARE on calls (the live-call lock back to FOR SHARE would wait for cleanRoom again) 1009ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR SHARE on calls anywhere else too 1081ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR NO KEY UPDATE on calls outside lockCleanup (a grant that took NKU would not wait for cleanRoom) 1165ms
+ ✓ src/lock-sites.calls-modes.test.ts > S0-8: row-lock modes on calls > rejects FOR KEY SHARE on calls outside lockLiveCalls (a grant that took KEY SHARE would not exclude an OFF) 1247ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > sanity: the real sources pass 1182ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > F-T-029-1021: rejects an account FOR UPDATE placed after the own-row NKU in the settings handler 1185ms
+ ✓ src/pr145-opus-1021-1022-scan.test.ts > PR #145 Opus: S0-1 after the own-row change > F-T-029-1022: rejects a FOR NO KEY UPDATE on the friend's account row after the keys 1266ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects explicit non-owner binding 113ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects both accounts via a loop after real pair keys 22ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU after own NKU 49ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU with SQL line break 39ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR SHARE after quoted SQL identifier 147ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR KEY SHARE after quoted SQL identifier 151ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects grant FOR NO KEY UPDATE after quoted SQL identifier 139ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects join lock on calls 138ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects missing A(me) despite an empty key request 29ms
+ ✓ src/pr145-r2-astra-scan.test.ts > rejects a second FU on joined accounts 49ms
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  01:43:00
+   Duration  23.34s (tests 99%, import 1%, transform 1%)
+
+end 01:43:24
+exit 0

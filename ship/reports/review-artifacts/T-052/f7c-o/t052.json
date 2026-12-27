@@ -1,0 +1,43 @@
+{
+  "head": "ebaf8a8379ad046a6f879818a087c012a7f0b7dd",
+  "verdict": "FAIL",
+  "summary": "FAIL, for one small reason: the new fixture file test-f7-story.ts turns two OLDER guard tests red (F-T-052-870, MAJOR, regression), so the required yaarian check cannot be green. No fault found in the product. The F7 tests themselves are honest and all six findings of round 1 are closed. 860 closed: the 23-hour case is red with o1, and also red when the line moves back. 861 closed: deletion while suspended is red with x5 for account_a and for account_b, by construction. 862 closed: limit of 30 s with its reason; case 8 took 12.8, 12.3 and, on two cores, 14.7 s. 863 closed: every writer that is counted writes in an open chat when nothing else is in its way (the two friend requests write as soon as the block is gone); the token has a comparison of its own; leaving out the friend-request action is right, it answers 409 with and without the block. 864 closed: green with one pause of 300 ms, red after three pauses, red when the step fails for a reason of its own. 865 closed: red with o2; the stuck chat fails through the job's own 250 ms lock limit in the last update. Fixtures: old and new text compared, no case, expected answer or check lost or weaker; 22 cases before, 30 now. All 30 F7 tests green twice under load (01:31 to 01:33), lock-sites.test.ts 63 green, typecheck and lint green. Two MINOR findings on what F7 does not see; older tests catch both faults. A remark, not a finding: the second test of case 8 does not check that the chat was erased before its last question. Not verified: the full backend run, a run on GitHub.",
+  "findings": [
+    {
+      "id": "F-T-052-870",
+      "severity": "MAJOR",
+      "class": "regression",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-f7-story.ts",
+      "line": 149,
+      "title": "The moved fixtures turn two older guard tests red, so the required check fails",
+      "evidence": "[ordinary mistake] ended.test.ts:217 and f6b-hold.test.ts:42 read every .ts file under src that does not end in .test.ts, and allow the columns removed_at, closed_at, asked_at and barred_at together only in ended.ts (the second also in staff/read.ts). The fixtures stood in f7-story.test.ts, which both skip; test-f7-story.ts is not skipped and names all four in ageBy (lines 149 to 164). Without any fault: 2 failed, 25 passed; the lists name safety/erase/test-f7-story.ts. At b73733e8 and b7ad045f no such file matches (git grep), so both were green there. Breaks PROJECT.md, Handoff protocol: required checks must pass. The builder ran the F7 files and lock-sites only. Ways out: put the fixtures and case 8 back into f7-story.test.ts (about 420 lines, no older test touched, but over the 400 of the brief), or let both guards skip test-*.ts as they skip .test.ts, which changes two older tests and so needs the orchestrator's yes. I recommend the first.",
+      "test": "data/f7c-o/check.sh plain src/safety/erase/ended src/safety/erase/f6b-hold; older-1.log, guard-plain.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-871",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/test-f7-story.ts",
+      "line": 80,
+      "title": "F7 stays green when the last update forgets the language and the interest of the opening question",
+      "evidence": "[missing context] Fault r2 takes opener_language and opener_interest out of the last update in chat-step.ts. All 30 F7 tests stay green, because every fixture opens with ask_song, which has neither, so case 1 compares null with null. For a chat that has them the check friendships_opener_check then refuses the update, and it would never be marked as erased. Caught by the older chat-step.test.ts. One opening question with a language or an interest in one ending of case 1 settles it.",
+      "test": "data/f7c-o/run-faults.mjs r2 and --older r2; fault-r2.log, fault-r2-older.log",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-872",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f7-clock.test.ts",
+      "line": 176,
+      "title": "The new case 7 does not notice when the healthy chat is handled before the stuck one",
+      "evidence": "[ordinary mistake] In the product the stuck chat (60 hours) does come first and the next one (50 hours) after it in the same round. The test does not check that order. Fault r3 (newest first) is green, and fault r4 (newest first, and a failing chat ends the round, which is o2) is green too: the next chat is then done before the failure, so nothing is proven. Caught by the older f6b-hold.test.ts (oldest first). A due chat on each side of the stuck one, for example 70, 60 and 50 hours, settles it in either order.",
+      "test": "data/f7c-o/run-faults.mjs r3 r4 and --older r4; fault-r3.log, fault-r4.log, fault-r4-older.log",
+      "decision": null
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+W message: 201  writes: messages
+W request new_here: 409 {"error":"conflict"} writes: NOTHING
+W request ask_song: 409 {"error":"conflict"} writes: NOTHING
+W ring: 409 {"error":"conflict"} writes: NOTHING
+W ring, none live: 201  writes: calls
+W accept ring: 200  writes: calls
+W token of ring: 403 {"error":"not_accepted"} writes: NOTHING
+W consent v1: 200  writes: NOTHING
+W consent v2: 200  writes: NOTHING
+W confirm v2: 200  writes: friendships
+W consent v3: 200  writes: consent_owners, consent_writers, consent_ops
+W confirm v3: 200  writes: consent_owners
+W talk ask: 409 {"error":"conflict"} writes: NOTHING
+W talk ask, none open: 409 {"error":"conflict"} writes: NOTHING
+W talk accept: 409 {"error":"conflict"} writes: NOTHING
+W request action: 409 {"error":"conflict"} writes: NOTHING
+V consent v1: 200  writes: friendships, consents, pair_notice, consent_owners
+V consent v2: 200  writes: friendships, consents, pair_notice, consent_owners
+V talk ask: 201  writes: talk_requests
+V talk accept: 200  writes: calls, talk_requests
+V ended, friend request new_here: with the block 404 {"error":"not_found"}, without its row 201 written
+V ended, friend request ask_song: with the block 404 {"error":"not_found"}, without its row 201 written
+V ended, friend request action: with the block 409 {"error":"conflict"}, without its row 409 {"error":"conflict"}

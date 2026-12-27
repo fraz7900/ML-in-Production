@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "118a42a4193a3aeaa2e86473b58448aff9ef91bf",
+  "base": "b7ad045f8461a63cf2d5a1bc76cc241a73854a31",
+  "reviewer": {
+    "profile": "review-astra-codex-work",
+    "model": "gpt-6.3-astra",
+    "agent_id": "9c96bfe9-1a18-4afd-b8ee-9d816d03e412"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T06:50:51.442973+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "118a42a4193a3aeaa2e86473b58448aff9ef91bf",
+    "verdict": "PASS",
+    "summary": "srv4 S against b7ad045f. All five original reproductions addressed. One pre-existing MAJOR gap against the broader close-request wording and two new MINOR test issues. No open new or regression MAJOR or BLOCKER. All 88 touched tests, workspace typecheck and lint passed. See REPLAY.md for timing, review independence and scope.",
+    "findings": [
+      {
+        "id": "F-T-051-620",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 404,
+        "title": "A ping answered after app.close() is requested can still start maintenance before preClose",
+        "evidence": "[ordinary mistake] The srv4 review brief requires zero starts when the server was told to close while the ping was pending. Call app.close() during onReady, wait 100 ms, then resolve the ping before the ready timeout. Both base and head install five intervals (1000, 1000, 60000, 3000 and 60000 ms) before preClose. All are subsequently cleared. The same happens with immediate and setImmediate release. Fastify queues closure during ready, so neither app flag records the request yet. A synchronous close-intent flag at the public close call would cover this interval. The original 591 case after completed close is fixed. The executable exits directly on a startup signal, limiting exposure. Severity follows the explicit no-start promise, class follows the identical base result.",
+        "test": "data/srv4-s/compare.py with probe.py and run.py, baseline.log and current.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-621",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 262,
+        "title": "The stall assertion can expire before the five-second deadline it tests",
+        "evidence": "[ordinary mistake] The 12 s observation starts before the 20 s startup wait. A controlled 7.3 s delay before checking the startup marker put registration at 7309 ms. At 12004 ms the test released it early and failed with expected null to be an instance of Error. A WebSocket stall also shares that budget with registration. Time the observation from entry to the stub and budget startup, prior setup and cleanup in the outer test timeout. The real five-second limits worked on this host.",
+        "test": "data/srv4-s/probe.py slow, slow.log and timed.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-622",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/src/lock-sites.test.ts",
+        "line": 235,
+        "title": "All three read-only insert fixtures use uppercase INSERT",
+        "evidence": "[ordinary mistake] Removing the case-insensitive flag only from the added INSERT test in lock-sites.ts still passed all 69 tests with the changed module loaded. Include a lowercase or mixed-case insert in the loop. The head itself correctly rejects both forms.",
+        "test": "data/srv4-s/run.py case, case.loaded, case.log and scan.mjs",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-591",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/app.ts",
+        "line": 404,
+        "title": "A Redis reply after completed shutdown no longer schedules maintenance",
+        "evidence": "[ordinary mistake] The original ready timeout, awaited close and late ping order passes. The check precedes every maintenance start. See 620 for a different order before preClose.",
+        "test": "data/srv4-s/green.log, 591",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-590",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 696,
+        "title": "Read-only files reject tombstone inserts",
+        "evidence": "[ordinary mistake] Both erase helpers and staff/read.ts reject plain, quoted, mixed-case and CTE inserts. The two actual writers retain their inserts.",
+        "test": "data/srv4-s/scan.mjs, scan.log and green.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-604",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 667,
+        "title": "Both erase helpers are in the read-only set",
+        "evidence": "[ordinary mistake] Same repair as 590. Both helpers reject plain inserts and the production scan is clean.",
+        "test": "data/srv4-s/scan.mjs and scan.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-570",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.ts",
+        "line": 679,
+        "title": "Raw-only SQL hits explain the comment convention",
+        "evidence": "[missing context] Both readings still enforce the rules. The diagnostic appeared in stdout and the failing assertion for a comment on an allowed read.",
+        "test": "data/srv4-s/probe.py note and note.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-580",
+        "severity": "MINOR",
+        "class": "regression",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/lock-sites.test.ts",
+        "line": 172,
+        "title": "The enforced scan shows the raw-only diagnostic",
+        "evidence": "[ordinary mistake] Same repair as 570. The printed message recommends a // comment outside SQL. The matrix retained all 2398 earlier messages without duplication.",
+        "test": "data/srv4-s/note.log and scan.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-571",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 190,
+        "title": "Registration and WebSocket stalls time out independently with child output",
+        "evidence": "[ordinary mistake] Each stall ended in about 5 s, reported the step and child marker, and closed the child, proxy and temporary folder. See 621 for the separate observation deadline.",
+        "test": "data/srv4-s/timed.log and green.log",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-582",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/index-shutdown.test.ts",
+        "line": 210,
+        "title": "Proxy cleanup proceeds independently after a synchronous kill exception",
+        "evidence": "[ordinary mistake] The proxy closed and setup, kill and proxy errors appeared in order. Reversing setup and kill errors failed the assertion. The mock sends SIGKILL before throwing, so the child closes asynchronously.",
+        "test": "data/srv4-s/timed.log and order.log",
+        "decision": null
+      }
+    ]
+  }
+}
