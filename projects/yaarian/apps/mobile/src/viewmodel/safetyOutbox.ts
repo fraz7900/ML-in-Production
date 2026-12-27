@@ -321,6 +321,7 @@ export class SafetyOutbox implements ScopeOwned {
 
   /** Call when a screen starts a request; give the number back if it fails. */
   started(request: SafetyRequest): number {
+    if (this.closed) return 0;
     const key = keyOf(request);
     if (request.kind === "report" && request.report.text !== undefined) {
       const draft = this.scopedDrafts.get(draftKeyOf(request.report)) ?? this.drafts.get(personOf(request));
