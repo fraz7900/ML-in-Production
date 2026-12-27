@@ -234,7 +234,8 @@ const EMPTY_NOTICE: DecisionOutcome = { shown: [], kept: [] };
 const happenedOnly = (text: string): DecisionOutcome => text ? { shown: [text], kept: [text] } : EMPTY_NOTICE;
 const shownOnly = (text: string): DecisionOutcome => ({ shown: text ? [text] : [], kept: [] });
 const shownKept = (shown: string, kept: string): DecisionOutcome => ({ shown: shown ? [shown] : [], kept: kept ? [kept] : [] });
-const keptNow = (state: MenuState, notice: DecisionOutcome): string[] => state.sticky ? [] : notice.kept;
+const keptNow = (state: MenuState, notice: DecisionOutcome): string[] => state.sticky
+  ? notice.kept.filter((line) => line === WORDS.reader_gone) : notice.kept;
 const afterEnter = (state: MenuState, notice: DecisionOutcome): DecisionOutcome => ({
   shown: keptNow(state, notice),
   kept: notice.kept,
@@ -371,6 +372,7 @@ function nextInPair(pair: string[], currentId: string, seen: Set<string>): strin
       if (!seen.has(candidate)) return candidate;
     }
     seen.clear();
+    seen.add(currentId);
     return pair[(idx + 1) % pair.length]!;
   }
   const unseen = pair.find((other) => !seen.has(other));
@@ -386,6 +388,7 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
   if ("declined" in opened) return happenedOnly(opened.declined);
   let answer = opened.answer;
   let notice: DecisionOutcome = EMPTY_NOTICE;
+  let decision: string[] = [];
   let decisionOnThisReport = false;
   const seen = new Set<string>([id]);
   // Every screen that follows clears first, and so does leaving.
@@ -396,7 +399,7 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
       }
       const wordPart = wordOutcome(answer.answer === "you_know_them" ? "not_shown" : answer.answer);
       const kept = keptNow(state, notice);
-      return { shown: [...kept, ...wordPart.shown], kept: [...kept, ...wordPart.kept] };
+      return { shown: [...new Set([...kept, ...wordPart.shown])], kept: [...new Set([...kept, ...wordPart.kept])] };
     }
     const { view } = answer;
     const narrow = tooNarrow(terminal.width());
@@ -422,31 +425,38 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
       chosen = choices.find((choice) => choice.letter === typed);
     } while (typed !== "b" && !(typed === "m" && others.length > 0) && !chosen);
     if (typed === "m" && others.length > 0) {
-      // Clear the previous report's notice, re-read the live pair (556), and route through the same question (577, 623).
-      notice = EMPTY_NOTICE;
+      // Re-read the live pair (556) and route through the same question (577, 623).
       decisionOnThisReport = false;
       const live = await livePairOf(pool, reader, id);
-      if (live.answer === "shown" && live.view.every((other) => other === id)) {
-        notice = shownOnly("No other open report.");
+      let pair = live.answer === "shown" ? live.view : [];
+      if (pair.every((other) => other === id)) {
         answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
-        continue;
+        if (answer.answer !== "shown") { notice = EMPTY_NOTICE; continue; }
+        pair = answer.view.samePair;
+        if (pair.every((other) => other === id)) {
+          notice = { shown: [...decision, "No other open report."], kept: decision };
+          continue;
+        }
       }
-      const pair = live.answer === "shown" && live.view.length > 0 ? live.view : view.samePair;
       const nextId = nextInPair(pair, id, seen);
       seen.add(nextId);
       const nextOpened = await openWithQuestion(session, nextId);
       if ("declined" in nextOpened) {
         // Re-read the current report without a second open_report line (F-T-053-754 / F-T-055-394).
-        notice = happenedOnly(nextOpened.declined);
+        const kept = [...decision, nextOpened.declined];
+        notice = { shown: kept, kept };
         answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
         continue;
       }
+      notice = EMPTY_NOTICE;
+      decision = [];
       id = nextId;
       answer = nextOpened.answer;
       continue;
     }
     if (!chosen) return EMPTY_NOTICE;
     const decided = await decideOnReportOutcome(session, view, chosen.word);
+    decision = decided.kept;
     notice = remember(state, decided);
     decisionOnThisReport = decided.kept.length > 0 && state.sticky !== "";
     // Read the same open report again without a second open_report log line (T-053 K3d2 / 483).
