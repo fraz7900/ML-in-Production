@@ -1,0 +1,44 @@
+{
+  "head": "f83d26758142630397f90f84ed219a2e63260e02",
+  "base": "964d5afd8f69f2d0c2f48efc17614e93af018846",
+  "verdict": "FAIL",
+  "summary": "FAIL at f83d2675. The two new files passed 30/30, workspace typecheck and lint passed. Case 5 discarded a real overlap with a 204 and zero reports under a planted fault. F7 caught early erasure (case 3), unfinished erasure (4, 7) and suspension loss (1–3). A caller-based cutoff survived F7 and the 63 older erase tests. Two minor gaps concern initial chat reads and call direction. No unmodified product failure reproduced.",
+  "findings": [
+    {
+      "id": "F-T-052-850",
+      "severity": "MAJOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f7-clock.test.ts",
+      "line": 298,
+      "title": "Case 5 retries past a successful report that stored nothing",
+      "evidence": "[ordinary mistake] The erase-first path checks the report reply only while the job PID is still waiting after the HTTP response. A slow response can outlast the 250 ms DELETE lock timeout. Lines 310–316 then retry without checking the reply or reports. With the test unchanged, lost.raw.loaded confirms that DELETE was waiting when the report took the faulty branch and lost.raw.log is green. The first attempt in lost.loaded answered 204 with zero rows, the next 404, and the test passed. Moving the refusal check before the waiter check fails on the first response. This breaks F7 case 5's explicit requirement to catch success without a stored report. Check every issued report's answer and stored evidence before allowing a retry, independently of proving the required overlap.",
+      "test": "data/f7-s/replay.mjs lost.raw lost lost.probe (see matching .loaded and .log files)",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-851",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f7-story.test.ts",
+      "line": 267,
+      "title": "The lift comparison can accept an incomplete chat on both reads",
+      "evidence": "[ordinary mistake] The expected view comes from the same GET before suspension and is never checked for success or the two sent messages. A GET that drops the first item passes cases 2 and 9. Requiring two items after the lift fails with one. The original database rows survive, so this is a read coverage gap. Validate the open response against both sent IDs and texts before reusing it, including the reverse viewer in case 1 and the unrelated chat in case 9.",
+      "test": "data/f7-s/replay.mjs truncated.control truncated truncated.probe",
+      "decision": null
+    },
+    {
+      "id": "F-T-052-852",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/services/backend/src/safety/erase/f7-story.test.ts",
+      "line": 102,
+      "title": "Case 1 always makes the departing account the caller",
+      "evidence": "[ordinary mistake] The SQL cutoff must use the reported account. Substituting c.caller for $3 in the report check passed all 30 F7 tests and all 63 older tests in safety/erase. Both directions of a block still work because removed_at belongs to the pair. Reversing the old ring and decline in the fixture with the unmodified product passed all three controls. With the substitution, the block still returned 404 at 49 hours, but deletion returned 204 for both stored positions of D. Include one outgoing call from L in the comparison. The brief asks for an old call and does not explicitly require both directions.",
+      "test": "data/f7-s/replay.mjs caller caller.control caller.probe caller.older",
+      "decision": null
+    }
+  ]
+}

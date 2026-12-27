@@ -1,0 +1,72 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 3076ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 1212ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 1998ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 938ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 1015ms
+ ✓ src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 388ms
+ ✓ src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 1248ms
+ ✓ src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 966ms
+ ✓ src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 940ms
+ ✓ src/safety/erase/f6d-guards.test.ts > F6d guards: 753, 538, 564, 570 > 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 1035ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > erases 1,200 messages in batches of 500, clears opener_* in the final statement, leaves other pairs untouched and never erases barred chats 1508ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > returns not_due when erase_line row is missing 1010ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles two steps at once and a report in flight cleanly 943ms
+ ✓ src/safety/erase/chat-step.test.ts > eraseChatStep (T-052 F3) > handles a block before, during (250ms lock timeout), and after the last update (F-T-052-477) 1369ms
+ ✓ src/safety/erase/chat-step.test.ts > caller guard for eraseChatStep > only safety/erase/loop.ts imports or calls eraseChatStep 43ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start staging without ERASING and with ERASING=all (588) 1951ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > refuses to start production without ERASING and with ERASING=all (588) 1615ms
+ ✓ src/safety/erase/f6b.test.ts > F6b start settings and logger clock (588, 594) > warnNotice keeps rate-limiting with performance.now() even when Date.now() moves back 30 h (594) 3ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > writes erase_waits_for_clock, erase_late and erase_failed through createLogging, even while the line stands (586/599, 587/600) 1113ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > counts sign_in_hash older than 25 hours in check and exits 1 (601), and requires --yes for go-on (592) 993ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > refuses extra args like go-on --help before opening a db, rejects invalid settings with fixed word, and works through a symlink (603, 593/604) 566ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > does not start a step if closed while dueCandidates is in flight (605) 973ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > createEraseLoop default clock uses performance.now() even when Date.now() jumps back 30 h (594) 929ms
+ ✓ src/safety/erase/f6b.test.ts > F6b loop, logger, CLI and 042 rollback (586/599, 587/600, 601, 592, 603, 593/604, 605, 548) > leaves nothing changed and keeps 042 out of schema_migrations when migrate() hits a lock timeout, and succeeds once released (548) 1073ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 1836ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > refuses ended chat reports when erase_line row is missing (unknown is not allowed) 1035ms
+ ✓ src/safety/erase/reports-by-line.test.ts > POST /v1/reports by erase_line (T-052 F2) > keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 962ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 static guards (550/538/539, 589/606) > flags any copy of the permanent-end condition outside safety/erase/ended.ts (staff/read.ts is the one known exception) 17ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > enforces exact microsecond boundary for report (message and call) and chat step (556/563) 1219ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564) 1066ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579) 1085ms
+ ✓ src/safety/erase/f6b-hold.test.ts > F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) > erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 1070ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 578: frees an existing row lock before 1350 ms with old value preserved, after proving waiter blocked via pg_blocking_pids 2058ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 780: visits a healthy 6th pair behind 5 failing pairs with equal ended under SQL, MDY / Asia/Shanghai and Postgres, DMY / Asia/Kolkata 5408ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 782: late answer to SET LOCAL before COMMIT sends ROLLBACK and never sends COMMIT 909ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 753: fresh unmarked list with only a too-young pair tries no step at all 1057ms
+ ✓ src/safety/erase/f6e.test.ts > F6e: deferred constraints before COMMIT, UTC mark, and guards > 570: empty chat ending exactly at a 55h-old line returns not_due and stays unerased 996ms
+ ✓ src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 1233ms
+ ✓ src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 546: preserves exact microseconds across two consecutive 24-hour advances 1031ms
+ ✓ src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 947ms
+ ✓ src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 17704ms
+ ✓ src/safety/erase/loop.test.ts > ERASING config switch (T-052 F6) > defaults to off in development and test, requires explicit value in staging/production, refuses all 35ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 1242ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 1140ms
+ ✓ src/safety/erase/loop.test.ts > erase loop and CLI (T-052 F6) > handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 1132ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 1917ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 1145ms
+ ✓ src/safety/erase/closings.test.ts > F6 closings > runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 2601ms
+ ✓ src/safety/erase/ended.test.ts > ended and endedForGood (real routes & staff functions) > handles all 7 end reasons and bar transitions 1334ms
+ ✓ src/safety/erase/ended.test.ts > single definition guard for ended / barred_at > only safety/erase/ended.ts combines barred_at with removed_at/closed_at/asked_at 24ms
+ ✓ src/safety/erase/line.test.ts > erase_line > throws when the singleton row is missing 749ms
+ ✓ src/safety/erase/line.test.ts > erase_line > persists across reads and advances normally within 24h 877ms
+ ✓ src/safety/erase/line.test.ts > erase_line > waits on first start when migration is older than 24h, and goOnLine clears it 927ms
+ ✓ src/safety/erase/line.test.ts > erase_line > clock set back by 25h and 27h keeps the line and returns erase_waits_for_clock; 23h stays ok 989ms
+ ✓ src/safety/erase/line.test.ts > erase_line > clock ahead by 23h moves the line; ahead by 25h waits 976ms
+ ✓ src/safety/erase/line.test.ts > erase_line > enforces exact microsecond boundary on both sides of the 24h guard 783ms
+ ✓ src/safety/erase/line.test.ts > erase_line > serializes two concurrent ticks without moving the line backward 972ms
+ ✓ src/safety/erase/f6c-d.test.ts > F6c D: pre-LIMIT ranking and bounded failure map > ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 5621ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > A: releases client exactly once with the expiry error when an answer arrives after the deadline 1003ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > B: lowers server statement_timeout to remaining time on each statement so a long query ends at ~1 s 1979ms
+ ✓ src/safety/erase/f6c-ab.test.ts > F6c A & B: transact deadline fixes > 578 COMMIT bound: passes remaining deadline as query_timeout to COMMIT 906ms
+ ✓ src/safety/erase/app-wiring.test.ts > app.ts wires createEraseLoop (behavioral, 589/606) > creates with config.ERASING ('off' and 'chats'), starts only on ready, awaits close on shutdown, and skips when maintenance is off 243ms
+ ✓ src/safety/erase/f6f.test.ts > F-T-052-731: warns when the query for due chats fails 971ms
+
+ Test Files  16 passed (16)
+      Tests  63 passed (63)
+   Start at  03:10:48
+   Duration  100.81s (tests 95%, import 4%, transform 1%)
+

@@ -1,0 +1,179 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing 1176ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat 1165ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours 1036ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours 984ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats 1156ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat 1337ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through 893ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through 1280ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through 950ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal 848ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 907ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages 1066ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1516ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1062ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 978ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 933ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 974ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 1023ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1305ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 1325ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 1243ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 1246ms
+ × src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1327ms
+   → expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+ × src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 1323ms
+   → expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+ × src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1155ms
+   → expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+ × src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window 1242ms
+   → expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 11704ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call 1298ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte 1343ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener 1219ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 26 passed (30)
+   Start at  03:10:01
+   Duration  46.44s (tests 97%, transform 1%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours
+AssertionError: expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": false,
++   "erased": true,
+    "opener": [
+-     "acct_XuYjyItQcsUr98_IuICyFgIF",
+-     "ask_song",
+      null,
+      null,
+-   ],
+-   "texts": [
+-     "Can I ask a question?",
+-     "A message worth keeping with a report",
++     null,
++     null,
+    ],
++   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:234:82
+    232|         expect(await chat.view(chat.d)).toEqual([suspended, suspended]…
+    233|       }
+    234|       if (hours === 47 || reason === "D is suspended") expect(await ch…
+       |                                                                                  ^
+    235|       if (hours === 73 && reason !== "D is suspended") {
+    236|         expect(await chat.rows()).toEqual({ erased: true, opener: [nul…
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours
+AssertionError: expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": false,
++   "erased": true,
+    "opener": [
+-     "acct_TKSuzQy6qzsPSEo7TlQouFmv",
+-     "ask_song",
+      null,
+      null,
+-   ],
+-   "texts": [
+-     "Can I ask a question?",
+-     "A message worth keeping with a report",
++     null,
++     null,
+    ],
++   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:234:82
+    232|         expect(await chat.view(chat.d)).toEqual([suspended, suspended]…
+    233|       }
+    234|       if (hours === 47 || reason === "D is suspended") expect(await ch…
+       |                                                                                  ^
+    235|       if (hours === 73 && reason !== "D is suspended") {
+    236|         expect(await chat.rows()).toEqual({ erased: true, opener: [nul…
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:199:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+AssertionError: expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+
+- Expected
++ Received
+
+  {
+-   "erased": false,
++   "erased": true,
+    "opener": [
+-     "acct_tBhfWjBK6S2C2xABWr-qvtuu",
+-     "ask_song",
+      null,
+      null,
+-   ],
+-   "texts": [
+-     "Can I ask a question?",
+-     "A message worth keeping with a report",
++     null,
++     null,
+    ],
++   "texts": [],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:265:31
+    263|     await round();
+    264|     await reporting(missing);
+    265|     expect(await chat.rows()).toEqual(stored);
+       |                               ^
+    266|     expect(await staff.lift(chat.d.accountId)).toEqual({ answer: "done…
+    267|     expect(await chat.view()).toEqual(agedView(open, 96));
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:253:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+AssertionError: expected [ 404, '{"error":"not_found"}' ] to deeply equal [ 204, '' ]
+
+- Expected
++ Received
+
+  [
+-   204,
+-   "",
++   404,
++   "{\"error\":\"not_found\"}",
+  ]
+
+ ❯ src/safety/erase/f7-story.test.ts:307:45
+    305|     await round();
+    306|     expect(await chat.view()).toEqual([missing, empty]);
+    307|     expect(wire(await chat.report("chat"))).toEqual(accepted);
+       |                                             ^
+    308|     expect(wire(await chat.report("call"))).toEqual(accepted);
+    309|     await chat.ageBy("L blocks", 2);
+ ❯ withStory src/safety/erase/f7-story.test.ts:36:5
+ ❯ src/safety/erase/f7-story.test.ts:296:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+

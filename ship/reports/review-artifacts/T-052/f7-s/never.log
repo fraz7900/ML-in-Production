@@ -1,0 +1,93 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-astra/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: L blocks with D at account_a at 47, 49 and 73 hours 1532ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D blocks with D at account_a at 47, 49 and 73 hours 1121ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_a at 47, 49 and 73 hours 1220ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes with D at account_b at 47, 49 and 73 hours 1164ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_a at 47, 49 and 73 hours 1116ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: staff close with D at account_b at 47, 49 and 73 hours 1306ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_a at 47, 49 and 73 hours 1134ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: same phone with D at account_b at 47, 49 and 73 hours 1287ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_a at 47, 49 and 73 hours 1350ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D deletes while suspended with D at account_b at 47, 49 and 73 hours 1342ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_a at 47, 49 and 73 hours 1282ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 1: D is suspended with D at account_b at 47, 49 and 73 hours 1195ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1123ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window 919ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 8: no pair writes before or after erasure 11223ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 8: blocking stops tokens for a previously accepted call 938ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 9: two rounds preserve an unrelated chat byte for byte 944ms
+ ✓ src/safety/erase/f7-story.test.ts > F7 case 10: off moves the line without erasing messages or opener 848ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 25-hour rollback keeps refusals and erases nothing 968ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: a 23-hour rollback protects a 30-hour-old chat 908ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 23 hours 865ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 6: forward jump of 25 hours 875ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 7: after three days idle, go-on erases only the due chats 1037ms
+ × src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat 1390ms
+   → expected { unmarked: true, messages: +0 } to deeply equal { unmarked: false, messages: +0 }
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block before the last update goes through 1102ms
+ × src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through 1431ms
+   → expected { unmarked: true, messages: +0 } to deeply equal { unmarked: false, messages: +0 }
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: a block after the last update goes through 1099ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: report wins the race with complete evidence or refusal 1246ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 5: erase wins the race with complete evidence or refusal 964ms
+ ✓ src/safety/erase/f7-clock.test.ts > F7 case 4: the last update checks again for messages 1180ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 28 passed (30)
+   Start at  03:09:15
+   Duration  45.48s (tests 97%, transform 2%, import 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 7: a chat that cannot be erased does not stop the next due chat
+AssertionError: expected { unmarked: true, messages: +0 } to deeply equal { unmarked: false, messages: +0 }
+
+- Expected
++ Received
+
+  {
+    "messages": 0,
+-   "unmarked": false,
++   "unmarked": true,
+  }
+
+ ❯ src/safety/erase/f7-clock.test.ts:184:32
+    182|     });
+    183|     await round();
+    184|     expect(await stuck.kept()).toEqual(erased);
+       |                                ^
+    185|   });
+    186| });
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ src/safety/erase/f7-clock.test.ts:171:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/safety/erase/f7-clock.test.ts > F7 case 4: a block during the last update goes through
+AssertionError: expected { unmarked: true, messages: +0 } to deeply equal { unmarked: false, messages: +0 }
+
+- Expected
++ Received
+
+  {
+    "messages": 0,
+-   "unmarked": false,
++   "unmarked": true,
+  }
+
+ ❯ src/safety/erase/f7-clock.test.ts:276:32
+    274|       }
+    275|       expect(await stored()).toBe(1);
+    276|       expect(await due.kept()).toEqual(erased);
+       |                                ^
+    277|       return true;
+    278|     }));
+ ❯ withClock src/safety/erase/f7-clock.test.ts:24:12
+ ❯ observeOverlap src/safety/erase/f7-clock.test.ts:234:9
+ ❯ src/safety/erase/f7-clock.test.ts:241:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

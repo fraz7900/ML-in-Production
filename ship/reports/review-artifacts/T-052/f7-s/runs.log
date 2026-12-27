@@ -1,0 +1,26 @@
+lost exit=0 Tests  1 passed | 11 skipped (12)
+lost restored 2 file(s), byte checked
+lost.probe exit=1 Tests  1 failed | 11 skipped (12)
+lost.probe restored 2 file(s), byte checked
+truncated.control exit=0 Tests  1 passed | 17 skipped (18)
+truncated.control restored 1 file(s), byte checked
+truncated exit=0 Tests  2 passed | 16 skipped (18)
+truncated restored 1 file(s), byte checked
+truncated.probe exit=1 Tests  1 failed | 17 skipped (18)
+truncated.probe restored 2 file(s), byte checked
+caller.control exit=0 Tests  3 passed | 15 skipped (18)
+caller.control restored 1 file(s), byte checked
+caller.probe exit=1 Tests  2 failed | 1 passed | 15 skipped (18)
+caller.probe restored 2 file(s), byte checked
+caller exit=0 Tests  30 passed (30)
+caller restored 1 file(s), byte checked
+lost.raw exit=0 Tests  1 passed | 11 skipped (12)
+lost.raw restored 1 file(s), byte checked
+early exit=1 Tests  1 failed | 29 passed (30)
+early restored 1 file(s), byte checked
+never exit=1 Tests  2 failed | 28 passed (30)
+never restored 1 file(s), byte checked
+suspension exit=1 Tests  4 failed | 26 passed (30)
+suspension restored 1 file(s), byte checked
+caller.older exit=0 Tests  63 passed (63)
+caller.older restored 1 file(s), byte checked
