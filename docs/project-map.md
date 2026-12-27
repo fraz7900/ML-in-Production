@@ -35,14 +35,16 @@ limits in `limits.ts`; `chat.ts`, `consent/v3.ts` and `delivery.ts` share the ti
 
 | Part | What it does | Also depends on | Easiest to break |
 |---|---|---|---|
-| `auth/` | Accounts, sessions, who is asking | `catalog`, `limits`, `admission` | No token in a URL or log (TB1). No account row lock (`tasks/T-033.md`, "Rules") |
+| `auth/` | Accounts, sessions, invitation codes, deleting one's own account, who is asking | `catalog`, `limits`, `admission` | No token or code in a URL or log (TB1). No account row lock (`tasks/T-033.md`, "Rules") |
 | `profiles.ts` | Own profile, discovery, reading a profile | `catalog`; reads the blocks table | Filtered browsing only, never a suggested partner (TB6) |
 | `friends.ts` | Friend requests and friendships; pair locks used by others | `catalog`, `delivery` | Fixed prompt, no free text (Rules, "Product rules") |
 | `chat.ts` | Messages between friends | `friends`, `consent`, `delivery` | No message before a request is accepted (TB2) |
 | `consent/` | Private call switch for each friend, warm-up | `friends`, `delivery` | Switching off is silent: a friend sees only their own switch and whether both are on, and must not learn more from timing (Rules, D-143, D-200). It refuses new tokens and joins but does not end a live call (D-147) |
 | `calls/` | Ring, accept, end | `consent`, `friends`, `rooms/media`, `delivery` | Only the session that accepted gets the callee's token (D-112) |
 | `rooms/` | LiveKit rooms, tokens, join checks, clean-up | `calls`, `consent`, `friends`, `delivery`, LiveKit | Token expiry does not end audio, so every join is checked (D-004). Uncertain clean-up is never settled by a timer (D-001) |
-| `safety/` | Block and report | `calls`, `friends`, `delivery`; reads messages, deletes consent rows | A block ends the call and stops new requests (TB4) |
+| `talk/` | Practice calls: ask, accept, end | `calls`, `rooms`, `delivery` | One acceptance is good for exactly one call (TB6). Off by its switch |
+| `safety/` | Block and report; `safety/erase/` erases what a deleted account leaves | `calls`, `friends`, `delivery`; reads messages, deletes consent rows | A block ends the call and stops new requests (TB4). Kept reports are never erased early (Rules, "No call audio is recorded") |
+| `staff/` | The staff command in a terminal: read reports, decide, bar, make invitation codes | `auth`, `friends`, `safety`, `talk`, `delivery` | Every look and decision leaves one line in the staff log. A screen says only what is true now |
 | `delivery.ts` | WebSocket events, push queue | `auth`, `consent/warmup`, `admission`, `limits` | Events are hints and can be lost; the app must re-read over REST (Rules, "M1 delivery model"). No push sender is connected |
 
 `calls` and `rooms` import each other, and both use `consent`: a change to who may call can affect all three. Redis is used
@@ -56,7 +58,7 @@ only for rate limits. Table changes go in `services/backend/migrations/`.
 | `session/`, `sync/` | Stored sign-in; data tied to one session | `sync` on `session`, `api`, `events`; `session` on `viewmodel` | Work left over from an old sign-in must never reach a new account (`SignedInApp.tsx`) |
 | `viewmodel/`, `hooks/` | Screen logic without layout | `api`, `events`, `sync`, `calls` | No private detail in error text (TB5) |
 | `screens/`, `ui/` | What people see | `viewmodel`, `hooks`, `api`, `events`, `sync`, `session`, `calls` | The consent switch and Call button stay hidden (D-143, D-265) |
-| `calls/` | Call control, microphone, LiveKit | `api`, `events`, `sync`, `config`, `viewmodel/consent`, LiveKit | `NATIVE_CAPTURE_ENABLED`, `CALL_ACCEPT_ENABLED` and `CALL_START_ENABLED` stay `false` (`tasks/T-039.md`, "Rules for every slice") |
+| `calls/` | Call control, microphone, LiveKit | `api`, `events`, `sync`, `config`, `viewmodel/consent`, LiveKit | `NATIVE_CAPTURE_ENABLED`, `CALL_ACCEPT_ENABLED`, `CALL_START_ENABLED` and `PRACTICE_SCREENS_ENABLED` stay `false` (`tasks/T-039.md`, "Rules for every slice") |
 
 **Infra: `infra/`.** Docker files for local Postgres, Redis and LiveKit. The backend and the end-to-end scripts in `scripts/`
 depend on it. Easiest to break: everything stays on 127.0.0.1 (Rules).
@@ -65,17 +67,22 @@ depend on it. Easiest to break: everything stays on 127.0.0.1 (Rules).
 workers report through `shipctl report` and never edit `ship/status.json`; only the orchestrator writes the decision log;
 nobody pushes to `main` (`PROJECT.md`, "Handoff protocol" and "Human decisions").
 
-## 4. Where the project is now
+## 4. Where the project is now (2026-12-27)
+
+Next goal: a first small outside test, by invitation only, with friends and chat, and without any calls (D-505, D-516).
 
 | Feature | In `main` | Being built | Not started |
 |---|---|---|---|
-| Profiles, discovery, friends, chat, block | Server and app (T-009, T-010, T-032, T-034, T-045) | | Unfriend: contract only (T-027) |
-| Reports | A report keeps the reported message (T-036) | | Staff tool (no task yet) |
+| Profiles, discovery, friends, chat, block | Server and app (T-009, T-010, T-032, T-034, T-045); the new look, light and dark (T-054) | | Unfriend: contract only (T-027) |
+| Bio, and a friend request with a ready-made question | Server and app (T-055, D-544) | | |
+| Invitation codes | Server and app; needed to join (T-051) | | |
+| Deleting one's own account | Server and app (T-052); the erasing job runs only when `ERASING` is set | More tests for the erasing job (T-052) | |
+| Reports and staff | A report keeps the reported message (T-036); the staff command (T-053) | Report form in the app (T-048), staff menu (T-053) | |
 | Friend calls | Server and app call control; **off for users** (T-015, T-019, T-029, T-030) | | Client rework for the consent switch; it waits (T-028) |
 | Audio on real phones | Call token over `ws://` on loopback, development builds only (T-039) | Two-phone setup, audio over one TCP port, microphone in the call room (T-020, T-039) | Android audio bridges, then the two-phone proof (T-039) |
-| Practice calls | Contract only; **off** (T-041) | Database tables (T-041) | Server parts for calls, rooms, safety and requests (T-041); screens (no task yet) |
-| Staying signed in | Contract (T-033) | Server renewal and sign-out, then the app side (T-033) | Recovery by email; whether it ships with email sign-in is not decided |
-| App survives new server fields | Replies and events (T-042) | Call replies (T-042) | |
+| Practice calls | Server and screens; **off** for users (T-041) | | |
+| Staying signed in | Renewal, sign-out, a new account on the same phone (T-033, T-048) | | Recovery by email; whether it ships with email sign-in is not decided |
+| App survives new server fields | Replies, events and call replies (T-042) | | |
 | Push | Message shapes and the server's queue; nothing is sent yet (T-016) | | Sending to phones (no task yet); delivery that survives a restart (T-017) |
 | Email sign-in, open-to-talk, clubs | Open-to-talk is only a reserved word that the rule refuses (D-276) | | All of it (no task yet) |
 
@@ -83,11 +90,12 @@ Live state: open pull requests on GitHub, and `ship/decisions.md` on the `ship-l
 
 ## 5. Next steps, in order
 
-Decided: practice calls (T-041) and audio on real phones (T-039) come before the T-028 app work (D-270).
+Decided: the first outside test comes first, with the smallest safe set (D-494, D-505). Audio on real phones (T-039) comes before the
+T-028 app work (D-270).
 The rest of the order is **not decided**, proposed in `plan-v2/execution-plan.md` (Plan 0 and 2.2):
-1. Repairs, including session renewal and sign-out (T-033).
+1. The first outside test, and the repairs it shows to be needed.
 2. Audio proven on two real Android phones (T-020, T-039).
-3. Foundations: background jobs, email codes, push, hosting, account deletion, a staff tool.
+3. Foundations: email codes, push, hosting.
 4. Practice calls for users. 5. Open-to-talk. 6. Clubs with text. 7. Club voice. 8. Private clubs.
 
 ## 6. What NOT to build or switch on yet
@@ -95,6 +103,7 @@ The rest of the order is **not decided**, proposed in `plan-v2/execution-plan.md
 | Item | It waits for |
 |---|---|
 | Practice calls switched on | T-041 S1 to S6 merged, confirmed email for both people, the legal and age-signal work, and a separate human yes (D-276) |
+| Friend calls at the server | Off by a switch for the first outside test (D-516) |
 | Microphone for users | Measurements on phones, iOS too (D-272) |
 | Consent switch and Call button | T-028 app work, F-T-030-1981 to 1984, then the server's move to consent version 3, and a separate human yes (D-265, D-269) |
 | Open-to-talk | Its own task; until then the rule function refuses it (D-276). Push first (D-251). Three practice calls in good standing (D-250); what counts as good is not decided |

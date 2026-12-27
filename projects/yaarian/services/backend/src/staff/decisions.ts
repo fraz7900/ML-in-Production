@@ -90,7 +90,7 @@ const ANSWERS: Record<Decision["answer"], string> = {
   not_found: "That is not there any more. Nothing was done.",
   no_living_account: "That account was closed or deleted. Nothing was done.",
   already: "Already so. Nothing was done.",
-  banned: "The person is banned. Nothing was done.",
+  banned: "The person was banned at that moment. Nothing was done.",
   bad_end: "That end is not possible. Nothing was done.",
   call_ending: "A call of this person is just being ended. Nothing was done. Try again in a few seconds. "
     + "The server must be running for it.",

@@ -1,7 +1,7 @@
 // T-053 K3b: the menu. It reads; what changes something is in decisions.ts (a test holds that nothing else reaches it).
 import { framed, MIN_WIDTH } from "./clean-text.js";
 import { decideOnReportOutcome, liftFromOutcome, reportChoices, track, uncertainOutcomeParts, type Deciding, type DecisionOutcome, type DecisionProgress } from "./decisions.js";
-import { findByHandle, inForce, listReports, PAGE_SIZE, type FoundByHandle } from "./read.js";
+import { checkReader, findByHandle, inForce, listReports, logged, PAGE_SIZE, type FoundByHandle } from "./read.js";
 import { declineReport, livePairOf, readReport } from "./report.js";
 import { inForceScreen, listScreen, reportScreen, TOO_NARROW, tooNarrow } from "./screens.js";
 import { QuestionResized } from "./terminal.js";
@@ -73,7 +73,7 @@ async function inviteCode(state: MenuState): Promise<DecisionOutcome> {
   const { session } = state;
   session.onDecision?.("idle");
   const { terminal } = session;
-  if (tooNarrow(terminal.width())) return happenedOnly(TOO_NARROW);
+  if (tooNarrow(terminal.width())) return shownOnly(TOO_NARROW);
   for (;;) {
     const before = (await terminal.ask("Did this person have an account before? (yes/no) ")).toLowerCase();
     if (before === "y" || before === "yes") return lostPhone(state);
@@ -82,7 +82,7 @@ async function inviteCode(state: MenuState): Promise<DecisionOutcome> {
   const confirmed = await askConfirmedWord(session, [
     "A plain code brings no blocks along. If they had an account before, go back and answer yes.",
   ], "new", state.sticky);
-  if (confirmed === "narrow") return happenedOnly(TOO_NARROW);
+  if (confirmed === "narrow") return shownOnly(TOO_NARROW);
   if (confirmed !== "ok") return happenedOnly("Nothing was done.");
   const result = await track(session, "done", () => session.act.invite("nobody", INVITE_DAYS, { stillHere: stillHere(session) }));
   if (result.answer === "left") session.onDecision?.("code_not_made");
@@ -139,12 +139,7 @@ async function lostPhone(state: MenuState): Promise<DecisionOutcome> {
   const handle = await terminal.ask("Type the exact handle: ");
   if (!handle) return EMPTY_NOTICE;
   const found = await findByHandle(pool, reader, handle);
-  if (found.answer === "not_found") {
-    const notice = [state.sticky, "No account has that handle."].filter(Boolean).join(" ");
-    const kept = state.sticky;
-    state.sticky = "";
-    return shownKept(notice, kept);
-  }
+  if (found.answer === "not_found") return shownOnly("No account has that handle.");
   if (found.answer !== "shown") return wordOutcome(found.answer);
   const notice = state.sticky;
   state.sticky = "";
@@ -159,6 +154,9 @@ async function lostPhone(state: MenuState): Promise<DecisionOutcome> {
         : person.newerStatus === "banned"
           ? "That account is closed, and this person has a newer account that is banned."
           : "That account is closed, and this person already has a newer living account.");
+    }
+    if (person.hasNewerClosed) {
+      return shownOnly("This person has had another account since. No code was made. Look up this person's newest handle instead.");
     }
     const confirmed = await askConfirmedWord(session, [
       "This account is already closed. Make a linked invitation code for it.",
@@ -236,11 +234,29 @@ const EMPTY_NOTICE: DecisionOutcome = { shown: [], kept: [] };
 const happenedOnly = (text: string): DecisionOutcome => text ? { shown: [text], kept: [text] } : EMPTY_NOTICE;
 const shownOnly = (text: string): DecisionOutcome => ({ shown: text ? [text] : [], kept: [] });
 const shownKept = (shown: string, kept: string): DecisionOutcome => ({ shown: shown ? [shown] : [], kept: kept ? [kept] : [] });
-const keptNow = (state: MenuState, notice: DecisionOutcome): string[] => state.sticky ? [] : notice.kept;
+const keptNow = (state: MenuState, notice: DecisionOutcome): string[] => state.sticky
+  ? notice.kept.filter((line) => line === WORDS.reader_gone) : notice.kept;
 const afterEnter = (state: MenuState, notice: DecisionOutcome): DecisionOutcome => ({
   shown: keptNow(state, notice),
   kept: notice.kept,
 });
+
+async function refreshMenuNotice(state: MenuState, notice: DecisionOutcome): Promise<DecisionOutcome> {
+  const { pool, reader } = state.session;
+  if (reader.account !== undefined && notice.kept.includes(WORDS.reader_gone)) {
+    const account = reader.account;
+    const current = await logged(pool, (db) => checkReader(db, account));
+    if (current === "ok") {
+      notice = { shown: [], kept: notice.kept.filter((line) => line !== WORDS.reader_gone) };
+    }
+  }
+  return afterEnter(state, notice);
+}
+
+function failedRead(state: MenuState, notice: DecisionOutcome, failure: "busy" | "not_shown" | "reader_gone"): DecisionOutcome {
+  const lines = [...new Set([...keptNow(state, notice), WORDS[failure]])];
+  return { shown: lines, kept: lines };
+}
 
 function remember(state: MenuState, notice: DecisionOutcome): DecisionOutcome {
   if (state.lastState === "done" || state.lastState === "not_known" || state.lastState.startsWith("closed_")) {
@@ -279,13 +295,13 @@ export async function runMenu(outerSession: Session): Promise<void> {
     try {
       const choice = await terminal.ask("> ");
       if (!choice) {
-        notice = afterEnter(state, notice);
+        notice = await refreshMenuNotice(state, notice);
         continue;
       }
       notice = EMPTY_NOTICE;
       if (choice === "q") return;
-      if (choice === "1") notice = happenedOnly(await reports(state));
-      if (choice === "2") notice = happenedOnly(await bars(state));
+      if (choice === "1") notice = await reports(state);
+      if (choice === "2") notice = await bars(state);
       if (choice === "3") notice = await inviteCode(state);
       if (choice === "4") notice = await lostPhone(state);
     } catch (error) {
@@ -302,19 +318,19 @@ function clampPage(page: number, total: number): number {
 }
 
 // Each returns what the main menu is to say.
-async function reports(state: MenuState): Promise<string> {
+async function reports(state: MenuState): Promise<DecisionOutcome> {
   const { session } = state;
   const { terminal, pool, reader } = session;
   let page = 0;
   let notice: DecisionOutcome = EMPTY_NOTICE;
   for (;;) {
     let answer = await listReports(pool, reader, page);
-    if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
+    if (answer.answer !== "shown") return failedRead(state, notice, answer.answer);
     const clamped = clampPage(page, answer.view.lines);
     if (clamped !== page) {
       page = clamped;
       answer = await listReports(pool, reader, page);
-      if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
+      if (answer.answer !== "shown") return failedRead(state, notice, answer.answer);
     }
     const header = [state.sticky, ...notice.shown].filter(Boolean).join(" ");
     if (state.sticky && notice.shown.length > 0) {
@@ -329,7 +345,7 @@ async function reports(state: MenuState): Promise<string> {
       continue;
     }
     notice = EMPTY_NOTICE;
-    if (choice === "b") return "";
+    if (choice === "b") return EMPTY_NOTICE;
     if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.lines) page += 1;
     if (choice === "p" && page > 0) page -= 1;
     const line = answer.view.list[Number(choice) - 1];
@@ -356,6 +372,7 @@ function nextInPair(pair: string[], currentId: string, seen: Set<string>): strin
       if (!seen.has(candidate)) return candidate;
     }
     seen.clear();
+    seen.add(currentId);
     return pair[(idx + 1) % pair.length]!;
   }
   const unseen = pair.find((other) => !seen.has(other));
@@ -371,6 +388,7 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
   if ("declined" in opened) return happenedOnly(opened.declined);
   let answer = opened.answer;
   let notice: DecisionOutcome = EMPTY_NOTICE;
+  let decision: string[] = [];
   let decisionOnThisReport = false;
   const seen = new Set<string>([id]);
   // Every screen that follows clears first, and so does leaving.
@@ -381,7 +399,7 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
       }
       const wordPart = wordOutcome(answer.answer === "you_know_them" ? "not_shown" : answer.answer);
       const kept = keptNow(state, notice);
-      return shownKept([...kept, ...wordPart.shown].join(" "), [...kept, ...wordPart.kept].join(" "));
+      return { shown: [...new Set([...kept, ...wordPart.shown])], kept: [...new Set([...kept, ...wordPart.kept])] };
     }
     const { view } = answer;
     const narrow = tooNarrow(terminal.width());
@@ -407,26 +425,38 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
       chosen = choices.find((choice) => choice.letter === typed);
     } while (typed !== "b" && !(typed === "m" && others.length > 0) && !chosen);
     if (typed === "m" && others.length > 0) {
-      // Clear the previous report's notice, re-read the live pair (556), and route through the same question (577, 623).
-      notice = EMPTY_NOTICE;
+      // Re-read the live pair (556) and route through the same question (577, 623).
       decisionOnThisReport = false;
       const live = await livePairOf(pool, reader, id);
-      const pair = live.answer === "shown" && live.view.length > 0 ? live.view : view.samePair;
+      let pair = live.answer === "shown" ? live.view : [];
+      if (pair.every((other) => other === id)) {
+        answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
+        if (answer.answer !== "shown") { notice = EMPTY_NOTICE; continue; }
+        pair = answer.view.samePair;
+        if (pair.every((other) => other === id)) {
+          notice = { shown: [...decision, "No other open report."], kept: decision };
+          continue;
+        }
+      }
       const nextId = nextInPair(pair, id, seen);
       seen.add(nextId);
       const nextOpened = await openWithQuestion(session, nextId);
       if ("declined" in nextOpened) {
         // Re-read the current report without a second open_report line (F-T-053-754 / F-T-055-394).
-        notice = happenedOnly(nextOpened.declined);
+        const kept = [...decision, nextOpened.declined];
+        notice = { shown: kept, kept };
         answer = await readReport(pool, reader, id, { confirmed: true, logOpen: false });
         continue;
       }
+      notice = EMPTY_NOTICE;
+      decision = [];
       id = nextId;
       answer = nextOpened.answer;
       continue;
     }
     if (!chosen) return EMPTY_NOTICE;
     const decided = await decideOnReportOutcome(session, view, chosen.word);
+    decision = decided.kept;
     notice = remember(state, decided);
     decisionOnThisReport = decided.kept.length > 0 && state.sticky !== "";
     // Read the same open report again without a second open_report log line (T-053 K3d2 / 483).
@@ -434,19 +464,19 @@ async function report(state: MenuState, id: string): Promise<DecisionOutcome> {
   }
 }
 
-async function bars(state: MenuState): Promise<string> {
+async function bars(state: MenuState): Promise<DecisionOutcome> {
   const { session } = state;
   const { terminal, pool, reader } = session;
   let page = 0;
   let notice: DecisionOutcome = EMPTY_NOTICE;
   for (;;) {
     let answer = await inForce(pool, reader, page);
-    if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
+    if (answer.answer !== "shown") return failedRead(state, notice, answer.answer);
     const clamped = clampPage(page, answer.view.total);
     if (clamped !== page) {
       page = clamped;
       answer = await inForce(pool, reader, page);
-      if (answer.answer !== "shown") return [...keptNow(state, notice), WORDS[answer.answer]].join(" ");
+      if (answer.answer !== "shown") return failedRead(state, notice, answer.answer);
     }
     const narrow = tooNarrow(terminal.width());
     terminal.clear();
@@ -463,7 +493,7 @@ async function bars(state: MenuState): Promise<string> {
       continue;
     }
     notice = EMPTY_NOTICE;
-    if (choice === "b") return "";
+    if (choice === "b") return EMPTY_NOTICE;
     if (choice === "n" && (page + 1) * PAGE_SIZE < answer.view.total) page += 1;
     if (choice === "p" && page > 0) page -= 1;
     if (narrow) continue;
