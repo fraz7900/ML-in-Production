@@ -312,7 +312,9 @@ test("sign-out while waiting takes the request with it", async () => {
   const requestId = await cardOf(b);
   await a.signOut();
   await until("the card is gone", () => card(b) === null);
-  expect((await createPracticeApi(a.client).one(requestId)).status).toBe("cancelled");
+  // The client of the ended session sends nothing any more, so the server is asked with a client of the test's own.
+  const mine = new ApiClient({ baseUrl: run.baseUrl, getToken: () => ALICE.token });
+  expect((await createPracticeApi(mine).one(requestId)).status).toBe("cancelled");
 });
 
 test("a phone with an account is asked, and only the value closes it", async () => {

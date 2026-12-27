@@ -4,7 +4,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import {
   Block, Call, CallAction, CallConsentState, CallConsentUpdate, CallRequest, ChatMessage,
-  DiscoveryPage, DiscoveryQuery, Friendship, FriendRequest, FriendRequestAction, FriendRequestCreate,
+  DiscoveryPage, DiscoveryQuery, Friendship, FriendRequest, FriendRequestAction, FriendRequestAnswer, FriendRequestCreate,
   InterestSlug, LanguageCode, MAX_INTERESTS, MAX_LANGUAGES, ProfileCard, RegisterRequest, RegisterResponse,
   SendChatMessage, roomTokenResponseSchema, utcMillis, type CallId, type FriendshipId, type ServerEvent,
 } from "@yaarian/shared";
@@ -75,7 +75,7 @@ async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
   const accepted = success(await recipient.http.request({
     method: "POST", path: `/v1/friend-requests/${request.id}/actions`,
     body: FriendRequestAction.parse({ requestId: request.id, action: "accept" }),
-  }, FriendRequest), "accept friend request");
+  }, FriendRequestAnswer), "accept friend request");
   assert(accepted.id === request.id && accepted.status === "accepted", "friend request was not accepted");
   const ids = await Promise.all([[sender, recipient], [recipient, sender]].map(async ([me, friend]) => {
     assert(me && friend);
@@ -87,6 +87,7 @@ async function befriend(sender: Peer, recipient: Peer): Promise<FriendshipId> {
   }));
   assert(ids[0] && ids[0] === ids[1], "friends disagree on friendship ID");
   const friendshipId = ids[0];
+  assert(accepted.friendship?.id === friendshipId, "the accept answer names another friendship than the lists");
   allowFriendship((event) => {
     switch (event.type) {
       case "friend.request.updated":

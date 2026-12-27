@@ -39,7 +39,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  process.env = { ...savedEnv };
+  // In place: a child without `env` may get the real environment, which assigning `process.env` leaves behind.
+  for (const key of Object.keys(process.env)) if (!(key in savedEnv)) delete process.env[key];
+  Object.assign(process.env, savedEnv);
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -74,7 +76,9 @@ describe("LiveKit start and stop (F-T-039-921, 922)", () => {
   it("is never done while the start outlasts the wait, and Ctrl-C ends the wait", async () => {
     await orphanedStart(3);
     process.env.PHONE_TEST_LOCK_WAIT_SECONDS = "1";
+    const began = performance.now();
     assert.equal((await stop(OWNER)).ok, false);
+    assert.ok(performance.now() - began > 900, "the first stop ended before the lock wait");
     delete process.env.PHONE_TEST_LOCK_WAIT_SECONDS;
     const abort = new AbortController();
     setTimeout(() => abort.abort(), 200);
