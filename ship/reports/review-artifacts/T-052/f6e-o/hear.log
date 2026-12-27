@@ -1,7 +1,32 @@
-list always fails | 5 minutes, said: { erase_late: 1, erase_failed: 1 } | check exit 1 would_move_hours=0.0 due=40 late=40 old_hashes=0 waiting_for_clock=false oldest_hours=61.0 | erased 0
-late question always fails | 5 minutes, said: { erase_failed: 1 } | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
-every step fails | 5 minutes, said: {} | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
-line fails | 5 minutes, said: { erase_failed: 1 } | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
-database away | 5 minutes, said: { erase_failed: 1 } | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
-line waits for the clock | 5 minutes, said: { erase_waits_for_clock: 1 } | check exit 0 would_move_hours=27.0 due=0 late=0 old_hashes=0 waiting_for_clock=true oldest_hours=none | erased 40
-list takes the whole budget | 5 minutes, said: {} | check exit 0 would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none | erased 40
+ok | list always fails
+   words by minute [["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_late","erase_failed"],["erase_late","erase_failed"],["erase_late","erase_failed"],["erase_late","erase_failed"]]
+   real log erase_failed,erase_late | check exits 0,0,0,0,1,1,1,1 | steps tried 0 | erased 0 of 40
+   last check: would_move_hours=0.0 due=40 late=40 old_hashes=0 waiting_for_clock=false oldest_hours=60.1
+ok | late question always fails
+   words by minute [["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"]]
+   real log erase_failed | check exits 0,0,0,0,0,0,0,0 | steps tried 80 | erased 40 of 40
+   last check: would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none
+ok | every step fails
+   words by minute [["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_late","erase_failed"],["erase_late","erase_failed"],["erase_late","erase_failed"],["erase_late","erase_failed"]]
+   real log erase_failed,erase_late | check exits 0,0,0,0,1,1,1,1 | steps tried 320 | erased 0 of 40
+   last check: would_move_hours=0.0 due=40 late=40 old_hashes=0 waiting_for_clock=false oldest_hours=60.1
+ok | line fails
+   words by minute [["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"]]
+   real log erase_failed | check exits 0,0,0,0,1,1,1,1 | steps tried 0 | erased 0 of 40
+   last check: would_move_hours=0.0 due=40 late=40 old_hashes=0 waiting_for_clock=false oldest_hours=60.1
+ok | database away
+   words by minute [["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"],["erase_failed"]]
+   real log erase_failed | check exits 0,0,0,0,1,1,1,1 | steps tried 0 | erased 0 of 40
+   last check: would_move_hours=0.0 due=40 late=40 old_hashes=0 waiting_for_clock=false oldest_hours=60.1
+ok | line waits for the clock
+   words by minute [["erase_waits_for_clock"],["erase_waits_for_clock"],["erase_waits_for_clock"],["erase_waits_for_clock"],["erase_waits_for_clock","erase_late"],["erase_waits_for_clock","erase_late"],["erase_waits_for_clock","erase_late"],["erase_waits_for_clock","erase_late"]]
+   real log erase_late,erase_waits_for_clock | check exits 0,0,0,0,1,1,1,1 | steps tried 0 | erased 0 of 40
+   last check: would_move_hours=27.0 due=0 late=40 old_hashes=0 waiting_for_clock=true oldest_hours=60.1
+ok | list takes the whole budget
+   words by minute [[],[],[],[],["erase_late"],["erase_late"],["erase_late"],["erase_late"]]
+   real log erase_late | check exits 0,0,0,0,1,1,1,1 | steps tried 0 | erased 0 of 40
+   last check: would_move_hours=0.0 due=40 late=40 old_hashes=0 waiting_for_clock=false oldest_hours=60.1
+ok | control: nothing fails
+   words by minute [[],[],[],[],[],[],[],[]]
+   real log  | check exits 0,0,0,0,0,0,0,0 | steps tried 80 | erased 40 of 40
+   last check: would_move_hours=0.0 due=0 late=0 old_hashes=0 waiting_for_clock=false oldest_hours=none

@@ -6917,3 +6917,5 @@ six are the recommended options"). The operator's message, quoted:
 - Not covered: a refusal by a permission rule of the agent's own session. That still stops and is asked.
 - Now: the Opus reviewer of T-052 F6e (8ee56429) may edit its own hear.mts and run that one check. Its verdict T-052.66 stays as recorded; the result is added as evidence.
 - To do: add this to the Approvals section with the next PROJECT.md PR (the user merges).
+- Also for D-583: the operator session relayed the same answer to question 70 afterwards. The user, verbatim: "A".
+- Result for D-583 (21:36 EST, orchestrator): the open check of T-052.66 is done (`T-052/f6e-o/hear-result.md`): eight cases as expected, no new finding, a standstill of the erasing job does not go unheard. T-052.66 stays FAIL because of F-T-052-730.
