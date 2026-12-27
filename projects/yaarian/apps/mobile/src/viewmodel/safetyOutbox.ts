@@ -168,7 +168,7 @@ export class SafetyOutbox implements ScopeOwned {
 
   getWaitingThanks = (): { id: number; said: boolean } | null => this.waitingThanks;
 
-  /** Stores a new waiting thanks receipt (called by the app's fallback listener after `claimThanks()`). */
+  /** Stores a report thanks that no screen claimed. */
   queueThanks(): void {
     if (this.closed) return;
     this.waitingThanks = { id: ++this.thanksSeq, said: false };
@@ -420,10 +420,17 @@ export class SafetyOutbox implements ScopeOwned {
         .map((person) => ({ ...person, requests: person.requests.filter((item) => keyOf(item) !== key) }))
         .filter((person) => person.requests.length > 0),
     );
+    const previousThanksClaimed = this.thanksClaimed;
     this.thanksClaimed = false;
-    const entries = [...this.sentListeners.entries()];
-    for (const [listener, fallback] of entries) if (!fallback) listener(request, unseen);
-    for (const [listener, fallback] of entries) if (fallback) listener(request, unseen);
+    try {
+      const entries = [...this.sentListeners.entries()];
+      for (const [listener, fallback] of entries) if (!fallback) listener(request, unseen);
+      for (const [listener, fallback] of entries) if (fallback) listener(request, unseen);
+      if (unseen && request.kind === "report" && this.claimThanks()) this.queueThanks();
+    } finally {
+      // A listener can deliver another receipt synchronously. Restore the enclosing receipt's claim.
+      this.thanksClaimed = previousThanksClaimed;
+    }
   }
 
   /**

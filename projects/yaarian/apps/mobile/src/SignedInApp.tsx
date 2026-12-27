@@ -278,7 +278,6 @@ export function SignedInApp({ api: rootApi, session, wsOrigin, onSignOut, onDele
       outbox?.onSent(
         (request, unseen) => {
           if (unseen && request.kind === "block") reloadFriends();
-          else if (unseen && request.kind === "report" && outbox.claimThanks()) outbox.queueThanks();
         },
         { fallback: true },
       ),
