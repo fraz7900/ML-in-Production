@@ -1,0 +1,102 @@
+
+> test
+> jest --passWithNoTests --no-cache --runInBand safetyOutboxClose.test.ts
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● closing during the block retry notice prevents either send
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"blockCalls": 0, "closedAtNotice": true, "duringRetry": {"entries": [], "reportOnWay": false}, "reportCalls": 0}
+    Received:
+      {"blockCalls": 1, "closedAtNotice": true, "duringRetry": {"entries": ["reportingMessageIds", "flying"], "reportOnWay": true}, "reportCalls": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "blockCalls": 0,
+    +   "blockCalls": 1,
+        "closedAtNotice": true,
+        "duringRetry": Object {
+    -     "entries": Array [],
+    -     "reportOnWay": false,
+    +     "entries": Array [
+    +       "reportingMessageIds",
+    +       "flying",
+    +     ],
+    +     "reportOnWay": true,
+        },
+    -   "reportCalls": 0,
+    +   "reportCalls": 1,
+      }
+
+      55 |   await retry;
+      56 |
+    > 57 |   assert.deepEqual({ closedAtNotice, duringRetry, blockCalls: api.block.mock.calls.length, reportCalls: api.report.mock.calls.length }, {
+         |          ^
+      58 |     closedAtNotice: true, duringRetry: { entries: [], reportOnWay: false }, blockCalls: 0, reportCalls: 0,
+      59 |   });
+      60 |   expect(box.getSnapshot()).toEqual([]);
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:57:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● closing during the report retry notice prevents either send
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"blockCalls": 0, "closedAtNotice": true, "duringRetry": {"entries": [], "reportOnWay": false}, "reportCalls": 0}
+    Received:
+      {"blockCalls": 0, "closedAtNotice": true, "duringRetry": {"entries": ["reportingMessageIds", "flying"], "reportOnWay": true}, "reportCalls": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+        "blockCalls": 0,
+        "closedAtNotice": true,
+        "duringRetry": Object {
+    -     "entries": Array [],
+    -     "reportOnWay": false,
+    +     "entries": Array [
+    +       "reportingMessageIds",
+    +       "flying",
+    +     ],
+    +     "reportOnWay": true,
+        },
+    -   "reportCalls": 0,
+    +   "reportCalls": 1,
+      }
+
+      55 |   await retry;
+      56 |
+    > 57 |   assert.deepEqual({ closedAtNotice, duringRetry, blockCalls: api.block.mock.calls.length, reportCalls: api.report.mock.calls.length }, {
+         |          ^
+      58 |     closedAtNotice: true, duringRetry: { entries: [], reportOnWay: false }, blockCalls: 0, reportCalls: 0,
+      59 |   });
+      60 |   expect(box.getSnapshot()).toEqual([]);
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:57:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        1.402 s
+Ran all test suites matching safetyOutboxClose.test.ts.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --no-cache --runInBand safetyOutboxClose.test.ts

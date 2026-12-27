@@ -1,0 +1,83 @@
+
+> test
+> jest --passWithNoTests --no-cache --runInBand safetyOutboxClose.test.ts
+
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● a stale report start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+    -   "since": 0,
+    +   "since": 1,
+      }
+
+      32 |   box.keep(request, "Sam", since);
+      33 |
+    > 34 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      35 | });
+      36 |
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:34:10)
+
+  ● a stale block start leaves a closed outbox empty
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"entries": [], "people": [], "since": 0}
+    Received:
+      {"entries": ["written"], "people": [], "since": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+    -   "entries": Array [],
+    +   "entries": Array [
+    +     "written",
+    +   ],
+        "people": Array [],
+    -   "since": 0,
+    +   "since": 1,
+      }
+
+      32 |   box.keep(request, "Sam", since);
+      33 |
+    > 34 |   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
+         |          ^
+      35 | });
+      36 |
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:34:10)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        1.132 s
+Ran all test suites matching safetyOutboxClose.test.ts.
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error workspace @yaarian/mobile
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-opus/projects/yaarian/apps/mobile
+npm error command failed
+npm error command sh -c jest --passWithNoTests --no-cache --runInBand safetyOutboxClose.test.ts

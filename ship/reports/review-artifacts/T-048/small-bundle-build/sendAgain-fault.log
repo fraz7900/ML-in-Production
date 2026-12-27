@@ -1,0 +1,83 @@
+FAIL __tests__/safetyOutboxClose.test.ts
+  ● closing during the block retry notice prevents either send
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"blockCalls": 0, "closedAtNotice": true, "duringRetry": {"entries": [], "reportOnWay": false}, "reportCalls": 0}
+    Received:
+      {"blockCalls": 1, "closedAtNotice": true, "duringRetry": {"entries": [], "reportOnWay": false}, "reportCalls": 0}
+
+    Difference:
+
+    - Expected
+    + Received
+
+    @@ -1,7 +1,7 @@
+      Object {
+    -   "blockCalls": 0,
+    +   "blockCalls": 1,
+        "closedAtNotice": true,
+        "duringRetry": Object {
+          "entries": Array [],
+          "reportOnWay": false,
+        },
+
+      55 |   await retry;
+      56 |
+    > 57 |   assert.deepEqual({ closedAtNotice, duringRetry, blockCalls: api.block.mock.calls.length, reportCalls: api.report.mock.calls.length }, {
+         |          ^
+      58 |     closedAtNotice: true, duringRetry: { entries: [], reportOnWay: false }, blockCalls: 0, reportCalls: 0,
+      59 |   });
+      60 |   expect(box.getSnapshot()).toEqual([]);
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:57:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● closing during the report retry notice prevents either send
+
+    assert.deepStrictEqual(received, expected)
+
+    Expected value to deeply and strictly equal to:
+      {"blockCalls": 0, "closedAtNotice": true, "duringRetry": {"entries": [], "reportOnWay": false}, "reportCalls": 0}
+    Received:
+      {"blockCalls": 0, "closedAtNotice": true, "duringRetry": {"entries": ["reportingMessageIds", "flying"], "reportOnWay": false}, "reportCalls": 1}
+
+    Difference:
+
+    - Expected
+    + Received
+
+      Object {
+        "blockCalls": 0,
+        "closedAtNotice": true,
+        "duringRetry": Object {
+    -     "entries": Array [],
+    +     "entries": Array [
+    +       "reportingMessageIds",
+    +       "flying",
+    +     ],
+          "reportOnWay": false,
+        },
+    -   "reportCalls": 0,
+    +   "reportCalls": 1,
+      }
+
+      55 |   await retry;
+      56 |
+    > 57 |   assert.deepEqual({ closedAtNotice, duringRetry, blockCalls: api.block.mock.calls.length, reportCalls: api.report.mock.calls.length }, {
+         |          ^
+      58 |     closedAtNotice: true, duringRetry: { entries: [], reportOnWay: false }, blockCalls: 0, reportCalls: 0,
+      59 |   });
+      60 |   expect(box.getSnapshot()).toEqual([]);
+
+      at deepEqual (__tests__/safetyOutboxClose.test.ts:57:10)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        1.161 s
+Ran all test suites matching safetyOutboxClose.test.ts.
