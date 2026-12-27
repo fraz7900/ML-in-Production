@@ -75,7 +75,7 @@ A server from before migration 036 ignores the setting and asks for no code: do 
 
 `FRIEND_CALLS_ENABLED=false` turns friend calls off at the server, whatever an app asks. Development and test read an absent setting as `true`. Staging and production must say `true` or `false`: without it the server does not start and prints `friend_calls_setting_required`. It is read at the start, so changing it takes a restart.
 
-While off, `POST /v1/calls` answers 409 `conflict` for valid requests. For an existing friend call, accepting answers 409 `not_accepted` and asking for a token answers 403 `not_accepted`. An unknown call ID gives 404 `not_found` on both routes. The join check removes whoever joins, nothing rings and no call is pushed. A person's `receiveCalls` setting and mutual consent express preferences and may still be saved while the server's switch is off. Mutual consent can still send the ordinary `consent.mutual` push. A server built from a commit before `f06bb521` does not know the setting and has friend calls on. A call that was live before the restart is ended by the loop below within about 3 seconds. Ending, declining and cancelling work. Practice calls have their own switch.
+While off, `POST /v1/calls` answers 409 `conflict` for valid requests. For a live friend call, accepting answers 409 `not_accepted` and asking for a token answers 403 `not_accepted`. An accept on a cancelled or otherwise finished call answers 409 `conflict`. If the ring expired, accepting answers 409 `ring_expired` and asking for a token answers 403 `ring_expired`. An unknown call ID gives 404 `not_found` on both routes. The join check removes whoever joins, nothing rings and no call is pushed. A person's `receiveCalls` setting and mutual consent express preferences and may still be saved while the server's switch is off. Mutual consent can still send the ordinary `consent.mutual` push. A server built from a commit before `f06bb521` does not know the setting and has friend calls on. A call that was live before the restart is ended by the loop below within about 3 seconds. Ending, declining and cancelling work. Practice calls have their own switch.
 
 ## Deleting one's own account
 
@@ -183,7 +183,7 @@ LIVEKIT_WEBHOOK_ENABLED=true
 LIVEKIT_ROOM_SCOPE=exclusive
 ```
 
-1. Create a new empty database. Skip the development seed.
+1. Make sure PostgreSQL and Redis are running. As a PostgreSQL administrator, run `createuser --pwprompt outside_test_role && createdb --owner=outside_test_role outside_test_db` to create a login with its own password and a new empty database. Replace `outside_test_role` and `outside_test_db` with your chosen names. The password in the local Compose file is for development only. Skip the development seed.
 2. Save the settings above in a file outside the repository, with `DATABASE_URL` pointing to the new database. Load the same file into every server, erase and staff process with `node --env-file=<file>`, replacing `<file>` with the absolute path.
 3. From `projects/yaarian`, run `npm ci` and `npm run build -w @yaarian/backend`, then `cd services/backend`.
 4. Start the server first with `node --env-file=<file> dist/index.js`. It creates the tables at startup. Wait for `/readyz` to return HTTP 200 (`curl -fsS http://127.0.0.1:3000/readyz` with the default port).
