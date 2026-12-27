@@ -467,7 +467,7 @@ export class SafetyOutbox implements ScopeOwned {
     if (block !== undefined) this.setSending(accountId, true);
     await Promise.all([
       block && this.sendAgain(block, person.name, blockPeer).then(() => this.setSending(accountId, false)),
-      report && this.reportUnderWay(true) ? this.sendAgain(report, person.name, blockPeer).finally(() => this.reportUnderWay(false)) : undefined,
+      !this.closed && report && this.reportUnderWay(true) ? this.sendAgain(report, person.name, blockPeer).finally(() => this.reportUnderWay(false)) : undefined,
     ]);
   }
 
@@ -496,6 +496,7 @@ export class SafetyOutbox implements ScopeOwned {
 
   close(): void {
     this.closed = true;
+    this.reportOnWay = false;
     this.stopEvents();
     this.stopLate();
     this.stopWatchingCall();
@@ -509,6 +510,8 @@ export class SafetyOutbox implements ScopeOwned {
   }
 
   private async sendAgain(request: SafetyRequest, name: string | null, blockPeer: BlockPeer | undefined): Promise<void> {
+    // The retry notices publish synchronously and a listener can close the box.
+    if (this.closed) return;
     const since = this.attempt(request);
     const key = keyOf(request);
     const marks = { at: this.written.get(key), open: this.refused.get(key) === false };

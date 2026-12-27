@@ -33,3 +33,29 @@ test.each([report, block])("a stale $kind start leaves a closed outbox empty", (
 
   assert.deepEqual({ since, entries: retainedEntries(box), people: box.getSnapshot() }, { since: 0, entries: [], people: [] });
 });
+
+test.each(["block", "report"] as const)("closing during the %s retry notice prevents either send", async (notice) => {
+  const { api, box } = setup();
+  if (notice === "block") box.keep(block, "Sam", box.started(block));
+  const since = box.started(report);
+  box.settled(since);
+  box.keep(report, "Sam", since);
+
+  let closedAtNotice = false;
+  const unsubscribe = box.subscribe(() => {
+    const noticed = notice === "block" ? box.getSnapshot()[0]?.sending : box.getReportOnWay();
+    if (!noticed) return;
+    closedAtNotice = true;
+    unsubscribe();
+    box.close();
+  });
+
+  const retry = box.retry(accountId);
+  const duringRetry = { entries: retainedEntries(box), reportOnWay: box.getReportOnWay() };
+  await retry;
+
+  assert.deepEqual({ closedAtNotice, duringRetry, blockCalls: api.block.mock.calls.length, reportCalls: api.report.mock.calls.length }, {
+    closedAtNotice: true, duringRetry: { entries: [], reportOnWay: false }, blockCalls: 0, reportCalls: 0,
+  });
+  expect(box.getSnapshot()).toEqual([]);
+});
