@@ -1,0 +1,103 @@
+
+FAIL __tests__/t033-s3e-safety-notice.test.ts (6.324 s)
+  ● 541 the result belongs to the session, not to the screen › a block and two different reports about one person are one notice; Try again sends the Block and one report
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+        Object {
+          "kind": "report",
+          "report": Object {
+    -       "category": "harassment",
+    +       "category": "hate",
+            "context": "profile",
+            "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          },
+        },
+        Object {
+          "kind": "report",
+          "report": Object {
+    -       "category": "hate",
+    +       "category": "harassment",
+            "context": "profile",
+            "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+          },
+        },
+      ]
+
+      220 |     await w.fail(1);
+      221 |     await retry;
+    > 222 |     expect(w.outbox.getSnapshot()[0]!.requests).toEqual([report(SAM), report(SAM, "hate")]); // refused: behind (865)
+          |                                                 ^
+      223 |     expect(w.outbox.getSnapshot()[0]!.sending).toBe(false);
+      224 |   });
+      225 |
+
+      at Object.toEqual (__tests__/t033-s3e-safety-notice.test.ts:222:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 581 the server's own word, block.applied › during a Try again it counts as success although the answer is an error
+
+    expect(jest.fn()).toHaveBeenLastCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      {"accountId": "acct_BBBBBBBBBBBBBBBBBBBBBB", "kind": "block"},
+    - true,
+    + false,
+
+    Number of calls: 1
+
+      502 |     await w.fail(0);
+      503 |     expect(held(w.outbox)).toEqual([]);
+    > 504 |     expect(told).toHaveBeenLastCalledWith(block(SAM), true);
+          |                  ^
+      505 |   });
+      506 | });
+      507 |
+
+      at Object.toHaveBeenLastCalledWith (__tests__/t033-s3e-safety-notice.test.ts:504:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 584 Close during Try again › the call controller's Block fails after it: the box comes back with the name
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 9
+    + Received  + 1
+
+    - Array [
+    -   Array [
+    -     "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    -     "Sam",
+    -     Array [
+    -       "block",
+    -     ],
+    -   ],
+    - ]
+    + Array []
+
+      575 |     reply.resolve("failed");
+      576 |     await retry;
+    > 577 |     expect(held(w.outbox)).toEqual([[SAM, "Sam", ["block"]]]);
+          |                            ^
+      578 |   });
+      579 | });
+      580 |
+
+      at Object.toEqual (__tests__/t033-s3e-safety-notice.test.ts:577:28)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       3 failed, 140 passed, 143 total
+Snapshots:   0 total
+Time:        7.988 s
+Ran all test suites matching __tests__/(f8bReportWords|f8ReportWords|f9ProfileLines|t033-s3e-safety-notice|a7sRefusalAndOutbox).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

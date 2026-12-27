@@ -1,0 +1,36 @@
+{
+  "head": "e183f3e386f80a2de384cab6e6b933c362fc74c9",
+  "base": "2657a48ed68b3435ad5866e65c234d55a1ecb6da",
+  "verdict": "PASS",
+  "summary": "Astra S, F10 mobile. The original 846 retry completion defect is fixed. The stronger claim that nothing can ever repopulate a closed box has two pre-existing exceptions below. Eight of ten 846 cases failed on base at the post-retry assertion with written and refused restored. All ten passed at head. Two independent faults retaining report text in a new Map or Set each ran and failed all five report cases. Equal receipts before and after close and controller Block results passed on head. Mounted draft edits alone were ignored in all four places on both versions. Six open retry probes matched on both versions, including thanks, failure text, Try again and draft. Both 847 faults executed and failed the intended assertions at lines 307 and 328. No old cases weakened. Across both tasks 233 tests passed in ten focused suites on head, 223 passed with base product and the ten 846 cases excluded. Extra probes passed 16/19 on head and 12/19 on base. Run node data/f10-s/run.cjs at the head. Logs and extra.ts are beside this file. Jest ran in band without cache, using simulated UI and network. No whole app suite, lint, typecheck, backend, device or repo gate.",
+  "previous": {
+    "F-T-048-846": "fixed",
+    "F-T-048-847": "fixed"
+  },
+  "findings": [
+    {
+      "id": "F-T-048-850",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 335,
+      "title": "A delayed Send or Block tap restores a key in the closed outbox",
+      "evidence": "[ordinary mistake] With a mounted message SafetyPanel and real openScope, type words and retain the enabled Send callback or the confirmation callback for Block. Drain the scope, verify the box is empty, invoke the callback while still mounted, flush and unmount. ReportPanel.tsx:293 calls started(), which writes even after close. The pinned client performs zero fetches, but written still contains the report key with its words or the Block account key. Same on base and head. A draft edit alone is ignored. This demonstrates retained memory for a stale callback, with no demonstrated cross-account display or transfer. A guard at the start of started() and a check after synchronous notification would prevent stale marks.",
+      "test": "node data/f10-s/run.cjs probe-head probe-base at the review head. See data/f10-s/extra.ts (S stale mounted), probe-head.log and probe-base.log.",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-851",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 469,
+      "title": "Closing synchronously during retry notification allows temporary report state to return",
+      "evidence": "[ordinary mistake] Time out a message report and unmount. Register a one-shot subscriber that closes the outbox when reportUnderWay(true) publishes. The subscriber sees an empty box after close, but retry then invokes sendAgain and attempt writes the report key including text into flying and the message ID into reportingMessageIds. Both are present before the reply and gone after settlement on both base and head. This needs a synchronous closing subscriber, which I did not find wired in production. A closed check before attempt would cover this window.",
+      "test": "node data/f10-s/run.cjs probe-head probe-base at the review head. See data/f10-s/extra.ts (S reenter close), probe-head.log and probe-base.log.",
+      "decision": null
+    }
+  ]
+}

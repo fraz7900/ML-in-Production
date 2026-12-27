@@ -1,0 +1,148 @@
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 846: block retry › leaves the closed outbox empty after 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 400
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after no answer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 204 after timeout
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       4 failed, 139 passed, 143 total
+Snapshots:   0 total
+Time:        8.642 s
+Ran all test suites matching __tests__/(f8bReportWords|f8ReportWords|f9ProfileLines|t033-s3e-safety-notice|a7sRefusalAndOutbox).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

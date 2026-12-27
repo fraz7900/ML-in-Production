@@ -1,0 +1,298 @@
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 846: report retry › leaves the closed outbox empty after 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 400
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after no answer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 204 after timeout
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 400
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after no answer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: block retry › leaves the closed outbox empty after 204 after timeout
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "remembered": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      272 |       if (kind === "report") expect(JSON.stringify(held())).toContain(WORDS);
+      273 |       t.box.close();
+    > 274 |       expect(held()).toEqual({});
+          |                      ^
+      275 |
+      276 |       if (outcome === "500" || outcome === "400") {
+      277 |         const status = Number(outcome);
+
+      at toEqual (__tests__/f8bReportWords.test.ts:274:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       10 failed, 133 passed, 143 total
+Snapshots:   0 total
+Time:        6.265 s
+Ran all test suites matching __tests__/(f8bReportWords|f8ReportWords|f9ProfileLines|t033-s3e-safety-notice|a7sRefusalAndOutbox).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

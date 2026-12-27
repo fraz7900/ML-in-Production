@@ -1,0 +1,225 @@
+{"base":"2657a48ed68b3435ad5866e65c234d55a1ecb6da","head":"e183f3e386f80a2de384cab6e6b933c362fc74c9","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f10-s/jest.config.cjs","-t","^S ","--runTestsByPath","__tests__/f8bReportWords.test.ts"],"mode":"probe-base","status":1}
+  console.log
+    loaded probe-base src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:574:9)
+
+  console.log
+    after stale action report [ 'written' ] true
+
+      at log (__tests__/f8bReportWords.test.ts:409:11)
+
+  console.log
+    after stale action block [ 'written' ] false
+
+      at log (__tests__/f8bReportWords.test.ts:409:11)
+
+  console.log
+    during retry [ 'reportingMessageIds', 'flying' ] true
+
+      at Object.log (__tests__/f8bReportWords.test.ts:420:11)
+
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● S stale mounted report action
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+
+
+      at toEqual (__tests__/f8bReportWords.test.ts:382:21)
+      at empty (__tests__/f8bReportWords.test.ts:410:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S stale mounted block action
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+
+
+      at toEqual (__tests__/f8bReportWords.test.ts:382:21)
+      at empty (__tests__/f8bReportWords.test.ts:410:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S reenter close on retry publication
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "flying": Array [
+    +     Array [
+    +       2,
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +     ],
+    +   ],
+    +   "reportingMessageIds": Array [
+    +     Array [
+    +       2,
+    +       "msg_AAAAAAAAAAAAAAAAAAAAAA",
+    +     ],
+    +   ],
+    + }
+
+
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:424:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S equal receipt first
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+
+
+      at toEqual (__tests__/f8bReportWords.test.ts:382:21)
+      at empty (__tests__/f8bReportWords.test.ts:442:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S equal receipt last
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+
+
+      at toEqual (__tests__/f8bReportWords.test.ts:382:21)
+      at empty (__tests__/f8bReportWords.test.ts:442:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S equal receipt neither
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+
+
+      at toEqual (__tests__/f8bReportWords.test.ts:382:21)
+      at empty (__tests__/f8bReportWords.test.ts:442:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● S controller block failed
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+
+
+      at toEqual (__tests__/f8bReportWords.test.ts:382:21)
+      at empty (__tests__/f8bReportWords.test.ts:484:3)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 36 skipped, 12 passed, 55 total
+Snapshots:   0 total
+Time:        2.107 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

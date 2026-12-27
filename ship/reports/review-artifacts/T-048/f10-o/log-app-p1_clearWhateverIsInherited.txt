@@ -1,0 +1,33 @@
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 847 N6: a receipt leaves newer unsent words available to the form that inherited the draft
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Some more details.",
+    +   "",
+        "Some more details.",
+        "Some more details.",
+      ]
+
+      326 |   expect(t.draft("m1")).toBe(CHANGED);
+      327 |   await t.answer(0);
+    > 328 |   expect([t.draft("m1"), t.draft("profile"), t.box.draft(FRIEND)]).toEqual([CHANGED, CHANGED, CHANGED]);
+          |                                                                    ^
+      329 | });
+      330 |
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:328:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 142 passed, 143 total
+Snapshots:   0 total
+Time:        7.498 s
+Ran all test suites matching __tests__/(f8bReportWords|f8ReportWords|f9ProfileLines|t033-s3e-safety-notice|a7sRefusalAndOutbox).
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

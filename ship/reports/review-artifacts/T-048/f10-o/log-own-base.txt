@@ -1,0 +1,671 @@
+  console.log
+    NOTE F2 {}
+
+      at Object.log (../../../../data/f10-o/after.test.ts:195:11)
+
+  console.log
+    NOTE F3 under way: calls 1 {"reportOnWay":true,"reportingMessageIds":[[1,"msg_AAAAAAAAAAAAAAAAAAAAAA"]],"written":[["report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",1]],"flying":[[1,"report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}"]]}
+
+      at Object.log (../../../../data/f10-o/after.test.ts:207:11)
+
+  console.log
+    NOTE F3 after the answer {"written":[["report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",1]]}
+
+      at Object.log (../../../../data/f10-o/after.test.ts:209:11)
+
+  console.log
+    NOTE F4 calls 1 {"written":[["report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}",1]]}
+
+      at Object.log (../../../../data/f10-o/after.test.ts:222:11)
+
+
+FAIL ../../../../data/f10-o/after.test.ts
+  ● A report: 'Try again' under way at the close › answer 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      63 |     await t.say(0, status);
+      64 |     await retry;
+    > 65 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      66 |   });
+      67 |   test.each([204, 500])("no answer in time, then %s", async (status) => {
+      68 |     const t = kept(request);
+
+      at toEqual (../../../../data/f10-o/after.test.ts:65:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A report: 'Try again' under way at the close › answer 400
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      63 |     await t.say(0, status);
+      64 |     await retry;
+    > 65 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      66 |   });
+      67 |   test.each([204, 500])("no answer in time, then %s", async (status) => {
+      68 |     const t = kept(request);
+
+      at toEqual (../../../../data/f10-o/after.test.ts:65:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A report: 'Try again' under way at the close › no answer in time, then 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      71 |     await t.limit();
+      72 |     await retry;
+    > 73 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      74 |     await t.say(0, status);
+      75 |     expect(dump(t.box)).toEqual({});
+      76 |   });
+
+      at toEqual (../../../../data/f10-o/after.test.ts:73:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A report: 'Try again' under way at the close › no answer in time, then 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      71 |     await t.limit();
+      72 |     await retry;
+    > 73 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      74 |     await t.say(0, status);
+      75 |     expect(dump(t.box)).toEqual({});
+      76 |   });
+
+      at toEqual (../../../../data/f10-o/after.test.ts:73:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A report: 'Try again' under way at the close › closed again, block.applied and hold after it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      84 |     await t.say(0, 500);
+      85 |     await retry;
+    > 86 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      87 |   });
+      88 |   test("a second 'Try again' and 'Close' on the closed box do nothing", async () => {
+      89 |     const t = kept(request);
+
+      at Object.toEqual (../../../../data/f10-o/after.test.ts:86:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A report: 'Try again' under way at the close › a second 'Try again' and 'Close' on the closed box do nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+       97 |     await retry;
+       98 |     expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+    >  99 |     expect(dump(t.box)).toEqual({});
+          |                         ^
+      100 |   });
+      101 | });
+      102 |
+
+      at Object.toEqual (../../../../data/f10-o/after.test.ts:99:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A block: 'Try again' under way at the close › answer 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      63 |     await t.say(0, status);
+      64 |     await retry;
+    > 65 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      66 |   });
+      67 |   test.each([204, 500])("no answer in time, then %s", async (status) => {
+      68 |     const t = kept(request);
+
+      at toEqual (../../../../data/f10-o/after.test.ts:65:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A block: 'Try again' under way at the close › answer 400
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      63 |     await t.say(0, status);
+      64 |     await retry;
+    > 65 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      66 |   });
+      67 |   test.each([204, 500])("no answer in time, then %s", async (status) => {
+      68 |     const t = kept(request);
+
+      at toEqual (../../../../data/f10-o/after.test.ts:65:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A block: 'Try again' under way at the close › no answer in time, then 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      71 |     await t.limit();
+      72 |     await retry;
+    > 73 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      74 |     await t.say(0, status);
+      75 |     expect(dump(t.box)).toEqual({});
+      76 |   });
+
+      at toEqual (../../../../data/f10-o/after.test.ts:73:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A block: 'Try again' under way at the close › no answer in time, then 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      71 |     await t.limit();
+      72 |     await retry;
+    > 73 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      74 |     await t.say(0, status);
+      75 |     expect(dump(t.box)).toEqual({});
+      76 |   });
+
+      at toEqual (../../../../data/f10-o/after.test.ts:73:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A block: 'Try again' under way at the close › closed again, block.applied and hold after it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      84 |     await t.say(0, 500);
+      85 |     await retry;
+    > 86 |     expect(dump(t.box)).toEqual({});
+         |                         ^
+      87 |   });
+      88 |   test("a second 'Try again' and 'Close' on the closed box do nothing", async () => {
+      89 |     const t = kept(request);
+
+      at Object.toEqual (../../../../data/f10-o/after.test.ts:86:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● A block: 'Try again' under way at the close › a second 'Try again' and 'Close' on the closed box do nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+       97 |     await retry;
+       98 |     expect(t.fetchImpl).toHaveBeenCalledTimes(1);
+    >  99 |     expect(dump(t.box)).toEqual({});
+          |                         ^
+      100 |   });
+      101 | });
+      102 |
+
+      at Object.toEqual (../../../../data/f10-o/after.test.ts:99:25)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● B: a Block again through the call's own way says failed after the close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "block acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      108 |   answer.resolve(result);
+      109 |   await retry;
+    > 110 |   expect(dump(t.box)).toEqual({});
+          |                       ^
+      111 | });
+      112 |
+      113 | test.each([[204, 500], [500, 204], [500, 500]])("C: an equal report is out too; after the close the answers are %s and %s", async (first, second) => {
+
+      at toEqual (../../../../data/f10-o/after.test.ts:110:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● C: an equal report is out too; after the close the answers are 204 and 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      121 |   await t.say(1, second);
+      122 |   await Promise.all([sending, retry]);
+    > 123 |   expect(dump(t.box)).toEqual({});
+          |                       ^
+      124 | });
+      125 |
+      126 | test("D: the retry's own 401 closes the session while the retry is under way (the real scope)", async () => {
+
+      at toEqual (../../../../data/f10-o/after.test.ts:123:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● C: an equal report is out too; after the close the answers are 500 and 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       2,
+    +     ],
+    +   ],
+    + }
+
+      121 |   await t.say(1, second);
+      122 |   await Promise.all([sending, retry]);
+    > 123 |   expect(dump(t.box)).toEqual({});
+          |                       ^
+      124 | });
+      125 |
+      126 | test("D: the retry's own 401 closes the session while the retry is under way (the real scope)", async () => {
+
+      at toEqual (../../../../data/f10-o/after.test.ts:123:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● D: the retry's own 401 closes the session while the retry is under way (the real scope)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      138 |   expect(scope.state).toBe("closed");
+      139 |   expect(rejected).toHaveBeenCalledTimes(1);
+    > 140 |   expect(dump(box)).toEqual({});
+          |                     ^
+      141 | });
+      142 |
+      143 | test("E: a sign-out with the real drain, the answer comes while it drains", async () => {
+
+      at Object.toEqual (../../../../data/f10-o/after.test.ts:140:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E: a sign-out with the real drain, the answer comes while it drains
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Object {}
+    + Object {
+    +   "refused": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       false,
+    +     ],
+    +   ],
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      156 |   await t.say(0, 500);
+      157 |   await retry;
+    > 158 |   expect(dump(box)).toEqual({});
+          |                     ^
+      159 | });
+      160 |
+      161 | // A panel that is still mounted after the close.
+
+      at Object.toEqual (../../../../data/f10-o/after.test.ts:158:21)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F3: 'Send report' drawn before the close is pressed after it (the words of the last drawing)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "{\"written\":[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"messageId\\\":\\\"msg_AAAAAAAAAAAAAAAAAAAAAA\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",1]]}"
+
+      208 |   if (p.fetchImpl.mock.calls.length > 0) await p.say(0, 500);
+      209 |   console.log(`NOTE F3 after the answer ${JSON.stringify(dump(p.box))}`);
+    > 210 |   expect(JSON.stringify(dump(p.box))).not.toContain(W);
+          |                                           ^
+      211 | });
+      212 |
+      213 | test("F4: 'Send report' drawn and pressed after the close", async () => {
+
+      at Object.toContain (../../../../data/f10-o/after.test.ts:210:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F4: 'Send report' drawn and pressed after the close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      221 |   p.mounted.unmount();
+      222 |   console.log(`NOTE F4 calls ${p.fetchImpl.mock.calls.length} ${JSON.stringify(dump(p.box))}`);
+    > 223 |   expect(dump(p.box)).toEqual({});
+          |                       ^
+      224 | });
+      225 |
+      226 | test("F5: a panel's own first send is under way at the close, then 500, and it goes away", async () => {
+
+      at Object.toEqual (../../../../data/f10-o/after.test.ts:223:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       19 failed, 7 passed, 26 total
+Snapshots:   0 total
+Time:        2.094 s
+Ran all test suites matching f10-o/after.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

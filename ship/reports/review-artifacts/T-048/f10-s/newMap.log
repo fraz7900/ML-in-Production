@@ -1,0 +1,227 @@
+{"base":"2657a48ed68b3435ad5866e65c234d55a1ecb6da","head":"e183f3e386f80a2de384cab6e6b933c362fc74c9","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f10-s/jest.config.cjs","-t","846: report retry","--runTestsByPath","__tests__/f8bReportWords.test.ts"],"mode":"newMap","status":1}
+  console.log
+    loaded newMap src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:575:9)
+
+  console.log
+    retention executed newMap
+
+      at SafetyOutbox.log (src/viewmodel/safetyOutbox.ts:524:101)
+          at Generator.throw (<anonymous>)
+
+  console.log
+    retention executed newMap
+
+      at SafetyOutbox.log (src/viewmodel/safetyOutbox.ts:524:101)
+          at Generator.throw (<anonymous>)
+
+  console.log
+    retention executed newMap
+
+      at SafetyOutbox.log (src/viewmodel/safetyOutbox.ts:524:101)
+          at Generator.throw (<anonymous>)
+
+  console.log
+    retention executed newMap
+
+      at SafetyOutbox.log (src/viewmodel/safetyOutbox.ts:524:101)
+
+  console.log
+    retention executed newMap
+
+      at SafetyOutbox.log (src/viewmodel/safetyOutbox.ts:524:101)
+          at Generator.throw (<anonymous>)
+
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 846: report retry › leaves the closed outbox empty after 500
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 16
+
+    - Object {}
+    + Object {
+    +   "extra": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       Object {
+    +         "kind": "report",
+    +         "report": Object {
+    +           "category": "harassment",
+    +           "context": "chat",
+    +           "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +           "text": "The first report.",
+    +         },
+    +       },
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 400
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 16
+
+    - Object {}
+    + Object {
+    +   "extra": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       Object {
+    +         "kind": "report",
+    +         "report": Object {
+    +           "category": "harassment",
+    +           "context": "chat",
+    +           "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +           "text": "The first report.",
+    +         },
+    +       },
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after no answer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 16
+
+    - Object {}
+    + Object {
+    +   "extra": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       Object {
+    +         "kind": "report",
+    +         "report": Object {
+    +           "category": "harassment",
+    +           "context": "chat",
+    +           "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +           "text": "The first report.",
+    +         },
+    +       },
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 204
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 16
+
+    - Object {}
+    + Object {
+    +   "extra": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       Object {
+    +         "kind": "report",
+    +         "report": Object {
+    +           "category": "harassment",
+    +           "context": "chat",
+    +           "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +           "text": "The first report.",
+    +         },
+    +       },
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● 846: report retry › leaves the closed outbox empty after 204 after timeout
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 16
+
+    - Object {}
+    + Object {
+    +   "extra": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"The first report.\"}",
+    +       Object {
+    +         "kind": "report",
+    +         "report": Object {
+    +           "category": "harassment",
+    +           "context": "chat",
+    +           "targetAccountId": "acct_BBBBBBBBBBBBBBBBBBBBBB",
+    +           "text": "The first report.",
+    +         },
+    +       },
+    +     ],
+    +   ],
+    + }
+
+      283 |       }
+      284 |       await retry;
+    > 285 |       expect(held()).toEqual({});
+          |                      ^
+      286 |       expect(t.box.getSnapshot()).toEqual([]);
+      287 |       expect(t.box.getWaitingThanks()).toBeNull();
+      288 |
+
+      at toEqual (__tests__/f8bReportWords.test.ts:285:22)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       5 failed, 31 skipped, 36 total
+Snapshots:   0 total
+Time:        2.118 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

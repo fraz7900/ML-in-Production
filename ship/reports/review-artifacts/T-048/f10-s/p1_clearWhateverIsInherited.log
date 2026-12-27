@@ -1,0 +1,38 @@
+{"base":"2657a48ed68b3435ad5866e65c234d55a1ecb6da","head":"e183f3e386f80a2de384cab6e6b933c362fc74c9","args":["/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/projects/yaarian/node_modules/jest/bin/jest.js","--runInBand","--no-cache","--verbose","--colors=false","--config","/home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-041-197-review-astra/data/f10-s/jest.config.cjs","-t","847 N6","--runTestsByPath","__tests__/f8bReportWords.test.ts"],"mode":"p1_clearWhateverIsInherited","status":1}
+  console.log
+    loaded p1_clearWhateverIsInherited src/viewmodel/safetyOutbox.ts
+
+      at Object.log (src/viewmodel/safetyOutbox.ts:575:9)
+
+
+FAIL __tests__/f8bReportWords.test.ts
+  ● 847 N6: a receipt leaves newer unsent words available to the form that inherited the draft
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Some more details.",
+    +   "",
+        "Some more details.",
+        "Some more details.",
+      ]
+
+      326 |   expect(t.draft("m1")).toBe(CHANGED);
+      327 |   await t.answer(0);
+    > 328 |   expect([t.draft("m1"), t.draft("profile"), t.box.draft(FRIEND)]).toEqual([CHANGED, CHANGED, CHANGED]);
+          |                                                                    ^
+      329 | });
+      330 |
+
+      at Object.toEqual (__tests__/f8bReportWords.test.ts:328:68)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 35 skipped, 36 total
+Snapshots:   0 total
+Time:        3.393 s
+Ran all test suites within paths "__tests__/f8bReportWords.test.ts".

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "task": "T-048",
+  "verdict": "PASS",
+  "reviewed_head": "e183f3e386f80a2de384cab6e6b933c362fc74c9",
+  "base": "2657a48ed68b3435ad5866e65c234d55a1ecb6da",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "d9b07032-ed5f-4ab4-a705-e5cddf186f02"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T15:55:36.922358+00:00",
+  "gate": "PASS",
+  "findings": {
+    "head": "e183f3e386f80a2de384cab6e6b933c362fc74c9",
+    "verdict": "PASS",
+    "summary": "PASS. Opus O, F10, 2657a48e..e183f3e3. 846 fixed: with 'Try again' under way at the close, the outbox stays empty for 500, 400, no answer, a success, a late success, an equal report's answer, a Block through the call's own way, the retry's own 401 and a real sign-out drain; 17 of these 21 cases of mine are red at the base. The new line cannot act before a sign-out: only close() sets `closed`, and it stands after settled(); 143 of 143 tests in five near files are green. The new test for 846 is red 8 of 10 at the base for the right reason (`written` and `refused` hold the report's key with its words) and red 10 of 10 with a new map that close() forgets or that is filled only after the late answer. 847 fixed: p1_guardAlsoScoped turns only N3 red, p1_clearWhateverIsInherited only N6. The three removed test lines are the import and two return lines of world(). One MINOR, pre-existing: started() has no closed guard. Simulated app only.",
+    "previous": {
+      "F-T-048-846": "fixed",
+      "F-T-048-847": "fixed"
+    },
+    "findings": [
+      {
+        "id": "F-T-048-855",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "open",
+        "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+        "line": 335,
+        "title": "started() still writes into a closed outbox when a panel that is still mounted sends",
+        "evidence": "[missing context] Another way than sendAgain, same at the base. F3: 'Send report' drawn before close() and pressed after it: started() puts the report's key, with its words, into `written`, and it stays there after the answer. F4: drawn again after close(), the form is empty, so the key left in `written` holds person, place, message and reason but no words. A draft typed after close() is not kept (F1, F2). By reading, not reachable in ordinary use: at a sign-out App.tsx leaves the signed-in screens on 'signingOut', which the controller publishes before the scope drains, and our 401 closes the scope and publishes in the same run; between them no press can come. Memory only; nothing shows it. Advice, tried in memory (adviceStarted): `if (this.closed) return 0;` first in started(); then all 26 of my cases are green. For the backlog.",
+        "test": "data/f10-o/after.test.ts F3, F4; log-own-none.txt, log-own-base.txt, log-own-adviceStarted.txt",
+        "decision": null
+      }
+    ]
+  }
+}

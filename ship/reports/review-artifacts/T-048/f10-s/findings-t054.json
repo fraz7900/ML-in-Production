@@ -1,0 +1,10 @@
+{
+  "head": "e183f3e386f80a2de384cab6e6b933c362fc74c9",
+  "base": "2657a48ed68b3435ad5866e65c234d55a1ecb6da",
+  "verdict": "PASS",
+  "summary": "Astra S, F10 mobile. P2 observes the refused-send notice through five reads, including a friendship appearing and ending. The offer returns and the notice stays on the final empty list. The proven-loaded p2_refusedBecomesFriendship fault removes that notice and fails precisely at f9ProfileLines.test.ts:207. Existing profile cases are unchanged. Across both tasks ten focused suites passed all 233 tests on head, and 223 passed with base product excluding the ten 846 cases. Reproduce with node data/f10-s/run.cjs p2_refusedBecomesFriendship clean at the review head. See data/f10-s/p2_refusedBecomesFriendship.log and clean.log. Jest ran in band without cache, with simulated UI and network. No whole app suite, lint, typecheck, backend, device or repo gate.",
+  "previous": {
+    "F-T-054-237": "fixed"
+  },
+  "findings": []
+}

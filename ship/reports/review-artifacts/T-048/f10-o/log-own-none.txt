@@ -1,0 +1,76 @@
+  console.log
+    NOTE F2 {}
+
+      at Object.log (../../../../data/f10-o/after.test.ts:195:11)
+
+  console.log
+    NOTE F3 under way: calls 1 {"reportOnWay":true,"reportingMessageIds":[[1,"msg_AAAAAAAAAAAAAAAAAAAAAA"]],"written":[["report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",1]],"flying":[[1,"report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}"]]}
+
+      at Object.log (../../../../data/f10-o/after.test.ts:207:11)
+
+  console.log
+    NOTE F3 after the answer {"written":[["report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\",\"text\":\"He wrote this to me.\"}",1]]}
+
+      at Object.log (../../../../data/f10-o/after.test.ts:209:11)
+
+  console.log
+    NOTE F4 calls 1 {"written":[["report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}",1]]}
+
+      at Object.log (../../../../data/f10-o/after.test.ts:222:11)
+
+
+FAIL ../../../../data/f10-o/after.test.ts
+  ● F3: 'Send report' drawn before the close is pressed after it (the words of the last drawing)
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "He wrote this to me."
+    Received string:        "{\"written\":[[\"report {\\\"category\\\":\\\"harassment\\\",\\\"context\\\":\\\"chat\\\",\\\"messageId\\\":\\\"msg_AAAAAAAAAAAAAAAAAAAAAA\\\",\\\"targetAccountId\\\":\\\"acct_BBBBBBBBBBBBBBBBBBBBBB\\\",\\\"text\\\":\\\"He wrote this to me.\\\"}\",1]]}"
+
+      208 |   if (p.fetchImpl.mock.calls.length > 0) await p.say(0, 500);
+      209 |   console.log(`NOTE F3 after the answer ${JSON.stringify(dump(p.box))}`);
+    > 210 |   expect(JSON.stringify(dump(p.box))).not.toContain(W);
+          |                                           ^
+      211 | });
+      212 |
+      213 | test("F4: 'Send report' drawn and pressed after the close", async () => {
+
+      at Object.toContain (../../../../data/f10-o/after.test.ts:210:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● F4: 'Send report' drawn and pressed after the close
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Object {}
+    + Object {
+    +   "written": Array [
+    +     Array [
+    +       "report {\"category\":\"harassment\",\"context\":\"chat\",\"messageId\":\"msg_AAAAAAAAAAAAAAAAAAAAAA\",\"targetAccountId\":\"acct_BBBBBBBBBBBBBBBBBBBBBB\"}",
+    +       1,
+    +     ],
+    +   ],
+    + }
+
+      221 |   p.mounted.unmount();
+      222 |   console.log(`NOTE F4 calls ${p.fetchImpl.mock.calls.length} ${JSON.stringify(dump(p.box))}`);
+    > 223 |   expect(dump(p.box)).toEqual({});
+          |                       ^
+      224 | });
+      225 |
+      226 | test("F5: a panel's own first send is under way at the close, then 500, and it goes away", async () => {
+
+      at Object.toEqual (../../../../data/f10-o/after.test.ts:223:23)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 24 passed, 26 total
+Snapshots:   0 total
+Time:        2.884 s
+Ran all test suites matching f10-o/after.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
