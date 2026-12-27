@@ -1,0 +1,124 @@
+
+> test
+> vitest run --maxWorkers=1 --no-fsModuleCache --reporter=verbose --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/dressfix2-o/faults.config.mjs --root /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend src/upgrade.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+file_loaded=new letGo_counts=true stall=0
+fault_loaded=no_cut_behind
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL 256ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter 159ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app 156ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one that arrives while the server closes, and the server stops 1115ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in 166ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key 164ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path 163ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST 166ms
+(node:3231174) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3231174) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS 163ms
+(node:3231174) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3231174) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > leaves no socket after many refused upgrades, and stops soon 617ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out 410ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: a long answer that is never read 6209ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: no answer at all 3133ms
+(node:3231174) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3231174) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer 5257ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > 471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets 918ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it 3163ms
+fault_ran=no_cut_behind
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable 211ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops 8617ms
+   → expected null not to be null
+fault_ran=no_cut_behind
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops 618ms
+fault_ran=no_cut_behind
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops 8643ms
+   → expected null not to be null
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops 8617ms
+   → expected null not to be null
+(node:3231174) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3231174) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops when such a packet arrives while the server closes 1112ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 251ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > sends the whole of a long answer to a slow reader, past the time limit 33008ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135) 2122ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > does not let that limit touch an answer under way 3153ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops although a request never ends, for Node's own check stops at the close (F-T-051-135) 1111ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > takes the timer of the cut away after the close (F-T-051-144) 112ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135) 2115ms
+fault_ran=no_cut_behind
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132) 2632ms
+   → expected null not to be null
+fault_ran=no_cut_behind
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134) 2630ms
+   → expected null not to be null
+fault_ran=no_cut_behind
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134) 2627ms
+   → expected null not to be null
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows 163ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133) 160ms
+fault_ran=no_cut_behind
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done 1119ms
+   → expected null not to be null
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing 411ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops
+AssertionError: expected null not to be null
+ ❯ src/upgrade.test.ts:246:65
+    244|     await pause(500);
+    245|     expect(routed).toEqual(reached);
+    246|     expect(await letGo(app, TEST_UPGRADE_LIMIT_MS + 5_000)).not.toBeNu…
+       |                                                                 ^
+    247|     const closed = app.close().then(() => "stopped");
+    248|     expect(await Promise.race([closed, pause(3_000).then(() => "still …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132)
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134)
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134)
+AssertionError: expected null not to be null
+ ❯ src/upgrade.test.ts:367:41
+    365|     one.socket.write(packet);
+    366|     await pause(200);
+    367|     expect(await letGo(app, 2_000)).not.toBeNull();
+       |                                         ^
+    368|   });
+    369|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done
+AssertionError: expected null not to be null
+ ❯ src/upgrade.test.ts:398:39
+    396|     await pause(500);
+    397|     one.socket.write(wants);
+    398|     expect(await letGo(app, 500)).not.toBeNull();
+       |                                       ^
+    399|   });
+    400|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 29 passed (36)
+   Start at  09:39:39
+   Duration  103.91s (tests 99%, transform 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --maxWorkers=1 --no-fsModuleCache --reporter=verbose --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/dressfix2-o/faults.config.mjs --root /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend src/upgrade.test.ts

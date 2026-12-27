@@ -1,0 +1,89 @@
+== none-new: exit 0, fault_ran 0
+file_loaded=new letGo_counts=true stall=0
+fault_loaded=none
+      Tests  36 passed (36)
+== short_keepalive-old: exit 1, fault_ran 17
+file_loaded=old letGo_counts=false stall=0
+fault_loaded=short_keepalive
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable 716ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 1443ms
+      Tests  2 failed | 34 passed (36)
+== short_keepalive-new: exit 0, fault_ran 17
+file_loaded=new letGo_counts=true stall=0
+fault_loaded=short_keepalive
+      Tests  36 passed (36)
+== left_timer-old: exit 1, fault_ran 23
+file_loaded=old letGo_counts=false stall=0
+fault_loaded=left_timer
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable 729ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 1437ms
+      Tests  2 failed | 34 passed (36)
+== left_timer-new: exit 0, fault_ran 23
+file_loaded=new letGo_counts=true stall=0
+fault_loaded=left_timer
+      Tests  36 passed (36)
+== slow_refusal-old: exit 1, fault_ran 108
+file_loaded=old letGo_counts=false stall=0
+fault_loaded=slow_refusal
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL 1708ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter 1627ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app 1624ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in 1615ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key 1621ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path 1623ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST 1617ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS 1622ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops 607ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 1456ms
+      Tests  10 failed | 26 passed (36)
+== slow_refusal-new: exit 1, fault_ran 108
+file_loaded=new letGo_counts=true stall=0
+fault_loaded=slow_refusal
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops 613ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 1207ms
+      Tests  2 failed | 34 passed (36)
+== no_cut_behind-old: exit 1, fault_ran 7
+file_loaded=old letGo_counts=false stall=0
+fault_loaded=no_cut_behind
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops 8641ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops 8643ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops 8637ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132) 2634ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134) 2639ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134) 2631ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done 1120ms
+      Tests  7 failed | 29 passed (36)
+== no_cut_behind-new: exit 1, fault_ran 7
+file_loaded=new letGo_counts=true stall=0
+fault_loaded=no_cut_behind
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops 8617ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops 8643ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops 8617ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132) 2632ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134) 2630ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134) 2627ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done 1119ms
+      Tests  7 failed | 29 passed (36)
+== stall-old: exit 1, fault_ran 0
+file_loaded=old letGo_counts=false stall=1
+fault_loaded=none
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL 617ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter 562ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app 562ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in 567ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key 563ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path 560ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST 557ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS 559ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable 515ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 1536ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135) 513ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows 512ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133) 509ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing 510ms
+      Tests  14 failed | 22 passed (36)
+== stall-new: exit 1, fault_ran 0
+file_loaded=new letGo_counts=true stall=1
+fault_loaded=none
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing 511ms
+      Tests  1 failed | 35 passed (36)

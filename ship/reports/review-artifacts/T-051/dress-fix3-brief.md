@@ -32,3 +32,21 @@ A plain 300 ms clock would bring back the fault of 750: a computer that stands s
 Your copy of Astra's plugin goes in your own scratch. Then the whole of `src/upgrade.test.ts` three times, two of them side by side on one shared core (`taskset -c 2`), `src/lock-sites`, typecheck, lint; at most two workers.
 
 One commit with your trailer, push the branch, no pull request. Report the full head, the table, the counts. Leave the scratch until I have copied it.
+
+## Addition after the Opus review (T-051.80, FAIL; evidence `dress-fix2-o/`)
+
+- 755 is the same as 751, 756 the same as 752: one repair each. Opus' two faults for 755 (an answered request cuts its connection 500 ms later; an idle connection cut after 100 ms) go into your table as well: `dress-fix2-o/faults.config.mjs`. The 500 ms one is seen by the WebSocket case only when the old 1,000 ms are kept.
+- **757 (MINOR).** "still gets every upgrade through app.routing": the same `within` instead of `pause(300)`; the four packet cases with `pause(500)` as well, limits as they are.
+- **758 (MINOR).** README step 1: say that the password should have letters and digits only, because it goes into a URL.
+
+## 760 (MINOR, pre-existing): `src/talk/block-closing.test.ts`, seen red on GitHub
+
+Second run of #218: "a block of C and a create to B wait for one row, the ender first", `expected [ [ 'transactionid' ], [] ] to deeply equal [ [ 'transactionid' ], [ 'tuple' ] ]` (`tuple-ci/github-52119459424.txt`). `park` is content as soon as the request waits for ANYTHING; a moment later the test asks what it waits for. The whole case took 637 ms, so no time limit ran out: the create was seen in a short wait of another kind, which was over when the test looked again. Which one that was is NOT known: 144 measured cases beside other database tests showed only the expected kinds (`tuple-ci/run-*.log`). So claim no cause; repair the look.
+
+- `park` gets the kind that is expected and waits (same 10 s) until exactly that is what the request waits for; "finished before it waited" stays. The red must say what was seen last. A case that parks without caring about the kind stays as it is. The comparison afterwards may go only where `park` has already made it.
+- The same pattern in `accept-beside.test.ts`, `end.test.ts` and `routes.test.ts` of `src/talk` (a park or `until`, then `waitingFor`): the same repair where the kind is known in advance. In `routes.test.ts` "the second ask waits or ends" needs care: it must stay able to see that the second one got through.
+- Tests only, no product code, and not `pair-lock-harness.ts`.
+- Proof, in memory: another connection holds the account key `(0, lock_seq of B)` exclusively while the create of the red case starts, and lets go shortly after `park` has looked once. Before: the same red as on GitHub. After: green. And one planted fault per changed file that makes a request wait for something else than expected: red, with the kind seen in the message.
+- Then `src/talk` as a whole twice, side by side in two databases of your own (`yaarian_dressfix3_test`, `yaarian_dressfix3b_test`).
+
+Three commits: `upgrade.test.ts`, the talk tests, the README sentence. Everything else as above.

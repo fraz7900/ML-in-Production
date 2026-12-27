@@ -1,0 +1,41 @@
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6257489Z  FAIL  src/talk/block-closing.test.ts > a block and a closed account end open requests (requires compose) > a block of C and a create to B wait for one row, the ender first
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6268045Z AssertionError: expected [ [ 'transactionid' ], [] ] to deeply equal [ [ 'transactionid' ], [ 'tuple' ] ]
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6269231Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6269835Z - Expected
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6270594Z + Received
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6271096Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6271512Z   [
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6272447Z     [
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6273225Z       "transactionid",
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6274409Z     ],
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6274960Z -   [
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6275638Z -     "tuple",
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6276295Z -   ],
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6276923Z +   [],
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6277544Z   ]
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6277960Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6278690Z  ❯ src/talk/block-closing.test.ts:354:10
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6424994Z     352|       // The first waits for the holder's transaction, the second behi…
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6432706Z     353|       expect([await waitingFor(leads === "create" ? asks : ends), awai…
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6433265Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6454122Z  Test Files  1 failed | 267 passed | 1 skipped (269)
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6482741Z     354|         .toEqual([["transactionid"], ["tuple"]]);
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6484636Z       Tests  1 failed | 3610 passed | 11 skipped (3622)
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6520772Z        |          ^
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6521534Z    Start at  14:23:46
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6522638Z    Duration  971.79s (tests 93%, import 7%)
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6548083Z     355|       await holder.release();
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6548687Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6577821Z     356|       expect([await first.promise, await second.promise].sort()).toEqu…
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6579374Z     Isolate  269 workers spawned · ~290ms startup each (spawn + environment, per file)
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6601988Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6603261Z              at least ~19.19s faster with isolate: false — reuses workers across files instead of one per file
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6604868Z ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6620319Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6621890Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6621923Z 
+yaarian	Run npm run test:m1	2026-12-27T14:39:58.6657025Z ##[error]AssertionError: expected [ [ 'transactionid' ], [] ] to deeply equal [ [ 'transactionid' ], [ 'tuple' ] ]
+yaarian	Run npm run test:m1	
+yaarian	Run npm run test:m1	- Expected
+yaarian	Run npm run test:m1	+ Received
+yaarian	Run npm run test:m1	

@@ -1,0 +1,300 @@
+
+> test
+> vitest run --maxWorkers=1 --no-fsModuleCache --reporter=verbose --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/dressfix2-o/faults.config.mjs --root /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend src/upgrade.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+file_loaded=old letGo_counts=false stall=1
+fault_loaded=none
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL 617ms
+   → expected [ '', 'let go' ] to deeply equal [ Array(2) ]
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter 562ms
+   → expected [ '', 'let go' ] to deeply equal [ Array(2) ]
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app 562ms
+   → expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 403 Forbidden', 'let go' ]
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one that arrives while the server closes, and the server stops 1514ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in 567ms
+   → expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 401 Unauthorized', …(1) ]
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key 563ms
+   → expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 401 Unauthorized', …(1) ]
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path 560ms
+   → expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 404 Not Found', 'let go' ]
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST 557ms
+   → expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 401 Unauthorized', …(1) ]
+(node:3233193) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3233193) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 connect listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS 559ms
+   → expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 404 Not Found', 'let go' ]
+(node:3233193) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 acquire listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(node:3233193) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 release listeners added to [BoundPool]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > leaves no socket after many refused upgrades, and stops soon 609ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a client that does not read its short answer, as soon as the answer is out 562ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: a long answer that is never read 6564ms
+(node:3233193) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go after the time limit where the answer never goes out: no answer at all 3537ms
+(node:3233193) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps a real WebSocket open past the limit, also one that opens among refused ones, and never ends its answer 5639ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > 471: server built without upgradeLimitMs applies UPGRADE_LIMIT_MS (30 s) and forgets closed sockets 1717ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > ends a permitted sign-in that takes longer than the limit, as a slow database can make it 3569ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable 515ms
+   → expected '' to be 'HTTP/1.1 403 Forbidden' // Object.is equality
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then an upgrade, and the server stops 609ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with an upgrade, then a plain request, and the server stops 613ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with several plain requests, then an upgrade, and the server stops 609ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of one packet with a plain request, then two upgrades, and the server stops 609ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops when such a packet arrives while the server closes 1511ms
+(node:3233193) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 error listeners added to [Client]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered 1536ms
+   → expected [ true, +0 ] to deeply equal [ true, 1 ]
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > sends the whole of a long answer to a slow reader, past the time limit 33475ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > gives a whole request a limit, and says so to the client (F-T-051-135) 2129ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > does not let that limit touch an answer under way 3609ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops although a request never ends, for Node's own check stops at the close (F-T-051-135) 513ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > takes the timer of the cut away after the close (F-T-051-144) 113ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135) 513ms
+   → expected [ 'stopped', '' ] to deeply equal [ 'stopped', 'HTTP/1.1 200 OK' ]
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an unknown Expect header, then an upgrade (F-T-051-132) 1012ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of a bad URL and an upgrade (F-T-051-134) 1008ms
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go at once of an answered request, then a plain one and an upgrade (F-T-051-134) 1011ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows 512ms
+   → expected [ '', '' ] to deeply equal [ 'HTTP/1.1 100 Continue', …(1) ]
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133) 509ms
+   → expected false to be true // Object.is equality
+ ✓ src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > keeps the later answer in mind when an earlier one is done 662ms
+ × src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing 510ms
+   → @fastify/websocket no longer sends upgrade requests through app.routing: look at limitConnections in app.ts, and at how the plugin's onUpgrade dispatches (F-T-051-71, 111): expected [] to deeply equal [ '/v1/discovery' ]
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a bad URL
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of an over-long parameter
+AssertionError: expected [ '', 'let go' ] to deeply equal [ Array(2) ]
+
+- Expected
++ Received
+
+  [
+-   "HTTP/1.1 400 Bad Request",
++   "",
+    "let go",
+  ]
+
+ ❯ src/upgrade.test.ts:81:73
+     80|   });
+     81|
+     82|   it("lets go of one that arrives while the server closes, and the ser…
+       |                                                                        ^
+     83|     const app = build();
+     84|     pauseLateInClose(app);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > lets go of a refused old app
+AssertionError: expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 403 Forbidden', 'let go' ]
+
+- Expected
++ Received
+
+  [
+-   "HTTP/1.1 403 Forbidden",
++   "",
+    "let go",
+  ]
+
+ ❯ src/upgrade.test.ts:81:73
+     80|   });
+     81|
+     82|   it("lets go of one that arrives while the server closes, and the ser…
+       |                                                                        ^
+     83|     const app = build();
+     84|     pauseLateInClose(app);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a route that wants a sign-in
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of the events socket without a key
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of a POST
+AssertionError: expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 401 Unauthorized', …(1) ]
+
+- Expected
++ Received
+
+  [
+-   "HTTP/1.1 401 Unauthorized",
++   "",
+    "let go",
+  ]
+
+ ❯ src/upgrade.test.ts:104:81
+    103|   });
+    104|
+    105|   it("leaves no socket after many refused upgrades, and stops soon", a…
+       |                                                                                ^
+    106|     const app = build("2.0.0");
+    107|     const port = await startServer(app, 0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of an unknown path
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > goes on letting go of OPTIONS
+AssertionError: expected [ '', 'let go' ] to deeply equal [ 'HTTP/1.1 404 Not Found', 'let go' ]
+
+- Expected
++ Received
+
+  [
+-   "HTTP/1.1 404 Not Found",
++   "",
+    "let go",
+  ]
+
+ ❯ src/upgrade.test.ts:104:81
+    103|   });
+    104|
+    105|   it("leaves no socket after many refused upgrades, and stops soon", a…
+       |                                                                                ^
+    106|     const app = build("2.0.0");
+    107|     const port = await startServer(app, 0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers an ordinary refused request and leaves its kept-alive connection usable
+AssertionError: expected '' to be 'HTTP/1.1 403 Forbidden' // Object.is equality
+
+- Expected
++ Received
+
+- HTTP/1.1 403 Forbidden
+
+ ❯ src/upgrade.test.ts:224:26
+    222|     one.socket.write("GET /v1/catalog HTTP/1.1\r\nHost: x\r\nClient-Ve…
+    223|     await expect.poll(() => one.answer()).toContain("HTTP/1.1 200 OK");
+    224|     expect(await held(app)).toBe(1);
+       |                          ^
+    225|   });
+    226|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > opens a real WebSocket on a connection whose earlier request is answered
+AssertionError: expected [ true, +0 ] to deeply equal [ true, 1 ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   1,
++   0,
+  ]
+
+ ❯ src/upgrade.test.ts:277:71
+    275|   });
+    276|
+    277|   // Pause 80 ms per chunk (was 40 ms, ~18 s) so 24 MiB still takes pa…
+       |                                                                       ^
+    278|   it("sends the whole of a long answer to a slow reader, past the time…
+    279|     const app = build();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > stops soon after the last answer of a request that was under way (F-T-051-135)
+AssertionError: expected [ 'stopped', '' ] to deeply equal [ 'stopped', 'HTTP/1.1 200 OK' ]
+
+- Expected
++ Received
+
+  [
+    "stopped",
+-   "HTTP/1.1 200 OK",
++   "",
+  ]
+
+ ❯ src/upgrade.test.ts:353:53
+    353|   });
+    354|
+    355|   const unknownExpect = "GET /v1/catalog HTTP/1.1\r\nHost: x\r\nExpect…
+       |                                              ^
+    356|   it.each([
+    357|     ["an unknown Expect header, then an upgrade (F-T-051-132)", "", un…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > answers 417 to an unknown Expect header and 100 to the one it knows
+AssertionError: expected [ '', '' ] to deeply equal [ 'HTTP/1.1 100 Continue', …(1) ]
+
+- Expected
++ Received
+
+  [
+-   "HTTP/1.1 100 Continue",
+-   "HTTP/1.1 417 Expectation Failed",
++   "",
++   "",
+  ]
+
+ ❯ src/upgrade.test.ts:377:48
+    376|   });
+    377|
+    378|   it("forgets an answered request (F-T-051-133)", async () => {
+       |                                               ^
+    379|     const app = build();
+    380|     const sockets: Socket[] = [];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > forgets an answered request (F-T-051-133)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/upgrade.test.ts:387:68
+    389|   });
+    390|
+    391|   it("keeps the later answer in mind when an earlier one is done", asy…
+       |                          ^
+    392|     const app = build();
+    393|     app.get("/v1/test-slow", async () => { await pause(1_500); return …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/upgrade.test.ts > upgrade requests that get no upgrade (requires compose) > still gets every upgrade through app.routing
+AssertionError: @fastify/websocket no longer sends upgrade requests through app.routing: look at limitConnections in app.ts, and at how the plugin's onUpgrade dispatches (F-T-051-71, 111): expected [] to deeply equal [ '/v1/discovery' ]
+
+- Expected
++ Received
+
+- [
+-   "/v1/discovery",
+- ]
++ []
+
+ ❯ src/upgrade.test.ts:414:83
+    412|     await pause(300);
+    413|     expect(seen, "@fastify/websocket no longer sends upgrade requests …
+    414|       + "app.ts, and at how the plugin's onUpgrade dispatches (F-T-051…
+       |                                                                                   ^
+    415|   });
+    416| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 22 passed (36)
+   Start at  09:40:26
+   Duration  82.01s (tests 99%, transform 1%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --maxWorkers=1 --no-fsModuleCache --reporter=verbose --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/data/dressfix2-o/faults.config.mjs --root /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend src/upgrade.test.ts
