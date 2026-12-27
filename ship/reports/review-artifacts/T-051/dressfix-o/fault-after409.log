@@ -1,0 +1,46 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/../../data/dressfix-o/fault.config.mjs --root /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend src/voice-question-off.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+fault_loaded=after409
+ ❯ src/voice-question-off.test.ts (4 tests | 1 failed) 1829ms
+   ❯ voice friend-request prompt (4)
+     × refuses the voice prompt before checking for an existing friendship with calls off 75ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > refuses the voice prompt before checking for an existing friendship with calls off
+AssertionError: expected 409 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 409
+
+ ❯ src/voice-question-off.test.ts:77:31
+     75|
+     76|     const denied = await request(sender!, recipient!.accountId);
+     77|     expect(denied.statusCode).toBe(400);
+       |                               ^
+     78|     expect(denied.json()).toEqual({ error: "invalid_request" });
+     79|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  08:44:00
+   Duration  2.58s (tests 73%, transform 19%, import 8%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/../../data/dressfix-o/fault.config.mjs --root /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend src/voice-question-off.test.ts

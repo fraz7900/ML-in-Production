@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "task": "T-051",
+  "verdict": "PASS",
+  "reviewed_head": "faa74ed440f68e16ea6e5947b8979b98abc948d1",
+  "base": "2657a48ed68b3435ad5866e65c234d55a1ecb6da",
+  "reviewer": {
+    "profile": "second-review-opus-claude5",
+    "model": "claude-opus-5-6",
+    "agent_id": "1e8c19b0-d54d-49e8-bf5b-d4d0407611e4"
+  },
+  "critical_files": [],
+  "written_at": "2026-12-27T14:00:45.121528+00:00",
+  "gate": "PASS",
+  "findings": {
+    "summary": "PASS at faa74ed440f68e16ea6e5947b8979b98abc948d1 against 2657a48ed68b3435ad5866e65c234d55a1ecb6da. With friend calls off a voice_later request is refused 400 between the 404 and the 409, on the only route that creates requests; five faults planted in memory all turned the new tests red. README steps 1 to 3 were followed on a new empty database. The readyz, erase check and staff command checks were NOT RUN (blocked by dcg, rule heredoc.posix:inline-launcher-unverified; the orchestrator decided not to run them another way); steps 4 and 5 were judged by reading the code and the rehearsal evidence at c8700cfa. One new MINOR on README step 1.",
+    "verdict": "PASS",
+    "findings": [
+      {
+        "id": "F-T-051-701",
+        "severity": "MAJOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/src/friends.ts",
+        "line": 189,
+        "title": "A recipient can still get a voice invitation while friend calls are off",
+        "evidence": "[missing context] checkCreate refuses voice_later with 400 invalid_request when FRIEND_CALLS_ENABLED is false, after the 404 and before the 409. Both calls, the precheck and the one under the pair key, get the switch. The only INSERT INTO friend_requests outside tests is in the same handler. The setting is read once at the start. The order tells nothing new: an unknown, blocked or hidden person stays 404, and a sender knows their own friendships. With calls on, the condition is false and nothing changes. An old waiting voice question keeps its text by decision of the orchestrator and is not reported.",
+        "test": "services/backend/src/voice-question-off.test.ts (4 passed); planted faults in REPLAY.md",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-702",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 218,
+        "title": "The HTTP table excludes a supported profile field",
+        "evidence": "[ordinary mistake] The row now names interests, languages and an optional bio. By reading, together with the rehearsal's trace.log lines 26 to 29.",
+        "test": "none, read only",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-703",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 441,
+        "title": "The working directory changes for staff and erase commands without an instruction",
+        "evidence": "[ordinary mistake] Lines 441 and 466 name the folder and the need for the same settings, and the compiled staff command stands beside the source one with STAFF_NAME. The build put dist/staff/main.js and dist/safety/erase/main.js in that folder. The commands themselves were not run in this review.",
+        "test": "build.log for the built files; commands not run, judged by reading and by dress-s/trace.log lines 6 to 15",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-704",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 68,
+        "title": "Copying the grouped staff code directly into the HTTP header loses the invitation attempt",
+        "evidence": "[ordinary mistake] Line 68 is true by reading: formatCode in staff/menu.ts prints groups of four with spaces, menu option 3 makes the code, the header's schema in packages/shared/src/access.ts takes exactly 16 characters, and RegisterScreen.tsx:89 passes what was typed through readInvitationCode, which removes spaces.",
+        "test": "none, read only",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-705",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 186,
+        "title": "The sample needs an explicit local launch sequence",
+        "evidence": "[ordinary mistake] Lines 186 to 190 give one order. Steps 1 to 3 were followed: new database with 0 tables, settings file made from the printed block, npm ci and build with exit 0 and no tracked file changed. The step 4 command was started, but its readiness was not checked. Steps 4 and 5 agree with index.ts, safety/erase/main.ts and staff/main.ts, and with the rehearsal at c8700cfa (trace.log lines 1 to 15). The gap that remains in step 1 is F-T-051-740.",
+        "test": "setup.cjs, npm-ci.log, build.log; readyz, erase check and the staff command not run",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-706",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 216,
+        "title": "The HTTP reference omits routes needed to verify a barred account and disabled practice",
+        "evidence": "[ordinary mistake] The table has rows for account status, own practice state, the four talk-request routes, and the v2 consent read, write and confirm. Each path and method was found registered in the source. ownBar in talk/facts.ts checks the switch first, so practice_off with requestsOn true is right.",
+        "test": "none, read only",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-707",
+        "severity": "MINOR",
+        "class": "pre-existing",
+        "status": "fixed",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 78,
+        "title": "Disabled-call examples need an existing-call qualification",
+        "evidence": "[ordinary mistake] Line 78 limits 409 and 403 not_accepted to an existing friend call, gives 404 for an unknown id, and calls receiveCalls and mutual consent preferences that may still be saved. It agrees with calls/routes.ts lines 512 and 612 and with the rehearsal's replies.",
+        "test": "none, read only",
+        "decision": null
+      },
+      {
+        "id": "F-T-051-740",
+        "severity": "MINOR",
+        "class": "new",
+        "status": "open",
+        "file": "projects/yaarian/services/backend/README.md",
+        "line": 186,
+        "title": "Step 1 does not say how to create the database or where its user and password come from",
+        "evidence": "[ordinary mistake] Step 1 is only 'Create a new empty database. Skip the development seed.' A reader who knows nothing else has no command for it, no statement that PostgreSQL and Redis must already be running, and no source for <user> and <password> in DATABASE_URL. The README has no CREATE DATABASE or createdb example. I had to take the user and password from infra/docker-compose.yml, whose own comment says never to use that password outside local development, and to write the CREATE DATABASE statement myself. One sentence is enough: PostgreSQL and Redis run already, a role of its own with its own password, and one example command.",
+        "test": "setup.cjs (what had to be supplied by hand); REPLAY.md, 'What I had to guess'",
+        "decision": null
+      }
+    ]
+  }
+}

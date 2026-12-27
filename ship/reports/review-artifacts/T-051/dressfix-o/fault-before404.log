@@ -1,0 +1,46 @@
+
+> test
+> vitest run --no-fsModuleCache --maxWorkers=1 --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/../../data/dressfix-o/fault.config.mjs --root /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend src/voice-question-off.test.ts
+
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+fault_loaded=before404
+ ❯ src/voice-question-off.test.ts (4 tests | 1 failed) 1791ms
+   ❯ voice friend-request prompt (4)
+     × keeps 404 for a missing recipient or one who blocked the sender with calls off 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/voice-question-off.test.ts > voice friend-request prompt > keeps 404 for a missing recipient or one who blocked the sender with calls off
+AssertionError: expected 400 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 400
+
+ ❯ src/voice-question-off.test.ts:67:33
+     65|     for (const target of [newOpaqueId("acct"), recipient!.accountId]) {
+     66|       const denied = await request(sender!, target);
+     67|       expect(denied.statusCode).toBe(404);
+       |                                 ^
+     68|       expect(denied.json()).toEqual({ error: "not_found" });
+     69|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  08:44:00
+   Duration  2.54s (tests 73%, transform 19%, import 9%)
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error workspace @yaarian/backend
+npm error location /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+npm error command failed
+npm error command sh -c vitest run --no-fsModuleCache --maxWorkers=1 --config /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/../../data/dressfix-o/fault.config.mjs --root /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend src/voice-question-off.test.ts
