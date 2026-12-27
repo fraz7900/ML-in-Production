@@ -85,6 +85,7 @@ describe.skipIf(skipDbTests)("Staff command K3n reproductions", { timeout: 60_00
         expect(count(page, "It is not known whether it was closed.")).toBe(1);
         expect(page.match(/no code was made\./gi) ?? []).toHaveLength(1);
         expect(count(page, "Look again in a minute.")).toBe(1);
+        expect(count(page, "Look the handle up again in Somebody lost their phone.")).toBe(1);
       }
       // Standing observation must disappear after Enter.
       expect(after.at(-1)).not.toMatch(/the person (is|was) (closed|active)/i);
@@ -120,6 +121,11 @@ describe.skipIf(skipDbTests)("Staff command K3n reproductions", { timeout: 60_00
         expect(menus).toHaveLength(3);
         expect(menus.map((page) => count(page, "No code was made."))).toEqual([1, 1, 1]);
         expect(menus.map((page) => count(page, "The old account is closed."))).toEqual([1, 1, 1]);
+        if (mode === "barred") {
+          expect(menus[0]).toContain("suspended or banned");
+          expect(menus[1]).not.toContain("suspended or banned");
+          expect(menus[2]).not.toContain("suspended or banned");
+        }
       } finally {
         await app.close();
       }
