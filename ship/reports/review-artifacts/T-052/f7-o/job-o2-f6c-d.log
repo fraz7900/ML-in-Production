@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6c-d.test.ts (1 test | 1 failed) 16988ms
+   ❯ F6c D: pre-LIMIT ranking and bounded failure map (1)
+     × ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 16986ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6c-d.test.ts > F6c D: pre-LIMIT ranking and bounded failure map > ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2
+AssertionError: expected null to be an instance of Date
+ ❯ src/safety/erase/f6c-d.test.ts:65:156
+     63|         await loop.tick();
+     64|         await loop.close();
+     65|         expect((await one<{ chat_erased_at: Date | null }>(suite.pool,…
+       |                                                                                                                                                            ^
+     66|
+     67|         // Six or more failing pairs ahead of a healthy pair, page siz…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  01:13:11
+   Duration  18.75s (tests 91%, transform 5%, import 4%)
+

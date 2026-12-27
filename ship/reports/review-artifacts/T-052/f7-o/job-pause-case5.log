@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ ../../../../data/f7-o/clock.probe.ts (10 tests | 1 failed | 9 skipped) 1339ms
+   ↓ F7 case 6: a 25-hour rollback keeps refusals and erases nothing
+   ↓ F7 case 6: forward jump of 23 hours
+   ↓ F7 case 6: forward jump of 25 hours
+   ↓ F7 case 7: after three days idle, go-on erases only the due chats
+   ↓ F7 case 4: a block before the last update goes through
+   ↓ F7 case 4: a block during the last update goes through
+   ↓ F7 case 4: a block after the last update goes through
+   ↓ F7 case 5: report wins the race with complete evidence or refusal
+   × F7 case 5: erase wins the race with complete evidence or refusal 1338ms
+   ↓ F7 case 4: the last update checks again for messages
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/f7-o/clock.probe.ts > F7 case 5: erase wins the race with complete evidence or refusal
+AssertionError: expected [ 'erase_failed' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "erase_failed",
++ ]
+
+ ❯ ../../../../data/f7-o/clock.probe.ts:275:27
+    273|       await started;
+    274|     }
+    275|     expect(await started).toEqual(first === "report" ? accepted : []);
+       |                           ^
+    276|     expect(await due.kept()).toEqual(erased);
+    277|     const stored = (await pool.query<{ id: string; evidence_text: stri…
+ ❯ withClock ../../../../data/f7-o/clock.probe.ts:24:12
+ ❯ observeOverlap ../../../../data/f7-o/clock.probe.ts:204:9
+ ❯ ../../../../data/f7-o/clock.probe.ts:252:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Start at  01:15:07
+   Duration  2.09s (tests 66%, transform 22%, import 12%)
+

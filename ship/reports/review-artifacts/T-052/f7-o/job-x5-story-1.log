@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-story.test.ts (12 tests | 1 failed | 10 skipped) 25428ms
+   ↓ F7 case 1: L blocks has the same answers at 47, 49 and 73 hours
+   ↓ F7 case 1: D blocks has the same answers at 47, 49 and 73 hours
+   ↓ F7 case 1: D deletes has the same answers at 47, 49 and 73 hours
+   ↓ F7 case 1: staff close has the same answers at 47, 49 and 73 hours
+   ↓ F7 case 1: same phone has the same answers at 47, 49 and 73 hours
+   ✓ F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 16638ms
+   ↓ F7 case 1: D is suspended has the same answers at 47, 49 and 73 hours
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 8788ms
+   ↓ F7 case 3: a block outlasts a suspension and starts its own report window
+   ↓ F7 case 9: two rounds preserve an unrelated chat byte for byte
+   ↓ F7 case 8: no pair writes before or after erasure
+   ↓ F7 case 10: off moves the line without erasing messages or opener
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+AssertionError: expected { erased: false, …(2) } to match object { erased: true, texts: [] }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erased": true,
+-   "texts": [],
++   "erased": false,
++   "texts": [
++     "Can I ask a question?",
++     "A message worth keeping with a report",
++   ],
+  }
+
+ ❯ src/safety/erase/f7-story.test.ts:228:31
+    226|     await chat.ageBy("D deletes while suspended", 2);
+    227|     await round();
+    228|     expect(await chat.rows()).toMatchObject({ erased: true, texts: [] …
+       |                               ^
+    229|     const banned = await pair();
+    230|     await banned.end("D is suspended");
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:5
+ ❯ src/safety/erase/f7-story.test.ts:198:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 10 skipped (12)
+   Start at  01:13:11
+   Duration  27.08s (tests 95%, transform 3%, import 2%)
+

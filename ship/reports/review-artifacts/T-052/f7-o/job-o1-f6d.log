@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6d.test.ts (6 tests | 1 failed | 5 skipped) 13725ms
+   ❯ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+     ↓ 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound
+     ↓ 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair
+     ↓ 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option
+     ↓ 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late
+     × 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 13721ms
+     ↓ 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6d.test.ts > F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting > 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead)
+AssertionError: expected 'clock=2026-12-27T06:13:25.972Z line=2…' to match /due=0/
+
+- Expected:
+/due=0/
+
++ Received:
+"clock=2026-12-27T06:13:25.972Z line=2026-12-27T06:13:25.963Z would_move_hours=0.0 due=1 late=0 old_hashes=0 waiting_for_clock=true oldest_hours=10.0"
+
+ ❯ src/safety/erase/f6d.test.ts:523:35
+    521|       const checkOut: string[] = [];
+    522|       expect(await runEraseCommand(suite.pool, ["check"], (s) => check…
+    523|       expect(checkOut.join("\n")).toMatch(/due=0/);
+       |                                   ^
+    524|       expect(checkOut.join("\n")).toMatch(/oldest_hours=none/);
+    525|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  01:13:10
+   Duration  15.31s (tests 91%, transform 6%, import 3%)
+

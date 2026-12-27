@@ -1,0 +1,34 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f6c.test.ts (4 tests | 1 failed) 45376ms
+   ❯ F6c: line, step, deadline, queue (598, 546, 578, 602) (4)
+     × 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 14035ms
+     ✓ 546: preserves exact microseconds across two consecutive 24-hour advances 9056ms
+     ✓ 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 4049ms
+     ✓ 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 18233ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f6c.test.ts > F6c: line, step, deadline, queue (598, 546, 578, 602) > 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead
+AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+
+Expected: "not_due"
+Received: "deleted_batch"
+
+ ❯ src/safety/erase/f6c.test.ts:49:30
+     47|       // Step MUST refuse to erase (both delete and final update).
+     48|       const stepRes = await eraseChatStep(suite.pool, fr);
+     49|       expect(stepRes.status).toBe("not_due");
+       |                              ^
+     50|       expect((await one<{ c: number }>(suite.pool, "SELECT count(*)::i…
+     51|       expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  01:13:10
+   Duration  47.02s (tests 97%, transform 2%, import 1%)
+

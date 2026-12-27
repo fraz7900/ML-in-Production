@@ -1,0 +1,13 @@
+o1 --clock: GREEN ran=true git=clean 10 passed (10)
+o2 --clock: GREEN ran=true git=clean 10 passed (10)
+o3 --story: RED ran=true git=clean 3 failed | 9 passed (12)
+    f7-story.test.ts > F7 case 1: L blocks has the same answers at 47, 49 and 73 hours
+    f7-story.test.ts > F7 case 1: D blocks has the same answers at 47, 49 and 73 hours
+    f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+o1 --story: GREEN ran=true git=clean 12 passed (12)
+x5 --story: GREEN ran=true git=clean 12 passed (12)
+o2 --story: GREEN ran=true git=clean 12 passed (12)
+o4 --story: RED ran=true git=clean 1 failed | 11 passed (12)
+    f7-story.test.ts > F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases
+o3 --clock: GREEN ran=true git=clean 10 passed (10)
+o4 --clock: GREEN ran=true git=clean 10 passed (10)

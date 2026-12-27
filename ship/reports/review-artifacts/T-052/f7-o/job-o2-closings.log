@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/closings.test.ts (3 tests | 1 failed | 2 skipped) 14906ms
+   ❯ F6 closings (3)
+     × moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 14905ms
+     ↓ handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes
+     ↓ runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/closings.test.ts > F6 closings > moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed
+AssertionError: expected null to be an instance of Date
+ ❯ src/safety/erase/closings.test.ts:70:152
+     68|         holder.release();
+     69|       }
+     70|       expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "…
+       |                                                                                                                                                        ^
+     71|       expect((await one<{ chat_erased_at: Date | null }>(suite.pool, "…
+     72|       // Fixed word only, at most once per 60 s.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  01:13:11
+   Duration  16.52s (tests 91%, transform 5%, import 3%)
+

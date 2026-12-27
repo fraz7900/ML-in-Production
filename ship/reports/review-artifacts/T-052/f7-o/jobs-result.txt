@@ -1,0 +1,177 @@
+o1-f6d exit=1
+   × 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 13721ms
+   AssertionError: expected 'clock=2026-12-27T06:13:25.972Z line=2…' to match /due=0/
+   Tests  1 failed | 5 skipped (6)
+o2-closings exit=1
+   × moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 14905ms
+   AssertionError: expected null to be an instance of Date
+   Tests  1 failed | 2 skipped (3)
+o1-P4 exit=1
+   × P4 a 23-hour rollback erases nothing younger than 48 hours 15598ms
+   AssertionError: expected { erased: true, …(2) } to deeply equal { erased: false, …(2) }
+   Tests  1 failed | 17 skipped (18)
+o2-f6c-d exit=1
+   × ranks 5 failing pairs behind 1 healthy newer pair with candidateLimit=3 across ticks, and bounds failed list to maxFailedTracked=2 16986ms
+   AssertionError: expected null to be an instance of Date
+   Tests  1 failed (1)
+o2-P5 exit=1
+   × P5 a chat that cannot be erased does not stop the others 16943ms
+   AssertionError: expected { erased: false, …(2) } to match object { erased: true, texts: [] }
+   Tests  1 failed | 17 skipped (18)
+x5-story-5 exit=1
+   × F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 15265ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 9911ms
+   AssertionError: expected { erased: false, …(2) } to deeply equal { erased: true, …(2) }
+   AssertionError: expected { erased: false, …(2) } to match object { erased: true, texts: [] }
+   Tests  2 failed | 10 skipped (12)
+x5-story-1 exit=1
+   ✓ F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 16638ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 8788ms
+   AssertionError: expected { erased: false, …(2) } to match object { erased: true, texts: [] }
+   Tests  1 failed | 1 passed | 10 skipped (12)
+x5-story-3 exit=0
+   ✓ src/safety/erase/f7-story.test.ts (12 tests | 10 skipped) 25786ms
+   ✓ F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 16071ms
+   ✓ F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 9713ms
+   Tests  2 passed | 10 skipped (12)
+x5-story-6 exit=1
+   ✓ F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 16723ms
+   × F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 8803ms
+   AssertionError: expected { erased: false, …(2) } to match object { erased: true, texts: [] }
+   Tests  1 failed | 1 passed | 10 skipped (12)
+x5-story-2 exit=0
+   ✓ src/safety/erase/f7-story.test.ts (12 tests | 10 skipped) 25712ms
+   ✓ F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 16376ms
+   ✓ F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 9334ms
+   Tests  2 passed | 10 skipped (12)
+x5-story-4 exit=0
+   ✓ src/safety/erase/f7-story.test.ts (12 tests | 10 skipped) 25828ms
+   ✓ F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 16724ms
+   ✓ F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 9102ms
+   Tests  2 passed | 10 skipped (12)
+o1-f6d-guards exit=1
+   × 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 14862ms
+   ✓ 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 9082ms
+   ✓ 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 3291ms
+   ✓ 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 2127ms
+   AssertionError: expected [ …(2) ] to deeply equal [ 'fshp_u42oCKGKbga4_2tl_IB_xkgN' ]
+   Tests  1 failed | 3 passed (4)
+x5-f6d-guards exit=1
+   ✓ 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 15523ms
+   × 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 8408ms
+   ✓ 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 2708ms
+   ✓ 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 2006ms
+   AssertionError: expected null to be an instance of Date
+   Tests  1 failed | 3 passed (4)
+o1-f6c exit=1
+   × 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 14035ms
+   ✓ 546: preserves exact microseconds across two consecutive 24-hour advances 9056ms
+   ✓ 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 4049ms
+   ✓ 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 18233ms
+   AssertionError: expected 'deleted_batch' to be 'not_due' // Object.is equality
+   Tests  1 failed | 3 passed (4)
+load-case8 exit=0
+   ✓ src/safety/erase/f7-story.test.ts (12 tests | 11 skipped) 13615ms
+   ✓ F7 case 8: no pair writes before or after erasure 13611ms
+   Tests  1 passed | 11 skipped (12)
+load-other1 exit=0
+   ✓ src/safety/erase/reports-by-line.test.ts (3 tests) 8145ms
+   ✓ POST /v1/reports by erase_line (T-052 F2) (3)
+   ✓ refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 3701ms
+   ✓ refuses ended chat reports when erase_line row is missing (unknown is not allowed) 2232ms
+   ✓ keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 2210ms
+   ✓ src/safety/erase/f6b-hold.test.ts (5 tests) 4474ms
+   ✓ F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) (4)
+   ✓ enforces exact microsecond boundary for report (message and call) and chat step (556/563) 1228ms
+   ✓ keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564) 1052ms
+   ✓ refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579) 1138ms
+   ✓ erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 1026ms
+   ✓ src/safety/erase/ended.test.ts (2 tests) 1567ms
+   ✓ ended and endedForGood (real routes & staff functions) (1)
+   ✓ handles all 7 end reasons and bar transitions 1545ms
+   Tests  10 passed (10)
+load-clock exit=0
+   ✓ src/safety/erase/f7-clock.test.ts (10 tests) 16261ms
+   ✓ F7 case 6: a 25-hour rollback keeps refusals and erases nothing 3174ms
+   ✓ F7 case 6: forward jump of 23 hours 2100ms
+   ✓ F7 case 6: forward jump of 25 hours 2297ms
+   ✓ F7 case 7: after three days idle, go-on erases only the due chats 1982ms
+   ✓ F7 case 4: a block before the last update goes through 1221ms
+   ✓ F7 case 4: a block during the last update goes through 1503ms
+   ✓ F7 case 4: a block after the last update goes through 997ms
+   ✓ F7 case 5: report wins the race with complete evidence or refusal 1425ms
+   ✓ F7 case 5: erase wins the race with complete evidence or refusal 790ms
+   ✓ F7 case 4: the last update checks again for messages 770ms
+   Tests  10 passed (10)
+load-other2 exit=0
+   ✓ src/safety/erase/f6c.test.ts (4 tests) 25135ms
+   ✓ F6c: line, step, deadline, queue (598, 546, 578, 602) (4)
+   ✓ 598: never erases a chat ended less than 48 h before the DB clock even when erase_line is ahead 3059ms
+   ✓ 546: preserves exact microseconds across two consecutive 24-hour advances 1923ms
+   ✓ 578: bounds the whole transaction (including COMMIT) with a shared monotonic deadline and discards client on uncertain COMMIT 2253ms
+   ✓ 602/590/591/608: ranks failed pairs behind ALL others before LIMIT (even with >50 failing) and queries the candidate list once per tick 17899ms
+   ✓ src/safety/erase/f6d.test.ts (6 tests) 7678ms
+   ✓ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+   ✓ 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 2801ms
+   ✓ 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 943ms
+   ✓ 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 2021ms
+   ✓ 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 733ms
+   ✓ 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 880ms
+   ✓ src/safety/erase/loop.test.ts (4 tests) 3008ms
+   ✓ erase loop and CLI (T-052 F6) (3)
+   ✓ advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 888ms
+   ✓ erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 959ms
+   ✓ handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 1144ms
+   Tests  14 passed (14)
+pause-case5 exit=1
+   × F7 case 5: erase wins the race with complete evidence or refusal 1338ms
+   AssertionError: expected [ 'erase_failed' ] to deeply equal []
+   Tests  1 failed | 9 skipped (10)
+slow-case8 exit=0
+   ✓ src/safety/erase/f7-story.test.ts (12 tests | 11 skipped) 13948ms
+   ✓ F7 case 8: no pair writes before or after erasure 13947ms
+   Tests  1 passed | 11 skipped (12)
+slow-other3 exit=0
+   ✓ src/safety/erase/f6d-guards.test.ts (4 tests) 7349ms
+   ✓ F6d guards: 753, 538, 564, 570 (4)
+   ✓ 753: list skips a too-young pair standing before a due pair (limit 1); first count re-checks age after batch 3580ms
+   ✓ 538: endedForGoodAtSql covers all five permanent sources on both sides of the pair, never barred_at 1040ms
+   ✓ 564: a POST /v1/reports held before INSERT keeps message text and time while line moves and step deletes the message 1336ms
+   ✓ 570: eraseChatStep passes transactionTimeoutMs so server statement_timeout shrinks on later statements 1385ms
+   ✓ src/safety/erase/closings.test.ts (3 tests) 9215ms
+   ✓ F6 closings (3)
+   ✓ moves a failing pair to the end, erases the others in the same minute, retries later, and rate-limits erase_failed 2141ms
+   ✓ handles two loops and a stop mid-pair on 1,200 messages, restarts cleanly, and moves line in off mode over 10 injected minutes 1846ms
+   ✓ runs src/safety/erase/main.ts as a real process for check, dry-run, go-on, wrong arg and missing db 5226ms
+   Tests  7 passed (7)
+slow-other1 exit=0
+   ✓ src/safety/erase/reports-by-line.test.ts (3 tests) 6983ms
+   ✓ POST /v1/reports by erase_line (T-052 F2) (3)
+   ✓ refuses message and call reports at 48.1h with the same 404 as unknown id, allows at 47.9h, for all 7 reasons, while person report and block stay open 4185ms
+   ✓ refuses ended chat reports when erase_line row is missing (unknown is not allowed) 1043ms
+   ✓ keeps a report's evidence copy and bare message_id when the message is erased before COMMIT 1754ms
+   ✓ src/safety/erase/f6b-hold.test.ts (5 tests) 6855ms
+   ✓ F6b Part 2 database holding tests (556/563, 564, 570/579, 589/606) (4)
+   ✓ enforces exact microsecond boundary for report (message and call) and chat step (556/563) 1924ms
+   ✓ keeps copy when real POST /v1/reports pauses after reading the message while eraseChatStep deletes it (564) 1350ms
+   ✓ refuses to mark chat_erased_at when a message appears before the final UPDATE (570/579) 1822ms
+   ✓ erases oldest due pair first and keeps a genuinely due chat untouched in off mode (589/606) 1739ms
+   ✓ src/safety/erase/ended.test.ts (2 tests) 2121ms
+   ✓ ended and endedForGood (real routes & staff functions) (1)
+   ✓ handles all 7 end reasons and bar transitions 2102ms
+   Tests  10 passed (10)
+slow-other2 exit=0
+   ✓ src/safety/erase/f6d.test.ts (6 tests) 13893ms
+   ✓ F6d: mark, COMMIT timeout, check/dry-run due filter, and CLI setting (6)
+   ✓ 602: visits all due pairs with same ended and only id differing across ticks, with no memory bound 5192ms
+   ✓ 602: moves the mark when a step throws after budget expires, and does NOT move it when budget expires mid-pair 1836ms
+   ✓ 578: runs SET CONSTRAINTS ALL IMMEDIATE before COMMIT so an existing row lock frees before 1350 ms; sends nothing extra without option 2559ms
+   ✓ 578: releases client exactly once and returns original error when SET LOCAL before COMMIT fails or arrives late 1794ms
+   ✓ 750: check and dry-run count due chats with dueForChatEraseSql (excludes too-young pair even when line is ahead) 1856ms
+   ✓ 751: CLI exits 1 with erasing_setting_required in staging when ERASING is missing 653ms
+   ✓ src/safety/erase/loop.test.ts (4 tests) 4063ms
+   ✓ erase loop and CLI (T-052 F6) (3)
+   ✓ advances line in off mode without erasing, emits erase_waits_for_clock at most once a minute 2035ms
+   ✓ erases due chats oldest first with pause, emits erase_late, handles concurrent loops and CLI commands without leaking ids/names 1003ms
+   ✓ handles POST /v1/blocks while the final UPDATE friendships is held before COMMIT (F-T-052-477) 933ms
+   Tests  10 passed (10)

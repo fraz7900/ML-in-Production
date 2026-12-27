@@ -1,0 +1,118 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ src/safety/erase/f7-story.test.ts (12 tests | 3 failed) 68747ms
+   × F7 case 1: L blocks has the same answers at 47, 49 and 73 hours 3906ms
+   × F7 case 1: D blocks has the same answers at 47, 49 and 73 hours 5716ms
+   ✓ F7 case 1: D deletes has the same answers at 47, 49 and 73 hours 4980ms
+   ✓ F7 case 1: staff close has the same answers at 47, 49 and 73 hours 5013ms
+   ✓ F7 case 1: same phone has the same answers at 47, 49 and 73 hours 5915ms
+   ✓ F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 4689ms
+   ✓ F7 case 1: D is suspended has the same answers at 47, 49 and 73 hours 4810ms
+   ✓ F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 5078ms
+   × F7 case 3: a block outlasts a suspension and starts its own report window 5085ms
+   ✓ F7 case 9: two rounds preserve an unrelated chat byte for byte 5212ms
+   ✓ F7 case 8: no pair writes before or after erasure 15289ms
+   ✓ F7 case 10: off moves the line without erasing messages or opener 3050ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 9 passed (12)
+   Start at  01:11:04
+   Duration  69.84s (tests 99%, transform 1%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: L blocks has the same answers at 47, 49 and 73 hours
+AssertionError: 47 hours after L blocks: expected [ Array(4) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"blocked\"}",
+    ],
+    [
+      200,
+      "{\"items\":[]}",
+    ],
+
+ ❯ src/safety/erase/f7-story.test.ts:177:43
+    175|       const reportAnswer = hours < 48 ? accepted : missing;
+    176|       expect([...await chat.view(), wire(await chat.report("chat")), w…
+    177|         `${hours} hours after ${reason}`).toEqual([missing, empty, rep…
+       |                                           ^
+    178|       if (reason === "L blocks" || reason === "D blocks") {
+    179|         expect([...await chat.view(chat.d), wire(await chat.report("ch…
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:5
+ ❯ src/safety/erase/f7-story.test.ts:164:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 1: D blocks has the same answers at 47, 49 and 73 hours
+AssertionError: 47 hours after D blocks: expected [ Array(4) ] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"blocked\"}",
+    ],
+    [
+      200,
+      "{\"items\":[]}",
+    ],
+
+ ❯ src/safety/erase/f7-story.test.ts:177:43
+    175|       const reportAnswer = hours < 48 ? accepted : missing;
+    176|       expect([...await chat.view(), wire(await chat.report("chat")), w…
+    177|         `${hours} hours after ${reason}`).toEqual([missing, empty, rep…
+       |                                           ^
+    178|       if (reason === "L blocks" || reason === "D blocks") {
+    179|         expect([...await chat.view(chat.d), wire(await chat.report("ch…
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:5
+ ❯ src/safety/erase/f7-story.test.ts:164:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/safety/erase/f7-story.test.ts > F7 case 3: a block outlasts a suspension and starts its own report window
+AssertionError: expected [ Array(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    [
+-     404,
+-     "{\"error\":\"not_found\"}",
++     403,
++     "{\"error\":\"blocked\"}",
+    ],
+    [
+      200,
+      "{\"items\":[]}",
+    ],
+
+ ❯ src/safety/erase/f7-story.test.ts:251:31
+    249|     await chat.ageBy("L blocks", 47);
+    250|     await round();
+    251|     expect(await chat.view()).toEqual([missing, empty]);
+       |                               ^
+    252|     expect(wire(await chat.report("chat"))).toEqual(accepted);
+    253|     expect(wire(await chat.report("call"))).toEqual(accepted);
+ ❯ withStory src/safety/erase/f7-story.test.ts:34:5
+ ❯ src/safety/erase/f7-story.test.ts:241:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

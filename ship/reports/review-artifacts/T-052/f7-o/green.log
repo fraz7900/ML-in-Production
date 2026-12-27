@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ✓ src/safety/erase/f7-story.test.ts (12 tests) 26183ms
+   ✓ F7 case 1: L blocks has the same answers at 47, 49 and 73 hours 1818ms
+   ✓ F7 case 1: D blocks has the same answers at 47, 49 and 73 hours 1476ms
+   ✓ F7 case 1: D deletes has the same answers at 47, 49 and 73 hours 1361ms
+   ✓ F7 case 1: staff close has the same answers at 47, 49 and 73 hours 1375ms
+   ✓ F7 case 1: same phone has the same answers at 47, 49 and 73 hours 1366ms
+   ✓ F7 case 1: D deletes while suspended has the same answers at 47, 49 and 73 hours 1270ms
+   ✓ F7 case 1: D is suspended has the same answers at 47, 49 and 73 hours 1328ms
+   ✓ F7 case 2: lift restores everything, a second suspension starts fresh, and only deletion erases 1245ms
+   ✓ F7 case 3: a block outlasts a suspension and starts its own report window 1206ms
+   ✓ F7 case 9: two rounds preserve an unrelated chat byte for byte 1008ms
+   ✓ F7 case 8: no pair writes before or after erasure 11537ms
+   ✓ F7 case 10: off moves the line without erasing messages or opener 1190ms
+ ✓ src/safety/erase/f7-clock.test.ts (10 tests) 12013ms
+   ✓ F7 case 6: a 25-hour rollback keeps refusals and erases nothing 1275ms
+   ✓ F7 case 6: forward jump of 23 hours 1222ms
+   ✓ F7 case 6: forward jump of 25 hours 1135ms
+   ✓ F7 case 7: after three days idle, go-on erases only the due chats 1247ms
+   ✓ F7 case 4: a block before the last update goes through 1274ms
+   ✓ F7 case 4: a block during the last update goes through 1392ms
+   ✓ F7 case 4: a block after the last update goes through 1178ms
+   ✓ F7 case 5: report wins the race with complete evidence or refusal 1155ms
+   ✓ F7 case 5: erase wins the race with complete evidence or refusal 1120ms
+   ✓ F7 case 4: the last update checks again for messages 1014ms
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  01:08:10
+   Duration  39.67s (tests 97%, transform 2%, import 2%)
+

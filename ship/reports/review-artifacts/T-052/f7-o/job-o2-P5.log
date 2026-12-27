@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 /home/fraz79/.paseo-trial/worktrees/30r7o4m6/t-039-202-review-opus/projects/yaarian/services/backend
+
+ ❯ ../../../../data/f7-o/story.probe.ts (18 tests | 1 failed | 17 skipped) 16944ms
+   ↓ P1 unmoved times after L blocks
+   ↓ P1 unmoved times after D blocks
+   ↓ P1 unmoved times after D deletes
+   ↓ P1 unmoved times after staff close
+   ↓ P1 unmoved times after same phone
+   ↓ P1 unmoved times after D deletes while suspended
+   ↓ P1 unmoved times after D is suspended
+   ↓ P2 other answers to L: L blocks
+   ↓ P2 other answers to L: D blocks
+   ↓ P2 other answers to L: D deletes
+   ↓ P2 other answers to L: staff close
+   ↓ P2 other answers to L: same phone
+   ↓ P2 other answers to L: D deletes while suspended
+   ↓ P2 other answers to L: D is suspended
+   ↓ P3 the writers of case 8: open
+   ↓ P3 the writers of case 8: ended
+   ↓ P4 a 23-hour rollback erases nothing younger than 48 hours
+   × P5 a chat that cannot be erased does not stop the others 16943ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  ../../../../data/f7-o/story.probe.ts > P5 a chat that cannot be erased does not stop the others
+AssertionError: expected { erased: false, …(2) } to match object { erased: true, texts: [] }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "erased": true,
+-   "texts": [],
++   "erased": false,
++   "texts": [
++     "Can I ask a question?",
++     "A message worth keeping with a report",
++   ],
+  }
+
+ ❯ ../../../../data/f7-o/story.probe.ts:321:31
+    319|       db.release();
+    320|     }
+    321|     expect(await next.rows()).toMatchObject({ erased: true, texts: [] …
+       |                               ^
+    322|     await round();
+    323|     expect(await stuck.rows()).toMatchObject({ erased: true, texts: []…
+ ❯ withStory ../../../../data/f7-o/story.probe.ts:34:5
+ ❯ ../../../../data/f7-o/story.probe.ts:305:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  01:13:10
+   Duration  18.81s (tests 92%, transform 5%, import 3%)
+
