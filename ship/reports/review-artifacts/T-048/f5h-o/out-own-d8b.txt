@@ -1,0 +1,150 @@
+FAIL __tests__/f5hApp.test.ts (17.383 s)
+  ● thanks once after a suspended 204 (ios, message, '', lift then 500)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+  ● thanks once after a suspended 204 (ios, message, '', lift then timeout)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+  ● thanks once after a suspended 204 (ios, message, '', 500 then lift)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+  ● thanks once after a suspended 204 (ios, profile, '', lift then 500)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+  ● thanks once after a suspended 204 (ios, profile, '', lift then timeout)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+  ● thanks once after a suspended 204 (ios, profile, '', 500 then lift)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+  ● thanks once after a suspended 204 (ios, message, 'He wrote this', lift then 500)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+  ● thanks once after a suspended 204 (ios, message, 'He wrote this', lift then timeout)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {
+        "afterLift": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+        "afterRetry": Array [
+    -     1,
+    -     1,
+    +     0,
+    +     0,
+        ],
+      }
+  ● thanks once after a suspended 204 (ios, message, 'He wrote this', 500 then lift)
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 4
+    + Received  + 4
+      Object {

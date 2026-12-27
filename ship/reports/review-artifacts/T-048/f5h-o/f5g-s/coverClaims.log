@@ -1,0 +1,159 @@
+FAIL __tests__/f5gApp.test.ts (6.863 s)
+  ● one covered receipt waits until it can be said (ios, message, words '', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, message, words '', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, profile, words '', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, profile, words '', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, message, words '', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, message, words '', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, profile, words '', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, profile, words '', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       8 failed, 37 skipped, 8 passed, 53 total
+Snapshots:   0 total
+Time:        6.948 s
+Ran all test suites matching __tests__/f5gApp\.test with tests matching "one covered".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

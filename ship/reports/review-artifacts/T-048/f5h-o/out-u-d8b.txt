@@ -1,0 +1,150 @@
+FAIL ../../../../data/f5h-o/u.test.ts
+  ● U1 an unseen report nobody claimed is kept once; a claimed, a seen one and a Block are not
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 5
+    + Received  + 2
+      Array [
+    -   1,
+    -   Object {
+    -     "id": 1,
+    -     "said": false,
+    -   },
+    +   0,
+    +   null,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen false, before the claim, by the first listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   1,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen false, before the claim, by the second listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   1,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen false, before the claim, by the fallback listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   1,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen false, after the claim, by the first listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   1,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen false, after the claim, by the second listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   1,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen false, after the claim, by the fallback listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   1,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen true, before the claim, by the first listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   2,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen true, before the claim, by the second listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   2,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen true, before the claim, by the fallback listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   2,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen true, after the claim, by the first listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   2,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen true, after the claim, by the second listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   2,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner false, inner unseen true, after the claim, by the fallback listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        0,
+    -   2,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner true, inner unseen false, before the claim, by the first listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,
+        1,
+    -   1,
+    +   0,
+      ]
+  ● U2 nested: outer false, inner true, inner unseen false, before the claim, by the second listener
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        0,

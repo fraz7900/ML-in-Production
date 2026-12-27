@@ -1,0 +1,676 @@
+
+FAIL __tests__/f5gApp.test.ts (9.623 s)
+  ● one uncovered receipt is thanked on the message form (ios, words '', retry 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "firstThanks": 1,
+    -   "firstVisible": true,
+    -   "total": 1,
+    +   "firstThanks": 0,
+    +   "firstVisible": false,
+    +   "total": 2,
+      }
+
+      184 |   await finishRetry(app, posts[1]!, failure);
+      185 |   if (form === "message") await press(app, "Back");
+    > 186 |   expect({ firstThanks, firstVisible, total: said() }).toEqual({ firstThanks: 1, firstVisible: true, total: 1 });
+          |                                                        ^
+      187 |   expect(action(app, form === "message" ? "Report message" : "Report")).toBeDefined();
+      188 |   expect(action(app, "Send report")).toBeUndefined();
+      189 | });
+
+      at toEqual (__tests__/f5gApp.test.ts:186:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one uncovered receipt is thanked on the message form (ios, words '', retry timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "firstThanks": 1,
+    -   "firstVisible": true,
+    -   "total": 1,
+    +   "firstThanks": 0,
+    +   "firstVisible": false,
+    +   "total": 2,
+      }
+
+      184 |   await finishRetry(app, posts[1]!, failure);
+      185 |   if (form === "message") await press(app, "Back");
+    > 186 |   expect({ firstThanks, firstVisible, total: said() }).toEqual({ firstThanks: 1, firstVisible: true, total: 1 });
+          |                                                        ^
+      187 |   expect(action(app, form === "message" ? "Report message" : "Report")).toBeDefined();
+      188 |   expect(action(app, "Send report")).toBeUndefined();
+      189 | });
+
+      at toEqual (__tests__/f5gApp.test.ts:186:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one uncovered receipt is thanked on the profile form (ios, words '', retry 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "firstThanks": 1,
+    -   "firstVisible": true,
+    -   "total": 1,
+    +   "firstThanks": 0,
+    +   "firstVisible": false,
+    +   "total": 2,
+      }
+
+      184 |   await finishRetry(app, posts[1]!, failure);
+      185 |   if (form === "message") await press(app, "Back");
+    > 186 |   expect({ firstThanks, firstVisible, total: said() }).toEqual({ firstThanks: 1, firstVisible: true, total: 1 });
+          |                                                        ^
+      187 |   expect(action(app, form === "message" ? "Report message" : "Report")).toBeDefined();
+      188 |   expect(action(app, "Send report")).toBeUndefined();
+      189 | });
+
+      at toEqual (__tests__/f5gApp.test.ts:186:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one uncovered receipt is thanked on the profile form (ios, words '', retry timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "firstThanks": 1,
+    -   "firstVisible": true,
+    -   "total": 1,
+    +   "firstThanks": 0,
+    +   "firstVisible": false,
+    +   "total": 2,
+      }
+
+      184 |   await finishRetry(app, posts[1]!, failure);
+      185 |   if (form === "message") await press(app, "Back");
+    > 186 |   expect({ firstThanks, firstVisible, total: said() }).toEqual({ firstThanks: 1, firstVisible: true, total: 1 });
+          |                                                        ^
+      187 |   expect(action(app, form === "message" ? "Report message" : "Report")).toBeDefined();
+      188 |   expect(action(app, "Send report")).toBeUndefined();
+      189 | });
+
+      at toEqual (__tests__/f5gApp.test.ts:186:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one uncovered receipt is thanked on the message form (android, words '', retry 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "firstThanks": 1,
+    -   "firstVisible": true,
+    -   "total": 1,
+    +   "firstThanks": 0,
+    +   "firstVisible": false,
+    +   "total": 2,
+      }
+
+      184 |   await finishRetry(app, posts[1]!, failure);
+      185 |   if (form === "message") await press(app, "Back");
+    > 186 |   expect({ firstThanks, firstVisible, total: said() }).toEqual({ firstThanks: 1, firstVisible: true, total: 1 });
+          |                                                        ^
+      187 |   expect(action(app, form === "message" ? "Report message" : "Report")).toBeDefined();
+      188 |   expect(action(app, "Send report")).toBeUndefined();
+      189 | });
+
+      at toEqual (__tests__/f5gApp.test.ts:186:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one uncovered receipt is thanked on the message form (android, words '', retry timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "firstThanks": 1,
+    -   "firstVisible": true,
+    -   "total": 1,
+    +   "firstThanks": 0,
+    +   "firstVisible": false,
+    +   "total": 2,
+      }
+
+      184 |   await finishRetry(app, posts[1]!, failure);
+      185 |   if (form === "message") await press(app, "Back");
+    > 186 |   expect({ firstThanks, firstVisible, total: said() }).toEqual({ firstThanks: 1, firstVisible: true, total: 1 });
+          |                                                        ^
+      187 |   expect(action(app, form === "message" ? "Report message" : "Report")).toBeDefined();
+      188 |   expect(action(app, "Send report")).toBeUndefined();
+      189 | });
+
+      at toEqual (__tests__/f5gApp.test.ts:186:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one uncovered receipt is thanked on the profile form (android, words '', retry 500)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "firstThanks": 1,
+    -   "firstVisible": true,
+    -   "total": 1,
+    +   "firstThanks": 0,
+    +   "firstVisible": false,
+    +   "total": 2,
+      }
+
+      184 |   await finishRetry(app, posts[1]!, failure);
+      185 |   if (form === "message") await press(app, "Back");
+    > 186 |   expect({ firstThanks, firstVisible, total: said() }).toEqual({ firstThanks: 1, firstVisible: true, total: 1 });
+          |                                                        ^
+      187 |   expect(action(app, form === "message" ? "Report message" : "Report")).toBeDefined();
+      188 |   expect(action(app, "Send report")).toBeUndefined();
+      189 | });
+
+      at toEqual (__tests__/f5gApp.test.ts:186:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one uncovered receipt is thanked on the profile form (android, words '', retry timeout)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "firstThanks": 1,
+    -   "firstVisible": true,
+    -   "total": 1,
+    +   "firstThanks": 0,
+    +   "firstVisible": false,
+    +   "total": 2,
+      }
+
+      184 |   await finishRetry(app, posts[1]!, failure);
+      185 |   if (form === "message") await press(app, "Back");
+    > 186 |   expect({ firstThanks, firstVisible, total: said() }).toEqual({ firstThanks: 1, firstVisible: true, total: 1 });
+          |                                                        ^
+      187 |   expect(action(app, form === "message" ? "Report message" : "Report")).toBeDefined();
+      188 |   expect(action(app, "Send report")).toBeUndefined();
+      189 | });
+
+      at toEqual (__tests__/f5gApp.test.ts:186:56)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, message, words '', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, message, words '', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, message, words 'He wrote this', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, message, words 'He wrote this', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, profile, words '', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, profile, words '', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, profile, words 'He wrote this', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (ios, profile, words 'He wrote this', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, message, words '', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, message, words '', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, message, words 'He wrote this', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, message, words 'He wrote this', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, profile, words '', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, profile, words '', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, profile, words 'He wrote this', retry 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● one covered receipt waits until it can be said (android, profile, words 'He wrote this', retry timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      203 |   await finishRetry(app, posts[1]!, failure);
+      204 |   if (form === "message") await press(app, "Back");
+    > 205 |   expect(said()).toBe(1);
+          |                  ^
+      206 |   expect(visibleThanks(app)).toBe(true);
+      207 | });
+      208 |
+
+      at toBe (__tests__/f5gApp.test.ts:205:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two 204s with the first uncovered are thanked once (ios, message, words '')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      219 |   await app.pass();
+      220 |   if (form === "message") await press(app, "Back");
+    > 221 |   expect(said()).toBe(1);
+          |                  ^
+      222 | });
+      223 |
+      224 | test("two 204s can each be thanked when the first arrives under a cover", async () => {
+
+      at toBe (__tests__/f5gApp.test.ts:221:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two 204s with the first uncovered are thanked once (ios, profile, words '')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      219 |   await app.pass();
+      220 |   if (form === "message") await press(app, "Back");
+    > 221 |   expect(said()).toBe(1);
+          |                  ^
+      222 | });
+      223 |
+      224 | test("two 204s can each be thanked when the first arrives under a cover", async () => {
+
+      at toBe (__tests__/f5gApp.test.ts:221:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two 204s with the first uncovered are thanked once (android, message, words '')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      219 |   await app.pass();
+      220 |   if (form === "message") await press(app, "Back");
+    > 221 |   expect(said()).toBe(1);
+          |                  ^
+      222 | });
+      223 |
+      224 | test("two 204s can each be thanked when the first arrives under a cover", async () => {
+
+      at toBe (__tests__/f5gApp.test.ts:221:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● two 204s with the first uncovered are thanked once (android, profile, words '')
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      219 |   await app.pass();
+      220 |   if (form === "message") await press(app, "Back");
+    > 221 |   expect(said()).toBe(1);
+          |                  ^
+      222 | });
+      223 |
+      224 | test("two 204s can each be thanked when the first arrives under a cover", async () => {
+
+      at toBe (__tests__/f5gApp.test.ts:221:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a wordless receipt waits behind Block confirmation (ios)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "duringConfirmation": 0,
+    -   "total": 1,
+    +   "duringConfirmation": 1,
+    +   "total": 2,
+      }
+
+      257 |   await press(app, "Block");
+      258 |   expect(action(app, "Find friends")).toBeDefined();
+    > 259 |   expect({ duringConfirmation, total: said() }).toEqual({ duringConfirmation: 0, total: 1 });
+          |                                                 ^
+      260 | });
+      261 |
+      262 | test.each(phones)("a late wordless receipt for another reason waits for the message form to be left (%s)", async (os) => {
+
+      at toEqual (__tests__/f5gApp.test.ts:259:49)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a failed retry after leaving the form adds no second receipt (ios)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      287 |   expect(said()).toBe(1);
+      288 |   await finishRetry(app, posts[1]!, "500");
+    > 289 |   expect(said()).toBe(1);
+          |                  ^
+      290 | });
+      291 |
+      292 | test("an inherited success closes a profile form reopened while the retry is pending", async () => {
+
+      at toBe (__tests__/f5gApp.test.ts:289:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● a failed retry after leaving the form adds no second receipt (android)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      287 |   expect(said()).toBe(1);
+      288 |   await finishRetry(app, posts[1]!, "500");
+    > 289 |   expect(said()).toBe(1);
+          |                  ^
+      290 | });
+      291 |
+      292 | test("an inherited success closes a profile form reopened while the retry is pending", async () => {
+
+      at toBe (__tests__/f5gApp.test.ts:289:18)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       31 failed, 36 passed, 67 total
+Snapshots:   0 total
+Time:        9.906 s
+Ran all test suites matching __tests__/(f5gApp|t033-s3f-two-lines)\.test.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

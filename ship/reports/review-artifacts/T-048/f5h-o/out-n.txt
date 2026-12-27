@@ -1,0 +1,150 @@
+    N1 ios chat "" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "he wrote this" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios call "" one attempt: barred, 204 in time, lifted [0,0,0,false] null
+    N1 ios call "he wrote this" one attempt: barred, 204 in time, lifted [0,0,0,false] null
+    N1 ios chat "" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "he wrote this" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios call "" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios call "he wrote this" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "he wrote this" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 ios call "" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 ios call "he wrote this" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 ios call "" two attempts: barred, 204, lifted, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios call "he wrote this" two attempts: barred, 204, lifted, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "" box: barred, second 204, lifted, first 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" box: barred, second 204, lifted, first 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "" box: barred, second 204, lifted, first 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "he wrote this" box: barred, second 204, lifted, first 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "" box: barred, first 204, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" box: barred, first 204, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "" box: barred, first 204, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "he wrote this" box: barred, first 204, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "" box: barred, first 204, lifted, second out of time [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" box: barred, first 204, lifted, second out of time [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "" box: barred, first 204, lifted, second out of time [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "he wrote this" box: barred, first 204, lifted, second out of time [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "" barred twice: 204, lifted, barred, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" barred twice: 204, lifted, barred, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "" barred twice: 204, lifted, barred, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "he wrote this" barred twice: 204, lifted, barred, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "" cover, 204, barred, lifted, cover gone, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" cover, 204, barred, lifted, cover gone, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "" cover, 204, barred, lifted, cover gone, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios profile "he wrote this" cover, 204, barred, lifted, cover gone, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "" barred, 204, lifted, app built again, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "he wrote this" barred, 204, lifted, app built again, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 ios chat "" form claimed it, barred, lifted, form opened again, 500 [1,0,0,false] null
+    N1 ios chat "he wrote this" form claimed it, barred, lifted, form opened again, 500 [1,0,0,false] null
+    N1 ios chat "" barred, 204, lifted, same form opened at once, 500 [1,0,0,false] null
+    N1 ios chat "he wrote this" barred, 204, lifted, same form opened at once, 500 [1,0,0,false] null
+    N1 ios call "" no suspension: call gone and closed, 204 in time [0,0,0,false] null
+    N1 ios call "he wrote this" no suspension: call gone and closed, 204 in time [0,0,0,false] null
+    N1 android chat "" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "he wrote this" one attempt: barred, 204 in time, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android call "" one attempt: barred, 204 in time, lifted [0,0,0,false] null
+    N1 android call "he wrote this" one attempt: barred, 204 in time, lifted [0,0,0,false] null
+    N1 android chat "" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "he wrote this" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android call "" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android call "he wrote this" one attempt: barred, out of time, late 204, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "he wrote this" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 android call "" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 android call "he wrote this" one attempt: barred, out of time, lifted, late 204 [1,0,0,false] {"id":1,"said":true}
+    N1 android call "" two attempts: barred, 204, lifted, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android call "he wrote this" two attempts: barred, 204, lifted, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "" box: barred, second 204, lifted, first 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" box: barred, second 204, lifted, first 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "" box: barred, second 204, lifted, first 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "he wrote this" box: barred, second 204, lifted, first 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "" box: barred, first 204, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" box: barred, first 204, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "" box: barred, first 204, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "he wrote this" box: barred, first 204, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "" box: barred, first 204, lifted, second out of time [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" box: barred, first 204, lifted, second out of time [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "" box: barred, first 204, lifted, second out of time [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "he wrote this" box: barred, first 204, lifted, second out of time [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "" barred twice: 204, lifted, barred, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" barred twice: 204, lifted, barred, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "" barred twice: 204, lifted, barred, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "he wrote this" barred twice: 204, lifted, barred, 500, lifted [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "" cover, 204, barred, lifted, cover gone, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" cover, 204, barred, lifted, cover gone, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "" cover, 204, barred, lifted, cover gone, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android profile "he wrote this" cover, 204, barred, lifted, cover gone, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "" barred, 204, lifted, app built again, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "he wrote this" barred, 204, lifted, app built again, 500 [1,0,0,false] {"id":1,"said":true}
+    N1 android chat "" form claimed it, barred, lifted, form opened again, 500 [1,0,0,false] null
+    N1 android chat "he wrote this" form claimed it, barred, lifted, form opened again, 500 [1,0,0,false] null
+    N1 android chat "" barred, 204, lifted, same form opened at once, 500 [1,0,0,false] null
+    N1 android chat "he wrote this" barred, 204, lifted, same form opened at once, 500 [1,0,0,false] null
+    N1 android call "" no suspension: call gone and closed, 204 in time [0,0,0,false] null
+    N1 android call "he wrote this" no suspension: call gone and closed, 204 in time [0,0,0,false] null
+    N2 ios chat 2
+    N2 ios profile 2
+    N2 android chat 2
+    N2 android profile 2
+FAIL ../../../../data/f5h-o/n.test.ts (16.482 s)
+  ● N1 ios call words '': one attempt: barred, 204 in time, lifted
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+    -   1,
+    +   0,
+        0,
+        0,
+        false,
+      ]
+  ● N1 ios call words 'he wrote this': one attempt: barred, 204 in time, lifted
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+    -   1,
+    +   0,
+        0,
+        0,
+        false,
+      ]
+  ● N1 ios call words '': no suspension: call gone and closed, 204 in time
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+    -   1,
+    +   0,
+        0,
+        0,
+        false,
+      ]
+  ● N1 ios call words 'he wrote this': no suspension: call gone and closed, 204 in time
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+    -   1,
+    +   0,
+        0,
+        0,
+        false,
+      ]
+  ● N1 android call words '': one attempt: barred, 204 in time, lifted
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [

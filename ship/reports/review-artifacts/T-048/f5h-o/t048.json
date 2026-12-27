@@ -1,0 +1,67 @@
+{
+  "head": "c137fb0e867eb73ab593b3354cd0a8880493c350",
+  "verdict": "PASS",
+  "summary": "PASS. Opus O, d8b6aead..c137fb0e (F5h). 802, 807 and 797 are repaired by the saved reproductions, assertions unchanged, on iOS and Android (S orders and older probes 80 of 80; mine 94 of 98, the 4 left are the known Android Block question with words). No order found in which a screen says a thanks and the outbox keeps it too: 106 own app cases, 24 practice card cases put together from the two real components, 12 on a call's form. Nothing is said while the suspended notice stands, after sign-out, or to the next account on the phone. Nested receipts and throwing listeners are right in 52 outbox cases; no listener in the product causes a second receipt today. Three new MINOR: one pre-existing gap on a call's form, two missing tests. Simulated app only: no device, no real speech output, no live service. Whole suite, typecheck and lint are the orchestrator's run and were not repeated; no GitHub check was looked at.",
+  "findings": [
+    {
+      "id": "F-T-048-817",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/ui/ReportPanel.tsx",
+      "line": 280,
+      "title": "A report sent from a call's own form gets no thanks when its answer comes in time but the call's screen is gone",
+      "evidence": "[missing context] Two orders, each 0 thanks in 4 of 4 cases (iOS and Android, with and without words), the same at d8b6aead: (a) send, suspended, 204 within 30 s, lifted; (b) no suspension: send, the call is cancelled and closed, 204 within 30 s. Cause: line 280 passes `unseen` as false whenever `blockFailureSeen` is given, which the call's panel always does. The comment above it explains this for a Block (a call has nothing to leave), but it also covers reports, so the outbox is told that a screen acts on the receipt. From a message or a profile the same order gives one thanks. A late answer (after the 30 s) is thanked on a call too. The report is accepted and nothing stands as unsent; only the word of thanks is missing. Advice for the backlog: apply that condition to Blocks only.",
+      "test": "data/f5h-o/n.test.ts (N1 call: 'one attempt: barred, 204 in time, lifted' and 'no suspension: call gone and closed, 204 in time')",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-818",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 429,
+      "title": "No test notices when a Block that nobody acted on is thanked as a report",
+      "evidence": "[ordinary mistake] Fault h_blockThanked drops `request.kind === \"report\"` from the new line. Proven loaded; all tests stay green in the 96 suites run (12 near ones and 84 others that name the outbox, the app root or a safety screen). The code is right. With the fault, a Block that succeeds by 'Try again' in the box or by a late answer would say 'Thanks, we received your report.' (by reading). My U1 case fails for it by construction and can be taken over: one unseen Block, then `getWaitingThanks()` is unchanged.",
+      "test": "data/f5h-o/sweep-f5h-2.txt, log-wide-h_blockThanked-1.txt to -3.txt; u.test.ts U1",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-819",
+      "severity": "MINOR",
+      "class": "new",
+      "status": "open",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 432,
+      "title": "No test holds the line that gives an enclosing receipt its claim back",
+      "evidence": "[ordinary mistake] Fault h_claimNotRestored takes the restore away. Proven loaded; the same 96 suites stay green. The line is right: 48 combinations of a nested receipt (who claims, before or after, from which listener, seen or unseen) thank each receipt exactly once. By reading, no listener in the product calls `sent()` today: the two panels and the app only set state, publish or leave a screen, and every `sent()` comes from an answer or a server event. So the line is a safeguard without effect now. U2 and U4 can be taken over as its test.",
+      "test": "data/f5h-o/sweep-f5h-0.txt, log-wide-h_claimNotRestored-1.txt to -3.txt; u.test.ts U2, U4",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-807",
+      "severity": "MINOR",
+      "class": "regression",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 429,
+      "title": "An accepted report gets no thanks when its first answer comes during a suspension and the second attempt fails after the lift",
+      "evidence": "[missing context] Same as F-T-048-802. Saved g.test.ts unchanged: 8 of 8 give one thanks, and S's `bar` and `bar-timeout` 8 of 8. The new f5hApp tests fail 24 of 52 against the d8b6aead files and pass here in the orchestrator's run and in my fault runs that leave this rule alone.",
+      "test": "data/f5h-o/g.test.ts, f5g-s/orders.test.ts, log-own-d8b.txt",
+      "decision": null
+    },
+    {
+      "id": "F-T-048-797",
+      "severity": "MINOR",
+      "class": "pre-existing",
+      "status": "fixed",
+      "file": "projects/yaarian/apps/mobile/src/viewmodel/safetyOutbox.ts",
+      "line": 429,
+      "title": "The same order with the second attempt failing before the lift",
+      "evidence": "[missing context] Saved case 'barred, 204, 500, lifted' unchanged: 8 of 8 give one thanks. Also one thanks from the box's 'Try again', after two suspensions, under a cover and with the app built again.",
+      "test": "data/f5h-o/g.test.ts, n.test.ts",
+      "decision": null
+    }
+  ]
+}

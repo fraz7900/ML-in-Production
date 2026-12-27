@@ -1,0 +1,280 @@
+  console.log
+    ios bar false {"first":[0,false,null,true],"total":1,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    ios bar true {"first":[0,false,null,true],"total":1,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    ios bar-timeout false {"first":[0,false,null,true],"total":1,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    ios bar-timeout true {"first":[0,false,null,true],"total":1,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    ios bar-after false {"first":[0,false,{"id":1,"said":false},true],"total":2,"under":0,"visible":true,"waiting":{"id":2,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    ios bar-after true {"first":[1,true,null,true],"total":2,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    android bar false {"first":[0,false,null,true],"total":1,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    android bar true {"first":[0,false,null,true],"total":1,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    android bar-timeout false {"first":[0,false,null,true],"total":1,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    android bar-timeout true {"first":[0,false,null,true],"total":1,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    android bar-after false {"first":[0,false,{"id":1,"said":false},true],"total":2,"under":0,"visible":true,"waiting":{"id":2,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+  console.log
+    android bar-after true {"first":[1,true,null,true],"total":2,"under":0,"visible":true,"waiting":{"id":1,"said":true}}
+
+      at Object.log (../../../../data/f5g-s/orders.test.ts:81:14)
+
+FAIL ../../../../data/f5g-s/orders.test.ts (8.245 s)
+  ● ios bar-after empty
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      80 |      await app.pass(1500);
+      81 |      console.log(os,mode,!!words,JSON.stringify({first,total:ears.said(),under:ears.underCover(),visible:seenNow(app),waiting:box.getWaitingThanks()}));
+    > 82 |      expect(ears.said()).toBe(1);
+         |                          ^
+      83 |    } finally { app.unmount() }
+      84 |  });
+      85 | }
+
+      at Object.toBe (../../../../data/f5g-s/orders.test.ts:82:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● ios bar-after note
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      80 |      await app.pass(1500);
+      81 |      console.log(os,mode,!!words,JSON.stringify({first,total:ears.said(),under:ears.underCover(),visible:seenNow(app),waiting:box.getWaitingThanks()}));
+    > 82 |      expect(ears.said()).toBe(1);
+         |                          ^
+      83 |    } finally { app.unmount() }
+      84 |  });
+      85 | }
+
+      at Object.toBe (../../../../data/f5g-s/orders.test.ts:82:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android bar-after empty
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      80 |      await app.pass(1500);
+      81 |      console.log(os,mode,!!words,JSON.stringify({first,total:ears.said(),under:ears.underCover(),visible:seenNow(app),waiting:box.getWaitingThanks()}));
+    > 82 |      expect(ears.said()).toBe(1);
+         |                          ^
+      83 |    } finally { app.unmount() }
+      84 |  });
+      85 | }
+
+      at Object.toBe (../../../../data/f5g-s/orders.test.ts:82:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● android bar-after note
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      80 |      await app.pass(1500);
+      81 |      console.log(os,mode,!!words,JSON.stringify({first,total:ears.said(),under:ears.underCover(),visible:seenNow(app),waiting:box.getWaitingThanks()}));
+    > 82 |      expect(ears.said()).toBe(1);
+         |                          ^
+      83 |    } finally { app.unmount() }
+      84 |  });
+      85 | }
+
+      at Object.toBe (../../../../data/f5g-s/orders.test.ts:82:26)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  console.log
+    E1 {"os":"ios","text":false,"second":"500","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":false,"second":"timeout","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":false,"second":"204","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":true,"second":"500","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":true,"second":"timeout","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"ios","text":true,"second":"204","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":false,"second":"500","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":false,"second":"timeout","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":false,"second":"204","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":0,"formOpen":true,"afterSecond":1,"end":2,"seen":true}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":true,"second":"500","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":true,"second":"timeout","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+  console.log
+    E1 {"os":"android","text":true,"second":"204","line":" | Can't reach Yaarian. Check your connection. | ","at":[2,0],"first":1,"formOpen":true,"afterSecond":1,"end":1,"seen":false}
+
+      at log (../../../../data/f5g-s/e.test.ts:47:13)
+
+FAIL ../../../../data/f5g-s/e.test.ts
+  ● E1 sent again from the open form (ios, words false, second 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      49 |     expect(at).toEqual([2, 0]);
+      50 |     // Two answers of 204 may be two thanks (760). One 204 is one.
+    > 51 |     if (second !== "204") expect(out.end).toBe(1);
+         |                                           ^
+      52 |   },
+      53 | );
+      54 |
+
+      at toBe (../../../../data/f5g-s/e.test.ts:51:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 sent again from the open form (ios, words false, second timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      49 |     expect(at).toEqual([2, 0]);
+      50 |     // Two answers of 204 may be two thanks (760). One 204 is one.
+    > 51 |     if (second !== "204") expect(out.end).toBe(1);
+         |                                           ^
+      52 |   },
+      53 | );
+      54 |
+
+      at toBe (../../../../data/f5g-s/e.test.ts:51:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 sent again from the open form (android, words false, second 500)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      49 |     expect(at).toEqual([2, 0]);
+      50 |     // Two answers of 204 may be two thanks (760). One 204 is one.
+    > 51 |     if (second !== "204") expect(out.end).toBe(1);
+         |                                           ^
+      52 |   },
+      53 | );
+      54 |
+
+      at toBe (../../../../data/f5g-s/e.test.ts:51:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● E1 sent again from the open form (android, words false, second timeout)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      49 |     expect(at).toEqual([2, 0]);
+      50 |     // Two answers of 204 may be two thanks (760). One 204 is one.
+    > 51 |     if (second !== "204") expect(out.end).toBe(1);
+         |                                           ^
+      52 |   },
+      53 | );
+      54 |
+
+      at toBe (../../../../data/f5g-s/e.test.ts:51:43)
+      at asyncGeneratorStep (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       8 failed, 30 skipped, 16 passed, 54 total
+Snapshots:   0 total
+Time:        9.395 s
+Ran all test suites matching data/f5g-s/(orders|e)\.test with tests matching "bar( |-|$)|E1".
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
