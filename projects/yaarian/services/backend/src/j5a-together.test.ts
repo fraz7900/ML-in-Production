@@ -75,13 +75,16 @@ function within(work: PromiseLike<unknown>, what: string, ms = 11_000) {
   return Promise.race([work, pause(ms, undefined, { ref: false }).then(() => { throw new Error(`${what} did not end`); })]);
 }
 
-// The mocks go back first, and the close has a limit: one that does not end must not keep them from the next case.
-function takeApp(options: Parameters<typeof buildApp>[0]) {
+// The mocks go back first, and the close has a limit: one that does not end must not keep them from the next case. A close
+// that fails or does not end fails the case, except for the one rejection a case names as part of its design.
+function takeApp(options: Parameters<typeof buildApp>[0], byDesign?: string) {
   const app = buildApp(options);
   onTestFinished(async () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    await within(app.close(), "the close", 3_000).catch(() => undefined); // 601's rejects by design
+    await within(app.close(), "the close", 3_000).catch((error: Error) => {
+      if (error.message !== byDesign) throw error;
+    });
   });
   return app;
 }
@@ -120,12 +123,13 @@ it.skipIf(skipDbTests).each(["small cleaning", "erase loop"])(
       return { ...loop, close: async () => { await loop.close(); told("erase loop"); } };
     });
     const config = readConfig({ DEPLOY_ENV: "test", DATABASE_URL: proxy.url, REDIS_URL: suite.config.REDIS_URL });
-    const app = takeApp({ config, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true });
+    const failure = `${failing} close failed`;
+    const app = takeApp({ config, redisPrefix: suite.redisPrefix, media: idleMedia, maintenance: true }, failure);
     await app.ready();
     // The readiness pool connects only when asked: the proxy then sees whether the close ends it (F-T-051-661).
     expect((await app.inject("/readyz")).statusCode).toBe(200);
     expect(proxy.clients.size).toBeGreaterThan(0);
-    await expect(within(app.close(), "the close")).rejects.toThrow(`${failing} close failed`);
+    await expect(within(app.close(), "the close")).rejects.toThrow(failure);
     expect(closed.sort()).toEqual(["erase loop", "small cleaning"]);
     await expect.poll(() => proxy.clients.size).toBe(0);
   });
